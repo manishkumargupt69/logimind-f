@@ -56,7 +56,6 @@ import {
   QUICK_CODE_ENDPOINTS,
   STOCK_STATUS_ENDPOINTS,
   STORE_ENDPOINTS,
-  TRIP_ADVANCE_REQUEST_ENDPOINTS,
   TRIPSHEET_ENDPOINTS,
   USER_ENDPOINTS,
   VEHICLE_ENDPOINTS,
@@ -255,6 +254,8 @@ export class OrmFormComponent implements OnInit, OnChanges {
   isChatOpen = false;
   chatUnreadCount = 0;
   isChatTyping = false;
+  isChatLoading = false;
+  hasLoadedChatHistory = false;
   chatCurrentUser: ChatUser = {
     id: 'current_user',
     name: 'You',
@@ -511,6 +512,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
       this.isEditMode = !!(this.recordId && !this.isViewMode);
       this.isCreateMode = !this.recordId;
       if (newId) {
+        this.hasLoadedChatHistory = false;
         this.loadDetail(newId);
       } else {
         this.form.reset();
@@ -881,6 +883,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
       next: (res: any) => {
         const raw = res?.data?.data || res?.data || {};
         this.patchFormFromDetail(raw);
+        this.loadChatHistory(id);
         this.isLoading = false;
 
         // If the backend returns submit: true, or status is Submitted / Approved, lock the form to view mode
@@ -1048,9 +1051,11 @@ export class OrmFormComponent implements OnInit, OnChanges {
       remark: data.remark || '',
 
       paidByDriver: typeof data.paidByDriver === 'boolean' ? data.paidByDriver : false,
-      registeredVendor: typeof data.registeredVendor === 'boolean'
-        ? data.registeredVendor
-        : (typeof data.isVendorRegister === 'boolean' ? data.isVendorRegister : (data.paidToVendorId ? true : false)),
+      registeredVendor: data.paidByDriver === true
+        ? false
+        : (typeof data.registeredVendor === 'boolean'
+            ? data.registeredVendor
+            : (typeof data.isVendorRegister === 'boolean' ? data.isVendorRegister : (data.paidToVendorId ? true : false))),
       paidToVendorId: data.paidToVendorId || data.paidToVendor?.id || null,
       vendorName: data.vendorName || '',
       vendorAddress: data.vendorAddress || '',
@@ -1084,10 +1089,6 @@ export class OrmFormComponent implements OnInit, OnChanges {
       }
     } else {
       this.paidToVendorSelectedData = null;
-    }
-
-    if (data.paidByDriver && !this.form.get('tripAdvRequestNo')?.value) {
-      this.loadTripAdvanceInfo();
     }
 
     this.updatePaymentValidators();
@@ -1179,6 +1180,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
   onPaidByDriverChange(val: boolean): void {
     if (val === true) {
       this.form.patchValue({
+        registeredVendor: false,
         paidToVendorId: null,
         vendorName: '',
         vendorAddress: '',
@@ -1187,13 +1189,12 @@ export class OrmFormComponent implements OnInit, OnChanges {
         paidAmount: null,
       });
       this.paidToVendorSelectedData = null;
-      this.loadTripAdvanceInfo();
     } else if (val === false) {
       this.form.patchValue({
         tripAdvRequestNo: '',
         tripAdvStatus: '',
       });
-      if (this.form.get('registeredVendor')?.value === null || this.form.get('registeredVendor')?.value === undefined) {
+      if (this.form.get('registeredVendor')?.value === null || this.form.get('registeredVendor')?.value === undefined || this.form.get('registeredVendor')?.value === false) {
         this.form.patchValue({ registeredVendor: true });
       }
     }
@@ -1281,47 +1282,6 @@ export class OrmFormComponent implements OnInit, OnChanges {
     vendorContactNoCtrl?.updateValueAndValidity({ emitEvent: false });
     vendorEmailCtrl?.updateValueAndValidity({ emitEvent: false });
     paidAmountCtrl?.updateValueAndValidity({ emitEvent: false });
-  }
-
-  private loadTripAdvanceInfo(): void {
-    const tripId = this.form?.get('tripId')?.value;
-    const vehicleId = this.form?.get('vehicleId')?.value;
-    if (!tripId && !vehicleId) {
-      return;
-    }
-
-    const payload = {
-      page: 1,
-      limit: 1,
-      sortBy: 'createdAt',
-      sortOrder: 'desc',
-      filters: tripId ? { tripId } : { vehicleId },
-      select: {
-        id: true,
-        advanceRequestNo: true,
-        status: {
-          select: {
-            codeValue: true
-          }
-        }
-      }
-    };
-
-    this.apiClient.post<any>(TRIP_ADVANCE_REQUEST_ENDPOINTS.GET_ALL, payload).subscribe({
-      next: (res: any) => {
-        const item = res?.data?.data?.[0] || res?.data?.[0];
-        if (item) {
-          this.form.patchValue({
-            tripAdvRequestNo: item.advanceRequestNo || item.id || '',
-            tripAdvStatus: item.status?.codeValue || item.status || '',
-          });
-        }
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.cdr.markForCheck();
-      }
-    });
   }
 
   // ─── Line Items & Parts Table Management ────────────────────────────────────
@@ -2125,9 +2085,6 @@ export class OrmFormComponent implements OnInit, OnChanges {
       fleetSupervisorName: option.fleetSupervisor?.nameCode || option.vehicle?.fleetTraffic?.fleetSupervisor?.nameCode || '',
       currentGPSLocation: option.vehicle?.gpsLastLocation || '',
     });
-    if (this.form.get('paidByDriver')?.value === true) {
-      this.loadTripAdvanceInfo();
-    }
     this.cdr.markForCheck();
   }
 
@@ -2181,9 +2138,6 @@ export class OrmFormComponent implements OnInit, OnChanges {
       fleetSupervisorName: supervisorNameStr,
       currentGPSLocation: option.gpsLastLocation || '',
     });
-    if (this.form.get('paidByDriver')?.value === true) {
-      this.loadTripAdvanceInfo();
-    }
     this.cdr.markForCheck();
   }
 
@@ -2422,8 +2376,8 @@ export class OrmFormComponent implements OnInit, OnChanges {
     };
 
     if (isPaidByDriver) {
-      payload.registeredVendor = null;
-      payload.isVendorRegister = null;
+      payload.registeredVendor = false;
+      payload.isVendorRegister = false;
       payload.paidToVendorId = null;
       payload.vendorName = null;
       payload.vendorAddress = null;
@@ -2516,50 +2470,148 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   // ─── Chat Subsystem Handlers ──────────────────────────────────────────────
   private initChatSession(): void {
-    const userDataRaw = localStorage.getItem('userData');
-    if (userDataRaw) {
-      try {
+    let userId = '';
+    let userName = '';
+    let userRole = '';
+
+    try {
+      const userDataRaw = sessionStorage.getItem('userData') || localStorage.getItem('userData');
+      if (userDataRaw) {
         const userData = JSON.parse(userDataRaw);
-        this.chatCurrentUser = {
-          id: userData.id || userData.userId || 'current_user',
-          name: userData.name || userData.username || 'You',
-          role: userData.roleName || userData.role || 'Operator'
-        };
+        userId = userData.id || userData.userId || userData._id || '';
+        userName = userData.name || userData.username || userData.fullName || '';
+        userRole = userData.roleName || userData.role || '';
+      }
+    } catch {}
+
+    if (!userRole) {
+      try {
+        const roleDataRaw = sessionStorage.getItem('selectedRole') || localStorage.getItem('selectedRole');
+        if (roleDataRaw) {
+          const roleData = JSON.parse(roleDataRaw);
+          userRole = roleData.role || roleData.roleName || roleData.name || '';
+        }
       } catch {}
     }
 
-    const ormCode = this.recordId || this.ormId || 'Draft';
-    this.chatMessages = [
-      {
-        id: 'sys_1',
-        senderId: 'system',
-        type: 'system',
-        content: `Chat session initiated for ORM #${ormCode}`,
-        timestamp: new Date(Date.now() - 300000)
+    if (!userId || !userName || !userRole) {
+      try {
+        const loginInfoRaw = localStorage.getItem('loginInfo');
+        if (loginInfoRaw) {
+          const loginInfo = JSON.parse(loginInfoRaw);
+          if (!userId) userId = loginInfo.userId || loginInfo.userData?.id || '';
+          if (!userName) userName = loginInfo.name || loginInfo.userData?.name || '';
+          if (!userRole) userRole = loginInfo.role || loginInfo.roleName || loginInfo.userData?.role || '';
+        }
+      } catch {}
+    }
+
+    this.chatCurrentUser = {
+      id: userId || 'current_user',
+      name: userName || 'You',
+      role: userRole || 'Operator'
+    };
+
+    // Clean initial state with no mock/default messages
+    this.chatMessages = [];
+  }
+
+  loadChatHistory(id?: string | null, resetUnread = false): void {
+    const targetId = id || this.recordId || this.ormId;
+    if (!targetId || this.isChatLoading) return;
+
+    this.isChatLoading = true;
+    this.fleetService.getOrmRemarkHistory(targetId).subscribe({
+      next: (res: any) => {
+        this.isChatLoading = false;
+        this.hasLoadedChatHistory = true;
+        const rawList = Array.isArray(res?.data)
+          ? res.data
+          : Array.isArray(res?.data?.data)
+          ? res.data.data
+          : Array.isArray(res?.data?.history)
+          ? res.data.history
+          : Array.isArray(res?.data?.remarks)
+          ? res.data.remarks
+          : Array.isArray(res)
+          ? res
+          : [];
+
+        const currentUserId = String(this.chatCurrentUser.id || '').trim().toLowerCase();
+        const currentUserName = (this.chatCurrentUser.name || '').trim().toLowerCase();
+
+        const historyMessages: ChatMessage[] = rawList
+          .filter((item: any) => item && (item.remark || item.remarks || item.message || item.content))
+          .map((item: any, idx: number) => {
+            const rawSenderId = item.createdById || item.userId || item.senderId || (typeof item.createdBy === 'object' ? item.createdBy?.id : null);
+            const senderIdStr = rawSenderId != null ? String(rawSenderId).trim() : '';
+
+            // Extract sender name and role from API response (createdBy, createdByRole)
+            const senderName = typeof item.createdBy === 'string' && item.createdBy.trim()
+              ? item.createdBy.trim()
+              : (item.createdBy?.name || item.createdBy?.nameCode || item.createdByName || item.senderName || item.userName || item.user?.name || '');
+
+            const senderRole = typeof item.createdByRole === 'string' && item.createdByRole.trim()
+              ? item.createdByRole.trim()
+              : (item.roleName || item.role || item.senderRole || item.createdBy?.roleName || '');
+
+            const isOutgoing = (currentUserId && senderIdStr && currentUserId === senderIdStr.toLowerCase()) ||
+                               (currentUserName && senderName && currentUserName === senderName.toLowerCase()) ||
+                               Boolean(item.isOutgoing);
+
+            const content = item.remark || item.remarks || item.message || item.content || '';
+            const timestamp = item.createdAt || item.createdDate || item.timestamp || item.date || item.updatedAt || new Date();
+
+            return {
+              id: item.id || item._id || `hist_${idx}_${new Date(timestamp).getTime()}`,
+              senderId: senderIdStr || (isOutgoing ? this.chatCurrentUser.id : 'support'),
+              senderName: senderName || (isOutgoing ? this.chatCurrentUser.name : 'User'),
+              senderRole: senderRole || (isOutgoing ? this.chatCurrentUser.role : ''),
+              type: 'text' as const,
+              content,
+              timestamp: new Date(timestamp),
+              status: 'read' as const,
+              isOutgoing
+            };
+          });
+
+        // Sort chronologically ascending (oldest first, newest last) so chat history flows naturally downwards
+        historyMessages.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+
+        // Preserve any pending local messages not yet returned by backend
+        const pendingMessages = this.chatMessages.filter(m => m.status === 'sending' || m.status === 'error');
+
+        this.chatMessages = [...historyMessages, ...pendingMessages];
+
+        if (resetUnread || this.isChatOpen) {
+          this.chatUnreadCount = 0;
+        } else if (historyMessages.length > 0) {
+          this.chatUnreadCount = historyMessages.filter(m => !m.isOutgoing).length;
+        }
+
+        this.cdr.markForCheck();
       },
-      {
-        id: 'msg_welcome',
-        senderId: 'fleet_support',
-        senderName: 'ORM Fleet Support',
-        senderRole: 'Maintenance Desk',
-        type: 'text',
-        content: `Hello! Connect with the fleet supervisor or workshop mechanics here regarding this on-road breakdown. You can send text, photos, videos, or record voice notes.`,
-        timestamp: new Date(Date.now() - 60000),
-        status: 'read',
-        isOutgoing: false
+      error: () => {
+        this.isChatLoading = false;
+        this.cdr.markForCheck();
       }
-    ];
+    });
   }
 
   onChatSendMessage(event: ChatSendEvent): void {
+    const remarkText = (event.content || '').trim();
+    if (!remarkText) return;
+
+    const targetId = this.recordId || this.ormId;
     const msgId = 'msg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+
     const newMsg: ChatMessage = {
       id: msgId,
       senderId: this.chatCurrentUser.id,
       senderName: this.chatCurrentUser.name,
       senderRole: this.chatCurrentUser.role,
-      type: event.type,
-      content: event.content,
+      type: event.type || 'text',
+      content: remarkText,
       mediaUrl: event.mediaUrl,
       fileName: event.fileName,
       fileSize: event.fileSize,
@@ -2572,14 +2624,36 @@ export class OrmFormComponent implements OnInit, OnChanges {
     this.chatMessages = [...this.chatMessages, newMsg];
     this.cdr.markForCheck();
 
-    // Progressive status update: sending -> sent -> delivered
-    setTimeout(() => {
-      this.updateChatMessageStatus(msgId, 'sent');
-    }, 600);
+    if (!targetId) {
+      this.updateChatMessageStatus(msgId, 'error');
+      this.utilityService.showWarn(
+        this.t('errorMessages.saveRecordFirst', 'Please save or submit the ORM record before sending remarks.')
+      );
+      this.cdr.markForCheck();
+      return;
+    }
 
-    setTimeout(() => {
-      this.updateChatMessageStatus(msgId, 'delivered');
-    }, 1500);
+    const payload = {
+      remark: remarkText
+    };
+
+    this.fleetService.updateOrmRemark(targetId, payload).subscribe({
+      next: () => {
+        this.updateChatMessageStatus(msgId, 'sent');
+        setTimeout(() => {
+          this.updateChatMessageStatus(msgId, 'delivered');
+        }, 600);
+        setTimeout(() => {
+          this.loadChatHistory(targetId, true);
+        }, 1000);
+      },
+      error: (err: any) => {
+        this.updateChatMessageStatus(msgId, 'error');
+        const errMsg = err?.error?.message || err?.message || this.t('errorMessages.failedToSendRemark', 'Failed to send remark.');
+        this.utilityService.showError(errMsg);
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   private updateChatMessageStatus(id: string, status: 'sending' | 'sent' | 'delivered' | 'read' | 'error'): void {
@@ -2593,16 +2667,46 @@ export class OrmFormComponent implements OnInit, OnChanges {
   }
 
   onChatRetryMessage(msg: ChatMessage): void {
+    const targetId = this.recordId || this.ormId;
+    if (!targetId) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.saveRecordFirst', 'Please save or submit the ORM record before sending remarks.')
+      );
+      return;
+    }
+
     this.updateChatMessageStatus(msg.id, 'sending');
-    setTimeout(() => {
-      this.updateChatMessageStatus(msg.id, 'sent');
-    }, 600);
+    const payload = {
+      remark: msg.content || ''
+    };
+
+    this.fleetService.updateOrmRemark(targetId, payload).subscribe({
+      next: () => {
+        this.updateChatMessageStatus(msg.id, 'sent');
+        setTimeout(() => {
+          this.updateChatMessageStatus(msg.id, 'delivered');
+        }, 600);
+        setTimeout(() => {
+          this.loadChatHistory(targetId, true);
+        }, 1000);
+      },
+      error: (err: any) => {
+        this.updateChatMessageStatus(msg.id, 'error');
+        const errMsg = err?.error?.message || err?.message || this.t('errorMessages.failedToSendRemark', 'Failed to send remark.');
+        this.utilityService.showError(errMsg);
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   onChatOpenChange(isOpen: boolean): void {
     this.isChatOpen = isOpen;
     if (isOpen) {
       this.chatUnreadCount = 0;
+      const targetId = this.recordId || this.ormId;
+      if (targetId && !this.hasLoadedChatHistory) {
+        this.loadChatHistory(targetId, true);
+      }
     }
     this.cdr.markForCheck();
   }

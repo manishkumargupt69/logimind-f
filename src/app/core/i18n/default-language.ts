@@ -2191,6 +2191,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "additionalToReturn": "additional to return"
     },
     "errorMessages": {
+        "saveRecordFirst": "Please save or submit the ORM record before sending remarks.",
+        "failedToSendRemark": "Failed to send remark.",
+        "failedToLoadRemarkHistory": "Failed to load remark history.",
         "vendorNameRequired": "Vendor Name is required.",
         "vendorAddressRequired": "Vendor Address is required.",
         "vendorPhoneRequired": "Vendor Phone is required.",
@@ -2681,6 +2684,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterRegisteredMobile": "Please enter your registered mobile number"
     },
     "info": {
+        "remarkSent": "Remark sent successfully.",
         "noEventHistoryFound": "No event history found.",
         "closeSuccess": "Tyre order closed successfully.",
         "sendToVendorSuccess": "Tyre order sent to vendor successfully.",

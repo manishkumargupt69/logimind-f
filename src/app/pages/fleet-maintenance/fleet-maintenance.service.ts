@@ -1,7 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { ORM_FLEET_MAINTENANCE, ORM_ENDPOINTS, JOBSHEET_MECHANIC_WORK, MASTER_MECHANIC, VEHICLE_DAILY_KILOMETER_ENDPOINTS, VEHICLE_STATUS_LOG_ENDPOINTS, TYRE_MASTER_ENDPOINTS, JOB_SHEET_MANAGMENT_ENDPOINTS, ON_HAND_INVENTORY_ENDPOINTS } from '@/apiEndPoint';
+import { INTERCEPTOR_HEADERS } from 'src/auth-interceptor';
 
 @Injectable({
   providedIn: 'root'
@@ -31,6 +33,30 @@ export class FleetMaintenanceService {
 
   completeOrm(id: string, payload: any = {}): Observable<any> {
     return this.apiClient.put<any>(`${ORM_ENDPOINTS.ORM_COMPLETE}/${id}`, payload);
+  }
+
+  updateOrmRemark(id: string, payload: { remark: string }): Observable<any> {
+    const options = { headers: { [INTERCEPTOR_HEADERS.NO_LOADER]: '1' } };
+    return this.apiClient.put<any>(`${ORM_ENDPOINTS.UPDATE_REMARK}/${id}`, payload, 'api', options).pipe(
+      catchError((err) => {
+        if (err?.status === 404 || err?.status === 405) {
+          return this.apiClient.post<any>(`${ORM_ENDPOINTS.UPDATE_REMARK}/${id}`, payload, 'api', options);
+        }
+        return throwError(() => err);
+      })
+    );
+  }
+
+  getOrmRemarkHistory(id: string, payload: any = {}): Observable<any> {
+    const options = { headers: { [INTERCEPTOR_HEADERS.NO_LOADER]: '1' } };
+    return this.apiClient.post<any>(`${ORM_ENDPOINTS.REMARK_HISTORY}/${id}`, payload, 'api', options).pipe(
+      catchError((err) => {
+        if (err?.status === 404 || err?.status === 405) {
+          return this.apiClient.get<any>(`${ORM_ENDPOINTS.REMARK_HISTORY}/${id}`, 'api', options);
+        }
+        return throwError(() => err);
+      })
+    );
   }
 
   searchJobSheets(payload: any): Observable<any> {

@@ -52,8 +52,8 @@ import { TranslationService } from '@/core/i18n/translation.service';
 
         <!-- Message Bubble Body -->
         <div class="chat-message-content">
-          <!-- Sender Name (Incoming only) -->
-          <div *ngIf="!isOutgoing && showSenderName && message.senderName" class="chat-sender-name">
+          <!-- Sender Name and Role -->
+          <div *ngIf="showSenderName && message.senderName" class="chat-sender-name">
             <span>{{ message.senderName }}</span>
             <span *ngIf="message.senderRole" class="chat-sender-role">{{ message.senderRole }}</span>
           </div>

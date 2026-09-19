@@ -210,19 +210,21 @@
 .chat-sender-name {
   font-size: 0.75rem;
   font-weight: 600;
-  margin-bottom: 0.2rem;
-  color: var(--text-color-secondary, #6b7280);
-  display: flex;
+  margin-bottom: 0.25rem;
+  color: var(--text-color, #374151);
+  display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.35rem;
 
   .chat-sender-role {
     font-size: 0.65rem;
-    font-weight: 400;
-    padding: 0.1rem 0.35rem;
-    border-radius: 4px;
+    font-weight: 500;
+    padding: 0.05rem 0.4rem;
+    border-radius: 9999px;
     background: var(--surface-100, #f3f4f6);
     color: var(--text-color-secondary, #6b7280);
+    border: 1px solid var(--surface-border, #e5e7eb);
+    letter-spacing: 0.01em;
   }
 }
 
