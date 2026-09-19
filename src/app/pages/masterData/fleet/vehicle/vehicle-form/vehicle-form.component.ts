@@ -99,6 +99,7 @@ export class VehicleFormComponent implements OnInit {
     { name: 'initialKmDate', label: 'label.initialKmDate', fallback: 'Initial KM Date', type: 'date', required: true },
     { name: 'ledgerAccountNumber', label: 'label.ledgerAccountNumber', fallback: 'Ledger Account Number', type: 'text', required: false },
     { name: 'hypothecated', label: 'label.hypothecated', fallback: 'Hypothecated', type: 'checkbox' },
+    { name: 'trailer', label: 'label.trailer', fallback: 'Trailer', type: 'checkbox' },
     this.select('hythothecatedBank', 'label.hythothecatedBank', 'Hypothecated Bank', QUICK_CODE_ENDPOINTS.GET_ALL, 'codeValue', 'id', this.quickPayload('Bank')),
     { name: 'isAC', label: 'label.isAC', fallback: 'Is AC', type: 'checkbox' }
   ];
