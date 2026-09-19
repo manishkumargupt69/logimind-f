@@ -599,6 +599,7 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit, OnChange
 
   private handleSelectedFile(file: File, type: 'image' | 'video' | 'file'): void {
     const mediaUrl = URL.createObjectURL(file);
+    const caption = this.inputText.trim();
 
     this.sendMessage.emit({
       type,
@@ -606,8 +607,16 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewInit, OnChange
       mediaUrl,
       fileName: file.name,
       fileSize: file.size,
-      content: ''
+      content: caption
     });
+
+    if (caption) {
+      this.inputText = '';
+      if (this.chatInput?.nativeElement) {
+        this.chatInput.nativeElement.style.height = 'auto';
+        this.chatInput.nativeElement.style.overflowY = 'hidden';
+      }
+    }
 
     this.fileSelected.emit(file);
     setTimeout(() => this.scrollToBottom(), 50);

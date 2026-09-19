@@ -20,6 +20,8 @@ export interface ChatMessage {
   isOutgoing?: boolean;
   type: ChatMessageType;
   content?: string;
+  file?: File;
+  blob?: Blob;
   mediaUrl?: string;
   fileName?: string;
   fileSize?: number;

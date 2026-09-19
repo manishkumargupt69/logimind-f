@@ -35,7 +35,7 @@ export class FleetMaintenanceService {
     return this.apiClient.put<any>(`${ORM_ENDPOINTS.ORM_COMPLETE}/${id}`, payload);
   }
 
-  updateOrmRemark(id: string, payload: { remark: string }): Observable<any> {
+  updateOrmRemark(id: string, payload: FormData | { remark: string } | any): Observable<any> {
     const options = { headers: { [INTERCEPTOR_HEADERS.NO_LOADER]: '1' } };
     return this.apiClient.put<any>(`${ORM_ENDPOINTS.UPDATE_REMARK}/${id}`, payload, 'api', options).pipe(
       catchError((err) => {
