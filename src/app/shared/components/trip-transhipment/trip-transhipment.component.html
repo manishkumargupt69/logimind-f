@@ -185,6 +185,16 @@
               </span>
               <i *ngIf="!last" class="pi pi-arrow-right text-slate-400 text-[10px] font-bold mx-0.5 shrink-0"></i>
             </ng-container>
+            
+            <p-button
+              icon="pi pi-map"
+              [label]="t('buttons.viewMap', 'View Map')"
+              severity="secondary"
+              size="small"
+              styleClass="ml-2"
+              [loading]="isRouteLoading"
+              (onClick)="onOpenRouteMap()">
+            </p-button>
           </div>
         </div>
       </div>
@@ -279,4 +289,14 @@
   </ng-template>
 </p-dialog>
 
-
+  <!-- Route Map Popup -->
+  <app-dynamic-map-viewer
+    *ngIf="routeMapVisible"
+    [visible]="routeMapVisible"
+    [points]="routeMapPoints"
+    [routeName]="routeString"
+    [routeKm]="remainingDistance"
+    [routeEta]="remainingEta || '-'"
+    (visibleChange)="routeMapVisible = $event"
+    (pointsReordered)="onRouteMapPointsReordered($event)">
+  </app-dynamic-map-viewer>
