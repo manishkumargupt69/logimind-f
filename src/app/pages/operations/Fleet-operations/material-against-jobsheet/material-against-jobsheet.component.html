@@ -163,14 +163,55 @@
     <!-- Materials Table Section -->
     <div class="flex flex-col gap-2 mt-2">
       <div class="flex items-center justify-between">
-        <span class="text-base font-semibold text-gray-800 dark:text-gray-200">
-          {{ t('label.requestedMaterials', 'Requested Materials') }} ({{ materialItems.length }})
-        </span>
+        <div class="flex items-center gap-2">
+          <span class="text-base font-semibold text-gray-800 dark:text-gray-200">
+            {{ t('label.requestedMaterials', 'Requested Materials') }} ({{ materialItems.length }})
+          </span>
+          <span *ngIf="selectedMaterialIds.size > 0" class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 font-semibold">
+            {{ selectedMaterialIds.size }} {{ t('common.selected', 'selected') }}
+          </span>
+        </div>
+
+        <!-- Batch Action Buttons -->
+        <div class="flex items-center gap-2" *ngIf="selectedMaterialIds.size > 0">
+          <button
+            *ngIf="activeTab === 'issue'"
+            pButton
+            type="button"
+            [label]="t('buttons.issueSelected', 'Issue Selected') + ' (' + selectedMaterialIds.size + ')'"
+            icon="pi pi-check"
+            class="p-button-sm p-button-primary"
+            (click)="onOpenBatchIssueModal()">
+          </button>
+
+          <ng-container *ngIf="activeTab === 'consume-return'">
+            <button
+              pButton
+              type="button"
+              [label]="t('buttons.consumeSelected', 'Consume Selected') + ' (' + selectedMaterialIds.size + ')'"
+              icon="pi pi-box"
+              class="p-button-sm p-button-warning"
+              (click)="onOpenBatchConsumeReturnModal('consume')">
+            </button>
+            <button
+              pButton
+              type="button"
+              [label]="t('buttons.returnSelected', 'Return Selected') + ' (' + selectedMaterialIds.size + ')'"
+              icon="pi pi-replay"
+              class="p-button-sm p-button-secondary"
+              (click)="onOpenBatchConsumeReturnModal('return')">
+            </button>
+          </ng-container>
+        </div>
       </div>
 
       <app-sortable-filter-table
         [data]="materialItems"
-        [columns]="materialColumns"
+        [columns]="activeMaterialColumns"
+        [cellTemplates]="{ select: selectCheckboxTpl }"
+        [headerCheckboxState]="isAllMaterialsSelected()"
+        [headerCheckboxDisabled]="isHeaderCheckboxDisabled()"
+        (headerCheckboxToggle)="onToggleAllMaterials($event)"
         [actionTemplate]="materialActionTpl"
         [actionHeader]="t('label.action', 'Action')"
         [frozenActionColumn]="true"
@@ -179,6 +220,17 @@
         [rows]="10"
         [rowsPerPageOptions]="[10, 20, 50]">
       </app-sortable-filter-table>
+
+      <ng-template #selectCheckboxTpl let-item>
+        <div class="text-center" (click)="$event.stopPropagation()">
+          <p-checkbox
+            [binary]="true"
+            [ngModel]="isMaterialSelected(item)"
+            (ngModelChange)="onMaterialCheckboxChange(item, $event)"
+            [disabled]="isMaterialSelectDisabled(item)">
+          </p-checkbox>
+        </div>
+      </ng-template>
 
       <ng-template #materialActionTpl let-item>
         <!-- Tab 1: Issue Material Mode -->
@@ -523,8 +575,228 @@
   [visible]="serialDialogVisible"
   [title]="t('dialogs.addSerialNumbers', 'Add Serial Numbers')"
   [serialQty]="serialQty"
-  [initialSerials]="currentSerialTarget === 'issue' ? issueSerialNos : consumeReturnSerialNos"
+  [initialSerials]="activeInitialSerials"
   [readonly]="false"
   (onClose)="closeSerialDialog()"
   (onSave)="saveSerials($event)">
 </app-serial-no-dialog>
+
+<!-- Batch Issue Materials Dialog -->
+<p-dialog
+  [(visible)]="showBatchIssueModal"
+  [header]="t('dialogs.batchIssueMaterial', 'Issue Materials') + ' (' + batchIssueItems.length + ')'"
+  [modal]="true"
+  [style]="{ width: '92vw', maxWidth: '1000px' }"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="false"
+  (onHide)="onCloseBatchIssueModal()">
+
+  <div class="flex flex-col gap-3 py-2">
+    <div class="text-xs text-gray-500 dark:text-gray-400">
+      {{ t('info.reviewAndEnterIssueQuantities', 'Review and enter issue quantities for the selected materials.') }}
+    </div>
+
+    <div class="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
+      <table class="w-full text-xs text-left">
+        <thead class="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 uppercase font-semibold">
+          <tr>
+            <th class="p-2.5 min-w-[140px]">{{ t('label.itemCode', 'Item Code') }}</th>
+            <th class="p-2.5 min-w-[180px]">{{ t('label.itemName', 'Item Name') }}</th>
+            <th class="p-2.5 text-center min-w-[70px]">{{ t('label.uom', 'UOM') }}</th>
+            <th class="p-2.5 text-right min-w-[90px]">{{ t('label.stockQty', 'Stock Qty') }}</th>
+            <th class="p-2.5 text-right min-w-[90px]">{{ t('label.pendingQty', 'Pending Qty') }}</th>
+            <th class="p-2.5 min-w-[130px]">{{ t('label.issueQty', 'Issue Qty') }} <span class="text-red-500">*</span></th>
+            <th class="p-2.5 min-w-[130px]">{{ t('label.serialNumbers', 'Serial Numbers') }}</th>
+            <th class="p-2.5 min-w-[180px]">{{ t('label.remarks', 'Remarks') }}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+          <tr *ngFor="let item of batchIssueItems" class="hover:bg-gray-50/50 dark:hover:bg-gray-800/40">
+            <td class="p-2.5 font-medium">{{ item.itemCode }}</td>
+            <td class="p-2.5 text-gray-700 dark:text-gray-200">{{ item.itemName }}</td>
+            <td class="p-2.5 text-center text-gray-600 dark:text-gray-400">{{ item.uom }}</td>
+            <td class="p-2.5 text-right font-semibold" [ngClass]="item.stockQty > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'">
+              {{ item.stockQty }}
+            </td>
+            <td class="p-2.5 text-right font-bold text-blue-600 dark:text-blue-400">
+              {{ item.pendingQty }}
+            </td>
+            <td class="p-2.5">
+              <div class="flex flex-col gap-1">
+                <p-inputNumber
+                  [(ngModel)]="item.issueQty"
+                  [min]="1"
+                  [max]="item.pendingQty"
+                  class="w-full p-inputtext-sm"
+                  styleClass="w-full"
+                  [ngClass]="{ 'ng-invalid ng-dirty': !!getBatchIssueItemError(item) }">
+                </p-inputNumber>
+                <span class="text-red-500 text-[10px]" *ngIf="getBatchIssueItemError(item)">
+                  {{ getBatchIssueItemError(item) }}
+                </span>
+              </div>
+            </td>
+            <td class="p-2.5">
+              <ng-container *ngIf="item.requiresSerial">
+                <button
+                  pButton
+                  type="button"
+                  [label]="item.serialNos.length + '/' + (item.issueQty || 0) + ' ' + t('label.serials', 'Serials')"
+                  [icon]="item.serialNos.length === (item.issueQty || 0) && (item.issueQty || 0) > 0 ? 'pi pi-check' : 'pi pi-list'"
+                  [class]="item.serialNos.length === (item.issueQty || 0) && (item.issueQty || 0) > 0 ? 'p-button-sm p-button-outlined p-button-success' : 'p-button-sm p-button-outlined p-button-warning'"
+                  [disabled]="!item.issueQty || item.issueQty <= 0"
+                  (click)="openBatchIssueSerialDialog(item)">
+                </button>
+              </ng-container>
+              <span *ngIf="!item.requiresSerial" class="text-gray-400 text-center block">—</span>
+            </td>
+            <td class="p-2.5">
+              <input
+                pInputText
+                [(ngModel)]="item.remarks"
+                [placeholder]="t('placeholder.remarks', 'Remarks')"
+                class="w-full p-inputtext-sm" />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.cancel', 'Cancel')"
+        icon="pi pi-times"
+        class="p-button-secondary"
+        [disabled]="isSubmittingBatchIssue"
+        (click)="onCloseBatchIssueModal()">
+      </button>
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.submit', 'Submit')"
+        icon="pi pi-check"
+        class="p-button-primary"
+        [loading]="isSubmittingBatchIssue"
+        [disabled]="isSubmittingBatchIssue || hasBatchIssueErrors()"
+        (click)="confirmBatchIssue()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Batch Consume / Return Materials Dialog -->
+<p-dialog
+  [(visible)]="showBatchConsumeReturnModal"
+  [header]="(batchConsumeReturnAction === 'consume' ? t('dialogs.batchConsumeMaterial', 'Consume Materials') : t('dialogs.batchReturnMaterial', 'Return Materials')) + ' (' + batchConsumeReturnItems.length + ')'"
+  [modal]="true"
+  [style]="{ width: '92vw', maxWidth: '1050px' }"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="false"
+  (onHide)="onCloseBatchConsumeReturnModal()">
+
+  <div class="flex flex-col gap-3 py-2">
+    <div class="text-xs text-gray-500 dark:text-gray-400">
+      {{ batchConsumeReturnAction === 'consume' ? t('info.reviewAndEnterConsumeQuantities', 'Review and enter cumulative consume quantities for the selected materials.') : t('info.reviewAndEnterReturnQuantities', 'Review and enter cumulative return quantities for the selected materials.') }}
+    </div>
+
+    <div class="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
+      <table class="w-full text-xs text-left">
+        <thead class="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 uppercase font-semibold">
+          <tr>
+            <th class="p-2.5 min-w-[140px]">{{ t('label.itemCode', 'Item Code') }}</th>
+            <th class="p-2.5 min-w-[180px]">{{ t('label.itemName', 'Item Name') }}</th>
+            <th class="p-2.5 text-center min-w-[70px]">{{ t('label.uom', 'UOM') }}</th>
+            <th class="p-2.5 text-right min-w-[80px]">{{ t('label.issuedQty', 'Issued') }}</th>
+            <th class="p-2.5 text-right min-w-[90px]">
+              {{ batchConsumeReturnAction === 'consume' ? t('label.consumedQty', 'Current Consumed') : t('label.returnedQty', 'Current Returned') }}
+            </th>
+            <th class="p-2.5 text-right min-w-[90px]">{{ t('label.availableQty', 'Available') }}</th>
+            <th class="p-2.5 min-w-[140px]">
+              {{ batchConsumeReturnAction === 'consume' ? t('label.consumeQty', 'Consume Qty') : t('label.returnQty', 'Return Qty') }} <span class="text-red-500">*</span>
+            </th>
+            <th *ngIf="batchConsumeReturnAction === 'return'" class="p-2.5 min-w-[130px]">{{ t('label.serialNumbers', 'Serial Numbers') }}</th>
+            <th class="p-2.5 min-w-[180px]">{{ t('label.remarks', 'Remarks') }}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+          <tr *ngFor="let item of batchConsumeReturnItems" class="hover:bg-gray-50/50 dark:hover:bg-gray-800/40">
+            <td class="p-2.5 font-medium">{{ item.itemCode }}</td>
+            <td class="p-2.5 text-gray-700 dark:text-gray-200">{{ item.itemName }}</td>
+            <td class="p-2.5 text-center text-gray-600 dark:text-gray-400">{{ item.uom }}</td>
+            <td class="p-2.5 text-right font-semibold">{{ item.issuedQty }}</td>
+            <td class="p-2.5 text-right text-gray-600 dark:text-gray-400">{{ item.currentQty }}</td>
+            <td class="p-2.5 text-right font-bold text-amber-600 dark:text-amber-400">{{ item.availableQty }}</td>
+            <td class="p-2.5">
+              <div class="flex flex-col gap-1">
+                <p-inputNumber
+                  [(ngModel)]="item.targetQty"
+                  [min]="item.currentQty + 1"
+                  [max]="item.maxAllowedQty"
+                  class="w-full p-inputtext-sm"
+                  styleClass="w-full"
+                  [ngClass]="{ 'ng-invalid ng-dirty': !!getBatchConsumeReturnItemError(item) }">
+                </p-inputNumber>
+                <span class="text-emerald-600 dark:text-emerald-400 text-[10px]" *ngIf="!getBatchConsumeReturnItemError(item) && getBatchIncrementalQty(item) > 0">
+                  +{{ getBatchIncrementalQty(item) }} {{ batchConsumeReturnAction === 'consume' ? t('label.additionalToConsume', 'to consume') : t('label.additionalToReturn', 'to return') }}
+                </span>
+                <span class="text-red-500 text-[10px]" *ngIf="getBatchConsumeReturnItemError(item)">
+                  {{ getBatchConsumeReturnItemError(item) }}
+                </span>
+              </div>
+            </td>
+            <td *ngIf="batchConsumeReturnAction === 'return'" class="p-2.5">
+              <ng-container *ngIf="item.requiresSerial && getBatchIncrementalQty(item) > 0">
+                <button
+                  pButton
+                  type="button"
+                  [label]="item.serialNos.length + '/' + getBatchIncrementalQty(item) + ' ' + t('label.serials', 'Serials')"
+                  [icon]="item.serialNos.length === getBatchIncrementalQty(item) ? 'pi pi-check' : 'pi pi-list'"
+                  [class]="item.serialNos.length === getBatchIncrementalQty(item) ? 'p-button-sm p-button-outlined p-button-success' : 'p-button-sm p-button-outlined p-button-warning'"
+                  (click)="openBatchConsumeReturnSerialDialog(item)">
+                </button>
+              </ng-container>
+              <span *ngIf="!item.requiresSerial || getBatchIncrementalQty(item) <= 0" class="text-gray-400 text-center block">—</span>
+            </td>
+            <td class="p-2.5">
+              <input
+                pInputText
+                [(ngModel)]="item.remarks"
+                [placeholder]="t('placeholder.remarks', 'Remarks')"
+                class="w-full p-inputtext-sm" />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.cancel', 'Cancel')"
+        icon="pi pi-times"
+        class="p-button-secondary"
+        [disabled]="isSubmittingBatchConsumeReturn"
+        (click)="onCloseBatchConsumeReturnModal()">
+      </button>
+      <button
+        pButton
+        type="button"
+        [label]="batchConsumeReturnAction === 'consume' ? t('buttons.consume', 'Consume') : t('buttons.return', 'Return')"
+        [icon]="batchConsumeReturnAction === 'consume' ? 'pi pi-box' : 'pi pi-replay'"
+        [class]="batchConsumeReturnAction === 'consume' ? 'p-button-warning' : 'p-button-secondary'"
+        [loading]="isSubmittingBatchConsumeReturn"
+        [disabled]="isSubmittingBatchConsumeReturn || hasBatchConsumeReturnErrors()"
+        (click)="confirmBatchConsumeReturn()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

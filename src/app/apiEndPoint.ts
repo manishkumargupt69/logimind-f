@@ -325,16 +325,6 @@ export const VENDOR_ENDPOINTS = {
     GET_DETAIL: `vendor/details-vendor`
 };
 
-export const TRAILER_ENDPOINTS = {
-    ADD: `trailer/add-trailer`,
-    GET_ALL: `trailer/search-trailer`,
-    UPDATE: `trailer/update-trailer`,
-    DELETE: `trailer/delete-trailer`,
-    GET_DETAIL: `trailer/details-trailer`,
-    ATTACH_VEHICLE: `trailer/attach-vehicle`,
-    DETACH_VEHICLE: `trailer/detach-vehicle`
-};
-
 export const TRANSPORT_ROUTE_ENDPOINTS = {
     ADD: `transportRoute/add-transport`,
     GET_ALL: `transportRoute/search-transport`,
@@ -617,7 +607,9 @@ export const VEHICLE_ENDPOINTS = {
     GET_ALL: `vehicle/search-vehicle`,
     UPDATE: `vehicle/update-vehicle`,
     DELETE: `vehicle/delete-vehicle`,
-    GET_DETAIL: `vehicle/details-vehicle`
+    GET_DETAIL: `vehicle/details-vehicle`,
+    ATTACH_VEHICLE: `vehicle/attach-trailer`,
+    DETACH_VEHICLE: `vehicle/detach-trailer`
 };
 export const INSTRUCTION_ENDPOINTS = {
     ADD: `instruction/add-instruction`,
@@ -956,7 +948,9 @@ export const ORM_ENDPOINTS = {
     UPDATE: 'orm/update-orm',
     DELETE: 'orm/delete-orm',
     GET_DETAIL: 'orm/details-orm',
-    ORM_COMPLETE: 'onRoadMaintenance/complete-onRoadMaintenance' // PUT /{ORM.ID}
+    ORM_COMPLETE: 'onRoadMaintenance/complete-onRoadMaintenance', // PUT /{ORM.ID},
+    UPDATE_REMARK: 'onRoadMaintenance/update-remark', // onRoadMaintenance/update-remark/{id}
+    REMARK_HISTORY: 'onRoadMaintenance/remark-history',// onRoadMaintenance/remark-history/{id}
 };
 export const DAILY_FUEL_RATE_ENDPOINTS = {
     GET_ALL: 'dailyFuelRate/search-dailyFuelRate',
