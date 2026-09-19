@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import { DRIVER_COUNSELLING_ENDPOINTS, DRIVER_MASTER_ENDPOINTS,TRAILER_ENDPOINTS, VEHICLE_DAILY_KILOMETER_ENDPOINTS } from '@/apiEndPoint';
+import { DRIVER_COUNSELLING_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, VEHICLE_DAILY_KILOMETER_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-master-form',
@@ -105,7 +105,7 @@ export class MasterFormComponent implements OnInit {
           'language', 'financialYear', 'activityMaster', 'roleBasedDataSecurity', 'oda', 'systemLevel', 'job', 'access-management', 'accessManagement',
           'transport-route', 'service-network', 'branch', 'ship-point', 'driver', 'carrier', 'schedule', 'api', 'problem-type', 'product-model', 'ledgerConfig',
           'customer', 'vendor', 'billing-party', 'ghu', 'quick-code', 'prefix', 'vehicle-type', 'vehicle', 'instruction', 'employee', 'happay-master',
-          'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'trailer', 'tyre-item', 'tyre',
+          'itemGroup', 'itemSubGroup', 'department', 'stockTrasnfer', 'defaultComponent', 'PR', 'rfq', 'stock transfer', 'tyre-item', 'tyre',
           'account-head', 'account-group', 'account-sub-group', 'account', 'store', 'workEngine', 'baytransfer', 'onHand', 'po', 'trip', 'codeType', 'tripAdvanceBudgetMatrix', 'dailyFuelRate', "skill", "mechanic", "work-item-skill-mapping", "preventive-schedule", "orm", "item-work-group", "sla-master", "tripExpense", "ai-document-type"].includes(segment)
       );
 
@@ -352,15 +352,6 @@ export class MasterFormComponent implements OnInit {
               }
             }
           }
-        }
-      }
-    },
-    'trailer':{
-      endpoint: TRAILER_ENDPOINTS.GET_DETAIL,
-      payload: {
-        include: {
-          currentTyres: true,
-          horseHistory: true
         }
       }
     },
@@ -983,7 +974,6 @@ export class MasterFormComponent implements OnInit {
       'prefix': '/masterData/admin/document-numbering',
       'vehicle-type': '/masterData/fleet/vehicle-type',
       'vehicle': '/masterData/fleet/vehicle',
-      'trailer': '/masterData/fleet/trailer',
       'instruction': '/masterData/operation/instruction',
       'department': '/masterData/global/department',
       'PR': '/procurement/purchaserequisition',

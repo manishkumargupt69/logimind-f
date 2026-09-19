@@ -333,7 +333,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   // Locations & Selection
-  locationOptions: Array<{ label: string; value: string; sequence: number; segment: TripRouteSegment }> = [];
+  locationOptions: Array<{ label: string; value: string; sequence: number; segment: TripRouteSegment; disabled?: boolean }> = [];
   selectedLocation: string | null = null;
   selectedSegment = signal<TripRouteSegment | null>(null);
 
@@ -700,13 +700,27 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   private buildLocationOptions(): void {
     const segments = this.routeSegments;
+    
+    // Find active segment index
+    let activeIndex = -1;
+    for (let i = 0; i < segments.length; i++) {
+      const seg = segments[i];
+      const hasDeparted = !!seg.vehicleDepartedAt || (seg.operationEvents || []).some(e => e.eventType === 'DEPARTURE');
+      if (!hasDeparted) {
+        activeIndex = i;
+        break;
+      }
+    }
+    const effectiveActiveIndex = activeIndex === -1 ? segments.length - 1 : activeIndex;
+
     this.locationOptions = segments.map((seg, idx) => {
       const locName = seg.location || this.getRouteSegmentName(seg);
       return {
         label: `${seg.sequence || idx + 1}. ${locName}`,
         value: `${idx}_${locName}`,
         sequence: seg.sequence || idx + 1,
-        segment: seg
+        segment: seg,
+        disabled: idx !== effectiveActiveIndex
       };
     });
   }
@@ -1787,16 +1801,19 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (actionType === 'DEPARTURE' && this.isDeliveryLeg(routeSegment)) {
-      const unloadCns = routeSegment.unloadCns || [];
-      const missingPodCns = unloadCns.filter(cn => !this.isPodSubmittedForCn(cn, routeSegment));
-      if (missingPodCns.length > 0) {
-        const warnMsg = this.t(
-          'errorMessages.podMissingBeforeDeparture',
-          'Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}'
-        ).replace('{cns}', missingPodCns.map(cn => this.getConsignmentNumber(cn)).join(', '));
-        this.utilityService.showWarn(warnMsg);
-        return;
+    if (actionType === 'DEPARTURE') {
+
+      if (this.isDeliveryLeg(routeSegment)) {
+        const unloadCns = routeSegment.unloadCns || [];
+        const missingPodCns = unloadCns.filter(cn => !this.isPodSubmittedForCn(cn, routeSegment));
+        if (missingPodCns.length > 0) {
+          const warnMsg = this.t(
+            'errorMessages.podMissingBeforeDeparture',
+            'Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}'
+          ).replace('{cns}', missingPodCns.map(cn => this.getConsignmentNumber(cn)).join(', '));
+          this.utilityService.showWarn(warnMsg);
+          return;
+        }
       }
     }
 
@@ -1982,6 +1999,16 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       const alreadySaved = !!existingEvent;
       if (existingEvent?.remarks) this.tripExecutionActionForm.controls.remarks.setValue(existingEvent.remarks);
       this.tripExecutionActionForm.controls.eventDateTime.setValidators([Validators.required]);
+      
+      if (actionType === 'DEPARTURE') {
+        const events = (routeSegment as any).operationEvents || [];
+        const hasLoadOrUnload = events.some((e: any) => e.eventType === 'LOAD' || e.eventType === 'UNLOAD');
+        if (!hasLoadOrUnload) {
+          this.tripExecutionActionForm.controls.remarks.setValidators([Validators.required]);
+        }
+      }
+      this.tripExecutionActionForm.controls.remarks.updateValueAndValidity();
+
       this.tripExecutionActionForm.controls.eventDateTime.setValue(
         this.getSegmentActionDate(routeSegment, actionType) || this.maxDate
       );
@@ -2073,6 +2100,10 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     }
 
     return itemForm;
+  }
+
+  isRemarksRequired(): boolean {
+    return this.tripExecutionActionForm.controls.remarks.hasValidator(Validators.required);
   }
 
   submitTripExecutionAction(): void {
@@ -3100,6 +3131,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     this.tripExecutionActionForm.controls.eventDateTime.clearValidators();
     this.tripExecutionActionForm.controls.eventDateTime.reset(null);
     this.tripExecutionActionForm.controls.eventDateTime.updateValueAndValidity();
+    this.tripExecutionActionForm.controls.remarks.clearValidators();
     this.tripExecutionActionForm.controls.remarks.reset('');
     this.tripExecutionActionForm.controls.bulkQty.reset(null);
     this.tripExecutionActionForm.controls.bulkPodOk?.reset(false);

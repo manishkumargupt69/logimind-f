@@ -28,17 +28,6 @@ export const FLEET_ROUTES: Routes = [
     loadComponent: () => import('./service-network/service-network.component').then(m => m.ServiceNetworkComponent)
   },
   {
-    path: 'trailer',
-    data: { breadcrumb: 'Trailer Master' },
-    loadComponent: () => import('./trailer/trailer.component').then(m => m.TrailerComponent)
-  },
-  {
-    path: 'trailer/trailer-form',
-    data: { breadcrumb: 'Trailer Master Form' },
-    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-    canActivate: [FormAccessGuard]
-  },
-  {
     path: 'trip-advance-budget-matrix',
     data: { breadcrumb: 'Trip Advance Budget Matrix' },
     loadComponent: () => import('./trip-advance-budget-matrix/trip-advance-budget-matrix.component').then(m => m.TripAdvanceBudgetMatrixComponent)
