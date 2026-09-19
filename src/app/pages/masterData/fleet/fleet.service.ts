@@ -4,7 +4,6 @@ import { ApiClientService } from '@/core/api/api-client.service';
 import {
   VEHICLE_ENDPOINTS,
   DRIVER_MASTER_ENDPOINTS,
-  TRAILER_ENDPOINTS,
   SERVICE_NETWORK_ENDPOINTS,
   VEHICLE_TYPE_ENDPOINTS,
   TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS,
@@ -60,25 +59,12 @@ export class FleetService {
     return this.apiClient.delete(DRIVER_MASTER_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
 
-  // Trailer
-  getTrailer(payload: any): Observable<any> {
-    return this.apiClient.post(TRAILER_ENDPOINTS.GET_ALL, payload);
-  }
-
-  detailTrailer(id: string, payload?: any): Observable<any> {
-    return this.apiClient.post(`${TRAILER_ENDPOINTS.GET_DETAIL}/${id}`, payload);
-  }
-
-  deleteTrailer(ids: string[]): Observable<any> {
-    return this.apiClient.delete(TRAILER_ENDPOINTS.DELETE, 'api', { body: { ids } });
-  }
-
   attachTrailerVehicle(payload: any): Observable<any> {
-    return this.apiClient.post(TRAILER_ENDPOINTS.ATTACH_VEHICLE, payload);
+    return this.apiClient.post(VEHICLE_ENDPOINTS.ATTACH_VEHICLE, payload);
   }
 
   detachTrailerVehicle(payload: any): Observable<any> {
-    return this.apiClient.post(TRAILER_ENDPOINTS.DETACH_VEHICLE, payload);
+    return this.apiClient.post(VEHICLE_ENDPOINTS.DETACH_VEHICLE, payload);
   }
 
   // Service Network

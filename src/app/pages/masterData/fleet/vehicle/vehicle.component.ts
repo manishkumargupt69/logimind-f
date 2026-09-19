@@ -1,5 +1,6 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -8,6 +9,8 @@ import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { SkeletonModule } from 'primeng/skeleton';
 import { ButtonModule } from 'primeng/button';
+import { DatePickerModule } from 'primeng/datepicker';
+import { InputTextModule } from 'primeng/inputtext';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ConfirmationService } from 'primeng/api';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
@@ -18,12 +21,14 @@ import { FleetService } from '../fleet.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { TmsDatePipe } from '@/shared/pipe/tms-date.pipe';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { VEHICLE_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-vehicle',
   standalone: true,
   providers: [ConfirmationService, DatePipe],
-  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, SkeletonModule, ButtonModule, CommonModule, SortableFilterTableComponent],
+  imports: [MasterListComponent, ConfirmDialogModule, DialogModule, SkeletonModule, ButtonModule, CommonModule, SortableFilterTableComponent, FormsModule, DatePickerModule, InputTextModule, LazyDropdownComponent],
   templateUrl: './vehicle.component.html',
   styleUrl: './vehicle.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -288,6 +293,137 @@ export class VehicleComponent {
           }
         });
       },
+    });
+  }
+
+  // Attach Vehicle / Trailer Dialog State
+  showAttachDialog = false;
+  isSubmittingAttach = false;
+  selectedRowIsTrailer = false;
+  selectedRowVehicleNumber = '';
+  attachVehicleId: string | null = null;
+  attachVehicleData: any = null;
+  attachTrailerId: string | null = null;
+  attachTrailerData: any = null;
+  attachDate: Date = new Date();
+
+  vehicleDropdownEndpoint = VEHICLE_ENDPOINTS.GET_ALL;
+  vehicleDropdownPayload = {
+    sortBy: 'vehicleNumber',
+    sortOrder: 'asc',
+    filters: { trailer: false },
+    select: { id: true, vehicleNumber: true }
+  };
+
+  trailerDropdownPayload = {
+    sortBy: 'vehicleNumber',
+    sortOrder: 'asc',
+    filters: { trailer: true },
+    select: { id: true, vehicleNumber: true }
+  };
+
+  openAttachDialog(event: any) {
+    const row = Array.isArray(event) ? event[0] : event;
+    if (!row || !row.id) {
+      this.utilityService.showWarn(this.t('errorMessages.selectVehicleToAttach', 'Please select a vehicle to attach.'));
+      return;
+    }
+
+    this.selectedRowIsTrailer = !!row.trailer;
+    this.selectedRowVehicleNumber = row.vehicleNumber || '';
+    this.attachDate = new Date();
+    this.attachVehicleId = null;
+    this.attachVehicleData = null;
+    this.attachTrailerId = null;
+    this.attachTrailerData = null;
+
+    if (this.selectedRowIsTrailer) {
+      // Selected row is a Trailer -> Trailer is fixed & read-only, Vehicle dropdown is selectable (filter trailer: false)
+      this.attachTrailerId = row.id;
+      this.attachTrailerData = { id: row.id, vehicleNumber: row.vehicleNumber };
+    } else {
+      // Selected row is a Vehicle -> Vehicle is fixed & read-only, Trailer dropdown is selectable (filter trailer: true)
+      this.attachVehicleId = row.id;
+      this.attachVehicleData = { id: row.id, vehicleNumber: row.vehicleNumber };
+    }
+
+    this.showAttachDialog = true;
+  }
+
+  onAttachVehicleSelect(event: any) {
+    if (event) {
+      this.attachVehicleId = event.id || event.value || null;
+      this.attachVehicleData = event;
+    } else {
+      this.attachVehicleId = null;
+      this.attachVehicleData = null;
+    }
+  }
+
+  onAttachTrailerSelect(event: any) {
+    if (event) {
+      this.attachTrailerId = event.id || event.value || null;
+      this.attachTrailerData = event;
+    } else {
+      this.attachTrailerId = null;
+      this.attachTrailerData = null;
+    }
+  }
+
+  closeAttachDialog() {
+    this.showAttachDialog = false;
+  }
+
+  formatDateForApi(date: Date | string | null | undefined): string {
+    if (!date) return '';
+    const d = date instanceof Date ? date : new Date(date);
+    if (isNaN(d.getTime())) return '';
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const y = d.getFullYear();
+    const m = pad(d.getMonth() + 1);
+    const day = pad(d.getDate());
+    const h = pad(d.getHours());
+    const min = pad(d.getMinutes());
+    const s = pad(d.getSeconds());
+    return `${y}-${m}-${day} ${h}:${min}:${s}`;
+  }
+
+  submitAttach() {
+    if (!this.attachVehicleId) {
+      this.utilityService.showWarn(this.t('errorMessages.vehicleRequired', 'Vehicle is required.'));
+      return;
+    }
+    if (!this.attachTrailerId) {
+      this.utilityService.showWarn(this.t('errorMessages.trailerRequired', 'Trailer is required.'));
+      return;
+    }
+    if (!this.attachDate) {
+      this.utilityService.showWarn(this.t('errorMessages.dateRequired', 'Date is required.'));
+      return;
+    }
+
+    const dateStr = this.formatDateForApi(this.attachDate);
+    const payload = {
+      vehicleId: this.attachVehicleId,
+      trailerId: this.attachTrailerId,
+      date: dateStr,
+      fromDate: dateStr
+    };
+
+    this.isSubmittingAttach = true;
+    this.fleetService.attachTrailerVehicle(payload).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: (response: any) => {
+        this.isSubmittingAttach = false;
+        this.utilityService.showSuccess(response?.message || this.t('info.attachSuccess', 'Vehicle/Trailer attached successfully.'));
+        this.showAttachDialog = false;
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.isSubmittingAttach = false;
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.attachFailed', 'Failed to attach vehicle/trailer.'));
+      }
     });
   }
 

@@ -74,6 +74,11 @@ button1Label="{{ t('buttons.vehicleStatusLog', 'Vehicle Status Log') }}"
 [button1Icon]="'pi pi-file'"
 button1Tooltip="{{ t('tooltips.vehicleStatusLog', 'Vehicle Status Log') }}"
 (button1Function)="openVehicleStatus($event)"
+[button2Show]="ShowVehicleStatus"
+button2Label="{{ t('buttons.attached', 'Attached') }}"
+[button2Icon]="'pi pi-link'"
+button2Tooltip="{{ t('tooltips.attached', 'Attached') }}"
+(button2Function)="openAttachDialog($event)"
 [showAdd]="showAdd"
 [showEdit]="showEdit"
 [showDelete]="showDelete"
@@ -81,3 +86,115 @@ button1Tooltip="{{ t('tooltips.vehicleStatusLog', 'Vehicle Status Log') }}"
 [moduleName]="moduleName"
 [componentName]="componentName">
 </app-master-list>
+
+<!-- Attach Vehicle / Trailer Dialog -->
+<p-dialog
+  [(visible)]="showAttachDialog"
+  [modal]="true"
+  [style]="{ width: '480px' }"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!isSubmittingAttach"
+  (onHide)="closeAttachDialog()">
+
+  <ng-template pTemplate="header">
+    <div class="flex items-center gap-2 font-bold text-lg text-gray-800 dark:text-gray-100">
+      <i class="pi pi-link text-primary text-xl"></i>
+      <span>{{ t('dialogs.attachVehicleTrailer', 'Attach Vehicle / Trailer') }}</span>
+    </div>
+  </ng-template>
+
+  <div class="flex flex-col gap-4 py-2">
+    <!-- Vehicle Field -->
+    <div class="flex flex-col gap-1.5">
+      <label class="font-medium text-sm text-gray-700 dark:text-gray-200">
+        {{ t('label.vehicle', 'Vehicle') }} <span class="text-red-500">*</span>
+      </label>
+      <ng-container *ngIf="selectedRowIsTrailer; else fixedVehicleTpl">
+        <app-lazy-dropdown
+          [endpoint]="vehicleDropdownEndpoint"
+          [payload]="vehicleDropdownPayload"
+          optionLabel="vehicleNumber"
+          optionValue="id"
+          labelField="vehicleNumber"
+          [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')"
+          [value]="attachVehicleId"
+          [selectedOptionData]="attachVehicleData"
+          (optionSelect)="onAttachVehicleSelect($event)">
+        </app-lazy-dropdown>
+      </ng-container>
+      <ng-template #fixedVehicleTpl>
+        <input
+          type="text"
+          pInputText
+          [value]="selectedRowVehicleNumber"
+          readonly
+          class="w-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 cursor-not-allowed" />
+      </ng-template>
+    </div>
+
+    <!-- Trailer Field -->
+    <div class="flex flex-col gap-1.5">
+      <label class="font-medium text-sm text-gray-700 dark:text-gray-200">
+        {{ t('label.trailer', 'Trailer') }} <span class="text-red-500">*</span>
+      </label>
+      <ng-container *ngIf="!selectedRowIsTrailer; else fixedTrailerTpl">
+        <app-lazy-dropdown
+          [endpoint]="vehicleDropdownEndpoint"
+          [payload]="trailerDropdownPayload"
+          optionLabel="vehicleNumber"
+          optionValue="id"
+          labelField="vehicleNumber"
+          [placeholder]="t('placeholder.selectTrailer', 'Select Trailer')"
+          [value]="attachTrailerId"
+          [selectedOptionData]="attachTrailerData"
+          (optionSelect)="onAttachTrailerSelect($event)">
+        </app-lazy-dropdown>
+      </ng-container>
+      <ng-template #fixedTrailerTpl>
+        <input
+          type="text"
+          pInputText
+          [value]="selectedRowVehicleNumber"
+          readonly
+          class="w-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 cursor-not-allowed" />
+      </ng-template>
+    </div>
+
+    <!-- Date Field -->
+    <div class="flex flex-col gap-1.5">
+      <label class="font-medium text-sm text-gray-700 dark:text-gray-200">
+        {{ t('label.date', 'Date') }} <span class="text-red-500">*</span>
+      </label>
+      <p-datepicker
+        [(ngModel)]="attachDate"
+        dateFormat="dd-M-yy"
+        [showIcon]="true"
+        [showTime]="false"
+        appendTo="body"
+        styleClass="w-full">
+      </p-datepicker>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2 pt-2">
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.cancel', 'Cancel')"
+        class="p-button-outlined p-button-secondary"
+        [disabled]="isSubmittingAttach"
+        (click)="closeAttachDialog()">
+      </button>
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.submit', 'Submit')"
+        class="p-button-primary"
+        [loading]="isSubmittingAttach"
+        (click)="submitAttach()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
