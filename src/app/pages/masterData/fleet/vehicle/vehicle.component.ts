@@ -108,6 +108,8 @@ export class VehicleComponent {
         make: { select: { nameCode: true } },
         model: { select: { modelName: true } },
         emissionStandard: { select: { codeValue: true } },
+        attachedVehicle: { select: { id: true, vehicleNumber: true } },
+        attachedTrailer: { select: { id: true, vehicleNumber: true } },
         documents: true,
         gpsDevices: {
           include: {
@@ -296,16 +298,24 @@ export class VehicleComponent {
     });
   }
 
-  // Attach Vehicle / Trailer Dialog State
-  showAttachDialog = false;
-  isSubmittingAttach = false;
+  // Attach / Detach Vehicle & Trailer Dialog State
+  showAttachDetachDialog = false;
+  isSubmittingAttachDetach = false;
+  isAttachedMode = true; // true = Attach popup mode, false = Detach popup mode
+  selectedRowId: string | null = null;
   selectedRowIsTrailer = false;
   selectedRowVehicleNumber = '';
+  attachedItemName = '';
+  attachDetachButtonLabel = this.t('buttons.attachDetachTrailer', 'Attach / Detach Trailer');
+
   attachVehicleId: string | null = null;
   attachVehicleData: any = null;
   attachTrailerId: string | null = null;
   attachTrailerData: any = null;
   attachDate: Date = new Date();
+
+  detachDate: Date = new Date();
+  detachRemarks = '';
 
   vehicleDropdownEndpoint = VEHICLE_ENDPOINTS.GET_ALL;
   vehicleDropdownPayload = {
@@ -322,32 +332,84 @@ export class VehicleComponent {
     select: { id: true, vehicleNumber: true }
   };
 
-  openAttachDialog(event: any) {
+  isRowAttached(row: any): { isAttached: boolean; attachedName: string } {
+    if (!row) return { isAttached: false, attachedName: '' };
+
+    const isTrailer = !!row.trailer;
+
+    const attachedVehId = row.attachedVehicleId || row.attachedVehicle?.id;
+    const attachedVehName = row.attachedVehicleNumber || row.attachedVehicle?.vehicleNumber || (typeof row.attachedVehicle === 'string' ? row.attachedVehicle : '');
+
+    const attachedTrailerId = row.trailerId || row.attachedTrailerId || row.attachedTrailer?.id;
+    const attachedTrailerName = row.trailerNumber || row.attachedTrailerNumber || row.attachedTrailer?.vehicleNumber || row.trailer?.vehicleNumber || '';
+
+    if (isTrailer) {
+      const isAttached = !!(attachedVehId || row.attachedVehicle);
+      return { isAttached, attachedName: attachedVehName || (attachedVehId ? String(attachedVehId) : '') };
+    } else {
+      const isAttached = !!(attachedTrailerId || row.attachedTrailer || row.trailer);
+      return { isAttached, attachedName: attachedTrailerName || (attachedTrailerId ? String(attachedTrailerId) : '') };
+    }
+  }
+
+  onRowSelectionChange(event: any) {
+    const row = Array.isArray(event) ? event[0] : event;
+    if (!row) {
+      this.attachDetachButtonLabel = this.t('buttons.attachDetachTrailer', 'Attach / Detach Trailer');
+      return;
+    }
+    const { isAttached } = this.isRowAttached(row);
+    if (isAttached) {
+      this.attachDetachButtonLabel = this.t('buttons.detachTrailer', 'Detach Trailer');
+    } else {
+      this.attachDetachButtonLabel = this.t('buttons.attachTrailer', 'Attach Trailer');
+    }
+  }
+
+  openAttachDetachDialog(event: any) {
     const row = Array.isArray(event) ? event[0] : event;
     if (!row || !row.id) {
-      this.utilityService.showWarn(this.t('errorMessages.selectVehicleToAttach', 'Please select a vehicle to attach.'));
+      this.utilityService.showWarn(this.t('errorMessages.selectVehicleToAttach', 'Please select a vehicle.'));
       return;
     }
 
+    this.selectedRowId = row.id;
     this.selectedRowIsTrailer = !!row.trailer;
     this.selectedRowVehicleNumber = row.vehicleNumber || '';
     this.attachDate = new Date();
-    this.attachVehicleId = null;
-    this.attachVehicleData = null;
-    this.attachTrailerId = null;
-    this.attachTrailerData = null;
+    this.detachDate = new Date();
+    this.detachRemarks = '';
 
-    if (this.selectedRowIsTrailer) {
-      // Selected row is a Trailer -> Trailer is fixed & read-only, Vehicle dropdown is selectable (filter trailer: false)
-      this.attachTrailerId = row.id;
-      this.attachTrailerData = { id: row.id, vehicleNumber: row.vehicleNumber };
+    const { isAttached, attachedName } = this.isRowAttached(row);
+    this.attachedItemName = attachedName;
+
+    // Toggle: Currently Attached -> Detach dialog (isAttachedMode = false); Not Attached -> Attach dialog (isAttachedMode = true)
+    this.isAttachedMode = !isAttached;
+
+    if (isAttached) {
+      this.attachDetachButtonLabel = this.t('buttons.detachTrailer', 'Detach Trailer');
     } else {
-      // Selected row is a Vehicle -> Vehicle is fixed & read-only, Trailer dropdown is selectable (filter trailer: true)
-      this.attachVehicleId = row.id;
-      this.attachVehicleData = { id: row.id, vehicleNumber: row.vehicleNumber };
+      this.attachDetachButtonLabel = this.t('buttons.attachTrailer', 'Attach Trailer');
     }
 
-    this.showAttachDialog = true;
+    if (this.isAttachedMode) {
+      this.attachVehicleId = null;
+      this.attachVehicleData = null;
+      this.attachTrailerId = null;
+      this.attachTrailerData = null;
+
+      if (this.selectedRowIsTrailer) {
+        // Trailer selected -> Trailer is fixed & read-only, Vehicle dropdown is selectable (filters: trailer false)
+        this.attachTrailerId = row.id;
+        this.attachTrailerData = { id: row.id, vehicleNumber: row.vehicleNumber };
+      } else {
+        // Vehicle selected -> Vehicle is fixed & read-only, Trailer dropdown is selectable (filters: trailer true)
+        this.attachVehicleId = row.id;
+        this.attachVehicleData = { id: row.id, vehicleNumber: row.vehicleNumber };
+      }
+    }
+
+    this.showAttachDetachDialog = true;
   }
 
   onAttachVehicleSelect(event: any) {
@@ -370,8 +432,8 @@ export class VehicleComponent {
     }
   }
 
-  closeAttachDialog() {
-    this.showAttachDialog = false;
+  closeAttachDetachDialog() {
+    this.showAttachDetachDialog = false;
   }
 
   formatDateForApi(date: Date | string | null | undefined): string {
@@ -410,19 +472,56 @@ export class VehicleComponent {
       fromDate: dateStr
     };
 
-    this.isSubmittingAttach = true;
+    this.isSubmittingAttachDetach = true;
     this.fleetService.attachTrailerVehicle(payload).pipe(
       takeUntil(this.destroy$)
     ).subscribe({
       next: (response: any) => {
-        this.isSubmittingAttach = false;
+        this.isSubmittingAttachDetach = false;
         this.utilityService.showSuccess(response?.message || this.t('info.attachSuccess', 'Vehicle/Trailer attached successfully.'));
-        this.showAttachDialog = false;
+        this.showAttachDetachDialog = false;
         this.getData(this.lastPayload);
       },
       error: (err: any) => {
-        this.isSubmittingAttach = false;
+        this.isSubmittingAttachDetach = false;
         this.utilityService.showError(err?.error?.message || this.t('errorMessages.attachFailed', 'Failed to attach vehicle/trailer.'));
+      }
+    });
+  }
+
+  submitDetach() {
+    if (!this.selectedRowId) {
+      this.utilityService.showWarn(this.t('errorMessages.selectVehicleToDetach', 'Vehicle is required.'));
+      return;
+    }
+    if (!this.detachDate) {
+      this.utilityService.showWarn(this.t('errorMessages.dateRequired', 'Date is required.'));
+      return;
+    }
+
+    const dateIso = this.detachDate instanceof Date
+      ? this.detachDate.toISOString()
+      : new Date(this.detachDate).toISOString();
+
+    const payload = {
+      vehicleId: this.selectedRowId,
+      toDate: dateIso,
+      remarks: this.detachRemarks || ''
+    };
+
+    this.isSubmittingAttachDetach = true;
+    this.fleetService.detachTrailerVehicle(payload).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: (response: any) => {
+        this.isSubmittingAttachDetach = false;
+        this.utilityService.showSuccess(response?.message || this.t('info.detachSuccess', 'Trailer detached successfully.'));
+        this.showAttachDetachDialog = false;
+        this.getData(this.lastPayload);
+      },
+      error: (err: any) => {
+        this.isSubmittingAttachDetach = false;
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.detachFailed', 'Failed to detach trailer.'));
       }
     });
   }

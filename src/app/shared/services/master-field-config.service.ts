@@ -16402,12 +16402,13 @@ export class MasterFieldConfigService {
                 name: 'noOfTyresWithoutStephne',
                 label: 'label.noOfTyresWithoutStephne',
                 colClass: 'col-span-3',
+                showWhen: { field: 'productId', value: 'Tyre', matchByLabel: true },
                 placeholder: 'e.g. 5',
                 config: {
                   type: 'number',
                   editable: true,
                   validations: {
-                    required: false,
+                    required: true,
                     min: 0,
                   },
                   errorMessages: {
@@ -16420,12 +16421,13 @@ export class MasterFieldConfigService {
                 name: 'noOfStephne',
                 label: 'label.noOfStephne',
                 colClass: 'col-span-3',
+                showWhen: { field: 'productId', value: 'Tyre', matchByLabel: true },
                 placeholder: 'e.g. 5',
                 config: {
                   type: 'number',
                   editable: true,
                   validations: {
-                    required: false,
+                    required: true,
                     min: 0,
                   },
                   errorMessages: {
@@ -16438,6 +16440,7 @@ export class MasterFieldConfigService {
                 name: 'totalTyres',
                 label: 'label.totalTyres',
                 colClass: 'col-span-3',
+                showWhen: { field: 'productId', value: 'Tyre', matchByLabel: true },
                 placeholder: 'e.g. 5',
                 config: {
                   type: 'number',
@@ -16456,12 +16459,13 @@ export class MasterFieldConfigService {
                 name: 'nsd',
                 label: 'label.nsd',
                 colClass: 'col-span-3',
+                showWhen: { field: 'productId', value: 'Tyre', matchByLabel: true },
                 config: {
                   type: 'number',
                   step: 'any',
                   editable: true,
                   validations: {
-                    required: false,
+                    required: true,
                     min: 0,
                     pattern: '^\\d*(\\.\\d+)?$'
                   },
@@ -16477,10 +16481,14 @@ export class MasterFieldConfigService {
                 name: 'size',
                 label: 'label.size',
                 colClass: 'col-span-3',
+                showWhen: { field: 'productId', value: 'Tyre', matchByLabel: true },
                 config: {
                   type: 'text',
                   editable: true,
-                  validations: { required: false }
+                  validations: { required: true },
+                  errorMessages: {
+                    required: 'Size is required',
+                  }
                 },
                 placeholder: 'Enter Size'
               },
