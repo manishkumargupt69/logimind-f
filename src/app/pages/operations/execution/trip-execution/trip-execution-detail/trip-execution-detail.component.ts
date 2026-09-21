@@ -925,28 +925,10 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   isDepartureDisabled(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
-    if (!routeSegment) return false;
-    if (this.isDeliveryLeg(routeSegment)) {
-      const unloadCns = routeSegment.unloadCns || [];
-      if (unloadCns.length > 0) {
-        return unloadCns.some(cn => !this.isPodSubmittedForCn(cn, routeSegment));
-      }
-    }
     return false;
   }
 
   getDepartureTooltip(routeSegment: TripRouteSegment | null = this.selectedSegment()): string {
-    if (!routeSegment) return '';
-    if (this.isDeliveryLeg(routeSegment)) {
-      const unloadCns = routeSegment.unloadCns || [];
-      const missingCns = unloadCns.filter(cn => !this.isPodSubmittedForCn(cn, routeSegment));
-      if (missingCns.length > 0) {
-        return this.t(
-          'errorMessages.podMissingBeforeDeparture',
-          'Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}'
-        ).replace('{cns}', missingCns.map(cn => this.getConsignmentNumber(cn)).join(', '));
-      }
-    }
     return this.t('buttons.departure', 'Departure');
   }
 
@@ -1802,19 +1784,6 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     }
 
     if (actionType === 'DEPARTURE') {
-
-      if (this.isDeliveryLeg(routeSegment)) {
-        const unloadCns = routeSegment.unloadCns || [];
-        const missingPodCns = unloadCns.filter(cn => !this.isPodSubmittedForCn(cn, routeSegment));
-        if (missingPodCns.length > 0) {
-          const warnMsg = this.t(
-            'errorMessages.podMissingBeforeDeparture',
-            'Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}'
-          ).replace('{cns}', missingPodCns.map(cn => this.getConsignmentNumber(cn)).join(', '));
-          this.utilityService.showWarn(warnMsg);
-          return;
-        }
-      }
     }
 
     this.selectedSegment.set(routeSegment);
@@ -2717,19 +2686,6 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   private validateTripExecutionAction(actionInput: TripExecutionActionDialogInput): boolean {
-    if (actionInput.actionType === 'DEPARTURE' && this.isDeliveryLeg(actionInput.routeSegment)) {
-      const unloadCns = actionInput.routeSegment.unloadCns || [];
-      const missingPodCns = unloadCns.filter(cn => !this.isPodSubmittedForCn(cn, actionInput.routeSegment));
-      if (missingPodCns.length > 0) {
-        const warnMsg = this.t(
-          'errorMessages.podMissingBeforeDeparture',
-          'Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}'
-        ).replace('{cns}', missingPodCns.map(cn => this.getConsignmentNumber(cn)).join(', '));
-        this.utilityService.showWarn(warnMsg);
-        return false;
-      }
-    }
-
     if (!this.validateDateTimeOrder(actionInput)) {
       return false;
     }

@@ -724,181 +724,60 @@ export class JobSheetManagmentComponent implements OnInit {
     this.loadingMaterials = true;
     this.materials = [];
 
-    const materialPayload = {
-      page: 1,
-      limit: 100,
-      sortBy: 'createdAt',
-      sortOrder: 'desc',
-      select: {
-        issueLotDetails: {
-          select: {
-            issuedQty: true,
-            returnedQty: true,
-            rate: true,
-            amount: true,
-            lotNo: true,
-            lotId: true
-          }
-        },
-        lineNo: true,
-        id: true,
-        materialRequestId: true,
-        status: {
-          select: {
-            codeValue: true
-          }
-        },
-        returnedBy: true,
-        totalAmount: true,
-        issuedQty: true,
-        balanceQty: true,
-        issueQty: true,
-        toBeReturnedQty: true,
-        consumedQty: true,
-        approvedQty: true,
-        requiredQty: true,
-        returnedQty: true,
-        isReturned: true,
-        jobSheet: {
-          select: {
-            jobSheetNumber: true,
-            locationId: true
-          }
-        },
-        item: {
-          select: {
-            itemCode: true,
-            itemName: true,
-            id: true
-          }
-        },
-        store: {
-          select: {
-            id: true,
-            storeName: true
-          }
-        },
-        itemSubGroup: {
-          select: {
-            id: true
-          }
-        }
-      },
-      filters: { jobSheetId: selected.id }
-    };
-
-    forkJoin({
-      detail: this.jobSheetService.getJobSheetDetail(selected.id),
-      materialsAgainst: this.materialAgainstJobsheetService.getMaterialAgainstJobsheetList(materialPayload)
-    }).subscribe({
-      next: ({ detail: resDetail, materialsAgainst: resMats }) => {
+    this.jobSheetService.getJobSheetDetail(selected.id).subscribe({
+      next: (res: any) => {
         this.loadingMaterials = false;
-        const detail = resDetail?.data?.data || resDetail?.data || resDetail || {};
-        const againstList: any[] = resMats?.data?.data || resMats?.data || [];
+        const detail = res?.data?.data || res?.data || res || {};
+        if (detail.id) {
+          this.selectedJobSheetForClose = { ...this.selectedJobSheetForClose, ...detail };
+        }
         const rawMaterials: any[] = detail.materialRequirements || detail.materials || [];
-
-        const againstMap = new Map<string, any>();
-        againstList.forEach((m: any) => {
-          if (m.materialRequestId) againstMap.set(m.materialRequestId, m);
-          if (m.id) againstMap.set(m.id, m);
-          if (m.item?.id) againstMap.set(m.item.id, m);
-          if (m.itemId) againstMap.set(m.itemId, m);
-        });
 
         const isCompleted = (mat: any): boolean => {
           const code = mat?.status?.codeValue || (typeof mat?.status === 'string' ? mat.status : mat?.statusCodeValue || mat?.statusName || mat?.approvalStatus || '');
           return typeof code === 'string' && code.trim().toLowerCase() === 'completed';
         };
 
-        if (againstList.length > 0) {
-          this.materials = againstList
-            .filter((m: any) => !isCompleted(m))
-            .map((m: any) => {
-              let resolvedUomName = m.uomName || '';
-              if (!resolvedUomName && m.uom) {
-                resolvedUomName = typeof m.uom === 'object'
-                  ? (m.uom.codeValue || m.uom.id || '')
-                  : String(m.uom);
-              }
-              if (!resolvedUomName && m.item?.uom) {
-                resolvedUomName = typeof m.item.uom === 'object'
-                  ? (m.item.uom.codeValue || m.item.uom.id || '')
-                  : String(m.item.uom);
-              }
+        this.materials = rawMaterials
+          .filter((m: any) => m && m.isRemoved !== true && !isCompleted(m))
+          .map((m: any) => {
+            let resolvedUomName = m.uomName || '';
+            if (!resolvedUomName && m.uom) {
+              resolvedUomName = typeof m.uom === 'object'
+                ? (m.uom.codeValue || m.uom.nameCode || m.uom.id || '')
+                : String(m.uom);
+            }
+            if (!resolvedUomName && m.item?.uom) {
+              resolvedUomName = typeof m.item.uom === 'object'
+                ? (m.item.uom.codeValue || m.item.uom.nameCode || m.item.uom.id || '')
+                : String(m.item.uom);
+            }
 
-              const itemNameVal = m.item?.itemName || m.itemName || m.item?.nameCode || '';
-              const itemCodeVal = m.item?.itemCode || m.itemCode || m.itemId || null;
-              const issuedQty = Number(m.issuedQty) || 0;
-              const alreadyConsumedQty = Number(m.consumedQty) || 0;
-              const rawToBeReturned = Number(m.toBeReturnedQty);
-              const toBeReturnedQty = !isNaN(rawToBeReturned) && rawToBeReturned > 0
-                ? rawToBeReturned
-                : Math.max(0, Number((issuedQty - alreadyConsumedQty).toFixed(4)));
+            const itemNameVal = m.item?.nameCode || m.item?.itemName || m.itemName || m.make || '';
+            const itemCodeVal = m.item?.itemCode || m.itemCode || m.itemId || null;
+            const issuedQty = Number(m.issuedQty) || 0;
+            const alreadyConsumedQty = Number(m.consumedQty) || 0;
+            const rawToBeReturned = Number(m.toBeReturnedQty);
+            const toBeReturnedQty = !isNaN(rawToBeReturned) && rawToBeReturned >= 0
+              ? rawToBeReturned
+              : Math.max(0, Number((issuedQty - alreadyConsumedQty).toFixed(4)));
 
-              return {
-                id: m.materialRequestId || m.id,
-                materialRequestId: m.materialRequestId || m.id,
-                materialAgainstJsId: m.id,
-                itemName: itemNameVal,
-                itemCode: itemCodeVal,
-                uomName: resolvedUomName,
-                requiredQty: m.requiredQty ?? 0,
-                issuedQty: issuedQty,
-                alreadyConsumedQty: alreadyConsumedQty,
-                toBeReturnedQty: toBeReturnedQty,
-                diffQty: toBeReturnedQty,
-                consumedQty: 0,
-                status: m.status
-              };
-            });
-        } else if (rawMaterials.length > 0) {
-          this.materials = rawMaterials
-            .filter((m: any) => {
-              const matched = againstMap.get(m.id) || againstMap.get(m.materialRequestId) || againstMap.get(m.itemId) || againstMap.get(m.item?.id);
-              return !isCompleted(matched || m);
-            })
-            .map((m: any) => {
-              const matched = againstMap.get(m.id) || againstMap.get(m.materialRequestId) || againstMap.get(m.itemId) || againstMap.get(m.item?.id);
-              let resolvedUomName = m.uomName || '';
-              if (!resolvedUomName && m.uom) {
-                resolvedUomName = typeof m.uom === 'object'
-                  ? (m.uom.codeValue || m.uom.id || '')
-                  : String(m.uom);
-              }
-              if (!resolvedUomName && m.item?.uom) {
-                resolvedUomName = typeof m.item.uom === 'object'
-                  ? (m.item.uom.codeValue || m.item.uom.id || '')
-                  : String(m.item.uom);
-              }
-
-              const itemNameVal = m.itemName || m.item?.nameCode || m.item?.itemName || '';
-              const itemCodeVal = m.itemCode || m.item?.itemCode || m.itemId || null;
-              const issuedQty = Number(matched?.issuedQty ?? m.issuedQty) || 0;
-              const alreadyConsumedQty = Number(matched?.consumedQty ?? m.consumedQty) || 0;
-              const rawVal = Number(matched?.toBeReturnedQty ?? m.toBeReturnedQty);
-              const toBeReturnedQty = !isNaN(rawVal) && rawVal > 0
-                ? rawVal
-                : Math.max(0, Number((issuedQty - alreadyConsumedQty).toFixed(4)));
-
-              return {
-                id: matched?.materialRequestId || m.materialRequestId || m.id,
-                materialRequestId: matched?.materialRequestId || m.materialRequestId || m.id,
-                materialAgainstJsId: matched?.id || m.id,
-                itemName: itemNameVal,
-                itemCode: itemCodeVal,
-                uomName: resolvedUomName,
-                requiredQty: m.requiredQty ?? 0,
-                issuedQty: issuedQty,
-                alreadyConsumedQty: alreadyConsumedQty,
-                toBeReturnedQty: toBeReturnedQty,
-                diffQty: toBeReturnedQty,
-                consumedQty: 0,
-                status: matched?.status || m.status
-              };
-            });
-        } else {
-          this.materials = [];
-        }
+            return {
+              id: m.id || m.materialRequestId,
+              materialRequestId: m.materialRequestId || null,
+              materialRequirementId: m.id || null,
+              itemName: itemNameVal,
+              itemCode: itemCodeVal,
+              uomName: resolvedUomName,
+              requiredQty: m.requiredQty ?? 0,
+              issuedQty: issuedQty,
+              alreadyConsumedQty: alreadyConsumedQty,
+              toBeReturnedQty: toBeReturnedQty,
+              diffQty: toBeReturnedQty,
+              consumedQty: 0,
+              status: m.status
+            };
+          });
       },
       error: () => {
         this.loadingMaterials = false;
@@ -909,9 +788,11 @@ export class JobSheetManagmentComponent implements OnInit {
 
   getToBeReturnedQty(mat: any): number {
     if (!mat) return 0;
-    const toBeReturned = Number(mat.toBeReturnedQty);
-    if (!isNaN(toBeReturned) && toBeReturned > 0) {
-      return toBeReturned;
+    if (mat.toBeReturnedQty !== undefined && mat.toBeReturnedQty !== null) {
+      const toBeReturned = Number(mat.toBeReturnedQty);
+      if (!isNaN(toBeReturned)) {
+        return Math.max(0, toBeReturned);
+      }
     }
     const issuedQty = Number(mat.issuedQty) || 0;
     const consumedQty = Number(mat.alreadyConsumedQty ?? mat.consumedQty) || 0;
@@ -957,10 +838,23 @@ export class JobSheetManagmentComponent implements OnInit {
         const alreadyConsumed = Number(m.alreadyConsumedQty) || 0;
         const userEntered = Number(m.consumedQty) || 0;
         const totalConsumedQty = Number((alreadyConsumed + userEntered).toFixed(4));
-        return {
-          materialRequestId: m.materialRequestId || m.id,
-          consumedQty: totalConsumedQty
-        };
+
+        if (m.materialRequirementId) {
+          return {
+            id: m.materialRequirementId,
+            consumedQty: totalConsumedQty
+          };
+        } else if (m.materialRequestId) {
+          return {
+            materialRequestId: m.materialRequestId,
+            consumedQty: totalConsumedQty
+          };
+        } else {
+          return {
+            id: m.id,
+            consumedQty: totalConsumedQty
+          };
+        }
       })
     };
 
