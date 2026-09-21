@@ -10,7 +10,17 @@ export function formatToISODate(dateInput: any): string | null {
   return d.toISOString();
 }
 
-export function buildUpdatePayload(original: any, current: any) {
+export function buildUpdatePayload(
+  original: any,
+  current: any,
+  options?: {
+    ignoredKeys?: string[];
+  }
+) {
+  const ignoredKeysSet = options?.ignoredKeys && options.ignoredKeys.length > 0
+    ? new Set(options.ignoredKeys)
+    : null;
+
   const files = {
     added: [] as any[],
     removed: [] as any[],
@@ -150,6 +160,15 @@ export function buildUpdatePayload(original: any, current: any) {
       return changed ? newArr : undefined;
     }
 
+    // ---------------- DATES (Date instances) ----------------
+
+    if (oldVal instanceof Date || newVal instanceof Date) {
+      if (areDatesEqual(oldVal, newVal)) {
+        return undefined;
+      }
+      return newVal;
+    }
+
     // ---------------- OBJECT ----------------
 
     const oldIsObject =
@@ -170,6 +189,10 @@ export function buildUpdatePayload(original: any, current: any) {
       ]);
 
       for (const key of keys) {
+        if (ignoredKeysSet && ignoredKeysSet.has(key)) {
+          continue;
+        }
+
         const diff = walk(
           oldVal?.[key],
           newVal?.[key],
@@ -185,7 +208,7 @@ export function buildUpdatePayload(original: any, current: any) {
       return changed ? result : undefined;
     }
 
-    // ---------------- DATES ----------------
+    // ---------------- DATES (strings) ----------------
 
     if (areDatesEqual(oldVal, newVal)) {
       return undefined;
