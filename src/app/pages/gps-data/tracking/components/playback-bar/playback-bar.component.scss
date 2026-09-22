@@ -12,7 +12,11 @@
 
 .pb-bar {
   position: absolute;
-  bottom: 2px; left: 2px; right: 2px;
+  bottom: 6px; 
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 12px);
+  max-width: 740px;
   z-index: 800;
   background: var(--pb-surface);
   border: 2px solid var(--primary-color);
