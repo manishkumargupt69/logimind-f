@@ -21,6 +21,7 @@ import {
   TRIPSHEET_ENDPOINTS,
   HAPPAY_MASTER_ENDPOINTS,
   VEHICLE_WITHOUT_CHALLAN,
+  TYRE_MODEL_CONFIGURE_ENDPOINTS,
 } from '@/apiEndPoint';
 
 @Injectable({
@@ -228,6 +229,27 @@ export class FleetService {
 
   getVehicleWithoutChallan(payload: any): Observable<any> {
     return this.apiClient.post(VEHICLE_WITHOUT_CHALLAN.GET_VEHICLE, payload);
+  }
+
+  // Tyre Model Configure
+  getTyreModelConfigure(payload: any): Observable<any> {
+    return this.apiClient.post(TYRE_MODEL_CONFIGURE_ENDPOINTS.GET_ALL, payload);
+  }
+
+  addTyreModelConfigure(payload: unknown): Observable<unknown> {
+    return this.apiClient.post(TYRE_MODEL_CONFIGURE_ENDPOINTS.ADD, payload);
+  }
+
+  updateTyreModelConfigure(id: string, payload: unknown): Observable<unknown> {
+    return this.apiClient.put(`${TYRE_MODEL_CONFIGURE_ENDPOINTS.UPDATE}/${id}`, payload);
+  }
+
+  deleteTyreModelConfigure(id: string): Observable<any> {
+    return this.apiClient.delete(`${TYRE_MODEL_CONFIGURE_ENDPOINTS.DELETE}/${id}`);
+  }
+
+  detailTyreModelConfigure(id: string, payload?: any): Observable<any> {
+    return this.apiClient.post(`${TYRE_MODEL_CONFIGURE_ENDPOINTS.GET_DETAIL}/${id}`, payload || {});
   }
 
 }
