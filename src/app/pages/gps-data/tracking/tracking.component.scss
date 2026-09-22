@@ -149,7 +149,6 @@
 .trk-more-btn.p-button {
   font-size: 0.78rem !important;
   font-weight: 600 !important;
-  color: var(--trk-text) !important;
   padding: 0.12rem 0.45rem !important;
   .p-button-icon, .p-button-label { font-size: 0.78rem !important; }
 }
@@ -231,7 +230,8 @@
   display: flex;
   flex-direction: column;
   background: var(--trk-surface);
-  border-right: 1px solid var(--trk-border);
+  border-right: 2px solid var(--primary-color);
+  box-shadow: 3px 0 14px rgba(0,0,0,0.18);
   overflow: hidden;
   transition: width 0.25s ease, min-width 0.25s ease;
   z-index: 10;
@@ -438,7 +438,7 @@
   width: 1.7rem !important;
   height: 1.7rem !important;
   padding: 0 !important;
-  .p-button-icon { font-size: 0.8rem; color: var(--trk-text-sub); }
+  .p-button-icon { font-size: 0.8rem; }
 }
 
 // ─── Vehicle List ─────────────────────────────────────────────────────────────
@@ -639,6 +639,7 @@
     display: flex; align-items: center; justify-content: space-between;
     margin-bottom: 0.12rem; padding-bottom: 0.18rem;
     border-bottom: 1px solid #e5e7eb;
+    padding-right: 1.5rem; /* give space for the leaflet close button */
   }
 
   .trk-popup-vno {
