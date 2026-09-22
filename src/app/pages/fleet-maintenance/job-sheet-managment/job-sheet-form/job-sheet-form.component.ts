@@ -621,7 +621,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       ctrl.patchValue({
         overdueKm: overdueKmVal,
         overdueDays: overdueDaysVal,
-        dueDate: res.dueDate || null,
+        dueDate: ctrl.get('id')?.value ? (ctrl.get('dueDate')?.value || null) : (res.dueDate || null),
         dueKm: everyRunKm ? (fallbackKm + everyRunKm) : null,
         selected: isDue
       }, { emitEvent: false });
@@ -3840,18 +3840,60 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const pmPayload = this.facade.getStep3Payload(this.jobSheetForm.getRawValue(), this.store.initialValue());
     if (!pmPayload) return;
 
-    const mergedPayload = {
-      ...this.store.initialValue(),
-      ...pmPayload
-    };
+    const initialPm = this.store.initialValue()?.preventiveMaintenances || [];
+    const currentPm = pmPayload.preventiveMaintenances || [];
 
-    const updatePayload = buildUpdatePayload(this.store.initialValue(), mergedPayload);
+    const initialPmBuild = initialPm.map((item: any) => ({
+      id: item.id || null,
+      workItemId: item.workItemId || null,
+      workGroupId: item.workGroupId || null,
+      additional: item.additional ?? false,
+      isRemoved: item.isRemoved ?? false,
+      reason: item.reason || null,
+      remarks: item.remarks || '',
+      uniqueId: item.uniqueId || null,
+      mechanics: (item.mechanics || []).map((mat: any) => ({
+        id: mat.id || null,
+        mechanicId: mat.mechanicId || null,
+        workSubGroupId: mat.workSubGroupId || null,
+        workItemId: mat.workItemId || null
+      })).sort((a: any, b: any) => String(a.mechanicId).localeCompare(String(b.mechanicId)))
+    }));
+
+    const currentPmBuild = currentPm.map((item: any) => ({
+      id: item.id || null,
+      workItemId: item.workItemId || null,
+      workGroupId: item.workGroupId || null,
+      additional: item.additional ?? false,
+      isRemoved: item.isRemoved ?? false,
+      reason: item.reason || null,
+      remarks: item.remarks || '',
+      uniqueId: item.uniqueId || null,
+      mechanics: (item.mechanics || []).map((mat: any) => ({
+        id: mat.id || null,
+        mechanicId: mat.mechanicId || null,
+        workSubGroupId: mat.workSubGroupId || null,
+        workItemId: mat.workItemId || null
+      })).sort((a: any, b: any) => String(a.mechanicId).localeCompare(String(b.mechanicId)))
+    }));
+
+    const updatePayload = buildUpdatePayload(
+      { preventiveMaintenances: initialPmBuild },
+      { preventiveMaintenances: currentPmBuild },
+      {
+        ignoredKeys: [
+          'lastJobDate', 'dueDate', 'fromDate', 'toDate',
+          'lastJobKmRun', 'dueKm', 'overdueKm', 'overdueDays', 'selected'
+        ]
+      }
+    );
+
     if (!updatePayload.hasChanges && newFiles.length === 0 && !extraPayload) { onSuccess(); return; }
 
-    let finalPayload: any = { ...updatePayload.changedFields, ...(extraPayload || {}) };
-    if (newFiles.length > 0 && !finalPayload.preventiveMaintenances && pmPayload.preventiveMaintenances) {
-      finalPayload.preventiveMaintenances = pmPayload.preventiveMaintenances;
-    }
+    let finalPayload: any = {
+      preventiveMaintenances: currentPm,
+      ...(extraPayload || {})
+    };
 
     if (newFiles.length > 0) {
       const formData = new FormData();
@@ -3874,7 +3916,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     this.facade.updateJobSheet(this.store.jobSheetId()!, finalPayload).subscribe({
       next: (res: any) => {
-        this.store.initialValue.set({ ...this.store.initialValue(), ...updatePayload.changedFields });
+        this.store.initialValue.set({
+          ...this.store.initialValue(),
+          preventiveMaintenances: currentPm
+        });
 
         // Reset audioBlobs so they are not uploaded again
         this.preventiveMaintenances.controls.forEach(ctrl => {
@@ -4106,7 +4151,12 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         ...(extraPayload || {})
       };
 
-      const updatePayload = buildUpdatePayload(initVal, fullMergedPayload);
+      const updatePayload = buildUpdatePayload(initVal, fullMergedPayload, {
+        ignoredKeys: [
+          'lastJobDate', 'dueDate', 'fromDate', 'toDate',
+          'lastJobKmRun', 'dueKm', 'overdueKm', 'overdueDays', 'selected'
+        ]
+      });
       let finalFields: any = { ...updatePayload.changedFields, ...(extraPayload || {}) };
 
       if (newFiles.length > 0) {
