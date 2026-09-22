@@ -1036,7 +1036,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     row.patchValue({
       overdueKm: overdueKmVal,
       overdueDays: overdueDaysVal,
-      dueDate: res.dueDate || null,
+      dueDate: row.get('id')?.value ? (row.get('dueDate')?.value || null) : (res.dueDate || null),
       dueKm: everyRunKm ? (fallbackKm + everyRunKm) : null,
       selected: isDue
     }, { emitEvent: false });
