@@ -941,6 +941,9 @@ export class JobSheetFormService {
       itemId: string;
       isVerified?: boolean;
       verificationStatus: string;
+      currentQty?: number;
+      qty?: number;
+      serialNo?: string | null;
     }>;
   }): Observable<any> {
     return this.apiClient.post<any>(VEHICLE_TOOLS.VERIFY_TOOLS, payload);
