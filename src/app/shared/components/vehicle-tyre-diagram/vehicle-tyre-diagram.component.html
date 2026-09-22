@@ -81,7 +81,7 @@
     }
     @for (axle of trailerDualAxles; track axle.axleCode) {
     <div class="axle-section axle-diagram-section trailer-axle-section">
-      <span class="axle-label">{{ axle.label }}</span>
+      <!-- <span class="axle-label">{{ axle.label }}</span> -->
 
       <ng-container *ngTemplateOutlet="localChassisTpl"></ng-container>
 
@@ -138,7 +138,7 @@
     <!-- TRACTOR DUAL AXLES -->
     @for (axle of tractorDualAxles; track axle.axleCode) {
     <div class="axle-section axle-diagram-section">
-      <span class="axle-label">{{ axle.label }}</span>
+      <!-- <span class="axle-label">{{ axle.label }}</span> -->
 
       <ng-container *ngTemplateOutlet="localChassisTpl"></ng-container>
 
@@ -195,7 +195,7 @@
     <!-- STEERING AXLES -->
     @for (axle of steeringAxles; track axle.axleCode) {
     <div class="axle-section axle-diagram-section steering-axle-section">
-      <span class="axle-label">{{ axle.label }}</span>
+      <!-- <span class="axle-label">{{ axle.label }}</span> -->
 
       <ng-container *ngTemplateOutlet="localChassisTpl"></ng-container>
 

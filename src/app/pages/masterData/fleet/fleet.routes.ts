@@ -146,6 +146,17 @@ export const FLEET_ROUTES: Routes = [
     canActivate: [FormAccessGuard]
   },
   {
+    path: 'tyre-model-config',
+    data: { breadcrumb: 'Tyre Model Configuration' },
+    loadComponent: () => import('./tyre-model-config/tyre-model-config.component').then((m) => m.TyreModelConfigComponent)
+  },
+  {
+    path: 'tyre-model-config/tyre-model-config-form',
+    data: { breadcrumb: 'Tyre Model Configuration Form' },
+    loadComponent: () => import('./tyre-model-config/tyre-model-config-form/tyre-model-config-form.component').then((m) => m.TyreModelConfigFormComponent),
+    canActivate: [FormAccessGuard]
+  },
+  {
     path: 'vehicle-mapping',
     data: { breadcrumb: 'Customer-Vendor Vehicle Type' },
     loadComponent: () => import('./vehicle-mapping/vehicle-mapping.component').then((m) => m.VehicleMappingComponent)
