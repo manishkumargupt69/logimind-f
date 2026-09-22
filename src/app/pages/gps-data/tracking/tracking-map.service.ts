@@ -483,7 +483,7 @@ export class TrackingMapService {
   }
 
   private buildEndpointIcon(type: 'start' | 'end', color: string): L.DivIcon {
-    const label = type === 'start' ? 'S' : 'E';
+    const label = type === 'start' ? 'S' : 'D';
     return L.divIcon({
       html: `<div style="
         width: 24px; height: 24px;
