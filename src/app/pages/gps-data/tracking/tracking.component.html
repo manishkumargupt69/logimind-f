@@ -210,12 +210,6 @@
               <button
                 pButton
                 type="button"
-                [label]="isLive() ? 'Live' : 'Paused'"
-                [class]="isLive() ? 'p-button-success p-button-sm trk-live-btn trk-live-btn--on' : 'p-button-secondary p-button-sm trk-live-btn'"
-                (click)="onToggleLive()"></button>
-              <button
-                pButton
-                type="button"
                 icon="pi pi-refresh"
                 class="p-button-text p-button-sm trk-hdr-btn"
                 pTooltip="Refresh"
@@ -263,7 +257,8 @@
                     [selected]="selectedVehicle()?.id === vehicle.id"
                     (vehicleSelect)="onVehicleSelect($event)"
                     (detailOpen)="onOpenDetails($event)"
-                    (playbackOpen)="onOpenPlayback($event)" />
+                    (playbackOpen)="onOpenPlayback($event)"
+                    (liveOpen)="onToggleLive($event)" />
                 </ng-container>
               </cdk-virtual-scroll-viewport>
             }
@@ -334,6 +329,7 @@
       @if (isPlaybackMode()) {
         <app-playback-bar
           [session]="playbackSession()"
+          [vehicleNo]="selectedVehicle()?.vehicleNo"
           [isPlaying]="isPlaying()"
           [progressData]="playbackProgressData()"
           [speed]="playbackSpeed()"

@@ -41,6 +41,10 @@
           class="vcard__icon-btn" pTooltip="Playback"
           (click)="playbackOpen.emit(vehicle); $event.stopPropagation()"></button>  
 
+        <button pButton type="button" icon="pi pi-bolt"
+          class="vcard__icon-btn" pTooltip="Live Tracking"
+          (click)="liveOpen.emit(vehicle); $event.stopPropagation()"></button>
+
         <p-menu #vcMenu [model]="menuItems" [popup]="true" appendTo="body" />
         <button pButton type="button" icon="pi pi-ellipsis-v"
           class="vcard__icon-btn"

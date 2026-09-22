@@ -2,7 +2,7 @@ import {
   Component, Input, Output, EventEmitter,
   ChangeDetectionStrategy, OnChanges
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { SliderModule } from 'primeng/slider';
@@ -26,6 +26,7 @@ import { PlaybackSession, PlaybackProgress, PlaybackSpeed } from '@/pages/gps-da
 })
 export class PlaybackBarComponent implements OnChanges {
   @Input() session: PlaybackSession | null = null;
+  @Input() vehicleNo?: string;
   @Input() isPlaying = false;
   @Input() progressData: PlaybackProgress | null = null;
   @Input() speed: PlaybackSpeed = 1;
@@ -119,11 +120,7 @@ export class PlaybackBarComponent implements OnChanges {
 
   getCurrentTimestamp(): string {
     if (!this.progressData?.point) return '--:--';
-    return new Date(this.progressData.point.timestamp).toLocaleTimeString('en-IN', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit'
-    });
+    return formatDate(new Date(this.progressData.point.timestamp), 'dd-MMM-yyyy hh:mm:ss a', 'en-US');
   }
 
   getCurrentSpeed(): string {
@@ -161,23 +158,13 @@ export class PlaybackBarComponent implements OnChanges {
 
   getStartLabel(): string {
     return this.localStartDate
-      ? this.localStartDate.toLocaleString('en-IN', {
-          day: 'numeric',
-          month: 'short',
-          hour: '2-digit',
-          minute: '2-digit'
-        })
+      ? formatDate(this.localStartDate, 'dd-MMM-yyyy hh:mm a', 'en-US')
       : 'From';
   }
 
   getEndLabel(): string {
     return this.localEndDate
-      ? this.localEndDate.toLocaleString('en-IN', {
-          day: 'numeric',
-          month: 'short',
-          hour: '2-digit',
-          minute: '2-digit'
-        })
+      ? formatDate(this.localEndDate, 'dd-MMM-yyyy hh:mm a', 'en-US')
       : 'To';
   }
 }

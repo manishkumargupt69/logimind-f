@@ -429,7 +429,11 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
     this.mapService.fitAllVehicles({ fallbackToIndia: true });
   }
 
-  onToggleLive(): void { this.isLive.update(v => !v); }
+  onToggleLive(vehicle: Vehicle): void {
+    this.isLive.update(v => !v);
+    this.selectedVehicle.set(vehicle);
+    this.mapService.zoomToVehicle(vehicle);
+  }
   onToggleFilterPanel(): void { this.isFilterPanelOpen.update(v => !v); }
 
   onToggleLeftPanel(): void {

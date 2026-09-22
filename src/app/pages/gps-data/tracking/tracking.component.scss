@@ -230,7 +230,8 @@
   display: flex;
   flex-direction: column;
   background: var(--trk-surface);
-  border-right: 1px solid var(--trk-border);
+  border-right: 2px solid var(--primary-color);
+  box-shadow: 3px 0 14px rgba(0,0,0,0.18);
   overflow: hidden;
   transition: width 0.25s ease, min-width 0.25s ease;
   z-index: 10;

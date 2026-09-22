@@ -31,6 +31,7 @@ export class VehicleCardComponent implements OnInit {
   @Output() vehicleSelect = new EventEmitter<Vehicle>();
   @Output() detailOpen = new EventEmitter<Vehicle>();
   @Output() playbackOpen = new EventEmitter<Vehicle>();
+  @Output() liveOpen = new EventEmitter<Vehicle>();
 
   menuItems: MenuItem[] = [];
 
