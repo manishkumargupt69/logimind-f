@@ -48,7 +48,11 @@ export interface VehicleTool {
   itemGroupId: string;
   itemSubGroupId: string;
   serialNo?: string | null;
+  serialNos?: string[];
   quantity?: number;
+  qty?: number;
+  currentQty?: number;
+  selectedSerialNos?: string[];
   uom?: string;
   materialRequestId?: string | null;
   mrDetailId?: string | null;
@@ -117,6 +121,9 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
   @ViewChild('itemNameCol') itemNameCol!: TemplateRef<any>;
   @ViewChild('serialNoCol') serialNoCol!: TemplateRef<any>;
   @ViewChild('itemSubGroupCol') itemSubGroupCol!: TemplateRef<any>;
+  @ViewChild('quantityCol') quantityCol!: TemplateRef<any>;
+  @ViewChild('currentQtyCol') currentQtyCol!: TemplateRef<any>;
+  @ViewChild('uomCol') uomCol!: TemplateRef<any>;
   @ViewChild('statusCol') statusCol!: TemplateRef<any>;
   @ViewChild('actionCol') actionCol!: TemplateRef<any>;
 
@@ -126,6 +133,9 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
   verificationDialogVisible = false;
   currentToolIndex = 0;
   selectedVerificationStatus = 'Present';
+  currentQty = 1;
+  availableSerials: string[] = [];
+  selectedSerialNos: string[] = [];
   isVerifying = false;
 
   readonly verificationStatusOptions = [
@@ -155,9 +165,41 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
       getValue: (row: VehicleTool) => row.itemSubGroup?.itemSubGroupName || row.itemSubGroup?.nameCode || ''
     },
     {
+      key: 'quantity',
+      header: this.t('label.quantity', 'Qty'),
+      minWidth: '6rem',
+      align: 'right',
+      getValue: (row: VehicleTool) =>
+        row.quantity !== undefined && row.quantity !== null
+          ? String(row.quantity)
+          : row.qty !== undefined && row.qty !== null
+          ? String(row.qty)
+          : row.issuedQty !== undefined && row.issuedQty !== null
+          ? String(row.issuedQty)
+          : '—'
+    },
+    {
+      key: 'currentQty',
+      header: this.t('label.currentQty', 'Current Qty'),
+      minWidth: '7.5rem',
+      align: 'right',
+      getValue: (row: VehicleTool) =>
+        row.currentQty !== undefined && row.currentQty !== null
+          ? String(row.currentQty)
+          : (row.isVerified ? (row.verificationStatus === 'Missing' ? '0' : String(row.quantity ?? row.qty ?? 1)) : '—')
+    },
+    {
+      key: 'uom',
+      header: this.t('label.uom', 'UOM'),
+      minWidth: '6rem',
+      align: 'center',
+      getValue: (row: VehicleTool) => row.uom || row.item?.uom || '—'
+    },
+    {
       key: 'status',
       header: this.t('label.status', 'Status'),
       minWidth: '10rem',
+      align: 'center',
       getValue: (row: VehicleTool) => row.verificationStatus || (row.isVerified ? 'Verified' : 'Pending')
     }
   ];
@@ -165,6 +207,12 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
   get currentTool(): VehicleTool | null {
     if (!this.toolsList || this.toolsList.length === 0) return null;
     return this.toolsList[this.currentToolIndex] || null;
+  }
+
+  get totalToolQty(): number {
+    const t = this.currentTool;
+    if (!t) return 1;
+    return t.quantity ?? t.qty ?? t.issuedQty ?? 1;
   }
 
   get resolvedJobSheetId(): string | null {
@@ -178,6 +226,19 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
     const fromForm = raw && typeof raw === 'object' ? raw.value : raw;
     if (fromForm) return fromForm;
     return this.currentTool?.vehicleId || this.store?.initialValue()?.vehicleId || null;
+  }
+
+  getAvailableSerials(tool: VehicleTool | null | undefined): string[] {
+    if (!tool) return [];
+    if (Array.isArray(tool.serialNos) && tool.serialNos.length > 0) {
+      return tool.serialNos.map(s => String(s).trim()).filter(Boolean);
+    }
+    const raw = tool.serialNo || tool.serialNumber;
+    if (!raw) return [];
+    if (typeof raw === 'string') {
+      return raw.split(',').map(s => s.trim()).filter(Boolean);
+    }
+    return [String(raw)];
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -195,6 +256,9 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
       itemName: this.itemNameCol,
       serialNo: this.serialNoCol,
       itemSubGroup: this.itemSubGroupCol,
+      quantity: this.quantityCol,
+      currentQty: this.currentQtyCol,
+      uom: this.uomCol,
       status: this.statusCol
     };
     this.cdr.markForCheck();
@@ -220,6 +284,74 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
     const tool = this.currentTool;
     if (!tool) return;
     this.selectedVerificationStatus = tool.verificationStatus || 'Present';
+    const totalQty = tool.quantity ?? tool.qty ?? tool.issuedQty ?? 1;
+    this.currentQty = tool.currentQty !== undefined && tool.currentQty !== null
+      ? tool.currentQty
+      : (this.selectedVerificationStatus === 'Missing' ? 0 : totalQty);
+
+    this.availableSerials = this.getAvailableSerials(tool);
+
+    if (tool.selectedSerialNos && tool.selectedSerialNos.length > 0) {
+      this.selectedSerialNos = [...tool.selectedSerialNos];
+    } else if (this.availableSerials.length > 0) {
+      if (this.selectedVerificationStatus === 'Missing' || this.currentQty === 0) {
+        this.selectedSerialNos = [];
+      } else {
+        this.selectedSerialNos = this.availableSerials.slice(0, this.currentQty);
+      }
+    } else {
+      this.selectedSerialNos = [];
+    }
+  }
+
+  onCurrentQtyChange(newQty: number | null): void {
+    const qtyVal = Math.max(0, Math.min(Number(newQty ?? 0), this.totalToolQty));
+    this.currentQty = qtyVal;
+
+    if (qtyVal === 0) {
+      this.selectedVerificationStatus = 'Missing';
+      this.selectedSerialNos = [];
+    } else if (this.selectedVerificationStatus === 'Missing') {
+      this.selectedVerificationStatus = 'Present';
+    }
+
+    if (this.availableSerials.length > 0) {
+      if (this.selectedSerialNos.length > qtyVal) {
+        this.selectedSerialNos = this.selectedSerialNos.slice(0, qtyVal);
+      } else if (this.selectedSerialNos.length < qtyVal) {
+        const remaining = this.availableSerials.filter(s => !this.selectedSerialNos.includes(s));
+        const needed = qtyVal - this.selectedSerialNos.length;
+        this.selectedSerialNos = [...this.selectedSerialNos, ...remaining.slice(0, needed)];
+      }
+    }
+  }
+
+  onStatusChange(newStatus: string): void {
+    this.selectedVerificationStatus = newStatus;
+    if (newStatus === 'Missing') {
+      this.currentQty = 0;
+      this.selectedSerialNos = [];
+    } else if (this.currentQty === 0) {
+      this.currentQty = this.totalToolQty;
+      if (this.availableSerials.length > 0) {
+        this.selectedSerialNos = [...this.availableSerials];
+      }
+    }
+  }
+
+  toggleSerialNo(serial: string): void {
+    const idx = this.selectedSerialNos.indexOf(serial);
+    if (idx >= 0) {
+      this.selectedSerialNos.splice(idx, 1);
+    } else {
+      if (this.selectedSerialNos.length < this.currentQty) {
+        this.selectedSerialNos.push(serial);
+      } else {
+        this.utilityService.showWarn(
+          this.t('errorMessages.maxSerialsSelected', 'You can only select up to {count} serial numbers matching the Current Qty.', { count: this.currentQty })
+        );
+      }
+    }
   }
 
   goToPreviousTool(): void {
@@ -243,6 +375,13 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
     const tool = this.currentTool;
     if (!tool) return;
 
+    if (this.availableSerials.length > 0 && this.currentQty > 0 && this.selectedSerialNos.length !== this.currentQty) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectRequiredSerials', 'Please select exactly {count} present serial number(s).', { count: this.currentQty })
+      );
+      return;
+    }
+
     const jobSheetId = this.resolvedJobSheetId;
     const vehicleId = this.resolvedVehicleId;
 
@@ -259,13 +398,20 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
       return;
     }
 
+    const serialNoPayload = this.selectedSerialNos.length > 0
+      ? this.selectedSerialNos.join(', ')
+      : (tool.serialNo ?? tool.serialNumber ?? null);
+
     const payload = {
       jobSheetId,
       vehicleId,
       verifications: [
         {
           itemId,
-          verificationStatus: this.selectedVerificationStatus
+          verificationStatus: this.selectedVerificationStatus,
+          currentQty: this.currentQty,
+          qty: this.totalToolQty,
+          serialNo: serialNoPayload
         }
       ]
     };
@@ -278,6 +424,8 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
         this.isVerifying = false;
         tool.isVerified = true;
         tool.verificationStatus = this.selectedVerificationStatus;
+        tool.currentQty = this.currentQty;
+        tool.selectedSerialNos = [...this.selectedSerialNos];
         tool.verifiedAt = new Date().toISOString();
 
         this.utilityService.showSuccess(
@@ -311,20 +459,78 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
     return 'secondary';
   }
 
-  mapToToolPayload(tool: VehicleTool): JobSheetToolPayload {
-    return {
+  mapToToolPayload(tool: VehicleTool): JobSheetToolPayload[] {
+    const totalQty = tool.quantity ?? tool.qty ?? tool.issuedQty ?? 1;
+    const currentQty = tool.currentQty !== undefined && tool.currentQty !== null
+      ? Number(tool.currentQty)
+      : (tool.isVerified ? (tool.verificationStatus === 'Missing' ? 0 : Number(totalQty)) : Number(totalQty));
+    const uom = tool.uom || tool.item?.uom || '';
+    const availableSerials = this.getAvailableSerials(tool);
+    const selectedSerials = tool.selectedSerialNos && tool.selectedSerialNos.length > 0
+      ? tool.selectedSerialNos
+      : (currentQty > 0 && availableSerials.length > 0 ? availableSerials.slice(0, currentQty) : []);
+    const missingSerials = availableSerials.filter(s => !selectedSerials.includes(s));
+    const status = tool.verificationStatus || (tool.isVerified ? 'Present' : 'PENDING');
+    const isVerified = tool.isVerified !== undefined ? !!tool.isVerified : !!(tool.verificationStatus && tool.verificationStatus !== 'PENDING');
+    const verifiedAt = tool.verifiedAt || (isVerified ? new Date().toISOString() : null);
+
+    if (isVerified && currentQty < totalQty) {
+      const missingQty = totalQty - currentQty;
+      const results: JobSheetToolPayload[] = [];
+      if (currentQty > 0) {
+        results.push({
+          id: tool.id,
+          itemId: tool.itemId || tool.item?.id || '',
+          itemSubGroupId: tool.itemSubGroupId || tool.itemSubGroup?.id || '',
+          itemGroupId: tool.itemGroupId || tool.itemGroup?.id || '',
+          serialNo: selectedSerials.length > 0 ? selectedSerials.join(', ') : (tool.serialNo ?? tool.serialNumber ?? null),
+          quantity: currentQty,
+          qty: totalQty,
+          currentQty,
+          uom,
+          isVerified: true,
+          verificationStatus: status === 'Missing' ? 'Present' : status,
+          verifiedAt
+        });
+      }
+      results.push({
+        id: undefined,
+        itemId: tool.itemId || tool.item?.id || '',
+        itemSubGroupId: tool.itemSubGroupId || tool.itemSubGroup?.id || '',
+        itemGroupId: tool.itemGroupId || tool.itemGroup?.id || '',
+        serialNo: missingSerials.length > 0 ? missingSerials.join(', ') : null,
+        quantity: missingQty,
+        qty: totalQty,
+        currentQty: 0,
+        uom,
+        isVerified: true,
+        verificationStatus: 'Missing',
+        verifiedAt
+      });
+      return results;
+    }
+
+    return [{
       id: tool.id,
       itemId: tool.itemId || tool.item?.id || '',
       itemSubGroupId: tool.itemSubGroupId || tool.itemSubGroup?.id || '',
       itemGroupId: tool.itemGroupId || tool.itemGroup?.id || '',
-      serialNo: tool.serialNo ?? tool.serialNumber ?? null,
-      isVerified: tool.isVerified !== undefined ? !!tool.isVerified : !!(tool.verificationStatus && tool.verificationStatus !== 'PENDING'),
-      verificationStatus: tool.verificationStatus || (tool.isVerified ? 'Present' : 'PENDING'),
-      verifiedAt: tool.verifiedAt || (tool.isVerified ? (tool.verifiedAt || new Date().toISOString()) : null)
-    };
+      serialNo: selectedSerials.length > 0 ? selectedSerials.join(', ') : (tool.serialNo ?? tool.serialNumber ?? null),
+      quantity: currentQty,
+      qty: totalQty,
+      currentQty,
+      uom,
+      isVerified,
+      verificationStatus: status,
+      verifiedAt
+    }];
   }
 
   getMappedTools(): JobSheetToolPayload[] {
-    return (this.toolsList || []).map(t => this.mapToToolPayload(t));
+    const list: JobSheetToolPayload[] = [];
+    for (const tool of (this.toolsList || [])) {
+      list.push(...this.mapToToolPayload(tool));
+    }
+    return list;
   }
 }
