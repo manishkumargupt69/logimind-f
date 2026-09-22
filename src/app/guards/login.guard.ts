@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { CanActivate, Router, ActivatedRouteSnapshot, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { CanActivate, Router, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { AuthService } from '@/pages/auth/auth.service';
 
 @Injectable({ providedIn: 'root' })
@@ -27,14 +27,15 @@ export class LoginGuard implements CanActivate {
       state.url.startsWith('/auth/forgotpassword');
   }
 
-  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree {
+  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
     if (this.isLoggedIn()) {
       if (this.isLoggedInRecoveryAccess(route, state)) {
         return true;
       }
-      // User is already logged in, redirect to dashboard via UrlTree
+      // User is already logged in, redirect to dashboard
       const targetUrl = this.authService.isVendor() ? '/dashboards/vendor-dashboard' : '/dashboards';
-      return this.router.createUrlTree([targetUrl]);
+      this.router.navigate([targetUrl]);
+      return false;
     }
     // User is not logged in, allow access to login page
     return true;
