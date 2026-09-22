@@ -30,20 +30,20 @@
         }
 
         <button pButton type="button" icon="pi pi-map-marker"
-          class="p-button-text vcard__icon-btn" pTooltip="View on Map"
+          class="vcard__icon-btn" pTooltip="View on Map"
           (click)="vehicleSelect.emit(vehicle); $event.stopPropagation()"></button>
 
         <button pButton type="button" icon="pi pi-list"
-          class="p-button-text vcard__icon-btn" pTooltip="Journey Details"
+          class="vcard__icon-btn" pTooltip="Journey Details"
           (click)="detailOpen.emit(vehicle); $event.stopPropagation()"></button>
         
         <button pButton type="button" icon="pi pi-play-circle"
-          class="p-button-text vcard__icon-btn" pTooltip="Playback"
+          class="vcard__icon-btn" pTooltip="Playback"
           (click)="playbackOpen.emit(vehicle); $event.stopPropagation()"></button>  
 
         <p-menu #vcMenu [model]="menuItems" [popup]="true" appendTo="body" />
         <button pButton type="button" icon="pi pi-ellipsis-v"
-          class="p-button-text vcard__icon-btn"
+          class="vcard__icon-btn"
           (click)="vcMenu.toggle($event); $event.stopPropagation()"></button>
       </div>
     </div>

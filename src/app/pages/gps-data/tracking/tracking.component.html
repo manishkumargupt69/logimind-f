@@ -138,7 +138,7 @@
           type="button"
           [icon]="isFilterPanelOpen() ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
           [label]="isFilterPanelOpen() ? 'Fewer Filters' : 'More Filters'"
-          class="p-button-text p-button-plain p-button-sm trk-more-btn"
+          class="p-button-text p-button-sm trk-more-btn"
           (click)="onToggleFilterPanel()"></button>
         @if (hasActiveFilters()) {
           <button
@@ -217,7 +217,7 @@
                 pButton
                 type="button"
                 icon="pi pi-refresh"
-                class="p-button-text p-button-plain p-button-sm trk-hdr-btn"
+                class="p-button-text p-button-sm trk-hdr-btn"
                 pTooltip="Refresh"
                 tooltipPosition="bottom"
                 (click)="refreshTrackingData()">
@@ -226,7 +226,7 @@
                 pButton
                 type="button"
                 icon="pi pi-expand"
-                class="p-button-text p-button-plain p-button-sm trk-hdr-btn"
+                class="p-button-text p-button-sm trk-hdr-btn"
                 pTooltip="Fit All"
                 tooltipPosition="bottom"
                 (click)="onFitAll()"></button>
@@ -234,7 +234,7 @@
                 pButton
                 type="button"
                 icon="pi pi-download"
-                class="p-button-text p-button-plain p-button-sm trk-hdr-btn"
+                class="p-button-text p-button-sm trk-hdr-btn"
                 pTooltip="Export"
                 tooltipPosition="bottom"
                 (click)="downloadTrackingData()"></button>
