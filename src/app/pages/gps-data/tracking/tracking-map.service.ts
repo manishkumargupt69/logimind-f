@@ -220,7 +220,11 @@ export class TrackingMapService {
     }).addTo(this.map);
 
     if (this.map && this.playbackPolylineFull) {
-      this.map.fitBounds(this.playbackPolylineFull.getBounds(), { padding: [60, 60] });
+      setTimeout(() => {
+        if (!this.map || !this.playbackPolylineFull) return;
+        this.map.invalidateSize();
+        this.map.fitBounds(this.playbackPolylineFull.getBounds(), { padding: [60, 60] });
+      }, 350);
     }
 
     // Arrow markers along route

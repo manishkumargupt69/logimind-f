@@ -97,7 +97,7 @@ export class VehicleCardComponent implements OnInit {
       case 'Geofence':   return 'pi-map';
       case 'Ignition':   return 'pi-bolt';
       case 'Stoppage':   return 'pi-stop-circle';
-      case 'Offline':    return 'pi-wifi';
+      case 'Offline':    return 'pi-times-circle';
       case 'Idle':       return 'pi-pause';
       default:           return 'pi-bell';
     }
