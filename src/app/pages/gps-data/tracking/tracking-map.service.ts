@@ -339,8 +339,11 @@ export class TrackingMapService {
     const totalKm = this.cumulativeDistances[this.cumulativeDistances.length - 1] ?? 0;
     const coveredKm = parseFloat((this.cumulativeDistances[idx] ?? 0).toFixed(2));
 
+    const nextPt = this.playbackSession.points[Math.min(idx + 1, this.playbackSession.points.length - 1)];
+    const angle = this.bearing(pt.lat, pt.lng, nextPt.lat, nextPt.lng);
+
     this.playbackMarker?.setLatLng([pt.lat, pt.lng]);
-    this.playbackMarker?.setIcon(this.buildPlaybackTruckIcon(pt.speed, pt.eventType, 0));
+    this.playbackMarker?.setIcon(this.buildPlaybackTruckIcon(pt.speed, pt.eventType, angle));
 
     const traveled: [number, number][] = this.playbackSession.points
       .slice(0, idx + 1).map(p => [p.lat, p.lng]);
