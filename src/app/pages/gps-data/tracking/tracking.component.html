@@ -1,17 +1,9 @@
 <div class="trk-page">
   <div class="trk-filter-bar">
-    <div class="trk-filter-row">
-      <div class="trk-filter-field">
-        <label class="trk-filter-lbl">Vehicle Number</label>
-        <input
-          pInputText
-          class="trk-filter-input"
-          placeholder="Enter Vehicle Number"
-          [ngModel]="vehicleNoInput()"
-          (ngModelChange)="onVehicleNoInput($event)" />
-      </div>
-      <div class="trk-filter-field">
-        <label class="trk-filter-lbl">Customer Name</label>
+    @if (isFilterPanelOpen()) {
+      <div class="trk-filter-row">
+        <div class="trk-filter-field">
+          <label class="trk-filter-lbl">Customer Name</label>
         <p-dropdown
           [options]="ddCustomers()"
           [ngModel]="filter().customerName"
@@ -59,8 +51,9 @@
           placeholder="All"
           styleClass="trk-filter-dd"
           appendTo="body" />
+        </div>
       </div>
-    </div>
+    }
 
     @if (isFilterPanelOpen()) {
       <div class="trk-filter-row trk-filter-row--secondary">
@@ -136,9 +129,9 @@
         <button
           pButton
           type="button"
-          [icon]="isFilterPanelOpen() ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
-          [label]="isFilterPanelOpen() ? 'Fewer Filters' : 'More Filters'"
-          class="p-button-text p-button-sm trk-more-btn"
+          [icon]="isFilterPanelOpen() ? 'pi pi-chevron-up' : 'pi pi-filter'"
+          [label]="isFilterPanelOpen() ? 'Hide Filters' : 'Show Filters'"
+          class="p-button-outlined p-button-sm trk-more-btn"
           (click)="onToggleFilterPanel()"></button>
         @if (hasActiveFilters()) {
           <button
@@ -146,7 +139,7 @@
             type="button"
             icon="pi pi-filter-slash"
             label="Clear All"
-            class="p-button-text p-button-danger p-button-sm"
+            class="p-button-outlined p-button-danger p-button-sm"
             (click)="onClearFilters()"></button>
         }
       </div>
@@ -200,12 +193,15 @@
           </div>
 
           <div class="trk-list-header">
-            <span class="trk-list-count">
-              <strong>{{ filteredVehicles().length }}</strong> Vehicles
-              @if (filteredVehicles().length !== allVehicles().length) {
-                <span class="trk-list-total"> / {{ allVehicles().length }}</span>
-              }
-            </span>
+
+            <div class="trk-list-search">
+              <input
+                pInputText
+                class="p-inputtext-sm"
+                placeholder="Search Vehicle No"
+                [ngModel]="vehicleNoInput()"
+                (ngModelChange)="onVehicleNoInput($event)" />
+            </div>
             <div class="trk-list-actions">
               <button
                 pButton
