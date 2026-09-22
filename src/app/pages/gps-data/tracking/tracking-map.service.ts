@@ -22,6 +22,8 @@ export class TrackingMapService {
   private playbackMarker: L.Marker | null = null;
   private playbackPolylineFull: L.Polyline | null = null;
   private playbackPolylineCovered: L.Polyline | null = null;
+  private startPointMarker: L.Marker | null = null;
+  private endPointMarker: L.Marker | null = null;
   private arrowMarkers: L.Marker[] = [];
   private playbackTimer: ReturnType<typeof setInterval> | null = null;
   private currentPointIndex = 0;
@@ -225,6 +227,20 @@ export class TrackingMapService {
     this.addRouteArrows(session.points);
 
     const firstPt = session.points[0];
+    const lastPt = session.points[session.points.length - 1];
+
+    this.startPointMarker = L.marker([firstPt.lat, firstPt.lng], {
+      icon: this.buildEndpointIcon('start', '#16a34a'), // Green
+      zIndexOffset: 200,
+      interactive: false
+    }).addTo(this.map);
+
+    this.endPointMarker = L.marker([lastPt.lat, lastPt.lng], {
+      icon: this.buildEndpointIcon('end', '#dc2626'), // Red
+      zIndexOffset: 200,
+      interactive: false
+    }).addTo(this.map);
+
     this.playbackMarker = L.marker([firstPt.lat, firstPt.lng], {
       icon: this.buildPlaybackTruckIcon(firstPt.speed, firstPt.eventType, 0),
       zIndexOffset: 1000
@@ -368,6 +384,8 @@ export class TrackingMapService {
     this.playbackMarker?.remove(); this.playbackMarker = null;
     this.playbackPolylineFull?.remove(); this.playbackPolylineFull = null;
     this.playbackPolylineCovered?.remove(); this.playbackPolylineCovered = null;
+    this.startPointMarker?.remove(); this.startPointMarker = null;
+    this.endPointMarker?.remove(); this.endPointMarker = null;
     this.arrowMarkers.forEach(m => m.remove());
     this.arrowMarkers = [];
   }
@@ -456,6 +474,29 @@ export class TrackingMapService {
       iconSize: [68, 44],
       iconAnchor: [34, 22],
       className: config.className
+    });
+  }
+
+  private buildEndpointIcon(type: 'start' | 'end', color: string): L.DivIcon {
+    const label = type === 'start' ? 'S' : 'E';
+    return L.divIcon({
+      html: `<div style="
+        width: 24px; height: 24px;
+        background-color: ${color};
+        color: white;
+        border: 2px solid white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-family: sans-serif;
+        font-size: 13px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      ">${label}</div>`,
+      iconSize: [24, 24],
+      iconAnchor: [12, 12],
+      className: 'endpoint-marker'
     });
   }
 
