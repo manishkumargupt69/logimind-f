@@ -73,7 +73,14 @@ export class PlaybackBarComponent implements OnChanges {
       return;
     }
 
-    (this.progressData?.progress ?? 0) > 0 ? this.resumeClicked.emit() : this.playClicked.emit();
+    const currentProgress = this.progressData?.progress ?? 0;
+    if (currentProgress >= 100) {
+      this.playClicked.emit();
+    } else if (currentProgress > 0) {
+      this.resumeClicked.emit();
+    } else {
+      this.playClicked.emit();
+    }
   }
 
   onStop(): void {

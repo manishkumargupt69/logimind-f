@@ -297,8 +297,9 @@ export class TrackingMapService {
       if (!this.playbackSession) { this.stopPlayback(); return; }
 
       const len = this.playbackSession.points.length;
-      if (this.currentPointIndex >= len) {
-        this.stopPlayback();
+      if (this.currentPointIndex >= len - 1) {
+        this.currentPointIndex = len - 1;
+        this.pausePlayback();
         this.ngZone.run(() => this.onPlaybackEndCb?.());
         return;
       }

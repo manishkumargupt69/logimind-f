@@ -85,6 +85,10 @@
           inputStyleClass="pb-cal-input"
         />
       </div>
+
+      <button pButton type="button" icon="pi pi-refresh"
+        class="pb-action-btn pb-load-btn" style="margin-left: -0.5rem"
+        pTooltip="Load Data" (click)="onLoad()"></button>
     </div>
     
     <div class="pb-middle-right">
@@ -105,10 +109,6 @@
   <!-- Row 3: Controls, Slider, Speed -->
   <div class="pb-footer-row">
     <div class="pb-header-controls">
-      <button pButton type="button" icon="pi pi-refresh"
-        class="pb-action-btn pb-load-btn"
-        pTooltip="Load" (click)="onLoad()"></button>
-
       <button pButton type="button" icon="pi pi-stop-circle"
         class="pb-action-btn pb-ctrl-btn"
         pTooltip="Stop" [disabled]="!session" (click)="onStop()"></button>
