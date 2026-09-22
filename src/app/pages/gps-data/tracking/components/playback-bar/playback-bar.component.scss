@@ -212,17 +212,21 @@
 }
 
 .pb-action-btn.p-button {
-  width: 1.55rem !important;
-  height: 1.55rem !important;
-  min-width: 1.55rem !important;
+  width: 1.45rem !important;
+  height: 1.45rem !important;
+  min-width: 1.45rem !important;
+  min-height: 1.45rem !important;
   padding: 0 !important;
   border-radius: 50% !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
+  flex-shrink: 0 !important;
+  overflow: hidden !important;
+  outline: none !important;
 
   .p-button-icon {
-    font-size: 0.82rem !important;
+    font-size: 0.78rem !important;
     line-height: 1 !important;
     margin: 0 !important;
   }

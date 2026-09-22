@@ -9,16 +9,16 @@
     <div class="pb-header-right">
       <div class="pb-header-controls">
         <button pButton type="button" icon="pi pi-refresh"
-          class="p-button-sm p-button-outlined pb-action-btn pb-load-btn"
+          class="pb-action-btn pb-load-btn"
           pTooltip="Load" (click)="onLoad()"></button>
 
         <button pButton type="button" icon="pi pi-stop-circle"
-          class="p-button-text p-button-plain pb-action-btn pb-ctrl-btn"
+          class="pb-action-btn pb-ctrl-btn"
           pTooltip="Stop" [disabled]="!session" (click)="onStop()"></button>
           
         <button pButton type="button"
           [icon]="isPlaying ? 'pi pi-pause-circle' : 'pi pi-play-circle'"
-          class="p-button-sm pb-action-btn pb-play-btn"
+          class="pb-action-btn pb-play-btn"
           [class.pb-play-btn--playing]="isPlaying"
           [pTooltip]="isPlaying ? 'Pause' : 'Play'"
           [disabled]="!session"
