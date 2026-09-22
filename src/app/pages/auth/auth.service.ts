@@ -78,7 +78,7 @@ export class AuthService {
     this.commonFunctionService.clearProfileImage();
     this.sessionFacade.saveLoginInfo(loginInfo);
     this.sessionFacade.saveUserData(loginInfo.userData);
-    
+    this.authSync.broadcastLogin(loginInfo);
     // Open SSE connection for server-triggered logout (authenticated users only).
     this.authSync.initSse(loginInfo.token);
     this.syncLanguageFrameworkFromLoginInfo(loginInfo);
@@ -103,13 +103,7 @@ export class AuthService {
         loginInfo.userData.defaultRoleName, // string
         loginInfo.userData.defaultRole // object with roleId, roleComponent
       );
-      
-      // Wait for IndexedDB write to complete so other tabs can safely read it on reload
-      await this.roleManagementService.flushPermissionContext();
     }
-
-    // Broadcast login to other tabs ONLY AFTER local storage and IndexedDB are fully populated
-    this.authSync.broadcastLogin(loginInfo);
 
     if (!loginInfo?.userData?.profilePic) {
       return;
