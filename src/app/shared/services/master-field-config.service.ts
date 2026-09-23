@@ -17809,6 +17809,7 @@ export class MasterFieldConfigService {
                   },
                   optionLabel: 'label',
                   optionValue: 'value',
+                  searchPayloadKey: 'hsnSacCode',
                   responseTransform: (response: any) => {
                     const options = response.data?.data?.flatMap((item: any) => item || {}) || [];
                     return options.map((option: any) => ({
