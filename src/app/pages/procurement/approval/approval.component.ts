@@ -949,7 +949,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       this.moduleName,
       this.componentName
     );
-    this.showView = permissions.includes('read');
+    this.showView = false;
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
