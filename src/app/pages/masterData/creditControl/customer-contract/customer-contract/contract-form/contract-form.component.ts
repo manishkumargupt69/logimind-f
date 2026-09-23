@@ -2549,6 +2549,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
             buyCompanyId: null
         });
         this.selectedBuyCompanyName = '';
+        if (this.isTypeSell()) {
+            this.loadCustomers(undefined, true);
+        }
     }
 
     onChangeBuyType() {
@@ -2625,13 +2628,17 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
                 }
             });
     }
-    loadCustomers(id?: string) {
+    loadCustomers(id?: string, forceLoadAll: boolean = false) {
         const customerId = id || this.selectedContract?.customerId;
-        if (!customerId) {
+        
+        if (!customerId && !forceLoadAll) {
             this.customers = [];
             return;
         }
-        this.creditControlService.getCustomer({ filters: { id: customerId }, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' }).subscribe((res: any) => {
+
+        const filters: any = customerId ? { id: customerId } : {};
+
+        this.creditControlService.getCustomer({ filters, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' }).subscribe((res: any) => {
             this.customers = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id }));
         });
     }
