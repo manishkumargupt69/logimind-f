@@ -39,7 +39,7 @@
 
   &__header { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; }
   &__header-main { display: flex; align-items: center; gap: 0.3rem; min-width: 0; }
-  &__header-actions { display: flex; align-items: center; gap: 0.1rem; }
+  &__header-actions { display: flex; align-items: center; gap: 0.2rem; }
 
   &__vno {
     font-size: 0.85rem; font-weight: 800; font-family: 'Roboto Mono', monospace; color: var(--vc-text);
@@ -117,9 +117,11 @@
   }
 
   &__icon-btn.p-button {
-    width: 1.35rem !important; height: 1.35rem !important; padding: 0 !important;
-    color: var(--vc-text-sub) !important;
-    .p-button-icon { font-size: 0.75rem; }
+    width: 1.5rem !important; height: 1.5rem !important; padding: 0 !important;
+    min-width: 1.5rem !important; min-height: 1.5rem !important;
+    max-width: 1.5rem !important; max-height: 1.5rem !important;
+    border-radius: 4px !important;
+    .p-button-icon { font-size: 0.85rem; }
   }
 }
 

@@ -153,7 +153,15 @@ export const PRODUCT_MODEL_ENDPOINTS = {
     UPDATE: `productModel/update-productModel`,
     DELETE: `productModel/delete-productModel`,
     GET_DETAIL: `productModel/details-productModel`
-}
+};
+
+export const TYRE_MODEL_CONFIGURE_ENDPOINTS = {
+    ADD: `tyreModelConfigure/add-tyreModelConfigure`,
+    GET_ALL: `tyreModelConfigure/search-tyreModelConfigure`,
+    UPDATE: `tyreModelConfigure/update-tyreModelConfigure`,
+    DELETE: `tyreModelConfigure/delete-tyreModelConfigure`,
+    GET_DETAIL: `tyreModelConfigure/details-tyreModelConfigure`
+};
 export const LEDGER_CONFIG_ENDPOINTS = {
     ADD: `/ledgerConfiguration/add-ledgerConfiguration`,
     GET_ALL: `/ledgerConfiguration/search-ledgerConfiguration`,
