@@ -76,6 +76,26 @@
     <span>{{ tool.itemSubGroup?.itemSubGroupName || tool.itemSubGroup?.nameCode || '—' }}</span>
   </ng-template>
 
+  <ng-template #quantityCol let-tool>
+    <span class="font-semibold text-color">
+      {{ tool.quantity !== undefined && tool.quantity !== null ? tool.quantity : (tool.qty !== undefined && tool.qty !== null ? tool.qty : (tool.issuedQty !== undefined && tool.issuedQty !== null ? tool.issuedQty : '—')) }}
+    </span>
+  </ng-template>
+
+  <ng-template #currentQtyCol let-tool>
+    <span
+      class="font-semibold"
+      [ngClass]="tool.isVerified && tool.currentQty !== undefined && tool.currentQty < (tool.quantity || tool.qty || 1) ? 'text-amber-600 font-bold' : 'text-color'">
+      {{ tool.currentQty !== undefined && tool.currentQty !== null ? tool.currentQty : (tool.isVerified ? (tool.verificationStatus === 'Missing' ? 0 : (tool.quantity || tool.qty || 1)) : '—') }}
+    </span>
+  </ng-template>
+
+  <ng-template #uomCol let-tool>
+    <span class="text-color-secondary font-medium">
+      {{ tool.uom || tool.item?.uom || '—' }}
+    </span>
+  </ng-template>
+
   <ng-template #statusCol let-tool>
     <p-tag
       *ngIf="tool.isVerified || (tool.verificationStatus && tool.verificationStatus !== 'PENDING')"
@@ -159,7 +179,7 @@
             <div class="meta-cell">
               <span class="meta-label">{{ t('label.equipmentQuantity', 'Equipment Quantity') }}</span>
               <div class="meta-value">
-                <span>{{ currentTool.quantity || 1 }}</span>
+                <span>{{ currentTool.quantity ?? currentTool.issuedQty ?? 1 }}</span>
                 <span class="text-xs text-color-secondary font-medium ml-1">
                   {{ currentTool.uom || currentTool.item?.uom || '' }}
                 </span>
@@ -206,6 +226,7 @@
           <span>{{ t('label.verificationDetails', 'Verification Details') }}</span>
         </div>
 
+        <!-- Verification Status -->
         <div class="input-group-field mt-1">
           <label class="field-title">
             {{ t('label.verificationStatus', 'Verification Status') }} <span class="text-red-500">*</span>
@@ -213,6 +234,7 @@
           <p-dropdown
             [options]="verificationStatusOptions"
             [(ngModel)]="selectedVerificationStatus"
+            (onChange)="onStatusChange($event.value)"
             optionLabel="label"
             optionValue="value"
             [placeholder]="t('placeholder.selectStatus', 'Select Status')"
@@ -220,6 +242,72 @@
             [appendTo]="'body'"
             styleClass="w-full">
           </p-dropdown>
+        </div>
+
+        <!-- Current Qty Input -->
+        <div class="input-group-field mt-3">
+          <div class="flex justify-content-between align-items-center mb-1">
+            <label class="field-title m-0">
+              {{ t('label.currentQty', 'Current Qty') }} <span class="text-red-500">*</span>
+            </label>
+            <span class="text-xs text-color-secondary font-medium">
+              {{ t('label.issuedQty', 'Issued') }}: {{ totalToolQty }} {{ currentTool.uom || currentTool.item?.uom || '' }}
+            </span>
+          </div>
+          <p-inputNumber
+            [(ngModel)]="currentQty"
+            (ngModelChange)="onCurrentQtyChange($event)"
+            [min]="0"
+            [max]="totalToolQty"
+            [disabled]="isReadOnly || isVerifying || selectedVerificationStatus === 'Missing'"
+            [showButtons]="true"
+            buttonLayout="horizontal"
+            spinnerMode="horizontal"
+            decrementButtonClass="p-button-secondary p-button-outlined"
+            incrementButtonClass="p-button-secondary p-button-outlined"
+            incrementButtonIcon="pi pi-plus"
+            decrementButtonIcon="pi pi-minus"
+            styleClass="w-full"
+            inputStyleClass="text-center font-bold">
+          </p-inputNumber>
+          <small *ngIf="currentQty < totalToolQty && selectedVerificationStatus !== 'Missing'" class="text-amber-600 block mt-1">
+            <i class="pi pi-info-circle mr-1 text-xs"></i>
+            {{ t('info.lessQtyMissingNotice', '{missingCount} item(s) will be marked as Missing.', { missingCount: totalToolQty - currentQty }) }}
+          </small>
+        </div>
+
+        <!-- Serial Numbers Selection (when available) -->
+        <div *ngIf="availableSerials.length > 0" class="input-group-field mt-3">
+          <div class="flex justify-content-between align-items-center mb-1">
+            <label class="field-title m-0">
+              {{ t('label.presentSerialNumbers', 'Present Serial Numbers') }}
+              <span *ngIf="currentQty > 0" class="text-red-500">*</span>
+            </label>
+            <span class="text-xs font-semibold" [ngClass]="selectedSerialNos.length === currentQty ? 'text-green-600' : 'text-amber-600'">
+              {{ selectedSerialNos.length }} / {{ currentQty }} {{ t('label.selected', 'Selected') }}
+            </span>
+          </div>
+
+          <div *ngIf="currentQty === 0" class="text-xs text-color-secondary py-1">
+            {{ t('info.allSerialsMarkedMissing', 'Quantity is 0. All serial numbers are marked as Missing.') }}
+          </div>
+
+          <div *ngIf="currentQty > 0" class="serial-chips-box">
+            <button
+              *ngFor="let serial of availableSerials"
+              type="button"
+              class="serial-chip-btn"
+              [class.is-selected]="selectedSerialNos.includes(serial)"
+              [disabled]="isReadOnly || isVerifying || (!selectedSerialNos.includes(serial) && selectedSerialNos.length >= currentQty)"
+              (click)="toggleSerialNo(serial)">
+              <i [class]="selectedSerialNos.includes(serial) ? 'pi pi-check' : 'pi pi-circle'"></i>
+              <span>{{ serial }}</span>
+            </button>
+          </div>
+          <small *ngIf="currentQty > 0 && selectedSerialNos.length !== currentQty" class="text-amber-600 block mt-1">
+            <i class="pi pi-exclamation-triangle mr-1 text-xs"></i>
+            {{ t('info.selectExactSerials', 'Please select exactly {count} serial number(s) present.', { count: currentQty }) }}
+          </small>
         </div>
       </div>
     </div>
@@ -260,7 +348,7 @@
             [label]="t('buttons.verify', 'Verify')"
             class="p-button-success p-button-sm footer-verify-btn"
             [loading]="isVerifying"
-            [disabled]="isReadOnly || !selectedVerificationStatus"
+            [disabled]="isReadOnly || !selectedVerificationStatus || (availableSerials.length > 0 && currentQty > 0 && selectedSerialNos.length !== currentQty)"
             (click)="verifyCurrentTool()">
           </button>
         </div>

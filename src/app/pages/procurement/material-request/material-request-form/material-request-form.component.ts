@@ -994,7 +994,7 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
             data?.statusName ||
             '';
         const normalized = String(statusVal).trim().toLowerCase().replace(/[\s_-]+/g, ' ');
-        if (['submitted', 'approved'].includes(normalized)) {
+        if (normalized && normalized !== 'draft') {
             this.isReadOnly = true;
         }
 

@@ -125,8 +125,28 @@ export class ItemComponent implements OnDestroy {
         hsnSacCode: { select: { hsnSacCode: true } },
         usedInItemCode: { select: { nameCode: true } },
         account: { select: { accountLedgerName: true } },
-        workGroup: { select: { itemWorkGroupName: true } },
-        workSubGroup: { select: { itemWorkSubGroupName: true } },
+        workGroup:
+        {
+            "select": {
+                "id": true,
+                "itemWorkGroup": {
+                    "select": {
+                        "id": true,
+                        "codeValue": true
+                    }
+                }
+            }
+        },
+        workSubGroup:
+        {
+            "select": {
+                "itemWorkSubGroup": {
+                    "select": {
+                        "codeValue": true
+                    }
+                }
+            }
+        },
         afterUse: { select: { codeValue: true } },
         preferredVendor: { select: { nameCode: true } },
         asset: { select: { codeValue: true } },
