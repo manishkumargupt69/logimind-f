@@ -718,16 +718,85 @@ export class JobSheetFacadeService {
     );
   }
 
+  getAvailableSerials(tool: any): string[] {
+    if (!tool) return [];
+    if (Array.isArray(tool.serialNos) && tool.serialNos.length > 0) {
+      return tool.serialNos.map((s: any) => String(s).trim()).filter(Boolean);
+    }
+    const raw = tool.serialNo || tool.serialNumber;
+    if (!raw) return [];
+    if (typeof raw === 'string') {
+      return raw.split(',').map((s: string) => s.trim()).filter(Boolean);
+    }
+    return [String(raw)];
+  }
+
   getStepToolsPayload(toolsList: any[]): { tools: JobSheetToolPayload[] } {
-    const tools: JobSheetToolPayload[] = (toolsList || []).map((tool: any) => ({
-      itemId: tool.itemId || tool.item?.id,
-      itemSubGroupId: tool.itemSubGroupId || tool.itemSubGroup?.id,
-      itemGroupId: tool.itemGroupId || tool.itemGroup?.id,
-      serialNo: tool.serialNo ?? tool.serialNumber ?? null,
-      isVerified: tool.isVerified !== undefined ? !!tool.isVerified : !!(tool.verificationStatus && tool.verificationStatus !== 'PENDING'),
-      verificationStatus: tool.verificationStatus || (tool.isVerified ? 'Present' : 'PENDING'),
-      verifiedAt: tool.verifiedAt || (tool.isVerified ? (tool.verifiedAt || new Date().toISOString()) : null)
-    }));
+    const tools: JobSheetToolPayload[] = [];
+    for (const tool of (toolsList || [])) {
+      const totalQty = tool.qty ?? tool.quantity ?? tool.issuedQty ?? 1;
+      const currentQty = tool.currentQty !== undefined && tool.currentQty !== null
+        ? Number(tool.currentQty)
+        : (tool.isVerified ? (tool.verificationStatus === 'Missing' ? 0 : Number(totalQty)) : Number(totalQty));
+      const uom = tool.uom || tool.item?.uom || '';
+      const availableSerials = this.getAvailableSerials(tool);
+      const selectedSerials = tool.selectedSerialNos && tool.selectedSerialNos.length > 0
+        ? tool.selectedSerialNos
+        : (currentQty > 0 && availableSerials.length > 0 ? availableSerials.slice(0, currentQty) : []);
+      const missingSerials = availableSerials.filter((s: string) => !selectedSerials.includes(s));
+      const status = tool.verificationStatus || (tool.isVerified ? 'Present' : 'PENDING');
+      const isVerified = tool.isVerified !== undefined ? !!tool.isVerified : !!(tool.verificationStatus && tool.verificationStatus !== 'PENDING');
+      const verifiedAt = tool.verifiedAt || (isVerified ? new Date().toISOString() : null);
+
+      if (isVerified && currentQty < totalQty) {
+        const missingQty = totalQty - currentQty;
+        if (currentQty > 0) {
+          tools.push({
+            id: tool.id,
+            itemId: tool.itemId || tool.item?.id,
+            itemSubGroupId: tool.itemSubGroupId || tool.itemSubGroup?.id,
+            itemGroupId: tool.itemGroupId || tool.itemGroup?.id,
+            serialNo: selectedSerials.length > 0 ? selectedSerials.join(', ') : (tool.serialNo ?? tool.serialNumber ?? null),
+            quantity: currentQty,
+            qty: totalQty,
+            currentQty,
+            uom,
+            isVerified: true,
+            verificationStatus: status === 'Missing' ? 'Present' : status,
+            verifiedAt
+          });
+        }
+        tools.push({
+          id: undefined,
+          itemId: tool.itemId || tool.item?.id,
+          itemSubGroupId: tool.itemSubGroupId || tool.itemSubGroup?.id,
+          itemGroupId: tool.itemGroupId || tool.itemGroup?.id,
+          serialNo: missingSerials.length > 0 ? missingSerials.join(', ') : null,
+          quantity: missingQty,
+          qty: totalQty,
+          currentQty: 0,
+          uom,
+          isVerified: true,
+          verificationStatus: 'Missing',
+          verifiedAt
+        });
+      } else {
+        tools.push({
+          id: tool.id,
+          itemId: tool.itemId || tool.item?.id,
+          itemSubGroupId: tool.itemSubGroupId || tool.itemSubGroup?.id,
+          itemGroupId: tool.itemGroupId || tool.itemGroup?.id,
+          serialNo: selectedSerials.length > 0 ? selectedSerials.join(', ') : (tool.serialNo ?? tool.serialNumber ?? null),
+          quantity: currentQty,
+          qty: totalQty,
+          currentQty,
+          uom,
+          isVerified,
+          verificationStatus: status,
+          verifiedAt
+        });
+      }
+    }
     return { tools };
   }
 
@@ -738,6 +807,9 @@ export class JobSheetFacadeService {
       itemId: string;
       isVerified?: boolean;
       verificationStatus: string;
+      currentQty?: number;
+      qty?: number;
+      serialNo?: string | null;
     }>;
   }): Observable<any> {
     return this.jobSheetService.verifyTools(payload);

@@ -6,6 +6,7 @@ import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.comp
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
+import { PreventNegativeNumberDirective } from '@/shared/directives/prevent-negative-number.directive';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
@@ -130,6 +131,7 @@ interface NtValidationResult {
     selector: 'app-contract-form',
     standalone: true,
     imports: [
+        PreventNegativeNumberDirective,
         CommonModule,
         ReactiveFormsModule,
         FormsModule,

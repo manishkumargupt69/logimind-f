@@ -485,6 +485,11 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
             in: ['Consumed', 'Partially Consumed', 'Issued', 'Partially Issued', 'Partially Returned'],
             mode: 'insensitive'
           }
+        },
+        requestType: {
+          not: {
+            equals: 'VEHICLE'
+          }
         }
       };
     } else if (this.activeTab === 'completed') {
@@ -494,12 +499,17 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
             in: ['Returned', 'Closed'],
             mode: 'insensitive'
           }
+        },
+        requestType: {
+          not: {
+            equals: 'VEHICLE'
+          }
         }
       };
     }
 
-    const { status: _lastStatus, OR: _lastOR, ...cleanLastFilters } = lastFilters;
-    const { status: _extraStatus, OR: _extraOR, ...cleanExtraFilters } = extraFilters;
+    const { status: _lastStatus, OR: _lastOR, requestType: _lastRequestType, ...cleanLastFilters } = lastFilters;
+    const { status: _extraStatus, OR: _extraOR, requestType: _extraRequestType, ...cleanExtraFilters } = extraFilters;
 
     const mergedFilters = {
       ...cleanLastFilters,

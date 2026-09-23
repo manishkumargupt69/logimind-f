@@ -2016,7 +2016,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           nameCode: tool.itemSubGroup?.nameCode || vt.itemSubGroup?.nameCode,
           itemSubGroupName: tool.itemSubGroup?.itemSubGroupName || vt.itemSubGroup?.itemSubGroupName || tool.itemSubGroup?.nameCode || vt.itemSubGroup?.nameCode
         },
-        quantity: tool.quantity ?? vt.quantity ?? 1,
+        quantity: tool.quantity ?? vt.quantity ?? tool.issuedQty ?? vt.issuedQty ?? tool.qty ?? vt.qty ?? 1,
+        qty: tool.qty ?? vt.qty ?? tool.quantity ?? vt.quantity ?? tool.issuedQty ?? vt.issuedQty ?? 1,
+        currentQty: tool.currentQty ?? vt.currentQty ?? (tool.isVerified ? (tool.verificationStatus === 'Missing' ? 0 : (tool.quantity ?? vt.quantity ?? 1)) : (tool.quantity ?? vt.quantity ?? 1)),
+        selectedSerialNos: Array.isArray(tool.selectedSerialNos) ? tool.selectedSerialNos : undefined,
         uom: tool.uom || vt.uom || tool.item?.uom || vt.item?.uom || '',
         materialRequest: tool.materialRequest || vt.materialRequest || null,
         issuedDate: tool.issuedDate || vt.issuedDate || null,
