@@ -141,10 +141,10 @@ export class MaterialRequestComponent implements OnInit, OnDestroy {
       row?.status?.name ||
       '';
     const normalized = String(statusVal).trim().toLowerCase().replace(/[\s_-]+/g, ' ');
-    if (['submitted', 'approved'].includes(normalized)) {
-      return { canEdit: false, status: String(statusVal).trim() };
+    if (normalized === 'draft') {
+      return { canEdit: true, status: String(statusVal).trim() };
     }
-    return { canEdit: true };
+    return { canEdit: false, status: String(statusVal).trim() };
   }
 
   async editData(row: any) {

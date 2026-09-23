@@ -1,17 +1,9 @@
 <div class="trk-page">
   <div class="trk-filter-bar">
-    <div class="trk-filter-row">
-      <div class="trk-filter-field">
-        <label class="trk-filter-lbl">Vehicle Number</label>
-        <input
-          pInputText
-          class="trk-filter-input"
-          placeholder="Enter Vehicle Number"
-          [ngModel]="vehicleNoInput()"
-          (ngModelChange)="onVehicleNoInput($event)" />
-      </div>
-      <div class="trk-filter-field">
-        <label class="trk-filter-lbl">Customer Name</label>
+    @if (isFilterPanelOpen()) {
+      <div class="trk-filter-row">
+        <div class="trk-filter-field">
+          <label class="trk-filter-lbl">Customer Name</label>
         <p-dropdown
           [options]="ddCustomers()"
           [ngModel]="filter().customerName"
@@ -59,8 +51,9 @@
           placeholder="All"
           styleClass="trk-filter-dd"
           appendTo="body" />
+        </div>
       </div>
-    </div>
+    }
 
     @if (isFilterPanelOpen()) {
       <div class="trk-filter-row trk-filter-row--secondary">
@@ -136,9 +129,9 @@
         <button
           pButton
           type="button"
-          [icon]="isFilterPanelOpen() ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
-          [label]="isFilterPanelOpen() ? 'Fewer Filters' : 'More Filters'"
-          class="p-button-text p-button-plain p-button-sm trk-more-btn"
+          [icon]="isFilterPanelOpen() ? 'pi pi-chevron-up' : 'pi pi-filter'"
+          [label]="isFilterPanelOpen() ? 'Hide Filters' : 'Show Filters'"
+          class="p-button-outlined p-button-sm trk-more-btn"
           (click)="onToggleFilterPanel()"></button>
         @if (hasActiveFilters()) {
           <button
@@ -146,7 +139,7 @@
             type="button"
             icon="pi pi-filter-slash"
             label="Clear All"
-            class="p-button-text p-button-danger p-button-sm"
+            class="p-button-outlined p-button-danger p-button-sm"
             (click)="onClearFilters()"></button>
         }
       </div>
@@ -200,24 +193,21 @@
           </div>
 
           <div class="trk-list-header">
-            <span class="trk-list-count">
-              <strong>{{ filteredVehicles().length }}</strong> Vehicles
-              @if (filteredVehicles().length !== allVehicles().length) {
-                <span class="trk-list-total"> / {{ allVehicles().length }}</span>
-              }
-            </span>
+
+            <div class="trk-list-search">
+              <input
+                pInputText
+                class="p-inputtext-sm"
+                placeholder="Search Vehicle No"
+                [ngModel]="vehicleNoInput()"
+                (ngModelChange)="onVehicleNoInput($event)" />
+            </div>
             <div class="trk-list-actions">
               <button
                 pButton
                 type="button"
-                [label]="isLive() ? 'Live' : 'Paused'"
-                [class]="isLive() ? 'p-button-success p-button-sm trk-live-btn trk-live-btn--on' : 'p-button-secondary p-button-sm trk-live-btn'"
-                (click)="onToggleLive()"></button>
-              <button
-                pButton
-                type="button"
                 icon="pi pi-refresh"
-                class="p-button-text p-button-plain p-button-sm trk-hdr-btn"
+                class="p-button-text p-button-sm trk-hdr-btn"
                 pTooltip="Refresh"
                 tooltipPosition="bottom"
                 (click)="refreshTrackingData()">
@@ -226,7 +216,7 @@
                 pButton
                 type="button"
                 icon="pi pi-expand"
-                class="p-button-text p-button-plain p-button-sm trk-hdr-btn"
+                class="p-button-text p-button-sm trk-hdr-btn"
                 pTooltip="Fit All"
                 tooltipPosition="bottom"
                 (click)="onFitAll()"></button>
@@ -234,7 +224,7 @@
                 pButton
                 type="button"
                 icon="pi pi-download"
-                class="p-button-text p-button-plain p-button-sm trk-hdr-btn"
+                class="p-button-text p-button-sm trk-hdr-btn"
                 pTooltip="Export"
                 tooltipPosition="bottom"
                 (click)="downloadTrackingData()"></button>
@@ -263,7 +253,8 @@
                     [selected]="selectedVehicle()?.id === vehicle.id"
                     (vehicleSelect)="onVehicleSelect($event)"
                     (detailOpen)="onOpenDetails($event)"
-                    (playbackOpen)="onOpenPlayback($event)" />
+                    (playbackOpen)="onOpenPlayback($event)"
+                    (liveOpen)="onToggleLive($event)" />
                 </ng-container>
               </cdk-virtual-scroll-viewport>
             }
@@ -334,6 +325,7 @@
       @if (isPlaybackMode()) {
         <app-playback-bar
           [session]="playbackSession()"
+          [vehicleNo]="selectedVehicle()?.vehicleNo"
           [isPlaying]="isPlaying()"
           [progressData]="playbackProgressData()"
           [speed]="playbackSpeed()"

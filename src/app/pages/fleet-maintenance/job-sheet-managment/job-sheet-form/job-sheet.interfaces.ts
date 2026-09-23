@@ -164,6 +164,10 @@ export interface JobSheetToolPayload {
   itemSubGroupId: string;
   itemGroupId: string;
   serialNo: string | null;
+  quantity?: number;
+  qty?: number;
+  currentQty?: number;
+  uom?: string;
   isVerified?: boolean;
   verificationStatus?: string;
   verifiedAt?: string | null;

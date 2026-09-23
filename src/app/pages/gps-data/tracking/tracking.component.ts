@@ -166,7 +166,7 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
     { label: 'Running', value: 'Running', color: '#16a34a', icon: 'pi-play' },
     { label: 'Stopped', value: 'Stopped', color: '#dc2626', icon: 'pi-stop-circle' },
     { label: 'No GPS', value: 'No GPS', color: '#64748b', icon: 'pi-ban' },
-    { label: 'Offline', value: 'Offline', color: '#d97706', icon: 'pi-wifi' }
+    { label: 'Offline', value: 'Offline', color: '#d97706', icon: 'pi-times-circle' }
   ];
 
   readonly today = new Date();
@@ -188,7 +188,7 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
       { label: 'Running', count: s.running,  color: '#16a34a', icon: 'pi-play',        filterKey: 'Running' },
       { label: 'Stopped', count: s.stopped,  color: '#dc2626', icon: 'pi-stop-circle', filterKey: 'Stopped' },
       { label: 'No GPS',  count: s.noGps,    color: '#64748b', icon: 'pi-ban',         filterKey: 'No GPS' },
-      { label: 'Offline', count: s.offline,  color: '#d97706', icon: 'pi-wifi',        filterKey: 'Offline' }
+      { label: 'Offline', count: s.offline,  color: '#d97706', icon: 'pi-times-circle',        filterKey: 'Offline' }
     ];
   });
 
@@ -395,6 +395,10 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onOpenDetails(vehicle: Vehicle): void {
+    if (this.isPlaybackMode()) {
+      this.onClosePlayback();
+    }
+    
     this.isLeftPanelCollapsed.set(false);
     this.selectedVehicle.set(vehicle);
     this.detailVehicle.set(vehicle);
@@ -404,7 +408,7 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isDetailsPanelOpen.set(true);
     if (this.leftPanelWidth() < 760) {
       this.leftPanelWidth.set(760);
-      this.scheduleMapInvalidate();
+      setTimeout(() => this.mapService.invalidateSize(), 310);
     }
     this.mapService.zoomToVehicle(vehicle);
   }
@@ -416,7 +420,7 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
       this.leftPanelWidth.set(this.detailPanelPreviousWidth);
       this.detailPanelPreviousWidth = null;
     }
-    this.scheduleMapInvalidate();
+    setTimeout(() => this.mapService.invalidateSize(), 310);
   }
 
   onFitAll(): void {
@@ -429,7 +433,11 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
     this.mapService.fitAllVehicles({ fallbackToIndia: true });
   }
 
-  onToggleLive(): void { this.isLive.update(v => !v); }
+  onToggleLive(vehicle: Vehicle): void {
+    this.isLive.update(v => !v);
+    this.selectedVehicle.set(vehicle);
+    this.mapService.zoomToVehicle(vehicle);
+  }
   onToggleFilterPanel(): void { this.isFilterPanelOpen.update(v => !v); }
 
   onToggleLeftPanel(): void {
@@ -445,6 +453,10 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   // ─── Playback handlers ─────────────────────────────────────────────────────
 
   onOpenPlayback(vehicle: Vehicle): void {
+    if (this.isDetailsPanelOpen()) {
+      this.onCloseDetails();
+    }
+
     this.selectedVehicle.set(vehicle);
     this.isPlaybackMode.set(true);
     this.mapService.setPlaybackMode(true);
