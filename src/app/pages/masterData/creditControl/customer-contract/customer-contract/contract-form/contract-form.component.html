@@ -673,22 +673,7 @@
                     >
                     </p-dropdown>
                 </div>
-                <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.materialGroup', 'Material Group') }}</label>
-                    <p-dropdown
-                        formControlName="materialGroup"
-                        [appendTo]="'body'"
-                        [options]="materialGroups"
-                        optionLabel="label"
-                        optionValue="value"
-                        [filter]="true"
-                        [showClear]="true"
-                        (onFilter)="onMaterialGroupDropdownTypeahead($event)"
-                        [placeholder]="t('placeholder.selectMaterialGroup', 'Select Material Group')"
-                        class="w-full"
-                    >
-                    </p-dropdown>
-                </div>
+
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.geoType', 'Geo Type') }} <span class="required-mark">*</span></label>
                     <p-dropdown formControlName="geoType" [appendTo]="'body'" [options]="geoTypeOptions" optionLabel="label" optionValue="value" [filter]="true" [placeholder]="t('placeholder.selectGeoType', 'Select Geo Type')" class="w-full">
@@ -2180,28 +2165,7 @@
         </div>
     </ng-template>
 
-    <ng-template #ntMaterialGroupCol let-row let-origIdx="origIdx">
-        <div [formGroup]="row" class="trc-cell">
-            <ng-container *ngIf="ntEditingSet.has(origIdx); else readMat">
-                <app-lazy-dropdown
-                    formControlName="materialGroup"
-                    [appendToBody]="true"
-                    [endpoint]="quickCodeEndpoints.GET_ALL"
-                    [payload]="{ filters: { codeType: 'materialGroup' } }"
-                    optionLabel="codeValue"
-                    optionValue="codeValue"
-                    [showClear]="true"
-                    [selectedOptionData]="row.get('materialGroup')?.value ? { codeValue: getMaterialTypeLabel(row.get('materialGroup')?.value) } : null"
-                    (optionSelect)="onRowMaterialGroupSelect($event, row)"
-                    [placeholder]="t('placeholder.selectMaterialGroup', 'Select Material Group')"
-                >
-                </app-lazy-dropdown>
-            </ng-container>
-            <ng-template #readMat>
-                <span class="trc-read-val">{{ getMaterialTypeLabel(row.get('materialGroup')?.value) }}</span>
-            </ng-template>
-        </div>
-    </ng-template>
+
 
     <ng-template #ntGeoTypeCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
@@ -3031,10 +2995,7 @@
                             <input *ngIf="hasRowError(row)" class="excel-inline-input" [(ngModel)]="row.mapped.subService" [ngModelOptions]="{ standalone: true }" placeholder="Sub Service" (ngModelChange)="onNtRowFieldChange(row)" />
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.subService || '-' }}</span>
                         </td>
-                        <td class="excel-td">
-                            <input *ngIf="hasRowError(row)" class="excel-inline-input" [(ngModel)]="row.mapped.materialGroup" [ngModelOptions]="{ standalone: true }" placeholder="Material Group (optional)" (ngModelChange)="onNtRowFieldChange(row)" />
-                            <span *ngIf="!hasRowError(row)">{{ row.mapped.materialGroup || '-' }}</span>
-                        </td>
+
                         <td class="excel-td">
                             <input *ngIf="hasRowError(row)" class="excel-inline-input" [(ngModel)]="row.mapped.geoType" [ngModelOptions]="{ standalone: true }" placeholder="Geo Type" (ngModelChange)="onNtRowFieldChange(row)" />
                             <span *ngIf="!hasRowError(row)">{{ row.mapped.geoType || '-' }}</span>
