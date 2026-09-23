@@ -413,7 +413,19 @@ export class OrmFormComponent implements OnInit, OnChanges {
   }
 
   partItemSubGroupPayload: any = { sortBy: 'nameCode', sortOrder: 'asc' };
-  partItemPayload: any = { sortBy: 'nameCode', sortOrder: 'asc', select: { id: true, nameCode: true } };
+  partItemPayload: any = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: { id: true, nameCode: true },
+    filters: {
+      goodsService: {
+        codeValue: {
+          contains: 'Goods',
+          mode: 'insensitive',
+        },
+      },
+    },
+  };
 
   partsTableData: any[] = [];
   partsTableColumns: SortableFilterColumn[] = [];
@@ -1708,7 +1720,15 @@ export class OrmFormComponent implements OnInit, OnChanges {
       sortBy: 'nameCode',
       sortOrder: 'asc',
       select: { id: true, nameCode: true },
-      ...(itemSubGroupId ? { filters: { itemSubGroupId } } : { filters: { itemSubGroupId: '__NONE__' } }),
+      filters: {
+        ...(itemSubGroupId ? { itemSubGroupId } : { itemSubGroupId: '__NONE__' }),
+        goodsService: {
+          codeValue: {
+            contains: 'Goods',
+            mode: 'insensitive',
+          },
+        },
+      },
     };
     this.cdr.markForCheck();
   }

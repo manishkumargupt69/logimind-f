@@ -31,6 +31,7 @@ export class VehicleCardComponent implements OnInit {
   @Output() vehicleSelect = new EventEmitter<Vehicle>();
   @Output() detailOpen = new EventEmitter<Vehicle>();
   @Output() playbackOpen = new EventEmitter<Vehicle>();
+  @Output() liveOpen = new EventEmitter<Vehicle>();
 
   menuItems: MenuItem[] = [];
 
@@ -96,7 +97,7 @@ export class VehicleCardComponent implements OnInit {
       case 'Geofence':   return 'pi-map';
       case 'Ignition':   return 'pi-bolt';
       case 'Stoppage':   return 'pi-stop-circle';
-      case 'Offline':    return 'pi-wifi';
+      case 'Offline':    return 'pi-times-circle';
       case 'Idle':       return 'pi-pause';
       default:           return 'pi-bell';
     }

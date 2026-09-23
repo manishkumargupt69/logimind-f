@@ -1645,6 +1645,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "handlingEquipments": "Handling Equipments",
         "equipment": "Handling Equipments",
         "quantity": "Quantity",
+        "currentQty": "Current Qty",
+        "presentSerialNumbers": "Present Serial Numbers",
         "cnQuantity": "Quantity",
         "tripIncompatibility": "Trip Incompatibility",
         "tareWeight": "Tare Weight",
@@ -2572,6 +2574,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "returnQtyExceedsAvailable": "Return quantity cannot exceed available quantity.",
         "failedToVerifyTool": "Failed to verify tool.",
         "jobSheetOrVehicleMissingForVerification": "Job Sheet ID and Vehicle ID are required for tool verification.",
+        "selectRequiredSerials": "Please select exactly {count} present serial number(s).",
+        "maxSerialsSelected": "You can only select up to {count} serial numbers matching the Current Qty.",
         "failedToReturnMaterial": "Failed to return material.",
         "consumeQtyLessThanCurrent": "Consume quantity cannot be less than current consumed quantity ({qty}).",
         "returnQtyLessThanCurrent": "Return quantity cannot be less than current returned quantity ({qty}).",
@@ -2755,6 +2759,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "podUploadedSuccessfully": "POD uploaded successfully.",
         "submittedReturnReadOnly": "This return is already submitted and can only be viewed in read-only mode.",
         "toolVerifiedSuccess": "Tool verified successfully.",
+        "lessQtyMissingNotice": "{missingCount} item(s) will be marked as Missing.",
+        "allSerialsMarkedMissing": "Quantity is 0. All serial numbers are marked as Missing.",
+        "selectExactSerials": "Please select exactly {count} serial number(s) present.",
         "ormCompleted": "ORM completed successfully."
     },
     "meta": {
