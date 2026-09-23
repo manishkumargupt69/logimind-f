@@ -866,7 +866,7 @@
                           *ngIf="isTempFieldRequired(tempArticleForm, 'quantity')">*</span>
                       </label>
                       <input pInputText type="number" formControlName="quantity" [placeholder]="t('placeholder.enterQuantity', 'Enter Quantity')"
-                        class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3);calculateTotal();" />
+                        class="w-full" min="1" step="1" (keypress)="preventDecimal($event)" (input)="calculateTotal();" />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('unitPrice')">
@@ -993,7 +993,7 @@
                         {{ t('label.qty', 'Qty') }} <span class="required" *ngIf="isTempFieldRequired(tempShipmentForm, 'quantity')">*</span>
                       </label>
                       <input pInputText type="number" formControlName="quantity" [placeholder]="t('placeholder.enterQuantity', 'Enter Quantity')"
-                        class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3); onQtyWeightchange();" />
+                        class="w-full" min="1" step="1" (keypress)="preventDecimal($event)" (input)="onQtyWeightchange();" />
                     </div>
 
                     <div class="form-field" *ngIf="isFieldVisible('weightUom')">
