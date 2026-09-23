@@ -1,14 +1,14 @@
-import { Component, inject, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, inject, OnInit, AfterViewInit, ViewChild, ViewEncapsulation, TemplateRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Table, TableModule, TablePageEvent } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { DialogModule } from 'primeng/dialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { InventoryService } from '../../inventory.service';
 import { ItemGroupService } from '../itemGroup.service';
@@ -20,26 +20,37 @@ import { ACCOUNT_MASTER_ENDPOINTS, ITEM_GROUP_ENDPOINTS } from '@/apiEndPoint';
   imports: [
     CommonModule,
     FormsModule,
-    TableModule,
     ButtonModule,
     InputTextModule,
     DialogModule,
     TooltipModule,
-    LazyDropdownComponent
+    LazyDropdownComponent,
+    SortableFilterTableComponent
   ],
   templateUrl: './item-sub-group-form.component.html',
   styleUrl: './item-sub-group-form.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class ItemSubGroupFormComponent implements OnInit {
-  @ViewChild('dataTable') dataTable!: Table;
-
+export class ItemSubGroupFormComponent implements OnInit, AfterViewInit {
   private inventoryService = inject(InventoryService);
   private itemGroupService = inject(ItemGroupService);
   private utilityService = inject(UtilityService);
   private router = inject(Router);
   private translationService = inject(TranslationService);
+  private cdr = inject(ChangeDetectorRef);
   readonly t = this.translationService.translate.bind(this.translationService);
+
+  @ViewChild('sortableTable') sortableTable!: SortableFilterTableComponent;
+  @ViewChild('lineNoCol', { static: false }) lineNoCol!: TemplateRef<any>;
+  @ViewChild('nameCol', { static: false }) nameCol!: TemplateRef<any>;
+  @ViewChild('ledgerCol', { static: false }) ledgerCol!: TemplateRef<any>;
+  @ViewChild('actionCol', { static: false }) actionCol!: TemplateRef<any>;
+  @ViewChild('nameHeader', { static: false }) nameHeader!: TemplateRef<any>;
+  @ViewChild('ledgerHeader', { static: false }) ledgerHeader!: TemplateRef<any>;
+
+  cellTemplatesMap: { [key: string]: TemplateRef<any> } = {};
+  headerTemplatesMap: { [key: string]: TemplateRef<any> } = {};
+  tableColumns: SortableFilterColumn[] = [];
 
   model: any = { itemGroupId: null };
   selectedItemGroupSubGroups: any[] = [];
@@ -48,12 +59,18 @@ export class ItemSubGroupFormComponent implements OnInit {
   selectedItemGroupOption: any = null;
 
   isEditMode = false;
+  viewOnly = false;
   showDeleteDialog = false;
   deleteTarget: any = null;
   editingSubGroup: any = null;
+  isSaving = false;
 
   itemGroupEndpoint = ITEM_GROUP_ENDPOINTS.GET_ALL;
   ledgerEndpoint = ACCOUNT_MASTER_ENDPOINTS.GET_ALL;
+
+  get hasActiveEdit(): boolean {
+    return !!this.editingSubGroup || this.selectedItemGroupSubGroups.some((s: any) => s.editing || !s.id);
+  }
 
   get itemGroupPayload(): any {
     return {
@@ -80,7 +97,11 @@ export class ItemSubGroupFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.initColumns();
     const nav = window.history.state;
+    if (nav?.viewOnly) {
+      this.viewOnly = true;
+    }
     if (nav?.row) {
       const row = nav.row;
       // Supports navigation from both item-group list (row = item group) and item-sub-group list (row = sub group)
@@ -99,9 +120,52 @@ export class ItemSubGroupFormComponent implements OnInit {
     }
   }
 
+  ngAfterViewInit(): void {
+    this.cellTemplatesMap = {
+      lineNo: this.lineNoCol,
+      itemSubGroupName: this.nameCol,
+      ledgerId: this.ledgerCol
+    };
+    this.headerTemplatesMap = {
+      itemSubGroupName: this.nameHeader,
+      ledgerId: this.ledgerHeader
+    };
+    this.cdr.markForCheck();
+  }
+
+  initColumns(): void {
+    this.tableColumns = [
+      {
+        key: 'lineNo',
+        header: '#',
+        sortable: false,
+        filterable: false,
+        minWidth: '3.5rem',
+        align: 'center'
+      },
+      {
+        key: 'itemSubGroupName',
+        header: this.t('label.name', 'Name'),
+        sortable: true,
+        filterable: true,
+        minWidth: '16rem',
+        getValue: (row: any) => row.itemSubGroupName || ''
+      },
+      {
+        key: 'ledgerId',
+        header: this.t('label.ledgerAccount', 'Ledger Account'),
+        sortable: true,
+        filterable: true,
+        minWidth: '18rem',
+        getValue: (row: any) => row.ledgerName || row.selectedLedgerOption?.accountLedgerName || ''
+      }
+    ];
+  }
+
   onItemGroupValueChange(itemGroupId: any): void {
     this.model.itemGroupId = itemGroupId;
     this.selectedItemGroupSubGroups = [];
+    this.editingSubGroup = null;
     this.loadSubGroups();
   }
 
@@ -121,56 +185,70 @@ export class ItemSubGroupFormComponent implements OnInit {
       sortOrder: 'asc',
       include: { ledger: { select: { accountLedgerName: true, id: true } } }
     };
-    this.inventoryService.getItemSubGroup(payload).subscribe((response: any) => {
-      const subGroups = response?.data?.data || [];
-      this.selectedItemGroupSubGroups = subGroups.map((s: any) => ({
-        id: s.id,
-        itemSubGroupName: s.itemSubGroupName || s.name || '',
-        ledgerId: s.ledgerId || null,
-        ledgerName: s.ledger?.accountLedgerName || '',
-        selectedLedgerOption: s.ledger ? { ...s.ledger, id: s.ledgerId } : null,
-        editing: false
-      }));
+    this.inventoryService.getItemSubGroup(payload).subscribe({
+      next: (response: any) => {
+        const subGroups = response?.data?.data || [];
+        this.selectedItemGroupSubGroups = subGroups.map((s: any) => ({
+          id: s.id,
+          itemSubGroupName: s.itemSubGroupName || s.name || '',
+          ledgerId: s.ledgerId || null,
+          ledgerName: s.ledger?.accountLedgerName || '',
+          selectedLedgerOption: s.ledger ? { ...s.ledger, id: s.ledgerId } : null,
+          editing: false
+        }));
+        this.editingSubGroup = null;
+        this.cdr.markForCheck();
+      },
+      error: (err: any) => {
+        this.utilityService.showError(
+          err?.error?.message || this.t('errorMessages.failedToFetchDetails', 'Failed to load sub groups.')
+        );
+      }
     });
   }
 
   addNewSubGroupRow(): void {
-    if (this.selectedItemGroupSubGroups.length > 0) {
-      const last = this.selectedItemGroupSubGroups[this.selectedItemGroupSubGroups.length - 1];
-      if (!last.itemSubGroupName || !last.ledgerId) {
-        this.utilityService.showWarn(
-          this.t('errorMessages.subGroupAddValidation', 'Please fill all fields in the current row before adding a new one.')
-        );
-        return;
+    if (this.hasActiveEdit) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.completeCurrentRowFirst', 'Please save or cancel the current item before adding a new one.')
+      );
+      return;
+    }
+
+    if (this.sortableTable) {
+      if (this.sortableTable.hasActiveFilters) {
+        this.sortableTable.clearAllFilters();
+      }
+      if (this.sortableTable.hasActiveSort) {
+        this.sortableTable.clearAllSorts();
       }
     }
+
     const newRow = {
+      id: null,
       itemSubGroupName: '',
       ledgerId: null,
       ledgerName: '',
       selectedLedgerOption: null,
       editing: true
     };
-    this.selectedItemGroupSubGroups = [...this.selectedItemGroupSubGroups, newRow];
+    this.selectedItemGroupSubGroups = [newRow, ...this.selectedItemGroupSubGroups];
     this.editingSubGroup = newRow;
-    if (this.dataTable) {
-      setTimeout(() => {
-        const totalRecords = this.selectedItemGroupSubGroups.length;
-        const rows = this.dataTable.rows || 10;
-        const lastPage = Math.max(Math.ceil(totalRecords / rows) - 1, 0);
-        const event: TablePageEvent = { first: lastPage * rows, rows };
-        this.dataTable.reset();
-        setTimeout(() => {
-          this.dataTable.onPageChange(event);
-        }, 50);
-      }, 100);
-    }
+    this.cdr.markForCheck();
   }
 
   editSubGroupRow(sub: any): void {
+    if (this.hasActiveEdit) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.completeCurrentRowFirst', 'Please save or cancel the current item before adding a new one.')
+      );
+      return;
+    }
     if (!sub.id) {
       sub.editing = true;
       this.editingSubGroup = sub;
+      this.selectedItemGroupSubGroups = [...this.selectedItemGroupSubGroups];
+      this.cdr.markForCheck();
       return;
     }
     const payload = {
@@ -179,17 +257,26 @@ export class ItemSubGroupFormComponent implements OnInit {
       }
     };
 
-    this.itemGroupService.detailItemSubGroup(sub.id, payload).subscribe((res: any) => {
-      const data = res?.data?.data || {};
-      sub.itemSubGroupName = data?.itemSubGroupName;
-      sub.ledgerId = data?.ledgerId || null;
-      sub.ledgerName = data?.ledger?.accountLedgerName || '';
-      sub.selectedLedgerOption = data?.ledger
-        ? { ...data.ledger, id: data.ledgerId }
-        : null;
+    this.itemGroupService.detailItemSubGroup(sub.id, payload).subscribe({
+      next: (res: any) => {
+        const data = res?.data?.data || {};
+        sub.itemSubGroupName = data?.itemSubGroupName || sub.itemSubGroupName;
+        sub.ledgerId = data?.ledgerId || sub.ledgerId || null;
+        sub.ledgerName = data?.ledger?.accountLedgerName || sub.ledgerName || '';
+        sub.selectedLedgerOption = data?.ledger
+          ? { ...data.ledger, id: data.ledgerId }
+          : sub.selectedLedgerOption;
 
-      sub.editing = true;
-      this.editingSubGroup = sub;
+        sub.editing = true;
+        this.editingSubGroup = sub;
+        this.selectedItemGroupSubGroups = [...this.selectedItemGroupSubGroups];
+        this.cdr.markForCheck();
+      },
+      error: (err: any) => {
+        this.utilityService.showError(
+          err?.error?.message || this.t('errorMessages.failedToFetchDetails', 'Failed to fetch details.')
+        );
+      }
     });
   }
 
@@ -216,25 +303,53 @@ export class ItemSubGroupFormComponent implements OnInit {
       );
       return;
     }
+
+    this.isSaving = true;
     const payload = {
-      itemSubGroupName: sub.itemSubGroupName,
+      itemSubGroupName: sub.itemSubGroupName.trim(),
       itemGroupId: this.model.itemGroupId,
       itemGroupDepartment: this.itemGroupDepartment,
       itemGroupDesc: this.itemGroupDesc,
       ledgerId: sub.ledgerId
     };
+
     if (!sub.id) {
-      this.itemGroupService.addItemSubGroup(payload).subscribe((response: any) => {
-        if (response?.data?.id) {
-          sub.id = response.data.id;
+      this.itemGroupService.addItemSubGroup(payload).subscribe({
+        next: (response: any) => {
+          this.isSaving = false;
+          this.utilityService.showSuccess(
+            response?.message || this.t('common.subGroupAdded', 'Item sub group added successfully.')
+          );
+          sub.editing = false;
+          this.editingSubGroup = null;
+          this.loadSubGroups();
+        },
+        error: (err: any) => {
+          this.isSaving = false;
+          this.utilityService.showError(
+            err?.error?.message || this.t('common.subGroupSaveFailed', 'Failed to add item sub group.')
+          );
+          this.cdr.markForCheck();
         }
-        sub.editing = false;
-        this.editingSubGroup = null;
       });
     } else {
-      this.itemGroupService.updateItemSubGroup(sub.id, payload).subscribe((response: any) => {
-        sub.editing = false;
-        this.editingSubGroup = null;
+      this.itemGroupService.updateItemSubGroup(sub.id, payload).subscribe({
+        next: (response: any) => {
+          this.isSaving = false;
+          this.utilityService.showSuccess(
+            response?.message || this.t('common.subGroupUpdated', 'Item sub group updated successfully.')
+          );
+          sub.editing = false;
+          this.editingSubGroup = null;
+          this.loadSubGroups();
+        },
+        error: (err: any) => {
+          this.isSaving = false;
+          this.utilityService.showError(
+            err?.error?.message || this.t('common.subGroupUpdateFailed', 'Failed to update item sub group.')
+          );
+          this.cdr.markForCheck();
+        }
       });
     }
   }
@@ -244,8 +359,11 @@ export class ItemSubGroupFormComponent implements OnInit {
       this.selectedItemGroupSubGroups = this.selectedItemGroupSubGroups.filter(s => s !== sub);
     } else {
       sub.editing = false;
+      this.loadSubGroups();
     }
     this.editingSubGroup = null;
+    this.selectedItemGroupSubGroups = [...this.selectedItemGroupSubGroups];
+    this.cdr.markForCheck();
   }
 
   confirmDeleteSubGroupRow(sub: any): void {
@@ -268,23 +386,44 @@ export class ItemSubGroupFormComponent implements OnInit {
 
   deleteSubGroupRow(sub: any): void {
     if (sub.id) {
-      this.itemGroupService.deleteItemSubGroup([sub.id]).subscribe(() => {
-        this.selectedItemGroupSubGroups = this.selectedItemGroupSubGroups.filter(s => s !== sub);
-        this.utilityService.showSuccess(
-          this.t('successMessages.subGroupDeleted', 'Item sub group deleted successfully')
-        );
+      this.itemGroupService.deleteItemSubGroup([sub.id]).subscribe({
+        next: (response: any) => {
+          this.utilityService.showSuccess(
+            response?.message || this.t('common.subGroupDeleted', 'Item sub group deleted successfully.')
+          );
+          this.selectedItemGroupSubGroups = this.selectedItemGroupSubGroups.filter(s => s !== sub);
+          this.cdr.markForCheck();
+        },
+        error: (err: any) => {
+          this.utilityService.showError(
+            err?.error?.message || this.t('common.subGroupDeleteFailed', 'Failed to delete item sub group.')
+          );
+        }
       });
     } else {
       this.selectedItemGroupSubGroups = this.selectedItemGroupSubGroups.filter(s => s !== sub);
+      this.editingSubGroup = null;
+      this.cdr.markForCheck();
     }
   }
 
   onLedgerValueChange(sub: any, ledgerId: any): void {
     sub.ledgerId = ledgerId;
+    if (!ledgerId) {
+      sub.ledgerName = '';
+      sub.selectedLedgerOption = null;
+    }
   }
 
   onLedgerSelect(sub: any, option: any): void {
     sub.selectedLedgerOption = option;
     sub.ledgerName = option?.accountLedgerName || '';
+    if (option?.id) {
+      sub.ledgerId = option.id;
+    }
+  }
+
+  onBack(): void {
+    this.router.navigate(['/masterData/inventory/item-group']);
   }
 }
