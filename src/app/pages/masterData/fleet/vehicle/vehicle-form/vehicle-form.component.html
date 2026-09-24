@@ -92,7 +92,7 @@
         <div *ngFor="let column of columns" class="col-span-12 md:col-span-3"><label class="block mb-2">{{
             t(column.label, column.fallback) }}<span *ngIf="column.required" class="text-red-500">
               *</span></label><app-lazy-dropdown *ngIf="column.type === 'select'" [formControlName]="column.name"
-            [endpoint]="column.endpoint!" [payload]="getFieldPayload(name, column)" [responseTransform]="getResponseTransform(column)" [optionLabel]="column.optionLabel!"
+            [endpoint]="column.endpoint!" [payload]="column.payload" [optionLabel]="column.optionLabel!"
             [optionValue]="column.optionValue!"
             [selectedOptionData]="tableSelectedOption(name, column.name, tableDraft(name).get(column.name)?.value)"
             [placeholder]="t('placeholder.select', 'Select')"
