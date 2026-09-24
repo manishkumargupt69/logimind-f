@@ -530,7 +530,7 @@
     /* Terminate inside rear wall of cabin */
     top: 50%;
     transform: translateY(-50%);
-    height: 82px;
+    height: 86px;
     z-index: 2;
     pointer-events: none;
 }
@@ -576,11 +576,11 @@
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    flex: 0 0 160px;
-    min-height: 310px;
+    flex: 0 0 240px;
+    min-height: 360px;
     padding: 0;
     position: relative;
-    width: 160px;
+    width: 240px;
     margin-right: 0;
     z-index: 5;
 }
@@ -589,22 +589,21 @@
     position: absolute;
     left: 0;
     width: 100%;
-    height: 6px;
+    height: 16px;
     background: linear-gradient(180deg,
-            #7b8287 0%,
-            #62696e 8%,
-            #42494e 20%,
-            #24292d 48%,
-            #171b1e 68%,
-            #3c4348 86%,
-            #202529 100%);
-    border: 1px solid #262b2f;
-    border-radius: 1.5px;
+            #636c75 0%,
+            #434b52 10%,
+            #2d3339 30%,
+            #1e2226 65%,
+            #323940 88%,
+            #171b1e 100%);
+    border: 1.5px solid #1a1e21;
+    border-radius: 3px;
     box-sizing: border-box;
     box-shadow:
-        0 2px 3px rgba(15, 23, 42, 0.22),
-        inset 0 1px 0.5px rgba(255, 255, 255, 0.24),
-        inset 0 -1.5px 2px rgba(0, 0, 0, 0.45);
+        0 4px 10px rgba(0, 0, 0, 0.45),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.3),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.55);
     z-index: 4;
 }
 
@@ -620,14 +619,14 @@
     position: absolute;
     left: 5px;
     right: 5px;
-    top: 1px;
-    height: 1px;
+    top: 2px;
+    height: 1.5px;
     background: linear-gradient(90deg,
             transparent,
-            rgba(255, 255, 255, 0.25),
+            rgba(255, 255, 255, 0.4),
             transparent);
     border-radius: 10px;
-    opacity: 0.8;
+    opacity: 0.9;
 }
 
 .local-chassis {
@@ -636,7 +635,7 @@
     width: 100%;
     top: 50%;
     transform: translateY(-50%);
-    height: 82px;
+    height: 86px;
     z-index: 2;
     pointer-events: none;
 }
@@ -645,65 +644,91 @@
     left: 50%;
     transform: translateX(-50%);
     position: absolute;
-    top: 6px;
-    width: 12px;
+    top: 8px;
+    width: 18px;
     height: 70px;
     background: linear-gradient(90deg,
-            #171b1e 0%,
-            #343a3e 15%,
-            #656d72 45%,
-            #42494d 65%,
-            #181c1f 100%);
-    border-left: 1.5px solid #252a2e;
-    border-right: 1.5px solid #252a2e;
+            #14171a 0%,
+            #2b3136 15%,
+            #58626a 45%,
+            #7a8792 50%,
+            #58626a 55%,
+            #2b3136 85%,
+            #14171a 100%);
+    border-left: 1.5px solid #1c2024;
+    border-right: 1.5px solid #1c2024;
     box-shadow:
-        3px 0 5px rgba(0, 0, 0, 0.18),
-        inset 2px 0 2px rgba(255, 255, 255, 0.12),
-        inset -3px 0 4px rgba(0, 0, 0, 0.3);
+        0 0 8px rgba(0, 0, 0, 0.35),
+        inset 1.5px 0 2px rgba(255, 255, 255, 0.25),
+        inset -1.5px 0 3px rgba(0, 0, 0, 0.5);
     z-index: 1;
+
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        width: 36px;
+        height: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(180deg, #373e45, #1e2226);
+        border: 1px solid #1a1e21;
+        border-radius: 2px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    &::before {
+        top: -6px;
+    }
+
+    &::after {
+        bottom: -6px;
+    }
 }
 
 .local-chassis .cross-highlight {
     position: absolute;
     top: 4px;
     bottom: 4px;
-    left: 3px;
-    width: 1.5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
     background: linear-gradient(180deg,
             transparent,
-            rgba(255, 255, 255, 0.22),
+            rgba(255, 255, 255, 0.4),
+            rgba(255, 255, 255, 0.15),
             transparent);
     border-radius: 10px;
 }
 
 .local-chassis .rail-rivet {
     position: absolute;
-    width: 3px;
-    height: 3px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: radial-gradient(circle at 30% 30%,
-            #a7adb1 0%,
-            #676e73 35%,
-            #252a2e 80%);
-    border: 1px solid #202428;
-    box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.55);
+            #cbd3d8 0%,
+            #7e878e 40%,
+            #282d32 85%);
+    border: 1px solid #191c1f;
+    box-shadow: 0 1.5px 2.5px rgba(0, 0, 0, 0.65);
     z-index: 5;
 }
 
 .local-chassis .rivet-upper {
-    top: 1px;
+    top: 5px;
 }
 
 .local-chassis .rivet-lower {
-    bottom: 1px;
+    bottom: 5px;
 }
 
 .local-chassis .rivet-left {
-    left: 20%;
+    left: calc(50% - 14px);
 }
 
 .local-chassis .rivet-right {
-    right: 20%;
+    left: calc(50% + 8px);
 }
 
 /* ============================================================
@@ -723,26 +748,28 @@
 .axle-tube {
     position: absolute;
     left: 50%;
-    top: 12px;
+    top: 8px;
     transform: translateX(-50%);
-    width: 8px;
-    height: 128px;
+    width: 20px;
+    height: 136px;
     background: linear-gradient(90deg,
-            #111416 0%,
-            #292e32 10%,
-            #4d555a 26%,
-            #858d92 46%,
-            #9ba2a6 50%,
-            #646c71 60%,
-            #353b3f 78%,
-            #15181b 100%);
-    border: 1px solid #252a2e;
-    border-radius: 2px;
+            #131619 0%,
+            #22272b 8%,
+            #384047 22%,
+            #5e6873 40%,
+            #8e9ba7 50%,
+            #6f7a85 60%,
+            #404951 78%,
+            #22272b 92%,
+            #131619 100%);
+    border: 1.5px solid #1a1e21;
+    border-radius: 4px;
     box-sizing: border-box;
     box-shadow:
-        2px 3px 4px rgba(15, 23, 42, 0.22),
-        inset 1px 0 1.5px rgba(255, 255, 255, 0.12),
-        inset -2px 0 3px rgba(0, 0, 0, 0.48);
+        4px 0 12px rgba(0, 0, 0, 0.5),
+        -4px 0 12px rgba(0, 0, 0, 0.5),
+        inset 1.5px 0 2px rgba(255, 255, 255, 0.28),
+        inset -1.5px 0 3px rgba(0, 0, 0, 0.6);
     z-index: 3;
 }
 
@@ -750,12 +777,13 @@
     position: absolute;
     top: 6px;
     bottom: 6px;
-    left: 2px;
-    width: 0.8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
     background: linear-gradient(180deg,
             transparent,
-            rgba(255, 255, 255, 0.32),
-            rgba(255, 255, 255, 0.12),
+            rgba(255, 255, 255, 0.45),
+            rgba(255, 255, 255, 0.15),
             transparent);
     border-radius: 5px;
 }
@@ -764,45 +792,49 @@
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    width: 14px;
-    height: 6px;
+    width: 28px;
+    height: 10px;
     background: linear-gradient(90deg,
-            #171a1d,
-            #454c50 20%,
-            #747c81 48%,
-            #4b5256 68%,
-            #171a1d);
-    border: 1px solid #24292c;
-    border-radius: 1.5px;
+            #16191c 0%,
+            #31373e 14%,
+            #5e6973 44%,
+            #8b97a3 50%,
+            #5e6973 56%,
+            #31373e 86%,
+            #16191c 100%);
+    border: 1.5px solid #1a1e22;
+    border-radius: 3px;
     box-sizing: border-box;
     box-shadow:
-        0 1.5px 2px rgba(0, 0, 0, 0.3),
-        inset 0.8px 0 0.8px rgba(255, 255, 255, 0.14);
+        0 2px 5px rgba(0, 0, 0, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35),
+        inset 0 -1.5px 2px rgba(0, 0, 0, 0.6);
+    z-index: 4;
 }
 
 .collar-upper {
-    top: 20px;
+    top: 22px;
 }
 
 .collar-lower {
-    bottom: 20px;
+    bottom: 22px;
 }
 
 .wheel-end {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    width: 18px;
-    height: 12px;
+    width: 28px;
+    height: 16px;
     z-index: 9;
 }
 
 .wheel-end-upper {
-    top: 5px;
+    top: 2px;
 }
 
 .wheel-end-lower {
-    bottom: 5px;
+    bottom: 2px;
 }
 
 .bearing-housing {
@@ -811,43 +843,43 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    background: radial-gradient(ellipse at 35% 30%,
-            #858c91 0%,
-            #5b6267 25%,
-            #363c40 55%,
-            #15191b 88%);
-    border: 1px solid #272c30;
-    border-radius: 3px;
+    background: radial-gradient(ellipse at 40% 30%,
+            #7f888f 0%,
+            #50575d 30%,
+            #2e3439 65%,
+            #141719 90%);
+    border: 1.5px solid #1e2225;
+    border-radius: 4px;
     box-sizing: border-box;
     box-shadow:
-        2px 3px 4px rgba(0, 0, 0, 0.3),
-        inset 1px 1px 1.5px rgba(255, 255, 255, 0.12);
+        0 3px 6px rgba(0, 0, 0, 0.45),
+        inset 1px 1px 2px rgba(255, 255, 255, 0.25);
 }
 
 .bearing-ring {
     position: absolute;
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
     background: radial-gradient(circle,
-            #858d91 0%,
-            #4b5256 42%,
-            #202427 80%);
-    border: 1px solid #24292c;
+            #879096 0%,
+            #484f55 45%,
+            #1d2124 85%);
+    border: 1.5px solid #1b1e21;
     box-sizing: border-box;
-    box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.6);
+    box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.7);
 }
 
 .bearing-cap {
     position: absolute;
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 30%,
-            #c0c5c8,
-            #747c80 45%,
-            #343a3e);
-    border: 1px solid #252a2e;
+            #ced4d8,
+            #6f777c 50%,
+            #2d3236);
+    border: 1px solid #1a1e21;
     box-sizing: border-box;
 }
 
@@ -880,9 +912,10 @@
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    width: 48px;
-    height: 48px;
+    width: 68px;
+    height: 68px;
     z-index: 12;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
 }
 
 /*==================================================
@@ -894,7 +927,7 @@ DIFFERENTIAL
     top: 50%;
     width: 170px;
     height: 170px;
-    transform: translate(-50%, -50%) scale(0.36);
+    transform: translate(-50%, -50%) scale(0.46);
     transform-origin: center;
 
     /*====================================================
@@ -1266,6 +1299,7 @@ DIFFERENTIAL
     MAIN AXLE TUBE
     =========================================================*/
     .diff-axle-tube {
+        display: none;
         position: absolute;
         top: 50%;
         width: 170px;
@@ -2156,113 +2190,113 @@ DIFFERENTIAL
 .main-drive-shaft {
     position: relative;
     flex: 1;
-    height: 6px;
+    height: 18px;
     background: linear-gradient(180deg,
-            #949b9f 0%,
-            #6d757a 12%,
-            #484f53 30%,
-            #252a2e 66%,
-            #1b1f22 78%,
-            #535a5f 100%);
-    border: 1px solid #24292c;
-    border-radius: 3px;
+            #15191c 0%,
+            #2a3036 10%,
+            #4f5862 28%,
+            #8d9aa6 46%,
+            #a6b4c1 50%,
+            #727e8a 56%,
+            #3b434a 78%,
+            #1a1e22 92%,
+            #111416 100%);
+    border: 1.5px solid #181c1f;
+    border-radius: 9px;
     box-sizing: border-box;
     box-shadow:
-        0 2px 4px rgba(0, 0, 0, 0.27),
-        inset 0 1px 1px rgba(255, 255, 255, 0.15),
-        inset 0 -1.5px 2px rgba(0, 0, 0, 0.35);
+        0 6px 14px rgba(0, 0, 0, 0.5),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.35),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.6);
 }
 
 .drive-shaft-highlight {
     position: absolute;
-    left: 8px;
-    right: 8px;
-    top: 1px;
-    height: 1px;
+    left: 12px;
+    right: 12px;
+    top: 3px;
+    height: 2px;
     border-radius: 10px;
     background: linear-gradient(90deg,
             transparent,
-            rgba(255, 255, 255, 0.28),
+            rgba(255, 255, 255, 0.45),
             transparent);
 }
 
 .slip-yoke {
     position: relative;
-    width: 24px;
-    height: 10px;
+    width: 32px;
+    height: 24px;
     flex-shrink: 0;
-    margin: 0 -3px;
+    margin: 0 -4px;
     background: linear-gradient(180deg,
-            #7e868a,
-            #4b5256 30%,
-            #252a2e 72%,
-            #4b5256);
-    border: 1px solid #252a2e;
-    border-radius: 2px;
+            #7e878e,
+            #484f55 30%,
+            #222629 70%,
+            #484f55);
+    border: 1.5px solid #1a1e21;
+    border-radius: 4px;
     box-sizing: border-box;
-    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.28);
-    z-index: 3;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+    z-index: 4;
 }
 
 .yoke-line {
     position: absolute;
-    top: 1px;
-    bottom: 1px;
-    width: 1px;
-    background: rgba(15, 23, 42, 0.45);
+    top: 2px;
+    bottom: 2px;
+    width: 1.5px;
+    background: rgba(15, 23, 42, 0.65);
 }
 
 .yoke-line-1 {
-    left: 7px;
+    left: 8px;
 }
 
 .yoke-line-2 {
-    left: 12px;
+    left: 15px;
 }
 
 .yoke-line-3 {
-    left: 17px;
+    left: 22px;
 }
 
 .universal-joint {
     position: relative;
-    width: 16px;
-    height: 16px;
+    width: 26px;
+    height: 26px;
     flex-shrink: 0;
-    border-radius: 3px;
+    border-radius: 5px;
     background: radial-gradient(circle,
-            #777f84,
-            #484f53 42%,
-            #202427 82%);
-    border: 1px solid #252a2e;
+            #838b91,
+            #4b5358 45%,
+            #1e2225 85%);
+    border: 1.5px solid #1a1e21;
     box-sizing: border-box;
-    box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.3);
-    z-index: 4;
+    box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.45);
+    z-index: 5;
 }
 
 .joint-horizontal {
     position: absolute;
-    left: 2px;
-    right: 2px;
+    left: 3px;
+    right: 3px;
     top: 50%;
     transform: translateY(-50%);
-    height: 3px;
-    border-radius: 2px;
-    background: linear-gradient(#858d92,
-            #33393d);
+    height: 5px;
+    border-radius: 2.5px;
+    background: linear-gradient(#9aa2a7, #373d42);
 }
 
 .joint-vertical {
     position: absolute;
-    top: 2px;
-    bottom: 2px;
+    top: 3px;
+    bottom: 3px;
     left: 50%;
     transform: translateX(-50%);
-    width: 3px;
-    border-radius: 2px;
-    background: linear-gradient(90deg,
-            #858d92,
-            #33393d);
+    width: 5px;
+    border-radius: 2.5px;
+    background: linear-gradient(90deg, #9aa2a7, #373d42);
 }
 
 .joint-center {
@@ -2270,13 +2304,11 @@ DIFFERENTIAL
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    width: 4px;
-    height: 4px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: radial-gradient(circle,
-            #b0b6b9,
-            #555d62 65%);
-    border: 1px solid #252a2e;
+    background: radial-gradient(circle, #c5ccd0, #4c5358 65%);
+    border: 1px solid #1a1e21;
 }
 
 /* ============================================================
@@ -2382,11 +2414,11 @@ DIFFERENTIAL
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    flex: 0 0 160px;
+    flex: 0 0 240px;
     min-height: 360px;
     padding: 0;
     position: relative;
-    width: 160px;
+    width: 240px;
     margin-right: 0;
     z-index: 10;
 }
@@ -2570,8 +2602,8 @@ DIFFERENTIAL
     left: 0;
     top: 50%;
     transform: translateY(-50%);
-    width: 160px;
-    height: 280px;
+    width: 246px;
+    height: 345px;
     z-index: 6;
 
     .truck-cabin-svg {

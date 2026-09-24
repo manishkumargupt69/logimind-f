@@ -1,5 +1,5 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject, signal } from '@angular/core';
 import { ConfirmationService } from 'primeng/api';
 import { Router } from '@angular/router';
 import { UtilityService } from 'src/app/layout/service/utility.service';
@@ -39,6 +39,7 @@ import { QUICK_CODE_ENDPOINTS, SERVICE_ENDPOINTS, SUB_SERVICE_ENDPOINTS, TRANSPO
 })
 
 export class ServiceNetworkFormComponent implements OnInit {
+  transitTimeDays = signal<number>(0);
   selectedTransportModeIdForNewLeg: string = '';
   editId: string | null = null;
   form!: FormGroup;
@@ -87,6 +88,10 @@ export class ServiceNetworkFormComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.newLegForm.get('transitTime')?.valueChanges.subscribe(val => {
+      this.transitTimeDays.set((Number(val) || 0) / 24);
+    });
+
     const state = window.history.state;
     this.viewOnly = !!(state && state.viewOnly);
     this.editId = state?.row?.id || null;
@@ -102,9 +107,11 @@ export class ServiceNetworkFormComponent implements OnInit {
           transitTime: selectedRoute.data.t_hrs || '',
           googleKm: selectedRoute.data.googleKm ?? ''
         }, { emitEvent: false });
+        this.transitTimeDays.set((Number(selectedRoute.data.t_hrs) || 0) / 24);
         this.selectedTransportModeIdForNewLeg = selectedRoute.data.transportModeId;
       } else {
         this.newLegForm.patchValue({ from: '', to: '', mode: '', transitTime: '', googleKm: '' }, { emitEvent: false });
+        this.transitTimeDays.set(0);
         this.selectedTransportModeIdForNewLeg = '';
       }
     });
@@ -146,6 +153,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       this.setGeoDropdownConfig(geoType);
       this.networkArray.clear();
       this.newLegForm.reset({}, { emitEvent: false });
+      this.transitTimeDays.set(0);
       this.form.updateValueAndValidity();
 
       this.showGeoDropdowns = false;
@@ -456,6 +464,7 @@ export class ServiceNetworkFormComponent implements OnInit {
     this.networkArray.markAsTouched();
     this.form.updateValueAndValidity();
     this.newLegForm.reset({}, { emitEvent: false });
+    this.transitTimeDays.set(0);
   }
 
   getRouteLabel(routeId: any): string {
@@ -484,6 +493,7 @@ export class ServiceNetworkFormComponent implements OnInit {
   onReset() {
     this.form.reset();
     this.newLegForm.reset();
+    this.transitTimeDays.set(0);
     (this.form.get('network') as FormArray).clear();
     this.form.markAsPristine();
     this.form.markAsUntouched();
@@ -512,7 +522,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       payload
     ).subscribe((res: any) => {
       const arr = res?.data?.data || [];
-      this.routeOptions = arr.map((item: any) => ({ label: item.name, value: item.id, data: item }));
+      this.routeOptions = arr.map((item: any) => ({ label: item.name, value: item.id, data: {...item, t_hrs: (item.t_hrs||0)+(item.t_days||0)*24} }));
       this.cdr.markForCheck();
     });
   }
