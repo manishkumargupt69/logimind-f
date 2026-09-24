@@ -9,6 +9,10 @@ import { PostalCodeComponent } from './postal-code/postal-code.component';
 })
 export class GeoService {
     private readonly apiClient = inject(ApiClientService);
+    readonly countryEndpoint = COUNTRY_ENDPOINTS.GET_ALL;
+    readonly stateEndpoint = STATE_ENDPOINTS.GET_ALL;
+    readonly cityEndpoint = CITY_ENDPOINTS.GET_ALL;
+    readonly postalCodeEndpoint = POSTALCODE_ENDPOINTS.GET_ALL;
 
     getPostalCode(payload: any): Observable<any> {
         return this.apiClient.post(POSTALCODE_ENDPOINTS.GET_ALL, payload);
@@ -57,5 +61,16 @@ export class GeoService {
     deleteZone(ids: string[]): Observable<any> {
         return this.apiClient.delete(ZONE_ENDPOINTS.DELETE, 'api', { body: { ids } });
     }
+
+    getSuburbDetail(id: string, payload: any = {}): Observable<any> {
+        return this.apiClient.post(`${SUBURB_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+    }
+    addSuburb(payload: any): Observable<any> {
+        return this.apiClient.post(SUBURB_ENDPOINTS.ADD, payload);
+    }
+    updateSuburb(id: string, payload: any): Observable<any> {
+        return this.apiClient.put(`${SUBURB_ENDPOINTS.UPDATE}/${id}`, payload);
+    }
+
 
 }

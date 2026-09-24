@@ -55,7 +55,7 @@ export const GEO_ROUTES: Routes = [
     {
         path: 'suburb/suburb-form',
         data: { breadcrumb: 'Suburb Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        loadComponent: () => import('./suburb/suburb-form/suburb-form.component').then((m) => m.SuburbFormComponent),
         canActivate: [FormAccessGuard]
     }
 ];
