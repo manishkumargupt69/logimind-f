@@ -107,9 +107,11 @@ export class ServiceNetworkFormComponent implements OnInit {
           transitTime: selectedRoute.data.t_hrs || '',
           googleKm: selectedRoute.data.googleKm ?? ''
         }, { emitEvent: false });
+        this.transitTimeDays.set((Number(selectedRoute.data.t_hrs) || 0) / 24);
         this.selectedTransportModeIdForNewLeg = selectedRoute.data.transportModeId;
       } else {
         this.newLegForm.patchValue({ from: '', to: '', mode: '', transitTime: '', googleKm: '' }, { emitEvent: false });
+        this.transitTimeDays.set(0);
         this.selectedTransportModeIdForNewLeg = '';
       }
     });
@@ -151,6 +153,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       this.setGeoDropdownConfig(geoType);
       this.networkArray.clear();
       this.newLegForm.reset({}, { emitEvent: false });
+      this.transitTimeDays.set(0);
       this.form.updateValueAndValidity();
 
       this.showGeoDropdowns = false;
@@ -461,6 +464,7 @@ export class ServiceNetworkFormComponent implements OnInit {
     this.networkArray.markAsTouched();
     this.form.updateValueAndValidity();
     this.newLegForm.reset({}, { emitEvent: false });
+    this.transitTimeDays.set(0);
   }
 
   getRouteLabel(routeId: any): string {
@@ -489,6 +493,7 @@ export class ServiceNetworkFormComponent implements OnInit {
   onReset() {
     this.form.reset();
     this.newLegForm.reset();
+    this.transitTimeDays.set(0);
     (this.form.get('network') as FormArray).clear();
     this.form.markAsPristine();
     this.form.markAsUntouched();
