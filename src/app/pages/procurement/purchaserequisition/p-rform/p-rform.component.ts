@@ -109,9 +109,9 @@ export class PRFormComponent implements OnInit, OnChanges {
         qty: [null as number | null, [Validators.required, Validators.min(1)]],
         estimatedCost: [null as number | null, [Validators.required, Validators.min(1), Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
         totalEstimatedCost: [{ value: 0, disabled: true }],
-        specifications: [''],
-        justification: [''],
-        remarks: ['']
+        specifications: [null, Validators.required],
+        justification: [null, Validators.required],
+        remarks: [null, Validators.required]
     });
 
     // ── Inputs / outputs ───────────────────────────────────────────────
@@ -424,9 +424,9 @@ export class PRFormComponent implements OnInit, OnChanges {
             qty: null,
             estimatedCost: null,
             totalEstimatedCost: 0,
-            specifications: '',
-            justification: '',
-            remarks: ''
+            specifications: null,
+            justification: null,
+            remarks: null
         }, { emitEvent: false });
     }
     private calculateDetailForm(): void {

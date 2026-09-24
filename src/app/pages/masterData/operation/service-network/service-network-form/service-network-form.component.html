@@ -178,6 +178,13 @@
 								[placeholder]="t('placeholder.transitTimeHrs', 'Transit Time (hrs)')"
 								class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2" />
 						</div>
+						<div class="col-span-12 md:col-span-3">
+							<label class="block text-gray-700 font-medium mb-2">{{ t('label.transitTimeDays', 'Transit
+								Time (days)') }}</label>
+							<input pInputText [value]="transitTimeDays() | number:'1.0-2'" disabled
+								[placeholder]="t('placeholder.transitTimeDays', 'Transit Time (days)')"
+								class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none min-h-[2.5rem] px-3 py-2" />
+						</div>
 					</div>
 					<div class="mb-2">
 						<p-button type="button" [label]="t('buttons.add', 'Add')" icon="pi pi-plus"
@@ -199,6 +206,7 @@
 							<th>{{ t('label.mode', 'Mode') }}</th>
 							<th>{{ t('label.googleKm', 'Google KM') }}</th>
 							<th>{{ t('label.transitTimeHrs', 'Transit Time (hrs)') }}</th>
+							<th>{{ t('label.transitTimeDays', 'Transit Time (days)') }}</th>
 							<th *ngIf="!viewOnly">{{ t('label.action', 'Action') }}</th>
 						</tr>
 					</thead>
@@ -211,6 +219,7 @@
 								<td><span>{{ leg.get('mode')?.value }}</span></td>
 								<td><span>{{ leg.get('googleKm')?.value }}</span></td>
 								<td><span>{{ leg.get('transitTime')?.value }}</span></td>
+								<td><span>{{ (leg.get('transitTime')?.value || 0) / 24 | number:'1.0-2' }}</span></td>
 								<td *ngIf="!viewOnly">
 									<button type="button" pButton icon="pi pi-trash"
 										class="p-button-sm p-button-outlined p-button-danger p-button p-component p-button-icon-only"
