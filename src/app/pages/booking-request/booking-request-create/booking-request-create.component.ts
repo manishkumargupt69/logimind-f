@@ -3441,7 +3441,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
     // Save the charge
     const validators = {
-      articleId: [], quantity: [, [Validators.min(1), Validators.pattern('^[0-9]*$')]],
+      articleId: [], quantity: [, Validators.min(1), Validators.pattern('^[0-9]*$')],
       unitPrice: [, Validators.min(1)], totalPrice: [, Validators.min(1)]
     };
     this.saveArrayItemGeneric(this.ArticleArray, this.tempArticleForm, this.editingArticleIndex, validators, 'Article', 'editingArticleIndex');
@@ -4084,11 +4084,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Form submission
   onSubmit(): void {
-    const dropByConsignor = this.bookingForm.get('dropByConsignor')?.value;
-    if (dropByConsignor && (!this.ArticleArray.length || !this.shipmentDetailsArray.length)) {
-      this.utilityService.showWarn(this.t('validation.dropByConsignorRequiresItems', 'At least one article and goods info item is required when Drop By Consignor is selected.'));
-      return;
-    }
+    // const dropByConsignor = this.bookingForm.get('dropByConsignor')?.value;
+    // if (dropByConsignor && (!this.ArticleArray.length || !this.shipmentDetailsArray.length)) {
+    //   this.utilityService.showWarn(this.t('validation.dropByConsignorRequiresItems', 'At least one article and goods info item is required when Drop By Consignor is selected.'));
+    //   return;
+    // }
 
     if (this.bookingForm.valid) {
       // Form is complete and valid, submit directly

@@ -183,9 +183,18 @@ export class DynamicOptionsService {
         // 'area.code' → replace last → 'area.id' → { area: { some: { id: selectedChildValue } } }
         const keyParts: string[] = fieldOptions.searchPayloadKey.split('.');
         keyParts[keyParts.length - 1] = 'id';
+        
+         const value = Array.isArray(selectedChildValue)
+          ? { in: selectedChildValue }
+          : selectedChildValue;
+
         const innerFilter = keyParts
           .slice(1)
-          .reduceRight((acc: any, key: string) => ({ [key]: acc }), selectedChildValue as any);
+          .reduceRight(
+            (acc: any, key: string) => ({ [key]: acc }),
+            value
+          );
+
         const arrayFilter = { [keyParts[0]]: { some: innerFilter } };
         requestPayload.filters = { ...requestPayload.filters, ...arrayFilter };
       } else {
