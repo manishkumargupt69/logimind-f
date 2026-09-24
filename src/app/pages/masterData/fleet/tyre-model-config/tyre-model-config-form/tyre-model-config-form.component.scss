@@ -1,3 +1,7 @@
+:host {
+  display: block;
+}
+
 .diagram-wrapper {
   min-height: 320px;
   display: flex;
@@ -8,7 +12,7 @@
 
   ::ng-deep {
 
-    /* 100% Crisp Chassis & Truck — No global zoom/scale distortion */
+    /* Crisp Chassis & Truck */
     .truck-diagram {
       padding: 16px 0 !important;
     }

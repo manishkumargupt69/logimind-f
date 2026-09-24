@@ -2,20 +2,19 @@
 
 <app-master-list [tableKey]="'CLIENT'" [rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
     [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page" [limit]="lastPayload.limit"
-    (add)="addData()" (edit)="editData($event)" (delete)="confirmDelete($event)" (view)="viewData($event)"
-    [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true"
-    [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" (selectionChange)="onSelectionChange($event)"
-    [showAdd]="showAdd" [showEdit]="showEdit" [showDelete]="showDelete" [showView]="showView"
-    [button1Show]="showMenuAccess" [button1Enable]="enableMenuAccess" [button1Label]="'Menu Access'"
-    [button1Icon]="'pi pi-sitemap'" [button1Tooltip]="'Manage Menu Access'"
-    (button1Function)="openMenuAccessDialog($event)" [button2Show]="showApiAssignment"
-    [button2Label]="'API Assignments'" [button2Icon]="'pi pi-link'" [button2Tooltip]="'View API Assignments'"
-    (button2Function)="openApiAssignmentDialog($event)" [button3Show]="showStatusUpdate"
-    [button3Enable]="enableMenuAccess" [button3Label]="'Update Status'" [button3Icon]="'pi pi-power-off'"
-    [button3Tooltip]="'Update Client Status'" (button3Function)="openStatusDialog($event)"
-    [button4Show]="showLogoUpload" [button4Enable]="enableLogoUpload" [button4Label]="'Logo Upload'"
-    [button4Icon]="'pi pi-upload'" [button4Tooltip]="'Upload Company Logo'" (button4Function)="openLogoUploadDialog($event)"
-    [moduleName]="moduleName" [componentName]="componentName">
+    (add)="addData()" (edit)="editData($event)" (view)="viewData($event)" [showActionToolbar]="true"
+    [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true" [exportFn]="exportFn"
+    (payloadChange)="onTablePayload($event)" (selectionChange)="onSelectionChange($event)" [showAdd]="showAdd"
+    [showEdit]="showEdit" [showDelete]="false" [showView]="showView" [button1Show]="showMenuAccess"
+    [button1Enable]="enableMenuAccess" [button1Label]="'Menu Access'" [button1Icon]="'pi pi-sitemap'"
+    [button1Tooltip]="'Manage Menu Access'" (button1Function)="openMenuAccessDialog($event)"
+    [button2Show]="showApiAssignment" [button2Label]="'API Assignments'" [button2Icon]="'pi pi-link'"
+    [button2Tooltip]="'View API Assignments'" (button2Function)="openApiAssignmentDialog($event)"
+    [button3Show]="showStatusUpdate" [button3Enable]="enableMenuAccess" [button3Label]="'Update Status'"
+    [button3Icon]="'pi pi-power-off'" [button3Tooltip]="'Update Client Status'"
+    (button3Function)="openStatusDialog($event)" [button4Show]="showLogoUpload" [button4Enable]="enableLogoUpload"
+    [button4Label]="'Logo Upload'" [button4Icon]="'pi pi-upload'" [button4Tooltip]="'Upload Company Logo'"
+    (button4Function)="openLogoUploadDialog($event)" [moduleName]="moduleName" [componentName]="componentName">
 </app-master-list>
 
 <!-- Menu Access Dialog -->
@@ -149,9 +148,12 @@
     </ng-template>
 </p-dialog>
 
-<p-dialog [(visible)]="showLogoUploadDialog" [modal]="true" [header]="'Upload Company Logo'" [style]="{ width: '400px' }">
+<p-dialog [(visible)]="showLogoUploadDialog" [modal]="true" [header]="'Upload Company Logo'"
+    [style]="{ width: '400px' }">
     <div class="p-4 flex flex-col items-center gap-4">
-        <p-fileUpload mode="basic" chooseLabel="Select Logo Image" accept="image/*" maxFileSize="2000000" [customUpload]="true" [disabled]="isUploadingLogo" [auto]="true" (uploadHandler)="onLogoFileSelect($event)"></p-fileUpload>
+        <p-fileUpload mode="basic" chooseLabel="Select Logo Image" accept="image/*" maxFileSize="2000000"
+            [customUpload]="true" [disabled]="isUploadingLogo" [auto]="true"
+            (uploadHandler)="onLogoFileSelect($event)"></p-fileUpload>
         <small class="text-gray-500">Supports JPG, PNG (Max 2MB)</small>
     </div>
 </p-dialog>
