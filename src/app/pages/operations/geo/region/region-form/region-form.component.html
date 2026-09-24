@@ -50,7 +50,7 @@
         <label for="geo" class="form-label">
           {{ t('label.fromGeoName', 'Geo Name') }} <span class="text-red-500">*</span>
         </label>
-        <app-lazy-multiselect-dropdown id="geo" formControlName="geo" [endpoint]="geoEndpoint" [payload]="geoPayload"
+        <app-lazy-multiselect-dropdown *ngIf="isGeoReady" id="geo" formControlName="geo" [endpoint]="geoEndpoint" [payload]="geoPayload"
           [optionLabel]="geoOptionLabel" [optionValue]="geoOptionValue" [labelField]="geoLabelField"
           [placeholder]="!regionForm.get('geoType')?.value ? t('placeholder.selectGeoTypeFirst', 'Select geo type first') : t('placeholder.selectGeoName', 'Select geo name')"
           [selectedOptionsData]="selectedGeoOptions" [readonly]="isReadOnly"

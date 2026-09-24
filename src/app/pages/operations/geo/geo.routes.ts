@@ -22,7 +22,7 @@ export const GEO_ROUTES: Routes = [
     {
         path: 'zone/zone-form',
         data: { breadcrumb: 'Zone Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        loadComponent: () => import('./zone/zone-form/zone-form.component').then((m) => m.ZoneFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
@@ -33,7 +33,7 @@ export const GEO_ROUTES: Routes = [
     {
         path: 'sub-zone/sub-zone-form',
         data: { breadcrumb: 'Sub-Zone Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        loadComponent: () => import('./sub-zone/sub-zone-form/sub-zone-form.component').then((m) => m.SubZoneFormComponent),
         canActivate: [FormAccessGuard]
     },
     {

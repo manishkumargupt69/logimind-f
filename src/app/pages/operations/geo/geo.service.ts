@@ -56,6 +56,18 @@ export class GeoService {
         return this.apiClient.delete(SUB_ZONE_ENDPOINTS.DELETE, 'api', { body: { ids } });
     }
 
+    getSubZoneDetail(id: string, payload: any = {}): Observable<any> {
+        return this.apiClient.post(`${SUB_ZONE_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+    }
+
+    addSubZone(payload: any): Observable<any> {
+        return this.apiClient.post(SUB_ZONE_ENDPOINTS.ADD, payload);
+    }
+
+    updateSubZone(id: string, payload: any): Observable<any> {
+        return this.apiClient.put(`${SUB_ZONE_ENDPOINTS.UPDATE}/${id}`, payload);
+    }
+
     getSuburb(payload: any): Observable<any> {
         return this.apiClient.post(SUBURB_ENDPOINTS.GET_ALL, payload);
     }
@@ -76,6 +88,18 @@ export class GeoService {
         return this.apiClient.delete(ZONE_ENDPOINTS.DELETE, 'api', { body: { ids } });
     }
 
+    getZoneDetail(id: string, payload: any = {}): Observable<any> {
+        return this.apiClient.post(`${ZONE_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+    }
+
+    addZone(payload: any): Observable<any> {
+        return this.apiClient.post(ZONE_ENDPOINTS.ADD, payload);
+    }
+
+    updateZone(id: string, payload: any): Observable<any> {
+        return this.apiClient.put(`${ZONE_ENDPOINTS.UPDATE}/${id}`, payload);
+    }
+
     getSuburbDetail(id: string, payload: any = {}): Observable<any> {
         return this.apiClient.post(`${SUBURB_ENDPOINTS.GET_DETAIL}/${id}`, payload);
     }
@@ -85,6 +109,4 @@ export class GeoService {
     updateSuburb(id: string, payload: any): Observable<any> {
         return this.apiClient.put(`${SUBURB_ENDPOINTS.UPDATE}/${id}`, payload);
     }
-
-
 }

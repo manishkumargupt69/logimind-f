@@ -49,6 +49,8 @@ export class RegionFormComponent implements OnInit, OnDestroy {
   };
   selectedGeoTypeOption: any = null;
 
+  isGeoReady = true;
+
   // Geo Multi-select dropdown dynamic config
   geoEndpoint = '';
   geoPayload: any = {};
@@ -101,7 +103,12 @@ export class RegionFormComponent implements OnInit, OnDestroy {
         this.configureGeoDropdown(geoType);
         this.regionForm.get('geo')?.setValue([]);
         this.selectedGeoOptions = [];
+        this.isGeoReady = false;
         this.cdr.markForCheck();
+        setTimeout(() => {
+          this.isGeoReady = true;
+          this.cdr.markForCheck();
+        }, 0);
       });
   }
 
@@ -354,7 +361,12 @@ export class RegionFormComponent implements OnInit, OnDestroy {
     this.selectedGeoTypeOption = null;
     this.selectedGeoOptions = [];
     this.configureGeoDropdown(null);
+    this.isGeoReady = false;
     this.cdr.markForCheck();
+    setTimeout(() => {
+      this.isGeoReady = true;
+      this.cdr.markForCheck();
+    }, 0);
   }
 
   onCancel(): void {
