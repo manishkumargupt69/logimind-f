@@ -147,21 +147,30 @@
                 </div>
 
                 <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
-                    <label class="form-label">{{ t('label.specification') }}</label>
+                    <label class="form-label">{{ t('label.specification') }} *</label>
                     <input pInputText formControlName="specifications"
                         [placeholder]="t('placeholder.enterSpecifications', 'Enter Specifications')" class="w-full" />
+                    <small class="p-error"
+                        *ngIf="detailForm.get('specifications')?.touched && detailForm.get('specifications')?.invalid">{{
+                        t('errorMessages.required') }}</small>
                 </div>
 
                 <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
-                    <label class="form-label">{{ t('label.justification') }}</label>
+                    <label class="form-label">{{ t('label.justification') }} *</label>
                     <input pInputText formControlName="justification"
                         [placeholder]="t('placeholder.enterJustification', 'Enter Justification')" class="w-full" />
+                    <small class="p-error"
+                        *ngIf="detailForm.get('justification')?.touched && detailForm.get('justification')?.invalid">{{
+                        t('errorMessages.required') }}</small>
                 </div>
 
                 <div class="col-span-12 sm:col-span-6 xl:col-span-3 form-field">
-                    <label class="form-label">{{ t('label.remarks') }}</label>
+                    <label class="form-label">{{ t('label.remarks') }} *</label>
                     <input pInputText formControlName="remarks"
                         [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" class="w-full" />
+                    <small class="p-error"
+                        *ngIf="detailForm.get('remarks')?.touched && detailForm.get('remarks')?.invalid">{{
+                        t('errorMessages.required') }}</small>
                 </div>
 
                 <div class="col-span-12 sm:col-span-6 xl:col-span-3 flex items-end">
@@ -204,11 +213,13 @@
                         <td>{{ row.get('uom')?.value }}</td>
                         <td>{{ row.get('qty')?.value }}</td>
                         <td>
-                            <ng-container *ngIf="row.get('estimatedCost')?.value !== null && row.get('estimatedCost')?.value !== undefined && row.get('estimatedCost')?.value !== ''; else costToBeFilled">
+                            <ng-container
+                                *ngIf="row.get('estimatedCost')?.value !== null && row.get('estimatedCost')?.value !== undefined && row.get('estimatedCost')?.value !== ''; else costToBeFilled">
                                 {{ row.get('estimatedCost')?.value }}
                             </ng-container>
                             <ng-template #costToBeFilled>
-                                <span *ngIf="isModal && !requisitionId" style="color: var(--orange-500); font-style: italic; font-size: 0.8rem;">
+                                <span *ngIf="isModal && !requisitionId"
+                                    style="color: var(--orange-500); font-style: italic; font-size: 0.8rem;">
                                     {{ t('info.toBeFilled', 'To be filled') }}
                                 </span>
                             </ng-template>
@@ -233,7 +244,8 @@
         </div>
     </div>
 </form>
-<div *ngIf="showActions && !isReadOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-end gap-2">
+<div *ngIf="showActions && !isReadOnly"
+    class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-end gap-2">
     <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
         <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="cancel()">
             <i class="pi pi-times mr-1"></i> {{ t('buttons.cancel', 'Cancel') }}
