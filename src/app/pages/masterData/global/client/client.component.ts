@@ -131,7 +131,6 @@ export class ClientComponent implements OnDestroy {
     this.showView = permissions.includes('read');
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
-    this.showDelete = permissions.includes('delete');
     this.showApiAssignment = permissions.includes('write');
     this.showStatusUpdate = permissions.includes('write');
     this.showLogoUpload = permissions.includes('write');
@@ -209,29 +208,6 @@ export class ClientComponent implements OnDestroy {
         returnUrl: this.router.url,
         viewOnly: true
       }
-    });
-  }
-  confirmDelete(ids: string[] | string) {
-    const idArray = Array.isArray(ids) ? ids : [ids];
-
-    if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one row to delete.');
-      return;
-    }
-
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} client(s)?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.globalService.deleteClient(idArray).subscribe({
-          next: (res: any) => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-          }
-        });
-      },
     });
   }
 

@@ -74,7 +74,7 @@ export class EmployeeComponent {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
       include: {
         designation: {
           select: { codeValue: true }
@@ -119,7 +119,6 @@ export class EmployeeComponent {
     this.showView = permissions.includes('read');
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
-    this.showDelete = permissions.includes('delete');
   }
 
   getData(payload: any) {
@@ -176,33 +175,6 @@ export class EmployeeComponent {
       }
     });
   }
-
-  confirmDelete(ids: string | string[]) {
-    const idArray = Array.isArray(ids) ? ids : [ids];
-
-    if (idArray.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.'));
-      return;
-    }
-
-    this.confirmationService.confirm({
-      message: `${this.t('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this data?')} (${idArray.length})`,
-      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.config_Service.deleteEmployee(idArray).subscribe({
-          next: () => {
-            this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(this.t('errorMessages.operationFailed', 'Failed'));
-          }
-        });
-      },
-    });
-  }
-
-
 
   ngOnDestroy(): void {
     this.destroy$.next();

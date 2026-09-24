@@ -160,8 +160,6 @@ export class SuburbComponent implements OnDestroy {
   async addData() {
     this.router.navigate(['/operations/geo/suburb/suburb-form'], {
       info: {
-        master: 'suburb',
-        initialValue: {},
         returnUrl: this.router.url
       }
     });
@@ -181,25 +179,11 @@ export class SuburbComponent implements OnDestroy {
       );
       return;
     }
-    this.geoService.getPostalCode({ page: 1, limit: 10000, include: { area: true } }).subscribe((res: any) => {
-      const allAreas = res?.data?.data?.flatMap((pc: any) => pc?.area) || [];
-      const codeToIdMap = new Map<string, string>();
-      allAreas.forEach((area: any) => {
-        if (area?.code && area?.id) codeToIdMap.set(area.code, area.id);
-      });
-      const processed = {
-        ...selected,
-        postalCode: Array.isArray(selected.postalCode)
-          ? selected.postalCode.map((p: any) => codeToIdMap.get(p?.postalCodeArea?.code)).filter((id: any) => !!id)
-          : []
-      };
-      this.router.navigate(['/operations/geo/suburb/suburb-form'], {
-        info: {
-          master: 'suburb',
-          initialValue: processed,
-          returnUrl: this.router.url
-        }
-      });
+    this.router.navigate(['/operations/geo/suburb/suburb-form'], {
+      info: {
+        id: selected.id,
+        returnUrl: this.router.url
+      }
     });
   }
 
@@ -218,26 +202,12 @@ export class SuburbComponent implements OnDestroy {
       );
       return;
     }
-    this.geoService.getPostalCode({ page: 1, limit: 10000, include: { area: true } }).subscribe((res: any) => {
-      const allAreas = res?.data?.data?.flatMap((pc: any) => pc?.area) || [];
-      const codeToIdMap = new Map<string, string>();
-      allAreas.forEach((area: any) => {
-        if (area?.code && area?.id) codeToIdMap.set(area.code, area.id);
-      });
-      const processed = {
-        ...selected,
-        postalCode: Array.isArray(selected.postalCode)
-          ? selected.postalCode.map((p: any) => codeToIdMap.get(p?.postalCodeArea?.code)).filter((id: any) => !!id)
-          : []
-      };
-      this.router.navigate(['/operations/geo/suburb/suburb-form'], {
-        info: {
-          master: 'suburb',
-          initialValue: processed,
-          returnUrl: this.router.url,
-          viewOnly: true
-        }
-      });
+    this.router.navigate(['/operations/geo/suburb/suburb-form'], {
+      info: {
+        id: selected.id,
+        returnUrl: this.router.url,
+        viewOnly: true
+      }
     });
   }
 

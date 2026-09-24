@@ -99,7 +99,7 @@ export class MasterFormComponent implements OnInit {
       const urlSegments = this.router.url.split('/');
 
       const masterIndex = urlSegments.findIndex(segment =>
-        ['state', 'district', 'region', 'country', 'city', 'zone', 'subzone', 'postalCode', 'suburb', 'user-branch', 'mapping',
+        ['state', 'district', 'country', 'city', 'postalCode', 'user-branch', 'mapping',
           'item', 'article', 'packing-material', 'equipment', 'customerContract', 'cusGhuMap', 'status', 'transaction',
           'client', 'user', 'company', 'role', 'roleComponent', 'component', 'application', 'sub-process', 'vehicle-event', 'vehicleDailyKilometer', 'vehicle-daily-km', 'vehicle-daily-km-form',
           'language', 'financialYear', 'activityMaster', 'roleBasedDataSecurity', 'oda', 'systemLevel', 'job', 'access-management', 'accessManagement',
@@ -928,13 +928,9 @@ export class MasterFormComponent implements OnInit {
 
   private getMasterListRoute(): string {
     const masterRouteMap: { [key: string]: string } = {
-      'zone': '/operations/geo/zone',
-      'subzone': '/operations/geo/sub-zone',
       'city': '/masterData/operation/city',
       'state': '/masterData/operation/state',
       'country': '/masterData/operation/country',
-      'region': '/operations/geo/region',
-      'suburb': '/operations/geo/suburb',
       'postalCode': '/operations/geo/postal-code',
       'role': '/masterData/global/role',
       'roleComponent': '/masterData/global/role-component',
