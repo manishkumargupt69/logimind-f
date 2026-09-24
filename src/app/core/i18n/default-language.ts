@@ -905,6 +905,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "recordVoiceNote": "Record Voice Note",
         "voiceNote": "Voice Note",
         "recording": "Recording...",
+        "transitTimeDays": "Transit Time (days)",
         "recordingVoice": "Recording voice note...",
         "photo": "Photo",
         "video": "Video",
