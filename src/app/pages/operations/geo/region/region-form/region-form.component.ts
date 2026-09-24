@@ -361,12 +361,7 @@ export class RegionFormComponent implements OnInit, OnDestroy {
     this.selectedGeoTypeOption = null;
     this.selectedGeoOptions = [];
     this.configureGeoDropdown(null);
-    this.isGeoReady = false;
     this.cdr.markForCheck();
-    setTimeout(() => {
-      this.isGeoReady = true;
-      this.cdr.markForCheck();
-    }, 0);
   }
 
   onCancel(): void {
