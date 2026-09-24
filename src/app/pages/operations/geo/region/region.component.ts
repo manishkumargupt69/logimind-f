@@ -10,6 +10,8 @@ import { Subject } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { GeoService } from '../geo.service';
 
+import { TranslationService } from '@/core/i18n/translation.service';
+
 @Component({
   selector: 'app-region',
   standalone: true,
@@ -27,7 +29,9 @@ export class RegionListComponent implements OnDestroy {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -125,10 +129,15 @@ export class RegionListComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+      );
+      return;
+    }
     this.router.navigate(['/operations/geo/region/region-form'], {
       info: {
-        master: 'region',
-        initialValue: selected,
+        id: selected.id,
         returnUrl: this.router.url,
         viewOnly: true
       }
@@ -145,8 +154,6 @@ export class RegionListComponent implements OnDestroy {
   async addData() {
     this.router.navigate(['/operations/geo/region/region-form'], {
       info: {
-        master: 'region',
-        initialValue: {},
         returnUrl: this.router.url
       }
     });
@@ -154,53 +161,21 @@ export class RegionListComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.')
+      );
       return;
     }
-    // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(
+        this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.')
+      );
       return;
     }
-    // Map geo to geoIds for dynamic form multi-select (like userCompany in user)
-    let geoIds: string[] = [];
-    if (Array.isArray(selected.geo)) {
-      // Use correct id field based on geoType
-      if (selected.geoType && selected.geo.length > 0) {
-        switch (selected.geoType.toLowerCase()) {
-          case 'state':
-            geoIds = selected.geo.map((g: any) => g.stateId || g.id).filter(Boolean);
-            break;
-          case 'city':
-            geoIds = selected.geo.map((g: any) => g.cityId || g.id).filter(Boolean);
-            break;
-          case 'country':
-            geoIds = selected.geo.map((g: any) => g.countryId || g.id).filter(Boolean);
-            break;
-          case 'suburb':
-            geoIds = selected.geo.map((g: any) => g.suburbId || g.id).filter(Boolean);
-            break;
-          case 'postalcode':
-          case 'postal code':
-            geoIds = selected.geo.map((g: any) => g.postalCodeId || g.id).filter(Boolean);
-            break;
-          default:
-            geoIds = selected.geo.map((g: any) => g.id).filter(Boolean);
-        }
-      } else {
-        geoIds = selected.geo.map((g: any) => g.id).filter(Boolean);
-      }
-    }
-    const processed = {
-      ...selected,
-      geo: geoIds
-    };
-
     this.router.navigate(['/operations/geo/region/region-form'], {
       info: {
-        master: 'region',
-        initialValue: processed,
+        id: selected.id,
         returnUrl: this.router.url
       }
     });

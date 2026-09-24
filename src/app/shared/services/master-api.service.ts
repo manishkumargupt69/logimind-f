@@ -120,14 +120,10 @@ export class MasterApiService {
   // Generic method to get endpoints for any master
   private getEndpoints(master: string): any {
     const endpointMap: { [key: string]: any } = {
-      'zone': ZONE_ENDPOINTS,
-      'subzone': SUB_ZONE_ENDPOINTS,
       'city': CITY_ENDPOINTS,
       'state': STATE_ENDPOINTS,
       'country': COUNTRY_ENDPOINTS,
-      'region': REGION_ENDPOINTS,
       'district': DISTRICT_ENDPOINTS,
-      'suburb': SUBURB_ENDPOINTS,
       'postalCode': POSTALCODE_ENDPOINTS,
       'role': ROLE_ENDPOINTS,
       'roleComponent': ROLE_COMPONENT_ENDPOINTS,
