@@ -1,5 +1,5 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-import { Component, ViewEncapsulation, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, ViewEncapsulation, inject, OnDestroy, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { UtilityService } from '../../../layout/service/utility.service';
@@ -32,6 +32,24 @@ import { PRFormComponent } from '../purchaserequisition/p-rform/p-rform.componen
 import { PoFormComponent } from '../po/po-form/po-form.component';
 import { MaterialRequestFormComponent } from '../material-request/material-request-form/material-request-form.component';
 import { SessionContextService } from '@/core/session/session-context.service';
+
+export interface Approval {
+  id: string;
+  level: string;
+  status: string;
+  createdAt: string;
+  amount?: number | null;
+  approvedAmount?: number | null;
+  approvedBy?: string | null;
+  approvedAt?: string | null;
+  approvedById?: string | null;
+  rejectedBy?: string | null;
+  rejectedAt?: string | null;
+  rejectedById?: string | null;
+  remarks?: string | null;
+  documentName?: string | null;
+  [key: string]: any;
+}
 
 @Component({
   selector: 'app-approval',
@@ -93,7 +111,12 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   approvalAmount: number | null = null;
   maxApprovalAmount: number = 0;
   dialogType: 'approve' | 'reject' = 'approve';
+  loadingApprovals = false;
+  documentApprovals: Approval[] = [];
+  selectedDocumentName = '';
+  selectedLevel = '';
   private selectedId = '';
+  @ViewChild('levelsScrollContainer') levelsScrollContainer?: ElementRef<HTMLDivElement>;
 
   showTripViewDialog = false;
   tripViewId = '';
@@ -629,6 +652,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       this.approvalAmount = this.maxApprovalAmount;
       this.dialogType = 'approve';
       this.showRemarksDialog = true;
+      this.loadDocumentApprovals(row);
     }
   }
 
@@ -662,6 +686,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     this.maxApprovalAmount = 0;
     this.dialogType = 'reject';
     this.showRemarksDialog = true;
+    this.loadDocumentApprovals(row);
   }
 
   submitRemarks() {
@@ -740,6 +765,275 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     this.approvalAmount = null;
     this.maxApprovalAmount = 0;
     this.selectedId = '';
+    this.selectedDocumentName = '';
+    this.selectedLevel = '';
+    this.documentApprovals = [];
+    this.loadingApprovals = false;
+  }
+
+  getLatestUniqueLevels(approvals: Approval[]): Approval[] {
+    const latestByLevel = new Map<string, Approval>();
+
+    const getTime = (dateStr: string | null | undefined): number => {
+      if (!dateStr) return 0;
+      const time = new Date(dateStr).getTime();
+      if (!isNaN(time)) return time;
+      const isoTime = new Date(String(dateStr).replace(' ', 'T')).getTime();
+      return !isNaN(isoTime) ? isoTime : 0;
+    };
+
+    for (const approval of approvals) {
+      if (!approval?.level) continue;
+      const existing = latestByLevel.get(approval.level);
+
+      if (
+        !existing ||
+        getTime(approval.createdAt) > getTime(existing.createdAt)
+      ) {
+        latestByLevel.set(approval.level, approval);
+      }
+    }
+
+    return Array.from(latestByLevel.values()).sort((a, b) => {
+      const timeDiff = getTime(a.createdAt) - getTime(b.createdAt);
+      if (timeDiff !== 0) {
+        return timeDiff;
+      }
+
+      const parseNum = (lvl: string) => {
+        const match = (lvl || '').match(/\d+/);
+        return match ? parseInt(match[0], 10) : 0;
+      };
+
+      return parseNum(a.level) - parseNum(b.level);
+    });
+  }
+
+  loadDocumentApprovals(row: any): void {
+    const { docType, docId, docName, level } = this.getDocumentInfo(row);
+    this.selectedDocumentName = docName;
+    this.selectedLevel = level;
+    this.documentApprovals = [];
+
+    if (!docId || !docType) {
+      this.loadingApprovals = false;
+      return;
+    }
+
+    this.loadingApprovals = true;
+    this.process_Service.getDocumentApprovals(docType, docId).subscribe({
+      next: (response) => {
+        this.loadingApprovals = false;
+        let list: any[] = [];
+        if (Array.isArray(response?.data?.data?.approvals)) {
+          list = response.data.data.approvals;
+        } else if (Array.isArray(response?.data?.approvals)) {
+          list = response.data.approvals;
+        } else if (Array.isArray(response?.approvals)) {
+          list = response.approvals;
+        } else if (Array.isArray(response?.data?.data)) {
+          list = response.data.data;
+        } else if (Array.isArray(response?.data)) {
+          list = response.data;
+        }
+
+        this.documentApprovals = this.getLatestUniqueLevels(list);
+        this.scrollToCurrentLevel();
+      },
+      error: () => {
+        this.loadingApprovals = false;
+        this.documentApprovals = [];
+      }
+    });
+  }
+
+  private getDocumentInfo(row: any): { docType: string; docId: string; docName: string; level: string } {
+    const rawType = (row?.documentType?.codeValue || row?.documentType?.nameCode || row?.documentType || '').toString();
+    const type = rawType.toLowerCase().replace(/[\s_-]/g, '');
+    let docId = '';
+
+    switch (type) {
+      case 'contract':
+      case 'customercontract':
+        docId = row?.contractId;
+        break;
+      case 'po':
+      case 'purchaseorder':
+        docId = row?.poId || row?.purchaseOrderId || row?.documentId;
+        break;
+      case 'pr':
+      case 'purchaserequisition':
+        docId = row?.prId || row?.purchaseRequisitionId || row?.requisitionId || row?.documentId;
+        break;
+      case 'rfq':
+        docId = row?.rfqId || row?.documentId;
+        break;
+      case 'vendor':
+        docId = row?.vendorId || row?.documentId;
+        break;
+      case 'gsrn':
+        docId = row?.gsrnId || row?.documentId;
+        break;
+      case 'orm':
+        docId = row?.ormId || row?.documentId;
+        break;
+      case 'tripadvancerequest':
+      case 'tripadvancerequestst':
+      case 'tripadvance':
+        docId = row?.tripAdvanceRequestId || row?.documentId;
+        break;
+      case 'trip':
+        docId = row?.tripId || row?.documentId;
+        break;
+      case 'tripexpenserequest':
+      case 'tripexpense':
+      case 'tripexpenses':
+        docId = row?.tripExpenseId || row?.documentId;
+        break;
+      case 'jobsheet':
+        docId = row?.jobSheetId || row?.documentId;
+        break;
+      case 'materialrequest':
+      case 'mr':
+        docId = row?.materialRequestId || row?.mrId || row?.documentId;
+        break;
+      case 'repairorder':
+        docId = row?.repairOrderId || row?.documentId;
+        break;
+      case 'gatepass':
+        docId = row?.gatePassId || row?.gatepassId || row?.documentId;
+        break;
+      case 'tyreorder':
+      case 'orderbill':
+        docId = row?.orderTyreId || row?.tyreOrderId || row?.orderBillId || row?.tyreOrderBillId || row?.orderId || row?.documentId;
+        break;
+      default:
+        docId = row?.documentId || '';
+    }
+
+    if (!docId) {
+      docId = row?.prId || row?.poId || row?.contractId || row?.vendorId || row?.gsrnId ||
+              row?.ormId || row?.jobSheetId || row?.tripExpenseId || row?.tripId ||
+              row?.tripAdvanceRequestId || row?.repairOrderId || row?.gatePassId ||
+              row?.orderTyreId || row?.materialRequestId || row?.documentId || '';
+    }
+
+    return {
+      docType: rawType,
+      docId: docId || '',
+      docName: row?.documentName || '',
+      level: row?.level || ''
+    };
+  }
+
+  isCurrentLevel(item: any): boolean {
+    if (this.selectedId && item.id === this.selectedId) return true;
+    if (this.selectedLevel && item.level && item.level.toUpperCase() === this.selectedLevel.toUpperCase()) return true;
+    return false;
+  }
+
+  isLevelApproved(item: any): boolean {
+    const st = (item?.status || '').toUpperCase();
+    return st === 'APPROVED' || st === 'APPROVE';
+  }
+
+  isLevelRejected(item: any): boolean {
+    const st = (item?.status || '').toUpperCase();
+    return st === 'REJECTED' || st === 'REJECT';
+  }
+
+  isLevelPending(item: any): boolean {
+    const st = (item?.status || '').toUpperCase();
+    return st === 'PENDING' || (!this.isLevelApproved(item) && !this.isLevelRejected(item));
+  }
+
+  getLevelBadgeClass(item: any): string {
+    if (this.isLevelApproved(item)) return 'badge-approved';
+    if (this.isLevelRejected(item)) return 'badge-rejected';
+    if (this.isCurrentLevel(item)) return 'badge-current';
+    return 'badge-pending';
+  }
+
+  getStatusPillClass(item: any): string {
+    if (this.isLevelApproved(item)) return 'status-pill-approved';
+    if (this.isLevelRejected(item)) return 'status-pill-rejected';
+    if (this.isCurrentLevel(item)) return 'status-pill-current';
+    return 'status-pill-pending';
+  }
+
+  getStatusText(item: any): string {
+    if (this.isLevelApproved(item)) {
+      return this.t('label.approved', 'Approved');
+    }
+    if (this.isLevelRejected(item)) {
+      return this.t('label.rejected', 'Rejected');
+    }
+    if (this.isCurrentLevel(item)) {
+      return this.dialogType === 'approve'
+        ? this.t('label.approving', 'Approving')
+        : this.t('label.rejecting', 'Rejecting');
+    }
+    return this.t('label.pending', 'Pending');
+  }
+
+  getLevelTitle(item: any): string {
+    if (!item?.level) return this.t('label.levelName', 'Level');
+    const lvl = item.level.toUpperCase();
+    return lvl.startsWith('L') ? `Level ${lvl.slice(1)}` : lvl;
+  }
+
+  getActorName(item: any): string {
+    if (this.isLevelApproved(item)) {
+      return item.approvedBy ? `${this.t('label.by', 'by')} ${item.approvedBy}` : '';
+    }
+    if (this.isLevelRejected(item)) {
+      return item.rejectedBy ? `${this.t('label.by', 'by')} ${item.rejectedBy}` : '';
+    }
+    return '';
+  }
+
+  getPersonName(item: any): string {
+    if (this.isLevelApproved(item)) {
+      return item.approvedBy || '';
+    }
+    if (this.isLevelRejected(item)) {
+      return item.rejectedBy ? `Rejected: ${item.rejectedBy}` : this.t('label.rejected', 'Rejected');
+    }
+    return item.approvedBy || item.rejectedBy || '';
+  }
+
+  getLevelAmount(item: Approval): number {
+    return item.approvedAmount != null ? item.approvedAmount : (item.amount || 0);
+  }
+
+  getLevelFullTooltip(item: any): string {
+    const parts: string[] = [];
+    parts.push(this.getLevelTitle(item));
+    parts.push(`Status: ${this.getStatusText(item)}`);
+    const amt = item.approvedAmount != null ? item.approvedAmount : (item.amount || 0);
+    parts.push(`Amount: ₹${amt}`);
+    if (item.approvedBy) parts.push(`Approved by: ${item.approvedBy}`);
+    if (item.approvedAt) parts.push(`Date: ${item.approvedAt}`);
+    if (item.rejectedBy) parts.push(`Rejected by: ${item.rejectedBy}`);
+    if (item.rejectedAt) parts.push(`Date: ${item.rejectedAt}`);
+    if (item.remarks) parts.push(`Remarks: "${item.remarks}"`);
+    return parts.join(' | ');
+  }
+
+  scrollToCurrentLevel(): void {
+    setTimeout(() => {
+      const container = this.levelsScrollContainer?.nativeElement || (document.querySelector('.approval-pills-scroll') as HTMLDivElement);
+      const currentEl = container?.querySelector('.level-pill--current') as HTMLElement;
+      if (container && currentEl) {
+        const containerWidth = container.clientWidth;
+        const targetLeft = currentEl.offsetLeft - (containerWidth / 2) + (currentEl.clientWidth / 2);
+        container.scrollTo({
+          left: Math.max(0, targetLeft),
+          behavior: 'smooth'
+        });
+        currentEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    }, 150);
   }
 
   validateJobSheetMaterials() {

@@ -1,0 +1,194 @@
+.approval-remarks-dialog {
+  .approval-levels-bar {
+    background: var(--surface-50, #f8fafc);
+    border: 1px solid var(--surface-200, #e2e8f0);
+    border-radius: 8px;
+    padding: 6px 8px;
+
+    .levels-header {
+      margin-bottom: 4px;
+
+      .levels-title {
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--text-color-secondary, #64748b);
+
+        i {
+          font-size: 10.5px;
+        }
+      }
+
+      .levels-doc-badge {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--surface-700, #334155);
+        background: #ffffff;
+        border: 1px solid var(--surface-200, #e2e8f0);
+        border-radius: 4px;
+        padding: 1px 6px;
+        line-height: 1.2;
+      }
+    }
+
+    .approval-pills-scroll {
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+
+      &::-webkit-scrollbar {
+        height: 3px;
+      }
+      &::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      &::-webkit-scrollbar-thumb {
+        background: var(--surface-300, #cbd5e1);
+        border-radius: 3px;
+      }
+    }
+
+    .level-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-0, #ffffff);
+      border: 1px solid var(--surface-200, #e2e8f0);
+      border-radius: 9999px;
+      padding: 3px 10px 3px 3px;
+      flex-shrink: 0;
+      transition: all 0.2s ease-in-out;
+      cursor: default;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+
+      .level-circle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #f0f4f8;
+        color: #1e293b;
+        font-weight: 700;
+        font-size: 10.5px;
+        letter-spacing: 0.2px;
+        flex-shrink: 0;
+        transition: all 0.2s ease;
+      }
+
+      .level-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+        gap: 0;
+
+        .level-amount {
+          font-size: 11.5px;
+          font-weight: 700;
+          color: #0f172a;
+          line-height: 1.15;
+          white-space: nowrap;
+        }
+
+        .level-person {
+          font-size: 9.5px;
+          font-weight: 500;
+          color: #64748b;
+          line-height: 1.15;
+          white-space: nowrap;
+          max-width: 100px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+
+          &--current {
+            color: var(--primary-color, #2563eb);
+            font-weight: 600;
+          }
+
+          &--pending {
+            color: #94a3b8;
+          }
+        }
+      }
+
+      /* Approved State */
+      &--approved {
+        border-color: #bbf7d0;
+        background: #f0fdf4;
+
+        .level-circle {
+          background: #dcfce7;
+          color: #15803d;
+        }
+
+        .level-amount {
+          color: #15803d;
+        }
+
+        .level-person {
+          color: #166534;
+        }
+      }
+
+      /* Rejected State */
+      &--rejected {
+        border-color: #fecaca;
+        background: #fef2f2;
+
+        .level-circle {
+          background: #fee2e2;
+          color: #b91c1c;
+        }
+
+        .level-amount {
+          color: #b91c1c;
+        }
+
+        .level-person {
+          color: #991b1b;
+        }
+      }
+
+      /* Highlighted Current Level */
+      &--current {
+        border: 1.5px solid var(--primary-color, #2563eb);
+        background: #eff6ff;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16), 0 1px 3px rgba(0, 0, 0, 0.05);
+
+        .level-circle {
+          background: var(--primary-color, #2563eb);
+          color: #ffffff;
+        }
+
+        .level-amount {
+          color: var(--primary-color, #1d4ed8);
+        }
+
+        .level-person {
+          color: var(--primary-color, #1d4ed8);
+          font-weight: 600;
+        }
+      }
+
+      /* Pending State */
+      &--pending {
+        border-color: var(--surface-200, #e2e8f0);
+        opacity: 0.85;
+
+        .level-circle {
+          background: #f8fafc;
+          color: #64748b;
+        }
+
+        .level-amount {
+          color: #475569;
+        }
+      }
+    }
+  }
+}

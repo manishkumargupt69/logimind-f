@@ -11,17 +11,73 @@
 
 
 <!-- Common Remarks Dialog -->
-<p-dialog [header]="getDialogHeader()" [(visible)]="showRemarksDialog" [modal]="true" [style]="{width: '450px'}"
-  position="top" [baseZIndex]="800" [closable]="false">
+<p-dialog [header]="getDialogHeader()" [(visible)]="showRemarksDialog" [modal]="true" [style]="{width: '500px', maxWidth: '95vw'}"
+  position="top" [baseZIndex]="800" [closable]="false" styleClass="approval-remarks-dialog">
+
+  <!-- Horizontal Scrolling Approval Pills Container -->
+  <div class="approval-levels-bar mb-2" *ngIf="loadingApprovals || (documentApprovals && documentApprovals.length > 0)">
+    <!-- Header with document name -->
+    <div class="levels-header flex align-items-center justify-content-between mb-1">
+      <span class="levels-title flex align-items-center gap-1">
+        <i class="pi pi-sitemap text-primary"></i>
+        <span>{{ t('label.approvalFlow', 'Approval Flow & Levels') }}</span>
+      </span>
+      <span *ngIf="selectedDocumentName" class="levels-doc-badge">
+        {{ selectedDocumentName }}
+      </span>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loadingApprovals" class="flex align-items-center justify-content-center p-2 surface-ground border-round">
+      <i class="pi pi-spin pi-spinner text-primary mr-2" style="font-size: 0.875rem"></i>
+      <span class="text-xs text-600 font-medium">{{ t('info.loadingApprovalLevels', 'Loading approval levels...') }}</span>
+    </div>
+
+    <!-- Horizontal Pills Scrollable Row -->
+    <div *ngIf="!loadingApprovals" #levelsScrollContainer class="approval-pills-scroll flex align-items-center gap-2 py-1 px-1">
+      <div *ngFor="let item of documentApprovals" 
+           class="level-pill"
+           [ngClass]="{
+             'level-pill--current': isCurrentLevel(item),
+             'level-pill--approved': isLevelApproved(item),
+             'level-pill--rejected': isLevelRejected(item),
+             'level-pill--pending': isLevelPending(item) && !isCurrentLevel(item)
+           }"
+           [title]="getLevelFullTooltip(item)">
+        
+        <!-- Circle with Level -->
+        <span class="level-circle">
+          {{ item.level || 'L' }}
+        </span>
+
+        <!-- Amount and Person info -->
+        <div class="level-info">
+          <div class="level-amount">
+            ₹{{ getLevelAmount(item) | number:'1.0-2' }}
+          </div>
+          <div class="level-person" *ngIf="getPersonName(item)">
+            {{ getPersonName(item) }}
+          </div>
+          <div class="level-person level-person--current" *ngIf="!getPersonName(item) && isCurrentLevel(item)">
+            {{ dialogType === 'approve' ? t('label.approving', 'Approving') : t('label.rejecting', 'Rejecting') }}
+          </div>
+          <div class="level-person level-person--pending" *ngIf="!getPersonName(item) && !isCurrentLevel(item)">
+            {{ t('label.pending', 'Pending') }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Amount field — only show for approve -->
-  <div class="form-field" *ngIf="dialogType === 'approve'">
-    <label for="approvalAmount">
-      {{ t('label.approvalAmount', 'Approval Amount') }} <span class="required">*</span>
+  <div class="form-field mb-3" *ngIf="dialogType === 'approve'">
+    <label for="approvalAmount" class="block text-900 font-semibold mb-1">
+      {{ t('label.approvalAmount', 'Approval Amount') }} <span class="required" style="color: red;">*</span>
     </label>
     <p-inputNumber inputId="approvalAmount" [(ngModel)]="approvalAmount" mode="decimal" [min]="0"
       [max]="maxApprovalAmount" [minFractionDigits]="0" [maxFractionDigits]="2"
-      [placeholder]="(t('placeholder.enterApprovalAmount', ('Enter approval amount')))" styleClass="w-full"
-      inputStyleClass="w-full" />
+      [placeholder]="(t('placeholder.enterApprovalAmount', 'Enter approval amount'))" styleClass="w-full"
+      inputStyleClass="w-full font-semibold" />
     <div class="error-message" *ngIf="isApprovalAmountInvalid()" style="color: red; font-size: 12px; margin-top: 4px;">
       {{ t('errorMessages.approvalAmountRequired', 'Approval amount is required') }}
     </div>
@@ -31,12 +87,12 @@
     </div>
   </div>
 
-  <div class="form-field">
-    <label for="remarks">
-      {{ t('label.remarks', 'Remarks') }} <span class="required">*</span>
+  <div class="form-field mb-2">
+    <label for="remarks" class="block text-900 font-semibold mb-1">
+      {{ t('label.remarks', 'Remarks') }} <span class="required" style="color: red;">*</span>
     </label>
     <input pInputText id="remarks" [(ngModel)]="remarks"
-      [placeholder]="(t('placeholder.enterRemarks', ('Enter remarks...')))" class="w-full" />
+      [placeholder]="(t('placeholder.enterRemarks', 'Enter remarks...'))" class="w-full" />
     <div class="error-message" *ngIf="!remarks || remarks.trim() === ''"
       style="color: red; font-size: 12px; margin-top: 4px;">
       {{ t('errorMessages.remarksRequired', 'Remarks are required') }}
@@ -44,10 +100,12 @@
   </div>
 
   <ng-template pTemplate="footer">
-    <button pButton [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" class="p-button-text"
+    <button pButton [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" class="p-button-text p-button-secondary"
       (click)="closeRemarksDialog()">
     </button>
-    <button pButton [label]="t('buttons.submit', 'Submit')" [disabled]="isSubmitDisabled()" icon="pi pi-check"
+    <button pButton [label]="dialogType === 'approve' ? t('buttons.approve', 'Approve') : t('buttons.reject', 'Reject')"
+      [disabled]="isSubmitDisabled()" [icon]="dialogType === 'approve' ? 'pi pi-check' : 'pi pi-times'"
+      [class]="dialogType === 'approve' ? 'p-button-success' : 'p-button-danger'"
       (click)="submitRemarks()">
     </button>
   </ng-template>

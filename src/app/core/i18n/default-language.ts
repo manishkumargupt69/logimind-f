@@ -909,6 +909,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "gstPercentagePlaceholder": "e.g. 18"
     },
     "label": {
+        "approvalFlow": "Approval Flow & Levels",
+        "approving": "Approving",
+        "rejecting": "Rejecting",
+        "rejected": "Rejected",
+        "levelName": "Level",
+        "by": "by",
         "chat": "Chat",
         "typeMessage": "Type a message...",
         "recordVoiceNote": "Record Voice Note",
@@ -2764,6 +2770,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tripExpenseSubmitted": "Trip Expense submitted successfully.",
         "loadingDetails": "Loading job sheet details...",
         "loadingMaterialRequestDetails": "Loading material request details...",
+        "loadingApprovalLevels": "Loading approval levels...",
         "noMaterialsRequired": "No materials required for this job sheet.",
         "noMaterialsInRequest": "No materials found for this material request.",
         "inspectionSavedSuccessfully": "Inspection saved successfully.",
