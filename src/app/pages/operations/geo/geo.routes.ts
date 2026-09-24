@@ -11,7 +11,7 @@ export const GEO_ROUTES: Routes = [
     {
         path: 'region/region-form',
         data: { breadcrumb: 'Region Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        loadComponent: () => import('./region/region-form/region-form.component').then((m) => m.RegionFormComponent),
         canActivate: [FormAccessGuard]
     },
     {

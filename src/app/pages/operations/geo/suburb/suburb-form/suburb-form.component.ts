@@ -37,7 +37,7 @@ export class SuburbFormComponent implements OnInit, OnDestroy {
   addEditType: 'Save' | 'Update' = 'Save';
   isReadOnly = false;
   loading = false;
-  private returnUrl = '/operations/geo/suburb';
+  private returnUrl: string = '/operations/geo/suburb';
   suburbId: string | null = null;
   private isPatching = false;
   private destroy$ = new Subject<void>();
@@ -354,16 +354,15 @@ export class SuburbFormComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           this.loading = false;
           this.utilityService.showSuccess(
-            res?.data?.message ||
             res?.message ||
             this.t('errorMessages.suburbUpdatedSuccessfully', 'Suburb updated successfully.')
           );
-          this.router.navigate([this.returnUrl]);
+          this.navigateToReturnUrl();
         },
         error: (err: any) => {
           this.loading = false;
           this.utilityService.showError(
-            err?.error?.message || err?.message || 'Failed to update suburb'
+            err?.error?.message || 'Failed to update suburb'
           );
           this.cdr.markForCheck();
         }
@@ -373,16 +372,15 @@ export class SuburbFormComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           this.loading = false;
           this.utilityService.showSuccess(
-            res?.data?.message ||
             res?.message ||
             this.t('errorMessages.suburbAddedSuccessfully', 'Suburb added successfully.')
           );
-          this.router.navigate([this.returnUrl]);
+          this.navigateToReturnUrl();
         },
         error: (err: any) => {
           this.loading = false;
           this.utilityService.showError(
-            err?.error?.message || err?.message || 'Failed to add suburb'
+            err?.error?.message || 'Failed to add suburb'
           );
           this.cdr.markForCheck();
         }
@@ -414,7 +412,15 @@ export class SuburbFormComponent implements OnInit, OnDestroy {
   }
 
   onCancel(): void {
-    this.router.navigate([this.returnUrl]);
+    this.navigateToReturnUrl();
+  }
+
+  private navigateToReturnUrl(): void {
+    if (this.returnUrl) {
+      this.router.navigateByUrl(this.returnUrl);
+    } else {
+      this.router.navigate(['/operations/geo/suburb']);
+    }
   }
 
   ngOnDestroy(): void {

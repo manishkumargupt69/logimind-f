@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { CITY_ENDPOINTS, COUNTRY_ENDPOINTS, INSTRUCTION_ENDPOINTS, POSTALCODE_ENDPOINTS, REGION_ENDPOINTS, SERVICE_NETWORK_ENDPOINTS, SHIP_POINT_ENDPOINTS, STATE_ENDPOINTS, SUB_ZONE_ENDPOINTS, SUBURB_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS, ZONE_ENDPOINTS } from '@/apiEndPoint';
+import { CITY_ENDPOINTS, COUNTRY_ENDPOINTS, INSTRUCTION_ENDPOINTS, POSTALCODE_ENDPOINTS, QUICK_CODE_ENDPOINTS, REGION_ENDPOINTS, SERVICE_NETWORK_ENDPOINTS, SHIP_POINT_ENDPOINTS, STATE_ENDPOINTS, SUB_ZONE_ENDPOINTS, SUBURB_ENDPOINTS, TRANSPORT_ROUTE_ENDPOINTS, ZONE_ENDPOINTS } from '@/apiEndPoint';
 import { PostalCodeComponent } from './postal-code/postal-code.component';
 
 @Injectable({
@@ -13,6 +13,8 @@ export class GeoService {
     readonly stateEndpoint = STATE_ENDPOINTS.GET_ALL;
     readonly cityEndpoint = CITY_ENDPOINTS.GET_ALL;
     readonly postalCodeEndpoint = POSTALCODE_ENDPOINTS.GET_ALL;
+    readonly quickCodeEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
+    readonly shipPointEndpoint = SHIP_POINT_ENDPOINTS.GET_ALL;
 
     getPostalCode(payload: any): Observable<any> {
         return this.apiClient.post(POSTALCODE_ENDPOINTS.GET_ALL, payload);
@@ -32,6 +34,18 @@ export class GeoService {
 
     deleteRegion(ids: string[]): Observable<any> {
         return this.apiClient.delete(REGION_ENDPOINTS.DELETE, 'api', { body: { ids } });
+    }
+
+    getRegionDetail(id: string, payload: any = {}): Observable<any> {
+        return this.apiClient.post(`${REGION_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+    }
+
+    addRegion(payload: any): Observable<any> {
+        return this.apiClient.post(REGION_ENDPOINTS.ADD, payload);
+    }
+
+    updateRegion(id: string, payload: any): Observable<any> {
+        return this.apiClient.put(`${REGION_ENDPOINTS.UPDATE}/${id}`, payload);
     }
 
     getSubZone(payload: any): Observable<any> {
