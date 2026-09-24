@@ -2,58 +2,53 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
+  computed,
   inject,
   signal
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { FleetService } from '../../fleet.service';
+import { GlobalService } from '@/pages/masterData/global/global.service';
 import { UtilityService } from '@/layout/service/utility.service';
 
-// Vehicle Diagram Imports
+// PrimeNG Imports
+import { ButtonModule } from 'primeng/button';
+import { DropdownModule } from 'primeng/dropdown';
+import { MultiSelectModule } from 'primeng/multiselect';
+import { InputTextModule } from 'primeng/inputtext';
+
 import { VehicleTyreDiagramComponent } from '@/shared/components/vehicle-tyre-diagram/vehicle-tyre-diagram.component';
 import {
   DualAxleView,
   GenericPositionView,
   SteeringAxleView,
   TyreClickEvent,
-  TyreStatusMeta
+  WheelPart,
+  WheelSide
 } from '@/shared/components/vehicle-tyre-diagram/vehicle-tyre-diagram.types';
-
-// PrimeNG Imports
-import { ButtonModule } from 'primeng/button';
-import { DropdownModule } from 'primeng/dropdown';
-import { MultiSelectModule } from 'primeng/multiselect';
-
-const EMPTY_META: TyreStatusMeta = {
-  cssClass: 'status-empty',
-  label: 'Available Position',
-  legendColor: '#94a3b8'
-};
-
-function createPosView(code: string, side: 'Left' | 'Right', wheel?: 'Inner' | 'Outer'): GenericPositionView {
-  return {
-    code,
-    label: code,
-    side,
-    wheel,
-    tyre: null,
-    statusMeta: EMPTY_META
-  };
-}
+import {
+  AxleGroupDefinition,
+  ALL_WHEELER_CONFIG,
+  steeringAxle,
+  dualAxle,
+  WheelPositionCode
+} from '@/pages/fleet-maintenance/tyre-management/vehicle-tyre-configurations';
 
 @Component({
   selector: 'app-tyre-model-config-form',
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     ReactiveFormsModule,
     ButtonModule,
     DropdownModule,
     MultiSelectModule,
+    InputTextModule,
     VehicleTyreDiagramComponent
   ],
   templateUrl: './tyre-model-config-form.component.html',
@@ -65,8 +60,21 @@ export class TyreModelConfigFormComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly fleetService = inject(FleetService);
+  private readonly globalService = inject(GlobalService);
   private readonly utilityService = inject(UtilityService);
   private readonly navigationInfo = (this.router.getCurrentNavigation()?.extras as any)?.info;
+
+  private readonly EMPTY_STATUS_META = {
+    cssClass: 'status-empty',
+    label: 'Available',
+    legendColor: '#94a3b8'
+  };
+
+  private readonly MOUNTED_STATUS_META = {
+    cssClass: 'status-mounted',
+    label: 'Selected',
+    legendColor: '#10b981'
+  };
 
   readonly tyreCountOptions = [
     { label: '4 Tyres', value: 4 },
@@ -89,102 +97,63 @@ export class TyreModelConfigFormComponent implements OnInit {
   returnUrl = '/masterData/fleet/tyre-model-config';
 
   readonly isSubmitting = signal<boolean>(false);
-  readonly isLoadingModels = signal<boolean>(false);
   readonly isLoadingDetails = signal<boolean>(false);
   readonly productModelOptions = signal<any[]>([]);
   readonly selectedPositions = signal<Set<string>>(new Set());
-  readonly targetCount = signal<number>(6);
+  readonly targetCount = signal<number>(0);
+  readonly wheelPositions = signal<any[]>([]);
+  readonly positionSearch = signal<string>('');
 
-  // Max 28-Wheeler Diagram Layout Definition
-  readonly steeringAxles: SteeringAxleView[] = [
-    {
-      axleCode: 'S1',
-      label: 'Steering Axle 1',
-      left: createPosView('S1L', 'Left'),
-      right: createPosView('S1R', 'Right')
-    },
-    {
-      axleCode: 'S2',
-      label: 'Steering Axle 2',
-      left: createPosView('S2L', 'Left'),
-      right: createPosView('S2R', 'Right')
-    }
-  ];
-
-  readonly tractorDualAxles: DualAxleView[] = [
-    {
-      axleCode: 'D1',
-      unit: 'Tractor',
-      label: 'Drive Axle 1',
-      leftOuter: createPosView('D1LO', 'Left', 'Outer'),
-      leftInner: createPosView('D1LI', 'Left', 'Inner'),
-      rightInner: createPosView('D1RI', 'Right', 'Inner'),
-      rightOuter: createPosView('D1RO', 'Right', 'Outer')
-    },
-    {
-      axleCode: 'D2',
-      unit: 'Tractor',
-      label: 'Drive Axle 2',
-      leftOuter: createPosView('D2LO', 'Left', 'Outer'),
-      leftInner: createPosView('D2LI', 'Left', 'Inner'),
-      rightInner: createPosView('D2RI', 'Right', 'Inner'),
-      rightOuter: createPosView('D2RO', 'Right', 'Outer')
-    },
-    {
-      axleCode: 'D3',
-      unit: 'Tractor',
-      label: 'Drive Axle 3',
-      leftOuter: createPosView('D3LO', 'Left', 'Outer'),
-      leftInner: createPosView('D3LI', 'Left', 'Inner'),
-      rightInner: createPosView('D3RI', 'Right', 'Inner'),
-      rightOuter: createPosView('D3RO', 'Right', 'Outer')
-    }
-  ];
-
-  readonly trailerDualAxles: DualAxleView[] = [
-    {
-      axleCode: 'T1',
-      unit: 'Trailer',
-      label: 'Trailer Axle 1',
-      leftOuter: createPosView('T1LO', 'Left', 'Outer'),
-      leftInner: createPosView('T1LI', 'Left', 'Inner'),
-      rightInner: createPosView('T1RI', 'Right', 'Inner'),
-      rightOuter: createPosView('T1RO', 'Right', 'Outer')
-    },
-    {
-      axleCode: 'T2',
-      unit: 'Trailer',
-      label: 'Trailer Axle 2',
-      leftOuter: createPosView('T2LO', 'Left', 'Outer'),
-      leftInner: createPosView('T2LI', 'Left', 'Inner'),
-      rightInner: createPosView('T2RI', 'Right', 'Inner'),
-      rightOuter: createPosView('T2RO', 'Right', 'Outer')
-    },
-    {
-      axleCode: 'T3',
-      unit: 'Trailer',
-      label: 'Trailer Axle 3',
-      leftOuter: createPosView('T3LO', 'Left', 'Outer'),
-      leftInner: createPosView('T3LI', 'Left', 'Inner'),
-      rightInner: createPosView('T3RI', 'Right', 'Inner'),
-      rightOuter: createPosView('T3RO', 'Right', 'Outer')
-    }
-  ];
+  readonly filteredWheelPositions = computed(() => {
+    const list = this.wheelPositions();
+    const query = this.positionSearch().trim().toLowerCase();
+    if (!query) return list;
+    return list.filter(
+      (pos: any) =>
+        (pos.codeValue && pos.codeValue.toLowerCase().includes(query)) ||
+        (pos.codeDescription && pos.codeDescription.toLowerCase().includes(query))
+    );
+  });
 
   ngOnInit(): void {
     this.initForm();
     this.extractNavigationState();
+    this.loadWheelPositions();
 
     if (this.modelId) {
       this.loadDetail(this.modelId);
-    } else {
-      this.onTyreCountChange(6);
     }
+  }
+
+  loadWheelPositions(): void {
+    const payload = {
+      filters: {
+        codeType: 'TyreWheelPosition'
+      },
+      page: 1,
+      limit: 100,
+      sortBy: 'codeValue',
+      sortOrder: 'asc',
+      select: {
+        id: true,
+        codeValue: true,
+        codeDescription: true
+      }
+    };
+    this.globalService.getQuickCode(payload).subscribe({
+      next: (res: any) => {
+        const list = res?.data?.data || [];
+        this.wheelPositions.set(list);
+      },
+      error: () => {
+        this.wheelPositions.set([]);
+      }
+    });
   }
 
   private initForm(): void {
     this.form = this.fb.group({
-      noOfTyresWithoutStephne: [6, [Validators.required]],
+      noOfTyresWithoutStephne: [null, [Validators.required]],
       productModelId: [[], [Validators.required]]
     });
   }
@@ -282,8 +251,6 @@ export class TyreModelConfigFormComponent implements OnInit {
   }
 
   loadProductModels(count: number): void {
-    this.isLoadingModels.set(true);
-
     const payload = {
       filters: {
         product: { codeValue: 'Tyre' },
@@ -300,7 +267,6 @@ export class TyreModelConfigFormComponent implements OnInit {
       }
     };
     this.fleetService.getProductModel(payload)
-      .pipe(finalize(() => this.isLoadingModels.set(false)))
       .subscribe({
         next: (res: any) => {
           const list = res?.data?.data || [];
@@ -310,10 +276,136 @@ export class TyreModelConfigFormComponent implements OnInit {
       });
   }
 
+  readonly fullVehicleAxleGroups: AxleGroupDefinition[] = [
+    steeringAxle('S1'),
+    steeringAxle('S2'),
+    dualAxle('D1', 'Drive', 'Tractor'),
+    dualAxle('D2', 'Drive', 'Tractor'),
+    dualAxle('D3', 'Drive', 'Tractor'),
+    dualAxle('T1', 'Trailer', 'Trailer'),
+    dualAxle('T2', 'Trailer', 'Trailer'),
+    dualAxle('T3', 'Trailer', 'Trailer')
+  ];
+
+  readonly activeAxleGroups = computed<AxleGroupDefinition[]>(() => this.fullVehicleAxleGroups);
+
+  private resolvePositionCode(idealCode: string): string {
+    const list = this.wheelPositions();
+    if (!list || list.length === 0) return idealCode;
+
+    const exact = list.find((p: any) => p.codeValue === idealCode);
+    if (exact) return idealCode;
+
+    if (idealCode === 'SL') {
+      const s1l = list.find((p: any) => p.codeValue === 'S1L');
+      if (s1l) return 'S1L';
+    }
+    if (idealCode === 'SR') {
+      const s1r = list.find((p: any) => p.codeValue === 'S1R');
+      if (s1r) return 'S1R';
+    }
+    if (idealCode === 'S1L') {
+      const sl = list.find((p: any) => p.codeValue === 'SL');
+      if (sl) return 'SL';
+    }
+    if (idealCode === 'S1R') {
+      const sr = list.find((p: any) => p.codeValue === 'SR');
+      if (sr) return 'SR';
+    }
+
+    return idealCode;
+  }
+
+  private emptyPositionView(side: WheelSide): GenericPositionView {
+    return { code: '', label: '', side, tyre: null, statusMeta: this.EMPTY_STATUS_META };
+  }
+
+  private buildPositionView(pos: WheelPositionCode): GenericPositionView {
+    const code = this.resolvePositionCode(pos.code);
+    const isSelected = this.selectedPositions().has(code);
+    return {
+      code,
+      label: code,
+      side: pos.side,
+      wheel: pos.wheel,
+      tyre: null,
+      statusMeta: isSelected ? this.MOUNTED_STATUS_META : this.EMPTY_STATUS_META
+    };
+  }
+
+  readonly steeringAxles = computed<SteeringAxleView[]>(() => {
+    const groups = this.activeAxleGroups();
+    return groups
+      .filter((g) => g.axleType === 'Steering')
+      .map((g) => {
+        const left = g.positions.find((p) => p.side === 'Left');
+        const right = g.positions.find((p) => p.side === 'Right');
+        const suffix = g.axleCode.replace(/^S/, '');
+        return {
+          axleCode: g.axleCode,
+          label: suffix ? `Steering Axle ${suffix}` : 'Steering Axle',
+          left: left ? this.buildPositionView(left) : this.emptyPositionView('Left'),
+          right: right ? this.buildPositionView(right) : this.emptyPositionView('Right')
+        };
+      });
+  });
+
+  readonly dualAxles = computed<DualAxleView[]>(() => {
+    const groups = this.activeAxleGroups();
+    return groups
+      .filter((g) => g.axleType === 'Drive' || g.axleType === 'Trailer')
+      .map((g) => {
+        const find = (side: WheelSide, wheel: WheelPart) =>
+          g.positions.find((p) => p.side === side && p.wheel === wheel);
+        const lo = find('Left', 'Outer');
+        const li = find('Left', 'Inner');
+        const ri = find('Right', 'Inner');
+        const ro = find('Right', 'Outer');
+        return {
+          axleCode: g.axleCode,
+          unit: g.unit,
+          label: `${g.axleType === 'Trailer' ? 'Trailer' : 'Drive'} Axle ${g.axleCode.replace(/^[DT]/, '')}`,
+          leftOuter: lo ? this.buildPositionView(lo) : null,
+          leftInner: li ? this.buildPositionView(li) : null,
+          rightInner: ri ? this.buildPositionView(ri) : null,
+          rightOuter: ro ? this.buildPositionView(ro) : null
+        };
+      });
+  });
+
+  readonly tractorDualAxles = computed<DualAxleView[]>(() =>
+    [...this.dualAxles()]
+      .filter((a) => a.unit === 'Tractor')
+      .sort((a, b) => b.axleCode.localeCompare(a.axleCode))
+  );
+
+  readonly trailerDualAxles = computed<DualAxleView[]>(() =>
+    [...this.dualAxles()]
+      .filter((a) => a.unit === 'Trailer')
+      .sort((a, b) => b.axleCode.localeCompare(a.axleCode))
+  );
+
+  nodeStatusClassFn = (tyre: any, positionCode: string): string => {
+    return this.selectedPositions().has(positionCode) ? 'status-mounted' : 'status-empty';
+  };
+
+  nodeLabelFn = (tyre: any, positionCode: string, fallbackLabel: string): string => {
+    return positionCode || fallbackLabel;
+  };
+
+  isClickableFn = (_tyre: any, positionCode: string): boolean => {
+    return !this.isViewOnly && !!positionCode;
+  };
+
   onDiagramTyreClick(event: TyreClickEvent): void {
     if (this.isViewOnly) return;
+    if (event.positionCode) {
+      this.togglePosition(event.positionCode);
+    }
+  }
 
-    const code = event.positionCode;
+  togglePosition(code: string): void {
+    if (this.isViewOnly) return;
     if (!code) return;
 
     this.selectedPositions.update((current) => {
@@ -326,16 +418,6 @@ export class TyreModelConfigFormComponent implements OnInit {
       return updated;
     });
   }
-
-  nodeStatusClassFn = (_tyre: any, positionCode: string): string => {
-    return this.selectedPositions().has(positionCode) ? 'status-mounted' : 'status-empty';
-  };
-
-  nodeLabelFn = (_tyre: any, positionCode: string): string => {
-    return positionCode;
-  };
-
-  isClickableFn = (): boolean => !this.isViewOnly && !this.isLoadingDetails();
 
   clearPositions(): void {
     if (this.isViewOnly) return;
