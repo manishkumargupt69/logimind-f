@@ -6,6 +6,7 @@ import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.comp
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
+import { PreventNegativeNumberDirective } from '@/shared/directives/prevent-negative-number.directive';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
@@ -130,6 +131,7 @@ interface NtValidationResult {
     selector: 'app-contract-form',
     standalone: true,
     imports: [
+        PreventNegativeNumberDirective,
         CommonModule,
         ReactiveFormsModule,
         FormsModule,
@@ -211,7 +213,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     readonly ntColumns: SortableFilterColumn[] = [
         { key: 'serviceId', header: this.t('label.service', 'Service'), minWidth: '11rem', getValue: (row) => this.getServiceLabel(row.get?.('serviceId')?.value ?? row?.serviceId) || '—' },
         { key: 'subServiceId', header: this.t('label.subService', 'Sub Service'), minWidth: '11rem', getValue: (row) => this.getSubServiceLabel(row.get?.('subServiceId')?.value ?? row?.subServiceId) || '—' },
-        { key: 'materialGroup', header: this.t('label.materialGroup', 'Material Group'), minWidth: '11rem', getValue: (row) => this.getMaterialTypeLabel(row.get?.('materialGroup')?.value ?? row?.materialGroup) || '—' },
+
         { key: 'geoType', header: this.t('label.geoType', 'Geo Type'), minWidth: '9rem', getValue: (row) => this.getGeoTypeLabel(row.get?.('geoType')?.value ?? row?.geoType) || '—' },
         { key: 'GeoName', header: this.t('label.geoName', 'Geo Name'), minWidth: '11rem', getValue: (row) => (row.get?.('GeoName')?.value ?? row?.GeoName) || '—' },
         { key: 'startDate', header: this.t('label.startDate', 'Start Date'), minWidth: '9rem', wrap: false, getValue: (row) => this.formatDisplayDate(row.get?.('startDate')?.value ?? row?.startDate) || '—' },
@@ -423,7 +425,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
     @ViewChild('ntServiceCol') ntServiceCol!: TemplateRef<any>;
     @ViewChild('ntSubServiceCol') ntSubServiceCol!: TemplateRef<any>;
-    @ViewChild('ntMaterialGroupCol') ntMaterialGroupCol!: TemplateRef<any>;
+
     @ViewChild('ntGeoTypeCol') ntGeoTypeCol!: TemplateRef<any>;
     @ViewChild('ntGeoNameCol') ntGeoNameCol!: TemplateRef<any>;
     @ViewChild('ntStartDateCol') ntStartDateCol!: TemplateRef<any>;
@@ -523,7 +525,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         this.ntCellTemplates = {
             serviceId: this.ntServiceCol,
             subServiceId: this.ntSubServiceCol,
-            materialGroup: this.ntMaterialGroupCol,
+
             geoType: this.ntGeoTypeCol,
             GeoName: this.ntGeoNameCol,
             startDate: this.ntStartDateCol,
@@ -1174,7 +1176,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         );
         this.ntRateChartInputForm = this.fb.group(
             {
-                materialGroup: [null],
+
                 geoType: [null, Validators.required],
                 GeoName: [null, Validators.required],
                 // deliveryZone: [null, Validators.required],
@@ -1464,7 +1466,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
                 ntRateCharts: {
                     select: {
                         id: true,
-                        materialGroup: true,
+
                         geoType: true,
                         GeoName: true,
                         startDate: true,
@@ -2547,6 +2549,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
             buyCompanyId: null
         });
         this.selectedBuyCompanyName = '';
+        if (this.isTypeSell()) {
+            this.loadCustomers(undefined, true);
+        }
     }
 
     onChangeBuyType() {
@@ -2623,13 +2628,17 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
                 }
             });
     }
-    loadCustomers(id?: string) {
+    loadCustomers(id?: string, forceLoadAll: boolean = false) {
         const customerId = id || this.selectedContract?.customerId;
-        if (!customerId) {
+        
+        if (!customerId && !forceLoadAll) {
             this.customers = [];
             return;
         }
-        this.creditControlService.getCustomer({ filters: { id: customerId }, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' }).subscribe((res: any) => {
+
+        const filters: any = customerId ? { id: customerId } : {};
+
+        this.creditControlService.getCustomer({ filters, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' }).subscribe((res: any) => {
             this.customers = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id }));
         });
     }

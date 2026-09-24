@@ -210,7 +210,7 @@
       <p-datepicker [id]="field?.name" [formControlName]="field?.name" [placeholder]="translateFieldPlaceholder(field)"
         [minDate]="field?.config?.minDate" [maxDate]="field?.config?.maxDate" dateFormat="dd-M-yy"
         [disabled]="viewOnly || field.config?.editable === false" [appendTo]="'body'"
-        [readonlyInput]="viewOnly || field.config?.editable === false" [showIcon]="true" [showOnFocus]="false"
+        [readonlyInput]="viewOnly || field.config?.editable === false" [showIcon]="!(viewOnly || field.config?.editable === false)" [showOnFocus]="false"
         [ngClass]="getResponsiveColClass(field) + ' w-full'" [style]="{ minWidth: '16rem', width: '20rem' }" />
       <!-- Show custom error for endDate/toDate if endDateBeforeStartDate error is present -->
       <div
@@ -224,7 +224,7 @@
       <p-datepicker [id]="field?.name" [formControlName]="field?.name" [placeholder]="translateFieldPlaceholder(field)"
         [minDate]="field?.config?.minDate" [maxDate]="field?.config?.maxDate" dateFormat="dd-M-yy" [showTime]="true"
         [hourFormat]="'12'" [disabled]="viewOnly || field.config?.editable === false" [appendTo]="'body'"
-        [readonlyInput]="viewOnly || field.config?.editable === false" [showIcon]="true" [showOnFocus]="false"
+        [readonlyInput]="viewOnly || field.config?.editable === false" [showIcon]="!(viewOnly || field.config?.editable === false)" [showOnFocus]="false"
         [ngClass]="getResponsiveColClass(field) + ' w-full'" [style]="{ minWidth: '16rem', width: '20rem' }" />
       <!-- Show custom error for endDate/toDate if endDateBeforeStartDate error is present -->
       <div
@@ -372,7 +372,7 @@
                           [placeholder]="translateColumnPlaceholder(column)" [minDate]="column.config?.minDate"
                           dateFormat="dd-M-yy" [maxDate]="column.config?.maxDate"
                           [disabled]="viewOnly || column.config?.editable === false" [appendTo]="'body'"
-                          [readonlyInput]="viewOnly || column.config?.editable === false" [showIcon]="true"
+                          [readonlyInput]="viewOnly || column.config?.editable === false" [showIcon]="!(viewOnly || column.config?.editable === false)"
                           [showOnFocus]="false" [ngClass]="getResponsiveColClass(column)"></p-datepicker>
                       </ng-container>
 
@@ -382,7 +382,7 @@
                           [placeholder]="translateColumnPlaceholder(column)" [minDate]="column.config?.minDate"
                           dateFormat="dd-M-yy" [showTime]="true" [hourFormat]="'12'" [maxDate]="column.config?.maxDate"
                           [disabled]="viewOnly || column.config?.editable === false" [appendTo]="'body'"
-                          [readonlyInput]="viewOnly || column.config?.editable === false" [showIcon]="true"
+                          [readonlyInput]="viewOnly || column.config?.editable === false" [showIcon]="!(viewOnly || column.config?.editable === false)"
                           [showOnFocus]="false" [ngClass]="getResponsiveColClass(column)"></p-datepicker>
                       </ng-container>
 
