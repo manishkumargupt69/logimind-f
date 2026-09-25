@@ -11,17 +11,191 @@
 
 
 <!-- Common Remarks Dialog -->
-<p-dialog [header]="getDialogHeader()" [(visible)]="showRemarksDialog" [modal]="true" [style]="{width: '450px'}"
-  position="top" [baseZIndex]="800" [closable]="false">
+<p-dialog [header]="getDialogHeader()" [(visible)]="showRemarksDialog" [modal]="true" [style]="{width: '500px', maxWidth: '95vw'}"
+  position="top" [baseZIndex]="800" [closable]="false" styleClass="approval-remarks-dialog">
+
+  <!-- Horizontal Scrolling Approval Pills Container -->
+  <div class="approval-levels-bar mb-2" *ngIf="loadingApprovals || (documentApprovalFlows && documentApprovalFlows.length > 0)">
+    <!-- Header with document name -->
+    <div class="levels-header flex align-items-center justify-content-between mb-1">
+      <span class="levels-title flex align-items-center gap-1">
+        <i class="pi pi-sitemap text-primary"></i>
+        <span>{{ t('label.approvalFlow', 'Approval Flow') }}</span>
+      </span>
+      <span *ngIf="selectedDocumentName" class="levels-doc-badge">
+        {{ selectedDocumentName }}
+      </span>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loadingApprovals" class="flex align-items-center justify-content-center p-2 surface-ground border-round">
+      <i class="pi pi-spin pi-spinner text-primary mr-2" style="font-size: 0.875rem"></i>
+      <span class="text-xs text-600 font-medium">{{ t('info.loadingApprovalLevels', 'Loading approval levels...') }}</span>
+    </div>
+
+    <!-- Horizontal Pills Scrollable Row -->
+    <div *ngIf="!loadingApprovals" #levelsScrollContainer class="approval-pills-scroll flex align-items-stretch gap-2 py-1 px-1">
+      <ng-container *ngFor="let flow of documentApprovalFlows; let flowIdx = index; let isLastFlow = last">
+        <!-- Flow Group -->
+        <div class="flow-group flex flex-column gap-1"
+          [class.flow-group--old]="!isLastFlow"
+          [class.flow-group--latest]="isLastFlow"
+          [class.flow-group--rejected]="isLastFlow && isFlowRejected(flow)">
+          <!-- Flow Cycle Tag (Old vs Current) -->
+          <div class="flow-tag flex align-items-center">
+            <span class="flow-badge"
+              [ngClass]="{
+                'flow-badge--rejected': isFlowRejected(flow),
+                'flow-badge--current': isLastFlow && !isFlowRejected(flow),
+                'flow-badge--old': !isLastFlow && !isFlowRejected(flow)
+              }">
+              <i class="pi" [ngClass]="isFlowRejected(flow) ? 'pi-times-circle' : (isLastFlow ? 'pi-bolt' : 'pi-history')"></i>
+              <span>{{ isLastFlow ? (isFlowRejected(flow) ? t('label.cycleRejected', 'Cycle Rejected') : t('label.current', 'Current')) : t('label.old', 'Old') }}</span>
+            </span>
+          </div>
+
+          <!-- OLD CYCLE: Show last node only -->
+          <div *ngIf="!isLastFlow" class="flow-cards flex align-items-stretch">
+            <ng-container *ngIf="getOldCycleNode(flow) as item">
+              <div class="level-pill"
+                   [ngClass]="{
+                     'level-pill--approved': isLevelApproved(item),
+                     'level-pill--rejected': isLevelRejected(item),
+                     'level-pill--pending': isLevelPending(item)
+                   }"
+                   [title]="getLevelFullTooltip(item)">
+                
+                <!-- Status (if rejected) -->
+                <div class="pill-status-header flex align-items-center gap-1" *ngIf="isLevelRejected(item)">
+                  <i class="pi pi-times-circle text-red-600" style="font-size: 11px;"></i>
+                  <span class="font-bold text-red-700 text-xs">{{ t('label.rejected', 'Rejected') }}</span>
+                </div>
+
+                <!-- Amount details: Requested and Approved -->
+                <div class="pill-amounts flex align-items-center gap-2">
+                  <span class="pill-amount-item flex align-items-center gap-1">
+                    <span class="pill-amount-lbl">{{ t('label.req', 'Req') }}:</span>
+                    <span class="pill-amount-val">₹{{ (item.amount || 0) | number:'1.0-2' }}</span>
+                  </span>
+                  <span class="pill-amount-sep">|</span>
+                  <span class="pill-amount-item flex align-items-center gap-1">
+                    <span class="pill-amount-lbl">{{ t('label.appr', 'Appr') }}:</span>
+                    <span class="pill-amount-val">₹{{ (item.approvedAmount != null ? item.approvedAmount : 0) | number:'1.0-2' }}</span>
+                  </span>
+                </div>
+
+                <!-- Person -->
+                <div class="pill-person" *ngIf="item.approvedBy">
+                  <span>{{ t('label.approvedBy', 'Approved by') }}: {{ item.approvedBy }}</span>
+                </div>
+                <div class="pill-person" *ngIf="!item.approvedBy && isLevelApproved(item)">
+                  <span>{{ t('label.approved', 'Approved') }}</span>
+                </div>
+                <div class="pill-person" *ngIf="item.rejectedBy">
+                  <span>{{ t('label.rejectedBy', 'Rejected by') }}: {{ item.rejectedBy }}</span>
+                </div>
+                <div class="pill-person" *ngIf="!item.rejectedBy && isLevelRejected(item)">
+                  <span>{{ t('label.rejected', 'Rejected') }}</span>
+                </div>
+                <div class="pill-person pill-person--pending" *ngIf="!isLevelApproved(item) && !isLevelRejected(item)">
+                  <span>{{ t('label.pending', 'Pending') }}</span>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+
+          <!-- CURRENT CYCLE: If rejected, show single Rejected card -->
+          <div *ngIf="isLastFlow && isFlowRejected(flow)" class="flow-cards flex align-items-stretch">
+            <ng-container *ngIf="getRejectedItem(flow) as item">
+              <div class="level-pill level-pill--rejected" [title]="getLevelFullTooltip(item)">
+                <!-- Status -->
+                <div class="pill-status-header flex align-items-center gap-1">
+                  <i class="pi pi-times-circle text-red-600" style="font-size: 11px;"></i>
+                  <span class="font-bold text-red-700 text-xs">{{ t('label.rejected', 'Rejected') }}</span>
+                </div>
+
+                <!-- Amount details: Requested and Approved -->
+                <div class="pill-amounts flex align-items-center gap-2">
+                  <span class="pill-amount-item flex align-items-center gap-1">
+                    <span class="pill-amount-lbl">{{ t('label.req', 'Req') }}:</span>
+                    <span class="pill-amount-val">₹{{ (item.amount || 0) | number:'1.0-2' }}</span>
+                  </span>
+                  <span class="pill-amount-sep">|</span>
+                  <span class="pill-amount-item flex align-items-center gap-1">
+                    <span class="pill-amount-lbl">{{ t('label.appr', 'Appr') }}:</span>
+                    <span class="pill-amount-val">₹{{ (item.approvedAmount != null ? item.approvedAmount : 0) | number:'1.0-2' }}</span>
+                  </span>
+                </div>
+
+                <!-- Person who rejected -->
+                <div class="pill-person" *ngIf="item.rejectedBy">
+                  <span>{{ t('label.rejectedBy', 'Rejected by') }}: {{ item.rejectedBy }}</span>
+                </div>
+                <div class="pill-person" *ngIf="!item.rejectedBy">
+                  <span>{{ t('label.rejected', 'Rejected') }}</span>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+
+          <!-- CURRENT CYCLE: If NOT rejected, show whole cycle -->
+          <div *ngIf="isLastFlow && !isFlowRejected(flow)" class="flow-cards flex align-items-stretch gap-2">
+            <div *ngFor="let item of flow" 
+                 class="level-pill"
+                 [ngClass]="{
+                   'level-pill--current': isCurrentLevel(item, isLastFlow),
+                   'level-pill--approved': isLevelApproved(item),
+                   'level-pill--pending': isLevelPending(item)
+                 }"
+                 [title]="getLevelFullTooltip(item)">
+              
+              <!-- Amount details: Requested and Approved -->
+              <div class="pill-amounts flex align-items-center gap-2">
+                <span class="pill-amount-item flex align-items-center gap-1">
+                  <span class="pill-amount-lbl">{{ t('label.req', 'Req') }}:</span>
+                  <span class="pill-amount-val">₹{{ (item.amount || 0) | number:'1.0-2' }}</span>
+                </span>
+                <span class="pill-amount-sep">|</span>
+                <span class="pill-amount-item flex align-items-center gap-1">
+                  <span class="pill-amount-lbl">{{ t('label.appr', 'Appr') }}:</span>
+                  <span class="pill-amount-val">₹{{ (item.approvedAmount != null ? item.approvedAmount : 0) | number:'1.0-2' }}</span>
+                </span>
+              </div>
+
+              <!-- Person: Approved by / Active State / Pending -->
+              <div class="pill-person" *ngIf="item.approvedBy">
+                <span>{{ t('label.approvedBy', 'Approved by') }}: {{ item.approvedBy }}</span>
+              </div>
+              <div class="pill-person" *ngIf="!item.approvedBy && isLevelApproved(item)">
+                <span>{{ t('label.approved', 'Approved') }}</span>
+              </div>
+              <div class="pill-person pill-person--current" *ngIf="!isLevelApproved(item) && isCurrentLevel(item, isLastFlow)">
+                <span>{{ dialogType === 'approve' ? t('label.approving', 'Approving') : t('label.rejecting', 'Rejecting') }}</span>
+              </div>
+              <div class="pill-person pill-person--pending" *ngIf="!isLevelApproved(item) && !isCurrentLevel(item, isLastFlow)">
+                <span>{{ t('label.pending', 'Pending') }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flow separator arrow if multiple flows exist -->
+        <div *ngIf="!isLastFlow" class="flow-separator flex align-items-center px-1" [title]="t('label.resubmittedCycle', 'Resubmitted Cycle')">
+          <i class="pi pi-arrow-right text-400" style="font-size: 11px;"></i>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
   <!-- Amount field — only show for approve -->
-  <div class="form-field" *ngIf="dialogType === 'approve'">
-    <label for="approvalAmount">
-      {{ t('label.approvalAmount', 'Approval Amount') }} <span class="required">*</span>
+  <div class="form-field mb-3" *ngIf="dialogType === 'approve'">
+    <label for="approvalAmount" class="block text-900 font-semibold mb-1">
+      {{ t('label.approvalAmount', 'Approval Amount') }} <span class="required" style="color: red;">*</span>
     </label>
     <p-inputNumber inputId="approvalAmount" [(ngModel)]="approvalAmount" mode="decimal" [min]="0"
       [max]="maxApprovalAmount" [minFractionDigits]="0" [maxFractionDigits]="2"
-      [placeholder]="(t('placeholder.enterApprovalAmount', ('Enter approval amount')))" styleClass="w-full"
-      inputStyleClass="w-full" />
+      [placeholder]="(t('placeholder.enterApprovalAmount', 'Enter approval amount'))" styleClass="w-full"
+      inputStyleClass="w-full font-semibold" />
     <div class="error-message" *ngIf="isApprovalAmountInvalid()" style="color: red; font-size: 12px; margin-top: 4px;">
       {{ t('errorMessages.approvalAmountRequired', 'Approval amount is required') }}
     </div>
@@ -31,12 +205,12 @@
     </div>
   </div>
 
-  <div class="form-field">
-    <label for="remarks">
-      {{ t('label.remarks', 'Remarks') }} <span class="required">*</span>
+  <div class="form-field mb-2">
+    <label for="remarks" class="block text-900 font-semibold mb-1">
+      {{ t('label.remarks', 'Remarks') }} <span class="required" style="color: red;">*</span>
     </label>
     <input pInputText id="remarks" [(ngModel)]="remarks"
-      [placeholder]="(t('placeholder.enterRemarks', ('Enter remarks...')))" class="w-full" />
+      [placeholder]="(t('placeholder.enterRemarks', 'Enter remarks...'))" class="w-full" />
     <div class="error-message" *ngIf="!remarks || remarks.trim() === ''"
       style="color: red; font-size: 12px; margin-top: 4px;">
       {{ t('errorMessages.remarksRequired', 'Remarks are required') }}
@@ -44,10 +218,12 @@
   </div>
 
   <ng-template pTemplate="footer">
-    <button pButton [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" class="p-button-text"
+    <button pButton [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" class="p-button-text p-button-secondary"
       (click)="closeRemarksDialog()">
     </button>
-    <button pButton [label]="t('buttons.submit', 'Submit')" [disabled]="isSubmitDisabled()" icon="pi pi-check"
+    <button pButton [label]="dialogType === 'approve' ? t('buttons.approve', 'Approve') : t('buttons.reject', 'Reject')"
+      [disabled]="isSubmitDisabled()" [icon]="dialogType === 'approve' ? 'pi pi-check' : 'pi pi-times'"
+      [class]="dialogType === 'approve' ? 'p-button-success' : 'p-button-danger'"
       (click)="submitRemarks()">
     </button>
   </ng-template>
