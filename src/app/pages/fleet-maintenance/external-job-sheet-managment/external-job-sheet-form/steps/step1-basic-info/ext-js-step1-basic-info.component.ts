@@ -19,56 +19,67 @@ export class ExtJsStep1BasicInfoComponent {
   readonly t = this.translationService.translate.bind(this.translationService);
 
   @Input({ required: true }) formGroup!: FormGroup;
-  @Input() vehicleInfo: any = null;
-  @Input() driverInfo: any = null;
   @Input() isReadOnly = false;
 
-  @Input() selectedTypeOption: any = null;
+  // Pre-selected option objects for lazy dropdowns (for prefill / edit)
+  @Input() selectedVendorOption: any = null;
   @Input() selectedVehicleOption: any = null;
-  @Input() selectedWorkshopOption: any = null;
+  @Input() selectedServiceTypeOption: any = null;
 
+  /** Emitted when user selects vendor from dropdown — parent patches vendor_* fields */
+  @Output() vendorSelect = new EventEmitter<any>();
+  /** Emitted when user selects vehicle from dropdown — parent patches vehicle_* fields */
   @Output() vehicleSelect = new EventEmitter<any>();
-  @Output() typeSelect = new EventEmitter<any>();
-  @Output() workshopSelect = new EventEmitter<any>();
+  /** Emitted when user selects service type — parent patches serviceType name field */
+  @Output() serviceTypeSelect = new EventEmitter<any>();
 
-  // ── Endpoints ─────────────────────────────────────────────────────────────
-  jobSheetTypeEndpoint = 'quick/search-generalCode';
-  vehicleEndpoint      = 'vehicle/search-vehicle';
-  workshopEndpoint     = 'vendor/search-vendor';
+  // ── Endpoint strings ──────────────────────────────────────────────────────
+  readonly vendorEndpoint       = 'vendor/search-vendor';
+  readonly vehicleEndpoint      = 'vehicle/search-vehicle';
+  readonly serviceTypeEndpoint  = 'quick/search-generalCode';
 
-  // ── Payloads ──────────────────────────────────────────────────────────────
-  jobSheetTypePayload = {
+  // ── Static payloads ───────────────────────────────────────────────────────
+  readonly vendorPayload = {
+    page: 1, limit: 25,
+    select: {
+      id: true, nameCode: true, address: true, phone: true,
+      email: true, gstin: true, state: true
+    }
+  };
+
+  readonly vehiclePayload = {
+    page: 1, limit: 100,
+    select: {
+      id: true, vehicleNumber: true, totalTyres: true,
+      make: { select: { nameCode: true } },
+      model: { select: { modelName: true } }
+    },
+  };
+
+  readonly serviceTypePayload = {
     sortBy: 'codeValue', sortOrder: 'asc',
     select: { id: true, codeValue: true },
     filters: { codeType: 'JobSheetType' }
   };
 
-  vehiclePayload = {
-    page: 1, limit: 100,
-    select: {
-      id: true, vehicleNumber: true, totalTyres: true, ownershipType: true,
-      vehicleStatus: { select: { codeValue: true } },
-      vehicleType: { select: { vehicleType: true } },
-      make: { select: { nameCode: true } },
-      model: { select: { modelName: true } }
-    },
-    filters: { ownershipType: 'Own' }
-  };
-
-  workshopPayload = {
-    page: 1, limit: 25,
-    select: { id: true, nameCode: true }
-  };
-
-  // ── Response Transforms ───────────────────────────────────────────────────
-  jobSheetTypeResponseTransform = (res: any) =>
-    (res?.data?.data || []).map((item: any) => ({ label: item.codeValue, value: item.id }));
-
-  vehicleResponseTransform = (res: any) =>
+  // ── Response transforms ───────────────────────────────────────────────────
+  readonly vendorResponseTransform = (res: any) =>
     (res?.data?.data || []).map((item: any) => ({
-      ...item, label: item.vehicleNumber || 'Unknown Vehicle', value: item.id, vehicle: item
+      label: item.nameCode || 'Unknown',
+      value: item.id,
+      fullData: item
     }));
 
-  workshopResponseTransform = (res: any) =>
-    (res?.data?.data || []).map((item: any) => ({ label: item.nameCode || 'Unknown', value: item.id }));
+  readonly vehicleResponseTransform = (res: any) =>
+    (res?.data?.data || []).map((item: any) => ({
+      label: item.vehicleNumber || 'Unknown Vehicle',
+      value: item.id,
+      fullData: item
+    }));
+
+  readonly serviceTypeResponseTransform = (res: any) =>
+    (res?.data?.data || []).map((item: any) => ({
+      label: item.codeValue, value: item.id
+    }));
 }
+

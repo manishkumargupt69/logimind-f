@@ -5527,7 +5527,26 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const weightUom = 'TON';
     const volumeUom = 'CFT';
     const distanceUom = 'KM';
-    const materialGroup = shipmentRows.map(item => item.materialGroup).filter(Boolean);
+    const materialGroupsMap = shipmentRows.reduce((acc: any, row: any) => {
+      const groupName = row?.materialGroup;
+      if (!groupName) return acc;
+      
+      const weight = this.convertWeightToMt(Number(row?.totalWeight ?? 0), row?.weightUom);
+      const volume = this.convertVolumeToCft(Number(row?.totalVolume ?? 0), row?.volumeUom);
+      
+      if (acc[groupName]) {
+        acc[groupName].weight += weight;
+        acc[groupName].volume += volume;
+      } else {
+        acc[groupName] = { name: groupName, weight: weight, volume: volume };
+      }
+      return acc;
+    }, {});
+    const materialGroups = Object.values(materialGroupsMap).map((group: any) => ({
+      ...group,
+      weight: Number(this.roundToDecimals(group.weight, 3)),
+      volume: Number(this.roundToDecimals(group.volume, 3))
+    }));
     const vehicleTypeId = this.bookingForm.get('vehicleTypeId')?.value;
 
     let totalWeightMt = shipmentRows.reduce((sum, row) => {
@@ -5565,8 +5584,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       distanceUom
     };
 
-    if(materialGroup?.length) {
-      payload.materialGroups = materialGroup;
+    if(materialGroups?.length) {
+      payload.materialGroups = materialGroups;
     }
     if(vehicleTypeId) {
       payload.vehicleTypeId = vehicleTypeId;

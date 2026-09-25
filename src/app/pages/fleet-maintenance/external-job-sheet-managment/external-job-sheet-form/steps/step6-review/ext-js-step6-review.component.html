@@ -15,61 +15,79 @@
   <p-panel [header]="t('label.basicInfo', 'Basic Information')" [toggleable]="true">
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-3 text-sm">
 
+      <!-- Vendor / Workshop -->
       <div class="flex flex-col">
-        <span class="text-gray-500 font-medium text-xs">{{ t('label.jobSheetType', 'Job Sheet Type') }}</span>
-        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ jobSheetTypeName }}</span>
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.workshop', 'Vendor / Workshop') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ workshopName }}</span>
       </div>
 
+      <div class="flex flex-col" *ngIf="basicInfo.vendor_phone">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.phone', 'Vendor Phone') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ basicInfo.vendor_phone }}</span>
+      </div>
+
+      <div class="flex flex-col" *ngIf="basicInfo.vendor_gstin">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.gstin', 'Vendor GSTIN') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ basicInfo.vendor_gstin }}</span>
+      </div>
+
+      <!-- Vehicle -->
       <div class="flex flex-col">
         <span class="text-gray-500 font-medium text-xs">{{ t('label.vehicle', 'Vehicle') }}</span>
         <span class="font-semibold text-gray-800 dark:text-gray-200">{{ vehicleNumber }}</span>
       </div>
 
-      <div class="flex flex-col">
+      <div class="flex flex-col" *ngIf="vehicleModel">
         <span class="text-gray-500 font-medium text-xs">{{ t('label.vehicleModel', 'Model') }}</span>
         <span class="font-semibold text-gray-800 dark:text-gray-200">{{ vehicleModel }}</span>
       </div>
 
-      <div class="flex flex-col">
-        <span class="text-gray-500 font-medium text-xs">{{ t('label.workshop', 'Workshop') }}</span>
-        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ workshopName }}</span>
-      </div>
-
-      <div class="flex flex-col">
+      <div class="flex flex-col" *ngIf="basicInfo.vehicleInDate">
         <span class="text-gray-500 font-medium text-xs">{{ t('label.vehicleInDate', 'Vehicle In Date') }}</span>
         <span class="font-semibold text-gray-800 dark:text-gray-200">
           {{ (basicInfo.vehicleInDate | date:'dd-MMM-yyyy') || '—' }}
         </span>
       </div>
 
-      <div class="flex flex-col">
+      <div class="flex flex-col" *ngIf="basicInfo.vehicle_odometer_kms">
         <span class="text-gray-500 font-medium text-xs">{{ t('label.currentKm', 'Current KM') }}</span>
-        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ basicInfo.kmReading ?? '—' }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ basicInfo.vehicle_odometer_kms }}</span>
       </div>
 
-      <div class="flex flex-col">
-        <span class="text-gray-500 font-medium text-xs">{{ t('label.totalTyres', 'Total Tyres') }}</span>
-        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ vehicleInfo?.totalTyres || '—' }}</span>
+      <!-- Service Type -->
+      <div class="flex flex-col" *ngIf="jobSheetTypeName">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.jobSheetType', 'Service Type') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ jobSheetTypeName }}</span>
       </div>
 
-      <div class="flex flex-col">
-        <span class="text-gray-500 font-medium text-xs">{{ t('label.tripSheetNumber', 'Trip Sheet No.') }}</span>
-        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ vehicleInfo?.tripSheetNo || '—' }}</span>
+      <!-- Invoice -->
+      <div class="flex flex-col" *ngIf="basicInfo.invoice_no">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.invoiceNo', 'Invoice No.') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ basicInfo.invoice_no }}</span>
       </div>
 
-      <div class="flex flex-col">
-        <span class="text-gray-500 font-medium text-xs">{{ t('label.tripSheetStatus', 'Trip Sheet Status') }}</span>
-        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ vehicleInfo?.tripSheetStatus || '—' }}</span>
+      <div class="flex flex-col" *ngIf="basicInfo.invoice_date">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.invoiceDate', 'Invoice Date') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">
+          {{ (basicInfo.invoice_date | date:'dd-MMM-yyyy') || '—' }}
+        </span>
       </div>
 
-      <div class="flex flex-col">
-        <span class="text-gray-500 font-medium text-xs">{{ t('label.driverName', 'Driver Name') }}</span>
-        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ basicInfo.driverName || '—' }}</span>
+      <div class="flex flex-col" *ngIf="basicInfo.job_card_no">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.jobCardNo', 'Job Card No.') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ basicInfo.job_card_no }}</span>
       </div>
 
-      <div class="flex flex-col">
-        <span class="text-gray-500 font-medium text-xs">{{ t('label.driverLicense', 'Driver Licence') }}</span>
-        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ basicInfo.licenseNumber || '—' }}</span>
+      <!-- Customer -->
+      <div class="flex flex-col" *ngIf="basicInfo.customer_name">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.customerName', 'Customer Name') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ basicInfo.customer_name }}</span>
+      </div>
+
+      <!-- Bank -->
+      <div class="flex flex-col" *ngIf="basicInfo.bank_name">
+        <span class="text-gray-500 font-medium text-xs">{{ t('label.bankName', 'Bank') }}</span>
+        <span class="font-semibold text-gray-800 dark:text-gray-200">{{ basicInfo.bank_name }}</span>
       </div>
 
       <div class="flex flex-col" *ngIf="basicInfo.remarks">
@@ -77,15 +95,6 @@
         <span class="font-semibold text-gray-800 dark:text-gray-200">{{ basicInfo.remarks }}</span>
       </div>
     </div>
-  </p-panel>
-
-  <!-- Driver Complaints -->
-  <p-panel [header]="t('label.driverComplaints', 'Driver Complaints') + ' (' + complaintsData.length + ')'" [toggleable]="true">
-    <app-sortable-filter-table
-      [data]="complaintsData"
-      [columns]="complaintsColumns"
-      [emptyMessage]="t('label.noComplaints', 'No complaints added.')">
-    </app-sortable-filter-table>
   </p-panel>
 
   <!-- Work List -->
