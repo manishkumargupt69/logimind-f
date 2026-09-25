@@ -164,12 +164,16 @@
   font-size: 2rem;
   font-weight: 500;
   letter-spacing: 0.5px;
+  color: rgba(220, 221, 225, 0.75);
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6);
 }
 
 .slider-text p {
   margin: 0 0 2rem;
   font-size: 1.1rem;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(178, 190, 195, 0.65);
+  font-weight: 400;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6);
 }
 
 .slider-dots {
