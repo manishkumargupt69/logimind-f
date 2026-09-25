@@ -112,6 +112,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   maxApprovalAmount: number = 0;
   dialogType: 'approve' | 'reject' = 'approve';
   loadingApprovals = false;
+  documentApprovalFlows: Approval[][] = [];
   documentApprovals: Approval[] = [];
   selectedDocumentName = '';
   selectedLevel = '';
@@ -569,10 +570,10 @@ export class ApprovalComponent implements OnInit, OnDestroy {
               const dataArray = Array.isArray(res?.data?.data)
                 ? res.data.data
                 : Array.isArray(res?.data)
-                ? res.data
-                : Array.isArray(res)
-                ? res
-                : [];
+                  ? res.data
+                  : Array.isArray(res)
+                    ? res
+                    : [];
 
               this.jobSheetMaterials = materialsList.map((m: any) => {
                 const itemRecords = dataArray.filter((rec: any) => {
@@ -767,12 +768,13 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     this.selectedId = '';
     this.selectedDocumentName = '';
     this.selectedLevel = '';
+    this.documentApprovalFlows = [];
     this.documentApprovals = [];
     this.loadingApprovals = false;
   }
 
-  getLatestUniqueLevels(approvals: Approval[]): Approval[] {
-    const latestByLevel = new Map<string, Approval>();
+  getApprovalCycles(approvals: Approval[]): Approval[][] {
+    if (!Array.isArray(approvals) || approvals.length === 0) return [];
 
     const getTime = (dateStr: string | null | undefined): number => {
       if (!dateStr) return 0;
@@ -782,37 +784,86 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       return !isNaN(isoTime) ? isoTime : 0;
     };
 
-    for (const approval of approvals) {
-      if (!approval?.level) continue;
-      const existing = latestByLevel.get(approval.level);
+    const parseNum = (lvl: string | null | undefined): number => {
+      const match = (lvl || '').match(/\d+/);
+      return match ? parseInt(match[0], 10) : 0;
+    };
 
-      if (
-        !existing ||
-        getTime(approval.createdAt) > getTime(existing.createdAt)
-      ) {
-        latestByLevel.set(approval.level, approval);
+    // Sort by createdAt: "2026-09-24 18:31:10" (oldest to newest)
+    const sorted = [...approvals].sort(
+      (a, b) => getTime(a.createdAt) - getTime(b.createdAt)
+    );
+
+    const cycles: Approval[][] = [];
+    let currentCycle: Approval[] = [];
+
+    for (const approval of sorted) {
+      if (!approval?.level) continue;
+      const level = approval.level.toUpperCase();
+
+      // If this level already exists in the current cycle, start a new cycle.
+      if (currentCycle.some(x => x.level?.toUpperCase() === level)) {
+        cycles.push(currentCycle);
+        currentCycle = [];
       }
+
+      currentCycle.push(approval);
     }
 
-    return Array.from(latestByLevel.values()).sort((a, b) => {
-      const timeDiff = getTime(a.createdAt) - getTime(b.createdAt);
-      if (timeDiff !== 0) {
-        return timeDiff;
-      }
+    // Add last cycle
+    if (currentCycle.length > 0) {
+      cycles.push(currentCycle);
+    }
 
-      const parseNum = (lvl: string) => {
-        const match = (lvl || '').match(/\d+/);
-        return match ? parseInt(match[0], 10) : 0;
-      };
+    // Sort levels within each cycle sequentially: L1, L2, L3...
+    return cycles.map(cycle =>
+      [...cycle].sort((a, b) => parseNum(a.level) - parseNum(b.level))
+    );
+  }
 
-      return parseNum(a.level) - parseNum(b.level);
-    });
+  getLatestUniqueLevels(approvals: Approval[]): Approval[][] {
+    return this.getApprovalCycles(approvals);
+  }
+
+  getRejectedItem(flow: Approval[]): Approval | null {
+    if (!Array.isArray(flow) || flow.length === 0) return null;
+    const rejected = flow.filter(item => this.isLevelRejected(item));
+    if (rejected.length === 0) return flow[flow.length - 1];
+    if (rejected.length === 1) return rejected[0];
+
+    const getTime = (dateStr: string | null | undefined): number => {
+      if (!dateStr) return 0;
+      const time = new Date(dateStr).getTime();
+      if (!isNaN(time)) return time;
+      const isoTime = new Date(String(dateStr).replace(' ', 'T')).getTime();
+      return !isNaN(isoTime) ? isoTime : 0;
+    };
+    const parseNum = (lvl: string | null | undefined): number => {
+      const match = (lvl || '').match(/\d+/);
+      return match ? parseInt(match[0], 10) : 0;
+    };
+
+    return [...rejected].sort((a, b) => {
+      const timeA = getTime(a.rejectedAt || a.createdAt);
+      const timeB = getTime(b.rejectedAt || b.createdAt);
+      if (timeB !== timeA) return timeB - timeA;
+      return parseNum(b.level) - parseNum(a.level);
+    })[0];
+  }
+
+  getOldCycleNode(flow: Approval[]): Approval | null {
+    if (!Array.isArray(flow) || flow.length === 0) return null;
+    if (this.isFlowRejected(flow)) {
+      return this.getRejectedItem(flow) || flow[flow.length - 1];
+    }
+    return flow[flow.length - 1];
   }
 
   loadDocumentApprovals(row: any): void {
     const { docType, docId, docName, level } = this.getDocumentInfo(row);
     this.selectedDocumentName = docName;
     this.selectedLevel = level;
+    this.documentApprovalFlows = [];
     this.documentApprovals = [];
 
     if (!docId || !docType) {
@@ -837,11 +888,13 @@ export class ApprovalComponent implements OnInit, OnDestroy {
           list = response.data;
         }
 
-        this.documentApprovals = this.getLatestUniqueLevels(list);
+        this.documentApprovalFlows = this.getApprovalCycles(list);
+        this.documentApprovals = this.documentApprovalFlows.flat();
         this.scrollToCurrentLevel();
       },
       error: () => {
         this.loadingApprovals = false;
+        this.documentApprovalFlows = [];
         this.documentApprovals = [];
       }
     });
@@ -913,9 +966,9 @@ export class ApprovalComponent implements OnInit, OnDestroy {
 
     if (!docId) {
       docId = row?.prId || row?.poId || row?.contractId || row?.vendorId || row?.gsrnId ||
-              row?.ormId || row?.jobSheetId || row?.tripExpenseId || row?.tripId ||
-              row?.tripAdvanceRequestId || row?.repairOrderId || row?.gatePassId ||
-              row?.orderTyreId || row?.materialRequestId || row?.documentId || '';
+        row?.ormId || row?.jobSheetId || row?.tripExpenseId || row?.tripId ||
+        row?.tripAdvanceRequestId || row?.repairOrderId || row?.gatePassId ||
+        row?.orderTyreId || row?.materialRequestId || row?.documentId || '';
     }
 
     return {
@@ -926,9 +979,11 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     };
   }
 
-  isCurrentLevel(item: any): boolean {
+  isCurrentLevel(item: any, isLatestFlow: boolean = true): boolean {
     if (this.selectedId && item.id === this.selectedId) return true;
-    if (this.selectedLevel && item.level && item.level.toUpperCase() === this.selectedLevel.toUpperCase()) return true;
+    if (isLatestFlow && this.selectedLevel && item.level && item.level.toUpperCase() === this.selectedLevel.toUpperCase()) {
+      return true;
+    }
     return false;
   }
 
@@ -940,6 +995,10 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   isLevelRejected(item: any): boolean {
     const st = (item?.status || '').toUpperCase();
     return st === 'REJECTED' || st === 'REJECT';
+  }
+
+  isFlowRejected(flow: Approval[]): boolean {
+    return Array.isArray(flow) && flow.some(item => this.isLevelRejected(item));
   }
 
   isLevelPending(item: any): boolean {
@@ -1023,7 +1082,9 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   scrollToCurrentLevel(): void {
     setTimeout(() => {
       const container = this.levelsScrollContainer?.nativeElement || (document.querySelector('.approval-pills-scroll') as HTMLDivElement);
-      const currentEl = container?.querySelector('.level-pill--current') as HTMLElement;
+      const currentEl = (container?.querySelector('.level-pill--current') ||
+        container?.querySelector('.flow-group--latest .level-pill--rejected') ||
+        container?.querySelector('.level-pill--rejected')) as HTMLElement;
       if (container && currentEl) {
         const containerWidth = container.clientWidth;
         const targetLeft = currentEl.offsetLeft - (containerWidth / 2) + (currentEl.clientWidth / 2);
