@@ -17,7 +17,7 @@ import { StepperComponent } from '@/shared/components/stepper/stepper.component'
 import type { StepChangeEvent, StepItem } from '@/shared/components/stepper/stepper.interfaces';
 import { FleetService } from '../../fleet.service';
 import { environment } from 'src/environment/environment';
-import { COMPANY_ENDPOINTS, CUSTOMER_ENDPOINTS, Fleet_TRAFFIC_ENDPOINTS, ITEM_ENDPOINTS, LOCATION_ENDPOINTS, OEM_ENDPOINTS, PRODUCT_MODEL_ENDPOINTS, QUICK_CODE_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
+import { COMPANY_ENDPOINTS, CUSTOMER_ENDPOINTS, Fleet_TRAFFIC_ENDPOINTS, ITEM_ENDPOINTS, LOCATION_ENDPOINTS, OEM_ENDPOINTS, PRODUCT_MODEL_ENDPOINTS, QUICK_CODE_ENDPOINTS, TYRE_MODEL_CONFIGURE_ENDPOINTS, VEHICLE_TYPE_ENDPOINTS, VENDOR_ENDPOINTS } from '@/apiEndPoint';
 
 type Mode = 'add' | 'edit' | 'view';
 type InputType = 'text' | 'number' | 'date' | 'checkbox' | 'select';
@@ -126,9 +126,73 @@ export class VehicleFormComponent implements OnInit {
     { name: 'tyreNumber', label: 'label.tyreNumber', fallback: 'Tyre Number', type: 'text', required: true },
     this.select('tyreItemId', 'label.tyreItem', 'Tyre Item', ITEM_ENDPOINTS.GET_ALL, 'nameCode', 'id', { filters: { itemSubGroup: { itemSubGroupName: 'Tyre' } } }, true),
     { name: 'currentCost', label: 'label.currentCost', fallback: 'Current Cost', type: 'number', required: true },
-    this.select('wheelPositionId', 'label.tyrePosition', 'Tyre Position', QUICK_CODE_ENDPOINTS.GET_ALL, 'codeValue', 'id', this.quickPayload('TyreWheelPosition'), true),
+    this.select('wheelPositionId', 'label.tyrePosition', 'Tyre Position', TYRE_MODEL_CONFIGURE_ENDPOINTS.GET_ALL, 'codeValue', 'wheelPositionId', {}, true),
     { name: 'initialKm', label: 'label.tyreKM', fallback: 'Tyre KM', type: 'number', required: true }, { name: 'initialKmDate', label: 'label.tyreDate', fallback: 'Tyre Date', type: 'date', required: true }
   ];
+
+  readonly transformWheelPositions = (res: any): any[] => {
+    const list = res?.data?.data || [];
+    const records = Array.isArray(list) ? list : [];
+    const positionsMap = new Map<string, { wheelPositionId: string; codeValue: string; id: string }>();
+
+    records.forEach((item: any) => {
+      const posDetails = item?.positionDetails || [];
+      if (Array.isArray(posDetails)) {
+        posDetails.forEach((pos: any) => {
+          const wpId = pos?.wheelPositionId;
+          const code = pos?.wheelPosition?.codeValue;
+          if (wpId && !positionsMap.has(wpId)) {
+            positionsMap.set(wpId, {
+              wheelPositionId: wpId,
+              id: wpId,
+              codeValue: code || wpId
+            });
+          }
+        });
+      }
+    });
+    return Array.from(positionsMap.values());
+  };
+
+  get wheelPositionPayload(): Record<string, unknown> {
+    const modelId = this.control('modelId')?.value;
+    const selectedModel = this.selectedOptions['modelId'];
+    const modelName = selectedModel?.['modelName'];
+    const filters: Record<string, any> = {};
+
+    if (modelId) {
+      filters['productModelDetails'] = {
+        some: {
+          productModelId: modelId
+        }
+      };
+    }
+
+    return {
+      select: {
+        id: true,
+        noOfTyresWithoutStephne: true,
+        positionDetails: {
+          select: { id: true, wheelPositionId: true, wheelPosition: { select: { codeValue: true, id: true } } }
+        }
+      },
+      ...(Object.keys(filters).length ? { filters } : {})
+    };
+  }
+
+  getFieldPayload(table: TableName, column: FieldDefinition): Record<string, unknown> | undefined {
+    if (column.name === 'wheelPositionId') {
+      return this.wheelPositionPayload;
+    }
+    return column.payload;
+  }
+
+  getResponseTransform(column: FieldDefinition): ((res: any) => any[]) | undefined {
+    if (column.name === 'wheelPositionId') {
+      return this.transformWheelPositions;
+    }
+    return undefined;
+  }
   readonly ownershipColumns = this.columns([
     ['ownerName', 'label.ownerName', 'Owner Name', 'text', true],
     ['ownershipStartDate', 'label.ownershipStartDate', 'Start Date', 'date', true],
@@ -270,7 +334,7 @@ export class VehicleFormComponent implements OnInit {
     if (field.type !== 'select') return field.type === 'date' ? new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : String(value);
     const cached = this.tableSelectedOptions[table]?.[field.name]?.[String(value)];
     const relation = row[field.name.replace(/Id$/, '')] || row[field.name === 'insuranceVendorId' ? 'insuranceVendor' : field.name === 'insuranceCompanyId' ? 'insuranceCompany' : field.name === 'wheelPositionId' ? 'wheelPosition' : field.name === 'deviceTypeId' ? 'deviceType' : field.name === 'customerId' ? 'customer' : ''];
-    return String(cached?.[field.optionLabel || 'nameCode'] ?? relation?.[field.optionLabel || 'nameCode'] ?? value);
+    return String(cached?.[field.optionLabel || 'nameCode'] ?? cached?.['codeValue'] ?? cached?.['id'] ?? relation?.[field.optionLabel || 'nameCode'] ?? relation?.['codeValue'] ?? relation?.['code'] ?? value);
   }
   reset(): void {
     this.form.reset({ hypothecated: false, isAC: false });
