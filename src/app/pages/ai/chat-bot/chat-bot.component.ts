@@ -920,9 +920,9 @@ export class ChatBotComponent implements OnInit, OnDestroy {
     },
     {
       icon: 'pi pi-file-check',
-      label: 'LogiNetra Features',
+      label: 'Jivonex Features',
       desc: 'System overview',
-      prompt: 'Summarize the key features of this LogiNetra transport management system.'
+      prompt: 'Summarize the key features of this Jivonex transport management system.'
     },
     {
       icon: 'pi pi-map-marker',
