@@ -66,7 +66,15 @@ export class TyreModelConfigComponent implements OnInit, OnDestroy {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
-      ...extra
+      ...extra,
+      include: {
+        positionDetails: {
+          include: { wheelPosition: { select: { codeValue: true } } }
+        },
+        productModelDetails: {
+          include: { productModel: { select: { modelName: true } } }
+        }
+      }
     };
   }
 

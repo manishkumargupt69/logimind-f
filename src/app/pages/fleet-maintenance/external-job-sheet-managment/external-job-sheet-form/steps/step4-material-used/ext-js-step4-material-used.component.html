@@ -121,19 +121,19 @@
   </ng-template>
 
   <ng-template #itemCol let-row>
-    <span class="text-sm">{{ row.get('itemName')?.value || '—' }}</span>
+    <span class="text-sm">{{ row.get('item_name')?.value || row.get('itemName')?.value || '—' }}</span>
   </ng-template>
 
   <ng-template #uomCol let-row>
-    <span class="text-sm">{{ row.get('uom')?.value || '—' }}</span>
+    <span class="text-sm">{{ row.get('UOM_unit')?.value || row.get('uom')?.value || '—' }}</span>
   </ng-template>
 
   <ng-template #usedQtyCol let-row>
-    <span class="text-sm font-semibold">{{ row.get('usedQty')?.value ?? '—' }}</span>
+    <span class="text-sm font-semibold">{{ row.get('quantity')?.value ?? row.get('usedQty')?.value ?? '—' }}</span>
   </ng-template>
 
   <ng-template #amountCol let-row>
-    <span class="text-sm font-semibold">{{ row.get('amount')?.value != null ? (row.get('amount')?.value | number:'1.2-2') : '—' }}</span>
+    <span class="text-sm font-semibold">{{ (row.get('totalPartsAmount')?.value ?? row.get('amount')?.value) != null ? ((row.get('totalPartsAmount')?.value ?? row.get('amount')?.value) | number:'1.2-2') : '—' }}</span>
   </ng-template>
 
   <!-- Row Actions -->
