@@ -1,3 +1,13 @@
+<!-- Upload PDF Banner (above the table) -->
+<div class="flex justify-end mb-3 px-1">
+  <button pButton type="button"
+    icon="pi pi-upload"
+    [label]="t('buttons.uploadPdf', 'Upload PDF Job Sheet')"
+    class="p-button p-button-outlined p-button-primary"
+    (click)="openPdfUpload()">
+  </button>
+</div>
+
 <app-master-list
   [tableKey]="tableKey"
   [printConfig]="printConfig"
@@ -17,3 +27,9 @@
 </app-master-list>
 
 <p-confirmDialog></p-confirmDialog>
+
+<!-- PDF Upload Modal -->
+<app-ext-js-pdf-upload-modal #pdfModal
+  (prefillReady)="onPdfPrefillReady($event)"
+  (closed)="undefined">
+</app-ext-js-pdf-upload-modal>

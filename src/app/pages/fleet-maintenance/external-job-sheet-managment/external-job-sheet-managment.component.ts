@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -10,13 +10,18 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { EXTERNAL_JOB_SHEET_ENDPOINTS } from '@/apiEndPoint';
 import { ExternalJobSheetService } from './external-job-sheet.service';
+import { ExtJsPdfUploadModalComponent } from './pdf-upload-modal/pdf-upload-modal.component';
+import type { ExternalJobSheetPayload } from './external-js.interfaces';
 import { forkJoin } from 'rxjs';
 import type { ColDef } from 'ag-grid-community';
 
 @Component({
   selector: 'app-external-job-sheet-managment',
   standalone: true,
-  imports: [MasterListComponent, ConfirmDialogModule, CommonModule, FormsModule, primeNgModules],
+  imports: [
+    MasterListComponent, ConfirmDialogModule, CommonModule, FormsModule,
+    primeNgModules, ExtJsPdfUploadModalComponent
+  ],
   providers: [ConfirmationService, MessageService],
   templateUrl: './external-job-sheet-managment.component.html',
   styleUrl: './external-job-sheet-managment.component.scss',
@@ -27,6 +32,8 @@ export class ExternalJobSheetManagmentComponent implements OnInit {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   readonly t = inject(TranslationService).translate.bind(inject(TranslationService));
+
+  @ViewChild('pdfModal') pdfModal!: ExtJsPdfUploadModalComponent;
 
   readonly tableKey = 'EXTERNAL-JOB-SHEET';
 
@@ -100,7 +107,7 @@ export class ExternalJobSheetManagmentComponent implements OnInit {
   onEditAction(item: any): void {
     const selected = Array.isArray(item) ? item[0] : item;
     if (!selected?.id) return;
-    this.router.navigate(['/fleet-maintenance/external-job-sheet/form'], {
+    this.router.navigate(['/fleet-maintenance/external-job-sheet/form', selected.id], {
       info: { initialValue: selected, returnUrl: this.router.url, viewOnly: false }
     } as any);
   }
@@ -108,7 +115,7 @@ export class ExternalJobSheetManagmentComponent implements OnInit {
   onViewAction(item: any): void {
     const selected = Array.isArray(item) ? item[0] : item;
     if (!selected?.id) return;
-    this.router.navigate(['/fleet-maintenance/external-job-sheet/form'], {
+    this.router.navigate(['/fleet-maintenance/external-job-sheet/form', selected.id], {
       info: { initialValue: selected, returnUrl: this.router.url, viewOnly: true }
     } as any);
   }
@@ -133,4 +140,21 @@ export class ExternalJobSheetManagmentComponent implements OnInit {
       }
     });
   }
+
+  // ── PDF Upload ────────────────────────────────────────────────────────────
+  openPdfUpload(): void {
+    this.pdfModal.open();
+  }
+
+  onPdfPrefillReady(payload: ExternalJobSheetPayload): void {
+    this.router.navigate(['/fleet-maintenance/external-job-sheet/form'], {
+      info: {
+        initialValue: payload,
+        returnUrl: this.router.url,
+        viewOnly: false,
+        fromPdf: true,
+      }
+    } as any);
+  }
 }
+

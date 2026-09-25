@@ -11,12 +11,10 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { StepperComponent } from '@/shared/components/stepper/stepper.component';
-import type { StepChangeEvent } from '@/shared/components/stepper/stepper.interfaces';
-import type { StepItem } from '@/shared/components/stepper/stepper.interfaces';
+import type { StepChangeEvent, StepItem } from '@/shared/components/stepper/stepper.interfaces';
 
 import { ExternalJobSheetService } from '../external-job-sheet.service';
 import { ExtJsStep1BasicInfoComponent } from './steps/step1-basic-info/ext-js-step1-basic-info.component';
-import { ExtJsStep2ComplaintsComponent } from './steps/step2-driver-complaints/ext-js-step2-complaints.component';
 import { ExtJsStep3WorkListComponent } from './steps/step3-work-list/ext-js-step3-work-list.component';
 import { ExtJsStep4MaterialUsedComponent } from './steps/step4-material-used/ext-js-step4-material-used.component';
 import { ExtJsStep5DocumentUploadComponent } from './steps/step5-document-upload/ext-js-step5-document-upload.component';
@@ -30,7 +28,6 @@ import { ExtJsStep6ReviewComponent } from './steps/step6-review/ext-js-step6-rev
     CommonModule, ReactiveFormsModule, FormsModule, primeNgModules,
     StepperComponent,
     ExtJsStep1BasicInfoComponent,
-    ExtJsStep2ComplaintsComponent,
     ExtJsStep3WorkListComponent,
     ExtJsStep4MaterialUsedComponent,
     ExtJsStep5DocumentUploadComponent,
@@ -51,7 +48,7 @@ export class ExternalJobSheetFormComponent implements OnInit {
 
   // ── State ─────────────────────────────────────────────────────────────────
   currentStep = 1;
-  readonly totalSteps = 6;
+  readonly totalSteps = 5;
   isReadOnly = false;
   isEditMode = false;
   isSaving = false;
@@ -60,22 +57,17 @@ export class ExternalJobSheetFormComponent implements OnInit {
   returnUrl = '/fleet-maintenance/external-job-sheet';
   existingFiles: any[] = [];
 
-  // Dropdown selected option data (for lazy-dropdown pre-fill)
-  selectedTypeOption: any = null;
+  /** Pre-selected option objects for lazy dropdowns (vendor, vehicle, service type) */
+  selectedVendorOption: any = null;
   selectedVehicleOption: any = null;
-  selectedWorkshopOption: any = null;
-
-  // Vehicle / driver info (populated on vehicle select)
-  vehicleInfo: any = null;
-  driverInfo: any = null;
+  selectedServiceTypeOption: any = null;
 
   // ── Steps Config ──────────────────────────────────────────────────────────
   readonly steps: StepItem[] = [
-    { label: this.t('label.basicInfo', 'Basic Information'),    icon: 'pi pi-truck' },
-    { label: this.t('label.driverComplaints', 'Driver Complaints'), icon: 'pi pi-comment' },
-    { label: this.t('label.workList', 'Work List'),             icon: 'pi pi-shield' },
-    { label: this.t('label.materialUsed', 'Material Used'),     icon: 'pi pi-box' },
-    { label: this.t('label.documents', 'Documents'),            icon: 'pi pi-file' },
+    { label: this.t('label.basicInfo', 'Basic Information'),     icon: 'pi pi-truck' },
+    { label: this.t('label.workList', 'Work List'),              icon: 'pi pi-shield' },
+    { label: this.t('label.materialUsed', 'Material Used'),      icon: 'pi pi-box' },
+    { label: this.t('label.documents', 'Documents'),             icon: 'pi pi-file' },
     { label: this.t('label.reviewAndSubmit', 'Review & Submit'), icon: 'pi pi-check-circle' },
   ];
 
@@ -83,26 +75,32 @@ export class ExternalJobSheetFormComponent implements OnInit {
   mainForm!: FormGroup;
 
   get basicInfoGroup(): FormGroup { return this.mainForm.get('basic_info') as FormGroup; }
-  get complaints(): FormArray { return this.mainForm.get('step_complaints.complaints') as FormArray; }
-  get workItems(): FormArray { return this.mainForm.get('step_work_list.workItems') as FormArray; }
-  get materials(): FormArray { return this.mainForm.get('step_material.materials') as FormArray; }
-  get documentGroup(): FormGroup { return this.mainForm.get('step_document') as FormGroup; }
+  get workItems(): FormArray      { return this.mainForm.get('step_work_list.workItems') as FormArray; }
+  get materials(): FormArray      { return this.mainForm.get('step_material.materials') as FormArray; }
+  get documentGroup(): FormGroup  { return this.mainForm.get('step_document') as FormGroup; }
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────
   ngOnInit(): void {
     this._buildForm();
+
     const navInfo = (this.router as any)?.lastSuccessfulNavigation?.extras?.info
       ?? history.state?.info;
+
     if (navInfo) {
       this.initialValue = navInfo.initialValue || null;
-      this.returnUrl = navInfo.returnUrl || this.returnUrl;
-      this.isReadOnly = navInfo.viewOnly === true;
+      this.returnUrl    = navInfo.returnUrl    || this.returnUrl;
+      this.isReadOnly   = navInfo.viewOnly     === true;
     }
+
     if (this.initialValue?.id) {
       this.isEditMode = true;
       this.jobSheetId = this.initialValue.id;
       this._loadDetail(this.initialValue.id);
+    } else if (this.initialValue && Object.keys(this.initialValue).length) {
+      // PDF prefill or passed-in data (no id yet)
+      this._patchForm(this.initialValue);
     }
+
     this.cdr.markForCheck();
   }
 
@@ -110,18 +108,55 @@ export class ExternalJobSheetFormComponent implements OnInit {
   private _buildForm(): void {
     this.mainForm = this.fb.group({
       basic_info: this.fb.group({
-        typeId:                  [null, Validators.required],
+        // Vendor / Workshop
+        vendorId:              [null, Validators.required],
+        vendor_name:           [''],
+        vendor_address:        [''],
+        vendor_phone:          [''],
+        vendor_email:          [''],
+        vendor_gstin:          [''],
+        vendor_state:          [''],
+
+        // Customer
+        customerId:            [null],
+        customer_name:         [''],
+        customer_address:      [''],
+        customer_state:        [''],
+        customer_stateCode:    [''],
+        customer_gstin:        [''],
+        customer_email:        [''],
+        customer_mobile:       [''],
+
+        // Vehicle
         vehicleId:               [null, Validators.required],
-        workshopVendorId:        [null, Validators.required],
+        vehicle_vin:             [''],
+        vehicle_engine_no:       [''],
+        vehicle_model:           [''],
+        vehicle_make:            [''],
+        vehicle_registration_no: [''],
+        vehicle_odometer_kms:    [null],
+        vehicle_odometer_hours:  [null],
+        vehicle_date_of_sale:    [null],
         vehicleInDate:           [null, Validators.required],
-        kmReading:               [null, Validators.required],
-        driverName:              [{ value: '', disabled: true }],
-        licenseNumber:           [{ value: '', disabled: true }],
-        licenseValidTill:        [{ value: '', disabled: true }],
-        remarks:                 [''],
-      }),
-      step_complaints: this.fb.group({
-        complaints: this.fb.array([]),
+
+        // Invoice
+        invoice_no:   [''],
+        invoice_date: [null],
+        job_card_no:  [''],
+        job_card_date:[null],
+
+        // Service
+        serviceTypeId: [null],
+        serviceType:   [''],
+
+        // Bank Details
+        bank_name:                 [''],
+        bank_account_no:           [''],
+        bank_ifsc_code:            [''],
+        bank_account_holders_name: [''],
+
+        // Misc
+        remarks: [''],
       }),
       step_work_list: this.fb.group({
         workItems: this.fb.array([]),
@@ -148,76 +183,194 @@ export class ExternalJobSheetFormComponent implements OnInit {
   }
 
   private _patchForm(data: any): void {
-    // Basic info
+    const toDate = (val: any): Date | null => {
+      if (!val) return null;
+      const d = val instanceof Date ? val : new Date(val);
+      return isNaN(d.getTime()) ? null : d;
+    };
+
+    // Vendor values with support for both vendor_* and vandor_* spelling
+    const vendorName    = data.vendor_name || data.vandor_name || '';
+    const vendorAddress = data.vendor_address || data.vandor_address || '';
+    const vendorPhone   = data.vendor_phone || data.vandor_phone || '';
+    const vendorEmail   = data.vendor_email || data.vandor_email || '';
+    const vendorGstin   = data.vendor_gstin || data.vandor_gstin || '';
+    const vendorState   = data.vendor_state || data.vandor_state || '';
+    const vendorId      = data.vendorId || null;
+
     this.basicInfoGroup.patchValue({
-      typeId:                 data.typeId || null,
-      vehicleId:              data.vehicleId || null,
-      workshopVendorId:       data.workshopVendorId || null,
-      vehicleInDate:          data.vehicleInDate ? new Date(data.vehicleInDate) : null,
-      kmReading:              data.kmReading ?? null,
-      driverName:             data.driverName || '',
-      licenseNumber:          data.licenseNumber || '',
-      remarks:                data.remarks || '',
+      // Vendor
+      vendorId:           vendorId,
+      vendor_name:        vendorName,
+      vendor_address:     vendorAddress,
+      vendor_phone:       vendorPhone,
+      vendor_email:       vendorEmail,
+      vendor_gstin:       vendorGstin,
+      vendor_state:       vendorState,
+
+      // Customer
+      customerId:         data.customerId         ?? null,
+      customer_name:      data.customer_name      ?? '',
+      customer_address:   data.customer_address   ?? '',
+      customer_state:     data.customer_state     ?? '',
+      customer_stateCode: data.customer_stateCode ?? '',
+      customer_gstin:     data.customer_gstin     ?? '',
+      customer_email:     data.customer_email     ?? '',
+      customer_mobile:    data.customer_mobile    ?? '',
+
+      // Vehicle
+      vehicleId:               data.vehicleId               ?? null,
+      vehicle_vin:             data.vehicle_vin             ?? '',
+      vehicle_engine_no:       data.vehicle_engine_no       ?? data.vehicle_eingne_no ?? '',
+      vehicle_model:           data.vehicle_model           ?? '',
+      vehicle_make:            data.vehicle_make            ?? '',
+      vehicle_registration_no: data.vehicle_registration_no ?? '',
+      vehicle_odometer_kms:    data.vehicle_odometer_kms    ?? null,
+      vehicle_odometer_hours:  data.vehicle_odometer_hours  ?? null,
+      vehicle_date_of_sale:    toDate(data.vehicle_date_of_sale),
+      vehicleInDate:           toDate(data.vehicleInDate ?? data.vehicle_date_of_sale),
+
+      // Invoice
+      invoice_no:   data.invoice_no  ?? '',
+      invoice_date: toDate(data.invoice_date),
+      job_card_no:  data.job_card_no ?? '',
+      job_card_date:toDate(data.job_card_date),
+
+      // Service
+      serviceTypeId: data.serviceTypeId ?? null,
+      serviceType:   data.serviceType   ?? '',
+
+      // Bank Details
+      bank_name:                 data.bank_name ?? '',
+      bank_account_no:           data.bank_account_no ?? '',
+      bank_ifsc_code:            data.bank_ifsc_code ?? '',
+      bank_account_holders_name: data.bank_account_holders_name ?? '',
+
+      // Misc
+      remarks: data.remarks ?? '',
     }, { emitEvent: false });
 
-    // Pre-fill selected option data for lazy dropdowns
-    if (data.type) {
-      this.selectedTypeOption = { value: data.typeId, label: data.type?.codeValue || '' };
+    // ── Pre-selected dropdown options ────────────────────────────────────
+    if (vendorId || vendorName) {
+      this.selectedVendorOption = {
+        value: vendorId,
+        label: vendorName || vendorId || ''
+      };
     }
-    if (data.vehicle) {
-      this.selectedVehicleOption = { value: data.vehicleId, label: data.vehicle?.vehicleNumber || '' };
-      this.vehicleInfo = { vehicleNumber: data.vehicle?.vehicleNumber, model: data.vehicle?.model?.modelName };
+    if (data.vehicleId || data.vehicle_registration_no) {
+      this.selectedVehicleOption = {
+        value: data.vehicleId,
+        label: data.vehicle_registration_no || data.vehicleId || ''
+      };
     }
-    if (data.workshopVendor) {
-      this.selectedWorkshopOption = { value: data.workshopVendorId, label: data.workshopVendor?.nameCode || '' };
+    if (data.serviceTypeId || data.serviceType) {
+      this.selectedServiceTypeOption = {
+        value: data.serviceTypeId,
+        label: data.serviceType || data.serviceTypeId || ''
+      };
     }
 
-    // Complaints
-    const complaintsArr = this.complaints;
-    while (complaintsArr.length) complaintsArr.removeAt(0);
-    (data.driverComplaints || []).forEach((c: any) => {
-      complaintsArr.push(this.fb.group({
-        workGroupId:   [c.workGroupId || null],
-        workGroupName: [c.workGroupName || ''],
-        workItemId:    [c.workItemId || null],
-        workItemIds:   [[c.workItemId].filter(Boolean)],
-        workItemName:  [c.workItemName || ''],
-        complaint:     [c.complaint || '', Validators.required],
-        actionRemarks: [c.actionRemarks || ''],
-        moveToWorkList:[c.moveToWorkList || false],
-      }));
-    });
-
-    // Work Items
+    // ── Work Labour Items (job_work_labour_work) ─────────────────────────
     const workItemsArr = this.workItems;
     while (workItemsArr.length) workItemsArr.removeAt(0);
-    (data.workItems || []).forEach((w: any) => {
+    const labourList = data.job_work_labour_work || data.workItems || [];
+    labourList.forEach((w: any, index: number) => {
+      const sNo = w['s.No'] ?? w.sNo ?? w.lineNo ?? (index + 1);
+      const discount = w['discount/Rebate'] ?? w.discount_rebate ?? 0;
+      const wSubGroup = w.workSubGroupId ?? w.itemSupGroupId ?? null;
+      const itemName = w.item_name ?? w.workItemName ?? '';
+
       workItemsArr.push(this.fb.group({
-        workGroupId:   [w.workGroupId || null],
-        workGroupName: [w.workGroupName || ''],
-        workItemId:    [w.workItemId || null, Validators.required],
-        workItemName:  [w.workItemName || ''],
-        remarks:       [w.remarks || ''],
+        's.No':             [String(sNo)],
+        lineNo:             [typeof sNo === 'number' ? sNo : parseInt(sNo, 10) || (index + 1)],
+        billTo:             [w.billTo ?? 'PAID'],
+        laborCode:          [w.laborCode ?? ''],
+        workSubGroupId:     [wSubGroup],
+        itemSupGroupId:     [wSubGroup],
+        itemSupGroupName:   [w.itemSupGroupName ?? ''],
+        itemId:             [w.itemId ?? null],
+        item_name:          [itemName, Validators.required],
+        workItemName:       [itemName],
+        hsn_sac:            [w.hsn_sac ?? ''],
+        quantity:           [w.quantity != null ? parseFloat(w.quantity) : 1],
+        UOM_unit:           [w.UOM_unit ?? 'Hours'],
+        price_per_unit:     [w.price_per_unit != null ? parseFloat(w.price_per_unit) : 0],
+        'discount/Rebate':  [discount != null ? parseFloat(discount) : 0],
+        discount_rebate:    [discount != null ? parseFloat(discount) : 0],
+        taxableValue:       [w.taxableValue != null ? parseFloat(w.taxableValue) : 0],
+        cgstRate:           [w.cgstRate != null ? parseFloat(w.cgstRate) : 0],
+        cgstAmount:         [w.cgstAmount != null ? parseFloat(w.cgstAmount) : 0],
+        sgstUtgstRate:      [w.sgstUtgstRate != null ? parseFloat(w.sgstUtgstRate) : 0],
+        sgstUtgstAmount:    [w.sgstUtgstAmount != null ? parseFloat(w.sgstUtgstAmount) : 0],
+        igstRate:           [w.igstRate != null ? parseFloat(w.igstRate) : 0],
+        igstAmount:         [w.igstAmount != null ? parseFloat(w.igstAmount) : 0],
+        totalLaborAmount:   [w.totalLaborAmount != null ? parseFloat(w.totalLaborAmount) : 0],
+        remarks:            [w.remarks ?? ''],
       }));
     });
 
-    // Materials
+    // ── Parts / Materials ─────────────────────────────────────────────────
     const materialsArr = this.materials;
     while (materialsArr.length) materialsArr.removeAt(0);
-    (data.materialUsed || []).forEach((m: any) => {
+    const partsList = data['item-parts'] || data.materialUsed || [];
+    partsList.forEach((m: any) => {
       materialsArr.push(this.fb.group({
-        itemSubGroupId:   [m.itemSubGroupId || null, Validators.required],
-        itemSubGroupName: [m.itemSubGroupName || ''],
-        itemId:           [m.itemId || null, Validators.required],
-        itemName:         [m.itemName || ''],
-        uom:              [m.uom || ''],
-        usedQty:          [m.usedQty ?? null, [Validators.required, Validators.min(0.01)]],
-        amount:           [m.amount ?? null],
+        itemId:           [m.itemId           ?? null],
+        item_name:        [m.item_name        ?? m.itemName ?? ''],
+        partNo:           [m.partNo           ?? ''],
+        billTo:           [m.billTo           ?? ''],
+        hsn_sac:          [m.hsn_sac          ?? ''],
+        quantity:         [m.quantity         ?? m.usedQty  ?? null],
+        UOM_unit:         [m.UOM_unit         ?? m.uom      ?? ''],
+        price_per_unit:   [m.price_per_unit   ?? null],
+        unitRetailPrice:  [m.unitRetailPrice  ?? null],
+        discount_rebate:  [m.discount_rebate  ?? m['discount/Rebate'] ?? null],
+        taxableValue:     [m.taxableValue     ?? null],
+        cgstAmount:       [m.cgstAmount       ?? null],
+        sgst_UtgstAmount: [m.sgst_UtgstAmount ?? null],
+        igstAmount:       [m.igstAmount       ?? null],
+        gst_amount:       [m.gst_amount       ?? null],
+        gst_tax_percent:  [m.gst_tax_percent  ?? null],
+        totalPartsAmount: [m.totalPartsAmount ?? null],
+        amount:           [m.amount           ?? null],
       }));
     });
 
-    // Existing files
     this.existingFiles = data.attachments || [];
+  }
+
+  // ── Dropdown Handlers (wired from step1 outputs) ─────────────────────────
+  onVendorSelect(option: any): void {
+    const vendor = option?.fullData || option;
+    this.selectedVendorOption = { value: option?.value, label: option?.label };
+    this.basicInfoGroup.patchValue({
+      vendor_name:    vendor?.nameCode    || vendor?.name    || '',
+      vendor_address: vendor?.address    || '',
+      vendor_phone:   vendor?.phone      || '',
+      vendor_email:   vendor?.email      || '',
+      vendor_gstin:   vendor?.gstin      || '',
+      vendor_state:   vendor?.state      || '',
+    }, { emitEvent: false });
+    this.cdr.markForCheck();
+  }
+
+  onVehicleSelect(option: any): void {
+    const vehicle = option?.fullData || option;
+    this.selectedVehicleOption = { value: option?.value, label: option?.label };
+    this.basicInfoGroup.patchValue({
+      vehicle_registration_no: vehicle?.vehicleNumber       || '',
+      vehicle_make:            vehicle?.make?.nameCode      || '',
+      vehicle_model:           vehicle?.model?.modelName    || '',
+    }, { emitEvent: false });
+    this.cdr.markForCheck();
+  }
+
+  onServiceTypeSelect(option: any): void {
+    this.selectedServiceTypeOption = { value: option?.value, label: option?.label };
+    this.basicInfoGroup.patchValue({
+      serviceType: option?.label || '',
+    }, { emitEvent: false });
+    this.cdr.markForCheck();
   }
 
   // ── Step Navigation ───────────────────────────────────────────────────────
@@ -265,55 +418,14 @@ export class ExternalJobSheetFormComponent implements OnInit {
     }
   }
 
-  // ── Vehicle Select ────────────────────────────────────────────────────────
-  onVehicleSelect(option: any): void {
-    const vehicle = option?.vehicle || option;
-    this.vehicleInfo = {
-      vehicleNumber: vehicle?.vehicleNumber,
-      model: vehicle?.model?.modelName || '',
-      totalTyres: vehicle?.totalTyres,
-      tripSheetNo: vehicle?.activeTripSheet?.tripSheetNumber || vehicle?.activeTripSheetNo || '',
-      tripSheetStatus: vehicle?.activeTripSheet?.status?.codeValue || vehicle?.activeTripSheetStatus || ''
-    };
-    this.basicInfoGroup.patchValue({
-      driverName:      vehicle?.driver?.nameCode || vehicle?.driver?.name || '',
-      licenseNumber:   vehicle?.driver?.licenseNumber || '',
-      licenseValidTill:vehicle?.driver?.licenseValidTill || '',
-    }, { emitEvent: false });
-    this.cdr.markForCheck();
-
-    if (vehicle?.vehicleNumber) {
-      this.service.getLastTripSheetForVehicle(vehicle.vehicleNumber).subscribe({
-        next: (res: any) => {
-          const tripSheet = res?.data?.data?.[0];
-          if (tripSheet) {
-            this.vehicleInfo = {
-              ...this.vehicleInfo,
-              tripSheetNo: tripSheet.tripSheetNumber || '',
-              tripSheetStatus: tripSheet.status?.codeValue || ''
-            };
-
-            const driver = tripSheet.driver || {};
-            if (driver.nameCode || driver.driverCode || driver.name || driver.employeeCode) {
-              this.basicInfoGroup.patchValue({
-                driverName:      driver.nameCode || driver.driverCode || driver.name || driver.employeeCode || this.basicInfoGroup.get('driverName')?.value,
-                licenseNumber:   driver.licenseNumber || driver.licenceNumber || this.basicInfoGroup.get('licenseNumber')?.value,
-                licenseValidTill:driver.licenseValidTill || driver.licenceValidTill || this.basicInfoGroup.get('licenseValidTill')?.value,
-              }, { emitEvent: false });
-            }
-            this.cdr.markForCheck();
-          }
-        }
-      });
-    }
-  }
-
   // ── Submit ────────────────────────────────────────────────────────────────
   onSubmit(): void {
     this.mainForm.markAllAsTouched();
     this.basicInfoGroup.markAllAsTouched();
     if (this.basicInfoGroup.invalid) {
-      this.utilityService.showWarn(this.t('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields in Step 1.'));
+      this.utilityService.showWarn(
+        this.t('errorMessages.pleaseFillRequiredFields', 'Please fill all required fields in Step 1.')
+      );
       this.currentStep = 1;
       this.cdr.markForCheck();
       return;
@@ -322,8 +434,7 @@ export class ExternalJobSheetFormComponent implements OnInit {
     this.isSaving = true;
     this.cdr.markForCheck();
 
-    const payload = this._buildPayload();
-
+    const payload  = this._buildPayload();
     const request$ = this.isEditMode && this.jobSheetId
       ? this.service.update(this.jobSheetId, payload)
       : this.service.add(payload);
@@ -352,39 +463,115 @@ export class ExternalJobSheetFormComponent implements OnInit {
   private _buildPayload(): any {
     const bi = this.basicInfoGroup.getRawValue();
 
-    const formatDate = (d: any): string | null => {
+    const fmt = (d: any): string | null => {
       if (!d) return null;
       return d instanceof Date ? d.toISOString() : d;
     };
 
     return {
-      typeId:                bi.typeId,
-      vehicleId:             bi.vehicleId,
-      workshopVendorId:      bi.workshopVendorId,
-      vehicleInDate:         formatDate(bi.vehicleInDate),
-      kmReading:             bi.kmReading,
-      remarks:               bi.remarks || null,
-      driverComplaints: this.complaints.getRawValue().map((c: any, i: number) => ({
-        lineNo:        i + 1,
-        workGroupId:   c.workGroupId || null,
-        workItemId:    c.workItemId || null,
-        complaint:     c.complaint,
-        actionRemarks: c.actionRemarks || null,
-        moveToWorkList:c.moveToWorkList || false,
+      // Vendor
+      vendorId:       bi.vendorId       || null,
+      vendor_name:    bi.vendor_name    || null,
+      vandor_name:    bi.vendor_name    || null,
+      vendor_address: bi.vendor_address || null,
+      vandor_address: bi.vendor_address || null,
+      vendor_phone:   bi.vendor_phone   || null,
+      vandor_phone:   bi.vendor_phone   || null,
+      vendor_email:   bi.vendor_email   || null,
+      vandor_email:   bi.vendor_email   || null,
+      vendor_gstin:   bi.vendor_gstin   || null,
+      vandor_gstin:   bi.vendor_gstin   || null,
+      vendor_state:   bi.vendor_state   || null,
+      vandor_state:   bi.vendor_state   || null,
+
+      // Customer
+      customerId:         bi.customerId         || null,
+      customer_name:      bi.customer_name      || null,
+      customer_address:   bi.customer_address   || null,
+      customer_state:     bi.customer_state     || null,
+      customer_stateCode: bi.customer_stateCode || null,
+      customer_gstin:     bi.customer_gstin     || null,
+      customer_email:     bi.customer_email     || null,
+      customer_mobile:    bi.customer_mobile    || null,
+
+      // Vehicle
+      vehicleId:               bi.vehicleId               || null,
+      vehicle_vin:             bi.vehicle_vin             || null,
+      vehicle_engine_no:       bi.vehicle_engine_no       || null,
+      vehicle_model:           bi.vehicle_model           || null,
+      vehicle_make:            bi.vehicle_make            || null,
+      vehicle_registration_no: bi.vehicle_registration_no || null,
+      vehicle_odometer_kms:    bi.vehicle_odometer_kms    ?? null,
+      vehicle_odometer_hours:  bi.vehicle_odometer_hours  ?? null,
+      vehicle_date_of_sale:    fmt(bi.vehicle_date_of_sale),
+      vehicleInDate:           fmt(bi.vehicleInDate),
+
+      // Invoice
+      invoice_no:   bi.invoice_no   || null,
+      invoice_date: fmt(bi.invoice_date),
+      job_card_no:  bi.job_card_no  || null,
+      job_card_date:fmt(bi.job_card_date),
+
+      // Service
+      serviceTypeId: bi.serviceTypeId || null,
+      serviceType:   bi.serviceType   || null,
+
+      // Bank Details
+      bank_name:                 bi.bank_name || null,
+      bank_account_no:           bi.bank_account_no || null,
+      bank_ifsc_code:            bi.bank_ifsc_code || null,
+      bank_account_holders_name: bi.bank_account_holders_name || null,
+
+      // Misc
+      remarks: bi.remarks || null,
+
+      // Work Labour (job_work_labour_work)
+      job_work_labour_work: this.workItems.getRawValue().map((w: any, i: number) => ({
+        's.No':             String(w['s.No'] || (i + 1)),
+        billTo:             w.billTo          || 'PAID',
+        laborCode:          w.laborCode       || '',
+        workSubGroupId:     w.workSubGroupId  || w.itemSupGroupId || '',
+        itemId:             w.itemId          || '',
+        item_name:          w.item_name       || w.workItemName || '',
+        hsn_sac:            w.hsn_sac         || '',
+        quantity:           String(w.quantity ?? 1),
+        UOM_unit:           w.UOM_unit        || 'Hours',
+        price_per_unit:     String(w.price_per_unit ?? 0),
+        'discount/Rebate':  String(w['discount/Rebate'] ?? w.discount_rebate ?? 0),
+        taxableValue:       String(w.taxableValue ?? 0),
+        cgstRate:           String(w.cgstRate ?? 0),
+        cgstAmount:         String(w.cgstAmount ?? 0),
+        sgstUtgstRate:      String(w.sgstUtgstRate ?? 0),
+        sgstUtgstAmount:    String(w.sgstUtgstAmount ?? 0),
+        igstRate:           String(w.igstRate ?? 0),
+        igstAmount:         String(w.igstAmount ?? 0),
+        totalLaborAmount:   String(w.totalLaborAmount ?? 0),
+        remarks:            w.remarks         || '',
       })),
-      workItems: this.workItems.getRawValue().map((w: any, i: number) => ({
-        lineNo:      i + 1,
-        workGroupId: w.workGroupId || null,
-        workItemId:  w.workItemId,
-        remarks:     w.remarks || null,
+
+      // Parts
+      'item-parts': this.materials.getRawValue().map((m: any, i: number) => ({
+        lineNo:           i + 1,
+        billTo:           m.billTo           || null,
+        partNo:           m.partNo           || null,
+        itemId:           m.itemId           || null,
+        item_name:        m.item_name        || null,
+        hsn_sac:          m.hsn_sac          || null,
+        quantity:         m.quantity         ?? null,
+        UOM_unit:         m.UOM_unit         || null,
+        price_per_unit:   m.price_per_unit   ?? null,
+        unitRetailPrice:  m.unitRetailPrice  ?? null,
+        discount_rebate:  m.discount_rebate  ?? null,
+        taxableValue:     m.taxableValue     ?? null,
+        cgstAmount:       m.cgstAmount       ?? null,
+        sgst_UtgstAmount: m.sgst_UtgstAmount ?? null,
+        igstAmount:       m.igstAmount       ?? null,
+        gst_amount:       m.gst_amount       ?? null,
+        gst_tax_percent:  m.gst_tax_percent  ?? null,
+        totalPartsAmount: m.totalPartsAmount ?? null,
+        amount:           m.amount           ?? null,
       })),
-      materialUsed: this.materials.getRawValue().map((m: any, i: number) => ({
-        lineNo:         i + 1,
-        itemSubGroupId: m.itemSubGroupId,
-        itemId:         m.itemId,
-        usedQty:        m.usedQty,
-        amount:         m.amount || null,
-      })),
+
       attachments: this.documentGroup.get('attachments')?.value || [],
     };
   }
