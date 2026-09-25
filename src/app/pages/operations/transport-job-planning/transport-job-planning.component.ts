@@ -2689,7 +2689,7 @@ export class TransportJobPlanningComponent implements OnInit {
       return t1 === t2 || t1.includes(t2) || t2.includes(t1);
     };
 
-    const findMatchingPoint = (targetLoc: string | undefined, candidates: RouteLocationPoint[], defaultPoint: RouteLocationPoint | null, originalPoint: Partial<RouteLocationPoint> | null) => {
+    const findMatchingPoint = (targetLoc: string | undefined, candidates: RouteLocationPoint[], defaultPoint: RouteLocationPoint | null, originalPoint: Partial<RouteLocationPoint> | null, fallbackToDefault = false) => {
       if (!targetLoc) return defaultPoint;
       
       const targetNormalized = this.normalizeToLabelString(targetLoc).toLowerCase();
@@ -2701,7 +2701,9 @@ export class TransportJobPlanningComponent implements OnInit {
         match = candidates.find(c => isMatchingLocation(c.location, targetLoc));
       }
       
-      return match || (originalPoint as RouteLocationPoint) || defaultPoint;
+      if (match) return match;
+      if (fallbackToDefault) return defaultPoint;
+      return (originalPoint as RouteLocationPoint) || defaultPoint;
     };
 
     const mergePointCoords = (matched: RouteLocationPoint, original: Partial<RouteLocationPoint> | null): RouteLocationPoint => {
@@ -2782,7 +2784,7 @@ export class TransportJobPlanningComponent implements OnInit {
 
       if (behavior === 'pickup') {
         const pPoint = jobSourcePoint;
-        const dPoint = findMatchingPoint(jobDestPoint?.location, allTopLevelDestinations, destinationPoint, jobDestPoint);
+        const dPoint = findMatchingPoint(jobDestPoint?.location, allTopLevelDestinations, destinationPoint, jobDestPoint, true);
         const mergedDPoint = dPoint ? mergePointCoords(dPoint, jobDestPoint) : null;
 
         processPoint(pPoint, true, false, weight, cn);
@@ -2796,7 +2798,7 @@ export class TransportJobPlanningComponent implements OnInit {
         processPoint(mergedPPoint, true, false, weight, cn);
         processPoint(mergedDPoint, false, true, weight, cn);
       } else if (behavior === 'delivery') {
-        const pPoint = findMatchingPoint(jobSourcePoint?.location, allTopLevelSources, sourcePoint, jobSourcePoint);
+        const pPoint = findMatchingPoint(jobSourcePoint?.location, allTopLevelSources, sourcePoint, jobSourcePoint, true);
         const mergedPPoint = pPoint ? mergePointCoords(pPoint, jobSourcePoint) : null;
         const dPoint = jobDestPoint;
 
