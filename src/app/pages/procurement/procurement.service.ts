@@ -1,8 +1,16 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environment/environment';
-import { Observable } from 'rxjs';
-import { RFQ_ENDPOINTS, PR_ENDPOINTS, VENDOR_PORTAL_ENDPOINTS, PO_ENDPOINTS, GSRN_ENDPOINTS, APPROVAL_ENDPOINTS, VENDOR_TEAMS_ENDPOINTS, VENDOR_EQUIPMENT_ENDPOINTS, TYRE_ORDER_TRANSACTION_ENDPOINTS, REPAIR_ORDER_MANAGMENT_ENDPOINTS, MATERIAL_REQUEST_ENDPOINTS, SUPPLIER_RETURN_ENDPOINTS, ON_HAND_INVENTORY_ENDPOINTS } from '@/apiEndPoint';
+import { Observable, of } from 'rxjs';
+import {
+  RFQ_ENDPOINTS, PR_ENDPOINTS, VENDOR_PORTAL_ENDPOINTS, PO_ENDPOINTS, GSRN_ENDPOINTS,
+  APPROVAL_ENDPOINTS, VENDOR_TEAMS_ENDPOINTS, VENDOR_EQUIPMENT_ENDPOINTS,
+  TYRE_ORDER_TRANSACTION_ENDPOINTS, REPAIR_ORDER_MANAGMENT_ENDPOINTS,
+  MATERIAL_REQUEST_ENDPOINTS, SUPPLIER_RETURN_ENDPOINTS, ON_HAND_INVENTORY_ENDPOINTS,
+  CUSTOMER_CONTRACT_ENDPOINTS, VENDOR_ENDPOINTS, ORM_FLEET_MAINTENANCE,
+  TRIP_ADVANCE_REQUEST_ENDPOINTS, TRIP_EXPENSES_ENDPOINTS, TRIP_ENDPOINTS,
+  GATE_PASS_ENDPOINTS, JOB_SHEET_MANAGMENT_ENDPOINTS
+} from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -182,6 +190,62 @@ export class ProcurementService {
   }
   rejectById(id: string, payload: any): Observable<any> {
     return this.http.put(`${environment.baseUrls.api}${APPROVAL_ENDPOINTS.REJECT}${id}`, payload);
+  }
+
+  getDocumentApprovals(docType: string, docId: string): Observable<any> {
+    const endpoint = this.resolveDetailEndpoint(docType);
+    if (!endpoint || !docId) {
+      return of({ status: 'error', message: 'No endpoint or document ID found', data: { data: { approvals: [] } } });
+    }
+    const payload = { select: { approvals: true } };
+    return this.http.post(`${environment.baseUrls.api}${endpoint}/${docId}`, payload);
+  }
+
+  resolveDetailEndpoint(docType: string): string | null {
+    const cleaned = (docType || '').toLowerCase().replace(/[\s_-]/g, '');
+    switch (cleaned) {
+      case 'pr':
+      case 'purchaserequisition':
+        return PR_ENDPOINTS.GET_DETAIL;
+      case 'po':
+      case 'purchaseorder':
+        return PO_ENDPOINTS.GET_DETAIL;
+      case 'gsrn':
+        return GSRN_ENDPOINTS.GET_DETAIL;
+      case 'rfq':
+        return RFQ_ENDPOINTS.GET_DETAIL;
+      case 'contract':
+      case 'customercontract':
+        return CUSTOMER_CONTRACT_ENDPOINTS.GET_DETAIL;
+      case 'vendor':
+        return VENDOR_ENDPOINTS.GET_DETAIL;
+      case 'orm':
+        return ORM_FLEET_MAINTENANCE.GET_DETAIL;
+      case 'tripadvancerequest':
+      case 'tripadvance':
+      case 'tripadvancerequestst':
+        return TRIP_ADVANCE_REQUEST_ENDPOINTS.GET_DETAIL;
+      case 'tripexpenserequest':
+      case 'tripexpense':
+      case 'tripexpenses':
+        return TRIP_EXPENSES_ENDPOINTS.GET_DETAIL;
+      case 'trip':
+        return TRIP_ENDPOINTS.GET_DETAIL;
+      case 'gatepass':
+        return GATE_PASS_ENDPOINTS.GET_DETAIL;
+      case 'tyreorder':
+      case 'orderbill':
+        return TYRE_ORDER_TRANSACTION_ENDPOINTS.GET_DETAIL;
+      case 'repairorder':
+        return REPAIR_ORDER_MANAGMENT_ENDPOINTS.GET_DETAIL;
+      case 'materialrequest':
+      case 'mr':
+        return MATERIAL_REQUEST_ENDPOINTS.GET_DETAIL;
+      case 'jobsheet':
+        return JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL;
+      default:
+        return null;
+    }
   }
 
   // team api 
