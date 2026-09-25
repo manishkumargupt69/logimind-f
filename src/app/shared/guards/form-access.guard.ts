@@ -17,8 +17,18 @@ export class FormAccessGuard implements CanActivate {
       return true;
     }
 
-    // Direct access detected - redirect to dashboard
-    this.router.navigate(['/dashboards']);
+    // Direct access detected - redirect to list view instead of dashboard
+    const urlTree = this.router.parseUrl(state.url);
+    const primaryGroup = urlTree.root.children['primary'];
+    
+    if (primaryGroup && primaryGroup.segments.length > 1) {
+      // Remove the last segment to get the list view path
+      const segments = primaryGroup.segments.slice(0, -1);
+      const listPath = '/' + segments.map(s => s.path).join('/');
+      this.router.navigate([listPath]);
+    } else {
+      this.router.navigate(['/dashboards']);
+    }
     return false;
   }
 } 
