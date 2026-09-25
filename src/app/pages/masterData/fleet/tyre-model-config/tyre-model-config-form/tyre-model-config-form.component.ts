@@ -1,42 +1,18 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  computed,
-  inject,
-  signal
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
-
 import { FleetService } from '../../fleet.service';
 import { GlobalService } from '@/pages/masterData/global/global.service';
 import { UtilityService } from '@/layout/service/utility.service';
-
-// PrimeNG Imports
 import { ButtonModule } from 'primeng/button';
 import { DropdownModule } from 'primeng/dropdown';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { InputTextModule } from 'primeng/inputtext';
-
 import { VehicleTyreDiagramComponent } from '@/shared/components/vehicle-tyre-diagram/vehicle-tyre-diagram.component';
-import {
-  DualAxleView,
-  GenericPositionView,
-  SteeringAxleView,
-  TyreClickEvent,
-  WheelPart,
-  WheelSide
-} from '@/shared/components/vehicle-tyre-diagram/vehicle-tyre-diagram.types';
-import {
-  AxleGroupDefinition,
-  ALL_WHEELER_CONFIG,
-  steeringAxle,
-  dualAxle,
-  WheelPositionCode
-} from '@/pages/fleet-maintenance/tyre-management/vehicle-tyre-configurations';
+import { DualAxleView, GenericPositionView, SteeringAxleView, TyreClickEvent, WheelPart, WheelSide } from '@/shared/components/vehicle-tyre-diagram/vehicle-tyre-diagram.types';
+import { AxleGroupDefinition, ALL_WHEELER_CONFIG, steeringAxle, dualAxle, WheelPositionCode } from '@/pages/fleet-maintenance/tyre-management/vehicle-tyre-configurations';
 
 @Component({
   selector: 'app-tyre-model-config-form',
@@ -194,8 +170,17 @@ export class TyreModelConfigFormComponent implements OnInit {
 
   loadDetail(id: string): void {
     this.isLoadingDetails.set(true);
-
-    this.fleetService.detailTyreModelConfigure(id)
+    const payload = {
+      include: {
+        positionDetails: {
+          include: { wheelPosition: { select: { codeValue: true, id: true } } }
+        },
+        productModelDetails: {
+          include: { productModel: { select: { modelName: true, id: true } } }
+        }
+      }
+    }
+    this.fleetService.detailTyreModelConfigure(id, payload)
       .pipe(finalize(() => this.isLoadingDetails.set(false)))
       .subscribe({
         next: (res: any) => {
@@ -223,7 +208,14 @@ export class TyreModelConfigFormComponent implements OnInit {
     }
 
     this.targetCount.set(count);
-    this.selectedPositions.set(new Set(detail.selectedPositions || []));
+
+    const positionCodes = detail.positionDetails?.map(
+      (item: any) => item.wheelPosition?.codeValue || item.codeValue
+    ).filter(Boolean) || [];
+
+    this.selectedPositions.set(
+      new Set(positionCodes.length ? positionCodes : (detail.selectedPosition || detail.selectedPositions || []))
+    );
 
     this.form.patchValue({
       noOfTyresWithoutStephne: count,
@@ -453,10 +445,15 @@ export class TyreModelConfigFormComponent implements OnInit {
 
     this.isSubmitting.set(true);
 
+    const positions = this.wheelPositions();
+    const selectedIds = selectedCodes.map(
+      (code) => positions.find((p: any) => p.codeValue === code)?.id || code
+    );
+
     const payload = {
-      productModelId: modelIds,
+      productModelDetails: modelIds,
       noOfTyresWithoutStephne: raw.noOfTyresWithoutStephne,
-      selectedPositions: selectedCodes
+      positionDetails: selectedIds
     };
 
     const request$ = this.modelId
