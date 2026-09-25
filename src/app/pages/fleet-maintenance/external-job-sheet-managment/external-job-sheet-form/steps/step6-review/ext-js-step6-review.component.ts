@@ -20,6 +20,11 @@ export class ExtJsStep6ReviewComponent {
 
   @Input() formGroup: FormGroup | null = null;
   @Input() isReadOnly = false;
+  // New payload inputs
+  @Input() selectedVendorOption: any = null;
+  @Input() selectedVehicleOption: any = null;
+  @Input() selectedServiceTypeOption: any = null;
+  // Legacy (kept for safety)
   @Input() vehicleInfo: any = null;
   @Input() driverInfo: any = null;
   @Input() selectedTypeOption: any = null;
@@ -36,10 +41,16 @@ export class ExtJsStep6ReviewComponent {
 
   // ── Work List table columns ───────────────────────────────────────────────
   readonly workListColumns: SortableFilterColumn[] = [
-    { key: 'lineNo',       header: '#',                                                   sortable: false, filterable: false, minWidth: '3rem', align: 'center' },
-    { key: 'workGroup',    header: this.t('label.workGroup', 'Work Group'),                minWidth: '14rem' },
-    { key: 'workItem',     header: this.t('label.workItem', 'Work Item'),                  minWidth: '14rem' },
-    { key: 'remarks',      header: this.t('label.remarks', 'Remarks'),                    minWidth: '14rem' },
+    { key: 'lineNo',          header: '#',                                                         sortable: false, filterable: false, minWidth: '3.5rem', align: 'center' },
+    { key: 'item_name',       header: this.t('label.workItem', 'Work Item / Description'),         minWidth: '15rem' },
+    { key: 'laborCode',       header: this.t('label.laborCode', 'Labor Code'),                     minWidth: '8.5rem' },
+    { key: 'billTo',          header: this.t('label.billTo', 'Bill To'),                           minWidth: '7rem',  align: 'center' },
+    { key: 'hsn_sac',         header: this.t('label.hsnSacCode', 'HSN/SAC'),                       minWidth: '7rem',  align: 'center' },
+    { key: 'quantity',        header: this.t('label.quantity', 'Qty'),                             minWidth: '5rem',  align: 'right' },
+    { key: 'UOM_unit',        header: this.t('label.uom', 'UOM'),                                  minWidth: '5.5rem', align: 'center' },
+    { key: 'price_per_unit',  header: this.t('label.unitRate', 'Rate'),                            minWidth: '7.5rem', align: 'right' },
+    { key: 'taxableValue',    header: this.t('label.taxableAmount', 'Taxable Val'),                minWidth: '8rem',  align: 'right' },
+    { key: 'totalLaborAmount',header: this.t('label.totalLaborAmount', 'Total Amt'),               minWidth: '8.5rem', align: 'right' },
   ];
 
   // ── Material Used table columns ───────────────────────────────────────────
@@ -67,10 +78,17 @@ export class ExtJsStep6ReviewComponent {
   get workListData(): any[] {
     const arr = this.formGroup?.get('step_work_list.workItems') as any;
     return (arr?.controls || []).map((ctrl: any, i: number) => ({
-      lineNo:    i + 1,
-      workGroup: ctrl.get('workGroupName')?.value || '—',
-      workItem:  ctrl.get('workItemName')?.value  || '—',
-      remarks:   ctrl.get('remarks')?.value       || '—',
+      lineNo:           i + 1,
+      item_name:        ctrl.get('item_name')?.value || ctrl.get('workItemName')?.value || '—',
+      laborCode:        ctrl.get('laborCode')?.value || '—',
+      billTo:           ctrl.get('billTo')?.value || 'PAID',
+      hsn_sac:          ctrl.get('hsn_sac')?.value || '—',
+      quantity:         ctrl.get('quantity')?.value ?? '—',
+      UOM_unit:         ctrl.get('UOM_unit')?.value || 'Hours',
+      price_per_unit:   ctrl.get('price_per_unit')?.value != null ? ctrl.get('price_per_unit')?.value : '—',
+      taxableValue:     ctrl.get('taxableValue')?.value != null ? ctrl.get('taxableValue')?.value : '—',
+      totalLaborAmount: ctrl.get('totalLaborAmount')?.value != null ? ctrl.get('totalLaborAmount')?.value : '—',
+      remarks:          ctrl.get('remarks')?.value || '—',
     }));
   }
 
@@ -79,10 +97,10 @@ export class ExtJsStep6ReviewComponent {
     return (arr?.controls || []).map((ctrl: any, i: number) => ({
       lineNo:       i + 1,
       itemSubGroup: ctrl.get('itemSubGroupName')?.value || '—',
-      item:         ctrl.get('itemName')?.value         || '—',
-      uom:          ctrl.get('uom')?.value              || '—',
-      usedQty:      ctrl.get('usedQty')?.value          ?? '—',
-      amount:       ctrl.get('amount')?.value           ?? '—',
+      item:         ctrl.get('item_name')?.value || ctrl.get('itemName')?.value || '—',
+      uom:          ctrl.get('UOM_unit')?.value || ctrl.get('uom')?.value || '—',
+      usedQty:      ctrl.get('quantity')?.value ?? ctrl.get('usedQty')?.value ?? '—',
+      amount:       ctrl.get('totalPartsAmount')?.value ?? ctrl.get('amount')?.value ?? '—',
     }));
   }
 
@@ -92,18 +110,28 @@ export class ExtJsStep6ReviewComponent {
   }
 
   get vehicleNumber(): string {
-    return this.vehicleInfo?.vehicleNumber || this.basicInfo.vehicleId || '—';
+    return this.selectedVehicleOption?.label
+      || this.vehicleInfo?.vehicleNumber
+      || this.basicInfo.vehicle_registration_no
+      || this.basicInfo.vehicleId || '—';
   }
 
   get vehicleModel(): string {
-    return this.vehicleInfo?.model || '—';
+    return this.basicInfo.vehicle_model
+      || this.vehicleInfo?.model || '—';
   }
 
   get workshopName(): string {
-    return this.selectedWorkshopOption?.label || this.basicInfo.workshopVendorId || '—';
+    return this.selectedVendorOption?.label
+      || this.selectedWorkshopOption?.label
+      || this.basicInfo.vendor_name
+      || this.basicInfo.workshopVendorId || '—';
   }
 
   get jobSheetTypeName(): string {
-    return this.selectedTypeOption?.label || this.basicInfo.typeId || '—';
+    return this.selectedServiceTypeOption?.label
+      || this.selectedTypeOption?.label
+      || this.basicInfo.serviceType
+      || this.basicInfo.typeId || '—';
   }
 }
