@@ -263,7 +263,7 @@
 .tyre-kpi-strip {
     display: grid;
 
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
 
     margin: 10px 0;
 
@@ -356,6 +356,7 @@
 
 .kpi-content {
     min-width: 0;
+    overflow: hidden;
 }
 
 .kpi-label {
@@ -369,6 +370,8 @@
     font-weight: 500;
 
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .kpi-value {
@@ -380,6 +383,8 @@
     line-height: 1.2;
 
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .kpi-value small {
@@ -402,7 +407,7 @@
         grid-template-columns: repeat(3, 1fr);
     }
 
-    .tyre-kpi:nth-child(3) {
+    .tyre-kpi:nth-child(3n) {
         border-right: none;
     }
 
@@ -419,11 +424,16 @@
     }
 
     .tyre-kpi {
+        border-right: 1px solid #dbeafe;
         border-bottom: 1px solid #dbeafe;
     }
 
     .tyre-kpi:nth-child(even) {
         border-right: none;
+    }
+
+    .tyre-kpi:nth-last-child(-n + 2) {
+        border-bottom: none;
     }
 }
 
@@ -436,6 +446,7 @@
 
     .tyre-kpi {
         border-right: none;
+        border-bottom: 1px solid #dbeafe;
     }
 
     .tyre-kpi:last-child {

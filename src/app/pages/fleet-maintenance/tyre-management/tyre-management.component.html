@@ -142,15 +142,10 @@
         } @else if (!steeringAxles().length && !dualAxles().length) {
         <div class="layout-state">No tyre positions found for this vehicle.</div>
         } @else {
-        <app-vehicle-tyre-diagram
-          [stepneyColumns]="stepneyColumns()"
-          [steeringAxles]="steeringAxlesForDiagram()"
-          [tractorDualAxles]="tractorDualAxles()"
-          [trailerDualAxles]="trailerDualAxles()"
-          [nodeStatusClassFn]="getNodeStatusClass.bind(this)"
-          [nodeLabelFn]="getNodeLabel.bind(this)"
-          [isClickableFn]="isPositionClickable.bind(this)"
-          [isPendingFn]="isPending.bind(this)"
+        <app-vehicle-tyre-diagram [stepneyColumns]="stepneyColumns()" [steeringAxles]="steeringAxlesForDiagram()"
+          [tractorDualAxles]="tractorDualAxles()" [trailerDualAxles]="trailerDualAxles()"
+          [nodeStatusClassFn]="getNodeStatusClass.bind(this)" [nodeLabelFn]="getNodeLabel.bind(this)"
+          [isClickableFn]="isPositionClickable.bind(this)" [isPendingFn]="isPending.bind(this)"
           (tyreClick)="onDiagramTyreClick($event)">
         </app-vehicle-tyre-diagram>
         }
