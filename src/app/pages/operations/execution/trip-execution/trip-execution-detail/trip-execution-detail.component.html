@@ -41,6 +41,7 @@
           icon="pi pi-map-marker"
           severity="success"
           [label]="t('buttons.arrive', 'Arrive')"
+          [disabled]="loadingTrip() || loading()"
           (onClick)="openTripExecutionActionDialog(currentSeg, 'ARRIVE')">
         </p-button>
         <p-button
@@ -49,8 +50,9 @@
           icon="pi pi-send"
           severity="info"
           [label]="t('buttons.departure', 'Departure')"
-          [disabled]="isDepartureDisabled(currentSeg)"
+
           [pTooltip]="getDepartureTooltip(currentSeg)"
+          [disabled]="isDepartureDisabled(currentSeg) || loadingTrip() || loading()"
           (onClick)="openTripExecutionActionDialog(currentSeg, 'DEPARTURE')">
         </p-button>
         <p-button
@@ -59,6 +61,7 @@
           icon="pi pi-forward"
           severity="warn"
           [label]="t('buttons.skip', 'Skip')"
+          [disabled]="loadingTrip() || loading()"
           (onClick)="openSkipDialog(currentSeg)">
         </p-button>
       </div>
@@ -79,6 +82,7 @@
         [label]="t('buttons.transhipment', 'Transhipment')"
         styleClass="p-button-outlined p-button-secondary p-button-sm"
         pTooltip="Trip Transhipment"
+        [disabled]="loadingTrip() || loading()"
         (onClick)="openTranshipmentDialog()">
       </p-button>
 
@@ -151,6 +155,7 @@
             size="small"
             icon="pi pi-upload"
             [label]="t('buttons.load', 'Load')"
+            [disabled]="loadingTrip() || loading()"
             (onClick)="openTripExecutionActionDialog(currentSeg, 'LOAD', getConsignmentNumber(cnItem))">
           </p-button>
           <p-button
@@ -158,6 +163,7 @@
             size="small"
             icon="pi pi-download"
             [label]="t('buttons.unload', 'Unload')"
+            [disabled]="loadingTrip() || loading()"
             (onClick)="openTripExecutionActionDialog(currentSeg, 'UNLOAD', getConsignmentNumber(cnItem))">
           </p-button>
           <button type="button" class="p-button p-component p-button-icon-only p-button-danger p-button-sm"

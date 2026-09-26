@@ -5,7 +5,6 @@ import { finalize } from 'rxjs';
 import { DialogModule } from 'primeng/dialog';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { ButtonModule } from 'primeng/button';
-import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TYRE_MASTER_ENDPOINTS, VEHICLE_ENDPOINTS, QUICK_CODE_ENDPOINTS, LOCATION_ENDPOINTS, STORE_ENDPOINTS, ON_HAND_INVENTORY_ENDPOINTS, INVENTORY_STATUS_ENDPOINTS } from '@/apiEndPoint';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { FleetMaintenanceService } from '@/pages/fleet-maintenance/fleet-maintenance.service';
@@ -19,17 +18,24 @@ import {
   VehicleConfigurationDefinition,
   WheelPositionCode,
   WheelSide,
-  WheelPart
+  WheelPart,
+  AxleGroupDefinition,
+  steeringAxle,
+  dualAxle
 } from './vehicle-tyre-configurations';
 import { DropdownModule } from 'primeng/dropdown';
 import { VehicleTyreDiagramComponent } from '@/shared/components/vehicle-tyre-diagram/vehicle-tyre-diagram.component';
 import { TyreClickEvent } from '@/shared/components/vehicle-tyre-diagram/vehicle-tyre-diagram.types';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 interface VehicleOption {
   id: string;
   vehicleNumber?: string;
   controllingLocationId?: string | null;
   totalKilometer?: number | null;
+  ownershipType?: string;
+  modelId?: string | null;
+  model?: { id?: string; modelName?: string } | null;
 }
 
 interface VehicleDetail {
@@ -41,6 +47,14 @@ interface VehicleDetail {
   noOfStepney?: number | null;
   controllingLocationId?: string | null;
   controllingLocation?: { nameCode?: string | null } | null;
+  modelId?: string | null;
+  model?: {
+    id?: string;
+    modelName?: string;
+    totalTyres?: number | null;
+    noOfTyresWithoutStephne?: number | null;
+    noOfStephne?: number | null;
+  } | null;
   currentTyres?: TyreDetail[];
   ownershipType?: string;
   [key: string]: unknown;
@@ -154,7 +168,7 @@ export class TyreManagementComponent {
     sortBy: 'vehicleNumber',
     sortOrder: 'asc',
     filters: { ownershipType: "Own" },
-    select: { id: true, vehicleNumber: true, controllingLocationId: true, totalKilometer: true, ownershipType: true }
+    select: { id: true, vehicleNumber: true, controllingLocationId: true, totalKilometer: true, ownershipType: true, modelId: true }
   };
   readonly vehicleTotalKilometer = signal<number | null>(null);
   readonly selectedVehicle = signal<VehicleOption | null>(null);
@@ -179,12 +193,24 @@ export class TyreManagementComponent {
     return km != null ? `${km.toLocaleString()} KM` : 'N/A';
   });
 
-  readonly summaryTotalTyres = computed<number>(() => {
-    return this.vehicleDetail()?.totalTyres ?? 0;
+  readonly summaryRunningTyres = computed<number>(() => {
+    const detail = this.vehicleDetail();
+    if (detail?.noOfTyresWithoutStepney) {
+      return detail.noOfTyresWithoutStepney;
+    }
+    const modelConfig = this.vehicleTyreModelConfig();
+    if (modelConfig?.noOfTyresWithoutStephne) {
+      return modelConfig.noOfTyresWithoutStephne;
+    }
+    return this.activeVehicleConfig()?.totalTyresWithoutStepney ?? 0;
   });
 
-  readonly summaryRunningTyres = computed<number>(() => {
-    return this.vehicleDetail()?.noOfTyresWithoutStepney ?? 0;
+  readonly summaryTotalTyres = computed<number>(() => {
+    const detail = this.vehicleDetail();
+    if (detail?.totalTyres != null && detail.totalTyres > 0) {
+      return detail.totalTyres;
+    }
+    return this.summaryRunningTyres() + this.summaryStepneyTyres();
   });
 
   readonly summaryStepneyTyres = computed<number>(() => {
@@ -348,8 +374,14 @@ export class TyreManagementComponent {
   };
 
   readonly wheelPositionEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
-  readonly wheelPositionPayload = { filters: { codeType: 'TyreWheelPosition' } };
-  readonly wheelPositionOptions = signal<WheelPositionOption[]>([]);
+  readonly wheelPositionPayload = {
+    sortBy: 'codeValue',
+    sortOrder: 'asc',
+    filters: { codeType: 'TyreWheelPosition' },
+    select: { id: true, codeValue: true, codeDescription: true }
+  };
+  readonly globalWheelPositionOptions = signal<WheelPositionOption[]>([]);
+  readonly vehicleTyreModelConfig = signal<any | null>(null);
 
   readonly issueDialogVisible = signal(false);
   readonly issueMode = signal<'position' | 'general'>('position');
@@ -404,10 +436,18 @@ export class TyreManagementComponent {
   }
   constructor() {
     this.loadWheelPositionOptions();
-    this.loadDefaultUsedInventoryStatus();
+    // this.loadDefaultUsedInventoryStatus();
   }
 
   readonly activeVehicleConfig = computed<VehicleConfigurationDefinition | null>(() => {
+    const modelConfig = this.vehicleTyreModelConfig();
+    if (modelConfig) {
+      const generated = this.buildConfigFromTyreModelConfig(modelConfig);
+      if (generated && generated.axleGroups.length > 0) {
+        return generated;
+      }
+    }
+
     const detail = this.vehicleDetail();
     const total = detail?.noOfTyresWithoutStepney;
     if (total == null) {
@@ -419,7 +459,11 @@ export class TyreManagementComponent {
   /** True once a vehicle is loaded but its tyre count doesn't match any known configuration. */
   readonly configNotFound = computed<boolean>(() => {
     const detail = this.vehicleDetail();
-    return !!detail && detail.noOfTyresWithoutStepney != null && !this.activeVehicleConfig();
+    if (!detail) return false;
+    if (this.vehicleTyreModelConfig()) {
+      return !this.activeVehicleConfig();
+    }
+    return detail.noOfTyresWithoutStepney != null && !this.activeVehicleConfig();
   });
 
   private buildPositionView(pos: WheelPositionCode, tyres: TyreDetail[]): GenericPositionView {
@@ -436,7 +480,15 @@ export class TyreManagementComponent {
 
   private findTyreByCode(code: string, tyres: TyreDetail[]): TyreDetail | null {
     const target = this.normalize(code);
-    return tyres.find((tyre) => this.normalize(tyre.wheelPosition?.codeValue ?? '') === target) ?? null;
+    return (
+      tyres.find((tyre) => {
+        const tyreCode = this.normalize(tyre.wheelPosition?.codeValue ?? '');
+        if (tyreCode === target) return true;
+        if ((target === 'SL' && tyreCode === 'S1L') || (target === 'S1L' && tyreCode === 'SL')) return true;
+        if ((target === 'SR' && tyreCode === 'S1R') || (target === 'S1R' && tyreCode === 'SR')) return true;
+        return false;
+      }) ?? null
+    );
   }
 
   /** All Steering-type axle groups for the active config. Handles single OR twin steer
@@ -449,19 +501,21 @@ export class TyreManagementComponent {
     }
     const tyres = detail.currentTyres ?? [];
 
-    return config.axleGroups
-      .filter((g) => g.axleType === 'Steering')
-      .map((g) => {
-        const left = g.positions.find((p) => p.side === 'Left');
-        const right = g.positions.find((p) => p.side === 'Right');
-        const suffix = g.axleCode.replace(/^S/, '');
-        return {
-          axleCode: g.axleCode,
-          label: suffix ? `Steering Axle ${suffix}` : 'Steering Axle',
-          left: left ? this.buildPositionView(left, tyres) : this.emptyPositionView('Left'),
-          right: right ? this.buildPositionView(right, tyres) : this.emptyPositionView('Right')
-        };
-      });
+    const steeringGroups = config.axleGroups.filter((g) => g.axleType === 'Steering');
+    const isSingleSteer = steeringGroups.length === 1;
+
+    return steeringGroups.map((g) => {
+      const left = g.positions.find((p) => p.side === 'Left');
+      const right = g.positions.find((p) => p.side === 'Right');
+      const suffix = g.axleCode.replace(/^S/, '');
+      const label = isSingleSteer ? 'Steering Axle' : suffix ? `Steering Axle ${suffix}` : 'Steering Axle';
+      return {
+        axleCode: g.axleCode,
+        label,
+        left: left ? this.buildPositionView(left, tyres) : this.emptyPositionView('Left'),
+        right: right ? this.buildPositionView(right, tyres) : this.emptyPositionView('Right')
+      };
+    });
   });
 
   private emptyPositionView(side: WheelSide): GenericPositionView {
@@ -564,6 +618,7 @@ export class TyreManagementComponent {
     this.selectedVehicle.set(option);
     this.selectedVehicleId.set(option?.id ?? null);
     this.vehicleDetail.set(null);
+    this.vehicleTyreModelConfig.set(null);
     this.vehicleTotalKilometer.set(option?.totalKilometer ?? null);
     this.pendingIssueItems.set([]);
     this.pendingReceiptItems.set([]);
@@ -578,6 +633,15 @@ export class TyreManagementComponent {
     const payload = {
       include: {
         controllingLocation: { select: { id: true, nameCode: true } },
+        model: {
+          select: {
+            id: true,
+            modelName: true,
+            totalTyres: true,
+            noOfTyresWithoutStephne: true,
+            noOfStephne: true
+          }
+        },
         currentTyres: {
           include: {
             wheelPosition: { select: { id: true, codeValue: true } },
@@ -597,11 +661,169 @@ export class TyreManagementComponent {
           const detail = this.extractData<VehicleDetail>(response) ?? {};
           this.vehicleDetail.set(detail);
           this.vehicleTotalKilometer.set((detail.totalKilometer as number | null) ?? null);
+
+          // Fetch tyre model configuration for the vehicle master model
+          this.loadTyreModelConfigForVehicle(detail);
         },
         error: () => {
           this.vehicleDetail.set(null);
+          this.vehicleTyreModelConfig.set(null);
         }
       });
+  }
+
+  private loadTyreModelConfigForVehicle(detail: VehicleDetail): void {
+    const modelId = (detail.modelId as string) || (detail.model?.id as string) || this.selectedVehicle()?.modelId || null;
+    if (!modelId) {
+      this.vehicleTyreModelConfig.set(null);
+      return;
+    }
+
+    const count = detail.noOfTyresWithoutStepney ?? detail.model?.noOfTyresWithoutStephne;
+
+    const payload = {
+      filters: {
+        productModelDetails: {
+          some: {
+            productModelId: modelId
+          }
+        },
+        ...(count ? { noOfTyresWithoutStephne: count } : {})
+      },
+      include: {
+        positionDetails: {
+          include: {
+            wheelPosition: { select: { id: true, codeValue: true, codeDescription: true } }
+          }
+        },
+        productModelDetails: {
+          include: {
+            productModel: { select: { id: true, modelName: true } }
+          }
+        }
+      }
+    };
+
+    this.fleetService.getTyreModelConfigure(payload).subscribe({
+      next: (res: any) => {
+        const list = res?.data?.data ?? res?.data;
+        const records = Array.isArray(list) ? list : [];
+        if (records.length > 0 && records[0]?.positionDetails?.length > 0) {
+          this.vehicleTyreModelConfig.set(records[0]);
+        } else {
+          this.vehicleTyreModelConfig.set(null);
+        }
+      },
+      error: () => {
+        this.vehicleTyreModelConfig.set(null);
+      }
+    });
+  }
+
+  private buildConfigFromTyreModelConfig(configRecord: any): VehicleConfigurationDefinition | null {
+    const rawPositions = configRecord.positionDetails || [];
+    const configuredList: { id: string; codeValue: string }[] = rawPositions
+      .map((item: any) => ({
+        id: item.wheelPositionId || item.wheelPosition?.id || item.id,
+        codeValue: item.wheelPosition?.codeValue || item.codeValue
+      }))
+      .filter((p: any) => !!p.codeValue);
+
+    if (configuredList.length === 0) {
+      return null;
+    }
+
+    const norm = (s: string) => this.normalize(s);
+
+    const findConfiguredMatch = (idealCode: string): string | null => {
+      const direct = configuredList.find((p) => norm(p.codeValue) === norm(idealCode));
+      if (direct) return direct.codeValue;
+
+      // Handle aliases: SL <=> S1L, SR <=> S1R
+      if (norm(idealCode) === norm('S1L')) {
+        const alias = configuredList.find((p) => norm(p.codeValue) === norm('SL'));
+        if (alias) return alias.codeValue;
+      }
+      if (norm(idealCode) === norm('SL')) {
+        const alias = configuredList.find((p) => norm(p.codeValue) === norm('S1L'));
+        if (alias) return alias.codeValue;
+      }
+      if (norm(idealCode) === norm('S1R')) {
+        const alias = configuredList.find((p) => norm(p.codeValue) === norm('SR'));
+        if (alias) return alias.codeValue;
+      }
+      if (norm(idealCode) === norm('SR')) {
+        const alias = configuredList.find((p) => norm(p.codeValue) === norm('S1R'));
+        if (alias) return alias.codeValue;
+      }
+
+      // Single tyre on dual axle aliases (e.g. D1L <=> D1LO, D1R <=> D1RO)
+      for (const prefix of ['D1', 'D2', 'D3', 'D4', 'T1', 'T2', 'T3', 'T4']) {
+        if (norm(idealCode) === norm(`${prefix}LO`)) {
+          const alias = configuredList.find((p) => norm(p.codeValue) === norm(`${prefix}L`));
+          if (alias) return alias.codeValue;
+        }
+        if (norm(idealCode) === norm(`${prefix}RO`)) {
+          const alias = configuredList.find((p) => norm(p.codeValue) === norm(`${prefix}R`));
+          if (alias) return alias.codeValue;
+        }
+      }
+
+      return null;
+    };
+
+    const axleTemplates: AxleGroupDefinition[] = [
+      steeringAxle('S1'),
+      steeringAxle('S2'),
+      dualAxle('D1', 'Drive', 'Tractor'),
+      dualAxle('D2', 'Drive', 'Tractor'),
+      dualAxle('D3', 'Drive', 'Tractor'),
+      dualAxle('D4', 'Drive', 'Tractor'),
+      dualAxle('T1', 'Trailer', 'Trailer'),
+      dualAxle('T2', 'Trailer', 'Trailer'),
+      dualAxle('T3', 'Trailer', 'Trailer'),
+      dualAxle('T4', 'Trailer', 'Trailer')
+    ];
+
+    const matchedAxles: AxleGroupDefinition[] = [];
+
+    for (const axle of axleTemplates) {
+      const validPositions: WheelPositionCode[] = [];
+
+      for (const pos of axle.positions) {
+        const matchedCode = findConfiguredMatch(pos.code);
+        if (matchedCode) {
+          validPositions.push({
+            code: matchedCode,
+            side: pos.side,
+            wheel: pos.wheel
+          });
+        }
+      }
+
+      if (validPositions.length > 0) {
+        matchedAxles.push({
+          axleCode: axle.axleCode,
+          axleType: axle.axleType,
+          unit: axle.unit,
+          wheelSequence: axle.wheelSequence,
+          positions: validPositions
+        });
+      }
+    }
+
+    if (matchedAxles.length === 0) {
+      return null;
+    }
+
+    const totalRunning = configRecord.noOfTyresWithoutStephne || configuredList.length;
+
+    return {
+      configCode: 'TYRE_MODEL_CONFIG',
+      name: 'Tyre Model Configuration',
+      totalTyresWithoutStepney: totalRunning,
+      axleGroups: matchedAxles
+    };
   }
 
   private statusMetaFor(tyre: TyreDetail | null): TyreStatusMeta {
@@ -736,16 +958,45 @@ export class TyreManagementComponent {
     this.apiClient.post<any>(QUICK_CODE_ENDPOINTS.GET_ALL, this.wheelPositionPayload).subscribe({
       next: (response: unknown) => {
         const list = this.extractData<WheelPositionOption[]>(response) ?? [];
-        this.wheelPositionOptions.set(Array.isArray(list) ? list : []);
+        this.globalWheelPositionOptions.set(Array.isArray(list) ? list : []);
       },
-      error: () => this.wheelPositionOptions.set([])
+      error: () => {
+        this.globalWheelPositionOptions.set([]);
+      }
     });
   }
 
   private resolveWheelPositionId(code: string): string | null {
     const target = this.normalize(code);
-    const match = this.wheelPositionOptions().find((opt) => this.normalize(opt.codeValue ?? '') === target);
-    return match?.id ?? null;
+    const configPositions = this.vehicleTyreModelConfig()?.positionDetails;
+    if (Array.isArray(configPositions)) {
+      for (const pos of configPositions) {
+        const wp = pos.wheelPosition;
+        if (wp?.codeValue && this.normalize(wp.codeValue) === target && (wp.id || pos.wheelPositionId)) {
+          return wp.id || pos.wheelPositionId;
+        }
+      }
+    }
+
+    const list = this.globalWheelPositionOptions();
+    const direct = list.find((opt) => this.normalize(opt.codeValue ?? '') === target);
+    if (direct?.id) return direct.id;
+
+    // Handle aliases: SL <=> S1L, SR <=> S1R
+    if (target === 'SL') return list.find((opt) => this.normalize(opt.codeValue ?? '') === 'S1L')?.id ?? null;
+    if (target === 'S1L') return list.find((opt) => this.normalize(opt.codeValue ?? '') === 'SL')?.id ?? null;
+    if (target === 'SR') return list.find((opt) => this.normalize(opt.codeValue ?? '') === 'S1R')?.id ?? null;
+    if (target === 'S1R') return list.find((opt) => this.normalize(opt.codeValue ?? '') === 'SR')?.id ?? null;
+
+    // Single tyre on dual axle aliases (D1L <=> D1LO, D1R <=> D1RO, etc.)
+    for (const prefix of ['D1', 'D2', 'D3', 'D4', 'T1', 'T2', 'T3', 'T4']) {
+      if (target === `${prefix}L`) return list.find((opt) => this.normalize(opt.codeValue ?? '') === `${prefix}LO`)?.id ?? null;
+      if (target === `${prefix}LO`) return list.find((opt) => this.normalize(opt.codeValue ?? '') === `${prefix}L`)?.id ?? null;
+      if (target === `${prefix}R`) return list.find((opt) => this.normalize(opt.codeValue ?? '') === `${prefix}RO`)?.id ?? null;
+      if (target === `${prefix}RO`) return list.find((opt) => this.normalize(opt.codeValue ?? '') === `${prefix}R`)?.id ?? null;
+    }
+
+    return null;
   }
 
   isEmpty(tyre: TyreDetail | null): boolean {
@@ -835,37 +1086,28 @@ export class TyreManagementComponent {
   }
 
   private loadDefaultUsedInventoryStatus(): void {
-    this.apiClient.post<any>(this.inventoryStatusEndpoint, {
-      page: 1,
-      limit: 50,
-      sortBy: 'nameCode',
-      sortOrder: 'asc',
-      select: { id: true, nameCode: true, status: true, code: true }
-    }).subscribe({
+    const payload = {
+      filters: {
+        status: 'Used'
+      },
+      select: { id: true, nameCode: true, status: true }
+    };
+
+    this.apiClient.post<any>(this.inventoryStatusEndpoint, payload).subscribe({
       next: (res: any) => {
         const list = this.extractData<any[]>(res) ?? [];
-        if (Array.isArray(list)) {
-          const usedItem = list.find((item: any) => {
-            const val = (item.nameCode || item.status || item.code || '').toLowerCase();
-            return val === 'used';
-          }) || list.find((item: any) => {
-            const val = (item.nameCode || item.status || item.code || '').toLowerCase();
-            return val.includes('used');
-          }) || list[0];
-
-          if (usedItem?.id) {
-            this.defaultUsedInventoryStatus = {
-              id: usedItem.id,
-              nameCode: usedItem.nameCode || usedItem.status || usedItem.code || 'Used'
-            };
-            if (this.receiptDialogVisible() && !this.receiptForm.get('inventoryStatusId')?.value) {
-              this.receiptForm.patchValue({ inventoryStatusId: this.defaultUsedInventoryStatus.id });
-              this.selectedReceiptInventoryStatusOption.set(this.defaultUsedInventoryStatus);
-            }
+        const item = Array.isArray(list) ? list[0] : list;
+        if (item?.id) {
+          this.defaultUsedInventoryStatus = {
+            id: item.id,
+            nameCode: item.nameCode
+          };
+          if (this.receiptDialogVisible() && !this.receiptForm.get('inventoryStatusId')?.value) {
+            this.receiptForm.patchValue({ inventoryStatusId: item.id });
+            this.selectedReceiptInventoryStatusOption.set(this.defaultUsedInventoryStatus);
           }
         }
-      },
-      error: () => { }
+      }
     });
   }
 
