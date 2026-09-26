@@ -1568,6 +1568,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "codeValue": "Code Value",
         "moduleName": "Module Name",
         "label": "Description",
+        "runKilometer": "Run Kilometer",
         "nativeName": "Native Name",
         "processScope": "Process Scope",
         "processName": "Process Name",
