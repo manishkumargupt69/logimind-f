@@ -18297,12 +18297,10 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     required: true,
-                    min: 0,
                     pattern: '^\\d*(\\.\\d+)?$'
                   },
                   errorMessages: {
                     required: 'Run Kilometer is required',
-                    min: 'Run Kilometer must be at least 0',
                     pattern: 'Run Kilometer must be a valid number'
                   }
                 },
