@@ -74,16 +74,16 @@
         <td class="text-center">
           <div class="flex justify-center gap-2">
             <p-button *ngIf="isSegmentActionVisible(segment, 'ARRIVE', rowIndex)" size="small" icon="pi pi-map-marker"
-              [label]="t('buttons.arrive', 'Arrive')" (onClick)="openTripExecutionActionDialog(segment, 'ARRIVE')">
+              [label]="t('buttons.arrive', 'Arrive')" [disabled]="loadingTrip() || loading()" (onClick)="openTripExecutionActionDialog(segment, 'ARRIVE')">
             </p-button>
             <p-button *ngIf="isSegmentActionVisible(segment, 'LOAD', rowIndex)" size="small" icon="pi pi-upload"
-              [label]="t('buttons.load', 'Load')" (onClick)="openTripExecutionActionDialog(segment, 'LOAD')">
+              [label]="t('buttons.load', 'Load')" [disabled]="loadingTrip() || loading()" (onClick)="openTripExecutionActionDialog(segment, 'LOAD')">
             </p-button>
             <p-button *ngIf="isSegmentActionVisible(segment, 'UNLOAD', rowIndex)" size="small" icon="pi pi-download"
-              [label]="t('buttons.unload', 'Unload')" (onClick)="openTripExecutionActionDialog(segment, 'UNLOAD')">
+              [label]="t('buttons.unload', 'Unload')" [disabled]="loadingTrip() || loading()" (onClick)="openTripExecutionActionDialog(segment, 'UNLOAD')">
             </p-button>
             <p-button *ngIf="isSegmentActionVisible(segment, 'DEPARTURE', rowIndex)" size="small" icon="pi pi-send"
-              [label]="t('buttons.departure', 'Departure')" (onClick)="openTripExecutionActionDialog(segment, 'DEPARTURE')">
+              [label]="t('buttons.departure', 'Departure')" [disabled]="loadingTrip() || loading()" (onClick)="openTripExecutionActionDialog(segment, 'DEPARTURE')">
             </p-button>
           </div>
         </td>

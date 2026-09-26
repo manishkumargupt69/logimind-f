@@ -335,6 +335,7 @@ export class TripExecutionComponent implements OnInit {
   currentAction = signal<TripExecutionActionType | null>(null);
   currentPodUploadCnNumber = signal<string | null>(null);
   loading = signal(false);
+  loadingTrip = signal(false);
   private readonly loadedCnState = new Map<string, LoadedCnState>();
   private readonly podFilesByCn = new Map<string, UploadedFile[]>();
   private readonly podMissingUploadCns = new Set<string>();
@@ -689,7 +690,9 @@ export class TripExecutionComponent implements OnInit {
     if (actionType === 'ARRIVE') {
       if (rowIndex === 0) return true;
       const previousSegment = this.routeSegments[rowIndex - 1];
-      return !!previousSegment?.vehicleDepartedAt;
+      const prevDeparted = !!previousSegment?.vehicleDepartedAt || ((previousSegment as any)?.operationEvents || []).some((e: any) => e.eventType === 'DEPARTURE');
+      const prevSkipped = ((previousSegment as any)?.operationEvents || []).some((e: any) => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
+      return prevDeparted || prevSkipped;
     }
     if (!hasArrived) return false;
     if (actionType === 'LOAD') return (routeSegment.loadCns?.length || 0) > 0;
@@ -735,6 +738,9 @@ export class TripExecutionComponent implements OnInit {
   }
 
   isSegmentActionVisible(routeSegment: TripRouteSegment, actionType: TripExecutionActionType, rowIndex: number = 0): boolean {
+    const hasSkipped = ((routeSegment as any).operationEvents || []).some((e: any) => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
+    if (hasSkipped) return false;
+    
     if (!this.isSegmentActionEnabled(routeSegment, actionType, rowIndex)) {
       return false;
     }
@@ -1809,6 +1815,7 @@ export class TripExecutionComponent implements OnInit {
 
     const payloadObj = this.buildPayloadDetails({}, true) as any;
     delete payloadObj.filters;
+    this.loadingTrip.set(true);
     this.tripService.detailTrip(tripId, payloadObj).subscribe({
       next: (res: any) => {
         const tripData = res?.data?.data || res?.data;
@@ -1816,9 +1823,13 @@ export class TripExecutionComponent implements OnInit {
           this.selectedTrip = tripData;
           this.hydrateLoadedCnState();
         }
+        this.loadingTrip.set(false);
         this.cdr.markForCheck();
       },
-      error: () => this.cdr.markForCheck()
+      error: () => {
+        this.loadingTrip.set(false);
+        this.cdr.markForCheck();
+      }
     });
   }
 

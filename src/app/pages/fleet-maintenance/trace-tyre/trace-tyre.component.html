@@ -284,6 +284,25 @@
 
             </div>
 
+            <!-- initial Depth -->
+            <div class="tyre-kpi">
+
+                <div class="kpi-icon depth-icon">
+                    <i class="pi pi-arrows-v"></i>
+                </div>
+
+                <div class="kpi-content">
+                    <span class="kpi-label">
+                        {{ t('label.initialDepth', 'Initial Depth') }}
+                    </span>
+
+                    <div class="kpi-value">
+                        {{ formatValue(selectedTyreDetail.initialDepth) }}
+                        <small>mm</small>
+                    </div>
+                </div>
+
+            </div>
 
             <!-- Current Depth -->
             <div class="tyre-kpi">
