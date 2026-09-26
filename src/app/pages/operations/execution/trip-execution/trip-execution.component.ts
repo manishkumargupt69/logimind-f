@@ -690,7 +690,9 @@ export class TripExecutionComponent implements OnInit {
     if (actionType === 'ARRIVE') {
       if (rowIndex === 0) return true;
       const previousSegment = this.routeSegments[rowIndex - 1];
-      return !!previousSegment?.vehicleDepartedAt;
+      const prevDeparted = !!previousSegment?.vehicleDepartedAt || ((previousSegment as any)?.operationEvents || []).some((e: any) => e.eventType === 'DEPARTURE');
+      const prevSkipped = ((previousSegment as any)?.operationEvents || []).some((e: any) => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
+      return prevDeparted || prevSkipped;
     }
     if (!hasArrived) return false;
     if (actionType === 'LOAD') return (routeSegment.loadCns?.length || 0) > 0;
@@ -736,6 +738,9 @@ export class TripExecutionComponent implements OnInit {
   }
 
   isSegmentActionVisible(routeSegment: TripRouteSegment, actionType: TripExecutionActionType, rowIndex: number = 0): boolean {
+    const hasSkipped = ((routeSegment as any).operationEvents || []).some((e: any) => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
+    if (hasSkipped) return false;
+    
     if (!this.isSegmentActionEnabled(routeSegment, actionType, rowIndex)) {
       return false;
     }
