@@ -706,7 +706,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     for (let i = 0; i < segments.length; i++) {
       const seg = segments[i];
       const hasDeparted = !!seg.vehicleDepartedAt || (seg.operationEvents || []).some(e => e.eventType === 'DEPARTURE');
-      if (!hasDeparted) {
+      const hasSkipped = (seg.operationEvents || []).some(e => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
+      if (!hasDeparted && !hasSkipped) {
         activeIndex = i;
         break;
       }
@@ -735,8 +736,9 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     for (let i = 0; i < segments.length; i++) {
       const seg = segments[i];
       const hasDeparted = !!seg.vehicleDepartedAt || (seg.operationEvents || []).some(e => e.eventType === 'DEPARTURE');
+      const hasSkipped = (seg.operationEvents || []).some(e => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
       
-      if (!hasDeparted) {
+      if (!hasDeparted && !hasSkipped) {
         // Active/In-progress location found!
         targetSegment = seg;
         break;
@@ -1678,7 +1680,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       if (rowIndex === 0) return true;
       const previousSegment = this.routeSegments[rowIndex - 1];
       const prevDeparted = !!previousSegment?.vehicleDepartedAt || (previousSegment?.operationEvents || []).some(e => e.eventType === 'DEPARTURE');
-      return prevDeparted;
+      const prevSkipped = (previousSegment?.operationEvents || []).some(e => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
+      return prevDeparted || prevSkipped;
     }
     if (!hasArrived) return false;
     if (actionType === 'LOAD') return (routeSegment.loadCns?.length || 0) > 0;
@@ -1688,6 +1691,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   isSkipVisible(routeSegment: TripRouteSegment, rowIndex: number): boolean {
+    const hasSkipped = (routeSegment.operationEvents || []).some(e => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
+    if (hasSkipped) return false;
     if (rowIndex === 0 || rowIndex === (this.routeSegments?.length || 0) - 1) return false;
     if (!this.isSegmentActionEnabled(routeSegment, 'ARRIVE', rowIndex)) return false;
     const hasArrived = !!routeSegment.vehicleArrivedAt || (routeSegment.operationEvents || []).some(e => e.eventType === 'ARRIVE');
@@ -1730,6 +1735,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   isSegmentActionVisible(routeSegment: TripRouteSegment, actionType: TripExecutionActionType, rowIndex: number): boolean {
+    const hasSkipped = (routeSegment.operationEvents || []).some(e => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
+    if (hasSkipped) return false;
     if (!this.isSegmentActionEnabled(routeSegment, actionType, rowIndex)) {
       return false;
     }
