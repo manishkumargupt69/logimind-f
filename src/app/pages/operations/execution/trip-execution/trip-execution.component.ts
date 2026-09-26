@@ -335,6 +335,7 @@ export class TripExecutionComponent implements OnInit {
   currentAction = signal<TripExecutionActionType | null>(null);
   currentPodUploadCnNumber = signal<string | null>(null);
   loading = signal(false);
+  loadingTrip = signal(false);
   private readonly loadedCnState = new Map<string, LoadedCnState>();
   private readonly podFilesByCn = new Map<string, UploadedFile[]>();
   private readonly podMissingUploadCns = new Set<string>();
@@ -1809,6 +1810,7 @@ export class TripExecutionComponent implements OnInit {
 
     const payloadObj = this.buildPayloadDetails({}, true) as any;
     delete payloadObj.filters;
+    this.loadingTrip.set(true);
     this.tripService.detailTrip(tripId, payloadObj).subscribe({
       next: (res: any) => {
         const tripData = res?.data?.data || res?.data;
@@ -1816,9 +1818,13 @@ export class TripExecutionComponent implements OnInit {
           this.selectedTrip = tripData;
           this.hydrateLoadedCnState();
         }
+        this.loadingTrip.set(false);
         this.cdr.markForCheck();
       },
-      error: () => this.cdr.markForCheck()
+      error: () => {
+        this.loadingTrip.set(false);
+        this.cdr.markForCheck();
+      }
     });
   }
 
