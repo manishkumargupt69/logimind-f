@@ -2273,32 +2273,40 @@ export class TransportJobPlanningComponent implements OnInit {
       return [...fallbackPoints];
     }
 
-    const pointByCoordinate = new Map<string, RouteLocationPoint>();
+    const pointsByCoordinate = new Map<string, RouteLocationPoint[]>();
     fallbackPoints.forEach((point) => {
-      pointByCoordinate.set(this.buildCoordinateKey(point.lat, point.lng), point);
+      const key = this.buildCoordinateKey(point.lat, point.lng);
+      if (!pointsByCoordinate.has(key)) {
+        pointsByCoordinate.set(key, []);
+      }
+      pointsByCoordinate.get(key)!.push(point);
     });
 
-    const used = new Set<string>();
     const ordered: RouteLocationPoint[] = [];
 
     optimizedArray.forEach((item: any) => {
       const lat = Number(item?.lat ?? item?.latitude);
       const lng = Number(item?.lng ?? item?.longitude);
       const key = this.buildCoordinateKey(lat, lng);
-      if (!pointByCoordinate.has(key) || used.has(key)) {
-        return;
-      }
-      const point = pointByCoordinate.get(key);
-      if (point) {
-        ordered.push(point);
-        used.add(key);
+      
+      const points = pointsByCoordinate.get(key);
+      if (points && points.length > 0) {
+        // Shift the first point that matches this coordinate and add it to ordered
+        ordered.push(points.shift()!);
       }
     });
 
+    // Any points that weren't matched in the API response (or if API response was partial)
+    // are appended to the end of the route.
     fallbackPoints.forEach((point) => {
       const key = this.buildCoordinateKey(point.lat, point.lng);
-      if (!used.has(key)) {
-        ordered.push(point);
+      const points = pointsByCoordinate.get(key);
+      if (points && points.length > 0) {
+        // Find this exact point in the remaining points for this coordinate
+        const index = points.findIndex(p => p.location === point.location);
+        if (index !== -1) {
+          ordered.push(points.splice(index, 1)[0]);
+        }
       }
     });
 
@@ -2681,16 +2689,26 @@ export class TransportJobPlanningComponent implements OnInit {
       return t1 === t2 || t1.includes(t2) || t2.includes(t1);
     };
 
-    const findMatchingPoint = (targetLoc: string | undefined, candidates: RouteLocationPoint[], defaultPoint: RouteLocationPoint | null) => {
+    const findMatchingPoint = (targetLoc: string | undefined, candidates: RouteLocationPoint[], defaultPoint: RouteLocationPoint | null, originalPoint: Partial<RouteLocationPoint> | null, fallbackToDefault = false) => {
       if (!targetLoc) return defaultPoint;
-      const match = candidates.find(c => isMatchingLocation(c.location, targetLoc));
-      return match || defaultPoint;
+      
+      const targetNormalized = this.normalizeToLabelString(targetLoc).toLowerCase();
+      // 1. Try exact match first
+      let match = candidates.find(c => this.normalizeToLabelString(c.location).toLowerCase() === targetNormalized);
+      
+      // 2. Fallback to substring match
+      if (!match) {
+        match = candidates.find(c => isMatchingLocation(c.location, targetLoc));
+      }
+      
+      if (match) return match;
+      if (fallbackToDefault) return defaultPoint;
+      return (originalPoint as RouteLocationPoint) || defaultPoint;
     };
 
     const mergePointCoords = (matched: RouteLocationPoint, original: Partial<RouteLocationPoint> | null): RouteLocationPoint => {
       if (!original) return matched;
-      const sameLocation = isMatchingLocation(matched.location, original.location);
-      const hasValidCoords = sameLocation && this.isValidCoordinatePair(Number(original.lat), Number(original.lng));
+      const hasValidCoords = this.isValidCoordinatePair(Number(original.lat), Number(original.lng));
       return {
         ...matched,
         lat: hasValidCoords ? Number(original.lat) : matched.lat,
@@ -2703,15 +2721,29 @@ export class TransportJobPlanningComponent implements OnInit {
       const key = this.normalizeToLabelString(point.location).toLowerCase();
       if (!key) return;
 
+      let assignedToBoundary = false;
+
       if (isSource && key === topSourceKey) {
         sourcePoint.pickupWeight = Number(sourcePoint.pickupWeight || 0) + weight;
         if (cn) sourcePoint.loadCns = this.normalizeCnList([...(sourcePoint.loadCns || []), cn]);
-        return;
+        if (this.isValidCoordinatePair(Number(point.lat), Number(point.lng))) {
+          sourcePoint.lat = Number(point.lat);
+          sourcePoint.lng = Number(point.lng);
+        }
+        assignedToBoundary = true;
       }
       
       if (isDest && key === topDestKey) {
         destinationPoint.deliveryWeight = Number(destinationPoint.deliveryWeight || 0) + weight;
         if (cn) destinationPoint.unloadCns = this.normalizeCnList([...(destinationPoint.unloadCns || []), cn]);
+        if (this.isValidCoordinatePair(Number(point.lat), Number(point.lng))) {
+          destinationPoint.lat = Number(point.lat);
+          destinationPoint.lng = Number(point.lng);
+        }
+        assignedToBoundary = true;
+      }
+
+      if (assignedToBoundary) {
         return;
       }
 
@@ -2735,6 +2767,10 @@ export class TransportJobPlanningComponent implements OnInit {
           existing.deliveryWeight = Number(existing.deliveryWeight || 0) + weight;
           if (cn) existing.unloadCns = this.normalizeCnList([...(existing.unloadCns || []), cn]);
         }
+        if (this.isValidCoordinatePair(Number(point.lat), Number(point.lng))) {
+          existing.lat = Number(point.lat);
+          existing.lng = Number(point.lng);
+        }
       }
     };
 
@@ -2748,21 +2784,21 @@ export class TransportJobPlanningComponent implements OnInit {
 
       if (behavior === 'pickup') {
         const pPoint = jobSourcePoint;
-        const dPoint = findMatchingPoint(jobDestPoint?.location, allTopLevelDestinations, destinationPoint);
+        const dPoint = findMatchingPoint(jobDestPoint?.location, allTopLevelDestinations, destinationPoint, jobDestPoint, true);
         const mergedDPoint = dPoint ? mergePointCoords(dPoint, jobDestPoint) : null;
 
         processPoint(pPoint, true, false, weight, cn);
         processPoint(mergedDPoint, false, true, weight, cn);
       } else if (behavior === 'linehaul') {
-        const pPoint = findMatchingPoint(jobSourcePoint?.location, allTopLevelSources, sourcePoint);
+        const pPoint = findMatchingPoint(jobSourcePoint?.location, allTopLevelSources, sourcePoint, jobSourcePoint);
         const mergedPPoint = pPoint ? mergePointCoords(pPoint, jobSourcePoint) : null;
-        const dPoint = findMatchingPoint(jobDestPoint?.location, allTopLevelDestinations, destinationPoint);
+        const dPoint = findMatchingPoint(jobDestPoint?.location, allTopLevelDestinations, destinationPoint, jobDestPoint);
         const mergedDPoint = dPoint ? mergePointCoords(dPoint, jobDestPoint) : null;
 
         processPoint(mergedPPoint, true, false, weight, cn);
         processPoint(mergedDPoint, false, true, weight, cn);
       } else if (behavior === 'delivery') {
-        const pPoint = findMatchingPoint(jobSourcePoint?.location, allTopLevelSources, sourcePoint);
+        const pPoint = findMatchingPoint(jobSourcePoint?.location, allTopLevelSources, sourcePoint, jobSourcePoint, true);
         const mergedPPoint = pPoint ? mergePointCoords(pPoint, jobSourcePoint) : null;
         const dPoint = jobDestPoint;
 
@@ -2774,6 +2810,39 @@ export class TransportJobPlanningComponent implements OnInit {
 
         processPoint(pPoint, true, false, weight, cn);
         processPoint(dPoint, false, true, weight, cn);
+      }
+    });
+
+    // Safety net: Guarantee all loaded CNs are unloaded, and all unloaded CNs are loaded.
+    const allLoaded = new Set<string>();
+    const allUnloaded = new Set<string>();
+
+    const collectCns = (cns: (string | null | undefined)[] | undefined, set: Set<string>) => {
+      (cns || []).forEach(cn => {
+        if (cn && cn.trim()) set.add(cn.trim());
+      });
+    };
+
+    collectCns(sourcePoint.loadCns, allLoaded);
+    collectCns(destinationPoint.unloadCns, allUnloaded);
+    middlePointsGrouped.forEach(point => {
+      collectCns(point.loadCns, allLoaded);
+      collectCns(point.unloadCns, allUnloaded);
+    });
+
+    (jobs || []).forEach((job) => {
+      const cn = this.getCnNumber(job);
+      const weight = this.getJobWeightTon(job) || 0;
+      if (!cn) return;
+
+      if (allLoaded.has(cn) && !allUnloaded.has(cn)) {
+        destinationPoint.deliveryWeight = Number(destinationPoint.deliveryWeight || 0) + weight;
+        destinationPoint.unloadCns = this.normalizeCnList([...(destinationPoint.unloadCns || []), cn]);
+        allUnloaded.add(cn);
+      } else if (allUnloaded.has(cn) && !allLoaded.has(cn)) {
+        sourcePoint.pickupWeight = Number(sourcePoint.pickupWeight || 0) + weight;
+        sourcePoint.loadCns = this.normalizeCnList([...(sourcePoint.loadCns || []), cn]);
+        allLoaded.add(cn);
       }
     });
 
@@ -2874,23 +2943,44 @@ export class TransportJobPlanningComponent implements OnInit {
           const distanceMeters = routeLegs.reduce((sum: number, leg: OlaRouteLegSummary) => sum + Number(leg.distance || 0), 0);
           const durationSeconds = routeLegs.reduce((sum: number, leg: OlaRouteLegSummary) => sum + Number(leg.duration || 0), 0);
 
-          const validPointLegMetrics = new Map<string, OlaRouteLegSummary>();
+          const legByPathIndex = new Map<number, OlaRouteLegSummary>();
+          
+          let olaLegIndex = 0;
+          const sourceOlaLegs = routeSummary.legs || [];
+          
+          // Compute legs for validPath
+          const validLegs: OlaRouteLegSummary[] = [];
           validPath.forEach((point, validIndex) => {
             if (validIndex < validPath.length - 1) {
-              const leg = routeLegs[validIndex];
-              if (leg) {
-                const key = this.buildLocationKey(point.location, point.lat, point.lng);
-                validPointLegMetrics.set(key, leg);
+              const nextPoint = validPath[validIndex + 1];
+              const isDuplicate = point.lat === nextPoint.lat && point.lng === nextPoint.lng;
+              
+              if (isDuplicate) {
+                validLegs.push({ distance: 0, duration: 0 });
+              } else {
+                const olaLeg = sourceOlaLegs[olaLegIndex++];
+                validLegs.push({
+                  distance: Number(olaLeg?.distance || 0),
+                  duration: Number(olaLeg?.duration || 0)
+                });
               }
             }
           });
 
-          const pathWithLegMetrics = this.routePath.map((point) => {
+          let validIndexCounter = 0;
+          const pathWithLegMetrics = this.routePath.map((point, i) => {
             if (!this.isValidCoordinatePair(point.lat, point.lng)) {
               return { ...point, distance: 0, duration: 0 };
             }
-            const key = this.buildLocationKey(point.location, point.lat, point.lng);
-            const leg = validPointLegMetrics.get(key);
+            
+            // If this is the last valid point, it has no outgoing leg
+            if (validIndexCounter >= validPath.length - 1) {
+              validIndexCounter++;
+              return { ...point, distance: 0, duration: 0 };
+            }
+
+            const leg = validLegs[validIndexCounter];
+            validIndexCounter++;
             return {
               ...point,
               distance: Number(leg?.distance || 0),
