@@ -1,55 +1,55 @@
-<p-dialog
+﻿<p-dialog
   [header]="t('label.uploadExternalJobSheetPdf', 'Upload External Job Sheet PDF')"
   [(visible)]="visible"
   [modal]="true"
-  [closable]="!isProcessing"
+  [closable]="true"
   [draggable]="false"
   [resizable]="false"
   styleClass="w-full max-w-lg"
   (onHide)="close()">
 
-  <div class="flex flex-col gap-6 py-4">
+  <div class="flex flex-col gap-5 py-4">
+
+    <!-- Vendor / Template Name -->
+    <div class="flex flex-col gap-1">
+      <label for="templateNameInput" class="font-semibold text-sm">
+        {{ t('label.vendorName', 'Vendor Name') }} <span class="text-red-500">*</span>
+      </label>
+      <input
+        id="templateNameInput"
+        pInputText
+        type="text"
+        [(ngModel)]="templateName"
+        [placeholder]="t('placeholder.vendorName', 'Enter dealer / vendor name (e.g. SRI HARSHA)')"
+        class="w-full" />
+      <span class="text-xs text-gray-400">
+        {{ t('info.templateNameHint', 'This name is sent to the AI to help identify the invoice template.') }}
+      </span>
+    </div>
 
     <!-- File picker -->
-    <div *ngIf="stage() === 'idle' || stage() === 'error'" class="flex flex-col gap-3">
-      <div class="flex flex-col gap-1">
-        <label class="font-semibold text-sm">
-          {{ t('label.selectPdfFile', 'Select PDF File') }} <span class="text-red-500">*</span>
+    <div class="flex flex-col gap-1">
+      <label class="font-semibold text-sm">
+        {{ t('label.selectPdfFile', 'Select PDF File') }} <span class="text-red-500">*</span>
+      </label>
+      <div class="flex items-center gap-3">
+        <label for="pdfFileInput"
+          class="cursor-pointer flex items-center gap-2 px-4 py-2 rounded-lg border border-dashed border-blue-400 bg-blue-50 hover:bg-blue-100 transition-colors text-blue-700 font-medium text-sm">
+          <i class="pi pi-cloud-upload text-base"></i>
+          {{ selectedFile ? selectedFile.name : t('label.choosePdf', 'Choose PDF…') }}
         </label>
-        <div class="flex items-center gap-3">
-          <label for="pdfFileInput"
-            class="cursor-pointer flex items-center gap-2 px-4 py-2 rounded-lg border border-dashed border-blue-400 bg-blue-50 hover:bg-blue-100 transition-colors text-blue-700 font-medium text-sm">
-            <i class="pi pi-cloud-upload text-base"></i>
-            {{ selectedFile ? selectedFile.name : t('label.choosePdf', 'Choose PDF…') }}
-          </label>
-          <input id="pdfFileInput" type="file" accept="application/pdf"
-            class="hidden" (change)="onFileSelect($event)" />
-          <span *ngIf="selectedFile" class="text-xs text-gray-500">
-            ({{ (selectedFile.size / 1024).toFixed(1) }} KB)
-          </span>
-        </div>
-      </div>
-
-      <!-- Error message -->
-      <div *ngIf="errorMsg()" class="flex items-start gap-2 rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">
-        <i class="pi pi-exclamation-circle mt-0.5 flex-shrink-0"></i>
-        <span>{{ errorMsg() }}</span>
-      </div>
-
-      <!-- Info hint -->
-      <div class="flex items-start gap-2 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
-        <i class="pi pi-info-circle mt-0.5 flex-shrink-0"></i>
-        <span>{{ t('info.pdfTemplateHint', 'Supported templates: BharatBenz, Tata, Mahindra, Ashok Leyland dealer service invoices. Extracted data will pre-fill the form; you can adjust any field before saving.') }}</span>
+        <input id="pdfFileInput" type="file" accept="application/pdf"
+          class="hidden" (change)="onFileSelect($event)" />
+        <span *ngIf="selectedFile" class="text-xs text-gray-500">
+          ({{ (selectedFile.size / 1024).toFixed(1) }} KB)
+        </span>
       </div>
     </div>
 
-    <!-- Processing indicator -->
-    <div *ngIf="isProcessing || stage() === 'done'" class="flex flex-col items-center gap-4 py-6">
-      <i [class]="stageIcon + ' text-4xl'"></i>
-      <p class="text-center text-sm font-medium text-gray-700">{{ stageMsg() }}</p>
-      <div *ngIf="isProcessing" class="w-full">
-        <p-progressBar mode="indeterminate" styleClass="h-1.5"></p-progressBar>
-      </div>
+    <!-- Info hint -->
+    <div class="flex items-start gap-2 rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
+      <i class="pi pi-info-circle mt-0.5 flex-shrink-0"></i>
+      <span>{{ t('info.pdfTemplateHint', 'Supported templates: BharatBenz, Tata, Mahindra, Ashok Leyland dealer service invoices. Extraction runs in the background (1–2 min). A notification will appear when the form is ready to open.') }}</span>
     </div>
 
   </div>
@@ -61,15 +61,13 @@
         [label]="t('buttons.cancel', 'Cancel')"
         icon="pi pi-times"
         class="p-button-outlined p-button-secondary"
-        [disabled]="isProcessing"
         (click)="close()">
       </button>
       <button pButton type="button"
         [label]="t('buttons.extractAndFill', 'Extract & Fill Form')"
         icon="pi pi-magic-wand"
         class="p-button p-button-primary"
-        [disabled]="!selectedFile || isProcessing || stage() === 'done'"
-        [loading]="isProcessing"
+        [disabled]="!canSubmit"
         (click)="processUpload()">
       </button>
     </div>

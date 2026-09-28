@@ -165,6 +165,7 @@ export interface JobSheetToolPayload {
   itemGroupId: string;
   serialNo: string | null;
   quantity?: number;
+  issueQty?: number;
   qty?: number;
   currentQty?: number;
   uom?: string;

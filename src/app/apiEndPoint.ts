@@ -1310,6 +1310,7 @@ export const EXTERNAL_JOB_SHEET_ENDPOINTS = {
     ADD: 'externalJobSheet/add-externalJobSheet',
     UPDATE: 'externalJobSheet/update-externalJobSheet',
     DELETE: 'externalJobSheet/delete-externalJobSheet',
+    UPLOAD_PDF: 'ai/extract-invoice',
 }
 
 export const ITEM_WORK_GROUP = {
