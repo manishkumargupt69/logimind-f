@@ -204,33 +204,33 @@ export class JobSheetFormService {
           }
         },
         tools: {
-          select: {
-            id: true,
-            item: {
-              select: {
-                id: true,
-                nameCode: true
+          "include": {
+            "item": {
+              "select": {
+                "nameCode": true
               }
             },
-            itemGroup: {
-              select: {
-                id: true,
-                nameCode: true
+            "itemGroup": {
+              "select": {
+                "nameCode": true
               }
             },
-            itemSubGroup: {
-              select: {
-                id: true,
-                nameCode: true
+            "itemSubGroup": {
+              "select": {
+                "nameCode": true
               }
             },
-            serialNo: true,
-            isVerified: true,
-            verificationStatus: true,
-            verifiedAt: true,
-            vehicleTool: true
+            "serialNo": true,
+            "quantity": true,
+            "issueQty": true,
+            "isVerified": true,
+            "verificationStatus": true,
+            "verifiedAt": true,
+            "remarks": true,
+            "vehicleTool": true
           }
-        },
+        }
+
       },
     };
     return this.apiClient.post<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/${id}`, payload);

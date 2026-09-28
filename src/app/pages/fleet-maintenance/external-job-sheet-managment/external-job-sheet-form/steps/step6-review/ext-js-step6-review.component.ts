@@ -55,12 +55,17 @@ export class ExtJsStep6ReviewComponent {
 
   // ── Material Used table columns ───────────────────────────────────────────
   readonly materialColumns: SortableFilterColumn[] = [
-    { key: 'lineNo',         header: '#',                                                 sortable: false, filterable: false, minWidth: '3rem', align: 'center' },
-    { key: 'itemSubGroup',   header: this.t('label.itemSubGroup', 'Item Sub Group'),       minWidth: '12rem' },
-    { key: 'item',           header: this.t('label.item', 'Item'),                        minWidth: '12rem' },
-    { key: 'uom',            header: this.t('label.uom', 'UOM'),                          minWidth: '6rem',  align: 'center' },
-    { key: 'usedQty',        header: this.t('label.usedQty', 'Used Qty'),                 minWidth: '7rem',  align: 'center' },
-    { key: 'amount',         header: this.t('label.amount', 'Amount'),                    minWidth: '8rem',  align: 'right' },
+    { key: 'lineNo',         header: '#',                                                   sortable: false, filterable: false, minWidth: '3.5rem', align: 'center' },
+    { key: 'partNo',         header: this.t('label.partNo', 'Part No'),                     minWidth: '9rem' },
+    { key: 'item',           header: this.t('label.item', 'Part Description'),              minWidth: '15rem' },
+    { key: 'billTo',         header: this.t('label.billTo', 'Bill To'),                     minWidth: '7rem',  align: 'center' },
+    { key: 'hsn_sac',        header: this.t('label.hsnSacCode', 'HSN/SAC'),                 minWidth: '7rem',  align: 'center' },
+    { key: 'usedQty',        header: this.t('label.quantity', 'Qty'),                       minWidth: '5rem',  align: 'right' },
+    { key: 'uom',            header: this.t('label.uom', 'UOM'),                            minWidth: '5.5rem', align: 'center' },
+    { key: 'price_per_unit', header: this.t('label.unitRate', 'Rate'),                      minWidth: '7.5rem', align: 'right' },
+    { key: 'taxableValue',   header: this.t('label.taxableAmount', 'Taxable Val'),          minWidth: '8rem',  align: 'right' },
+    { key: 'gst_amount',     header: this.t('label.gstAmount', 'GST Amt'),                  minWidth: '7.5rem', align: 'right' },
+    { key: 'amount',         header: this.t('label.totalPartsAmount', 'Total Amt'),         minWidth: '8.5rem', align: 'right' },
   ];
 
   // ── Computed data arrays from FormArrays ──────────────────────────────────
@@ -95,12 +100,17 @@ export class ExtJsStep6ReviewComponent {
   get materialData(): any[] {
     const arr = this.formGroup?.get('step_material.materials') as any;
     return (arr?.controls || []).map((ctrl: any, i: number) => ({
-      lineNo:       i + 1,
-      itemSubGroup: ctrl.get('itemSubGroupName')?.value || '—',
-      item:         ctrl.get('item_name')?.value || ctrl.get('itemName')?.value || '—',
-      uom:          ctrl.get('UOM_unit')?.value || ctrl.get('uom')?.value || '—',
-      usedQty:      ctrl.get('quantity')?.value ?? ctrl.get('usedQty')?.value ?? '—',
-      amount:       ctrl.get('totalPartsAmount')?.value ?? ctrl.get('amount')?.value ?? '—',
+      lineNo:         i + 1,
+      partNo:         ctrl.get('partNo')?.value || '—',
+      item:           ctrl.get('item_name')?.value || ctrl.get('itemName')?.value || '—',
+      billTo:         ctrl.get('billTo')?.value || 'PAID',
+      hsn_sac:        ctrl.get('hsn_sac')?.value || '—',
+      usedQty:        ctrl.get('quantity')?.value ?? ctrl.get('usedQty')?.value ?? '—',
+      uom:            ctrl.get('UOM_unit')?.value || ctrl.get('uom')?.value || 'Piece',
+      price_per_unit: ctrl.get('price_per_unit')?.value != null ? ctrl.get('price_per_unit')?.value : '—',
+      taxableValue:   ctrl.get('taxableValue')?.value != null ? ctrl.get('taxableValue')?.value : '—',
+      gst_amount:     ctrl.get('gst_amount')?.value != null ? ctrl.get('gst_amount')?.value : '—',
+      amount:         ctrl.get('totalPartsAmount')?.value ?? ctrl.get('amount')?.value ?? '—',
     }));
   }
 
