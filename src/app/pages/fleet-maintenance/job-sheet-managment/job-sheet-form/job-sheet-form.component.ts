@@ -1943,12 +1943,29 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const hasCachedTools = (this.toolsList && this.toolsList.length > 0) ||
       (this.store.initialValue()?.tools && this.store.initialValue().tools.length > 0);
 
+    const jobSheetId = this.store.jobSheetId() || this.jobSheetId;
+
     if (!force && (this.toolsLoaded || hasCachedTools)) {
       if ((!this.toolsList || this.toolsList.length === 0) && this.store.initialValue()?.tools?.length > 0) {
         this.toolsList = this.normalizeToolsList(this.store.initialValue().tools);
         this.toolsLoaded = true;
         this.cdr.markForCheck();
       }
+      return;
+    }
+
+    if (jobSheetId && force && hasCachedTools) {
+      this.facade.getJobSheetDetail(jobSheetId).subscribe({
+        next: (detail: any) => {
+          const toolsSource = detail?.tools;
+          if (toolsSource && Array.isArray(toolsSource) && toolsSource.length > 0) {
+            this.toolsList = this.normalizeToolsList(toolsSource);
+            this.store.initialValue.set({ ...this.store.initialValue(), tools: toolsSource });
+            this.toolsLoaded = true;
+            this.cdr.markForCheck();
+          }
+        }
+      });
       return;
     }
 
@@ -1966,6 +1983,31 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.toolsLoaded = false;
     this.cdr.markForCheck();
 
+    if (jobSheetId) {
+      this.facade.getJobSheetDetail(jobSheetId).subscribe({
+        next: (detail: any) => {
+          const toolsSource = detail?.tools;
+          if (toolsSource && Array.isArray(toolsSource) && toolsSource.length > 0) {
+            this.toolsList = this.normalizeToolsList(toolsSource);
+            this.store.initialValue.set({ ...this.store.initialValue(), tools: toolsSource });
+            this.toolsLoading = false;
+            this.toolsLoaded = true;
+            this.cdr.markForCheck();
+          } else {
+            this.fetchActiveToolsByVehicle(vehicleId);
+          }
+        },
+        error: () => {
+          this.fetchActiveToolsByVehicle(vehicleId);
+        }
+      });
+      return;
+    }
+
+    this.fetchActiveToolsByVehicle(vehicleId);
+  }
+
+  private fetchActiveToolsByVehicle(vehicleId: string): void {
     this.facade.getActiveToolsByVehicle(vehicleId).subscribe({
       next: (tools: any[]) => {
         this.toolsList = this.normalizeToolsList(tools);
@@ -2021,6 +2063,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         currentQty: tool.currentQty ?? vt.currentQty ?? (tool.isVerified ? (tool.verificationStatus === 'Missing' ? 0 : (tool.quantity ?? vt.quantity ?? 1)) : (tool.quantity ?? vt.quantity ?? 1)),
         selectedSerialNos: Array.isArray(tool.selectedSerialNos) ? tool.selectedSerialNos : undefined,
         uom: tool.uom || vt.uom || tool.item?.uom || vt.item?.uom || '',
+        isVerified: tool.isVerified !== undefined ? Boolean(tool.isVerified) : (vt.isVerified !== undefined ? Boolean(vt.isVerified) : false),
+        verificationStatus: tool.verificationStatus || vt.verificationStatus || (tool.isVerified ? 'Present' : 'PENDING'),
+        verifiedAt: tool.verifiedAt || vt.verifiedAt || null,
         materialRequest: tool.materialRequest || vt.materialRequest || null,
         issuedDate: tool.issuedDate || vt.issuedDate || null,
         status: tool.status || tool.verificationStatus || vt.status || 'Active',
@@ -4048,17 +4093,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       onSuccess();
       return;
     }
-    const tools = this.getToolsPayload();
-    const originalTools = this.store.initialValue()?.tools || [];
-    const updatePayload = buildUpdatePayload({ tools: originalTools }, { tools });
-    if (!updatePayload.hasChanges && !extraPayload) {
+    const finalPayload = { ...(extraPayload || {}) };
+    delete finalPayload.tools;
+    if (Object.keys(finalPayload).length === 0) {
       onSuccess();
       return;
     }
-    const finalPayload = { ...updatePayload.changedFields, ...(extraPayload || {}) };
     this.facade.updateJobSheet(this.store.jobSheetId()!, finalPayload).subscribe({
       next: () => {
-        this.store.initialValue.set({ ...this.store.initialValue(), tools });
         onSuccess();
       },
       error: (err) => {
@@ -4150,14 +4192,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         ...step2P,
         ...step3P,
         ...stepMatP,
-        tools: this.getToolsPayload(),
         ...(extraPayload || {})
       };
 
       const updatePayload = buildUpdatePayload(initVal, fullMergedPayload, {
         ignoredKeys: [
           'lastJobDate', 'dueDate', 'fromDate', 'toDate',
-          'lastJobKmRun', 'dueKm', 'overdueKm', 'overdueDays', 'selected'
+          'lastJobKmRun', 'dueKm', 'overdueKm', 'overdueDays', 'selected', 'tools'
         ]
       });
       let finalFields: any = { ...updatePayload.changedFields, ...(extraPayload || {}) };

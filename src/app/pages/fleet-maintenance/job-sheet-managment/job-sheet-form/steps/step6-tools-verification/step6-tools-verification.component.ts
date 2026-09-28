@@ -283,7 +283,9 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
   private syncFormWithCurrentTool(): void {
     const tool = this.currentTool;
     if (!tool) return;
-    this.selectedVerificationStatus = tool.verificationStatus || 'Present';
+    this.selectedVerificationStatus = (tool.verificationStatus && tool.verificationStatus !== 'Pending' && tool.verificationStatus !== 'PENDING')
+      ? tool.verificationStatus
+      : 'Present';
     const totalQty = tool.quantity ?? tool.qty ?? tool.issuedQty ?? 1;
     this.currentQty = tool.currentQty !== undefined && tool.currentQty !== null
       ? tool.currentQty
@@ -402,18 +404,58 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
       ? this.selectedSerialNos.join(', ')
       : (tool.serialNo ?? tool.serialNumber ?? null);
 
-    const payload = {
-      jobSheetId,
-      vehicleId,
-      verifications: [
-        {
-          itemId,
+    const verifications = (this.toolsList && this.toolsList.length > 0 ? this.toolsList : [tool]).map((t, idx) => {
+      const isCurrent = t === tool || idx === this.currentToolIndex;
+      const tItemId = t.itemId || t.item?.id || t.id;
+      const totalQty = t.quantity ?? t.qty ?? t.issuedQty ?? 1;
+
+      if (isCurrent) {
+        return {
+          itemId: tItemId || itemId,
+          isVerified: true,
           verificationStatus: this.selectedVerificationStatus,
           currentQty: this.currentQty,
           qty: this.totalToolQty,
           serialNo: serialNoPayload
-        }
-      ]
+        };
+      }
+
+      const tIsVerified = t.isVerified !== undefined
+        ? Boolean(t.isVerified)
+        : !!(t.verificationStatus && t.verificationStatus !== 'Pending' && t.verificationStatus !== 'PENDING');
+      const tStatus = t.verificationStatus || (tIsVerified ? 'Present' : 'PENDING');
+      const tCurrentQty = t.currentQty !== undefined && t.currentQty !== null
+        ? Number(t.currentQty)
+        : (tStatus === 'Missing' ? 0 : Number(totalQty));
+      const tSerial = (t.selectedSerialNos && t.selectedSerialNos.length > 0)
+        ? t.selectedSerialNos.join(', ')
+        : (t.serialNo ?? t.serialNumber ?? null);
+
+      return {
+        itemId: tItemId,
+        isVerified: tIsVerified,
+        verificationStatus: tStatus,
+        currentQty: tCurrentQty,
+        qty: totalQty,
+        serialNo: tSerial
+      };
+    });
+
+    if (!verifications.some(v => v.itemId === itemId)) {
+      verifications.push({
+        itemId,
+        isVerified: true,
+        verificationStatus: this.selectedVerificationStatus,
+        currentQty: this.currentQty,
+        qty: this.totalToolQty,
+        serialNo: serialNoPayload
+      });
+    }
+
+    const payload = {
+      jobSheetId,
+      vehicleId,
+      verifications
     };
 
     this.isVerifying = true;
@@ -433,6 +475,7 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
         );
         this.toolVerified.emit(tool);
         this.toolsMapped.emit(this.getMappedTools());
+        this.resyncTools.emit();
 
         if (this.currentToolIndex < this.toolsList.length - 1) {
           this.goToNextTool();
