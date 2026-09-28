@@ -11,15 +11,17 @@ import { FcmMessagingService } from '@/core/push-notification/fcm-messaging.serv
 import { ToastModule } from 'primeng/toast';
 import { AppToastComponent } from './app/shared/components/app-toast/app-toast.component';
 import { ExcelErrorDialogComponent } from './app/shared/components/excel-error-dialog/excel-error-dialog.component';
+import { GlobalSnackbarComponent } from './app/shared/components/global-snackbar/global-snackbar.component';
 
 @Component({
     selector: 'app-root',
     standalone: true,
-    imports: [CommonModule, RouterModule, LoaderComponent, ToastModule, AppToastComponent, ExcelErrorDialogComponent],
+    imports: [CommonModule, RouterModule, LoaderComponent, ToastModule, AppToastComponent, ExcelErrorDialogComponent, GlobalSnackbarComponent],
     template: `
         <p-toast position="top-right" [breakpoints]="{'920px': {width: '100%', right: '0', left: '0'}}" />
         <app-toast key="fcm" />
         <app-excel-error-dialog />
+        <app-global-snackbar />
         <app-loader></app-loader>
         <router-outlet></router-outlet>
     `
