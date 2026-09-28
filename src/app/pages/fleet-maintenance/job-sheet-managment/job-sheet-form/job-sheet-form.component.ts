@@ -1940,6 +1940,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   }
 
   loadToolsIfNeeded(force = false): void {
+    if (this.toolsLoading) {
+      return;
+    }
+
     const hasCachedTools = (this.toolsList && this.toolsList.length > 0) ||
       (this.store.initialValue()?.tools && this.store.initialValue().tools.length > 0);
 
@@ -1954,7 +1958,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       return;
     }
 
-    if (jobSheetId && force && hasCachedTools) {
+    if (force && jobSheetId) {
+      this.toolsLoading = true;
+      this.cdr.markForCheck();
       this.facade.getJobSheetDetail(jobSheetId).subscribe({
         next: (detail: any) => {
           const toolsSource = detail?.tools;
@@ -1962,8 +1968,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
             this.toolsList = this.normalizeToolsList(toolsSource);
             this.store.initialValue.set({ ...this.store.initialValue(), tools: toolsSource });
             this.toolsLoaded = true;
-            this.cdr.markForCheck();
           }
+          this.toolsLoading = false;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.toolsLoading = false;
+          this.cdr.markForCheck();
         }
       });
       return;
@@ -1975,35 +1986,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (!vehicleId) {
       this.toolsList = [];
       this.toolsLoaded = false;
+      this.toolsLoading = false;
       this.cdr.markForCheck();
       return;
     }
 
     this.toolsLoading = true;
-    this.toolsLoaded = false;
     this.cdr.markForCheck();
-
-    if (jobSheetId) {
-      this.facade.getJobSheetDetail(jobSheetId).subscribe({
-        next: (detail: any) => {
-          const toolsSource = detail?.tools;
-          if (toolsSource && Array.isArray(toolsSource) && toolsSource.length > 0) {
-            this.toolsList = this.normalizeToolsList(toolsSource);
-            this.store.initialValue.set({ ...this.store.initialValue(), tools: toolsSource });
-            this.toolsLoading = false;
-            this.toolsLoaded = true;
-            this.cdr.markForCheck();
-          } else {
-            this.fetchActiveToolsByVehicle(vehicleId);
-          }
-        },
-        error: () => {
-          this.fetchActiveToolsByVehicle(vehicleId);
-        }
-      });
-      return;
-    }
-
     this.fetchActiveToolsByVehicle(vehicleId);
   }
 
@@ -2029,10 +2018,54 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (!Array.isArray(tools)) return [];
     return tools.map(tool => {
       const vt = (tool && typeof tool.vehicleTool === 'object' && tool.vehicleTool) ? tool.vehicleTool : {};
+
+      const histories = Array.isArray(tool.verificationHistories)
+        ? tool.verificationHistories
+        : (Array.isArray(vt.verificationHistories)
+          ? vt.verificationHistories
+          : (Array.isArray(tool.verifications) ? tool.verifications : []));
+
+      let latestHistory: any = null;
+      if (histories.length > 0) {
+        latestHistory = [...histories].sort((a: any, b: any) => {
+          const timeA = new Date(a.verifiedAt || a.createdAt || 0).getTime();
+          const timeB = new Date(b.verifiedAt || b.createdAt || 0).getTime();
+          return timeB - timeA;
+        })[0];
+      }
+
+      // Only read quantity from verificationHistories, keeping status as PENDING so user can verify it
+      const isVerifiedOnThisJobSheet = tool.isVerified === true;
+      const isVerified = isVerifiedOnThisJobSheet;
+
+      const verificationStatus = isVerifiedOnThisJobSheet
+        ? (tool.verificationStatus || vt.verificationStatus || 'Present')
+        : 'PENDING';
+
+      // In a scenario when there is verificationHistories, show that quantity in equipment quantity and current quantity
+      const equipmentQty = (latestHistory?.quantity !== undefined && latestHistory.quantity !== null)
+        ? Number(latestHistory.quantity)
+        : Number(tool.issueQty ?? tool.issuedQty ?? vt.quantity ?? vt.qty ?? tool.qty ?? tool.quantity ?? 1);
+
+      const userEnteredQty = isVerifiedOnThisJobSheet
+        ? Number(tool.quantity ?? equipmentQty)
+        : equipmentQty;
+
+      const currentQty = tool.currentQty !== undefined && tool.currentQty !== null
+        ? Number(tool.currentQty)
+        : (isVerifiedOnThisJobSheet && tool.quantity !== undefined && tool.quantity !== null
+          ? Number(tool.quantity)
+          : equipmentQty);
+
+      const verifiedAt = isVerifiedOnThisJobSheet ? (tool.verifiedAt || vt.verifiedAt || null) : null;
+      const remarks = tool.remarks ?? vt.remarks ?? null;
+
       return {
         ...vt,
         ...tool,
         id: tool.id || vt.id,
+        vehicleToolId: tool.vehicleToolId || vt.id || undefined,
+        vehicleTool: tool.vehicleTool || (Object.keys(vt).length > 0 ? vt : undefined),
         itemId: tool.itemId || tool.item?.id || vt.itemId || vt.item?.id,
         itemGroupId: tool.itemGroupId || tool.itemGroup?.id || vt.itemGroupId || vt.itemGroup?.id,
         itemSubGroupId: tool.itemSubGroupId || tool.itemSubGroup?.id || vt.itemSubGroupId || vt.itemSubGroup?.id,
@@ -2058,18 +2091,20 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           nameCode: tool.itemSubGroup?.nameCode || vt.itemSubGroup?.nameCode,
           itemSubGroupName: tool.itemSubGroup?.itemSubGroupName || vt.itemSubGroup?.itemSubGroupName || tool.itemSubGroup?.nameCode || vt.itemSubGroup?.nameCode
         },
-        quantity: tool.quantity ?? vt.quantity ?? tool.issuedQty ?? vt.issuedQty ?? tool.qty ?? vt.qty ?? 1,
-        qty: tool.qty ?? vt.qty ?? tool.quantity ?? vt.quantity ?? tool.issuedQty ?? vt.issuedQty ?? 1,
-        currentQty: tool.currentQty ?? vt.currentQty ?? (tool.isVerified ? (tool.verificationStatus === 'Missing' ? 0 : (tool.quantity ?? vt.quantity ?? 1)) : (tool.quantity ?? vt.quantity ?? 1)),
+        verificationHistories: histories,
+        issueQty: equipmentQty,
+        quantity: userEnteredQty,
+        qty: equipmentQty,
+        currentQty,
         selectedSerialNos: Array.isArray(tool.selectedSerialNos) ? tool.selectedSerialNos : undefined,
         uom: tool.uom || vt.uom || tool.item?.uom || vt.item?.uom || '',
-        isVerified: tool.isVerified !== undefined ? Boolean(tool.isVerified) : (vt.isVerified !== undefined ? Boolean(vt.isVerified) : false),
-        verificationStatus: tool.verificationStatus || vt.verificationStatus || (tool.isVerified ? 'Present' : 'PENDING'),
-        verifiedAt: tool.verifiedAt || vt.verifiedAt || null,
+        isVerified,
+        verificationStatus,
+        verifiedAt,
         materialRequest: tool.materialRequest || vt.materialRequest || null,
         issuedDate: tool.issuedDate || vt.issuedDate || null,
-        status: tool.status || tool.verificationStatus || vt.status || 'Active',
-        remarks: tool.remarks ?? vt.remarks ?? null,
+        status: tool.status || verificationStatus || vt.status || 'Active',
+        remarks,
         createdBy: tool.createdBy || vt.createdBy || null
       };
     });
@@ -4202,6 +4237,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         ]
       });
       let finalFields: any = { ...updatePayload.changedFields, ...(extraPayload || {}) };
+      delete finalFields.tools;
 
       if (newFiles.length > 0) {
         if (!finalFields.preventiveMaintenances && step3P.preventiveMaintenances) {
@@ -4309,7 +4345,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         this.loadPmScheduleIfNeeded();
         this.recalculateAllPmDueStatuses();
       }
-      if (newStep === 6) this.loadToolsIfNeeded();
       this.scrollToTop();
     }
   }
@@ -4359,7 +4394,6 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       if (step === 4 || step === 9) {
         this.loadPmScheduleIfNeeded();
       }
-      if (step === 6) this.loadToolsIfNeeded();
       this.scrollToTop();
       this.cdr.markForCheck();
     }
