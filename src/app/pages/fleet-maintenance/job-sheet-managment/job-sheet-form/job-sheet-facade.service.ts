@@ -734,19 +734,36 @@ export class JobSheetFacadeService {
   getStepToolsPayload(toolsList: any[]): { tools: JobSheetToolPayload[] } {
     const tools: JobSheetToolPayload[] = [];
     for (const tool of (toolsList || [])) {
-      const totalQty = tool.qty ?? tool.quantity ?? tool.issuedQty ?? 1;
+      const histories = Array.isArray(tool.verificationHistories)
+        ? tool.verificationHistories
+        : (Array.isArray(tool.vehicleTool?.verificationHistories)
+          ? tool.vehicleTool.verificationHistories
+          : (Array.isArray(tool.verifications) ? tool.verifications : []));
+      let latestHistory: any = null;
+      if (histories.length > 0) {
+        latestHistory = [...histories].sort((a: any, b: any) => {
+          const timeA = new Date(a.verifiedAt || a.createdAt || 0).getTime();
+          const timeB = new Date(b.verifiedAt || b.createdAt || 0).getTime();
+          return timeB - timeA;
+        })[0];
+      }
+      const totalQty = latestHistory?.issueQty ?? tool.issueQty ?? tool.issuedQty ?? tool.vehicleTool?.quantity ?? tool.qty ?? tool.quantity ?? 1;
       const currentQty = tool.currentQty !== undefined && tool.currentQty !== null
         ? Number(tool.currentQty)
-        : (tool.isVerified ? (tool.verificationStatus === 'Missing' ? 0 : Number(totalQty)) : Number(totalQty));
+        : (latestHistory?.quantity !== undefined && latestHistory.quantity !== null
+          ? Number(latestHistory.quantity)
+          : (tool.quantity !== undefined && tool.quantity !== null && (tool.isVerified || latestHistory?.isVerified)
+            ? Number(tool.quantity)
+            : (tool.isVerified || latestHistory?.isVerified ? ((tool.verificationStatus || latestHistory?.verificationStatus) === 'Missing' ? 0 : Number(totalQty)) : Number(totalQty))));
       const uom = tool.uom || tool.item?.uom || '';
       const availableSerials = this.getAvailableSerials(tool);
       const selectedSerials = tool.selectedSerialNos && tool.selectedSerialNos.length > 0
         ? tool.selectedSerialNos
         : (currentQty > 0 && availableSerials.length > 0 ? availableSerials.slice(0, currentQty) : []);
       const missingSerials = availableSerials.filter((s: string) => !selectedSerials.includes(s));
-      const status = tool.verificationStatus || (tool.isVerified ? 'Present' : 'PENDING');
-      const isVerified = tool.isVerified !== undefined ? !!tool.isVerified : !!(tool.verificationStatus && tool.verificationStatus !== 'PENDING');
-      const verifiedAt = tool.verifiedAt || (isVerified ? new Date().toISOString() : null);
+      const status = tool.verificationStatus || latestHistory?.verificationStatus || (tool.isVerified || latestHistory?.isVerified ? 'Present' : 'PENDING');
+      const isVerified = tool.isVerified !== undefined ? !!tool.isVerified : (latestHistory?.isVerified !== undefined ? !!latestHistory.isVerified : !!(status && status !== 'PENDING'));
+      const verifiedAt = tool.verifiedAt || latestHistory?.verifiedAt || (isVerified ? new Date().toISOString() : null);
 
       if (isVerified && currentQty < totalQty) {
         const missingQty = totalQty - currentQty;
@@ -758,6 +775,7 @@ export class JobSheetFacadeService {
             itemGroupId: tool.itemGroupId || tool.itemGroup?.id,
             serialNo: selectedSerials.length > 0 ? selectedSerials.join(', ') : (tool.serialNo ?? tool.serialNumber ?? null),
             quantity: currentQty,
+            issueQty: totalQty,
             qty: totalQty,
             currentQty,
             uom,
@@ -773,6 +791,7 @@ export class JobSheetFacadeService {
           itemGroupId: tool.itemGroupId || tool.itemGroup?.id,
           serialNo: missingSerials.length > 0 ? missingSerials.join(', ') : null,
           quantity: missingQty,
+          issueQty: totalQty,
           qty: totalQty,
           currentQty: 0,
           uom,
@@ -788,6 +807,7 @@ export class JobSheetFacadeService {
           itemGroupId: tool.itemGroupId || tool.itemGroup?.id,
           serialNo: selectedSerials.length > 0 ? selectedSerials.join(', ') : (tool.serialNo ?? tool.serialNumber ?? null),
           quantity: currentQty,
+          issueQty: totalQty,
           qty: totalQty,
           currentQty,
           uom,

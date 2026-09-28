@@ -11,7 +11,6 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { EXTERNAL_JOB_SHEET_ENDPOINTS } from '@/apiEndPoint';
 import { ExternalJobSheetService } from './external-job-sheet.service';
 import { ExtJsPdfUploadModalComponent } from './pdf-upload-modal/pdf-upload-modal.component';
-import type { ExternalJobSheetPayload } from './external-js.interfaces';
 import { forkJoin } from 'rxjs';
 import type { ColDef } from 'ag-grid-community';
 
@@ -144,17 +143,6 @@ export class ExternalJobSheetManagmentComponent implements OnInit {
   // ── PDF Upload ────────────────────────────────────────────────────────────
   openPdfUpload(): void {
     this.pdfModal.open();
-  }
-
-  onPdfPrefillReady(payload: ExternalJobSheetPayload): void {
-    this.router.navigate(['/fleet-maintenance/external-job-sheet/form'], {
-      info: {
-        initialValue: payload,
-        returnUrl: this.router.url,
-        viewOnly: false,
-        fromPdf: true,
-      }
-    } as any);
   }
 }
 
