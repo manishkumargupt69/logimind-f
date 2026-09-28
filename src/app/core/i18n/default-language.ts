@@ -557,6 +557,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "remarksAndComments": "Remarks & Comments"
     },
     "placeholder": {
+        "enterPartNo": "Enter Part No",
+        "enterPartName": "Enter Part Name",
+        "selectPart": "Select Part from Master",
         "selectPaidByDriver": "Select Paid by Driver",
         "selectVendorRegister": "Select Vendor Registered",
         "enterVendorName": "Enter Vendor Name",
@@ -909,6 +912,16 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "gstPercentagePlaceholder": "e.g. 18"
     },
     "label": {
+        "materialUsed": "Material Used",
+        "materialUsedSubtitle": "Manage spare parts, materials, HSN codes, and tax rates",
+        "partNo": "Part No",
+        "partDescription": "Part Description",
+        "partsAmount": "Parts Amount",
+        "totalPartsAmount": "Total Amount",
+        "gstTaxPercent": "GST %",
+        "gstPercent": "GST %",
+        "unitRetailPrice": "Retail Price",
+        "noMaterialsUsed": "No materials added yet.",
         "approvalFlow": "Approval Flow",
         "approving": "Approving",
         "rejecting": "Rejecting",
@@ -2228,6 +2241,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "additionalToReturn": "additional to return"
     },
     "errorMessages": {
+        "partNameRequired": "Part description is required.",
+        "partQtyRequired": "Quantity is required and must be greater than 0.",
+        "partRateRequired": "Rate / Price is required.",
         "saveRecordFirst": "Please save or submit the ORM record before sending remarks.",
         "failedToSendRemark": "Failed to send remark.",
         "failedToLoadRemarkHistory": "Failed to load remark history.",
@@ -2754,6 +2770,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterRegisteredMobile": "Please enter your registered mobile number"
     },
     "info": {
+        "materialUsedSubtitle": "Manage spare parts, materials, HSN codes, and tax rates",
         "remarkSent": "Remark sent successfully.",
         "noEventHistoryFound": "No event history found.",
         "closeSuccess": "Tyre order closed successfully.",

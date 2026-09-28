@@ -313,26 +313,43 @@ export class ExternalJobSheetFormComponent implements OnInit {
     const materialsArr = this.materials;
     while (materialsArr.length) materialsArr.removeAt(0);
     const partsList = data['item-parts'] || data.materialUsed || [];
-    partsList.forEach((m: any) => {
+    partsList.forEach((m: any, index: number) => {
+      const sNo = m['s.No'] ?? m.sNo ?? String(index + 1);
+      const discount = m['discount/Rebate'] ?? m.discount_rebate ?? 0;
+      const price = m.price_per_unit ?? m.unitRetailPrice ?? 0;
+      const totalAmt = m.totalPartsAmount ?? m.amount ?? 0;
+      const qty = m.quantity != null ? parseFloat(m.quantity) : (m.usedQty != null ? parseFloat(m.usedQty) : 1);
+      const itemName = m.item_name ?? m.itemName ?? '';
+
       materialsArr.push(this.fb.group({
-        itemId:           [m.itemId           ?? null],
-        item_name:        [m.item_name        ?? m.itemName ?? ''],
-        partNo:           [m.partNo           ?? ''],
-        billTo:           [m.billTo           ?? ''],
-        hsn_sac:          [m.hsn_sac          ?? ''],
-        quantity:         [m.quantity         ?? m.usedQty  ?? null],
-        UOM_unit:         [m.UOM_unit         ?? m.uom      ?? ''],
-        price_per_unit:   [m.price_per_unit   ?? null],
-        unitRetailPrice:  [m.unitRetailPrice  ?? null],
-        discount_rebate:  [m.discount_rebate  ?? m['discount/Rebate'] ?? null],
-        taxableValue:     [m.taxableValue     ?? null],
-        cgstAmount:       [m.cgstAmount       ?? null],
-        sgst_UtgstAmount: [m.sgst_UtgstAmount ?? null],
-        igstAmount:       [m.igstAmount       ?? null],
-        gst_amount:       [m.gst_amount       ?? null],
-        gst_tax_percent:  [m.gst_tax_percent  ?? null],
-        totalPartsAmount: [m.totalPartsAmount ?? null],
-        amount:           [m.amount           ?? null],
+        's.No':             [sNo],
+        lineNo:             [m.lineNo ?? index + 1],
+        billTo:             [m.billTo ?? 'PAID'],
+        partNo:             [m.partNo ?? ''],
+        itemId:             [m.itemId || null],
+        item_name:          [itemName],
+        itemName:           [itemName],
+        hsn_sac:            [m.hsn_sac ?? ''],
+        quantity:           [qty],
+        usedQty:            [qty],
+        UOM_unit:           [m.UOM_unit ?? m.uom ?? 'Piece'],
+        uom:                [m.UOM_unit ?? m.uom ?? 'Piece'],
+        price_per_unit:     [price != null ? parseFloat(price) : 0],
+        unitRetailPrice:    [m.unitRetailPrice != null ? parseFloat(m.unitRetailPrice) : (price != null ? parseFloat(price) : 0)],
+        'discount/Rebate':  [discount != null ? parseFloat(discount) : 0],
+        discount_rebate:    [discount != null ? parseFloat(discount) : 0],
+        taxableValue:       [m.taxableValue != null ? parseFloat(m.taxableValue) : 0],
+        cgstRate:           [m.cgstRate != null ? parseFloat(m.cgstRate) : 0],
+        cgstAmount:         [m.cgstAmount != null ? parseFloat(m.cgstAmount) : 0],
+        sgstUtgstRate:      [m.sgstUtgstRate != null ? parseFloat(m.sgstUtgstRate) : 0],
+        sgst_UtgstAmount:   [m.sgst_UtgstAmount != null ? parseFloat(m.sgst_UtgstAmount) : (m.sgstUtgstAmount != null ? parseFloat(m.sgstUtgstAmount) : 0)],
+        igstRate:           [m.igstRate != null ? parseFloat(m.igstRate) : 0],
+        igstAmount:         [m.igstAmount != null ? parseFloat(m.igstAmount) : 0],
+        gst_amount:         [m.gst_amount != null ? parseFloat(m.gst_amount) : 0],
+        gst_tax_percent:    [m.gst_tax_percent != null ? parseFloat(m.gst_tax_percent) : 0],
+        totalPartsAmount:   [totalAmt != null ? parseFloat(totalAmt) : 0],
+        amount:             [totalAmt != null ? parseFloat(totalAmt) : 0],
+        remarks:            [m.remarks ?? ''],
       }));
     });
 
@@ -551,25 +568,28 @@ export class ExternalJobSheetFormComponent implements OnInit {
 
       // Parts
       'item-parts': this.materials.getRawValue().map((m: any, i: number) => ({
-        lineNo:           i + 1,
-        billTo:           m.billTo           || null,
-        partNo:           m.partNo           || null,
-        itemId:           m.itemId           || null,
-        item_name:        m.item_name        || null,
-        hsn_sac:          m.hsn_sac          || null,
-        quantity:         m.quantity         ?? null,
-        UOM_unit:         m.UOM_unit         || null,
-        price_per_unit:   m.price_per_unit   ?? null,
-        unitRetailPrice:  m.unitRetailPrice  ?? null,
-        discount_rebate:  m.discount_rebate  ?? null,
-        taxableValue:     m.taxableValue     ?? null,
-        cgstAmount:       m.cgstAmount       ?? null,
-        sgst_UtgstAmount: m.sgst_UtgstAmount ?? null,
-        igstAmount:       m.igstAmount       ?? null,
-        gst_amount:       m.gst_amount       ?? null,
-        gst_tax_percent:  m.gst_tax_percent  ?? null,
-        totalPartsAmount: m.totalPartsAmount ?? null,
-        amount:           m.amount           ?? null,
+        's.No':             String(m['s.No'] ?? m.lineNo ?? (i + 1)),
+        lineNo:             i + 1,
+        billTo:             m.billTo           || 'PAID',
+        partNo:             m.partNo           || null,
+        itemId:             m.itemId           || null,
+        item_name:          m.item_name        || m.itemName || null,
+        hsn_sac:            m.hsn_sac          || null,
+        quantity:           m.quantity != null ? String(m.quantity) : null,
+        UOM_unit:           m.UOM_unit         || m.uom || null,
+        price_per_unit:     m.price_per_unit != null ? String(m.price_per_unit) : null,
+        unitRetailPrice:    m.unitRetailPrice != null ? String(m.unitRetailPrice) : (m.price_per_unit != null ? String(m.price_per_unit) : null),
+        'discount/Rebate':  String(m['discount/Rebate'] ?? m.discount_rebate ?? 0),
+        discount_rebate:    String(m.discount_rebate ?? m['discount/Rebate'] ?? 0),
+        taxableValue:       m.taxableValue != null ? String(m.taxableValue) : null,
+        cgstAmount:         m.cgstAmount != null ? String(m.cgstAmount) : '0',
+        sgst_UtgstAmount:   m.sgst_UtgstAmount != null ? String(m.sgst_UtgstAmount) : '0',
+        igstAmount:         m.igstAmount != null ? String(m.igstAmount) : '0',
+        gst_amount:         m.gst_amount != null ? String(m.gst_amount) : null,
+        gst_tax_percent:    m.gst_tax_percent != null ? String(m.gst_tax_percent) : null,
+        totalPartsAmount:   m.totalPartsAmount != null ? String(m.totalPartsAmount) : (m.amount != null ? String(m.amount) : null),
+        amount:             m.amount != null ? String(m.amount) : (m.totalPartsAmount != null ? String(m.totalPartsAmount) : null),
+        remarks:            m.remarks          || '',
       })),
 
       attachments: this.documentGroup.get('attachments')?.value || [],
