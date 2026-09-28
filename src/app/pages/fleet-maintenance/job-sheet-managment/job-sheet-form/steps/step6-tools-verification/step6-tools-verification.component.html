@@ -10,20 +10,8 @@
     </p>
   </div>
 
-  <!-- Loading state -->
-  <div *ngIf="toolsLoading" class="flex justify-content-center align-items-center py-6">
-    <p-progressSpinner
-      styleClass="w-4rem h-4rem"
-      strokeWidth="4"
-      animationDuration=".8s">
-    </p-progressSpinner>
-    <span class="ml-3 text-color-secondary">
-      {{ t('info.loadingTools', 'Loading tools...') }}
-    </span>
-  </div>
-
   <!-- Tools Table (using app-sortable-filter-table) -->
-  <div *ngIf="!toolsLoading" class="compact-table-container">
+  <div class="compact-table-container">
     <app-sortable-filter-table
       [data]="toolsList"
       [columns]="tableColumns"
@@ -78,15 +66,21 @@
 
   <ng-template #quantityCol let-tool>
     <span class="font-semibold text-color">
-      {{ tool.quantity !== undefined && tool.quantity !== null ? tool.quantity : (tool.qty !== undefined && tool.qty !== null ? tool.qty : (tool.issuedQty !== undefined && tool.issuedQty !== null ? tool.issuedQty : '—')) }}
+      {{ getToolEquipmentQty(tool) }}
     </span>
   </ng-template>
 
   <ng-template #currentQtyCol let-tool>
     <span
       class="font-semibold"
-      [ngClass]="tool.isVerified && tool.currentQty !== undefined && tool.currentQty < (tool.quantity || tool.qty || 1) ? 'text-amber-600 font-bold' : 'text-color'">
-      {{ tool.currentQty !== undefined && tool.currentQty !== null ? tool.currentQty : (tool.isVerified ? (tool.verificationStatus === 'Missing' ? 0 : (tool.quantity || tool.qty || 1)) : '—') }}
+      [ngClass]="tool.isVerified && (tool.currentQty !== undefined && tool.currentQty !== null ? tool.currentQty : tool.quantity) < getToolEquipmentQty(tool) ? 'text-amber-600 font-bold' : 'text-color'">
+      {{ tool.currentQty !== undefined && tool.currentQty !== null
+        ? tool.currentQty
+        : ((getLatestVerificationHistory(tool)?.quantity) !== undefined && (getLatestVerificationHistory(tool)?.quantity) !== null
+          ? getLatestVerificationHistory(tool).quantity
+          : (tool.quantity !== undefined && tool.quantity !== null
+            ? tool.quantity
+            : '—')) }}
     </span>
   </ng-template>
 
@@ -107,6 +101,25 @@
       severity="secondary"
       [value]="t('label.pending', 'Pending')">
     </p-tag>
+  </ng-template>
+
+  <ng-template #historyCol let-tool>
+    <button
+      *ngIf="tool.verificationHistories && tool.verificationHistories.length > 0; else noHistTpl"
+      pButton
+      type="button"
+      icon="pi pi-history"
+      [label]="t('buttons.history', 'History') + ' (' + tool.verificationHistories.length + ')'"
+      class="p-button-sm p-button-outlined p-button-info"
+      [pTooltip]="t('tooltips.viewVerificationHistory', 'View Verification History')"
+      tooltipPosition="top"
+      (click)="openHistoryDialog(tool)">
+    </button>
+    <ng-template #noHistTpl>
+      <span class="text-color-secondary text-xs italic">
+        {{ t('label.noHistory', 'No history') }}
+      </span>
+    </ng-template>
   </ng-template>
 
   <!-- Tools Verification Modal Dialog -->
@@ -158,6 +171,15 @@
               [severity]="getStatusSeverity(currentTool.verificationStatus)"
               [value]="currentTool.verificationStatus || (currentTool.isVerified ? t('label.verified', 'Verified') : t('label.pending', 'Pending'))">
             </p-tag>
+            <button
+              *ngIf="currentTool.verificationHistories && currentTool.verificationHistories.length > 0"
+              pButton
+              type="button"
+              icon="pi pi-history"
+              [label]="t('buttons.history', 'History') + ' (' + currentTool.verificationHistories.length + ')'"
+              class="p-button-text p-button-info p-button-xs mt-1 block"
+              (click)="openHistoryDialog(currentTool)">
+            </button>
           </div>
         </div>
 
@@ -179,7 +201,7 @@
             <div class="meta-cell">
               <span class="meta-label">{{ t('label.equipmentQuantity', 'Equipment Quantity') }}</span>
               <div class="meta-value">
-                <span>{{ currentTool.quantity ?? currentTool.issuedQty ?? 1 }}</span>
+                <span>{{ totalToolQty }}</span>
                 <span class="text-xs text-color-secondary font-medium ml-1">
                   {{ currentTool.uom || currentTool.item?.uom || '' }}
                 </span>
@@ -353,6 +375,90 @@
           </button>
         </div>
       </div>
+    </ng-template>
+  </p-dialog>
+
+  <!-- Verification History Modal Dialog -->
+  <p-dialog
+    [(visible)]="historyDialogVisible"
+    [modal]="true"
+    [closable]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '56rem', maxWidth: '95vw' }"
+    styleClass="verification-history-dialog"
+    (onHide)="closeHistoryDialog()">
+
+    <ng-template pTemplate="header">
+      <div class="flex align-items-center gap-2">
+        <i class="pi pi-history text-primary text-xl"></i>
+        <span class="font-bold text-lg text-900">
+          {{ t('dialogs.verificationHistory', 'Verification History') }}
+        </span>
+        <span *ngIf="selectedHistoryTool" class="text-color-secondary text-sm font-normal ml-2">
+          — {{ selectedHistoryTool.item?.nameCode || selectedHistoryTool.item?.itemName || selectedHistoryTool.itemName || '—' }}
+        </span>
+      </div>
+    </ng-template>
+
+    <div class="history-dialog-content pt-2">
+      <p-table
+        [value]="selectedHistoryTool?.verificationHistories || []"
+        [rows]="5"
+        [paginator]="(selectedHistoryTool?.verificationHistories?.length || 0) > 5"
+        styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped"
+        responsiveLayout="scroll">
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="min-width: 11rem">{{ t('label.verifiedAt', 'Date & Time') }}</th>
+            <th style="min-width: 8rem" class="text-center">{{ t('label.status', 'Status') }}</th>
+            <th style="min-width: 7rem" class="text-right">{{ t('label.verifiedQty', 'Verified Qty') }}</th>
+            <th style="min-width: 7rem" class="text-right">{{ t('label.issuedQty', 'Issued Qty') }}</th>
+            <th style="min-width: 10rem">{{ t('label.verifiedBy', 'Verified By') }}</th>
+            <th style="min-width: 8rem">{{ t('label.remarks', 'Remarks') }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-hist>
+          <tr>
+            <td>
+              <span class="text-sm font-medium">{{ (hist.verifiedAt || hist.createdAt) | date:'medium' }}</span>
+            </td>
+            <td class="text-center">
+              <p-tag [severity]="getStatusSeverity(hist.verificationStatus)" [value]="hist.verificationStatus || t('label.verified', 'Verified')"></p-tag>
+            </td>
+            <td class="text-right font-bold text-color">
+              {{ hist.quantity !== undefined && hist.quantity !== null ? hist.quantity : '—' }}
+            </td>
+            <td class="text-right font-semibold text-color-secondary">
+              {{ hist.issueQty !== undefined && hist.issueQty !== null ? hist.issueQty : '—' }}
+            </td>
+            <td class="text-sm text-color">
+              {{ hist.verifiedBy || '—' }}
+            </td>
+            <td class="text-sm text-color-secondary">
+              {{ hist.remarks || '—' }}
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="6" class="text-center py-4 text-color-secondary">
+              {{ t('info.noVerificationHistory', 'No verification history recorded for this tool.') }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <button
+        pButton
+        type="button"
+        icon="pi pi-times"
+        [label]="t('buttons.close', 'Close')"
+        class="p-button-outlined p-button-secondary p-button-sm"
+        (click)="closeHistoryDialog()">
+      </button>
     </ng-template>
   </p-dialog>
 </div>
