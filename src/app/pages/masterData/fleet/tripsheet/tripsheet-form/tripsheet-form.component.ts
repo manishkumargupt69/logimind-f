@@ -30,7 +30,7 @@ export class TripsheetFormComponent implements OnInit {
   driverEndpoint = DRIVER_MASTER_ENDPOINTS.GET_ALL;
   locationEndpoint = LOCATION_ENDPOINTS.GET_ALL;
 
-  vehiclePayload = { sortBy: 'vehicleNumber', sortOrder: 'asc', filters: { ownershipType: 'Own', vehicleStatus: { codeValue: 'DNA' } } };
+  vehiclePayload = { sortBy: 'vehicleNumber', sortOrder: 'asc', filters: { ownershipType: 'Own', trailer: false, vehicleStatus: { codeValue: 'DNA' } } };
   driverPayload = { sortBy: 'nameCode', sortOrder: 'asc', filters: { status: { codeValue: 'Available' } } };
   locationPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
 
@@ -42,7 +42,7 @@ export class TripsheetFormComponent implements OnInit {
     private fb: FormBuilder,
     private router: Router,
     private tripsheetService: TripsheetService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.editForm = this.fb.group({

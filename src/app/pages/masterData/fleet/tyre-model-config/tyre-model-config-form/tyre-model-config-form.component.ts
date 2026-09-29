@@ -245,7 +245,6 @@ export class TyreModelConfigFormComponent implements OnInit {
   loadProductModels(count: number): void {
     const payload = {
       filters: {
-        product: { codeValue: 'Tyre' },
         noOfTyresWithoutStephne: count
       },
       page: 1,
