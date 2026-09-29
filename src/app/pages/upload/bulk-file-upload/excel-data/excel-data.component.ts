@@ -35,6 +35,12 @@ export class ExcelDataComponent implements OnInit {
   tableColumns: SortableFilterColumn[] = [];
   dataColumns: { field: string; header: string }[] = [];
   globalFilterFields: string[] = [];
+  isMultiSheet = false;
+  sheetNames: string[] = [];
+  activeSheet = '';
+  sheetsRawDataMap: { [sheetName: string]: any[] } = {};
+  sheetsTableDataMap: { [sheetName: string]: any[] } = {};
+  sheetCountsMap: { [sheetName: string]: { total: number; success: number; error: number } } = {};
 
   @ViewChild('dataCellTpl') dataCellTpl!: TemplateRef<any>;
   @ViewChild('statusTpl') statusTpl!: TemplateRef<any>;
@@ -65,10 +71,10 @@ export class ExcelDataComponent implements OnInit {
     this.totalRecords = state?.['totalRecords'] || 0;
     this.successCount = state?.['successCount'] || 0;
     this.errorCount = state?.['errorCount'] || 0;
-    this.parseTableData(rawData);
+    this.initSheets(rawData);
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
 
   get cellTemplates(): { [key: string]: TemplateRef<any> } {
     const map: { [key: string]: TemplateRef<any> } = {};
@@ -82,15 +88,102 @@ export class ExcelDataComponent implements OnInit {
     return map;
   }
 
-  private capitalizeFirst(text: string): string {
+  capitalizeFirst(text: string): string {
     if (!text) return text;
     return text.charAt(0).toUpperCase() + text.slice(1);
   }
 
-  parseTableData(rawData: any[]): void {
-    if (!rawData.length) return;
-    const allKeys = Object.keys(rawData[0].data);
-    const filteredKeys = allKeys.filter(key => !key.endsWith('Id'));
+  initSheets(rawData: any): void {
+    this.sheetsRawDataMap = {};
+    this.sheetsTableDataMap = {};
+    this.sheetCountsMap = {};
+    this.sheetNames = [];
+
+    if (Array.isArray(rawData)) {
+      this.isMultiSheet = false;
+      this.activeSheet = '';
+      this.loadRows(rawData);
+      return;
+    }
+
+    if (rawData && typeof rawData === 'object') {
+      this.sheetNames = Object.keys(rawData).filter(key => Array.isArray(rawData[key]));
+      this.isMultiSheet = this.sheetNames.length > 1 || !!rawData['isMultiSheet'];
+
+      this.sheetNames.forEach(sheetKey => {
+        this.sheetsRawDataMap[sheetKey] = rawData[sheetKey] || [];
+        this.prepareSheetTableData(sheetKey);
+      });
+
+      this.activeSheet = this.sheetNames[0] || '';
+      if (this.activeSheet) {
+        this.loadSheetData(this.activeSheet);
+      }
+    }
+  }
+
+  private loadRows(rawRows: any[]): void {
+    this.tableData = this.buildTableRows(rawRows);
+    this.errorRows = this.tableData.filter(r => r.errorMessage);
+    this.totalRecords = this.tableData.length;
+    this.errorCount = this.errorRows.length;
+    this.successCount = Math.max(0, this.totalRecords - this.errorCount);
+    this.buildColumns(rawRows);
+    this.selectedFilter = this.errorCount > 0 ? 'ERROR' : 'ALL';
+    this.updateFilteredData();
+  }
+
+  private prepareSheetTableData(sheetKey: string): void {
+    const rawRows = this.sheetsRawDataMap[sheetKey] || [];
+    const sortedRows = this.buildTableRows(rawRows);
+    this.sheetsTableDataMap[sheetKey] = sortedRows;
+    const errCount = sortedRows.filter(r => r.errorMessage).length;
+    const totCount = sortedRows.length;
+    const succCount = Math.max(0, totCount - errCount);
+    this.sheetCountsMap[sheetKey] = { total: totCount, success: succCount, error: errCount };
+  }
+
+  private buildTableRows(rawRows: any[]): any[] {
+    if (!rawRows || !rawRows.length) return [];
+
+    const allKeysSet = new Set<string>();
+    rawRows.forEach(item => {
+      if (item.data && typeof item.data === 'object') {
+        Object.keys(item.data).forEach(k => {
+          if (!k.endsWith('Id')) allKeysSet.add(k);
+        });
+      }
+    });
+    const filteredKeys = Array.from(allKeysSet);
+
+    const allRows = rawRows.map(item => {
+      const filteredData: any = {};
+      filteredKeys.forEach(key => {
+        filteredData[key] = item.data?.[key];
+      });
+      return {
+        ...filteredData,
+        errorMessage: item.errorMessage,
+        rowIndex: item.rowIndex
+      };
+    });
+
+    return [
+      ...allRows.filter(r => r.errorMessage),
+      ...allRows.filter(r => !r.errorMessage)
+    ];
+  }
+
+  private buildColumns(rawRows: any[]): void {
+    const allKeysSet = new Set<string>();
+    rawRows.forEach(item => {
+      if (item.data && typeof item.data === 'object') {
+        Object.keys(item.data).forEach(k => {
+          if (!k.endsWith('Id')) allKeysSet.add(k);
+        });
+      }
+    });
+    const filteredKeys = Array.from(allKeysSet);
 
     this.dataColumns = filteredKeys.map(key => ({ field: key, header: this.capitalizeFirst(key) }));
     this.globalFilterFields = [...this.dataColumns.map(c => c.field), 'errorMessage'];
@@ -123,31 +216,33 @@ export class ExcelDataComponent implements OnInit {
         getValue: (row: any) => row.errorMessage || '-'
       }
     ];
+  }
 
-    const allRows = rawData.map(item => {
-      const filteredData: any = {};
-      filteredKeys.forEach(key => { filteredData[key] = item.data[key]; });
-      return { ...filteredData, errorMessage: item.errorMessage, rowIndex: item.rowIndex };
-    });
+  loadSheetData(sheetKey: string): void {
+    if (this.editingCell) {
+      this.cancelInlineEdit();
+    }
+    this.stagedBatchRows = [];
+    this.activeSheet = sheetKey;
 
-    this.tableData = [
-      ...allRows.filter(r => r.errorMessage),
-      ...allRows.filter(r => !r.errorMessage)
-    ];
+    this.tableData = this.sheetsTableDataMap[sheetKey] || [];
     this.errorRows = this.tableData.filter(r => r.errorMessage);
-    this.totalRecords = this.totalRecords || this.tableData.length;
-    this.errorCount = this.errorRows.length;
-    this.successCount = Math.max(0, this.totalRecords - this.errorCount);
+    const counts = this.sheetCountsMap[sheetKey] || { total: 0, success: 0, error: 0 };
+    this.totalRecords = counts.total;
+    this.errorCount = counts.error;
+    this.successCount = counts.success;
 
-    // Default to ERROR tab if errors exist, otherwise ALL
+    const rawRows = this.sheetsRawDataMap[sheetKey] || [];
+    this.buildColumns(rawRows);
     this.selectedFilter = this.errorCount > 0 ? 'ERROR' : 'ALL';
     this.updateFilteredData();
   }
 
   get exportFileName(): string {
-    if (this.selectedFilter === 'SUCCESS') return 'excel-upload-valid-data';
-    if (this.selectedFilter === 'ERROR') return 'excel-upload-error-data';
-    return 'excel-upload-all-data';
+    const sheetPrefix = this.isMultiSheet && this.activeSheet ? `${this.activeSheet}-` : '';
+    if (this.selectedFilter === 'SUCCESS') return `${sheetPrefix}excel-upload-valid-data`;
+    if (this.selectedFilter === 'ERROR') return `${sheetPrefix}excel-upload-error-data`;
+    return `${sheetPrefix}excel-upload-all-data`;
   }
 
   setFilter(filter: 'ALL' | 'SUCCESS' | 'ERROR'): void {
@@ -175,14 +270,27 @@ export class ExcelDataComponent implements OnInit {
   }
 
   onDelete(row: any): void {
-    const payload = { rowIndexes: [row.rowIndex] };
+    const payload: any = { rowIndexes: [row.rowIndex] };
+    if (this.isMultiSheet && this.activeSheet) {
+      payload.sheetName = this.activeSheet;
+    }
     this.uploadService.deleteTempData(this.tempId, payload).subscribe({
       next: (res: any) => {
         this.tableData = this.tableData.filter(r => r.rowIndex !== row.rowIndex);
+        if (this.isMultiSheet && this.activeSheet) {
+          this.sheetsTableDataMap[this.activeSheet] = this.tableData;
+        }
         this.errorRows = this.tableData.filter(r => r.errorMessage);
         this.totalRecords = Math.max(0, this.totalRecords - 1);
         this.errorCount = Math.max(0, this.errorCount - 1);
         this.successCount = Math.max(0, this.totalRecords - this.errorCount);
+        if (this.isMultiSheet && this.activeSheet) {
+          this.sheetCountsMap[this.activeSheet] = {
+            total: this.totalRecords,
+            success: this.successCount,
+            error: this.errorCount
+          };
+        }
         this.updateFilteredData();
         this.utilityService.showSuccess(res?.message);
       },
@@ -196,9 +304,16 @@ export class ExcelDataComponent implements OnInit {
       this.tableData[tIdx] = { ...updatedRow };
       this.tableData = [...this.tableData]; // update reference to trigger signal in child table
     }
+    this.sheetsTableDataMap[this.activeSheet] = this.tableData;
     this.errorRows = this.tableData.filter(r => r.errorMessage);
     this.errorCount = this.errorRows.length;
     this.successCount = this.tableData.filter(r => !r.errorMessage).length;
+    this.totalRecords = this.tableData.length;
+    this.sheetCountsMap[this.activeSheet] = {
+      total: this.totalRecords,
+      success: this.successCount,
+      error: this.errorCount
+    };
     this.updateFilteredData();
   }
 
@@ -219,9 +334,12 @@ export class ExcelDataComponent implements OnInit {
     const row = this.errorRows[this.currentErrorIndex];
     const { errorMessage, rowIndex, ..._ } = row;
 
-    const payload = {
+    const payload: any = {
       rows: [{ rowIndex, data: { ...this.dialogEditBuffer } }]
     };
+    if (this.isMultiSheet && this.activeSheet) {
+      payload.sheetName = this.activeSheet;
+    }
 
     this.isDialogSaving = true;
 
@@ -275,7 +393,10 @@ export class ExcelDataComponent implements OnInit {
   // ── Delete inside dialog ──────────────────────────────────
   onDialogDelete(): void {
     const row = this.errorRows[this.currentErrorIndex];
-    const payload = { rowIndexes: [row.rowIndex] };
+    const payload: any = { rowIndexes: [row.rowIndex] };
+    if (this.isMultiSheet && this.activeSheet) {
+      payload.sheetName = this.activeSheet;
+    }
 
     this.isDialogSaving = true;
 
@@ -286,10 +407,16 @@ export class ExcelDataComponent implements OnInit {
 
         // remove from tableData and errorRows
         this.tableData = this.tableData.filter(r => r.rowIndex !== row.rowIndex);
+        this.sheetsTableDataMap[this.activeSheet] = this.tableData;
         this.errorRows = this.tableData.filter(r => r.errorMessage);
         this.totalRecords = Math.max(0, this.totalRecords - 1);
         this.errorCount = Math.max(0, this.errorCount - 1);
         this.successCount = Math.max(0, this.totalRecords - this.errorCount);
+        this.sheetCountsMap[this.activeSheet] = {
+          total: this.totalRecords,
+          success: this.successCount,
+          error: this.errorCount
+        };
         this.updateFilteredData();
 
         if (this.errorRows.length === 0) {
@@ -439,8 +566,17 @@ export class ExcelDataComponent implements OnInit {
         try {
           const buffer = new Uint8Array(e.target.result);
           const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
-          const sheetName = workbook.SheetNames[0];
-          const sheet = workbook.Sheets[sheetName];
+
+          let targetSheetName = workbook.SheetNames[0];
+          if (this.isMultiSheet && this.activeSheet) {
+            const matchingName = workbook.SheetNames.find(
+              name => name.trim().toLowerCase() === this.activeSheet.trim().toLowerCase()
+            );
+            if (matchingName) {
+              targetSheetName = matchingName;
+            }
+          }
+          const sheet = workbook.Sheets[targetSheetName];
           const rawRows: any[] = XLSX.utils.sheet_to_json(sheet, { raw: false, defval: '' });
 
           if (!rawRows.length) {
@@ -527,9 +663,12 @@ export class ExcelDataComponent implements OnInit {
     if (!this.stagedBatchRows.length || this.isSavingStaged) return;
 
     this.isSavingStaged = true;
-    const payload = {
+    const payload: any = {
       rows: this.stagedBatchRows.map(b => ({ rowIndex: b.rowIndex, data: b.data }))
     };
+    if (this.isMultiSheet && this.activeSheet) {
+      payload.sheetName = this.activeSheet;
+    }
 
     this.uploadService.updateTempData(payload, this.tempId).subscribe({
       next: (res: any) => {
@@ -552,11 +691,18 @@ export class ExcelDataComponent implements OnInit {
           }
         });
 
+        this.sheetsTableDataMap[this.activeSheet] = this.tableData;
         this.stagedBatchRows = [];
         this.tableData = [...this.tableData];
         this.errorRows = this.tableData.filter(r => r.errorMessage);
         this.errorCount = this.errorRows.length;
         this.successCount = this.tableData.filter(r => !r.errorMessage).length;
+        this.totalRecords = this.tableData.length;
+        this.sheetCountsMap[this.activeSheet] = {
+          total: this.totalRecords,
+          success: this.successCount,
+          error: this.errorCount
+        };
         this.updateFilteredData();
 
         this.utilityService.showSuccess(res?.message || 'Fixed errors submitted successfully.');
@@ -617,4 +763,4 @@ export class ExcelDataComponent implements OnInit {
     return undefined;
   }
 
-}
+}
