@@ -5,9 +5,8 @@
       <label for="stockTransferDate" class="form-label">{{ t('label.stockTransferDate', 'Stock Transfer Date') }} <span style="color: black">*</span></label>
       <p-datepicker id="stockTransferDate" appendTo="body" formControlName="stockTransferDate" dateFormat="dd-M-yy"
         [placeholder]="t('placeholder.selectDate', 'Select Date')" class="w-full"
-        [showOnFocus]="false" [readonlyInput]="headerReadOnly" [showIcon]="true" [disabled]="headerReadOnly" [style]="{
-                            'width': '100%'
-                            }">
+        [showOnFocus]="false" [readonlyInput]="headerReadOnly" [showIcon]="true" [disabled]="headerReadOnly"
+        [style]="{'width': '100%'}">
       </p-datepicker>
     </div>
 
@@ -27,120 +26,218 @@
       </p-datepicker>
     </div>
 
+    <!-- From Location -->
     <div class="form-field col-span-3">
       <label for="fromLocationId" class="form-label">{{ t('label.fromLocation', 'From Location') }} <span style="color: black">*</span></label>
-      <p-dropdown formControlName="fromLocationId" [options]="fromBranchOptions" optionLabel="label" optionValue="value"
-        [placeholder]="t('placeholder.selectFromLocation', 'Select From Location')" class="form-dropdown col-span-3"
-        [readonly]="headerReadOnly" [disabled]="headerReadOnly" (onFilter)=" onBranchDropdownTypeahead($event,'from')" filter="true"
-        [showClear]="!headerReadOnly"></p-dropdown>
+      <app-lazy-dropdown
+        id="fromLocationId"
+        [endpoint]="locationEndpoint"
+        [payload]="locationPayload"
+        optionLabel="nameCode"
+        optionValue="id"
+        labelField="nameCode"
+        [placeholder]="t('placeholder.selectFromLocation', 'Select From Location')"
+        [readonly]="headerReadOnly"
+        [disabled]="headerReadOnly"
+        [selectedOptionData]="fromLocationSelectedOption"
+        formControlName="fromLocationId"
+        (optionSelect)="onFromLocationSelect($event)">
+      </app-lazy-dropdown>
     </div>
 
+    <!-- From Store -->
     <div class="col-span-3 form-field">
       <label for="fromStoreId" class="form-label">{{ t('label.fromStore', 'From Store') }} <span style="color: black">*</span></label>
-      <p-dropdown formControlName="fromStoreId" [options]="fromStoreOptions" optionLabel="label" optionValue="value"
-        [placeholder]="t('placeholder.selectFromStore', 'Select from store')" [showClear]="!headerReadOnly" (onFilter)="onFromStoreDropdownTypeahead($event)"
-        filter="true" [readonly]="headerReadOnly" [disabled]="headerReadOnly" class=" form-dropdown col-span-3"></p-dropdown>
-
+      <app-lazy-dropdown
+        id="fromStoreId"
+        [endpoint]="storeEndpoint"
+        [payload]="fromStorePayload"
+        optionLabel="storeName"
+        optionValue="id"
+        labelField="storeName"
+        [placeholder]="t('placeholder.selectFromStore', 'Select from store')"
+        [readonly]="headerReadOnly"
+        [disabled]="headerReadOnly"
+        [selectedOptionData]="fromStoreSelectedOption"
+        formControlName="fromStoreId">
+      </app-lazy-dropdown>
     </div>
 
+    <!-- To Location -->
     <div class="form-field col-span-3">
       <label for="toLocationId" class="form-label">{{ t('label.toLocation', 'To Location') }} <span style="color: black">*</span></label>
-      <p-dropdown formControlName="toLocationId" [options]="toBranchOptions" optionLabel="label" optionValue="value"
-        [readonly]="headerReadOnly" [disabled]="headerReadOnly" [placeholder]="t('placeholder.selectToLocation', 'Select To Location')"
-        class="form-dropdown col-span-3" (onFilter)="onBranchDropdownTypeahead($event,'to')" filter="true"
-        [showClear]="!headerReadOnly"></p-dropdown>
+      <app-lazy-dropdown
+        id="toLocationId"
+        [endpoint]="locationEndpoint"
+        [payload]="locationPayload"
+        optionLabel="nameCode"
+        optionValue="id"
+        labelField="nameCode"
+        [placeholder]="t('placeholder.selectToLocation', 'Select To Location')"
+        [readonly]="headerReadOnly"
+        [disabled]="headerReadOnly"
+        [selectedOptionData]="toLocationSelectedOption"
+        formControlName="toLocationId"
+        (optionSelect)="onToLocationSelect($event)">
+      </app-lazy-dropdown>
     </div>
 
+    <!-- To Store -->
     <div class="col-span-3 form-field">
-      <label for="toStoreId" class="form-label">{{ t('label.toStore', 'To Store') }} <span style="color: black"></span></label>
-      <p-dropdown formControlName="toStoreId" [options]="toStoreOptions" optionLabel="label" optionValue="value"
-        [placeholder]="t('placeholder.selectToStore', 'Select to store')" [showClear]="!headerReadOnly" class="form-dropdown col-span-3"
-        [readonly]="headerReadOnly" [disabled]="headerReadOnly" (onFilter)="onToStoreDropdownTypeahead($event)"
-        filter="true"></p-dropdown>
+      <label for="toStoreId" class="form-label">{{ t('label.toStore', 'To Store') }}</label>
+      <app-lazy-dropdown
+        id="toStoreId"
+        [endpoint]="storeEndpoint"
+        [payload]="toStorePayload"
+        optionLabel="storeName"
+        optionValue="id"
+        labelField="storeName"
+        [placeholder]="t('placeholder.selectToStore', 'Select to store')"
+        [readonly]="headerReadOnly"
+        [disabled]="headerReadOnly"
+        [selectedOptionData]="toStoreSelectedOption"
+        formControlName="toStoreId">
+      </app-lazy-dropdown>
     </div>
 
+    <!-- Item Group -->
     <div class="form-field col-span-3">
-      <label for="itemGroupId" class="form-label">{{ t('label.itemGroup', 'Item Group') }} <span style="color: black">*</span></label>
-      <p-dropdown formControlName="itemGroupId" [options]="itemGroupOptions"
-        [readonly]="headerReadOnly" [disabled]="headerReadOnly" optionLabel="label" optionValue="value"
-        [placeholder]="t('placeholder.selectItemGroup', 'Select Item Group')" class="form-dropdown col-span-3"
-        (onFilter)="onItemGroupDropdownTypeahead($event)" filter="true" [showClear]="!headerReadOnly"></p-dropdown>
+      <label for="itemGroupId" class="form-label">{{ t('label.itemGroup', 'Item Group') }}</label>
+      <app-lazy-dropdown
+        id="itemGroupId"
+        [endpoint]="itemGroupEndpoint"
+        [payload]="itemGroupPayload"
+        optionLabel="nameCode"
+        optionValue="id"
+        labelField="nameCode"
+        [placeholder]="t('placeholder.selectItemGroup', 'Select Item Group')"
+        [readonly]="headerReadOnly"
+        [disabled]="headerReadOnly"
+        [selectedOptionData]="itemGroupSelectedOption"
+        formControlName="itemGroupId"
+        (optionSelect)="onItemGroupSelect($event)">
+      </app-lazy-dropdown>
     </div>
 
     <div class="form-field col-span-3">
       <label for="reason" class="form-label">{{ t('label.reason', 'Reason') }}</label>
-      <input id="reason" pInputTextarea formControlName="reason" rows="3" cols="30" [placeholder]="t('placeholder.enterReason', 'Enter Reason')"
-        pInputText [readonly]="headerReadOnly" class="w-full" />
+      <input id="reason" pInputText formControlName="reason"
+        [placeholder]="t('placeholder.enterReason', 'Enter Reason')"
+        [readonly]="headerReadOnly" class="w-full" />
     </div>
 
     <div class="form-field col-span-3">
       <label for="remarks" class="form-label">{{ t('label.remarks', 'Remarks') }}</label>
-      <input id="remarks" pInputTextarea formControlName="remarks" rows="3" cols="30" [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
-        pInputText [readonly]="headerReadOnly" class="w-full" />
+      <input id="remarks" pInputText formControlName="remarks"
+        [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
+        [readonly]="headerReadOnly" class="w-full" />
     </div>
   </div>
 
-
-
+  <!-- ── Stock Transfer Details Section ─────────────────────────────────── -->
   <div class="tabular-field-container mt-8">
-    <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
-      (click)="toggleTabularVisibility('lines')">
+    <div class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer" (click)="toggleTabularVisibility('lines')">
       <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
         <i class="pi" [ngClass]="tabularVisibility['lines'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
         <span>{{ t('label.stockTransferDetails', 'Stock Transfer Details') }}</span>
-        <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['lines'] ? 'pi-eye-slash' : 'pi-eye'"></i>
+        <i class="pi" [ngClass]="tabularVisibility['lines'] ? 'pi-eye-slash' : 'pi-eye'"></i>
       </div>
     </div>
-    <div *ngIf="!isReadOnly && tabularVisibility['lines'] && !isDispatch && !isReceive" class="tabular-input-form"
-      [formGroup]="stockTransferDetailsForm">
+
+    <!-- Detail Input Form (add/edit mode, not dispatch/receive) -->
+    <div *ngIf="!isReadOnly && tabularVisibility['lines'] && !isDispatch && !isReceive"
+      class="tabular-input-form" [formGroup]="stockTransferDetailsForm">
+
       <div class="form-field col-span-3">
-        <label for="itemSubGroupId" class="form-label">{{ t('label.itemSubGroup', 'Item Sub Group') }} <span style="color: black">*</span></label>
-        <p-dropdown formControlName="itemSubGroupId" [options]="itemSubGroupOptions" [readonly]="isReadOnly"
-          optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectItemSubGroup', 'Select Item Sub Group')" class="form-dropdown col-span-3"
-          (onFilter)="onItemSubGroupDropdownTypeahead($event)" filter="true" [showClear]="true"></p-dropdown>
+        <label class="form-label">{{ t('label.itemSubGroup', 'Item Sub Group') }} <span style="color: black">*</span></label>
+        <app-lazy-dropdown
+          id="detailItemSubGroupId"
+          [endpoint]="itemSubGroupEndpoint"
+          [payload]="itemSubGroupPayload"
+          optionLabel="nameCode"
+          optionValue="id"
+          labelField="nameCode"
+          [placeholder]="t('placeholder.selectItemSubGroup', 'Select Item Sub Group')"
+          [selectedOptionData]="itemSubGroupSelectedOption"
+          formControlName="itemSubGroupId"
+          (optionSelect)="onItemSubGroupSelect($event); itemSubGroupSelectedOption = $event">
+        </app-lazy-dropdown>
       </div>
+
       <div class="form-field col-span-3">
-        <label for="itemId" class="form-label">{{ t('label.item', 'Item') }} <span style="color: black">*</span></label>
-        <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="itemId" [options]="itemOptions"
-          optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectItem', 'Select Item')" class="w-full" filter="true"
-          (onFilter)="onItemDropdownTypeahead($event)" [showClear]="true"></p-dropdown>
+        <label class="form-label">{{ t('label.item', 'Item') }} <span style="color: black">*</span></label>
+        <app-lazy-dropdown
+          id="detailItemId"
+          [endpoint]="itemEndpoint"
+          [payload]="itemPayload"
+          optionLabel="nameCode"
+          optionValue="id"
+          labelField="nameCode"
+          [placeholder]="t('placeholder.selectItem', 'Select Item')"
+          [selectedOptionData]="itemSelectedOption"
+          formControlName="itemId"
+          (optionSelect)="onItemSelect($event); itemSelectedOption = $event">
+        </app-lazy-dropdown>
       </div>
+
       <div class="form-field col-span-3">
         <label for="uom" class="form-label">{{ t('label.uom', 'UOM') }}</label>
-        <input id="uom" type="text" pInputText formControlName="uom" [placeholder]="t('placeholder.enterUom', 'Enter UOM')" class="w-full" readonly />
+        <input id="uom" type="text" pInputText formControlName="uom"
+          [placeholder]="t('placeholder.enterUom', 'Enter UOM')" class="w-full" readonly />
       </div>
+
       <div class="form-field col-span-3">
-        <label for="stockStatusId" class="form-label">{{ t('label.stockStatus', 'Stock Status') }} <span style="color: black">*</span></label>
-        <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="stockStatusId"
-          [options]="itemStatusOptions" optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectStockStatus', 'Select Stock Status')"
-          class="w-full" (onFilter)="onItemStatusDropdownTypeahead($event)" filter="true"
-          [showClear]="true"></p-dropdown>
+        <label class="form-label">{{ t('label.stockStatus', 'Stock Status') }} <span style="color: black">*</span></label>
+        <app-lazy-dropdown
+          id="detailStockStatusId"
+          [endpoint]="stockStatusEndpoint"
+          [payload]="stockStatusPayload"
+          optionLabel="nameCode"
+          optionValue="id"
+          labelField="nameCode"
+          [placeholder]="t('placeholder.selectStockStatus', 'Select Stock Status')"
+          [selectedOptionData]="stockStatusSelectedOption"
+          formControlName="stockStatusId"
+          (optionSelect)="stockStatusSelectedOption = $event">
+        </app-lazy-dropdown>
       </div>
+
       <div class="form-field col-span-3">
-        <label for="inventoryStatusId" class="form-label">{{ t('label.inventoryStatus', 'Inventory Status') }} <span style="color: black">*</span></label>
-        <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="inventoryStatusId"
-          [options]="inventoryOptions" optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectInventoryStatus', 'Select Inventory Status')"
-          class="w-full" (onFilter)="onInventoryStatusDropdownTypeahead($event)" filter="true"
-          [showClear]="true"></p-dropdown>
+        <label class="form-label">{{ t('label.inventoryStatus', 'Inventory Status') }} <span style="color: black">*</span></label>
+        <app-lazy-dropdown
+          id="detailInventoryStatusId"
+          [endpoint]="inventoryStatusEndpoint"
+          [payload]="inventoryStatusPayload"
+          optionLabel="nameCode"
+          optionValue="id"
+          labelField="nameCode"
+          [placeholder]="t('placeholder.selectInventoryStatus', 'Select Inventory Status')"
+          [selectedOptionData]="inventoryStatusSelectedOption"
+          formControlName="inventoryStatusId"
+          (optionSelect)="inventoryStatusSelectedOption = $event">
+        </app-lazy-dropdown>
       </div>
+
       <div class="form-field col-span-3">
         <label for="availableQty" class="form-label">{{ t('label.availableQty', 'Available Qty') }} <span style="color: black">*</span></label>
         <input id="availableQty" type="number" readonly pInputText formControlName="availableQty"
           [placeholder]="t('placeholder.enterAvailableQty', 'Enter Available Qty')" class="w-full" />
       </div>
+
       <div class="form-field col-span-3">
         <label for="requestedQty" class="form-label">{{ t('label.requestQty', 'Request Qty') }} <span style="color: black">*</span></label>
-        <input id="requestedQty" type="number" pInputText formControlName="requestedQty" [placeholder]="t('placeholder.enterRequestQty', 'Enter Request Qty')"
-          class="w-full" />
+        <input id="requestedQty" type="number" pInputText formControlName="requestedQty"
+          [placeholder]="t('placeholder.enterRequestQty', 'Enter Request Qty')" class="w-full" />
       </div>
+
       <div class="col-span-3">
         <div class="form-actions">
-          <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-success"
+          <button pButton type="button" class="p-button p-button-success"
             [disabled]="stockTransferDetailsForm.invalid"
             (click)="DetailsEditIndex !== null ? updateStockTransferDetail() : addStockTransferDetail()">
-            {{ DetailsEditIndex !== null ? (t('buttons.update', 'Update')) : (t('buttons.add', 'Add')) }}
+            {{ DetailsEditIndex !== null ? t('buttons.update', 'Update') : t('buttons.add', 'Add') }}
           </button>
-          <button *ngIf="!isReadOnly && DetailsEditIndex !== null" pButton type="button"
+          <button *ngIf="DetailsEditIndex !== null" pButton type="button"
             class="p-button p-button-secondary ml-2" (click)="cancelStockTransferDetailEdit()">
             {{ t('buttons.cancel', 'Cancel') }}
           </button>
@@ -148,80 +245,92 @@
       </div>
     </div>
 
+    <!-- Details Table (sortable-filter-table) -->
     <div class="tabular-table-container mt-4">
-      <p-table [value]="lines.controls">
-        <ng-template pTemplate="header">
-          <tr>
-            <th>{{ t('label.srNo', 'Sr No') }}</th>
-            <th>{{ t('label.itemSubGroup', 'Item Sub Group') }}</th>
-            <th>{{ t('label.item', 'Item') }}</th>
-            <th>{{ t('label.uom', 'UOM') }}</th>
-            <th>{{ t('label.stockStatus', 'Stock Status') }}</th>
-            <th>{{ t('label.inventoryStatus', 'Inventory Status') }}</th>
-            <th>{{ t('label.availableQty', 'Available Qty') }}</th>
-            <th>{{ t('label.requestQty', 'Request Qty') }}</th>
-            <th *ngIf="isDispatch || isReceive">{{ t('label.dispatchQty', 'Dispatch Qty') }}</th>
-            <th *ngIf="isReceive">{{ t('label.receiveQty', 'Receive Qty') }}</th>
-            <th>{{ t('label.serialNo', 'Serial No') }}</th>
-            <th *ngIf="!isDispatch && !isReceive">{{ t('label.actions', 'Actions') }}</th>
-          </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-detail let-i="rowIndex">
-          <tr [formGroup]="detail">
-            <td>{{ detail.value.srNo }}</td>
-            <td>{{ detail?.value?.itemSubGroup?.nameCode || getItemSubGroupLabel(detail.value.itemSubGroupId) }}</td>
-            <td>{{ detail.value.itemLabel || getItemLabel(detail.value.itemId) }}</td>
-            <td>{{ detail.value.uom }}</td>
-            <td>{{ getItemStatusLabel(detail.value.stockStatusId) }}</td>
-            <td>{{ detail?.value?.inventoryStatus?.nameCode || getInventoryStatusLabel(detail.value.inventoryStatusId) }}</td>
-            <td>{{ detail.value.availableQty }}</td>
-            <td>{{ detail.value.requestedQty }}</td>
-            <td *ngIf="isDispatch || isReceive"><input formControlName="dispatchedQty" class="tableInput" type="number"
-                [readonly]="isReadOnly || isReceive" /></td>
-            <td *ngIf="isReceive"><input formControlName="receivedQty" class="tableInput" type="number" /></td>
-            <td>
-              <ng-container *ngIf="isSerialRequired(detail)">
-                <button pButton type="button" class="p-button p-button-sm p-button-info" (click)="openSerialDialog(i)"
-                  [disabled]="!detail.get('requestedQty')?.value">
-                  {{ t('buttons.addSerialNumbers', 'Add Serial Numbers') }}
-                </button>
-                <div *ngIf="detail.value.serialNo && detail.value.serialNo.length > 0">
-                  <span
-                    [ngClass]="{'text-red-500 font-bold': detail.value.serialNo.length !== (isDispatch ? detail.value.dispatchedQty : (isReceive ? detail.value.receivedQty : detail.value.requestedQty))}">
-                    {{ detail.value.serialNo.length || 0 }} /
-                    {{ isDispatch ? detail.value.dispatchedQty : (isReceive ? detail.value.receivedQty :
-                    detail.value.requestedQty) }}
-                  </span>
-                  <span
-                    *ngIf="detail.value.serialNo.length !== (isDispatch ? detail.value.dispatchedQty : (isReceive ? detail.value.receivedQty : detail.value.requestedQty))"
-                    class="text-red-500 ml-1 font-semibold">Count mismatch</span>
-                  <span *ngIf="isReceive && getMismatchedSerialsForLine(detail).length > 0"
-                    class="text-amber-600 font-semibold block text-xs mt-1">
-                    <i class="pi pi-exclamation-triangle mr-0.5"></i>{{ t('label.serialNotInDispatchList', 'Serial not in dispatch list') }}
-                  </span>
-                </div>
-              </ng-container>
-            </td>
-            <td>
-              <div *ngIf="!isReadOnly" class="action-btn-group">
-                <button pButton *ngIf="!isDispatch && !isReceive" type="button" class="action-btn action-btn-blue"
-                  (click)="editStockTransferDetail(i)"><i class="pi pi-pencil"></i></button>
-                <button pButton *ngIf="!isDispatch && !isReceive" type="button" class="action-btn action-btn-red"
-                  (click)="deleteStockTransferDetail(i)"><i class="pi pi-trash"></i></button>
-              </div>
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
+
+      <!-- Cell templates for inline editable cells (dispatch/receive qty) and serial -->
+      <ng-template #dispatchedQtyTpl let-row>
+        <ng-container *ngIf="isDispatch || isReceive">
+          <input [ngModel]="row.dispatchedQty"
+            (ngModelChange)="getLineControl(row).patchValue({dispatchedQty: $event})"
+            class="tableInput" type="number"
+            [readonly]="isReadOnly || isReceive" />
+        </ng-container>
+        <span *ngIf="!isDispatch && !isReceive">{{ row.dispatchedQty }}</span>
+      </ng-template>
+
+      <ng-template #receivedQtyTpl let-row>
+        <input [ngModel]="row.receivedQty"
+          (ngModelChange)="getLineControl(row).patchValue({receivedQty: $event})"
+          class="tableInput" type="number" />
+      </ng-template>
+
+      <ng-template #serialNoTpl let-row>
+        <ng-container *ngIf="isSerialRequired({ value: row })">
+          <button pButton type="button" class="p-button p-button-sm p-button-info"
+            (click)="openSerialDialog(row._idx)"
+            [disabled]="!row.requestedQty">
+            {{ t('buttons.addSerialNumbers', 'Add Serial Numbers') }}
+          </button>
+          <div *ngIf="row.serialNo && row.serialNo.length > 0" class="mt-1">
+            <span [ngClass]="{'text-red-500 font-bold': row.serialNo.length !== (isDispatch ? row.dispatchedQty : (isReceive ? row.receivedQty : row.requestedQty))}">
+              {{ row.serialNo.length || 0 }} /
+              {{ isDispatch ? row.dispatchedQty : (isReceive ? row.receivedQty : row.requestedQty) }}
+            </span>
+            <span
+              *ngIf="row.serialNo.length !== (isDispatch ? row.dispatchedQty : (isReceive ? row.receivedQty : row.requestedQty))"
+              class="text-red-500 ml-1 font-semibold">Count mismatch</span>
+            <span *ngIf="isReceive && getMismatchedSerialsForLine({ value: row }).length > 0"
+              class="text-amber-600 font-semibold block text-xs mt-1">
+              <i class="pi pi-exclamation-triangle mr-0.5"></i>{{ t('label.serialNotInDispatchList', 'Serial not in dispatch list') }}
+            </span>
+          </div>
+        </ng-container>
+      </ng-template>
+
+      <!-- Action column template (edit/delete buttons) -->
+      <ng-template #actionTpl let-row>
+        <div *ngIf="!isReadOnly && !isDispatch && !isReceive" class="action-btn-group">
+          <button pButton type="button" class="action-btn action-btn-blue"
+            (click)="editStockTransferDetail(row._idx)">
+            <i class="pi pi-pencil"></i>
+          </button>
+          <button pButton type="button" class="action-btn action-btn-red"
+            (click)="deleteStockTransferDetail(row._idx)">
+            <i class="pi pi-trash"></i>
+          </button>
+        </div>
+      </ng-template>
+
+      <app-sortable-filter-table
+        [data]="linesTableData"
+        [columns]="linesColumns"
+        [rowsVisible]="8"
+        [actionTemplate]="!isDispatch && !isReceive && !isReadOnly ? actionTpl : null"
+        [actionHeader]="t('label.actions', 'Actions')"
+        [frozenActionColumn]="true"
+        [cellTemplates]="{
+        dispatchedQty: dispatchedQtyTpl,
+        receivedQty: receivedQtyTpl,
+        serialNo: serialNoTpl
+        }">
+      </app-sortable-filter-table>
     </div>
   </div>
+
   <div *ngIf="serialDialogVisible" class="modal-backdrop">
-    <app-serial-no-dialog [visible]="serialDialogVisible" [title]="t('dialogs.addSerialNumbers', 'Add Serial Numbers')" [serialQty]="serialQty"
-      [initialSerials]="initialSerials" [readonly]="isReadOnly" (onClose)="closeSerialDialog()"
+    <app-serial-no-dialog
+      [visible]="serialDialogVisible"
+      [title]="t('dialogs.addSerialNumbers', 'Add Serial Numbers')"
+      [serialQty]="serialQty"
+      [initialSerials]="initialSerials"
+      [readonly]="isReadOnly"
+      (onClose)="closeSerialDialog()"
       (onSave)="saveSerials($event)">
     </app-serial-no-dialog>
   </div>
 </form>
+
 <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-end gap-2">
   <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
     <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
@@ -233,28 +342,31 @@
   </div>
 
   <div class="sticky-actions-right flex gap-2">
-    <!-- Save/Update/Submit for normal mode -->
-    <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly && !isDispatch && !isReceive"
-      [disabled]="isSaveDisabled || isDispatch || isReceive" (click)="onSubmitStockTransfer()">
-      <i class="pi pi-save mr-1"></i>{{ isEditMode ? (t('buttons.update', 'Update')) : (t('buttons.save', 'Save')) }}
+    <button pButton type="button" class="p-button p-button-primary"
+      *ngIf="!isReadOnly && !isDispatch && !isReceive"
+      [disabled]="isSaveDisabled" (click)="onSubmitStockTransfer()">
+      <i class="pi pi-save mr-1"></i>{{ isEditMode ? t('buttons.update', 'Update') : t('buttons.save', 'Save') }}
     </button>
-    <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly && !isDispatch && !isReceive"
+    <button pButton type="button" class="p-button p-button-primary"
+      *ngIf="!isReadOnly && !isDispatch && !isReceive"
       [disabled]="isSaveDisabled" (click)="isSubmitDialogVisible = true">
       <i class="pi pi-send mr-1"></i>{{ t('buttons.submit', 'Submit') }}
     </button>
-    <!-- Dispatch buttons -->
-    <button pButton type="button" class="p-button p-button-primary" *ngIf="isDispatch && !isReadOnly"
+    <button pButton type="button" class="p-button p-button-primary"
+      *ngIf="isDispatch && !isReadOnly"
       [disabled]="lines.length === 0" (click)="onDispatchStockTransfer()">
       <i class="pi pi-send mr-1"></i>{{ t('buttons.dispatch', 'Dispatch') }}
     </button>
-    <button pButton type="button" class="p-button p-button-primary" *ngIf="isReceive && !isReadOnly"
+    <button pButton type="button" class="p-button p-button-primary"
+      *ngIf="isReceive && !isReadOnly"
       [disabled]="lines.length === 0" (click)="onReceiveStockTransfer()">
       <i class="pi pi-save mr-1"></i>{{ t('buttons.receive', 'Receive') }}
     </button>
   </div>
 
-  <p-dialog [header]="t('dialogs.confirmation', 'Confirmation')" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
-    [style]="{width: '400px'}">
+  <!-- Submit confirmation dialog -->
+  <p-dialog [header]="t('dialogs.confirmation', 'Confirmation')"
+    [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false" [style]="{width: '400px'}">
     <div class="pi pi-exclamation-triangle">{{ t('dialogs.submitFormConfirmation', 'Are you sure you want to submit this form ?') }}</div>
     <div class="flex justify-end gap-4 mt-6">
       <button pButton type="button" [label]="t('buttons.no', 'No')" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
@@ -262,8 +374,9 @@
     </div>
   </p-dialog>
 
-  <p-dialog [header]="t('dialogs.serialMismatchWarning', 'Serial Number Discrepancy Warning')" [(visible)]="isReceiveSerialMismatchDialogVisible"
-    [modal]="true" [closable]="true" [style]="{width: '520px'}">
+  <!-- Serial mismatch warning dialog -->
+  <p-dialog [header]="t('dialogs.serialMismatchWarning', 'Serial Number Discrepancy Warning')"
+    [(visible)]="isReceiveSerialMismatchDialogVisible" [modal]="true" [closable]="true" [style]="{width: '520px'}">
     <div class="flex flex-col gap-4 p-2">
       <div class="flex items-start gap-3 p-3 bg-amber-50 rounded-lg border border-amber-200">
         <i class="pi pi-exclamation-triangle text-amber-600 text-2xl mt-0.5"></i>
@@ -276,7 +389,6 @@
           </p>
         </div>
       </div>
-
       <div class="max-h-60 overflow-y-auto space-y-3">
         <div *ngFor="let item of mismatchedSerialsList" class="p-3 bg-gray-50 rounded-md border border-gray-200">
           <div class="font-medium text-gray-800 text-sm mb-1">
@@ -286,23 +398,22 @@
             {{ t('label.mismatchedSerials', 'Entered Serial(s) not in dispatch list:') }}
           </div>
           <div class="flex flex-wrap gap-1 mb-2">
-            <span *ngFor="let s of item.serials" class="px-2 py-0.5 bg-red-100 text-red-800 rounded text-xs font-mono font-bold border border-red-300">
+            <span *ngFor="let s of item.serials"
+              class="px-2 py-0.5 bg-red-100 text-red-800 rounded text-xs font-mono font-bold border border-red-300">
               {{ s }}
             </span>
           </div>
         </div>
       </div>
-
       <p class="text-sm font-semibold text-gray-700 m-0">
         {{ t('dialogs.confirmReceiveAnyway', 'Are you sure you want to continue receiving with these serial numbers?') }}
       </p>
     </div>
-
     <div class="flex justify-end gap-3 mt-4">
-      <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" class="p-button-secondary" (click)="isReceiveSerialMismatchDialogVisible = false"></button>
-      <button pButton type="button" [label]="t('buttons.continueReceive', 'Continue & Receive')" class="p-button-warning" (click)="confirmReceiveWithMismatch()"></button>
+      <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" class="p-button-secondary"
+        (click)="isReceiveSerialMismatchDialogVisible = false"></button>
+      <button pButton type="button" [label]="t('buttons.continueReceive', 'Continue & Receive')" class="p-button-warning"
+        (click)="confirmReceiveWithMismatch()"></button>
     </div>
   </p-dialog>
-
 </div>
-
