@@ -142,8 +142,8 @@ interface RouteLocationPoint {
   deliveryWeight: number;
   distance: number; // in meters
   duration: number; // in seconds
-  loadCns: string[];
-  unloadCns: string[];
+  loadCns: any[];
+  unloadCns: any[];
 }
 
 interface RouteSegmentRow extends RouteLocationPoint {
@@ -2055,11 +2055,25 @@ export class TransportJobPlanningComponent implements OnInit {
       return;
     }
 
-    const sourcePoint = this.getBoundaryPoint('source');
-    const destinationPoint = this.getBoundaryPoint('destination');
+    let sourcePoint = this.getBoundaryPoint('source');
+    let destinationPoint = this.getBoundaryPoint('destination');
     if (!sourcePoint || !destinationPoint) {
       this.utilityService.showWarn(this.t('errorMessages.selectValidSourceDestination', 'Please select valid source and destination.'), this.t('buttons.close', 'Close'));
       return;
+    }
+
+    if (this.plannedJobs.length === 1) {
+      const job = this.plannedJobs[0];
+      if (this.getNormalizedLegBehavior(job) === 'pickup and delivery') {
+        const jobFrom = this.extractPointFromJob(job, 'from');
+        if (jobFrom) {
+          sourcePoint = { ...jobFrom, pickupWeight: 0, deliveryWeight: 0, distance: 0, duration: 0, loadCns: [], unloadCns: [] };
+        }
+        const jobTo = this.extractPointFromJob(job, 'to');
+        if (jobTo) {
+          destinationPoint = { ...jobTo, pickupWeight: 0, deliveryWeight: 0, distance: 0, duration: 0, loadCns: [], unloadCns: [] };
+        }
+      }
     }
 
     const groupedLocations = this.applyJobLoadsToRoute(this.plannedJobs, sourcePoint, destinationPoint);
@@ -2087,12 +2101,26 @@ export class TransportJobPlanningComponent implements OnInit {
   private rebuildRoutePlan(): void {
     this.invalidatePendingRouteOptimization();
 
-    const sourcePoint = this.getBoundaryPoint('source');
-    const destinationPoint = this.getBoundaryPoint('destination');
+    let sourcePoint = this.getBoundaryPoint('source');
+    let destinationPoint = this.getBoundaryPoint('destination');
 
     if (!sourcePoint || !destinationPoint || !(this.plannedJobs || []).length) {
       this.clearRouteState();
       return;
+    }
+
+    if (this.plannedJobs.length === 1) {
+      const job = this.plannedJobs[0];
+      if (this.getNormalizedLegBehavior(job) === 'pickup and delivery') {
+        const jobFrom = this.extractPointFromJob(job, 'from');
+        if (jobFrom) {
+          sourcePoint = { ...jobFrom, pickupWeight: 0, deliveryWeight: 0, distance: 0, duration: 0, loadCns: [], unloadCns: [] };
+        }
+        const jobTo = this.extractPointFromJob(job, 'to');
+        if (jobTo) {
+          destinationPoint = { ...jobTo, pickupWeight: 0, deliveryWeight: 0, distance: 0, duration: 0, loadCns: [], unloadCns: [] };
+        }
+      }
     }
 
     const groupedLocations = this.applyJobLoadsToRoute(this.plannedJobs, sourcePoint, destinationPoint);
@@ -2209,7 +2237,7 @@ export class TransportJobPlanningComponent implements OnInit {
   ): RouteLocationPoint[] | null {
     const pending = [...(middlePoints || [])].map((point) => ({ ...point }));
     const ordered: RouteLocationPoint[] = [startPoint];
-    const loadedCns = new Set<string>(this.normalizeCnList(startPoint.loadCns));
+    const loadedCns = new Set<string>(this.normalizeCnList(startPoint.loadCns).map(cn => this.extractCnString(cn)));
     let runningBalance = Number(startPoint.pickupWeight || 0) - Number(startPoint.deliveryWeight || 0);
 
     while (pending.length) {
@@ -2217,7 +2245,7 @@ export class TransportJobPlanningComponent implements OnInit {
         .map((point, index) => ({ point, index }))
         .filter(({ point }) => {
           const unloadCns = this.normalizeCnList(point.unloadCns);
-          return !unloadCns.some((cn) => !loadedCns.has(cn));
+          return !unloadCns.some((cn) => !loadedCns.has(this.extractCnString(cn)));
         })
         .map(({ index }) => index);
 
@@ -2247,7 +2275,7 @@ export class TransportJobPlanningComponent implements OnInit {
       }, validCandidateIndexes[0]);
 
       const [chosen] = pending.splice(bestIndex, 1);
-      this.normalizeCnList(chosen.loadCns).forEach((cn) => loadedCns.add(cn));
+      this.normalizeCnList(chosen.loadCns).forEach((cn) => loadedCns.add(this.extractCnString(cn)));
       runningBalance += Number(chosen.pickupWeight || 0) - Number(chosen.deliveryWeight || 0);
       ordered.push(chosen);
     }
@@ -2431,9 +2459,9 @@ export class TransportJobPlanningComponent implements OnInit {
     return this.normalizeCnList(fallback);
   }
 
-  private formatCnList(cns: string[] | undefined): string {
+  private formatCnList(cns: any[] | undefined): string {
     const normalized = this.normalizeCnList(cns);
-    return normalized.length ? normalized.join(', ') : '-';
+    return normalized.length ? normalized.map(cn => this.extractCnString(cn)).join(', ') : '-';
   }
 
   private formatSegmentEtaKm(durationSeconds: number | undefined, distanceMeters: number | undefined): string {
@@ -2817,8 +2845,9 @@ export class TransportJobPlanningComponent implements OnInit {
     const allLoaded = new Set<string>();
     const allUnloaded = new Set<string>();
 
-    const collectCns = (cns: (string | null | undefined)[] | undefined, set: Set<string>) => {
-      (cns || []).forEach(cn => {
+    const collectCns = (cns: any[] | undefined, set: Set<string>) => {
+      (cns || []).forEach(cnObj => {
+        const cn = this.extractCnString(cnObj);
         if (cn && cn.trim()) set.add(cn.trim());
       });
     };
@@ -2858,10 +2887,23 @@ export class TransportJobPlanningComponent implements OnInit {
     );
   }
 
-  private normalizeCnList(cns: string[] | undefined): string[] {
-    return Array.from(new Set((cns || [])
-      .map((cn) => this.normalizeToLabelString(cn))
-      .filter(Boolean)));
+  private extractCnString(cn: any): string {
+    return typeof cn === 'string' ? cn : this.normalizeToLabelString(cn?.cnNumber || cn?.cnId || cn);
+  }
+
+  private normalizeCnList(cns: any[] | undefined): any[] {
+    if (!cns || !cns.length) return [];
+    const map = new Map<string, any>();
+    for (const cn of cns) {
+      if (!cn) continue;
+      const key = this.extractCnString(cn);
+      if (key && !map.has(key)) {
+        map.set(key, cn);
+      } else if (key && typeof cn === 'object' && typeof map.get(key) === 'string') {
+        map.set(key, cn);
+      }
+    }
+    return Array.from(map.values());
   }
 
   private validateRouteSequence(path: RouteLocationPoint[]): { valid: boolean; message: string } {
@@ -2873,9 +2915,10 @@ export class TransportJobPlanningComponent implements OnInit {
       const segmentLoadCns = this.normalizeCnList(segment.loadCns);
       const segmentUnloadCns = this.normalizeCnList(segment.unloadCns);
 
-      segmentLoadCns.forEach((cn) => loadedCns.add(cn));
+      segmentLoadCns.forEach((cn) => loadedCns.add(this.extractCnString(cn)));
 
-      for (const cn of segmentUnloadCns) {
+      for (const cnObj of segmentUnloadCns) {
+        const cn = this.extractCnString(cnObj);
         if (!loadedCns.has(cn)) {
           return {
             valid: false,

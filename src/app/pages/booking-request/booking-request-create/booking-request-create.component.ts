@@ -4484,7 +4484,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     let totalWeight = 0;
     if (this.shipmentDetailsArray && this.shipmentDetailsArray.length > 0) {
       this.shipmentDetailsArray.controls.forEach((control: any) => {
-        totalWeight += control.get('weight')?.value || 0;
+        totalWeight += control.get('totalWeight')?.value || 0;
       });
     }
     return totalWeight;
