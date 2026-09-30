@@ -4491,13 +4491,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   getTotalVolume(): number {
-    let totalVolume = 0;
-    if (this.shipmentDetailsArray && this.shipmentDetailsArray.length > 0) {
-      this.shipmentDetailsArray.controls.forEach((control: any) => {
-        totalVolume += control.get('totalVolume')?.value || 0;
-      });
-    }
-    return totalVolume;
+    const shipmentRows = (this.shipmentDetailsArray?.value || []) as Array<any>;
+    const totalVolumeCft = shipmentRows.reduce((sum, row) => {
+      const rowTotalVolume = Number(row?.totalVolume ?? 0);
+      return sum + this.convertVolumeToCft(rowTotalVolume, row?.volumeUom);
+    }, 0);
+    return this.roundToDecimals(totalVolumeCft, 3);
   }
 
   getTotalGoodsValue(): number {

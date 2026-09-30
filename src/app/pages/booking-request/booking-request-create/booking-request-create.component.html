@@ -1808,12 +1808,12 @@
                   <div class="table-summary">
                     <div class="summary-stats">
                       <div class="stat-item">
-                        <span class="stat-label">{{ t('label.totalWeight', 'Total Weight') }}:</span>
-                        <span class="stat-value">{{ getTotalWeight() }} kg</span>
+                        <span class="stat-label">{{ t('label.totalWeightTon', 'Total Weight (Ton)') }}:</span>
+                        <span class="stat-value">{{ getTotalWeightTonSummary() | number:'1.3-3' }}</span>
                       </div>
                       <div class="stat-item">
-                        <span class="stat-label">{{ t('label.totalVolume', 'Total Volume') }}:</span>
-                        <span class="stat-value">{{ getTotalVolume() }} cft</span>
+                        <span class="stat-label">{{ t('label.totalVolumeCft', 'Total Volume (CFT)') }}:</span>
+                        <span class="stat-value">{{ getTotalVolumeCftSummary() | number:'1.3-3' }}</span>
                       </div>
                       <div class="stat-item">
                         <span class="stat-label">{{ t('label.totalValue', 'Total Value') }}:</span>
@@ -1827,7 +1827,7 @@
                           <span>{{ t('label.ghu', 'GHU') }}</span>
                           <span>{{ t('label.ghuDescription', 'GHU Description') }}</span>
                           <span>{{ t('label.qty', 'Qty') }}</span>
-                          <span>{{ t('label.totalWeight', 'Total Weight') }}</span>
+                          <span>{{ t('label.weight', 'Weight') }}</span>
                           <span>{{ t('label.qxlwxh', 'QxLxWxH') }}</span>
                           <span>{{ t('label.totalVolume', 'Total Volume') }}</span>
                           <span>{{ t('label.ghuSerialNo', 'GHU S.No.') }}</span>
@@ -1842,7 +1842,7 @@
                           <span>{{ shipment.get('ghuName')?.value || ghuLabelMap().get(shipment.get('ghuid')?.value) }}</span>
                           <span>{{ shipment.get('ghuDescription')?.value }}</span>
                           <span>{{ shipment.get('quantity')?.value }}</span>
-                          <span>{{ shipment.get('totalWeight')?.value }} kg</span>
+                          <span>{{ shipment.get('weight')?.value }} kg</span>
                           <span>{{ shipment.get('dimensions')?.value }}</span>
                           <span>{{ shipment.get('totalVolume')?.value | number:'1.2-2' }} cft</span>
                           <span>{{ shipment.get('serialNo')?.value }}</span>
