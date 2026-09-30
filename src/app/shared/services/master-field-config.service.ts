@@ -15763,7 +15763,6 @@ export class MasterFieldConfigService {
                 name: 'noOfTyresWithoutStephne',
                 label: 'label.noOfTyresWithoutStephne',
                 colClass: 'col-span-3',
-                showWhen: { field: 'productId', value: 'Tyre', matchByLabel: true },
                 placeholder: 'e.g. 5',
                 config: {
                   type: 'number',
@@ -15782,7 +15781,6 @@ export class MasterFieldConfigService {
                 name: 'noOfStephne',
                 label: 'label.noOfStephne',
                 colClass: 'col-span-3',
-                showWhen: { field: 'productId', value: 'Tyre', matchByLabel: true },
                 placeholder: 'e.g. 5',
                 config: {
                   type: 'number',
@@ -15801,7 +15799,6 @@ export class MasterFieldConfigService {
                 name: 'totalTyres',
                 label: 'label.totalTyres',
                 colClass: 'col-span-3',
-                showWhen: { field: 'productId', value: 'Tyre', matchByLabel: true },
                 placeholder: 'e.g. 5',
                 config: {
                   type: 'number',
@@ -15820,7 +15817,6 @@ export class MasterFieldConfigService {
                 name: 'nsd',
                 label: 'label.nsd',
                 colClass: 'col-span-3',
-                showWhen: { field: 'productId', value: 'Tyre', matchByLabel: true },
                 config: {
                   type: 'number',
                   step: 'any',
@@ -15842,7 +15838,6 @@ export class MasterFieldConfigService {
                 name: 'size',
                 label: 'label.size',
                 colClass: 'col-span-3',
-                showWhen: { field: 'productId', value: 'Tyre', matchByLabel: true },
                 config: {
                   type: 'text',
                   editable: true,
