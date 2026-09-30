@@ -2062,17 +2062,17 @@ export class TransportJobPlanningComponent implements OnInit {
       return;
     }
 
-    if (this.plannedJobs.length === 1) {
-      const job = this.plannedJobs[0];
-      if (this.getNormalizedLegBehavior(job) === 'pickup and delivery') {
-        const jobFrom = this.extractPointFromJob(job, 'from');
-        if (jobFrom) {
-          sourcePoint = { ...jobFrom, pickupWeight: 0, deliveryWeight: 0, distance: 0, duration: 0, loadCns: [], unloadCns: [] };
-        }
-        const jobTo = this.extractPointFromJob(job, 'to');
-        if (jobTo) {
-          destinationPoint = { ...jobTo, pickupWeight: 0, deliveryWeight: 0, distance: 0, duration: 0, loadCns: [], unloadCns: [] };
-        }
+    const allPickupAndDelivery = this.plannedJobs.length > 0 && this.plannedJobs.every((job) => this.getNormalizedLegBehavior(job) === 'pickup and delivery');
+    if (allPickupAndDelivery) {
+      const firstJob = this.plannedJobs[0];
+      const lastJob = this.plannedJobs[this.plannedJobs.length - 1];
+      const jobFrom = this.extractPointFromJob(firstJob, 'from');
+      if (jobFrom) {
+        sourcePoint = { ...jobFrom, pickupWeight: 0, deliveryWeight: 0, distance: 0, duration: 0, loadCns: [], unloadCns: [] };
+      }
+      const jobTo = this.extractPointFromJob(lastJob, 'to');
+      if (jobTo) {
+        destinationPoint = { ...jobTo, pickupWeight: 0, deliveryWeight: 0, distance: 0, duration: 0, loadCns: [], unloadCns: [] };
       }
     }
 
@@ -2109,17 +2109,17 @@ export class TransportJobPlanningComponent implements OnInit {
       return;
     }
 
-    if (this.plannedJobs.length === 1) {
-      const job = this.plannedJobs[0];
-      if (this.getNormalizedLegBehavior(job) === 'pickup and delivery') {
-        const jobFrom = this.extractPointFromJob(job, 'from');
-        if (jobFrom) {
-          sourcePoint = { ...jobFrom, pickupWeight: 0, deliveryWeight: 0, distance: 0, duration: 0, loadCns: [], unloadCns: [] };
-        }
-        const jobTo = this.extractPointFromJob(job, 'to');
-        if (jobTo) {
-          destinationPoint = { ...jobTo, pickupWeight: 0, deliveryWeight: 0, distance: 0, duration: 0, loadCns: [], unloadCns: [] };
-        }
+    const allPickupAndDelivery = this.plannedJobs.length > 0 && this.plannedJobs.every((job) => this.getNormalizedLegBehavior(job) === 'pickup and delivery');
+    if (allPickupAndDelivery) {
+      const firstJob = this.plannedJobs[0];
+      const lastJob = this.plannedJobs[this.plannedJobs.length - 1];
+      const jobFrom = this.extractPointFromJob(firstJob, 'from');
+      if (jobFrom) {
+        sourcePoint = { ...jobFrom, pickupWeight: 0, deliveryWeight: 0, distance: 0, duration: 0, loadCns: [], unloadCns: [] };
+      }
+      const jobTo = this.extractPointFromJob(lastJob, 'to');
+      if (jobTo) {
+        destinationPoint = { ...jobTo, pickupWeight: 0, deliveryWeight: 0, distance: 0, duration: 0, loadCns: [], unloadCns: [] };
       }
     }
 
@@ -2969,10 +2969,10 @@ export class TransportJobPlanningComponent implements OnInit {
     const intermediateWaypoints = dedupedPath.slice(1, -1).map((point) => this.formatLatLng(point));
 
     const requestId = ++this.waypointRequestId;
-    this.olaMapsService.getDirections({
+    this.olaMapsService.getDirectionsBasic({
       origin,
       destination,
-      waypoints: intermediateWaypoints,
+      waypoints: intermediateWaypoints.length > 0 ? intermediateWaypoints : undefined,
       mode: 'driving',
       alternatives: false
     }).subscribe({
