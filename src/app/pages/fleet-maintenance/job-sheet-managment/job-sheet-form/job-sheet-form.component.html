@@ -117,6 +117,7 @@
           <div *ngIf="currentStep === 6" class="step-panel">
             <app-step6-tools-verification
               [toolsList]="toolsList"
+              [toolVerificationHistories]="toolVerificationHistories"
               [toolsLoading]="toolsLoading"
               [isReadOnly]="isReadOnly"
               [jobSheetId]="store.jobSheetId() || jobSheetId"

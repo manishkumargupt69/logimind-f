@@ -365,6 +365,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   // ── Step 6 (Tools Verification) state ────────────────────────────────────
   toolsList: any[] = [];
+  toolVerificationHistories: any[] = [];
   toolsLoading = false;
   private toolsLoaded = false;
 
@@ -1951,7 +1952,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
     if (!force && (this.toolsLoaded || hasCachedTools)) {
       if ((!this.toolsList || this.toolsList.length === 0) && this.store.initialValue()?.tools?.length > 0) {
-        this.toolsList = this.normalizeToolsList(this.store.initialValue().tools);
+        if (this.store.initialValue()?.toolVerificationHistories) {
+          this.toolVerificationHistories = this.store.initialValue().toolVerificationHistories;
+        }
+        this.toolsList = this.normalizeToolsList(this.store.initialValue().tools, this.toolVerificationHistories);
         this.toolsLoaded = true;
         this.cdr.markForCheck();
       }
@@ -1963,10 +1967,17 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.cdr.markForCheck();
       this.facade.getJobSheetDetail(jobSheetId).subscribe({
         next: (detail: any) => {
+          if (detail?.toolVerificationHistories && Array.isArray(detail.toolVerificationHistories)) {
+            this.toolVerificationHistories = detail.toolVerificationHistories;
+          }
           const toolsSource = detail?.tools;
           if (toolsSource && Array.isArray(toolsSource) && toolsSource.length > 0) {
-            this.toolsList = this.normalizeToolsList(toolsSource);
-            this.store.initialValue.set({ ...this.store.initialValue(), tools: toolsSource });
+            this.toolsList = this.normalizeToolsList(toolsSource, this.toolVerificationHistories);
+            this.store.initialValue.set({
+              ...this.store.initialValue(),
+              tools: toolsSource,
+              toolVerificationHistories: this.toolVerificationHistories
+            });
             this.toolsLoaded = true;
           }
           this.toolsLoading = false;
@@ -1999,7 +2010,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   private fetchActiveToolsByVehicle(vehicleId: string): void {
     this.facade.getActiveToolsByVehicle(vehicleId).subscribe({
       next: (tools: any[]) => {
-        this.toolsList = this.normalizeToolsList(tools);
+        const histories = this.toolVerificationHistories.length > 0
+          ? this.toolVerificationHistories
+          : (this.store.initialValue()?.toolVerificationHistories || []);
+        this.toolsList = this.normalizeToolsList(tools, histories);
         this.toolsLoading = false;
         this.toolsLoaded = true;
         this.cdr.markForCheck();
@@ -2014,25 +2028,57 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     });
   }
 
-  private normalizeToolsList(tools: any[]): any[] {
+  private normalizeToolsList(tools: any[], extraHistories?: any[]): any[] {
     if (!Array.isArray(tools)) return [];
+    const allHistories = Array.isArray(extraHistories) && extraHistories.length > 0
+      ? extraHistories
+      : (this.toolVerificationHistories && this.toolVerificationHistories.length > 0
+        ? this.toolVerificationHistories
+        : (this.store.initialValue()?.toolVerificationHistories || []));
+
     return tools.map(tool => {
       const vt = (tool && typeof tool.vehicleTool === 'object' && tool.vehicleTool) ? tool.vehicleTool : {};
 
-      const histories = Array.isArray(tool.verificationHistories)
+      const toolItemId = tool.itemId || tool.item?.id || vt.itemId || vt.item?.id;
+      const toolVehicleToolId = tool.vehicleToolId || vt.id || tool.id;
+      const toolSerial = tool.serialNo ?? vt.serialNo ?? null;
+
+      const directHistories = Array.isArray(tool.verificationHistories)
         ? tool.verificationHistories
         : (Array.isArray(vt.verificationHistories)
           ? vt.verificationHistories
           : (Array.isArray(tool.verifications) ? tool.verifications : []));
 
-      let latestHistory: any = null;
-      if (histories.length > 0) {
-        latestHistory = [...histories].sort((a: any, b: any) => {
-          const timeA = new Date(a.verifiedAt || a.createdAt || 0).getTime();
-          const timeB = new Date(b.verifiedAt || b.createdAt || 0).getTime();
-          return timeB - timeA;
-        })[0];
+      const matchedFromGlobal = allHistories.filter((hist: any) => {
+        if (!hist) return false;
+        const itemIdMatches = toolItemId && (hist.itemId === toolItemId);
+        const vehicleToolIdMatches = toolVehicleToolId && (hist.vehicleToolId === toolVehicleToolId);
+        if (!itemIdMatches && !vehicleToolIdMatches) return false;
+        const histSerial = hist.serialNo ?? null;
+        if (toolSerial && histSerial && String(toolSerial).trim() !== String(histSerial).trim()) {
+          return false;
+        }
+        return true;
+      });
+
+      const histories = [...directHistories];
+      for (const h of matchedFromGlobal) {
+        const alreadyExists = histories.some((m: any) =>
+          (h.id && m.id && h.id === m.id) ||
+          (h.verifiedAt && m.verifiedAt && h.verifiedAt === m.verifiedAt && h.quantity === m.quantity)
+        );
+        if (!alreadyExists) {
+          histories.push(h);
+        }
       }
+
+      histories.sort((a: any, b: any) => {
+        const timeA = new Date(a.verifiedAt || a.createdAt || 0).getTime();
+        const timeB = new Date(b.verifiedAt || b.createdAt || 0).getTime();
+        return timeB - timeA;
+      });
+
+      let latestHistory: any = histories.length > 0 ? histories[0] : null;
 
       // Only read quantity from verificationHistories, keeping status as PENDING so user can verify it
       const isVerifiedOnThisJobSheet = tool.isVerified === true;
@@ -2042,10 +2088,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         ? (tool.verificationStatus || vt.verificationStatus || 'Present')
         : 'PENDING';
 
-      // In a scenario when there is verificationHistories, show that quantity in equipment quantity and current quantity
-      const equipmentQty = (latestHistory?.quantity !== undefined && latestHistory.quantity !== null)
-        ? Number(latestHistory.quantity)
-        : Number(tool.issueQty ?? tool.issuedQty ?? vt.quantity ?? vt.qty ?? tool.qty ?? tool.quantity ?? 1);
+      // In a scenario when there is verificationHistories:
+      // If already verified on this job sheet, issueQty is tool.issueQty (equipment qty) and quantity is userEnteredQty
+      // If not yet verified on this job sheet, equipment quantity is latestHistory.quantity and current quantity is also that
+      const equipmentQty = isVerifiedOnThisJobSheet
+        ? Number(tool.issueQty ?? tool.issuedQty ?? vt.quantity ?? vt.qty ?? tool.qty ?? (latestHistory?.issueQty) ?? (latestHistory?.quantity) ?? tool.quantity ?? 1)
+        : ((latestHistory?.quantity !== undefined && latestHistory.quantity !== null)
+          ? Number(latestHistory.quantity)
+          : Number(tool.issueQty ?? tool.issuedQty ?? vt.quantity ?? vt.qty ?? tool.qty ?? tool.quantity ?? 1));
 
       const userEnteredQty = isVerifiedOnThisJobSheet
         ? Number(tool.quantity ?? equipmentQty)
@@ -2122,6 +2172,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.materials.clear();
     this.ormList = [];
     this.toolsList = [];
+    this.toolVerificationHistories = [];
     this.toolsLoaded = false;
     this.store.pmScheduleLoaded = false;
     this.store.ormLoadedFromDetail = false;
@@ -2960,9 +3011,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       this.store.ormLoadedFromDetail = !!this.isEditMode;
     }
 
+    if (detail.toolVerificationHistories && Array.isArray(detail.toolVerificationHistories)) {
+      this.toolVerificationHistories = detail.toolVerificationHistories;
+    }
+
     const toolsSource = detail.tools;
     if (toolsSource && Array.isArray(toolsSource) && toolsSource.length > 0) {
-      this.toolsList = this.normalizeToolsList(toolsSource);
+      this.toolsList = this.normalizeToolsList(toolsSource, this.toolVerificationHistories);
       this.toolsLoaded = true;
     }
 
@@ -3169,6 +3224,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.store.jobSheetId.set(id);
     this.facade.getJobSheetDetail(id).subscribe({
       next: (detail) => {
+        if (detail?.toolVerificationHistories && Array.isArray(detail.toolVerificationHistories)) {
+          this.toolVerificationHistories = detail.toolVerificationHistories;
+        }
         const normalizedDetail = { ...detail };
         if (normalizedDetail.ormHistory && !normalizedDetail.ormDetails) {
           normalizedDetail.ormDetails = normalizedDetail.ormHistory;
