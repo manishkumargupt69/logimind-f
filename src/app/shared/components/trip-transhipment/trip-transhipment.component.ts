@@ -407,10 +407,10 @@ export class TripTranshipmentComponent implements OnDestroy {
     this.isRouteLoading = true;
     const requestId = ++this.waypointRequestId;
     
-    this.olaMapsService.getDirections({
+    this.olaMapsService.getDirectionsBasic({
       origin,
       destination,
-      waypoints: intermediateWaypoints,
+      waypoints: intermediateWaypoints.length > 0 ? intermediateWaypoints : undefined,
       mode: 'driving',
       alternatives: false
     }).subscribe({
