@@ -3506,8 +3506,8 @@ export class TransportJobPlanningComponent implements OnInit {
         distance: Number(segment.distance || 0),//in meters
         duration: Number(segment.duration || 0), // in seconds
         deliveryWeight: Number(segment.deliveryWeight || 0),
-        loadCns: this.normalizeCnList(segment.loadCns),
-        unloadCns: this.normalizeCnList(segment.unloadCns),
+        loadCns: this.normalizeCnList(segment.loadCns).map(cn => this.extractCnString(cn)),
+        unloadCns: this.normalizeCnList(segment.unloadCns).map(cn => this.extractCnString(cn)),
         balanceWeight: runningBalance
       };
     });
