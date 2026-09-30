@@ -362,10 +362,10 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
     const requestId = ++this.routeRequestId;
     this.routeSubscription?.unsubscribe();
 
-    this.routeSubscription = this.olaMapsService.getDirections({
+    this.routeSubscription = this.olaMapsService.getDirectionsBasic({
       origin: this.formatLatLng(points[0]),
       destination: this.formatLatLng(points[points.length - 1]),
-      waypoints: points.slice(1, -1).map((point) => this.formatLatLng(point)),
+      waypoints: points.length > 2 ? points.slice(1, -1).map((point) => this.formatLatLng(point)) : undefined,
       mode: 'driving',
       alternatives: false
     }).subscribe({
