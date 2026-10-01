@@ -865,15 +865,9 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     if (!routeSegment) return false;
     const cnNumber = this.getConsignmentNumber(consignment);
     const events: any[] = routeSegment.operationEvents || [];
-    const hasUnloadEvent = events.some((e) => e.eventType === 'UNLOAD' && (e.cnNumber === cnNumber || e.cnNumber === null));
-    if (hasUnloadEvent) return true;
-
-    const isUnloadCn = (routeSegment.unloadCns || []).some((cn) => this.getConsignmentNumber(cn) === cnNumber);
-    if (isUnloadCn && (routeSegment.unloadEndAt || routeSegment.unloadStartAt)) {
-      return true;
-    }
-
-    return false;
+    // Strictly check that this specific CN has an UNLOAD event
+    const hasUnloadEvent = events.some((e) => e.eventType === 'UNLOAD' && e.cnNumber === cnNumber);
+    return hasUnloadEvent;
   }
 
   isPickupAndDeliveryLeg(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
