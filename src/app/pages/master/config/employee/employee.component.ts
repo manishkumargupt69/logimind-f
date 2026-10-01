@@ -1,11 +1,16 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmationService } from 'primeng/api';
 import { ConfigService } from '../config.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { DialogModule } from 'primeng/dialog';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { Subject } from 'rxjs';
@@ -16,7 +21,16 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
   selector: 'app-employee',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    FormsModule,
+    MasterListComponent,
+    ConfirmDialogModule,
+    DialogModule,
+    ButtonModule,
+    InputTextModule
+  ],
   templateUrl: './employee.component.html',
   styleUrl: './employee.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -30,8 +44,9 @@ export class EmployeeComponent {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
   private translationService = inject(TranslationService);
+  private fb = inject(FormBuilder);
   readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
@@ -43,7 +58,36 @@ export class EmployeeComponent {
   showView = false;
   moduleName = '';
   componentName = '';
-  columnDefs = []
+
+  selectedRowForStatus: any = null;
+  toggleStatusTarget: any = null;
+  showToggleStatus: boolean = true;
+  toggleStatusDialogVisible: boolean = false;
+  toggleStatusSubmitting: boolean = false;
+
+  toggleStatusForm = this.fb.nonNullable.group({
+    reason: ['', [Validators.required]],
+    remark: ['']
+  });
+
+  get isCurrentActive(): boolean {
+    const target = this.toggleStatusTarget || this.selectedRowForStatus;
+    return target?.isActive === true || target?.isActive === 'true';
+  }
+
+  get toggleButtonLabel(): string {
+    return this.isCurrentActive ? 'Inactive' : 'Active';
+  }
+
+  get toggleButtonIcon(): string {
+    return this.isCurrentActive ? 'pi pi-ban' : 'pi pi-check-circle';
+  }
+
+  get toggleButtonTooltip(): string {
+    return this.isCurrentActive ? 'Mark Inactive' : 'Mark Active';
+  }
+
+  columnDefs = [];
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -172,6 +216,68 @@ export class EmployeeComponent {
         initialValue: selected,
         returnUrl: this.router.url,
         viewOnly: true
+      }
+    });
+  }
+
+  onSelectionChange(row: any) {
+    this.selectedRowForStatus = Array.isArray(row) ? row[0] : row;
+  }
+
+  toggleActiveStatus(row: any): void {
+    const selected = Array.isArray(row) ? row[0] : (row || this.selectedRowForStatus);
+    if (!selected?.id) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRow', 'Please select a row.'));
+      return;
+    }
+
+    this.toggleStatusTarget = selected;
+    this.toggleStatusForm.reset({ reason: '', remark: '' });
+    this.toggleStatusForm.markAsPristine();
+    this.toggleStatusForm.markAsUntouched();
+    this.toggleStatusDialogVisible = true;
+  }
+
+  onToggleStatusDialogHide() {
+    if (this.toggleStatusSubmitting) return;
+    this.toggleStatusDialogVisible = false;
+    this.toggleStatusTarget = null;
+    this.toggleStatusForm.reset({ reason: '', remark: '' });
+    this.toggleStatusForm.markAsPristine();
+    this.toggleStatusForm.markAsUntouched();
+  }
+
+  submitToggleStatus() {
+    if (this.toggleStatusSubmitting) return;
+
+    if (this.toggleStatusForm.invalid) {
+      this.toggleStatusForm.markAllAsTouched();
+      return;
+    }
+
+    const selected = this.toggleStatusTarget;
+    if (!selected?.id) return;
+
+    const currentActive = selected?.isActive === true || selected?.isActive === 'true';
+    const newStatus = !currentActive;
+    const { reason, remark } = this.toggleStatusForm.getRawValue();
+
+    this.toggleStatusSubmitting = true;
+    this.config_Service.activeInactiveEmployee(selected.id, {
+      isActive: newStatus,
+      reason,
+      remark
+    }).subscribe({
+      next: (res: any) => {
+        this.toggleStatusSubmitting = false;
+        this.utilityService.showSuccess(res?.message);
+        this.getData(this.lastPayload);
+        this.selectedRowForStatus = null;
+        this.onToggleStatusDialogHide();
+      },
+      error: (err: any) => {
+        this.toggleStatusSubmitting = false;
+        this.utilityService.showError(err?.error?.message);
       }
     });
   }
