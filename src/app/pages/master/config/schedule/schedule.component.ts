@@ -10,6 +10,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-schedule',
@@ -29,7 +30,9 @@ export class ScheduleComponent implements OnDestroy {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -136,13 +139,13 @@ export class ScheduleComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['/master/config/schedule/schedule-form'], {
@@ -181,13 +184,13 @@ export class ScheduleComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one schedule to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneScheduleToDelete', 'Please select at least one schedule to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} schedule(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteSchedules', 'Are you sure you want to delete {count} schedule(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.config_Service.deleteSchedule(idArray).subscribe({

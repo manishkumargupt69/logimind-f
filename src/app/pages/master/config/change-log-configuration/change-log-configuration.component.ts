@@ -5,6 +5,7 @@ import { TreeModule } from 'primeng/tree';
 import { ButtonModule } from 'primeng/button';
 import { TreeNode } from 'primeng/api';
 import { UtilityService } from '@/layout/service/utility.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { forkJoin, catchError } from 'rxjs';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { ConfigService } from '../config.service';
@@ -18,6 +19,9 @@ import { TABLE_SETTING_ENDPOINTS } from '@/apiEndPoint';
 })
 
 export class ChangeLogConfigurationComponent implements OnInit {
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
+
   settingsTree: TreeNode[] = [];
   selectedSettings: TreeNode[] = [];
   selectedTableSettingOption: { tableName: string } | null = null;
@@ -200,7 +204,7 @@ export class ChangeLogConfigurationComponent implements OnInit {
         this.utilityService.showSuccess(res?.message);
         this.onReset();
       },
-      err => this.utilityService.showError(err?.error?.message || 'Failed to save settings. Please try again.')
+      err => this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToSaveSettings', 'Failed to save settings. Please try again.'))
     );
   }
 }

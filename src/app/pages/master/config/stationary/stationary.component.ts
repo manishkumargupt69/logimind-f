@@ -10,6 +10,7 @@ import { MasterService } from '../../master.service';
 import { ConfigService } from '../config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-stationary',
@@ -30,6 +31,8 @@ export class StationaryComponent implements OnDestroy {
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -130,7 +133,7 @@ export class StationaryComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
 
@@ -155,13 +158,13 @@ export class StationaryComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one stationary item to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneStationaryItemToDelete', 'Please select at least one stationary item to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} stationary item(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteStationaryItems', `Are you sure you want to delete ${idArray.length} stationary item(s)?`, { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.config_Service.deleteStationaries(idArray).subscribe({

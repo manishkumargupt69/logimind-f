@@ -27,7 +27,7 @@
   [button1Show]="showToggleStatus"
   [button1Label]="toggleButtonLabel"
   [button1Icon]="toggleButtonIcon"
-  [button1Tooltip]="selectedRowForStatus?.isActive ? 'Deactivate' : 'Activate'"
+  [button1Tooltip]="selectedRowForStatus?.isActive ? t('tooltips.markInactive', 'Mark Inactive') : t('tooltips.markActive', 'Mark Active')"
   (button1Function)="toggleActiveStatus($event)">
 </app-master-list>
 <p-confirmDialog></p-confirmDialog>

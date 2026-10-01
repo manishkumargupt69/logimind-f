@@ -10,6 +10,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-job-form',
@@ -27,6 +28,8 @@ export class JobFormComponent implements OnDestroy {
   private utilityService = inject(UtilityService);
   private config_Service = inject(ConfigService);
   private commonfunctionservice = inject(CommonFunctionService)
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
@@ -41,7 +44,9 @@ export class JobFormComponent implements OnDestroy {
   moduleName = '';
   componentName = '';
   showUpsert = false;
-  buttonLabel = 'Upsert Activities';
+  get buttonLabel(): string {
+    return this.t('buttons.upsertActivities', 'Upsert Activities');
+  }
   columnDefs = []
   defaultColDef = {
     resizable: true,
@@ -73,7 +78,7 @@ export class JobFormComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
       include: {
         TaskMaster: { include: { taskActions: true, taskInstructions: true } },
         jobEquipment: { select: { id: true, equipmentId: true, remark: true, quantity: true, locationId: true, equipment: { select: { nameCode: true } }, location: { select: { codeValue: true } } } },
@@ -147,7 +152,7 @@ export class JobFormComponent implements OnDestroy {
     const loggedInClientId = userData.clientId;
 
     if (loggedInClientId !== 1000) {
-      this.utilityService.showWarn('Only Super Admin can perform this action.');
+      this.utilityService.showWarn(this.t('errorMessages.onlySuperAdminAction', 'Only Super Admin can perform this action.'));
       return;
     }
     this.router.navigate(['/master/config/job-form/upsert-activity'], {
@@ -171,7 +176,7 @@ export class JobFormComponent implements OnDestroy {
     const loggedInClientId = userData.clientId;
 
     if (loggedInClientId !== 1000) {
-      this.utilityService.showWarn('Only Super Admin can perform this action.');
+      this.utilityService.showWarn(this.t('errorMessages.onlySuperAdminAction', 'Only Super Admin can perform this action.'));
       return;
     }
     this.router.navigate(['/master/config/job-form/form'], { state: {} });
@@ -179,14 +184,14 @@ export class JobFormComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     const userData = JSON.parse(localStorage.getItem('userData') || '{}');
     const loggedInClientId = userData.clientId;
     if (loggedInClientId !== 1000) {
-      this.utilityService.showWarn('Only Super Admin can perform this action.');
+      this.utilityService.showWarn(this.t('errorMessages.onlySuperAdminAction', 'Only Super Admin can perform this action.'));
       return;
     }
     this.router.navigate(['/master/config/job-form/form'], { state: { row: selected } });
@@ -202,7 +207,7 @@ export class JobFormComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!selected.id) {
-      this.utilityService.showWarn('Invalid job selected.');
+      this.utilityService.showWarn(this.t('errorMessages.invalidJobSelected', 'Invalid job selected.'));
       return;
     }
     this.router.navigate(['/master/config/job-form/form'], {
@@ -214,13 +219,13 @@ export class JobFormComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one job to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneJobToDelete', 'Please select at least one job to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} job(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteJobs', `Are you sure you want to delete ${idArray.length} job(s)?`, { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.config_Service.deleteJobMaster(idArray).subscribe({

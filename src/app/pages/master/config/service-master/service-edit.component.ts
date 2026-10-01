@@ -1,6 +1,6 @@
-// ...existing code...
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { UtilityService } from 'src/app/layout/service/utility.service';
+import { TranslationService } from 'src/app/core/i18n/translation.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -23,6 +23,10 @@ import { ITEM_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
     imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DropdownModule, CheckboxModule, LazyDropdownComponent],
 })
 export class ServiceEditComponent implements OnInit {
+    private translationService = inject(TranslationService);
+    readonly t = this.translationService.translate.bind(this.translationService);
+    private utilityService = inject(UtilityService);
+
     // Centralized API endpoints as a class property
     endpoints = {
         quickCode: 'quick/search-generalCode',
@@ -37,7 +41,6 @@ export class ServiceEditComponent implements OnInit {
 
     serviceEndpoint = ITEM_ENDPOINTS.GET_ALL;
     servicePayload = { filters: { goodsService: { codeValue: 'Services' }, itemType: { codeValue: 'Service' } }, sortBy: 'nameCode', sortOrder: 'asc' };
-    private utilityService = new UtilityService();
     editForm!: FormGroup;
     serviceCode = '';
     codeValue = '';
@@ -112,13 +115,13 @@ export class ServiceEditComponent implements OnInit {
                     next: () => {
                         this.updateSuccess = true;
                         this.loading = false;
-                        this.utilityService.showSuccess('Service updated successfully');
+                        this.utilityService.showSuccess(this.t('errorMessages.serviceUpdatedSuccess', 'Service updated successfully'));
                         this.router.navigate(['/master/config/service']); // Navigate after successful update
                     },
                     error: () => {
                         this.updateSuccess = false;
                         this.loading = false;
-                        this.utilityService.showError('Error updating service');
+                        this.utilityService.showError(this.t('errorMessages.errorUpdatingService', 'Error updating service'));
                     }
                 });
             }else {
@@ -126,13 +129,13 @@ export class ServiceEditComponent implements OnInit {
                     next: () => {
                         this.loading = false;
                         this.updateSuccess = true;
-                        this.utilityService.showSuccess('service added successfully ');
+                        this.utilityService.showSuccess(this.t('errorMessages.serviceAddedSuccess', 'Service added successfully'));
                         this.router.navigate(['/master/config/service']);
                     },
                     error: (err) => {
                         this.loading = false;
                         this.updateSuccess = false;
-                        const errorMessage = err?.error?.message || 'Failed to add service.';
+                        const errorMessage = err?.error?.message || this.t('errorMessages.failedToAddService', 'Failed to add service.');
                         this.utilityService.showError(errorMessage);
                     }
                 });

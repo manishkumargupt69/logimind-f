@@ -205,8 +205,8 @@ export class SlaMasterComponent implements OnInit, OnDestroy {
       return;
     }
     this.confirmationService.confirm({
-      message: this.t('dialogs.deleteConfirmMessage', `Are you sure you want to delete ${idArray.length} item(s)?`),
-      header: this.t('dialogs.deleteConfirmHeader', 'Delete Confirmation'),
+      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.globalService.deleteSlaMaster(idArray).subscribe({

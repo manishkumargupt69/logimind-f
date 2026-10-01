@@ -28,7 +28,7 @@
 <p-confirmDialog></p-confirmDialog>
 
 <p-dialog 
-  header="Update Parameter Value" 
+  [header]="t('dialogs.updateParameterValue', 'Update Parameter Value')" 
   [(visible)]="showParameterDialog" 
   [modal]="true" 
   [style]="{ width: '450px' }"
@@ -50,7 +50,7 @@
   <form [formGroup]="parameterValueForm">
     <div class="form-field">
       <label class="block text-gray-700 font-medium mb-2">
-        Parameter Value <span class="text-red-500">*</span>
+        {{ t('label.parameterValue', 'Parameter Value') }} <span class="text-red-500">*</span>
       </label>
       <input 
         pInputText 
@@ -58,11 +58,11 @@
         formControlName="parameterValue"
         class="w-full border rounded-md px-3 py-2"
         style="min-height: 2.5rem;"
-        placeholder="Enter parameter value" />
+        [placeholder]="t('placeholder.parameterValue', 'Enter parameter value')" />
       <div 
         *ngIf="parameterValueForm.get('parameterValue')?.invalid && parameterValueForm.get('parameterValue')?.touched"
         class="text-red-500 text-sm mt-1">
-        Parameter Value is required.
+        {{ t('errorMessages.parameterValueRequired', 'Parameter Value is required.') }}
       </div>
     </div>
   </form>
@@ -73,7 +73,7 @@
       <button 
         pButton 
         type="button" 
-        label="Cancel" 
+        [label]="t('buttons.cancel', 'Cancel')" 
         icon="pi pi-times"
         class="p-button-secondary"
         (click)="onParameterDialogClose()">
@@ -81,7 +81,7 @@
       <button 
         pButton 
         type="button" 
-        label="Update" 
+        [label]="t('buttons.update', 'Update')" 
         icon="pi pi-save"
         class="p-button-primary"
         [disabled]="parameterValueForm.invalid"
