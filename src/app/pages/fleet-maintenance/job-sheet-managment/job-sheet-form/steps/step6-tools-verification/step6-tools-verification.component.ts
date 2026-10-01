@@ -112,6 +112,7 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
   readonly t = this.translationService.translate.bind(this.translationService);
 
   @Input() toolsList: VehicleTool[] = [];
+  @Input() toolVerificationHistories?: any[] = [];
   @Input() toolsLoading = false;
   @Input() isReadOnly = false;
   @Input() jobSheetId?: string | null;
@@ -217,12 +218,68 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
       header: this.t('label.history', 'History'),
       minWidth: '8.5rem',
       align: 'center',
-      getValue: (row: VehicleTool) => String(row.verificationHistories?.length || 0)
+      getValue: (row: VehicleTool) => String(this.getHistoriesForTool(row).length)
     }
   ];
 
+  getHistoriesForTool(tool: VehicleTool | null | undefined): any[] {
+    if (!tool) return [];
+    const directHistories: any[] = Array.isArray(tool.verificationHistories)
+      ? tool.verificationHistories
+      : (Array.isArray(tool.vehicleTool?.verificationHistories)
+        ? tool.vehicleTool.verificationHistories
+        : (Array.isArray(tool.verifications) ? tool.verifications : []));
+
+    const globalHistories: any[] = Array.isArray(this.toolVerificationHistories)
+      ? this.toolVerificationHistories
+      : (Array.isArray(this.store?.initialValue()?.toolVerificationHistories)
+        ? this.store.initialValue().toolVerificationHistories
+        : []);
+
+    if (globalHistories.length === 0) {
+      return directHistories;
+    }
+
+    const toolItemId = tool.itemId || tool.item?.id || tool.id;
+    const toolVehicleToolId = tool.vehicleToolId || tool.vehicleTool?.id || tool.id;
+    const toolSerial = tool.serialNo ?? tool.serialNumber ?? null;
+
+    const matched = globalHistories.filter((h: any) => {
+      if (!h) return false;
+      const itemIdMatch = toolItemId && h.itemId === toolItemId;
+      const vtIdMatch = toolVehicleToolId && h.vehicleToolId === toolVehicleToolId;
+      if (!itemIdMatch && !vtIdMatch) return false;
+      const hSerial = h.serialNo ?? null;
+      if (toolSerial && hSerial && String(toolSerial).trim() !== String(hSerial).trim()) {
+        return false;
+      }
+      return true;
+    });
+
+    const merged = [...directHistories];
+    for (const h of matched) {
+      const exists = merged.some((m: any) =>
+        (h.id && m.id && h.id === m.id) ||
+        (h.verifiedAt && m.verifiedAt && h.verifiedAt === m.verifiedAt && h.quantity === m.quantity)
+      );
+      if (!exists) {
+        merged.push(h);
+      }
+    }
+
+    return merged.sort((a: any, b: any) => {
+      const timeA = new Date(a.verifiedAt || a.createdAt || 0).getTime();
+      const timeB = new Date(b.verifiedAt || b.createdAt || 0).getTime();
+      return timeB - timeA;
+    });
+  }
+
   openHistoryDialog(tool: VehicleTool): void {
-    this.selectedHistoryTool = tool;
+    const histories = this.getHistoriesForTool(tool);
+    this.selectedHistoryTool = {
+      ...tool,
+      verificationHistories: histories
+    };
     this.historyDialogVisible = true;
     this.cdr.markForCheck();
   }
@@ -235,17 +292,9 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
 
   getLatestVerificationHistory(tool: VehicleTool | null | undefined): any | null {
     if (!tool) return null;
-    const histories = Array.isArray(tool.verificationHistories)
-      ? tool.verificationHistories
-      : (Array.isArray(tool.vehicleTool?.verificationHistories)
-        ? tool.vehicleTool.verificationHistories
-        : (Array.isArray(tool.verifications) ? tool.verifications : []));
+    const histories = this.getHistoriesForTool(tool);
     if (!histories || histories.length === 0) return null;
-    return [...histories].sort((a: any, b: any) => {
-      const timeA = new Date(a.verifiedAt || a.createdAt || 0).getTime();
-      const timeB = new Date(b.verifiedAt || b.createdAt || 0).getTime();
-      return timeB - timeA;
-    })[0] || null;
+    return histories[0] || null;
   }
 
   get currentTool(): VehicleTool | null {
@@ -255,6 +304,9 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
 
   getToolEquipmentQty(tool: VehicleTool | null | undefined): number {
     if (!tool) return 1;
+    if (tool.isVerified && tool.issueQty !== undefined && tool.issueQty !== null) {
+      return Number(tool.issueQty);
+    }
     const history = this.getLatestVerificationHistory(tool);
     if (history?.quantity !== undefined && history.quantity !== null) {
       return Number(history.quantity);
@@ -294,12 +346,13 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['toolsList']) {
+    if (changes['toolsList'] || changes['toolVerificationHistories']) {
       this.toolsMapped.emit(this.getMappedTools());
       if (this.currentToolIndex >= this.toolsList.length) {
         this.currentToolIndex = Math.max(0, this.toolsList.length - 1);
       }
       this.syncFormWithCurrentTool();
+      this.cdr.markForCheck();
     }
   }
 
@@ -541,6 +594,27 @@ export class Step6ToolsVerificationComponent implements AfterViewInit, OnChanges
         tool.issueQty = this.totalToolQty;
         tool.selectedSerialNos = [...this.selectedSerialNos];
         tool.verifiedAt = new Date().toISOString();
+
+        const newHist = {
+          id: res?.data?.id || String(Date.now()),
+          jobSheetId,
+          vehicleId,
+          itemId,
+          quantity: this.currentQty,
+          issueQty: this.totalToolQty,
+          isVerified: true,
+          verificationStatus: this.selectedVerificationStatus,
+          verifiedAt: tool.verifiedAt,
+          verifiedBy: this.store?.initialValue()?.createdBy || 'Current User',
+          serialNo: serialNoPayload
+        };
+        if (!tool.verificationHistories) {
+          tool.verificationHistories = [];
+        }
+        tool.verificationHistories.unshift(newHist);
+        if (Array.isArray(this.toolVerificationHistories)) {
+          this.toolVerificationHistories.unshift(newHist);
+        }
 
         this.utilityService.showSuccess(
           res?.message || this.t('info.toolVerifiedSuccess', 'Tool verified successfully.')

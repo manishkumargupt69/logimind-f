@@ -203,8 +203,10 @@ export class JobSheetFormService {
             status: { select: { codeValue: true } }
           }
         },
+        "toolVerificationHistories": true,
         tools: {
           "include": {
+
             "item": {
               "select": {
                 "nameCode": true
