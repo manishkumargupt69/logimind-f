@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ProgressBar } from 'primeng/progressbar';
 import { CommonModule } from '@angular/common';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
     selector: 'stats-widget',
@@ -19,12 +20,12 @@ import { CommonModule } from '@angular/common';
             </div>
             <div class="border-t border-surface flex justify-between mt-4">
                 <div class="w-6/12 text-center p-4 flex flex-col border-r border-surface">
-                    <span class="font-medium">Target</span>
+                    <span class="font-medium">{{ t('label.target', 'Target') }}</span>
                     <span class="text-muted-color mb-2">{{ stat.target.value }}</span>
                     <p-progress-bar [value]="stat.target.progress" [showValue]="false"></p-progress-bar>
                 </div>
                 <div class="w-6/12 text-center p-4 flex flex-col">
-                    <span class="font-medium">All Time Record</span>
+                    <span class="font-medium">{{ t('label.allTimeRecord', 'All Time Record') }}</span>
                     <span class="text-muted-color mb-2">{{ stat.record.value }}</span>
                     <p-progress-bar [value]="stat.record.progress" [showValue]="false"></p-progress-bar>
                 </div>
@@ -36,48 +37,53 @@ import { CommonModule } from '@angular/common';
     }
 })
 export class StatsWidget {
-    stats = [
-        {
-            icon: 'pi pi-twitter',
-            iconClass: 'text-muted-color',
-            count: '44.995',
-            label: 'Retweets',
-            target: {
-                value: '10.000',
-                progress: 50
+    readonly translationService = inject(TranslationService);
+    readonly t = this.translationService.translate.bind(this.translationService);
+
+    get stats() {
+        return [
+            {
+                icon: 'pi pi-twitter',
+                iconClass: 'text-muted-color',
+                count: '44.995',
+                label: this.t('label.retweets', 'Retweets'),
+                target: {
+                    value: '10.000',
+                    progress: 50
+                },
+                record: {
+                    value: '50.702',
+                    progress: 24
+                }
             },
-            record: {
-                value: '50.702',
-                progress: 24
-            }
-        },
-        {
-            icon: 'pi pi-facebook',
-            iconClass: 'text-muted-color',
-            count: '63.573',
-            label: 'Facebook Interactions',
-            target: {
-                value: '10.000',
-                progress: 23
+            {
+                icon: 'pi pi-facebook',
+                iconClass: 'text-muted-color',
+                count: '63.573',
+                label: this.t('label.facebookInteractions', 'Facebook Interactions'),
+                target: {
+                    value: '10.000',
+                    progress: 23
+                },
+                record: {
+                    value: '99.028',
+                    progress: 38
+                }
             },
-            record: {
-                value: '99.028',
-                progress: 38
+            {
+                icon: 'pi pi-github',
+                iconClass: 'text-muted-color',
+                count: '81.002',
+                label: this.t('label.stars', 'Stars'),
+                target: {
+                    value: '10.000',
+                    progress: 62
+                },
+                record: {
+                    value: '162.550',
+                    progress: 14
+                }
             }
-        },
-        {
-            icon: 'pi pi-github',
-            iconClass: 'text-muted-color',
-            count: '81.002',
-            label: 'Stars',
-            target: {
-                value: '10.000',
-                progress: 62
-            },
-            record: {
-                value: '162.550',
-                progress: 14
-            }
-        }
-    ];
+        ];
+    }
 }

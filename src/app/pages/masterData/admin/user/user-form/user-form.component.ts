@@ -149,7 +149,6 @@ export class UserFormComponent implements OnInit {
 
   private loadStaticOptions(): void {
     this.loadDepartments();
-    this.loadStates();
     this.loadCompanies();
     this.loadUserVendorOptions();
     this.loadUserCustomerOptions();
@@ -165,6 +164,15 @@ export class UserFormComponent implements OnInit {
       this.vendorTeamOptions = [];
       this.userForm.get('vendorTeamId')?.setValue(null, { emitEvent: false });
       this.clearAutofillFields();
+    });
+
+    this.userForm.get('countryId')?.valueChanges.subscribe(() => {
+      this.userForm.get('stateId')?.setValue(null, { emitEvent: false });
+      this.userForm.get('cityId')?.setValue(null, { emitEvent: false });
+      this.userForm.get('postalCodeId')?.setValue(null, { emitEvent: false });
+      this.cityOptions = [];
+      this.postalCodeOptions = [];
+      this.loadStates();
     });
 
     this.userForm.get('stateId')?.valueChanges.subscribe((stateId: string | null) => {
@@ -317,6 +325,9 @@ export class UserFormComponent implements OnInit {
     if (!isExistingRecord) {
       this.loadSelectedEntityContext(normalized);
     } else if (!this.isReadOnly && normalized.stateId) {
+      if (normalized.countryId) {
+        this.loadStates();
+      }
       // In edit mode we only need location option lists once for dropdown editing.
       this.loadCities(normalized.stateId, normalized.cityId, normalized.postalCodeId);
     }
@@ -1094,12 +1105,28 @@ export class UserFormComponent implements OnInit {
       .subscribe(options => this.departmentOptions = options);
   }
 
-  private loadStates(searchTerm = ''): void {
+  loadStates(searchTerm = ''): void {
+    const countryId = this.userForm?.get('countryId')?.value;
+    if (!countryId) {
+      this.stateOptions = [];
+      return;
+    }
+
     this.mapOptions(
-      this.operationService.getState(this.buildTypeaheadPayload(searchTerm, 'nameCode', { sortBy: 'nameCode', sortOrder: 'asc' })),
+      this.operationService.getState(this.buildTypeaheadPayload(searchTerm, 'nameCode', {
+        sortBy: 'nameCode',
+        sortOrder: 'asc',
+        filters: { countryId: { equals: countryId } }
+      })),
       (item) => item?.nameCode || ''
     )
-      .subscribe(options => this.stateOptions = options);
+      .subscribe(options => {
+        this.stateOptions = options;
+        const currentStateId = this.userForm.get('stateId')?.value;
+        if (currentStateId) {
+          this.ensureOption(this.stateOptions, currentStateId, null);
+        }
+      });
   }
 
   private loadCities(stateId: string, selectedCityId?: string | null, selectedPostalCodeId?: string | null): void {
