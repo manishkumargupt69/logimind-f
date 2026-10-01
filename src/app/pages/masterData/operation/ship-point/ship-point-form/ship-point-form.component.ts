@@ -74,7 +74,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
   customerPayload = { sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true, name: true, code: true } };
 
   stateEndpoint = STATE_ENDPOINTS.GET_ALL;
-  statePayload = { sortBy: 'nameCode', sortOrder: 'asc', filters: { country: { code: 'IN' } } };
+  statePayload = { sortBy: 'nameCode', sortOrder: 'asc'};
 
   cityEndpoint = CITY_ENDPOINTS.GET_ALL;
   cityPayload: any = { sortBy: 'name', sortOrder: 'asc', select: { name: true, id: true, cityCode: true } };
