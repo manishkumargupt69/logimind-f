@@ -85,7 +85,7 @@ export class ChargeHierarchyComponent implements OnInit {
       },
       error: (error: any) => {
         this.isLoading = false;
-        this.utilityService.showError(error?.message || 'Failed to load hierarchy. Please try again.');
+        this.utilityService.showError(error?.message || this.t('errorMessages.failedToLoadHierarchy', 'Failed to load hierarchy. Please try again.'));
       }
     });
   }
@@ -156,7 +156,7 @@ export class ChargeHierarchyComponent implements OnInit {
         this.loadExistingHierarchy();
       },
       error: (error: any) => {
-        this.utilityService.showError(error?.message || 'Failed to save hierarchy. Please try again.');
+        this.utilityService.showError(error?.message || this.t('errorMessages.failedToSaveHierarchy', 'Failed to save hierarchy. Please try again.'));
       }
     });
   }

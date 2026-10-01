@@ -27,6 +27,7 @@ import { AppBreadcrumb } from './app.breadcrumb';
                 </div>
             </div>
             <div app-footer class="layout-footer-full"></div>
+            <div class="layout-mask" (click)="hideMenu()"></div>
         </div>
         <app-configurator />
     `, styles: [`

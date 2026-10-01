@@ -15,6 +15,7 @@ import { Router } from '@angular/router';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { CheckboxModule } from 'primeng/checkbox';
 import { primeNgModules } from '@/importPrimeNg';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-upsert-activity-form',
@@ -44,15 +45,20 @@ export class UpsertActivityFormComponent implements OnInit {
   };
 
   // ─── Static Options ────────────────────────────────────────────────────────
-  jobTypeOptions = [
-    { label: 'TRANSPORT', value: 'TRANSPORT' },
-    { label: 'NON_TRANSPORT', value: 'NON_TRANSPORT' }
-  ];
-  actionTypeOptions = [
-    { label: 'PRE', value: 'PRE' },
-    { label: 'DURING', value: 'DURING' },
-    { label: 'POST', value: 'POST' }
-  ];
+  get jobTypeOptions() {
+    return [
+      { label: this.t('label.transport', 'TRANSPORT'), value: 'TRANSPORT' },
+      { label: this.t('label.nonTransport', 'NON_TRANSPORT'), value: 'NON_TRANSPORT' }
+    ];
+  }
+
+  get actionTypeOptions() {
+    return [
+      { label: this.t('label.pre', 'PRE'), value: 'PRE' },
+      { label: this.t('label.during', 'DURING'), value: 'DURING' },
+      { label: this.t('label.post', 'POST'), value: 'POST' }
+    ];
+  }
 
   // ─── Forms ─────────────────────────────────────────────────────────────────
   taskActionsForm: FormGroup;
@@ -95,6 +101,8 @@ export class UpsertActivityFormComponent implements OnInit {
   private http = inject(HttpClient);
   private navigationDataService = inject(NavigationDataService);
   private commonFunctionService = inject(CommonFunctionService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   constructor(private fb: FormBuilder) {
     this.taskActionsForm = this.fb.group({ taskActions: this.fb.array([]) });
@@ -299,11 +307,11 @@ export class UpsertActivityFormComponent implements OnInit {
     };
     this.http.post(url, payload).subscribe({
       next: () => {
-        this.utilityService.showSuccess('Job added successfully.');
+        this.utilityService.showSuccess(this.t('common.jobAdded', 'Job added successfully.'));
         this.closeAddJobDialog();
         this.router.navigate(['/master/config/job-form']);
       },
-      error: (err) => this.errorMessage = err?.error?.message || 'Failed to add job.'
+      error: (err) => this.errorMessage = err?.error?.message || this.t('errorMessages.failedToAddJob', 'Failed to add job.')
     });
   }
 
@@ -314,12 +322,12 @@ export class UpsertActivityFormComponent implements OnInit {
     if (Array.isArray(tasks) && tasks.length > 0) {
       const last = tasks[tasks.length - 1];
       if (last.editing || !last.name || !last.sequence) {
-        this.utilityService.showWarn('Please fill all fields in the current row before adding a new one.');
+        this.utilityService.showWarn(this.t('errorMessages.fillAllFieldsInCurrentRow', 'Please fill all fields in the current row before adding a new one.'));
         return;
       }
       const nameToCheck = last.name?.trim().toLowerCase();
       if (nameToCheck && tasks.slice(0, -1).some((t: any) => t.name?.trim().toLowerCase() === nameToCheck)) {
-        this.utilityService.showWarn('Duplicate task name is not allowed.');
+        this.utilityService.showWarn(this.t('errorMessages.duplicateTaskName', 'Duplicate task name is not allowed.'));
         return;
       }
     }
@@ -354,7 +362,7 @@ export class UpsertActivityFormComponent implements OnInit {
 
   saveJobRoleEdit(task: any): void {
     if (!task.name || !task.sequence) {
-      this.utilityService.showWarn('Please fill all fields before saving.');
+      this.utilityService.showWarn(this.t('errorMessages.fillAllFieldsBeforeSaving', 'Please fill all fields before saving.'));
       return;
     }
     const nameToCheck = task.name.trim().toLowerCase();
@@ -362,7 +370,7 @@ export class UpsertActivityFormComponent implements OnInit {
       (t: any) => t !== task && t.name?.trim().toLowerCase() === nameToCheck
     );
     if (isDuplicate) {
-      this.utilityService.showWarn('Duplicate task name is not allowed.');
+      this.utilityService.showWarn(this.t('errorMessages.duplicateTaskName', 'Duplicate task name is not allowed.'));
       return;
     }
     const payload = {
@@ -380,14 +388,14 @@ export class UpsertActivityFormComponent implements OnInit {
         next: (res: any) => {
           if (res?.data?.id) task.id = res.data.id;
           task.editing = false;
-          this.utilityService.showSuccess('Task added successfully');
+          this.utilityService.showSuccess(this.t('common.taskAdded', 'Task added successfully.'));
         },
-        error: (err) => this.utilityService.showError(err?.error?.message || 'Failed to add task.')
+        error: (err) => this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToAddTask', 'Failed to add task.'))
       });
     } else {
       this.http.put(environment.baseUrls.api + this.endpoints.updateTask + '/' + task.id, payload).subscribe({
-        next: () => { task.editing = false; this.utilityService.showSuccess('Task updated successfully'); },
-        error: (err) => this.utilityService.showError(err?.error?.message || 'Failed to update task.')
+        next: () => { task.editing = false; this.utilityService.showSuccess(this.t('common.taskUpdated', 'Task updated successfully.')); },
+        error: (err) => this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateTask', 'Failed to update task.'))
       });
     }
   }
@@ -426,9 +434,9 @@ export class UpsertActivityFormComponent implements OnInit {
     this.http.delete(environment.baseUrls.api + this.endpoints.deleteTask + '/' + task.id).subscribe({
       next: () => {
         if (Array.isArray(this.model.taskMaster)) this.model.taskMaster.splice(index, 1);
-        this.utilityService.showSuccess('Task deleted successfully');
+        this.utilityService.showSuccess(this.t('common.taskDeleted', 'Task deleted successfully.'));
       },
-      error: (err) => this.errorMessage = err?.error?.message || 'Failed to delete task.'
+      error: (err) => this.errorMessage = err?.error?.message || this.t('errorMessages.failedToDeleteTask', 'Failed to delete task.')
     });
   }
 
@@ -455,14 +463,14 @@ export class UpsertActivityFormComponent implements OnInit {
       this.taskActionsArray.controls.forEach(c =>
         Object.values((c as FormGroup).controls).forEach(f => f.markAsTouched())
       );
-      this.utilityService.showWarn('Please fill all required fields.');
+      this.utilityService.showWarn(this.t('errorMessages.fillAllRequiredFields', 'Please fill all required fields.'));
       return;
     }
     if (this.currentEditingTask) {
       this.currentEditingTask.taskActions = this.taskActionsArray.value;
     }
     this.closeTaskActionsDialog();
-    this.utilityService.showSuccess('Task actions updated successfully.');
+    this.utilityService.showSuccess(this.t('common.taskActionsUpdated', 'Task actions updated successfully.'));
   }
 
   closeTaskActionsDialog(): void {
@@ -503,14 +511,14 @@ export class UpsertActivityFormComponent implements OnInit {
       this.taskInstructionsArray.controls.forEach(c =>
         Object.values((c as FormGroup).controls).forEach(f => f.markAsTouched())
       );
-      this.utilityService.showWarn('Please fill all required fields.');
+      this.utilityService.showWarn(this.t('errorMessages.fillAllRequiredFields', 'Please fill all required fields.'));
       return;
     }
     if (this.currentEditingTask) {
       this.currentEditingTask.taskInstructions = this.taskInstructionsArray.value;
     }
     this.closeTaskInstructionsDialog();
-    this.utilityService.showSuccess('Task instructions updated successfully.');
+    this.utilityService.showSuccess(this.t('common.taskInstructionsUpdated', 'Task instructions updated successfully.'));
   }
 
   closeTaskInstructionsDialog(): void {

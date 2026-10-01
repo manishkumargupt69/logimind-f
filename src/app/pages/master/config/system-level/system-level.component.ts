@@ -10,6 +10,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
@@ -44,6 +45,8 @@ export class SystemLevelComponent implements OnDestroy {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -152,7 +155,7 @@ export class SystemLevelComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -185,12 +188,12 @@ export class SystemLevelComponent implements OnDestroy {
   confirmDelete(ids: string | string[]) {
     const idArray = Array.isArray(ids) ? ids : [ids];
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one system level to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneSystemLevelToDelete', 'Please select at least one system level to delete.'));
       return;
     }
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} system level(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteSystemLevels', `Are you sure you want to delete ${idArray.length} system level(s)?`, { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.config_Service.deleteSystemLevel(idArray).subscribe({
@@ -252,12 +255,12 @@ export class SystemLevelComponent implements OnDestroy {
     this.config_Service.updateSystemLevel(this.selectedRowForUpdate.id, {
         parameterValue: finalValue
       }).pipe(takeUntil(this.destroy$)).subscribe({next: (res: any) => {
-          this.utilityService.showSuccess( res?.message);
+          this.utilityService.showSuccess(res?.message || this.t('errorMessages.parameterValueUpdatedSuccess', 'Parameter Value updated successfully'));
           this.onParameterDialogClose();
           this.getData(this.lastPayload);
         },
         error: (err: any) => {
-          this.utilityService.showError(err?.error?.message);
+          this.utilityService.showError(err?.error?.message || this.t('errorMessages.errorUpdatingParameterValue', 'Error updating parameter value'));
         }
       });
   }

@@ -3,10 +3,10 @@
   [limit]="lastPayload.limit" [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true"
   [exportFn]="exportFn" [showPagination]="true" [showAdd]="showAdd" [showEdit]="showEdit" [showDelete]="showDelete"
   [showView]="showView" [moduleName]="moduleName" [componentName]="componentName" [button1Show]="showFormPreview"
-  [button1Label]="'Show Form'" [button1Icon]="'pi pi-eye'" [button1Tooltip]="'Preview Inspection Form'"
+  [button1Label]="t('buttons.showForm', 'Show Form')" [button1Icon]="'pi pi-eye'" [button1Tooltip]="t('tooltips.previewInspectionForm', 'Preview Inspection Form')"
   (button1Function)="openFormPreview($event)" (add)="addData()" (edit)="editData($event)" (view)="viewData($event)"
-  (delete)="confirmDelete($event)" [button2Show]="false" [button3Show]="showLaunch" [button3Label]="'Launch'"
-  [button3Icon]="'pi pi-megaphone'" [button3Tooltip]="'Launch Form'" [button3Enable]="button3Enable"
+  (delete)="confirmDelete($event)" [button2Show]="false" [button3Show]="showLaunch" [button3Label]="t('buttons.launch', 'Launch')"
+  [button3Icon]="'pi pi-megaphone'" [button3Tooltip]="t('tooltips.launchForm', 'Launch Form')" [button3Enable]="button3Enable"
   (button3Function)="launchForm($event)" (payloadChange)="onTablePayload($event)"
   (selectionChange)="onSelectionChange($event)" (hyperLinkClicked)="openRenderLink($any($event))">
 </app-master-list>
