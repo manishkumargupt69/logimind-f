@@ -1023,7 +1023,8 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
                 createdAt: [doc.createdAt],
                 fileUpload: [null], // No file object, but we can use signedUrl for preview
                 description: [doc.description],
-                signedUrl: [doc.signedUrl],
+                signedUrl: [doc.signedUrl || doc.attachmentUrl],
+                attachmentUrl: [doc.attachmentUrl],
                 id: [doc.id]
               }));
             });
@@ -1033,7 +1034,8 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
               documentName: doc.documentNumber,
               documentType: doc.documentType,
               description: doc.description,
-              signedUrl: doc.signedUrl,
+              signedUrl: doc.signedUrl || doc.attachmentUrl,
+              attachmentUrl: doc.attachmentUrl,
               id: doc.id
             }));
 
