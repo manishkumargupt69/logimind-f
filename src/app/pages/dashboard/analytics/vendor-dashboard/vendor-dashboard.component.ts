@@ -11,6 +11,7 @@ import { DividerModule } from 'primeng/divider';
 import { Ripple } from 'primeng/ripple';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 
 interface BidStatusData {
@@ -51,6 +52,8 @@ export class VendorDashboardComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private destroy$ = new Subject<void>();
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   bidData: BidStatusData | null = null;
   vendorId: string | null = null;
@@ -110,7 +113,12 @@ export class VendorDashboardComponent implements OnInit, OnDestroy {
     const textColor = documentStyle.getPropertyValue('--text-color');
 
     this.chartData = {
-      labels: ['Vehicle', 'Handler', 'Equipment', 'Goods & Services'],
+      labels: [
+        this.t('label.vehicle', 'Vehicle'),
+        this.t('label.handler', 'Handler'),
+        this.t('label.equipment', 'Equipment'),
+        this.t('label.goodsAndServices', 'Goods & Services')
+      ],
       datasets: [
         {
           data: [

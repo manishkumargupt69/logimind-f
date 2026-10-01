@@ -4,6 +4,8 @@ import { ChartModule, UIChart } from 'primeng/chart';
 import { LayoutService } from '@/layout/service/layout.service';
 import { debounceTime, Subscription } from 'rxjs';
 
+import { TranslationService } from '@/core/i18n/translation.service';
+
 @Component({
     selector: 'stores-widget',
     standalone: true,
@@ -11,7 +13,7 @@ import { debounceTime, Subscription } from 'rxjs';
     template: `<div class="card grid grid-cols-12 gap-4 grid-nogutter flex-wrap">
         <div class="lg:col-span-3 md:col-span-6 sm:col-span-12 col-span-12 p-0">
             <div class="flex flex-col p-6">
-                <div class="text-muted-color mb-2">Store A Sales</div>
+                <div class="text-muted-color mb-2">{{ t('label.storeASales', 'Store A Sales') }}</div>
                 <div class="flex items-center mb-3">
                     <i *ngIf="storeADiff !== 0" class="font-bold !text-2xl pi pr-1" [ngClass]="{ 'pi-arrow-up text-green-500': storeADiff > 0, 'pi-arrow-down text-red-500': storeADiff < 0 }"></i>
                     <div class="text-2xl">{{ storeATotalValue }}</div>
@@ -23,7 +25,7 @@ import { debounceTime, Subscription } from 'rxjs';
 
         <div class="lg:col-span-3 md:col-span-6 sm:col-span-12 col-span-12 p-0">
             <div class="flex flex-col p-6">
-                <span class="text-muted-color mb-2">Store B Sales</span>
+                <span class="text-muted-color mb-2">{{ t('label.storeBSales', 'Store B Sales') }}</span>
                 <span class="flex items-center mb-3">
                     <i *ngIf="storeBDiff !== 0" class="font-bold !text-2xl pi pr-1" [ngClass]="{ 'pi-arrow-up text-green-500': storeBDiff > 0, 'pi-arrow-down text-red-500': storeBDiff < 0 }"></i>
                     <div class="text-2xl">{{ storeBTotalValue }}</div>
@@ -34,7 +36,7 @@ import { debounceTime, Subscription } from 'rxjs';
         </div>
         <div class="lg:col-span-3 md:col-span-6 sm:col-span-12 col-span-12 p-0">
             <div class="flex flex-col p-6">
-                <span class="text-muted-color mb-2">Store C Sales</span>
+                <span class="text-muted-color mb-2">{{ t('label.storeCSales', 'Store C Sales') }}</span>
                 <span class="flex items-center mb-3">
                     <i *ngIf="storeCDiff !== 0" class="font-bold !text-2xl pi pr-1" [ngClass]="{ 'pi-arrow-up text-green-500': storeCDiff > 0, 'pi-arrow-down text-red-500': storeCDiff < 0 }"></i>
                     <div class="text-2xl">{{ storeCTotalValue }}</div>
@@ -45,7 +47,7 @@ import { debounceTime, Subscription } from 'rxjs';
         </div>
         <div class="lg:col-span-3 md:col-span-6 sm:col-span-12 col-span-12 p-0">
             <div class="flex flex-col p-6">
-                <span class="text-muted-color mb-2">Store D Sales</span>
+                <span class="text-muted-color mb-2">{{ t('label.storeDSales', 'Store D Sales') }}</span>
                 <span class="flex items-center mb-3">
                     <i *ngIf="storeDDiff !== 0" class="font-bold !text-2xl pi pr-1" [ngClass]="{ 'pi-arrow-up text-green-500': storeDDiff > 0, 'pi-arrow-down text-red-500': storeDDiff < 0 }"></i>
                     <div class="text-2xl">{{ storeDTotalValue }}</div>
@@ -59,6 +61,8 @@ import { debounceTime, Subscription } from 'rxjs';
 })
 export class StoresWidget implements OnInit, OnDestroy {
     layoutService = inject(LayoutService);
+    readonly translationService = inject(TranslationService);
+    readonly t = this.translationService.translate.bind(this.translationService);
 
     @ViewChild('storeA') storeAViewChild!: UIChart;
 

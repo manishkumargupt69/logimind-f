@@ -938,7 +938,8 @@ export const EMPLOYEE_ENDPOINTS = {
     GET_ALL: `employee/search-employee`,
     UPDATE: `employee/update-employee`,
     DELETE: `employee/delete-employee`,
-    GET_DETAIL: `employee/details-employee`
+    GET_DETAIL: `employee/details-employee`,
+    ACTIVE_INACTIVE_EMPLOYEE: `employee/active-inactive-employee`
 };
 export const CHANGE_LOG_CONFIG_ENDPOINTS = {
     ADD: `changeLogConfig/save-changeLogConfig`,

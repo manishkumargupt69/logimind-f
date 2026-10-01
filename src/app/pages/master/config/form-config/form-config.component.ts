@@ -81,17 +81,21 @@ export class FormConfigComponent implements OnInit, OnDestroy {
   button3Enable = false;
   private rowDestroy$s: Subject<void>[] = [];
 
-  launchTypes = [
-    { label: 'Employee', value: 'Employee' },
-    { label: 'Customer', value: 'Customer' },
-    { label: 'Vendor', value: 'Vendor' }
-  ];
+  get launchTypes() {
+    return [
+      { label: this.t('label.employee', 'Employee'), value: 'Employee' },
+      { label: this.t('label.customer', 'Customer'), value: 'Customer' },
+      { label: this.t('label.vendor', 'Vendor'), value: 'Vendor' }
+    ];
+  }
 
-  sendViaOptions = [
-    { label: 'Email', value: 'Email' },
-    { label: 'WhatsApp', value: 'Whatsapp' },
-    { label: 'SMS', value: 'Sms' }
-  ];
+  get sendViaOptions() {
+    return [
+      { label: this.t('label.email', 'Email'), value: 'Email' },
+      { label: this.t('label.whatsApp', 'WhatsApp'), value: 'Whatsapp' },
+      { label: this.t('label.sms', 'SMS'), value: 'Sms' }
+    ];
+  }
 
   employeeEndpoint = EMPLOYEE_ENDPOINTS.GET_ALL;
   customerEndpoint = CUSTOMER_ENDPOINTS.GET_ALL;
@@ -483,7 +487,7 @@ export class FormConfigComponent implements OnInit, OnDestroy {
     }
 
     if (selected?.status?.codeValue !== 'Released') {
-      this.utilityService.showWarn('You can only launch Released forms.');
+      this.utilityService.showWarn(this.t('errorMessages.canOnlyLaunchReleasedForms', 'You can only launch Released forms.'));
       return;
     }
 
@@ -497,18 +501,18 @@ export class FormConfigComponent implements OnInit, OnDestroy {
   submitLaunch(): void {
     if (this.launchFormGroup.invalid) {
       this.launchFormGroup.markAllAsTouched();
-      this.utilityService.showWarn('Please fill all required fields correctly.');
+      this.utilityService.showWarn(this.t('errorMessages.fillAllRequiredFieldsCorrectly', 'Please fill all required fields correctly.'));
       return;
     }
 
     const rowsValue = this.launchRows.value;
     if (!rowsValue.length) {
-      this.utilityService.showWarn('Please add at least one person to launch the form.');
+      this.utilityService.showWarn(this.t('errorMessages.addAtLeastOnePersonToLaunch', 'Please add at least one person to launch the form.'));
       return;
     }
 
     if (!this.selectedConfigId) {
-      this.utilityService.showWarn('No form configuration selected.');
+      this.utilityService.showWarn(this.t('errorMessages.noFormConfigurationSelected', 'No form configuration selected.'));
       return;
     }
 

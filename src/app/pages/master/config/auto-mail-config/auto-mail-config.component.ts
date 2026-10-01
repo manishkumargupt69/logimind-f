@@ -11,6 +11,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { MasterService } from '../../master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-auto-mail-config',
@@ -31,7 +32,9 @@ export class AutoMailConfigComponent implements OnDestroy {
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonFunctionService = inject(CommonFunctionService)
+  private commonFunctionService = inject(CommonFunctionService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -142,14 +145,14 @@ export class AutoMailConfigComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     const userClientId = this.commonFunctionService.getCurrentUserClientId();
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['/master/config/auto-mail-config/auto-mail-config-form'], {
@@ -188,13 +191,13 @@ export class AutoMailConfigComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one autoMailConfig to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneAutoMailConfigToDelete', 'Please select at least one auto-mail configuration to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} autoMailConfig(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteAutoMailConfigs', 'Are you sure you want to delete {count} auto-mail configuration(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.config_Service.deleteAutoMailConfig(idArray).subscribe({
@@ -211,8 +214,8 @@ export class AutoMailConfigComponent implements OnDestroy {
 
   get toggleButtonLabel(): string {
     return this.selectedRowForStatus?.isActive
-      ? 'Deactivate'
-      : 'Activate';
+      ? this.t('buttons.deactivate', 'Deactivate')
+      : this.t('buttons.activate', 'Activate');
   }
 
   get toggleButtonIcon(): string {
@@ -230,7 +233,7 @@ export class AutoMailConfigComponent implements OnDestroy {
   toggleActiveStatus(row: any): void {
     const selected = Array.isArray(row) ? row[0] : row;
     if (!selected?.id) {
-      this.utilityService.showWarn('Please select a row.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRow', 'Please select a row.'));
       return;
     }
     const newStatus = !selected.isActive;

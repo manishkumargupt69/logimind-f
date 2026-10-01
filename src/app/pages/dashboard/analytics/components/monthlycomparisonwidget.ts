@@ -5,14 +5,16 @@ import {ChartModule, UIChart} from 'primeng/chart';
 import {LayoutService} from '@/layout/service/layout.service';
 import {debounceTime, Subscription} from 'rxjs';
 
+import { TranslationService } from '@/core/i18n/translation.service';
+
 @Component({
     standalone: true,
     selector: 'monthly-comparison-widget',
     imports: [ButtonModule, ChartModule, RippleModule],
     template: `<div class="card h-full">
         <div class="flex items-center justify-between mb-4">
-            <span class="text-xl font-semibold m-0">Monthly Comparison</span>
-            <button pButton pRipple label="Vertical/Stacked Data" class="ml-auto" text (click)="changeMonthlyDataView()"></button>
+            <span class="text-xl font-semibold m-0">{{ t('label.monthlyComparison', 'Monthly Comparison') }}</span>
+            <button pButton pRipple [label]="t('buttons.verticalStackedData', 'Vertical/Stacked Data')" class="ml-auto" text (click)="changeMonthlyDataView()"></button>
         </div>
 
         <p-chart #monthlyChart type="bar" [data]="chartMonthlyData" [options]="chartMonthlyOptions" height="400" />
@@ -20,6 +22,8 @@ import {debounceTime, Subscription} from 'rxjs';
 })
 export class MonthlyComparisonWidget implements OnInit, OnDestroy {
     layoutService = inject(LayoutService);
+    readonly translationService = inject(TranslationService);
+    readonly t = this.translationService.translate.bind(this.translationService);
 
     @ViewChild('monthlyChart') chartViewChild!: UIChart;
 

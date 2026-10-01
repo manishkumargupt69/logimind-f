@@ -4,6 +4,7 @@ import { MasterListComponent } from "@/shared/master-list.component";
 import { ConfirmationService } from 'primeng/api';
 import { UtilityService } from '@/layout/service/utility.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-notification',
@@ -16,6 +17,8 @@ export class NotificationComponent {
   private config_Service = inject(ConfigService);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -83,7 +86,7 @@ export class NotificationComponent {
     this.config_Service.retryNotifications({ ids }).subscribe({
       next: () => this.getData(this.lastPayload),
       error: () => {
-        this.utilityService.showError('Error retrying notifications.');
+        this.utilityService.showError(this.t('errorMessages.errorRetryingNotifications', 'Error retrying notifications.'));
       }
     });
   }
@@ -92,13 +95,13 @@ export class NotificationComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one notification to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneNotificationToDelete', 'Please select at least one notification to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} notification(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteNotifications', `Are you sure you want to delete ${idArray.length} notification(s)?`, { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.config_Service.deleteNotifications(idArray).subscribe({

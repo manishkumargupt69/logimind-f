@@ -2,14 +2,8 @@
   <!-- Geo Dropdown -->
   <div class="dropdown-section">
     <label for="geoDropdown">{{ t('label.selectGeo', 'Select Geo') }}</label>
-    <p-dropdown
-      id="geoDropdown"
-      [options]="geoOptions"
-      [(ngModel)]="selectedGeo"
-      (onChange)="onGeoSelect($event)"
-      [placeholder]="t('placeholder.selectGeo', 'Select a Geo')"
-      optionLabel="label"
-      optionValue="value"
+    <p-dropdown id="geoDropdown" [options]="geoOptions" [(ngModel)]="selectedGeo" (onChange)="onGeoSelect($event)"
+      [placeholder]="t('placeholder.selectGeo', 'Select a Geo')" optionLabel="label" optionValue="value"
       [showClear]="true">
     </p-dropdown>
   </div>
@@ -17,11 +11,7 @@
   <!-- Hierarchy Table -->
   <div class="table-section" *ngIf="rows.length > 0">
     <form [formGroup]="hierarchyForm">
-      <p-table 
-        [value]="rows.controls" 
-        styleClass="p-datatable-sm"
-        [responsive]="true"
-        responsiveLayout="scroll">
+      <p-table [value]="rows.controls" styleClass="p-datatable-sm" [responsive]="true" responsiveLayout="scroll">
         <ng-template pTemplate="header">
           <tr>
             <th style="width: 120px">{{ t('label.sequence', 'Sequence') }}</th>
@@ -37,14 +27,8 @@
                 {{ row.get('hierarchyLabel')?.value }}
               </td>
               <td style="text-align: center">
-                <p-button
-                  icon="pi pi-trash"
-                  severity="danger"
-                  [rounded]="true"
-                  [text]="true"
-                  size="small"
-                  (onClick)="deleteRow(rowIndex)"
-                  pTooltip="t('tooltips.delete', 'Delete')">
+                <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [text]="true" size="small"
+                  (onClick)="deleteRow(rowIndex)" pTooltip="t('tooltips.delete', 'Delete')">
                 </p-button>
               </td>
             </ng-container>
@@ -61,17 +45,14 @@
 
   <!-- No Data Message -->
   <div class="no-data" *ngIf="rows.length === 0 && !isLoading">
-    <p>{{ t('errorMessages.noHierarchyData', 'No hierarchy entries added yet. Please select a Geo from the dropdown above.') }}</p>
+    <p>{{ t('errorMessages.noHierarchyData', 'No hierarchy entries added yet. Please select a Geo from the dropdown
+      above.') }}</p>
   </div>
 
   <!-- Submit Button -->
   <div class="submit-section" *ngIf="rows.length > 0">
-    <p-button
-      [label]="t('buttons.submit', 'Submit')"
-      icon="pi pi-check"
-      (onClick)="onSubmit()"
+    <p-button [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" (onClick)="onSubmit()"
       [disabled]="hierarchyForm.invalid">
     </p-button>
   </div>
 </div>
-

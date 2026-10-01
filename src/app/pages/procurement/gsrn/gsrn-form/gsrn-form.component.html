@@ -288,8 +288,8 @@
                     <th>UOM</th>
                     <th>Amount</th>
                     <th>Serial Number</th>
-                    <th>Stock Status</th>
-                    <th>Inventory Status</th>
+                    <th>{{ t('label.stockStatus', 'Stock Status') }}</th>
+                    <th>{{ t('label.inventoryStatus', 'Inventory Status') }}</th>
                     <th>Remarks</th>
                 </tr>
             </ng-template>
@@ -317,8 +317,44 @@
                             </div>
                         </ng-container>
                     </td>
-                    <td>{{ getItemStatusLabel(detail.get('itemStatusId')?.value) || detail.get('stockStatus')?.value }}</td>
-                    <td>{{ getInventoryStatusLabel(detail.get('invStatusId')?.value) || detail.get('inventoryStatus')?.value }}</td>
+                    <td>
+                        <div class="w-full min-w-[12rem]">
+                            <app-lazy-dropdown
+                                [endpoint]="stockStatusEndpoint"
+                                [payload]="stockStatusPayload"
+                                [optionLabel]="'nameCode'"
+                                [optionValue]="'id'"
+                                [labelField]="'nameCode'"
+                                [placeholder]="t('placeholder.selectStockStatus', 'Select Stock Status')"
+                                formControlName="itemStatusId"
+                                [selectedOptionData]="detail.get('_stockStatusOption')?.value"
+                                (optionSelect)="onRoStockStatusSelect(detail, $event)"
+                                [disabled]="isReadOnly"
+                                [readonly]="isReadOnly"
+                                [showClear]="false"
+                                class="w-full">
+                            </app-lazy-dropdown>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="w-full min-w-[12rem]">
+                            <app-lazy-dropdown
+                                [endpoint]="inventoryStatusEndpoint"
+                                [payload]="inventoryStatusPayload"
+                                [optionLabel]="'nameCode'"
+                                [optionValue]="'id'"
+                                [labelField]="'nameCode'"
+                                [placeholder]="t('placeholder.selectInventoryStatus', 'Select Inventory Status')"
+                                formControlName="invStatusId"
+                                [selectedOptionData]="detail.get('_invStatusOption')?.value"
+                                (optionSelect)="onRoInventoryStatusSelect(detail, $event)"
+                                [disabled]="isReadOnly"
+                                [readonly]="isReadOnly"
+                                [showClear]="false"
+                                class="w-full">
+                            </app-lazy-dropdown>
+                        </div>
+                    </td>
                     <td><input type="text" formControlName="remarks" class="tableInput" [readonly]="true" [disabled]="true" placeholder="Enter Remarks" /></td>
                 </tr>
             </ng-template>
@@ -392,18 +428,42 @@
                     class="w-full" readonly />
             </div>
             <div class="form-field col-span-3">
-                <label for="itemStatusId" class="form-label">Stock Status <span style="color: black">*</span></label>
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="itemStatusId"
-                    [options]="itemStatusOptions" optionLabel="label" optionValue="value" filter="true"
-                    placeholder="Select Stock Status" class="w-full" (onFilter)="onItemStatusDropdownTypeahead($event)"
-                    [showClear]="true"></p-dropdown>
+                <label for="manualStockStatusId" class="form-label">{{ t('label.stockStatus', 'Stock Status') }} <span style="color: black">*</span></label>
+                <app-lazy-dropdown
+                    id="manualStockStatusId"
+                    [endpoint]="stockStatusEndpoint"
+                    [payload]="stockStatusPayload"
+                    [optionLabel]="'nameCode'"
+                    [optionValue]="'id'"
+                    [labelField]="'nameCode'"
+                    [placeholder]="t('placeholder.selectStockStatus', 'Select Stock Status')"
+                    formControlName="itemStatusId"
+                    [selectedOptionData]="selectedManualStockStatusOption"
+                    (optionSelect)="selectedManualStockStatusOption = $event"
+                    [disabled]="isReadOnly"
+                    [readonly]="isReadOnly"
+                    [showClear]="false"
+                    class="w-full">
+                </app-lazy-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label for="invStatusId" class="form-label">Inventory Status <span style="color: black">*</span></label>
-                <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="invStatusId"
-                    [options]="inventoryOptions" optionLabel="label" optionValue="value"
-                    placeholder="Select Stock Status" class="w-full"
-                    (filter)="onInventoryStatusDropdownTypeahead($event)" [showClear]="false"></p-dropdown>
+                <label for="manualInvStatusId" class="form-label">{{ t('label.inventoryStatus', 'Inventory Status') }} <span style="color: black">*</span></label>
+                <app-lazy-dropdown
+                    id="manualInvStatusId"
+                    [endpoint]="inventoryStatusEndpoint"
+                    [payload]="inventoryStatusPayload"
+                    [optionLabel]="'nameCode'"
+                    [optionValue]="'id'"
+                    [labelField]="'nameCode'"
+                    [placeholder]="t('placeholder.selectInventoryStatus', 'Select Inventory Status')"
+                    formControlName="invStatusId"
+                    [selectedOptionData]="selectedManualInventoryStatusOption"
+                    (optionSelect)="selectedManualInventoryStatusOption = $event"
+                    [disabled]="isReadOnly"
+                    [readonly]="isReadOnly"
+                    [showClear]="false"
+                    class="w-full">
+                </app-lazy-dropdown>
             </div>
             <div class="form-field col-span-3">
                 <label for="remarks" class="form-label">Remarks</label>
@@ -536,13 +596,42 @@
                     <td><input formControlName="gsrnQty" class="tableInput" type="number" [readonly]="isReadOnly" [disabled]="isReadOnly" /></td>
                     <td>{{ detail.get('amount')?.value }}</td>
                     <td>
-                        <p-dropdown formControlName="itemStatusId" [options]="itemStatusOptions" optionLabel="label"
-                            optionValue="value" class="w-full" appendTo="body" placeholder="Select Status" [disabled]="isReadOnly" [readonly]="isReadOnly"></p-dropdown>
+                        <div class="w-full min-w-[12rem]">
+                            <app-lazy-dropdown
+                                [endpoint]="stockStatusEndpoint"
+                                [payload]="stockStatusPayload"
+                                [optionLabel]="'nameCode'"
+                                [optionValue]="'id'"
+                                [labelField]="'nameCode'"
+                                [placeholder]="t('placeholder.selectStockStatus', 'Select Stock Status')"
+                                formControlName="itemStatusId"
+                                [selectedOptionData]="detail.get('_stockStatusOption')?.value"
+                                (optionSelect)="onPoStockStatusSelect(detail, $event)"
+                                [disabled]="isReadOnly"
+                                [readonly]="isReadOnly"
+                                [showClear]="false"
+                                class="w-full">
+                            </app-lazy-dropdown>
+                        </div>
                     </td>
                     <td>
-                        <p-dropdown formControlName="invStatusId" [options]="inventoryOptions" optionLabel="label"
-                            optionValue="value" class="w-full" appendTo="body" [disabled]="isReadOnly" [readonly]="isReadOnly"
-                            placeholder="select Inventory"></p-dropdown>
+                        <div class="w-full min-w-[12rem]">
+                            <app-lazy-dropdown
+                                [endpoint]="inventoryStatusEndpoint"
+                                [payload]="inventoryStatusPayload"
+                                [optionLabel]="'nameCode'"
+                                [optionValue]="'id'"
+                                [labelField]="'nameCode'"
+                                [placeholder]="t('placeholder.selectInventoryStatus', 'Select Inventory Status')"
+                                formControlName="invStatusId"
+                                [selectedOptionData]="detail.get('_invStatusOption')?.value"
+                                (optionSelect)="onPoInventoryStatusSelect(detail, $event)"
+                                [disabled]="isReadOnly"
+                                [readonly]="isReadOnly"
+                                [showClear]="false"
+                                class="w-full">
+                            </app-lazy-dropdown>
+                        </div>
                     </td>
                     <td><input formControlName="remarks" class="tableInput" [readonly]="isReadOnly" [disabled]="isReadOnly" /></td>
                     <td>

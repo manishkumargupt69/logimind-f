@@ -1,7 +1,7 @@
 <div class="call-analytics-dashboard">
   
   <div *ngIf="isLoading" class="state-message">
-    <i class="pi pi-spin pi-spinner"></i> Loading analytics...
+    <i class="pi pi-spin pi-spinner"></i> {{ t('info.loadingAnalytics', 'Loading analytics...') }}
   </div>
 
   <ng-container *ngIf="!isLoading && config">
@@ -22,7 +22,7 @@
           selectionMode="range" 
           (onSelect)="onCustomDateSelect()"
           dateFormat="dd-M-yy"
-          placeholder="Select Date Range">
+          [placeholder]="t('placeholder.selectDateRange', 'Select Date Range')">
         </p-datepicker>
       </div>
     </div>
@@ -44,7 +44,7 @@
                     [options]="widget.widgetFilters.agent.options" 
                     [(ngModel)]="widget.widgetFilters.agent.selected"
                     (onChange)="onWidgetFilterChange(widget.id, 'agent', $event)"
-                    placeholder="Agent"
+                    [placeholder]="t('placeholder.agent', 'Agent')"
                     [showClear]="true"
                     optionLabel="label"
                     optionValue="value">
@@ -53,7 +53,7 @@
                     [options]="widget.widgetFilters.campaign.options" 
                     [(ngModel)]="widget.widgetFilters.campaign.selected"
                     (onChange)="onWidgetFilterChange(widget.id, 'campaign', $event)"
-                    placeholder="Campaign"
+                    [placeholder]="t('placeholder.campaign', 'Campaign')"
                     [showClear]="true"
                     optionLabel="label"
                     optionValue="value">
