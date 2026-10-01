@@ -73,10 +73,10 @@ import { SessionContextService } from '@/core/session/session-context.service';
             <div class="layout-topbar-actions-end">
                 <ul class="layout-topbar-items">
                     <li ngi>
-                        <marquee *ngIf="clientName.length" class="selected-company" pTooltip="Client" style="font-weight: 500; display: flex; align-items: center; font-size: 1rem">
+                        <marquee *ngIf="clientName.length" class="selected-company" [pTooltip]="tr('label.client', 'Client')" style="font-weight: 500; display: flex; align-items: center; font-size: 1rem">
                             <i class="pi pi-building" style="font-size: 0.7rem;">&nbsp;&nbsp;</i>{{ clientName }}
                         </marquee>
-                        <span class="selected-company" pTooltip="User Name" style="font-size: 0.8rem">
+                        <span class="selected-company" [pTooltip]="tr('label.userName', 'User Name')" style="font-size: 0.8rem">
                             <i class="pi pi-users" style="font-size: 0.7rem;">&nbsp;&nbsp;</i>{{ userName }}
                         </span>
                     </li>

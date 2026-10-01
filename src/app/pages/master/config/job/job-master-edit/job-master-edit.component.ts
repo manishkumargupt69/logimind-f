@@ -14,6 +14,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { TabViewModule } from 'primeng/tabview';
 import { primeNgModules } from "@/importPrimeNg";
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 type Id = string;
 
@@ -267,6 +268,8 @@ export class JobMasterEditComponent implements OnInit {
     private utilityService = inject(UtilityService);
     private route = inject(ActivatedRoute);
     private router = inject(Router);
+    readonly translationService = inject(TranslationService);
+    readonly t = this.translationService.translate.bind(this.translationService);
 
     // selectedOptionData for header lazy dropdowns (used for edit/view prefill)
     serviceSelectedOption: any = null;
@@ -852,7 +855,7 @@ export class JobMasterEditComponent implements OnInit {
         const jobInstruction = this.jobInstruction.value;
 
         if (!serviceId || !subServiceId || !jobNameId) {
-            this.errorMessage = 'All fields are required.';
+            this.errorMessage = this.t('errorMessages.allFieldsRequired', 'All fields are required.');
             return;
         }
         materialIssues.forEach((material: any) => {
@@ -887,7 +890,7 @@ export class JobMasterEditComponent implements OnInit {
             const url = environment.baseUrls.api + this.endpoints.updateJob + '/' + id;
             this.http.put(url, payload).subscribe({
                 next: (response: any) => {
-                    this.utilityService.showSuccess('Job updated successfully.');
+                    this.utilityService.showSuccess(this.t('common.jobUpdated', 'Job updated successfully.'));
                     if (!reload) {
                         this.clearForm();
                     } else {
@@ -895,14 +898,14 @@ export class JobMasterEditComponent implements OnInit {
                     }
                 },
                 error: (err) => {
-                    this.errorMessage = err?.error?.message || 'Failed to update job.';
+                    this.errorMessage = err?.error?.message || this.t('errorMessages.failedToUpdateJob', 'Failed to update job.');
                 }
             });
         } else {
             const url = environment.baseUrls.api + this.endpoints.addJob;
             this.http.post(url, payload).subscribe({
                 next: (response: any) => {
-                    this.utilityService.showSuccess('Job added successfully.');
+                    this.utilityService.showSuccess(this.t('common.jobAdded', 'Job added successfully.'));
                     if (!reload) {
                         this.clearForm();
                     } else {
@@ -910,7 +913,7 @@ export class JobMasterEditComponent implements OnInit {
                     }
                 },
                 error: (err) => {
-                    this.errorMessage = err?.error?.message || 'Failed to add job.';
+                    this.errorMessage = err?.error?.message || this.t('errorMessages.failedToAddJob', 'Failed to add job.');
                 }
             });
         }

@@ -8,6 +8,7 @@ import { DividerModule } from 'primeng/divider';
 import { SkeletonModule } from 'primeng/skeleton';
 import { Subject, takeUntil } from 'rxjs';
 import { ConfigService } from '../../config.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-face-log-form',
@@ -20,6 +21,8 @@ export class FaceLogFormComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private configService = inject(ConfigService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
 
   detail: any = null;
@@ -32,7 +35,7 @@ export class FaceLogFormComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) {
-      this.error = 'Invalid record ID.';
+      this.error = this.t('errorMessages.invalidRecordId', 'Invalid record ID.');
       this.loading = false;
       return;
     }

@@ -12,6 +12,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 
 
 import { AuthService } from '@/pages/auth/auth.service';
+import { TooltipModule } from 'primeng/tooltip';
 
 export interface Breadcrumb {
     label: string;
@@ -21,11 +22,11 @@ export interface Breadcrumb {
 @Component({
     selector: '[app-breadcrumb]',
     standalone: true,
-    imports: [CommonModule, RouterModule, ButtonModule, RippleModule],
+    imports: [CommonModule, RouterModule, ButtonModule, RippleModule, TooltipModule],
     template: `
         <nav class="layout-breadcrumb">
             <ol>
-                <span class="pi pi-arrow-left" pTooltip="Back" onclick="window.history.back()" style="font-size: 0.9rem; cursor: pointer; margin-right: 0.8rem;"></span>
+                <span class="pi pi-arrow-left" [pTooltip]="t('buttons.back', 'Back')" onclick="window.history.back()" style="font-size: 0.9rem; cursor: pointer; margin-right: 0.8rem;"></span>
                 <li><a [routerLink]="[dashboardUrl]" style="color: inherit; cursor: pointer;"><i class="pi pi-home"></i></a></li>
                 <ng-template ngFor let-item let-i="index" let-last="last" [ngForOf]="breadcrumbs$ | async">
                     <li><i class="pi pi-angle-right"></i></li>

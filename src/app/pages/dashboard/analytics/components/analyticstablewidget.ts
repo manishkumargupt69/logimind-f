@@ -1,10 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ProductService } from '@/pages/service/product.service';
 import { Product } from '@/types/product';
 import { CommonModule } from '@angular/common';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { RippleModule } from 'primeng/ripple';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
     selector: 'analytics-table-widget',
@@ -14,20 +15,20 @@ import { RippleModule } from 'primeng/ripple';
         <p-table [value]="products()" [paginator]="true" [rows]="4" [tableStyle]="{ 'min-width': '40rem' }">
             <ng-template #header>
                 <tr>
-                    <th style="width:5rem">Image</th>
+                    <th style="width:5rem">{{ t('label.image', 'Image') }}</th>
                     <th pSortableColumn="name" style="min-width:14rem">
-                        Name
+                        {{ t('label.name', 'Name') }}
                         <p-sortIcon field="name"></p-sortIcon>
                     </th>
                     <th pSortableColumn="category" style="min-width:8rem">
-                        Category
+                        {{ t('label.category', 'Category') }}
                         <p-sortIcon field="category"></p-sortIcon>
                     </th>
                     <th pSortableColumn="price" style="min-width:8rem">
-                        Price
+                        {{ t('label.price', 'Price') }}
                         <p-sortIcon field="price"></p-sortIcon>
                     </th>
-                    <th style="width:5rem">View</th>
+                    <th style="width:5rem">{{ t('label.view', 'View') }}</th>
                 </tr>
             </ng-template>
             <ng-template #body let-product>
@@ -54,6 +55,8 @@ import { RippleModule } from 'primeng/ripple';
     providers: [ProductService]
 })
 export class AnalyticsTableWidget {
+    readonly translationService = inject(TranslationService);
+    readonly t = this.translationService.translate.bind(this.translationService);
     products = signal<Product[]>([]);
 
     constructor(public productService: ProductService) {

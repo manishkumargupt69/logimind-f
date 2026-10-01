@@ -11,6 +11,8 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { TabViewModule } from 'primeng/tabview';
 import { ConfigService } from '../../config.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { TranslationService } from '@/core/i18n/translation.service';
+
 @Component({
   selector: 'app-form',
   standalone: true,
@@ -20,9 +22,11 @@ import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.comp
 })
 export class FormComponent implements OnInit {
   jobForm!: FormGroup;
-  constructor(
-    private fb: FormBuilder,
-  ) {
+  private fb = inject(FormBuilder);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
+
+  constructor() {
     this.jobForm = this.fb.group({
       jobLocation: [null],
       jobNameId: [null, Validators.required],
@@ -56,22 +60,36 @@ export class FormComponent implements OnInit {
   viewOnly = false;
   viewMode: 'list' | 'tabs' = 'tabs'; // Toggle between list and tabs view
 
-  resourceTypeOptions = [
-    { label: 'BASE', value: 'BASE' },
-    { label: 'INCREMENTAL', value: 'INCREMENTAL' }
-  ];
+  get resourceTypeOptions() {
+    return [
+      { label: this.t('label.base', 'BASE'), value: 'BASE' },
+      { label: this.t('label.incremental', 'INCREMENTAL'), value: 'INCREMENTAL' }
+    ];
+  }
 
-  jobTypeOptions = [
-    { label: 'TRANSPORT', value: 'TRANSPORT' },
-    { label: 'NON_TRANSPORT', value: 'NON_TRANSPORT' }
-  ];
+  get jobTypeOptions() {
+    return [
+      { label: this.t('label.transport', 'TRANSPORT'), value: 'TRANSPORT' },
+      { label: this.t('label.nonTransport', 'NON_TRANSPORT'), value: 'NON_TRANSPORT' }
+    ];
+  }
 
-  jobLocationOptions = [
-    { label: 'Branch', value: 'Branch' },
-    { label: 'Delivery', value: 'Delivery' },
-    { label: 'Hub', value: 'Hub' },
-    { label: 'Pickup', value: 'Pickup' }
-  ];
+  get jobLocationOptions() {
+    return [
+      { label: this.t('label.branch', 'Branch'), value: 'Branch' },
+      { label: this.t('label.delivery', 'Delivery'), value: 'Delivery' },
+      { label: this.t('label.hub', 'Hub'), value: 'Hub' },
+      { label: this.t('label.pickup', 'Pickup'), value: 'Pickup' }
+    ];
+  }
+
+  get submitButtonLabel(): string {
+    return this.addEditType === 'Update' ? this.t('buttons.update', 'Update') : this.t('buttons.save', 'Save');
+  }
+
+  get submitAndExitButtonLabel(): string {
+    return this.addEditType === 'Update' ? this.t('buttons.updateAndExit', 'Update & Exit') : this.t('buttons.saveAndExit', 'Save & Exit');
+  }
 
   // Per-row selectedOptionData for lazy dropdowns (index-aligned with FormArray).
   // Typed with `| undefined` so array index access includes undefined, allowing safe `?.` in templates.
@@ -509,7 +527,7 @@ export class FormComponent implements OnInit {
     const jobInstruction = this.jobInstruction.value;
 
     if (!jobNameId) {
-      this.errorMessage = 'All fields are required.';
+      this.errorMessage = this.t('errorMessages.allFieldsRequired', 'All fields are required.');
       return;
     }
     materialIssues.forEach((material: any) => {
@@ -541,7 +559,7 @@ export class FormComponent implements OnInit {
     if (id) {
       this.configService.updateJobMaster(id, payload).subscribe({
         next: (response: any) => {
-          this.utilityService.showSuccess(response?.message || 'Job updated successfully.');
+          this.utilityService.showSuccess(response?.message || this.t('common.jobUpdated', 'Job updated successfully.'));
           if (!reload) {
             this.clearForm();
           } else {
@@ -549,13 +567,13 @@ export class FormComponent implements OnInit {
           }
         },
         error: (err) => {
-          this.errorMessage = err?.error?.message || 'Failed to update job.';
+          this.errorMessage = err?.error?.message || this.t('errorMessages.failedToUpdateJob', 'Failed to update job.');
         }
       });
     } else {
       this.configService.addJobMaster(payload).subscribe({
         next: (response: any) => {
-          this.utilityService.showSuccess(response?.message || 'Job added successfully.');
+          this.utilityService.showSuccess(response?.message || this.t('common.jobAdded', 'Job added successfully.'));
           if (!reload) {
             this.clearForm();
           } else {
@@ -563,7 +581,7 @@ export class FormComponent implements OnInit {
           }
         },
         error: (err) => {
-          this.errorMessage = err?.error?.message || 'Failed to add job.';
+          this.errorMessage = err?.error?.message || this.t('errorMessages.failedToAddJob', 'Failed to add job.');
         }
       });
     }

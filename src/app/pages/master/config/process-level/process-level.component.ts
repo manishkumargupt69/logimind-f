@@ -10,6 +10,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
@@ -35,6 +36,8 @@ export class ProcessLevelComponent implements OnDestroy {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService)
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -79,7 +82,7 @@ export class ProcessLevelComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
       // include: {
       //   module: { select: { nameCode: true } },
       //   subModule: {select: { nameCode: true} }
@@ -135,7 +138,7 @@ export class ProcessLevelComponent implements OnDestroy {
     const loggedInClientId = userData.clientId;
 
     if (loggedInClientId !== 1000) {
-      this.utilityService.showWarn('Only Super Admin can perform this action.');
+      this.utilityService.showWarn(this.t('errorMessages.onlySuperAdminAction', 'Only Super Admin can perform this action.'));
       return;
     }
     this.router.navigate(['/master/config/master-configs/process-level-form'], {
@@ -145,7 +148,7 @@ export class ProcessLevelComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -179,13 +182,13 @@ export class ProcessLevelComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one process level to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneProcessLevelToDelete', 'Please select at least one process level to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} process level(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteProcessLevels', `Are you sure you want to delete ${idArray.length} process level(s)?`, { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.config_Service.deleteProcessLevel(idArray).subscribe({
@@ -216,14 +219,14 @@ export class ProcessLevelComponent implements OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res: any) => {
-          this.utilityService.showSuccess(res?.message || 'Parameter Value updated successfully');
+          this.utilityService.showSuccess(res?.message || this.t('errorMessages.parameterValueUpdatedSuccess', 'Parameter Value updated successfully'));
           this.showParameterDialog = false;
           this.selectedRowForUpdate = null;
           this.parameterValueForm.reset();
           this.getData(this.lastPayload);
         },
         error: (err: any) => {
-          this.utilityService.showError(err?.error?.message || 'Error updating parameter value');
+          this.utilityService.showError(err?.error?.message || this.t('errorMessages.errorUpdatingParameterValue', 'Error updating parameter value'));
         }
       });
   }

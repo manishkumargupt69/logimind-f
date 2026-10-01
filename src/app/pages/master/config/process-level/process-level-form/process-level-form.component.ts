@@ -46,10 +46,12 @@ export class ProcessLevelFormComponent {
   selectedModuleOption: any = null;
   selectedSubModuleOption: any = null;
   selectedComponentOption: any = null;
-  processScopeOptions: any[] = [
-    { label: 'Company', value: 'Company' },
-    { label: 'Module', value: 'Module' }
-  ];
+  get processScopeOptions(): any[] {
+    return [
+      { label: this.t('label.company', 'Company'), value: 'Company' },
+      { label: this.t('label.moduleName', 'Module'), value: 'Module' }
+    ];
+  }
 
   selectedModuleId: string | null = null;
   selectedSubModuleId: string | null = null;

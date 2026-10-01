@@ -11,38 +11,29 @@
         <label class="form-label font-medium mb-2 block text-gray-700">
           {{ t('label.workGroup', 'Work Group') }} <span class="text-red-500">*</span>
         </label>
-        <app-lazy-dropdown
-          [endpoint]="'itemWorkGroup/search-itemWorkGroup'"
-          [payload]="workGroupPayload"
-          [optionLabel]="'displayLabel'"
-          [optionValue]="'id'"
-          [labelField]="'itemWorkGroup.codeValue'"
-          [disabled]="isReadOnly"
-          [value]="editForm.get('workGroupId')?.value"
-          [selectedOptionData]="selectedWorkGroupOption"
-          [responseTransform]="workGroupResponseTransform"
-          placeholder="{{ t('placeholder.selectWorkGroup', 'Select Work Group') }}"
-          (valueChange)="onWorkGroupChange($event)"
-          (optionSelect)="onWorkGroupSelect($event)">
+        <app-lazy-dropdown [endpoint]="'itemWorkGroup/search-itemWorkGroup'" [payload]="workGroupPayload"
+          [optionLabel]="'displayLabel'" [optionValue]="'id'" [labelField]="'itemWorkGroup.codeValue'"
+          [disabled]="isReadOnly" [value]="editForm.get('workGroupId')?.value"
+          [selectedOptionData]="selectedWorkGroupOption" [responseTransform]="workGroupResponseTransform"
+          [placeholder]="t('placeholder.selectWorkGroup', 'Select Work Group')"
+          (valueChange)="onWorkGroupChange($event)" (optionSelect)="onWorkGroupSelect($event)">
         </app-lazy-dropdown>
-        <div *ngIf="editForm.get('workGroupId')?.invalid && editForm.get('workGroupId')?.touched" class="text-red-500 text-sm mt-1">
+        <div *ngIf="editForm.get('workGroupId')?.invalid && editForm.get('workGroupId')?.touched"
+          class="text-red-500 text-sm mt-1">
           {{ t('errorMessages.thisFieldRequired', 'This field is required.') }}
         </div>
       </div>
 
       <!-- Skill Details Table Section -->
       <div class="col-span-12 mt-4">
-        <div class="flex justify-between items-center mb-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-gray-200 px-6 py-4 rounded-t-lg">
+        <div
+          class="flex justify-between items-center mb-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-gray-200 px-6 py-4 rounded-t-lg">
           <h3 class="text-lg font-semibold text-gray-800 tracking-tight flex items-center gap-2">
             <i class="pi pi-list text-indigo-600"></i>
             <span>{{ t('label.skillDetails', 'Skill Details') }}</span>
           </h3>
-          <button pButton type="button"
-            [label]="t('buttons.addRow', 'Add Row')"
-            icon="pi pi-plus"
-            class="p-button-primary p-button-sm shadow-sm"
-            (click)="addDetailRow()"
-            [disabled]="isReadOnly">
+          <button pButton type="button" [label]="t('buttons.addRow', 'Add Row')" icon="pi pi-plus"
+            class="p-button-primary p-button-sm shadow-sm" (click)="addDetailRow()" [disabled]="isReadOnly">
           </button>
         </div>
 
@@ -59,30 +50,30 @@
                 <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider min-w-[250px]">
                   {{ t('label.skillSets', 'Skill Sets') }} <span class="text-red-300">*</span>
                 </th>
-                <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider w-[100px]" *ngIf="!isReadOnly">
+                <th class="px-4 py-3 text-center text-xs font-semibold text-white uppercase tracking-wider w-[100px]"
+                  *ngIf="!isReadOnly">
                   {{ t('label.action', 'Action') }}
                 </th>
               </tr>
             </thead>
             <tbody formArrayName="details" class="bg-white divide-y divide-gray-200">
-              <tr *ngFor="let row of detailsArray.controls; let i = index" [formGroupName]="i" class="hover:bg-gray-50 transition-colors duration-150">
+              <tr *ngFor="let row of detailsArray.controls; let i = index" [formGroupName]="i"
+                class="hover:bg-gray-50 transition-colors duration-150">
                 <!-- Work Sub Group Dropdown -->
                 <td class="px-4 py-3 align-top">
-                  <app-lazy-dropdown
-                    [endpoint]="'itemWorkSubGroup/search-itemWorkSubGroup'"
-                    [payload]="workSubGroupPayload"
-                    [optionLabel]="'codeValue'"
-                    [optionValue]="'id'"
+                  <app-lazy-dropdown [endpoint]="'itemWorkSubGroup/search-itemWorkSubGroup'"
+                    [payload]="workSubGroupPayload" [optionLabel]="'codeValue'" [optionValue]="'id'"
                     [labelField]="'itemWorkSubGroup.codeValue'"
                     [disabled]="isReadOnly || !editForm.get('workGroupId')?.value"
                     [value]="row.get('workSubGroupId')?.value"
                     [selectedOptionData]="row.get('selectedWorkSubGroupData')?.value"
                     [responseTransform]="workSubGroupResponseTransform"
-                    placeholder="{{ t('placeholder.selectWorkSubGroup', 'Select Work Sub Group') }}"
+                    [placeholder]="t('placeholder.selectWorkSubGroup', 'Select Work Sub Group')"
                     (valueChange)="row.get('workSubGroupId')?.setValue($event)"
                     (optionSelect)="onWorkSubGroupSelect(row, $event)">
                   </app-lazy-dropdown>
-                  <div *ngIf="row.get('workSubGroupId')?.invalid && row.get('workSubGroupId')?.touched" class="text-red-500 text-sm mt-1">
+                  <div *ngIf="row.get('workSubGroupId')?.invalid && row.get('workSubGroupId')?.touched"
+                    class="text-red-500 text-sm mt-1">
                     {{ t('errorMessages.thisFieldRequired', 'This field is required.') }}
                   </div>
                 </td>
@@ -91,38 +82,31 @@
                 <td class="px-4 py-3 align-top">
                   <input pInputText type="text" formControlName="skillDescription"
                     class="w-full border rounded-md focus:ring-1 focus:ring-blue-500 outline-none px-3 py-2"
-                    placeholder="{{ t('placeholder.enterSkillDescription', 'Enter Skill Description') }}"
+                    [placeholder]="t('placeholder.enterSkillDescription', 'Enter Skill Description')"
                     [readonly]="isReadOnly" />
-                  <div *ngIf="row.get('skillDescription')?.invalid && row.get('skillDescription')?.touched" class="text-red-500 text-sm mt-1">
+                  <div *ngIf="row.get('skillDescription')?.invalid && row.get('skillDescription')?.touched"
+                    class="text-red-500 text-sm mt-1">
                     {{ t('errorMessages.thisFieldRequired', 'This field is required.') }}
                   </div>
                 </td>
 
                 <!-- Skill Sets MultiSelect -->
                 <td class="px-4 py-3 align-top">
-                  <p-multiSelect
-                    [options]="skillSetOptions"
-                    formControlName="skillSets"
-                    optionLabel="codeValue"
-                    optionValue="id"
-                    [filter]="true"
-                    [disabled]="isReadOnly"
-                    class="w-full"
-                    styleClass="w-full"
-                    [appendTo]="'body'"
-                    (onFilter)="onSkillSetFilter($event)"
-                    placeholder="{{ t('placeholder.selectSkillSets', 'Select Skill Sets') }}">
+                  <p-multiSelect [options]="skillSetOptions" formControlName="skillSets" optionLabel="codeValue"
+                    optionValue="id" [filter]="true" [disabled]="isReadOnly" class="w-full" styleClass="w-full"
+                    [appendTo]="'body'" (onFilter)="onSkillSetFilter($event)"
+                    [placeholder]="t('placeholder.selectSkillSets', 'Select Skill Sets')">
                   </p-multiSelect>
-                  <div *ngIf="row.get('skillSets')?.invalid && row.get('skillSets')?.touched" class="text-red-500 text-sm mt-1">
+                  <div *ngIf="row.get('skillSets')?.invalid && row.get('skillSets')?.touched"
+                    class="text-red-500 text-sm mt-1">
                     {{ t('errorMessages.thisFieldRequired', 'This field is required.') }}
                   </div>
                 </td>
 
                 <!-- Action Button -->
                 <td class="px-4 py-3 text-center align-top" *ngIf="!isReadOnly">
-                  <button pButton type="button" icon="pi pi-trash"
-                    class="p-button-danger p-button-outlined p-button-sm"
-                    (click)="confirmDeleteDetailRow(i)">
+                  <button pButton type="button" icon="pi pi-trash" class="p-button-danger p-button-outlined p-button-sm"
+                    pTooltip="t('tooltips.delete', 'Delete')" (click)="confirmDeleteDetailRow(i)">
                   </button>
                 </td>
               </tr>
@@ -142,17 +126,17 @@
 <!-- Sticky Footer Action Buttons -->
 <div class="dynamic-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
   <div class="sticky-actions-left flex gap-2">
-    <button pButton type="button" (click)="onCancel()" [label]="t('buttons.cancel', 'Cancel')"
-      icon="pi pi-times" class="p-button-secondary">
+    <button pButton type="button" (click)="onCancel()" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
+      class="p-button-secondary">
     </button>
-    <button pButton type="button" (click)="resetForm()" [label]="t('buttons.reset', 'Reset')"
-      icon="pi pi-refresh" class="p-button-secondary" *ngIf="!isReadOnly">
+    <button pButton type="button" (click)="resetForm()" [label]="t('buttons.reset', 'Reset')" icon="pi pi-refresh"
+      class="p-button-secondary" *ngIf="!isReadOnly">
     </button>
   </div>
   <div class="sticky-actions-right flex gap-2" *ngIf="!isReadOnly">
     <button pButton type="button" (click)="onSubmit()"
-      [label]="addEditType === 'Save' ? t('buttons.save', 'Save') : t('buttons.update', 'Update')"
-      icon="pi pi-save" class="p-button-primary" [disabled]="editForm.invalid">
+      [label]="addEditType === 'Save' ? t('buttons.save', 'Save') : t('buttons.update', 'Update')" icon="pi pi-save"
+      class="p-button-primary" [disabled]="editForm.invalid">
     </button>
   </div>
 </div>
