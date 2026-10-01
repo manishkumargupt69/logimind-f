@@ -1,5 +1,5 @@
-import { Component, ElementRef, effect, inject, viewChild, ViewChild, OnInit, OnDestroy, Signal, ChangeDetectorRef } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
+import { Component, ElementRef, effect, inject, viewChild, ViewChild, OnInit, OnDestroy, Signal, ChangeDetectorRef, HostListener } from '@angular/core';
+import { Router, RouterModule, NavigationEnd } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { StyleClassModule } from 'primeng/styleclass';
 import { LayoutService } from '@/layout/service/layout.service';
@@ -12,7 +12,7 @@ import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { DropdownModule } from 'primeng/dropdown';
 import { FormsModule } from '@angular/forms';
 import { MegaMenuItem } from 'primeng/api';
-import { firstValueFrom, Subscription } from 'rxjs';
+import { firstValueFrom, Subscription, filter } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { TruncatePipe } from '@/shared/pipe/truncate.pipe';
@@ -32,24 +32,29 @@ import { SessionContextService } from '@/core/session/session-context.service';
     standalone: true,
     imports: [RouterModule, CommonModule, StyleClassModule, Ripple, ButtonModule, ButtonModule, MegaMenuModule, OverlayPanelModule, DropdownModule, FormsModule, BreadcrumbModule, TruncatePipe, TooltipModule, ActiveSessionsComponent],
     template: ` <div class="layout-topbar-start topbar-start-shell">
-            <a class="layout-topbar-logo topbar-logo-link" [routerLink]="[dashboardUrl]">
-                <span class="topbar-logo-badge">
-                    <img src="images/LOGIMIND.png" alt="LOGIMIND Design Logo" class="topbar-logo-image" />
-                </span>
-                <p class="topbar-project-name">{{ projectName() }}</p>
-                <svg width="41" height="32" viewBox="0 0 41 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="layout-topbar-logo-slim"></svg>
-            </a>
-            <a #menuButton class="layout-menu-button" (click)="onMenuButtonClick()">
-                <i class="pi pi-chevron-right"></i>
-            </a>
+            <div class="topbar-start-left">
+                <a class="layout-topbar-logo topbar-logo-link" [routerLink]="[dashboardUrl]">
+                    <span class="topbar-logo-badge">
+                        <img src="images/LOGIMIND.png" alt="LOGIMIND Design Logo" class="topbar-logo-image" />
+                    </span>
+                    <p class="topbar-project-name">{{ projectName() }}</p>
+                    <svg width="41" height="32" viewBox="0 0 41 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="layout-topbar-logo-slim"></svg>
+                </a>
+                <a #menuButton class="layout-menu-button" (click)="onMenuButtonClick()" [attr.aria-label]="'Toggle Navigation Menu'">
+                    <i class="pi pi-chevron-right desktop-menu-icon"></i>
+                    <i class="pi mobile-menu-icon" [ngClass]="isMobileSidebarActive() ? 'pi-times' : 'pi-bars'"></i>
+                </a>
+            </div>
 
-            <button class="app-config-button app-config-mobile-button" (click)="toggleConfigSidebar()">
-                <i class="pi pi-cog"></i>
-            </button>
+            <div class="topbar-start-right">
+                <button class="app-config-button app-config-mobile-button" (click)="toggleConfigSidebar()" aria-label="Settings">
+                    <i class="pi pi-cog"></i>
+                </button>
 
-            <a #mobileMenuButton class="layout-topbar-mobile-button" (click)="onTopbarMenuToggle()">
-                <i class="pi pi-ellipsis-v"></i>
-            </a>
+                <a #mobileUserButton class="layout-topbar-mobile-button topbar-mobile-user-button" (click)="toggleUserMenu($event)" aria-label="User Profile">
+                    <i class="pi pi-user"></i>
+                </a>
+            </div>
         </div>
 
         <div class="layout-topbar-center topbar-center-shell">
@@ -95,17 +100,39 @@ import { SessionContextService } from '@/core/session/session-context.service';
                     </li>
                     <li>
                         <!-- Client Logo Trigger -->
-                        <a *ngIf="hasClientLogo" pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true" style="width: auto; border-radius: var(--app-radius-md); background-color: var(--topbar-bg); display: flex; align-items: center; justify-content: center;">
+                        <a #desktopUserTrigger *ngIf="hasClientLogo" (click)="toggleUserMenu($event)" style="width: auto; border-radius: var(--app-radius-md); background-color: var(--topbar-bg); display: flex; align-items: center; justify-content: center;" class="cursor-pointer">
                             <img [src]="clientLogoUrl" (error)="onLogoImageError()" alt="client-logo" style="width: 100px; height: 36px; object-fit: contain; background-color: var(--topbar-bg);" class="rounded-md cursor-pointer" />
                         </a>
 
                         <!-- Generic User Icon Trigger (Fallback when no client logo) -->
-                        <a *ngIf="!hasClientLogo" pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true" class="cursor-pointer">
+                        <a #desktopUserTrigger *ngIf="!hasClientLogo" (click)="toggleUserMenu($event)" class="cursor-pointer">
                             <i class="pi pi-user" style="font-size: 1.5rem;"></i>
                         </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
 
-                        <div class="hidden">
-                            <ul class="list-none p-0 m-0">
+        <!-- Backdrop for mobile user menu -->
+        <div *ngIf="isUserMenuOpen" class="topbar-user-menu-backdrop" (click)="closeUserMenu()"></div>
+
+        <!-- Unified User Menu Dropdown (Desktop & Mobile) -->
+        <div #userMenuDropdown class="topbar-user-menu-dropdown animate-scalein" [class.hidden]="!isUserMenuOpen">
+            <!-- Mobile User Info Header -->
+            <div *ngIf="isMobileView()" class="user-menu-mobile-header px-4 py-3 border-b flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 font-bold flex-shrink-0">
+                    <i class="pi pi-user text-base"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="font-semibold text-sm truncate text-gray-800">{{ userName || tr('common.user', 'User') }}</div>
+                    <div *ngIf="clientName?.length" class="text-xs text-gray-500 truncate flex items-center gap-1 mt-0.5">
+                        <i class="pi pi-building text-xs"></i>
+                        <span>{{ clientName }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <ul class="list-none p-0 m-0">
 
                                 <!-- Language Dropdown -->
                                 <li>
@@ -436,7 +463,7 @@ import { SessionContextService } from '@/core/session/session-context.service';
 
                                 <!-- Reset Password Button -->
                                 <li>
-                                    <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2 dropdown-menu-item" pRipple (click)="router.navigate(['/auth/reset-password'])">
+                                    <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2 dropdown-menu-item" pRipple (click)="router.navigate(['/auth/reset-password']); closeUserMenu()">
                                         <span class="menu-icon-badge icon-reset mr-2">
                                             <i class="pi pi-key"></i>
                                         </span>
@@ -471,10 +498,6 @@ import { SessionContextService } from '@/core/session/session-context.service';
                                 </li>
 
                             </ul>
-                        </div>
-                    </li>
-                </ul>
-            </div>
         </div>`,
     host: {
         class: 'layout-topbar'
@@ -667,58 +690,184 @@ import { SessionContextService } from '@/core/session/session-context.service';
             top: 3px;
             left: 3px;
         }
+        /* ── Topbar Mobile Responsive Layout ── */
+        .topbar-start-left {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .topbar-start-right {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            margin-left: auto;
+        }
+
+        .desktop-menu-icon {
+            display: inline-block;
+        }
+
+        .mobile-menu-icon {
+            display: none !important;
+        }
+
+        .topbar-mobile-user-button {
+            display: none !important;
+        }
+
+        .topbar-user-menu-backdrop {
+            display: none;
+        }
+
+        .topbar-user-menu-dropdown {
+            position: absolute;
+            top: 3.4rem;
+            right: 1.5rem;
+            min-width: 20rem;
+            padding: 0.5rem 0;
+            transform-origin: top right;
+            background: var(--surface-overlay);
+            color: var(--text-color);
+            border-radius: var(--border-radius);
+            box-shadow:
+                0 5px 5px -3px rgba(0, 0, 0, 0.2),
+                0 8px 10px 1px rgba(0, 0, 0, 0.14),
+                0 3px 14px 2px rgba(0, 0, 0, 0.12);
+            border: 1px solid var(--surface-border);
+            z-index: 1100;
+        }
+
+        @media (max-width: 991px) {
+            .topbar-project-name {
+                display: none !important;
+            }
+
+            .topbar-start-shell {
+                width: 100% !important;
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                padding: 0 0.75rem !important;
+                height: 3.2rem !important;
+            }
+
+            .topbar-start-left {
+                display: flex !important;
+                align-items: center !important;
+                gap: 0.5rem !important;
+            }
+
+            .topbar-start-right {
+                display: flex !important;
+                align-items: center !important;
+                gap: 0.35rem !important;
+                margin-left: auto !important;
+            }
+
+            .layout-topbar-logo {
+                min-width: 0 !important;
+                max-width: none !important;
+            }
+
+            .topbar-start-left .layout-menu-button {
+                position: relative !important;
+                top: auto !important;
+                right: auto !important;
+                margin-top: 0 !important;
+                margin-left: 0.25rem !important;
+                box-shadow: none !important;
+                background-color: transparent !important;
+                color: var(--topbar-item-text-color) !important;
+                width: 2.25rem !important;
+                height: 2.25rem !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                border-radius: 50% !important;
+                cursor: pointer;
+
+                &:hover {
+                    background-color: var(--topbar-item-hover-bg) !important;
+                }
+
+                i {
+                    transform: none !important;
+                }
+            }
+
+            .desktop-menu-icon {
+                display: none !important;
+            }
+
+            .mobile-menu-icon {
+                display: inline-block !important;
+                font-size: 1.25rem !important;
+            }
+
+            .topbar-mobile-user-button {
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 2.25rem !important;
+                height: 2.25rem !important;
+                border-radius: 50% !important;
+                cursor: pointer;
+                color: var(--topbar-item-text-color) !important;
+                background-color: transparent !important;
+                margin-left: 0.25rem !important;
+
+                &:hover {
+                    background-color: var(--topbar-item-hover-bg) !important;
+                }
+
+                i {
+                    font-size: 1.25rem !important;
+                }
+            }
+
+            .topbar-user-menu-backdrop {
+                display: block;
+                position: fixed;
+                top: 3.2rem;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-color: rgba(0, 0, 0, 0.25);
+                z-index: 1099;
+            }
+
+            .topbar-user-menu-dropdown {
+                position: fixed !important;
+                top: 3.4rem !important;
+                right: 0.5rem !important;
+                left: 0.5rem !important;
+                min-width: 0 !important;
+                width: auto !important;
+                max-width: calc(100vw - 1rem) !important;
+                max-height: calc(100vh - 4.5rem) !important;
+                overflow-y: auto !important;
+                border-radius: 12px !important;
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2) !important;
+                z-index: 1100 !important;
+            }
+
+            .topbar-center-shell {
+                display: none !important;
+            }
+
+            .layout-topbar-end {
+                display: none !important;
+            }
+        }
+
         @media (max-width: 768px) {
             .topbar-start-shell {
                 padding-left: 0.75rem;
             }
-            .topbar-center-shell {
-                display: none !important;
-            }
-            .topbar-datetime {
-                flex-direction: row;
-                align-items: center;
-                gap: 0.35rem;
-                line-height: 1;
-            }
-            .topbar-datetime__date {
-                font-size: 0.72rem;
-            }
-            .topbar-datetime__time {
-                font-size: 0.72rem;
-            }
             .layout-topbar-actions-end {
                 width: 100%;
-            }
-            .layout-topbar-actions-end .layout-topbar-items > li:first-child {
-                display: flex;
-                align-items: center;
-                gap: 0.6rem;
-                max-width: 100%;
-                overflow-x: auto;
-                overflow-y: hidden;
-                scrollbar-width: none;
-                -ms-overflow-style: none;
-            }
-            .layout-topbar-actions-end .layout-topbar-items > li:first-child::-webkit-scrollbar {
-                display: none;
-            }
-            .layout-topbar-actions-end .selected-company {
-                flex: 0 0 auto;
-                max-width: none;
-            }
-        }
-        @media (max-width: 640px) {
-            .topbar-project-name {
-                max-width: 7rem;
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }
-            .topbar-center-shell {
-                padding-inline: 0.75rem;
-            }
-            .topbar-datetime__date,
-            .topbar-datetime__time {
-                letter-spacing: 0.01em;
             }
         }
     `
@@ -800,10 +949,16 @@ export class AppTopbar implements OnInit, OnDestroy {
     userImage: string = '/images/tmsLogin.png';
     @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
     @ViewChild('menuButton') menuButton!: ElementRef<HTMLButtonElement>;
-    @ViewChild('mobileMenuButton') mobileMenuButton!: ElementRef<HTMLButtonElement>;
+    @ViewChild('mobileMenuButton') mobileMenuButton?: ElementRef<HTMLButtonElement>;
+    @ViewChild('mobileUserButton') mobileUserButton?: ElementRef<HTMLAnchorElement>;
+    @ViewChild('desktopUserTrigger') desktopUserTrigger?: ElementRef<HTMLAnchorElement>;
+    @ViewChild('userMenuDropdown') userMenuDropdown?: ElementRef<HTMLElement>;
     @ViewChild('companyOverlay') companyOverlay!: any;
     @ViewChild('branchOverlay') branchOverlay!: any;
     @ViewChild('roleDropdown') roleDropdown!: any;
+
+    isUserMenuOpen: boolean = false;
+    private routerSub?: Subscription;
 
     ngOnInit() {
         this.updateTime();
@@ -895,6 +1050,7 @@ export class AppTopbar implements OnInit, OnDestroy {
     ngOnDestroy(): void {
         clearInterval(this.timerId);
         this.crossTabLangSub?.unsubscribe();
+        this.routerSub?.unsubscribe();
     }
 
     private updateTime(): void {
@@ -926,6 +1082,10 @@ export class AppTopbar implements OnInit, OnDestroy {
         effect(() => {
             const activeLanguageCode = this.translationService.languageCode();
             this.syncSelectedLanguage(activeLanguageCode);
+        });
+
+        this.routerSub = this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
+            this.closeUserMenu();
         });
     }
 
@@ -1322,7 +1482,47 @@ export class AppTopbar implements OnInit, OnDestroy {
 
 
     onMenuButtonClick() {
+        this.closeUserMenu();
         this.layoutService.onMenuToggle();
+    }
+
+    toggleUserMenu(event?: Event) {
+        if (event) {
+            event.stopPropagation();
+        }
+        if (this.isMobileView() && this.layoutService.layoutState().staticMenuMobileActive) {
+            this.layoutService.layoutState.update((prev) => ({ ...prev, staticMenuMobileActive: false }));
+        }
+        this.isUserMenuOpen = !this.isUserMenuOpen;
+    }
+
+    closeUserMenu() {
+        this.isUserMenuOpen = false;
+    }
+
+    isMobileSidebarActive(): boolean {
+        return !!this.layoutService.layoutState().staticMenuMobileActive;
+    }
+
+    isMobileView(): boolean {
+        return typeof window !== 'undefined' && window.innerWidth <= 991;
+    }
+
+    @HostListener('document:click', ['$event'])
+    onDocumentClick(event: MouseEvent) {
+        if (!this.isUserMenuOpen) return;
+        const target = event.target as HTMLElement;
+        if (!target) return;
+
+        const clickedInsideMenu = this.userMenuDropdown?.nativeElement?.contains(target);
+        const clickedMobileTrigger = this.mobileUserButton?.nativeElement?.contains(target);
+        const clickedDesktopTrigger = this.desktopUserTrigger?.nativeElement?.contains(target);
+        const clickedInsideOverlay = !!target.closest('.p-overlaypanel') || !!target.closest('.p-component-overlay');
+
+        if (!clickedInsideMenu && !clickedMobileTrigger && !clickedDesktopTrigger && !clickedInsideOverlay) {
+            this.isUserMenuOpen = false;
+            this.cdr.markForCheck();
+        }
     }
 
     openImageOptions() {
@@ -1352,6 +1552,7 @@ export class AppTopbar implements OnInit, OnDestroy {
     }
 
     toggleConfigSidebar() {
+        this.closeUserMenu();
         let layoutState = this.layoutService.layoutState();
         if (this.layoutService.isSidebarActive()) {
             layoutState.overlayMenuActive = false;
@@ -1369,6 +1570,7 @@ export class AppTopbar implements OnInit, OnDestroy {
     }
 
     logout() {
+        this.closeUserMenu();
         this.auth.logoutFunction();
     }
 
@@ -1790,6 +1992,7 @@ export class AppTopbar implements OnInit, OnDestroy {
     }
 
     navigateToResetMpin() {
+        this.closeUserMenu();
         const loginInfo = this.auth.getLoginInfo();
         const hasMpin = loginInfo?.userData?.hasMpin ?? false;
         this.router.navigate(['/auth/reset-password'], {
