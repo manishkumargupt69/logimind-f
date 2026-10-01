@@ -11,6 +11,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-service-master',
@@ -32,6 +33,8 @@ export class ServiceMasterComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService)
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -41,7 +44,9 @@ export class ServiceMasterComponent implements OnDestroy {
   showDelete = false;
   showView = false;
   showUpsert = false;
-  buttonLabel = 'Upsert Sub-Service';
+  get buttonLabel(): string {
+    return this.t('buttons.upsertSubService', 'Upsert Sub-Service');
+  }
   moduleName = '';
   componentName = '';
   columnDefs = []
@@ -151,12 +156,12 @@ export class ServiceMasterComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['/master/config/service/service-edit'], {
@@ -184,13 +189,13 @@ export class ServiceMasterComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one service to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneServiceToDelete', 'Please select at least one service to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} service(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteServices', `Are you sure you want to delete ${idArray.length} service(s)?`, { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.configService.deleteService(idArray).subscribe({

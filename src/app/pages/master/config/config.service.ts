@@ -390,6 +390,13 @@ export class ConfigService {
     return this.http.post(`${environment.baseUrls.api}${EMPLOYEE_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
   }
 
+  activeInactiveEmployee(id: string, payload: any): Observable<any> {
+    return this.http.put<any>(
+      `${environment.baseUrls.api}${EMPLOYEE_ENDPOINTS['ACTIVE_INACTIVE_EMPLOYEE']}/${id}`,
+      payload
+    );
+  }
+
   // Schedule API
   getSchedule(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${SCHEDULE_ENDPOINTS['GET_ALL']}`, payload);

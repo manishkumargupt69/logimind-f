@@ -194,7 +194,8 @@
         <p-dropdown id="stateId" formControlName="stateId" [options]="stateOptions" optionLabel="label"
           optionValue="value" [filter]="true" [appendTo]="'body'"
           [placeholder]="t('placeholder.selectState', 'Select state')" (onFilter)="onStateTypeahead($event)"
-          [disabled]="isReadOnly" class="w-full">
+          (onShow)="loadStates()"
+          [disabled]="isReadOnly || !userForm.get('countryId')?.value" class="w-full">
         </p-dropdown>
         <div *ngIf="hasError('stateId', 'required')" class="form-error">
           {{ t('errorMessages.stateRequired', 'Please select a state.') }}

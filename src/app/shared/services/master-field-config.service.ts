@@ -9,6 +9,48 @@ import { group } from '@angular/animations';
 export class MasterFieldConfigService {
   private translation = inject(TranslationService);
 
+  getUserBranchDropdownOptions(overrides: any = {}): any {
+    try {
+      const loginInfoStr = localStorage.getItem('loginInfo');
+      const loginInfo = loginInfoStr ? JSON.parse(loginInfoStr) : null;
+      const userData = loginInfo?.userData;
+
+      const targetCompanyId = localStorage.getItem('selectCompanyId') || userData?.defaultCompanyId;
+      const userCompanyList = userData?.userCompany || [];
+      const matchedCompany = userCompanyList.find((c: any) => c.companyId === targetCompanyId) || userCompanyList[0];
+      const branches = matchedCompany?.userBranch || userData?.userBranch || [];
+
+      const branchOptions = branches.map((item: any) => {
+        const b = item.branch || item;
+        const id = item.branchId || b.id || b.branchId;
+        const nameCode = b.nameCode || b.branchName || b.branchCode || '';
+        return {
+          id,
+          nameCode,
+          branchName: b.branchName || '',
+          branchCode: b.branchCode || '',
+          ...b
+        };
+      });
+
+      return {
+        type: 'static',
+        data: branchOptions,
+        optionLabel: 'nameCode',
+        optionValue: 'id',
+        ...overrides
+      };
+    } catch {
+      return {
+        type: 'static',
+        data: [],
+        optionLabel: 'nameCode',
+        optionValue: 'id',
+        ...overrides
+      };
+    }
+  }
+
   getFields(master: string) {
     switch (master) {
       case 'ai-document-type': {

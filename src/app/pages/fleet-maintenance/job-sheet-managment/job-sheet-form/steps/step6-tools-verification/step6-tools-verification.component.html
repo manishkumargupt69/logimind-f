@@ -105,11 +105,11 @@
 
   <ng-template #historyCol let-tool>
     <button
-      *ngIf="tool.verificationHistories && tool.verificationHistories.length > 0; else noHistTpl"
+      *ngIf="getHistoriesForTool(tool).length > 0; else noHistTpl"
       pButton
       type="button"
       icon="pi pi-history"
-      [label]="t('buttons.history', 'History') + ' (' + tool.verificationHistories.length + ')'"
+      [label]="t('buttons.history', 'History') + ' (' + getHistoriesForTool(tool).length + ')'"
       class="p-button-sm p-button-outlined p-button-info"
       [pTooltip]="t('tooltips.viewVerificationHistory', 'View Verification History')"
       tooltipPosition="top"
@@ -172,11 +172,11 @@
               [value]="currentTool.verificationStatus || (currentTool.isVerified ? t('label.verified', 'Verified') : t('label.pending', 'Pending'))">
             </p-tag>
             <button
-              *ngIf="currentTool.verificationHistories && currentTool.verificationHistories.length > 0"
+              *ngIf="getHistoriesForTool(currentTool).length > 0"
               pButton
               type="button"
               icon="pi pi-history"
-              [label]="t('buttons.history', 'History') + ' (' + currentTool.verificationHistories.length + ')'"
+              [label]="t('buttons.history', 'History') + ' (' + getHistoriesForTool(currentTool).length + ')'"
               class="p-button-text p-button-info p-button-xs mt-1 block"
               (click)="openHistoryDialog(currentTool)">
             </button>
@@ -414,6 +414,7 @@
             <th style="min-width: 8rem" class="text-center">{{ t('label.status', 'Status') }}</th>
             <th style="min-width: 7rem" class="text-right">{{ t('label.verifiedQty', 'Verified Qty') }}</th>
             <th style="min-width: 7rem" class="text-right">{{ t('label.issuedQty', 'Issued Qty') }}</th>
+            <th style="min-width: 9rem">{{ t('label.serialNo', 'Serial No.') }}</th>
             <th style="min-width: 10rem">{{ t('label.verifiedBy', 'Verified By') }}</th>
             <th style="min-width: 8rem">{{ t('label.remarks', 'Remarks') }}</th>
           </tr>
@@ -432,6 +433,9 @@
             <td class="text-right font-semibold text-color-secondary">
               {{ hist.issueQty !== undefined && hist.issueQty !== null ? hist.issueQty : '—' }}
             </td>
+            <td class="text-sm font-mono text-color">
+              {{ hist.serialNo || '—' }}
+            </td>
             <td class="text-sm text-color">
               {{ hist.verifiedBy || '—' }}
             </td>
@@ -442,7 +446,7 @@
         </ng-template>
         <ng-template pTemplate="emptymessage">
           <tr>
-            <td colspan="6" class="text-center py-4 text-color-secondary">
+            <td colspan="7" class="text-center py-4 text-color-secondary">
               {{ t('info.noVerificationHistory', 'No verification history recorded for this tool.') }}
             </td>
           </tr>

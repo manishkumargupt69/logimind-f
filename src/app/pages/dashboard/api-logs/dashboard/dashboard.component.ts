@@ -9,6 +9,7 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { DropdownModule } from 'primeng/dropdown';
 import { SkeletonModule } from 'primeng/skeleton';
 import { AuthService } from '@/pages/auth/auth.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 import {
     ApiExecutionLogRow,
     ApiExecutionLogSearchPayload,
@@ -44,6 +45,8 @@ export class ApiLogsDashboardComponent implements OnInit {
     private readonly fb = inject(FormBuilder);
     private readonly apiLogService = inject(ApiLogService);
     private readonly authService = inject(AuthService);
+    readonly translationService = inject(TranslationService);
+    readonly t = this.translationService.translate.bind(this.translationService);
 
     readonly filterForm = this.fb.group({
         fromDate: this.fb.control<Date | null>(this.getDefaultFromDate()),
@@ -265,7 +268,7 @@ export class ApiLogsDashboardComponent implements OnInit {
 
         this.hitsTrendData = {
             labels: data.hitsTrend.map((d) => d.label),
-            datasets: [{ label: 'Hits', data: data.hitsTrend.map((d) => d.value), backgroundColor: '#2563eb', borderRadius: 8 }]
+            datasets: [{ label: this.t('label.hits', 'Hits'), data: data.hitsTrend.map((d) => d.value), backgroundColor: '#2563eb', borderRadius: 8 }]
         };
 
         this.statusChartData = {
@@ -275,12 +278,12 @@ export class ApiLogsDashboardComponent implements OnInit {
 
         this.endpointChartData = {
             labels: data.endpointChart.map((d) => d.label),
-            datasets: [{ label: 'Hits', data: data.endpointChart.map((d) => d.value), backgroundColor: '#0f766e', borderRadius: 8 }]
+            datasets: [{ label: this.t('label.hits', 'Hits'), data: data.endpointChart.map((d) => d.value), backgroundColor: '#0f766e', borderRadius: 8 }]
         };
 
         this.topClientChartData = {
             labels: data.topClients.map((d) => d.label),
-            datasets: [{ label: 'Hits', data: data.topClients.map((d) => d.value), backgroundColor: '#7c3aed', borderRadius: 8 }]
+            datasets: [{ label: this.t('label.hits', 'Hits'), data: data.topClients.map((d) => d.value), backgroundColor: '#7c3aed', borderRadius: 8 }]
         };
 
         this.hitsTrendOptions = sharedAxisOptions;

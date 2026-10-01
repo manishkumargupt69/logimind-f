@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { RippleModule } from 'primeng/ripple';
 import { MenuModule } from 'primeng/menu';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
     selector: 'expenses-widget',
@@ -10,7 +11,7 @@ import { MenuModule } from 'primeng/menu';
     imports: [CommonModule, ButtonModule, RippleModule, MenuModule],
     template: `<div class="card h-full">
         <div class="flex items-center justify-between mb-4">
-            <span class="text-xl font-semibold m-0">Expenses</span>
+            <span class="text-xl font-semibold m-0">{{ t('label.expenses', 'Expenses') }}</span>
             <div>
                 <button pButton pRipple icon="pi pi-ellipsis-h" rounded text (click)="menu.toggle($event)"></button>
                 <p-menu #menu popup [model]="items" />
@@ -34,6 +35,9 @@ import { MenuModule } from 'primeng/menu';
     </div>`
 })
 export class ExpensesWidget {
+    readonly translationService = inject(TranslationService);
+    readonly t = this.translationService.translate.bind(this.translationService);
+
     expenses = [
         {
             icon: 'pi pi-cloud',
@@ -58,7 +62,7 @@ export class ExpensesWidget {
     ];
 
     items = [
-        { label: 'View', icon: 'pi pi-eye' },
-        { label: 'Export', icon: 'pi pi-upload' }
+        { label: this.t('buttons.view', 'View'), icon: 'pi pi-eye' },
+        { label: this.t('buttons.export', 'Export'), icon: 'pi pi-upload' }
     ];
 }

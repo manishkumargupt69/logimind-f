@@ -9,6 +9,7 @@ import { ContextService } from '@/shared/services/context.service';
 import { LayoutService } from '@/layout/service/layout.service';
 import { SidebarNavigationRetryService } from '@/layout/service/sidebar-navigation-retry.service';
 import { getSidebarMenuTree } from './print-sidebar-menu';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
     selector: 'app-menu, [app-menu]',
@@ -17,7 +18,7 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
     template: `
     <div class="search-container">
         <input type="text"
-               placeholder="Search menu... (Ctrl+K)"
+               [placeholder]="t('placeholder.searchMenu', 'Search menu... (Ctrl+K)')"
                [(ngModel)]="searchTerm"
                appendTo="body"
                (input)="onSearchChange()"
@@ -129,6 +130,9 @@ import { getSidebarMenuTree } from './print-sidebar-menu';
 })
 
 export class AppMenu implements OnInit {
+    readonly translationService = inject(TranslationService);
+    readonly t = this.translationService.translate.bind(this.translationService);
+
     searchTerm: string = '';
     searchResults: any[] = [];
     focusedIndex: number = -1;

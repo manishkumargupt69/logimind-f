@@ -146,7 +146,7 @@ export class QuestionnaireFormComponent implements OnInit, OnDestroy {
     this.selectedInitialAnswers = this.mapInitialAnswers(selected);
 
     if (!this.selectedFormConfig) {
-      this.utilityService.showWarn('Inspection response data is not available for view.');
+      this.utilityService.showWarn(this.t('errorMessages.inspectionResponseDataNotAvailable', 'Inspection response data is not available for view.'));
       return;
     }
 

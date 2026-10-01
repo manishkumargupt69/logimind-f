@@ -12,6 +12,7 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { TRIP_EXPENSES_ENDPOINTS } from '@/apiEndPoint';
+import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
 
 @Component({
   selector: 'app-trip-expenses',
@@ -35,6 +36,12 @@ export class TripExpensesComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
+  /** Approval History config — calls the TRIP EXPENCE details endpoint and reads the nested approvals. */
+  readonly approvalHistoryConfig: ApprovalHistoryConfig = {
+    endpoint: `${TRIP_EXPENSES_ENDPOINTS.GET_DETAIL}/:id`,
+    payload: { select: { approvals: true } },
+    idResolver: (row: any) => row?.id,
+  };
   // List view properties
   rowData: any[] = [];
   totalItems = 0;

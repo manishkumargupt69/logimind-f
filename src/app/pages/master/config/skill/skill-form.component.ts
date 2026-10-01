@@ -309,7 +309,7 @@ export class SkillFormComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.isPopulating = false;
-          this.utilityService.showError(err?.error?.message || 'Failed to load skill details');
+          this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToLoadSkillDetails', 'Failed to load skill details'));
         }
       });
   }
@@ -405,11 +405,11 @@ export class SkillFormComponent implements OnInit, OnDestroy {
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: (res) => {
-            this.utilityService.showSuccess(res?.message || 'Skill updated successfully');
+            this.utilityService.showSuccess(res?.message || this.t('errorMessages.skillUpdatedSuccess', 'Skill updated successfully'));
             this.router.navigateByUrl(this.returnUrl);
           },
           error: (err) => {
-            this.utilityService.showError(err?.error?.message || 'Failed to update skill');
+            this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateSkill', 'Failed to update skill'));
           }
         });
     } else {
@@ -417,11 +417,11 @@ export class SkillFormComponent implements OnInit, OnDestroy {
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next: (res) => {
-            this.utilityService.showSuccess(res?.message || 'Skill created successfully');
+            this.utilityService.showSuccess(res?.message || this.t('errorMessages.skillCreatedSuccess', 'Skill created successfully'));
             this.router.navigateByUrl(this.returnUrl);
           },
           error: (err) => {
-            this.utilityService.showError(err?.error?.message || 'Failed to create skill');
+            this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToCreateSkill', 'Failed to create skill'));
           }
         });
     }
