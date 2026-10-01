@@ -279,12 +279,14 @@ export class TripExecutionComponent implements OnInit {
 
     if (this.currentLatestEventId) {
       payload.filters = {
-        prerequisite: {
+        OR:[
+        {prerequisite: {
           some: {
             prerequisiteId: this.currentLatestEventId
           }
-        }
-      };
+        }},
+        {id: this.currentLatestEventId}
+      ]};
     } else {
       payload.filters = {
         prerequisite: {
