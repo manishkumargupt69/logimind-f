@@ -2598,7 +2598,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             createdAt: [doc.createdAt],
             fileUpload: [null], // No file object, but we can use signedUrl for preview
             description: [doc.description],
-            signedUrl: [doc.signedUrl],
+            signedUrl: [doc.signedUrl || doc.attachmentUrl],
+            attachmentUrl: [doc.attachmentUrl],
             id: [doc.id]
           }));
         });
@@ -2608,7 +2609,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           documentName: doc.documentNumber,
           documentType: doc.documentType,
           description: doc.description,
-          signedUrl: doc.signedUrl,
+          signedUrl: doc.signedUrl || doc.attachmentUrl,
+          attachmentUrl: doc.attachmentUrl,
           id: doc.id
         }));
 
@@ -4484,20 +4486,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     let totalWeight = 0;
     if (this.shipmentDetailsArray && this.shipmentDetailsArray.length > 0) {
       this.shipmentDetailsArray.controls.forEach((control: any) => {
-        totalWeight += control.get('weight')?.value || 0;
+        totalWeight += control.get('totalWeight')?.value || 0;
       });
     }
     return totalWeight;
   }
 
   getTotalVolume(): number {
-    let totalVolume = 0;
-    if (this.shipmentDetailsArray && this.shipmentDetailsArray.length > 0) {
-      this.shipmentDetailsArray.controls.forEach((control: any) => {
-        totalVolume += control.get('totalVolume')?.value || 0;
-      });
-    }
-    return totalVolume;
+    const shipmentRows = (this.shipmentDetailsArray?.value || []) as Array<any>;
+    const totalVolumeCft = shipmentRows.reduce((sum, row) => {
+      const rowTotalVolume = Number(row?.totalVolume ?? 0);
+      return sum + this.convertVolumeToCft(rowTotalVolume, row?.volumeUom);
+    }, 0);
+    return this.roundToDecimals(totalVolumeCft, 3);
   }
 
   getTotalGoodsValue(): number {
