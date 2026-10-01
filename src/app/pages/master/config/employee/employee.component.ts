@@ -76,7 +76,7 @@ export class EmployeeComponent {
   }
 
   get toggleButtonLabel(): string {
-    return this.isCurrentActive ? 'Inactive' : 'Active';
+    return this.isCurrentActive ? this.t('buttons.inactive', 'Inactive') : this.t('buttons.active', 'Active');
   }
 
   get toggleButtonIcon(): string {
@@ -84,7 +84,7 @@ export class EmployeeComponent {
   }
 
   get toggleButtonTooltip(): string {
-    return this.isCurrentActive ? 'Mark Inactive' : 'Mark Active';
+    return this.isCurrentActive ? this.t('tooltips.markInactive', 'Mark Inactive') : this.t('tooltips.markActive', 'Mark Active');
   }
 
   columnDefs = [];

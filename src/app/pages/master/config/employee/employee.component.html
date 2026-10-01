@@ -27,45 +27,45 @@
   <ng-template pTemplate="header">
     <div class="flex items-center gap-2 font-semibold text-lg">
       <i [class]="isCurrentActive ? 'pi pi-ban' : 'pi pi-check-circle'"></i>
-      <span>{{ isCurrentActive ? 'Deactivate Employee' : 'Activate Employee' }}</span>
+      <span>{{ isCurrentActive ? t('dialogs.deactivateEmployee', 'Deactivate Employee') : t('dialogs.activateEmployee', 'Activate Employee') }}</span>
     </div>
   </ng-template>
 
   <form [formGroup]="toggleStatusForm" (ngSubmit)="submitToggleStatus()" class="flex flex-col gap-3 py-2">
     <div *ngIf="toggleStatusTarget" class="text-sm font-medium mb-1">
-      <label>Employee: </label>
+      <label>{{ t('label.employee', 'Employee') }}: </label>
       <span>{{ toggleStatusTarget?.name || toggleStatusTarget?.firstName || toggleStatusTarget?.employeeCode || '-' }}</span>
     </div>
 
     <!-- Reason Field -->
     <div class="flex flex-col gap-1">
       <label for="employeeToggleReason" class="text-sm font-medium">
-        Reason <span style="color: red">*</span>
+        {{ t('label.reason', 'Reason') }} <span style="color: red">*</span>
       </label>
       <input
         pInputText
         id="employeeToggleReason"
         type="text"
         formControlName="reason"
-        placeholder="Enter reason (e.g. Resigned)"
+        [placeholder]="t('placeholder.enterReason', 'Enter reason (e.g. Resigned)')"
         [maxlength]="200"
       />
       <small class="p-error" *ngIf="toggleStatusForm.controls.reason.touched && toggleStatusForm.controls.reason.invalid">
-        Reason is required.
+        {{ t('errorMessages.reasonIsRequired', 'Reason is required.') }}
       </small>
     </div>
 
     <!-- Remark Field -->
     <div class="flex flex-col gap-1">
       <label for="employeeToggleRemark" class="text-sm font-medium">
-        Remark
+        {{ t('label.remark', 'Remark') }}
       </label>
       <input
         pInputText
         id="employeeToggleRemark"
         type="text"
         formControlName="remark"
-        placeholder="Enter remark (e.g. Employee relieved on notice)"
+        [placeholder]="t('placeholder.enterRemarks', 'Enter remark (e.g. Employee relieved on notice)')"
         [maxlength]="300"
       />
     </div>
@@ -76,14 +76,14 @@
       pButton
       type="button"
       severity="secondary"
-      label="Cancel"
+      [label]="t('buttons.cancel', 'Cancel')"
       (click)="onToggleStatusDialogHide()"
       [disabled]="toggleStatusSubmitting"
     ></button>
     <button
       pButton
       type="button"
-      [label]="isCurrentActive ? 'Deactivate' : 'Activate'"
+      [label]="isCurrentActive ? t('buttons.deactivate', 'Deactivate') : t('buttons.activate', 'Activate')"
       [icon]="isCurrentActive ? 'pi pi-ban' : 'pi pi-check-circle'"
       [loading]="toggleStatusSubmitting"
       (click)="submitToggleStatus()"

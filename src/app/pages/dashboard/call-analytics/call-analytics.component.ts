@@ -17,6 +17,8 @@ import { DashboardDataService } from './services/dashboard-data.service';
 import { DashboardConfig, Widget, GlobalFilters, WidgetFilters } from './models/dashboard.model';
 
 
+import { TranslationService } from '@/core/i18n/translation.service';
+
 @Component({
   selector: 'app-call-analytics',
   standalone: true,
@@ -39,20 +41,24 @@ export class CallAnalyticsComponent implements OnInit, OnDestroy {
 
   filterService = inject(DashboardFilterService);
   dataService = inject(DashboardDataService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   isLoading = true;
   config!: DashboardConfig;
   
   // Local state for the template
-  quickDateRanges: any[] = [
-    { key: 'today',      label: 'Today' },
-    { key: 'yesterday',  label: 'Yesterday' },
-    { key: 'last7days',  label: 'Last 7 Days',  isDefault: true },
-    { key: 'last30days', label: 'Last 30 Days' },
-    { key: 'thisMonth',  label: 'This Month' },
-    { key: 'lastMonth',  label: 'Last Month' },
-    { key: 'custom',     label: 'Custom Range' }
-  ];
+  get quickDateRanges(): any[] {
+    return [
+      { key: 'today',      label: this.t('label.today', 'Today') },
+      { key: 'yesterday',  label: this.t('label.yesterday', 'Yesterday') },
+      { key: 'last7days',  label: this.t('label.last7Days', 'Last 7 Days'),  isDefault: true },
+      { key: 'last30days', label: this.t('label.last30Days', 'Last 30 Days') },
+      { key: 'thisMonth',  label: this.t('label.thisMonth', 'This Month') },
+      { key: 'lastMonth',  label: this.t('label.lastMonth', 'Last Month') },
+      { key: 'custom',     label: this.t('label.customRange', 'Custom Range') }
+    ];
+  }
   
   globalFilters: GlobalFilters = {
     dateRange: {
