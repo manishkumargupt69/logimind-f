@@ -847,7 +847,10 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     if (!routeSegment) return false;
     const seg = routeSegment as any;
     const segLeg = seg?.legBehavior;
-    const tripLeg = this.selectedTrip?.legBehavior;
+    let tripLeg = this.selectedTrip?.legBehavior;
+    if (!tripLeg && Array.isArray(this.selectedTrip?.bookingJobs)) {
+      tripLeg = this.selectedTrip.bookingJobs.map((job: any) => job.legBehavior).filter(Boolean);
+    }
     const isDeliveryValue = (val: any) => {
       if (!val) return false;
       if (Array.isArray(val)) {
@@ -862,25 +865,48 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     if (!routeSegment) return false;
     const cnNumber = this.getConsignmentNumber(consignment);
     const events: any[] = routeSegment.operationEvents || [];
-    const hasUnloadEvent = events.some((e) => e.eventType === 'UNLOAD' && (e.cnNumber === cnNumber || e.cnNumber === null));
-    if (hasUnloadEvent) return true;
+    // Strictly check that this specific CN has an UNLOAD event
+    const hasUnloadEvent = events.some((e) => e.eventType === 'UNLOAD' && e.cnNumber === cnNumber);
+    return hasUnloadEvent;
+  }
 
-    const isUnloadCn = (routeSegment.unloadCns || []).some((cn) => this.getConsignmentNumber(cn) === cnNumber);
-    if (isUnloadCn && (routeSegment.unloadEndAt || routeSegment.unloadStartAt)) {
-      return true;
+  isPickupAndDeliveryLeg(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    if (!routeSegment) return false;
+    const seg = routeSegment as any;
+    const segLeg = seg?.legBehavior;
+    let tripLeg = this.selectedTrip?.legBehavior;
+    if (!tripLeg && Array.isArray(this.selectedTrip?.bookingJobs)) {
+      tripLeg = this.selectedTrip.bookingJobs.map((job: any) => job.legBehavior).filter(Boolean);
     }
-
-    return false;
+    const isPdValue = (val: any) => {
+      if (!val) return false;
+      if (Array.isArray(val)) {
+        return val.some((v) => {
+          const str = String(v).trim().toLowerCase();
+          return str === 'pickup and delivery' || str === 'pickup_delivery';
+        });
+      }
+      const str = String(val).trim().toLowerCase();
+      return str === 'pickup and delivery' || str === 'pickup_delivery';
+    };
+    return isPdValue(segLeg) || isPdValue(tripLeg);
   }
 
   isPodButtonVisible(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
     if (!routeSegment) return false;
-    if (!this.isDeliveryLeg(routeSegment) || !this.isCnUnloaded(consignment, routeSegment)) {
+    
+    const isDelivery = this.isDeliveryLeg(routeSegment);
+    const isPickupAndDelivery = this.isPickupAndDeliveryLeg(routeSegment);
+
+    // Show POD if it's a Delivery OR a Pickup & Delivery leg, AND the CN is currently being unloaded
+    if (!(isDelivery || isPickupAndDelivery) || !this.isCnUnloaded(consignment, routeSegment)) {
       return false;
     }
-    if (this.isPodSubmittedForCn(consignment, routeSegment)) {
-      return false;
-    }
+
+    // Do not hide the button if POD is submitted. The HTML template handles styling the button as green when submitted.
+    // if (this.isPodSubmittedForCn(consignment, routeSegment)) {
+    //   return false;
+    // }
     return true;
   }
 
@@ -3475,7 +3501,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       documentNumber: file.documentNumber || file.documentName,
       description: file.description,
       attachmentUrl: file.attachmentUrl,
-      signedUrl: file.signedUrl
+      signedUrl: file.signedUrl || file.attachmentUrl
     }));
   }
 

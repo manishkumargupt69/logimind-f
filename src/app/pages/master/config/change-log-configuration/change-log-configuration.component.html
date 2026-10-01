@@ -3,16 +3,16 @@
   <div class="grid grid-cols-12 gap-4">
     <!-- Table Setting Dropdown -->
     <div class="col-span-12 md:col-span-4">
-      <label for="tableSettingDropdown" class="block text-gray-700 font-medium mb-2">Select Table Setting</label>
+      <label for="tableSettingDropdown" class="block text-gray-700 font-medium mb-2">{{ t('label.selectTableSetting', 'Select Table Setting') }}</label>
       <app-lazy-dropdown [endpoint]="tableSettingsEndpoint" [payload]="tableSettingsPayload"
         [optionLabel]="'tableName'" [optionValue]="'tableName'" [labelField]="'tableName'"
         [value]="form.get('table')?.value" [selectedOptionData]="selectedTableSettingOption"
-        placeholder="Select Table Setting" (valueChange)="onTableSettingValueChange($event)"
+        [placeholder]="t('placeholder.selectTableSetting', 'Select Table Setting')" (valueChange)="onTableSettingValueChange($event)"
         (optionSelect)="onTableSettingSelect($event)">
       </app-lazy-dropdown>
       <div *ngIf="form.get('table')?.invalid && (form.get('table')?.touched || form.get('table')?.dirty)"
         class="text-red-500 text-xs mt-1">
-        Table selection is required.
+        {{ t('errorMessages.tableSelectionRequired', 'Table selection is required.') }}
       </div>
     </div>
   </div>
@@ -32,17 +32,17 @@
       </ng-template>
     </p-tree>
     <div *ngIf="settingsTree.length && !selectedSettings.length" class="text-red-500 text-xs mt-1">
-      Please select at least one field.
+      {{ t('errorMessages.selectAtLeastOneField', 'Please select at least one field.') }}
     </div>
   </div>
   </div>
   <!-- Buttons -->
   <div class="change-log-form-sticky-actions mt-8 flex justify-between items-center gap-4">
     <div class="flex gap-2">
-      <p-button type="button" label="Reset" icon="pi pi-refresh" class="p-button-secondary"
+      <p-button type="button" [label]="t('buttons.reset', 'Reset')" icon="pi pi-refresh" class="p-button-secondary"
         (click)="onReset()"></p-button>
     </div>
-    <button pButton type="submit" label="Save" icon="pi pi-save" class="p-button-primary"
+    <button pButton type="submit" [label]="t('buttons.save', 'Save')" icon="pi pi-save" class="p-button-primary"
       [disabled]="form.invalid || !selectedSettings.length"></button>
   </div>
 </form>

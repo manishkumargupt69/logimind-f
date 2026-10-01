@@ -17,7 +17,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
     standalone: true,
     imports: [CommonModule, TooltipModule, ButtonModule, RouterModule],
     template: `
-    <button (click)="toggleMenu()" pTooltip="Profile" [tooltipDisabled]="isTooltipDisabled()">
+    <button (click)="toggleMenu()" [pTooltip]="tr('navbar.profile', 'Profile')" [tooltipDisabled]="isTooltipDisabled()">
             <img [src]="profileImageUrl" (error)="onProfileImageError()" alt="avatar" style="width: 32px; height: 32px;" />
             <span class="text-start">
                 <strong>{{userData?.name}}</strong>
@@ -28,14 +28,14 @@ import { TranslationService } from '@/core/i18n/translation.service';
 
         <ul *ngIf="menuProfileActive()" [@menu]="isHorizontal() ? 'overlay' : 'inline'">
           
-            <li pTooltip="Profile" [tooltipDisabled]="isTooltipDisabled()">
+            <li [pTooltip]="tr('navbar.profile', 'Profile')" [tooltipDisabled]="isTooltipDisabled()">
                 <button [routerLink]="['/profile']">
                     <i class="pi pi-user pi-fw"></i>
                     <span>{{ tr('navbar.profile', 'Profile') }}</span>
                 </button>
             </li>
             
-            <li pTooltip="Logout" [tooltipDisabled]="isTooltipDisabled()" [routerLink]="['auth/login']">
+            <li [pTooltip]="tr('dialogs.logout', 'Logout')" [tooltipDisabled]="isTooltipDisabled()" [routerLink]="['auth/login']">
                 <button class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2"
                         (click)="logout()" pRipple>
                     <i class="pi pi-power-off mr-2"></i>

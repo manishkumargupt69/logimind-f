@@ -10,6 +10,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-job',
@@ -25,7 +26,8 @@ export class JobComponent implements OnDestroy {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private config_Service = inject(ConfigService);
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
+  readonly translationService = inject(TranslationService);
 
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
@@ -40,7 +42,9 @@ export class JobComponent implements OnDestroy {
   moduleName = '';
   componentName = '';
   showUpsert = false;
-  buttonLabel = 'Upsert Activities';
+  get buttonLabel(): string {
+    return this.translationService.translate('buttons.upsertActivities', 'Upsert Activities');
+  }
   columnDefs = []
   defaultColDef = {
     resizable: true,
@@ -190,16 +194,12 @@ export class JobComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    // if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-    //   this.utilityService.showWarn('You are not allowed to edit this record.');
-    //   return;
-    // }
     if (!selected.id) {
-      this.utilityService.showWarn('Invalid job selected.');
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.invalidJobSelected', 'Invalid job selected.'));
       return;
     }
     this.router.navigate(['/master/config/job/job-master-edit'], { state: { row: selected } });
@@ -215,7 +215,7 @@ export class JobComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!selected.id) {
-      this.utilityService.showWarn('Invalid job selected.');
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.invalidJobSelected', 'Invalid job selected.'));
       return;
     }
     this.router.navigate(['/master/config/job/job-master-edit'], {
@@ -227,13 +227,13 @@ export class JobComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one job to delete.');
+      this.utilityService.showWarn(this.translationService.translate('errorMessages.selectAtLeastOneJobToDelete', 'Please select at least one job to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} job(s)?`,
-      header: 'Delete Confirmation',
+      message: this.translationService.translate('dialogs.confirmDeleteJobs', `Are you sure you want to delete ${idArray.length} job(s)?`, { count: idArray.length }),
+      header: this.translationService.translate('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.config_Service.deleteJob(idArray).subscribe({

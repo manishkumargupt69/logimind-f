@@ -26,7 +26,16 @@ import { Router } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { QUICK_CODE_ENDPOINTS, TYRE_ORDER_TRANSACTION_ENDPOINTS, VENDOR_ENDPOINTS, LOCATION_ENDPOINTS, STORE_ENDPOINTS, REPAIR_ORDER_MANAGMENT_ENDPOINTS } from '@/apiEndPoint';
+import {
+  QUICK_CODE_ENDPOINTS,
+  TYRE_ORDER_TRANSACTION_ENDPOINTS,
+  VENDOR_ENDPOINTS,
+  LOCATION_ENDPOINTS,
+  STORE_ENDPOINTS,
+  REPAIR_ORDER_MANAGMENT_ENDPOINTS,
+  STOCK_STATUS_ENDPOINTS,
+  INVENTORY_STATUS_ENDPOINTS
+} from '@/apiEndPoint';
 import { primeNgModules } from '@/importPrimeNg';
 import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
 import { AccountService } from '@/pages/masterData/account/account.service';
@@ -128,6 +137,27 @@ export class GsrnFormComponent {
     sortOrder: 'asc'
   };
   selectedGsrnBasisOption: any = null;
+
+  /** Endpoint & payload for Stock Status lazy dropdown (PO Details) */
+  readonly stockStatusEndpoint = STOCK_STATUS_ENDPOINTS.GET_ALL;
+  readonly stockStatusPayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: { id: true, nameCode: true, status: true, code: true }
+  };
+  defaultStockStatusOption: any = null;
+
+  /** Endpoint & payload for Inventory Status lazy dropdown (PO Details) */
+  readonly inventoryStatusEndpoint = INVENTORY_STATUS_ENDPOINTS.GET_ALL;
+  readonly inventoryStatusPayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: { id: true, nameCode: true, status: true, code: true }
+  };
+  defaultInventoryStatusOption: any = null;
+
+  selectedManualStockStatusOption: any = null;
+  selectedManualInventoryStatusOption: any = null;
 
   /** Endpoint for Tyre Order lazy dropdown */
   readonly tyreOrderEndpoint = TYRE_ORDER_TRANSACTION_ENDPOINTS.SEARCH_ORDER_TYRE;
@@ -574,6 +604,7 @@ export class GsrnFormComponent {
         const availableStockId = this.getAvailableStockStatusId();
         if (availableStockId) {
           this.gsrnDetailsInputForm.patchValue({ itemStatusId: availableStockId });
+          this.selectedManualStockStatusOption = this.defaultStockStatusOption;
         }
       }
     });
@@ -684,6 +715,7 @@ export class GsrnFormComponent {
         const availableId = this.getAvailableInventoryStatusId();
         if (availableId) {
           this.gsrnDetailsInputForm.patchValue({ invStatusId: availableId });
+          this.selectedManualInventoryStatusOption = this.defaultInventoryStatusOption;
         }
       }
     });
@@ -938,9 +970,36 @@ export class GsrnFormComponent {
   private setAvailableInventoryStatusId() {
     const availableOption = this.inventoryOptions.find(
       opt => opt.label?.toLowerCase() === 'new (new)'
+    ) || this.inventoryOptions.find(
+      opt => opt.label?.toLowerCase().includes('new')
     );
     if (availableOption) {
       this.availableInventoryStatusId = availableOption.value;
+      this.defaultInventoryStatusOption = { id: availableOption.value, nameCode: availableOption.label };
+      if (this.poDetailsTable && this.poDetailsTable.length > 0) {
+        this.poDetailsTable.controls.forEach(ctrl => {
+          if (!ctrl.get('invStatusId')?.value) {
+            ctrl.patchValue({
+              invStatusId: availableOption.value,
+              _invStatusOption: this.defaultInventoryStatusOption
+            }, { emitEvent: false });
+          } else if (!ctrl.get('_invStatusOption')?.value && ctrl.get('invStatusId')?.value === availableOption.value) {
+            ctrl.patchValue({ _invStatusOption: this.defaultInventoryStatusOption }, { emitEvent: false });
+          }
+        });
+      }
+      if (this.repairOrderLines && this.repairOrderLines.length > 0) {
+        this.repairOrderLines.controls.forEach(ctrl => {
+          if (!ctrl.get('invStatusId')?.value) {
+            ctrl.patchValue({
+              invStatusId: availableOption.value,
+              _invStatusOption: this.defaultInventoryStatusOption
+            }, { emitEvent: false });
+          } else if (!ctrl.get('_invStatusOption')?.value && ctrl.get('invStatusId')?.value === availableOption.value) {
+            ctrl.patchValue({ _invStatusOption: this.defaultInventoryStatusOption }, { emitEvent: false });
+          }
+        });
+      }
     }
   }
   // Helper method to get Available inventory status ID
@@ -950,9 +1009,12 @@ export class GsrnFormComponent {
     }
     const availableOption = this.inventoryOptions.find(
       opt => opt.label?.toLowerCase() === 'new (new)'
+    ) || this.inventoryOptions.find(
+      opt => opt.label?.toLowerCase().includes('new')
     );
     if (availableOption) {
       this.availableInventoryStatusId = availableOption.value;
+      this.defaultInventoryStatusOption = { id: availableOption.value, nameCode: availableOption.label };
       return availableOption.value;
     }
     return null;
@@ -962,9 +1024,36 @@ export class GsrnFormComponent {
   private setAvailableStockStatusId() {
     const availableOption = this.itemStatusOptions.find(
       opt => opt.label?.toLowerCase() === 'available (avl)'
+    ) || this.itemStatusOptions.find(
+      opt => opt.label?.toLowerCase().includes('available')
     );
     if (availableOption) {
       this.availableStockStatusId = availableOption.value;
+      this.defaultStockStatusOption = { id: availableOption.value, nameCode: availableOption.label };
+      if (this.poDetailsTable && this.poDetailsTable.length > 0) {
+        this.poDetailsTable.controls.forEach(ctrl => {
+          if (!ctrl.get('itemStatusId')?.value) {
+            ctrl.patchValue({
+              itemStatusId: availableOption.value,
+              _stockStatusOption: this.defaultStockStatusOption
+            }, { emitEvent: false });
+          } else if (!ctrl.get('_stockStatusOption')?.value && ctrl.get('itemStatusId')?.value === availableOption.value) {
+            ctrl.patchValue({ _stockStatusOption: this.defaultStockStatusOption }, { emitEvent: false });
+          }
+        });
+      }
+      if (this.repairOrderLines && this.repairOrderLines.length > 0) {
+        this.repairOrderLines.controls.forEach(ctrl => {
+          if (!ctrl.get('itemStatusId')?.value) {
+            ctrl.patchValue({
+              itemStatusId: availableOption.value,
+              _stockStatusOption: this.defaultStockStatusOption
+            }, { emitEvent: false });
+          } else if (!ctrl.get('_stockStatusOption')?.value && ctrl.get('itemStatusId')?.value === availableOption.value) {
+            ctrl.patchValue({ _stockStatusOption: this.defaultStockStatusOption }, { emitEvent: false });
+          }
+        });
+      }
     }
   }
   // Helper method to get Available stock status ID
@@ -974,9 +1063,12 @@ export class GsrnFormComponent {
     }
     const availableOption = this.itemStatusOptions.find(
       opt => opt.label?.toLowerCase() === 'available (avl)'
+    ) || this.itemStatusOptions.find(
+      opt => opt.label?.toLowerCase().includes('available')
     );
     if (availableOption) {
       this.availableStockStatusId = availableOption.value;
+      this.defaultStockStatusOption = { id: availableOption.value, nameCode: availableOption.label };
       return availableOption.value;
     }
     return null;
@@ -1000,11 +1092,47 @@ export class GsrnFormComponent {
     return [];
   }
 
+  resolveInitialStockStatusOption(statusId: any, statusObj?: any): any {
+    if (statusObj && (statusObj.id != null || statusObj.nameCode)) {
+      return statusObj;
+    }
+    if (!statusId) return null;
+    if (this.defaultStockStatusOption && this.defaultStockStatusOption.id === statusId) {
+      return this.defaultStockStatusOption;
+    }
+    const match = this.itemStatusOptions.find(opt => opt.value === statusId);
+    if (match) {
+      return { id: match.value, nameCode: match.label };
+    }
+    const label = this.getItemStatusLabel(statusId);
+    return label ? { id: statusId, nameCode: label } : { id: statusId, nameCode: String(statusId) };
+  }
+
+  resolveInitialInventoryStatusOption(statusId: any, statusObj?: any): any {
+    if (statusObj && (statusObj.id != null || statusObj.nameCode)) {
+      return statusObj;
+    }
+    if (!statusId) return null;
+    if (this.defaultInventoryStatusOption && this.defaultInventoryStatusOption.id === statusId) {
+      return this.defaultInventoryStatusOption;
+    }
+    const match = this.inventoryOptions.find(opt => opt.value === statusId);
+    if (match) {
+      return { id: match.value, nameCode: match.label };
+    }
+    const label = this.getInventoryStatusLabel(statusId);
+    return label ? { id: statusId, nameCode: label } : { id: statusId, nameCode: String(statusId) };
+  }
+
   private createPoDetailFormGroup(row: any, gsrnRow: any = {}): FormGroup {
     const availableId = this.getAvailableInventoryStatusId();
     const availableStockId = this.getAvailableStockStatusId();
-    const invStatusId = gsrnRow.invStatusId ?? availableId;
-    const itemStatusId = gsrnRow.itemStatusId ?? availableStockId;
+    const invStatusId = gsrnRow.invStatusId ?? gsrnRow.invStatus?.id ?? availableId;
+    const itemStatusId = gsrnRow.itemStatusId ?? gsrnRow.itemStatus?.id ?? availableStockId;
+
+    const initialStockStatusOption = this.resolveInitialStockStatusOption(itemStatusId, gsrnRow.itemStatus);
+    const initialInvStatusOption = this.resolveInitialInventoryStatusOption(invStatusId, gsrnRow.invStatus);
+
     let itemLabel = '';
     if (row.item && row.item.nameCode) {
       itemLabel = row.item.nameCode;
@@ -1031,6 +1159,8 @@ export class GsrnFormComponent {
       gsrnQty: [{ value: gsrnRow?.gsrnQty ?? row?.balanceQuantity, disabled: false }],
       itemStatusId: [itemStatusId, Validators.required],
       invStatusId: [invStatusId, Validators.required],
+      _stockStatusOption: [initialStockStatusOption],
+      _invStatusOption: [initialInvStatusOption],
       remarks: [gsrnRow.remarks ?? ''],
       serialNo: [serialArray]
     });
@@ -1038,6 +1168,34 @@ export class GsrnFormComponent {
       group.disable();
     }
     return group;
+  }
+
+  onPoStockStatusSelect(ctrl: any, option: any): void {
+    ctrl.get('_stockStatusOption')?.setValue(option);
+    ctrl.get('itemStatusId')?.setValue(option?.id ?? null);
+    ctrl.get('itemStatusId')?.markAsDirty();
+    ctrl.get('itemStatusId')?.markAsTouched();
+  }
+
+  onPoInventoryStatusSelect(ctrl: any, option: any): void {
+    ctrl.get('_invStatusOption')?.setValue(option);
+    ctrl.get('invStatusId')?.setValue(option?.id ?? null);
+    ctrl.get('invStatusId')?.markAsDirty();
+    ctrl.get('invStatusId')?.markAsTouched();
+  }
+
+  onRoStockStatusSelect(ctrl: any, option: any): void {
+    ctrl.get('_stockStatusOption')?.setValue(option);
+    ctrl.get('itemStatusId')?.setValue(option?.id ?? null);
+    ctrl.get('itemStatusId')?.markAsDirty();
+    ctrl.get('itemStatusId')?.markAsTouched();
+  }
+
+  onRoInventoryStatusSelect(ctrl: any, option: any): void {
+    ctrl.get('_invStatusOption')?.setValue(option);
+    ctrl.get('invStatusId')?.setValue(option?.id ?? null);
+    ctrl.get('invStatusId')?.markAsDirty();
+    ctrl.get('invStatusId')?.markAsTouched();
   }
 
   // Helper to patch PO details table (add rows and set up calculations)
@@ -1062,6 +1220,10 @@ export class GsrnFormComponent {
   editGsrnDetail(index: number) {
     this.tabularVisibility['gsrnDetails'] = true;
     const detail = this.gsrnDetails.at(index).value;
+    const stockStatusObj = detail.itemStatus || (detail.itemStatusId ? { id: detail.itemStatusId, nameCode: this.getItemStatusLabel(detail.itemStatusId) } : null);
+    const invStatusObj = detail.invStatus || (detail.invStatusId ? { id: detail.invStatusId, nameCode: this.getInventoryStatusLabel(detail.invStatusId) } : null);
+    this.selectedManualStockStatusOption = stockStatusObj;
+    this.selectedManualInventoryStatusOption = invStatusObj;
     this.gsrnDetailsInputForm.patchValue({
       srNo: detail.srNo,
       itemId: detail.itemId,
@@ -1113,6 +1275,12 @@ export class GsrnFormComponent {
       if (availableId) {
         this.gsrnDetailsInputForm.patchValue({ invStatusId: availableId });
       }
+      const availableStockId = this.getAvailableStockStatusId();
+      if (availableStockId) {
+        this.gsrnDetailsInputForm.patchValue({ itemStatusId: availableStockId });
+      }
+      this.selectedManualStockStatusOption = this.defaultStockStatusOption;
+      this.selectedManualInventoryStatusOption = this.defaultInventoryStatusOption;
 
       this.gsrnDetailsEditIndex = null;
       this.updateSrNoForGSRNDetails();
@@ -1126,6 +1294,12 @@ export class GsrnFormComponent {
     if (availableId) {
       this.gsrnDetailsInputForm.patchValue({ invStatusId: availableId });
     }
+    const availableStockId = this.getAvailableStockStatusId();
+    if (availableStockId) {
+      this.gsrnDetailsInputForm.patchValue({ itemStatusId: availableStockId });
+    }
+    this.selectedManualStockStatusOption = this.defaultStockStatusOption;
+    this.selectedManualInventoryStatusOption = this.defaultInventoryStatusOption;
 
     this.gsrnDetailsEditIndex = null;
   }
@@ -1140,6 +1314,12 @@ export class GsrnFormComponent {
       if (availableId) {
         this.gsrnDetailsInputForm.patchValue({ invStatusId: availableId });
       }
+      const availableStockId = this.getAvailableStockStatusId();
+      if (availableStockId) {
+        this.gsrnDetailsInputForm.patchValue({ itemStatusId: availableStockId });
+      }
+      this.selectedManualStockStatusOption = this.defaultStockStatusOption;
+      this.selectedManualInventoryStatusOption = this.defaultInventoryStatusOption;
 
       this.gsrnDetailsEditIndex = null;
     }
@@ -1343,7 +1523,7 @@ export class GsrnFormComponent {
         }
       }
       gsrnDetails = this.poDetailsTable.controls.map(ctrl => {
-        const { item, itemLabel, ...rest } = ctrl.getRawValue();
+        const { item, itemLabel, _stockStatusOption, _invStatusOption, ...rest } = ctrl.getRawValue();
         return rest;
       });
     } else if (this.isTyreOrderVisible) {
@@ -1962,6 +2142,10 @@ export class GsrnFormComponent {
             }
           }
           const existingSerial = serialArray[0] || '';
+          const roStockStatusId = existingDetail?.itemStatusId ?? availableStockId;
+          const roInvStatusId = existingDetail?.invStatusId ?? availableInvId;
+          const initialStockStatusOption = this.resolveInitialStockStatusOption(roStockStatusId, existingDetail?.itemStatus || item.stockStatus);
+          const initialInvStatusOption = this.resolveInitialInventoryStatusOption(roInvStatusId, existingDetail?.invStatus || item.inventoryStatus);
 
           const group = this.fb.group({
             id: [existingDetail?.id || null],
@@ -1983,8 +2167,10 @@ export class GsrnFormComponent {
             gsrnRate: [initialAmount, [Validators.min(0)]],
             amount: [initialAmount, [Validators.required, Validators.min(0)]],
             serialNumber: [existingSerial || itemData.serialNumber || ''],
-            itemStatusId: [existingDetail?.itemStatusId ?? availableStockId, Validators.required],
-            invStatusId: [existingDetail?.invStatusId ?? availableInvId, Validators.required],
+            itemStatusId: [roStockStatusId, Validators.required],
+            invStatusId: [roInvStatusId, Validators.required],
+            _stockStatusOption: [initialStockStatusOption],
+            _invStatusOption: [initialInvStatusOption],
             stockStatus: [existingDetail?.itemStatus?.nameCode || existingDetail?.itemStatus?.status || item.stockStatus?.nameCode || item.stockStatus?.status || ''],
             inventoryStatus: [existingDetail?.invStatus?.nameCode || item.inventoryStatus?.nameCode || item.inventoryStatus?.status || ''],
             remarks: [remarks],
@@ -2036,6 +2222,7 @@ export class GsrnFormComponent {
             item: { select: { nameCode: true, serialNumber: true, uom: true } },
             itemSubGroup: { select: { nameCode: true } },
             itemStatus: { select: { status: true, code: true, id: true, nameCode: true } },
+            invStatus: { select: { status: true, code: true, id: true, nameCode: true } },
             gsrnSerial: true
           }
         },
@@ -2142,6 +2329,10 @@ export class GsrnFormComponent {
           const remarks = row.remarks || '';
           const serialArray = this.extractSerialNumbers(row);
           const rId = data.repairOrderId || data.repairOrder?.id;
+          const roStockStatusId = row.itemStatusId ?? this.getAvailableStockStatusId();
+          const roInvStatusId = row.invStatusId ?? this.getAvailableInventoryStatusId();
+          const initialStockStatusOption = this.resolveInitialStockStatusOption(roStockStatusId, row.itemStatus);
+          const initialInvStatusOption = this.resolveInitialInventoryStatusOption(roInvStatusId, row.invStatus);
 
           const group = this.fb.group({
             id: [row.id || null],
@@ -2163,8 +2354,10 @@ export class GsrnFormComponent {
             gsrnRate: [row.gsrnRate || initialAmount, [Validators.min(0)]],
             amount: [initialAmount, [Validators.required, Validators.min(0)]],
             serialNumber: [serialArray[0] || ''],
-            itemStatusId: [row.itemStatusId ?? this.getAvailableStockStatusId(), Validators.required],
-            invStatusId: [row.invStatusId ?? this.getAvailableInventoryStatusId(), Validators.required],
+            itemStatusId: [roStockStatusId, Validators.required],
+            invStatusId: [roInvStatusId, Validators.required],
+            _stockStatusOption: [initialStockStatusOption],
+            _invStatusOption: [initialInvStatusOption],
             stockStatus: [row.itemStatus?.nameCode || row.itemStatus?.status || ''],
             inventoryStatus: [row.invStatus?.nameCode || ''],
             remarks: [remarks],
@@ -2238,6 +2431,12 @@ export class GsrnFormComponent {
     if (availableId) {
       this.gsrnDetailsInputForm.patchValue({ invStatusId: availableId });
     }
+    const availableStockId = this.getAvailableStockStatusId();
+    if (availableStockId) {
+      this.gsrnDetailsInputForm.patchValue({ itemStatusId: availableStockId });
+    }
+    this.selectedManualStockStatusOption = this.defaultStockStatusOption;
+    this.selectedManualInventoryStatusOption = this.defaultInventoryStatusOption;
   }
 
   getItemSubGroupLabel(id: number): string {
