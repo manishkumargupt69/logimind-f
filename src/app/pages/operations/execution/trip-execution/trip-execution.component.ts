@@ -239,6 +239,31 @@ export class TripExecutionComponent implements OnInit {
     return last?.eventName || last?.event?.nameCode || last?.eventCode || '';
   }
 
+  get lastSubEventName(): string {
+    return this.selectedTrip?.lastEventSubEventName || '';
+  }
+
+  getSubEventNames(item: any): string {
+    if (!item) return '-';
+    
+    // Handle array of subevents and map by subEventName as requested
+    let subEventsList: any[] = [];
+    if (Array.isArray(item.subevents)) {
+      subEventsList = item.subevents;
+    } else if (Array.isArray(item.subEvents)) {
+      subEventsList = item.subEvents;
+    }
+    
+    if (subEventsList.length > 0) {
+      const names = subEventsList.map((x: any) => x?.subEventName).filter(Boolean);
+      if (names.length > 0) {
+        return names.join(', ');
+      }
+    }
+    
+    return '-';
+  }
+
   get tripEventHistoryList(): any[] {
     const events = [...(this.selectedTrip?.tripEvents || [])];
     return events.sort((a: any, b: any) => {
@@ -279,12 +304,14 @@ export class TripExecutionComponent implements OnInit {
 
     if (this.currentLatestEventId) {
       payload.filters = {
-        prerequisite: {
+        OR:[
+        {prerequisite: {
           some: {
             prerequisiteId: this.currentLatestEventId
           }
-        }
-      };
+        }},
+        {id: this.currentLatestEventId}
+      ]};
     } else {
       payload.filters = {
         prerequisite: {

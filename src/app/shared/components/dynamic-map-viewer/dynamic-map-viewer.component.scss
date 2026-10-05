@@ -21,6 +21,10 @@
   gap: 0.75rem;
 }
 
+.dynamic-map-viewer-layout--full {
+  grid-template-columns: 1fr;
+}
+
 .dynamic-map-viewer-map {
   min-width: 0;
 }

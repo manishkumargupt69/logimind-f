@@ -92,7 +92,7 @@ export class StockTransferFormComponent implements OnInit {
     fromStorePayload: any = { sortBy: 'storeName', sortOrder: 'asc' };
     toStorePayload: any = { sortBy: 'storeName', sortOrder: 'asc' };
     itemSubGroupPayload: any = { sortBy: 'nameCode', sortOrder: 'asc' };
-    itemPayload: any = { sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true, uom: true } };
+    itemPayload: any = { sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true, uom: true, serialNumber: true } };
 
     // ── selectedOptionData for prefill in lazy dropdowns ─────────────────────
     fromLocationSelectedOption: any = null;
@@ -120,8 +120,11 @@ export class StockTransferFormComponent implements OnInit {
         return this.isReadOnly || this.isDispatch || this.isReceive;
     }
 
-    // ── Sortable-filter-table columns ────────────────────────────────────────
-    get linesColumns(): SortableFilterColumn[] {
+    // ── Sortable-filter-table columns and data (cached to prevent change-detection lag) ──
+    linesColumns: SortableFilterColumn[] = [];
+    linesTableData: any[] = [];
+
+    initColumns(): void {
         const cols: SortableFilterColumn[] = [
             { key: 'srNo', header: this.t('label.srNo', 'Sr No'), sortable: true },
             { key: 'itemSubGroupLabel', header: this.t('label.itemSubGroup', 'Item Sub Group'), sortable: true, filterable: true },
@@ -139,12 +142,16 @@ export class StockTransferFormComponent implements OnInit {
             cols.push({ key: 'receivedQty', header: this.t('label.receiveQty', 'Receive Qty') });
         }
         cols.push({ key: 'serialNo', header: this.t('label.serialNo', 'Serial No') });
-        return cols;
+        this.linesColumns = cols;
     }
 
-    /** Flat view-model rows derived from the FormArray for the sortable table. */
-    get linesTableData(): any[] {
-        return this.lines.controls.map((ctrl, i) => ({ ...ctrl.value, _idx: i }));
+    /** Updates the cached flat view-model rows for the sortable table only when data actually changes */
+    updateLinesTableData(): void {
+        this.linesTableData = this.lines.controls.map((ctrl, i) => ({
+            ...ctrl.value,
+            _idx: i,
+            control: ctrl as FormGroup
+        }));
     }
 
     constructor(
@@ -188,6 +195,8 @@ export class StockTransferFormComponent implements OnInit {
         if (info?.mode === 'receive') { this.isReceive = true; }
         if (this.isDispatch) { this.dispatchDate = this.dispatchDate ?? new Date(); }
         if (this.isReceive) { this.receiveDate = this.receiveDate ?? new Date(); }
+        this.initColumns();
+        this.updateLinesTableData();
 
         // fromLocationId changes → rebuild fromStore payload
         this.stockTransferForm.get('fromLocationId')?.valueChanges.subscribe((locationId) => {
@@ -218,6 +227,7 @@ export class StockTransferFormComponent implements OnInit {
             if (!this._patchingFromAPI) {
                 this.resetDetailsForm();
                 this.lines.clear();
+                this.updateLinesTableData();
             }
             this.itemSubGroupPayload = itemGroupId
                 ? { sortBy: 'nameCode', sortOrder: 'asc', filters: { itemGroupId } }
@@ -231,8 +241,8 @@ export class StockTransferFormComponent implements OnInit {
                 this.itemSelectedOption = null;
             }
             this.itemPayload = itemSubGroupId
-                ? { sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true, uom: true }, filters: { itemSubGroupId } }
-                : { sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true, uom: true } };
+                ? { sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true, uom: true, serialNumber: true }, filters: { itemSubGroupId } }
+                : { sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true, uom: true, serialNumber: true } };
         });
 
         // Available qty trigger
@@ -267,24 +277,7 @@ export class StockTransferFormComponent implements OnInit {
             }
         });
 
-        this.lines.valueChanges.subscribe(() => {
-            for (let i = 0; i < this.lines.length; i++) {
-                const row = this.lines.at(i);
-                const requestedQty = row.get('requestedQty')?.value;
-                const dispatchedQty = row.get('dispatchedQty')?.value;
-                const receivedQty = row.get('receivedQty')?.value;
-                if (dispatchedQty != null && requestedQty != null && dispatchedQty > requestedQty) {
-                    this.utilityService.showWarn(
-                        this.t('errorMessages.dispatchQtyExceedsRequested', `Row ${i + 1}: Dispatch Qty cannot be greater than Requested Qty.`));
-                    row.get('dispatchedQty')?.setValue(requestedQty, { emitEvent: false });
-                }
-                if (receivedQty != null && dispatchedQty != null && receivedQty > dispatchedQty) {
-                    this.utilityService.showWarn(
-                        this.t('errorMessages.receivedQtyExceedsDispatched', `Row ${i + 1}: Received Qty cannot be greater than Dispatched Qty.`));
-                    row.get('receivedQty')?.setValue(dispatchedQty, { emitEvent: false });
-                }
-            }
-        });
+
 
         this.isEditMode = !!info?.initialValue?.id;
         if (this.isEditMode) {
@@ -343,6 +336,7 @@ export class StockTransferFormComponent implements OnInit {
                     this.inventoryService.getOnHandInventoryList(payload).subscribe((res: any) => {
                         const qty = res?.data?.data?.[0]?.stockQty ?? 0;
                         row.patchValue({ availableQty: qty });
+                        this.updateLinesTableData();
                     });
                 }
             }
@@ -444,6 +438,7 @@ export class StockTransferFormComponent implements OnInit {
                     }
                     this.lines.push(this.createStockTransferDetailFormGroup(row, idx));
                 });
+                this.updateLinesTableData();
 
                 this._patchingFromAPI = false;
             },
@@ -484,9 +479,9 @@ export class StockTransferFormComponent implements OnInit {
 
     onItemSubGroupSelect(option: any): void {
         if (option) {
-            this.itemPayload = { sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true, uom: true }, filters: { itemSubGroupId: option.id } };
+            this.itemPayload = { sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true, uom: true, serialNumber: true }, filters: { itemSubGroupId: option.id } };
         } else {
-            this.itemPayload = { sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true, uom: true } };
+            this.itemPayload = { sortBy: 'nameCode', sortOrder: 'asc', select: { nameCode: true, id: true, uom: true, serialNumber: true } };
         }
         if (!this._patchingEditDetail) {
             this.stockTransferDetailsForm.get('itemId')?.setValue(null);
@@ -519,6 +514,7 @@ export class StockTransferFormComponent implements OnInit {
             : (Array.isArray(row.dispatchedSerialNo) ? row.dispatchedSerialNo : []);
 
         return this.fb.group({
+            id: row.id ?? null,
             srNo: idx !== undefined ? idx + 1 : row.srNo ?? '',
             itemSubGroupId: row.itemSubGroupId ?? null,
             itemSubGroupLabel,
@@ -576,7 +572,7 @@ export class StockTransferFormComponent implements OnInit {
             this.itemPayload = {
                 sortBy: 'nameCode',
                 sortOrder: 'asc',
-                select: { nameCode: true, id: true, uom: true },
+                select: { nameCode: true, id: true, uom: true, serialNumber: true },
                 filters: { itemSubGroupId: detail.itemSubGroupId }
             };
         }
@@ -632,6 +628,7 @@ export class StockTransferFormComponent implements OnInit {
             this.resetDetailsForm();
             this.DetailsEditIndex = null;
             this.updateSrNoForStockTransferDetails();
+            this.updateLinesTableData();
         }
     }
 
@@ -647,6 +644,7 @@ export class StockTransferFormComponent implements OnInit {
             this.DetailsEditIndex = null;
         }
         this.updateSrNoForStockTransferDetails();
+        this.updateLinesTableData();
     }
 
     addStockTransferDetail() {
@@ -677,6 +675,7 @@ export class StockTransferFormComponent implements OnInit {
             this.lines.push(this.createStockTransferDetailFormGroup(row));
             this.resetDetailsForm();
             this.updateSrNoForStockTransferDetails();
+            this.updateLinesTableData();
         }
     }
 
@@ -719,6 +718,7 @@ export class StockTransferFormComponent implements OnInit {
         this.lines.clear();
         this.resetDetailsForm();
         this.stockTransferForm.reset();
+        this.updateLinesTableData();
     }
 
     private cleanPayload(obj: any, isEdit: boolean): any {
@@ -795,22 +795,45 @@ export class StockTransferFormComponent implements OnInit {
 
     onDispatchStockTransfer(isSubmit: boolean = false) {
         const info = (window as any).history.state?.info;
-        const originalLines = info?.initialValue?.lines || [];
         const uiLines = this.lines.value;
         for (let i = 0; i < this.lines.length; i++) {
             const row = this.lines.at(i).value;
-            if (this.isSerialRequired({ value: row }) && (!row.serialNo || !Array.isArray(row.serialNo) || row.serialNo.length === 0)) {
-                this.utilityService.showWarn(this.t('errorMessages.addSerialNumbers', 'Please add serial numbers for all required items before submitting.'));
+            const dispQty = row.dispatchedQty != null && row.dispatchedQty !== '' ? Number(row.dispatchedQty) : 0;
+            if (dispQty <= 0) {
+                this.utilityService.showWarn(this.t('errorMessages.enterValidQty', `Row ${i + 1}: Please enter a valid Dispatch Qty.`));
                 return;
             }
-        }
-        const cleanedLines = originalLines.map((line: any) => {
-            const { item, stockStatus, itemSubGroup, internalStockSerial, ...rest } = line;
-            const match = uiLines.find((uiLine: any) => uiLine.itemId === rest.itemId && uiLine.stockStatusId === rest.stockStatusId);
-            if (match) {
-                return { ...rest, dispatchedQty: match.dispatchedQty, serialNo: Array.isArray(match.serialNo) ? match.serialNo : [] };
+            const reqQty = row.requestedQty != null && row.requestedQty !== '' ? Number(row.requestedQty) : 0;
+            if (reqQty > 0 && dispQty > reqQty) {
+                this.utilityService.showWarn(
+                    this.t('errorMessages.dispatchQtyExceedsRequested', `Row ${i + 1}: Dispatch Qty cannot be greater than Requested Qty.`));
+                return;
             }
-            return rest;
+            if (this.isSerialRequired(row)) {
+                if (!row.serialNo || !Array.isArray(row.serialNo) || row.serialNo.length === 0) {
+                    this.utilityService.showWarn(this.t('errorMessages.addSerialNumbers', `Row ${i + 1}: Please add serial numbers before dispatching.`));
+                    return;
+                }
+                if (row.serialNo.length !== dispQty) {
+                    this.utilityService.showWarn(this.t('errorMessages.serialCountMismatch', `Row ${i + 1}: Serial numbers count (${row.serialNo.length}) must match Dispatch Qty (${dispQty}).`));
+                    return;
+                }
+            }
+        }
+        // Build lines payload directly from the form (which was fetched from API and has proper line IDs)
+        const originalLines = info?.initialValue?.lines || [];
+        const cleanedLines = uiLines.map((line: any, idx: number) => {
+            const {
+                serialNumber, itemLabel, itemSubGroupLabel, stockStatusLabel,
+                inventoryStatusLabel, internalStockSerial, dispatchedSerialNo, ...rest
+            } = line;
+            const lineId = line.id || originalLines[idx]?.id || originalLines.find((ol: any) => ol.itemId === line.itemId)?.id || undefined;
+            return {
+                ...rest,
+                ...(lineId ? { id: lineId } : {}),
+                dispatchedQty: rest.dispatchedQty != null ? Number(rest.dispatchedQty) : null,
+                serialNo: Array.isArray(rest.serialNo) ? rest.serialNo : []
+            };
         });
         const payload: any = {
             dispatchDate: this.formatDateToISO(this.dispatchDate ?? new Date()),
@@ -849,6 +872,17 @@ export class StockTransferFormComponent implements OnInit {
         const uiLines = this.lines.value;
         for (let i = 0; i < this.lines.length; i++) {
             const row = this.lines.at(i).value;
+            const dispQty = row.dispatchedQty != null && row.dispatchedQty !== '' ? Number(row.dispatchedQty) : 0;
+            const recvQty = row.receivedQty != null && row.receivedQty !== '' ? Number(row.receivedQty) : 0;
+            if (recvQty <= 0) {
+                this.utilityService.showWarn(this.t('errorMessages.enterValidQty', `Row ${i + 1}: Please enter a valid Receive Qty.`));
+                return;
+            }
+            if (dispQty > 0 && recvQty > dispQty) {
+                this.utilityService.showWarn(
+                    this.t('errorMessages.receivedQtyExceedsDispatched', `Row ${i + 1}: Received Qty cannot be greater than Dispatched Qty.`));
+                return;
+            }
             if (this.isSerialRequired({ value: row }) && (!row.serialNo || !Array.isArray(row.serialNo) || row.serialNo.length === 0)) {
                 this.utilityService.showWarn(this.t('errorMessages.addSerialNumbers', 'Please add serial numbers for all required items before submitting.'));
                 return;
@@ -911,20 +945,19 @@ export class StockTransferFormComponent implements OnInit {
     }
 
     isSerialRequired(row: any): boolean {
-        if (row.value && typeof row.value.serialNumber !== 'undefined') {
-            return row.value.serialNumber === true;
-        }
-        return false;
+        if (!row) return false;
+        const val = row.value ?? row;
+        return val.serialNumber === true || val.item?.serialNumber === true;
     }
 
     openSerialDialog(rowIndex: number) {
         const row = this.lines.at(rowIndex);
         if (this.isDispatch) {
-            this.serialQty = row.get('dispatchedQty')?.value || 0;
+            this.serialQty = Number(row.get('dispatchedQty')?.value) || 0;
         } else if (this.isReceive) {
-            this.serialQty = row.get('receivedQty')?.value || 0;
+            this.serialQty = Number(row.get('receivedQty')?.value) || 0;
         } else {
-            this.serialQty = row.get('requestedQty')?.value || 0;
+            this.serialQty = Number(row.get('requestedQty')?.value) || 0;
         }
         if (!this.serialQty || this.serialQty < 1) {
             this.utilityService.showWarn(this.t('errorMessages.enterValidQty', 'Enter a valid Qty first.'));
@@ -939,6 +972,7 @@ export class StockTransferFormComponent implements OnInit {
     saveSerials(serials: string[]) {
         if (this.serialRowIndex !== null) {
             this.lines.at(this.serialRowIndex).patchValue({ serialNo: serials });
+            this.updateLinesTableData();
         }
         this.closeSerialDialog();
     }
@@ -956,6 +990,66 @@ export class StockTransferFormComponent implements OnInit {
 
     /** Returns the FormGroup at the original index stored in the view-model row */
     getLineControl(item: any): FormGroup {
-        return this.lines.at(item._idx) as FormGroup;
+        if (item?.control) {
+            return item.control;
+        }
+        const idx = item?._idx !== undefined ? item._idx : 0;
+        return this.lines.at(idx) as FormGroup;
+    }
+
+    /**
+     * Validates dispatch/receive qty for a single row on blur.
+     * Called after user finishes editing a qty cell so warnings
+     * are shown once (not on every keystroke).
+     */
+    validateDispatchQty(rowIndex: number): void {
+        const row = this.lines.at(rowIndex);
+        if (!row) return;
+        const requestedQtyRaw = row.get('requestedQty')?.value;
+        const dispatchedQtyRaw = row.get('dispatchedQty')?.value;
+        const receivedQtyRaw = row.get('receivedQty')?.value;
+        const requestedQty = requestedQtyRaw != null && requestedQtyRaw !== '' ? Number(requestedQtyRaw) : null;
+        const dispatchedQty = dispatchedQtyRaw != null && dispatchedQtyRaw !== '' ? Number(dispatchedQtyRaw) : null;
+        const receivedQty = receivedQtyRaw != null && receivedQtyRaw !== '' ? Number(receivedQtyRaw) : null;
+
+        if (dispatchedQty !== null && !isNaN(dispatchedQty) &&
+            requestedQty !== null && !isNaN(requestedQty) &&
+            requestedQty > 0 && dispatchedQty > requestedQty) {
+            this.utilityService.showWarn(
+                this.t('errorMessages.dispatchQtyExceedsRequested', `Row ${rowIndex + 1}: Dispatch Qty cannot be greater than Requested Qty.`));
+        }
+
+        if (receivedQty !== null && !isNaN(receivedQty) &&
+            dispatchedQty !== null && !isNaN(dispatchedQty) &&
+            dispatchedQty > 0 && receivedQty > dispatchedQty) {
+            this.utilityService.showWarn(
+                this.t('errorMessages.receivedQtyExceedsDispatched', `Row ${rowIndex + 1}: Received Qty cannot be greater than Dispatched Qty.`));
+        }
+        this.updateLinesTableData();
+    }
+
+    /** Text input handler for normal text field entering dispatch qty */
+    onDispatchQtyInput(event: Event, row: any): void {
+        const input = event.target as HTMLInputElement;
+        if (!input) return;
+        const cleanValue = input.value.replace(/[^0-9]/g, '');
+        if (cleanValue !== input.value) {
+            input.value = cleanValue;
+        }
+        const numericValue = cleanValue !== '' ? Number(cleanValue) : null;
+        this.getLineControl(row).get('dispatchedQty')?.setValue(numericValue, { emitEvent: false });
+    }
+
+    /** Text input handler for normal text field entering receive qty */
+    onReceiveQtyInput(event: Event, row: any): void {
+        const input = event.target as HTMLInputElement;
+        if (!input) return;
+        const cleanValue = input.value.replace(/[^0-9]/g, '');
+        if (cleanValue !== input.value) {
+            input.value = cleanValue;
+        }
+        const numericValue = cleanValue !== '' ? Number(cleanValue) : null;
+        this.getLineControl(row).get('receivedQty')?.setValue(numericValue, { emitEvent: false });
     }
 }
+
