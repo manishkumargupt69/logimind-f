@@ -84,7 +84,7 @@
 
     <!-- To Store -->
     <div class="col-span-3 form-field">
-      <label for="toStoreId" class="form-label">{{ t('label.toStore', 'To Store') }}</label>
+      <label for="toStoreId" class="form-label">{{ t('label.toStore', 'To Store') }} <span *ngIf="isReceive" style="color: black">*</span></label>
       <app-lazy-dropdown
         id="toStoreId"
         [endpoint]="storeEndpoint"
@@ -93,10 +93,11 @@
         optionValue="id"
         labelField="storeName"
         [placeholder]="t('placeholder.selectToStore', 'Select to store')"
-        [readonly]="headerReadOnly"
-        [disabled]="headerReadOnly"
+        [readonly]="toStoreReadOnly"
+        [disabled]="toStoreReadOnly"
         [selectedOptionData]="toStoreSelectedOption"
-        formControlName="toStoreId">
+        formControlName="toStoreId"
+        (optionSelect)="onToStoreSelect($event)">
       </app-lazy-dropdown>
     </div>
 
@@ -278,10 +279,13 @@
 
       <ng-template #serialNoTpl let-row>
         <ng-container *ngIf="isSerialRequired(getLineControl(row))">
-          <button pButton type="button" class="p-button p-button-sm p-button-info"
+          <button pButton type="button" class="p-button p-button-sm p-button-info serial-action-btn"
             (click)="openSerialDialog(row._idx)"
             [disabled]="!(isDispatch ? getLineControl(row).get('dispatchedQty')?.value : (isReceive ? getLineControl(row).get('receivedQty')?.value : getLineControl(row).get('requestedQty')?.value))">
-            {{ t('buttons.addSerialNumbers', 'Add Serial Numbers') }}
+            <i class="pi pi-list mr-1"></i>
+            {{ (getLineControl(row).get('serialNo')?.value?.length > 0)
+                ? (isReadOnly ? t('buttons.viewSerials', 'View Serials') : t('buttons.editSerials', 'Edit Serials'))
+                : t('buttons.addSerials', 'Add Serials') }}
           </button>
           <div *ngIf="getLineControl(row).get('serialNo')?.value && getLineControl(row).get('serialNo')?.value.length > 0" class="mt-1">
             <span [ngClass]="{'text-red-500 font-bold': getLineControl(row).get('serialNo')?.value.length !== (isDispatch ? getLineControl(row).get('dispatchedQty')?.value : (isReceive ? getLineControl(row).get('receivedQty')?.value : getLineControl(row).get('requestedQty')?.value))}">
@@ -313,6 +317,13 @@
         </div>
       </ng-template>
 
+      <!-- Header template for serialNo to guarantee clean display even if cached data has LABEL_SERIAL_NUMBER -->
+      <ng-template #serialNoHeaderTpl let-column>
+        <span class="sft-th-label" [title]="getSerialNoHeader()">
+          {{ getSerialNoHeader() }}
+        </span>
+      </ng-template>
+
       <app-sortable-filter-table
         [data]="linesTableData"
         [columns]="linesColumns"
@@ -320,6 +331,9 @@
         [actionTemplate]="!isDispatch && !isReceive && !isReadOnly ? actionTpl : null"
         [actionHeader]="t('label.actions', 'Actions')"
         [frozenActionColumn]="true"
+        [headerTemplates]="{
+        serialNo: serialNoHeaderTpl
+        }"
         [cellTemplates]="{
         dispatchedQty: dispatchedQtyTpl,
         receivedQty: receivedQtyTpl,
@@ -332,7 +346,7 @@
   <div *ngIf="serialDialogVisible" class="modal-backdrop">
     <app-serial-no-dialog
       [visible]="serialDialogVisible"
-      [title]="t('dialogs.addSerialNumbers', 'Add Serial Numbers')"
+      [title]="(initialSerials && initialSerials.length > 0) ? (isReadOnly ? t('dialogs.viewSerialNumbers', 'View Serial Numbers') : t('dialogs.editSerialNumbers', 'Edit Serial Numbers')) : t('dialogs.addSerialNumbers', 'Add Serial Numbers')"
       [serialQty]="serialQty"
       [initialSerials]="initialSerials"
       [readonly]="isReadOnly"

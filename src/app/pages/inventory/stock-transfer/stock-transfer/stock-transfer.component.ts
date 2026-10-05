@@ -166,7 +166,7 @@ export class StockTransferComponent implements OnDestroy {
   }
 
   async addData() {
-    this.router.navigate(['/inventory/stock-transfer/generate-stn/generate-stn-form'], {
+    this.router.navigate(['/inventory/stock-transfer/generate-stn/form'], {
       state: {
         info: {
           master: 'stock transfer',
@@ -185,7 +185,7 @@ export class StockTransferComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/inventory/stock-transfer/generate-stn/generate-stn-form'], {
+    this.router.navigate(['/inventory/stock-transfer/generate-stn/form'], {
       state: {
         info: {
           master: 'stock transfer',
@@ -210,7 +210,7 @@ export class StockTransferComponent implements OnDestroy {
       this.utilityService.showWarn("You can't edit this form because it has already been submitted.");
       return;
     }
-    this.router.navigate(['/inventory/stock-transfer/generate-stn/generate-stn-form'], {
+    this.router.navigate(['/inventory/stock-transfer/generate-stn/form'], {
       state: {
         info: {
           master: 'stock transfer',
