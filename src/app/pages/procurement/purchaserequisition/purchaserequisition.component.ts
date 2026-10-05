@@ -32,6 +32,7 @@ export class PurchaserequisitionComponent {
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
   private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   readonly approvalHistoryConfig: ApprovalHistoryConfig = {
     endpoint: `${PR_ENDPOINTS.GET_DETAIL}/:id`,
@@ -200,7 +201,7 @@ export class PurchaserequisitionComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -208,7 +209,7 @@ export class PurchaserequisitionComponent {
     const statusCheck = this.isEditableStatus(selected);
     if (!statusCheck.canEdit) {
       const displayStatus = statusCheck.status || 'This';
-      const message = this.translationService.translate(
+      const message = this.t(
         'errorMessages.cannotEditPRStatus',
         `${displayStatus} PR cannot be edited.`,
         { status: displayStatus }
@@ -217,7 +218,7 @@ export class PurchaserequisitionComponent {
       return;
     }
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['/procurement/purchaserequisition/purchaserequisition-form'], {
@@ -236,22 +237,22 @@ export class PurchaserequisitionComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one purchase requisition to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectPRToDelete', 'Please select at least one purchase requisition to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} purchase requisition(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeletePR', 'Are you sure you want to delete {count} purchase requisition(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.process_Service.deletePurchaseRequisition(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Purchase requisition(s) deleted successfully.');
+            this.utilityService.showSuccess(this.t('common.prDeletedSuccessfully', 'Purchase requisition(s) deleted successfully.'));
           },
           error: (err) => {
-            this.utilityService.showError('Error deleting purchase requisition(s).');
+            this.utilityService.showError(this.t('errorMessages.errorDeletingPR', 'Error deleting purchase requisition(s).'));
           }
         });
       },

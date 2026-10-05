@@ -4,13 +4,13 @@
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-4">
     <div class="flex flex-col w-full">
       <label for="items" class="mb-2 text-sm font-medium text-gray-700">
-        Item Group<span class="text-red-500 ml-0.5">*</span>
+        {{ t('label.itemGroup', 'Item Group') }}<span class="text-red-500 ml-0.5">*</span>
       </label>
       <p-select 
         id="items" 
         [options]="itemGroupOptions" 
         formControlName="items"
-        placeholder="Select Item Group"
+        [placeholder]="t('placeholder.selectItemGroup', 'Select Item Group')"
         class="w-full"
         [showClear]="true"
         [filter]="true"
@@ -25,7 +25,7 @@
         pButton 
         icon="pi pi-search"
         class="p-button-primary p-button-sm w-[38px] h-[38px]"
-        pTooltip="Search"
+        [pTooltip]="t('tooltips.search', 'Search')"
         tooltipPosition="top"
         (click)="onSearchPR()"
         [disabled]="false"
@@ -55,14 +55,14 @@
               <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
             </th>
             <th style="background-color: #3b82f6; color: #fff;">#</th>
-            <th style="background-color: #3b82f6; color: #fff;">Item Code</th>
-            <th style="background-color: #3b82f6; color: #fff;">Item Name</th>
-            <th style="background-color: #3b82f6; color: #fff;">Item Group</th>
-            <th style="background-color: #3b82f6; color: #fff;">Item Sub Group</th>
-            <th style="background-color: #3b82f6; color: #fff;">PR Numbers</th>
-            <th style="background-color: #3b82f6; color: #fff;">UOM</th>
-            <th style="background-color: #3b82f6; color: #fff;">PR Qty</th>
-            <th style="background-color: #3b82f6; color: #fff;">Specifications</th>
+            <th style="background-color: #3b82f6; color: #fff;">{{ t('label.itemCode', 'Item Code') }}</th>
+            <th style="background-color: #3b82f6; color: #fff;">{{ t('label.itemName', 'Item Name') }}</th>
+            <th style="background-color: #3b82f6; color: #fff;">{{ t('label.itemGroup', 'Item Group') }}</th>
+            <th style="background-color: #3b82f6; color: #fff;">{{ t('label.itemSubGroup', 'Item Sub Group') }}</th>
+            <th style="background-color: #3b82f6; color: #fff;">{{ t('label.prNumbers', 'PR Numbers') }}</th>
+            <th style="background-color: #3b82f6; color: #fff;">{{ t('label.uom', 'UOM') }}</th>
+            <th style="background-color: #3b82f6; color: #fff;">{{ t('label.prQty', 'PR Qty') }}</th>
+            <th style="background-color: #3b82f6; color: #fff;">{{ t('label.specifications', 'Specifications') }}</th>
           </tr>
         </ng-template>
 
@@ -83,7 +83,7 @@
               <input type="number" [(ngModel)]="row.quantity" min="0"
                   step="1"
                   class="p-inputtext p-component" style="width:100%;" min="0"
-                  placeholder="Enter Qty."/>
+                  [placeholder]="t('placeholder.enterQty', 'Enter Qty.')"/>
             </td>
             <td>{{ row.specifications }}</td>
           </tr>
@@ -107,7 +107,7 @@
             pButton 
             class="p-button-primary shadow-lg"
             (click)="onSubmit()">
-            Create RFQ
+            {{ t('buttons.createRfq', 'Create RFQ') }}
         </button>
         </div>
       </div>

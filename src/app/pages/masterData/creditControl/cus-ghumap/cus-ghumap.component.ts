@@ -9,6 +9,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { CreditControlService } from '../credit-control.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-cus-ghumap',
@@ -28,6 +29,8 @@ export class CusGHUMapComponent implements OnDestroy {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -122,7 +125,7 @@ export class CusGHUMapComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     // Before navigating, resolve your options:
@@ -163,13 +166,13 @@ export class CusGHUMapComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one customer to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectCustomerGhuMapToDelete', 'Please select at least one customer GHU map to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} customer ghu mapping(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteCustomerGhuMaps', 'Are you sure you want to delete {count} customer GHU map(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.creditControlService.deleteCusGHUMap(idArray).subscribe({

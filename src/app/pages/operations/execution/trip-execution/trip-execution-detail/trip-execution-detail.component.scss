@@ -14,4 +14,37 @@
       font-size: 0.75rem;
     }
   }
+
+  .compact-sft-table {
+    .sft-table {
+      font-size: 0.7rem;
+      th {
+        padding: 0.2rem 0.25rem !important;
+        font-size: 0.7rem;
+      }
+      td {
+        padding: 0.15rem 0.25rem !important;
+        font-size: 0.7rem;
+      }
+      .sft-cell-content {
+        font-size: 0.7rem;
+      }
+      .sft-sort-badge {
+        font-size: 0.5rem;
+        min-width: 11px;
+        height: 11px;
+      }
+      .sft-icon-btn i {
+        font-size: 0.65rem;
+      }
+    }
+  }
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
 }

@@ -41,12 +41,12 @@
 
       <div class="form-field col-span-6">
         <label class="block text-gray-700 font-medium mb-2">
-          Options <span class="text-red-500">*</span>
+          {{ t('label.options', 'Options') }} <span class="text-red-500">*</span>
         </label>
 
         <app-mixed-chips formControlName="options" [control]="editForm.get('options')" [initialChips]="chipOptions"
-          [disabled]="isReadOnly" placeholder="Enter option and press Enter"
-          errorMessage="At least one option is required." [allowDuplicate]="false">
+          [disabled]="isReadOnly" [placeholder]="t('placeholder.enterOptionAndPressEnter', 'Enter option and press Enter')"
+          [errorMessage]="t('errorMessages.optionRequired', 'At least one option is required.')" [allowDuplicate]="false">
         </app-mixed-chips>
       </div>
 

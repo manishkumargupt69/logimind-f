@@ -2247,9 +2247,10 @@ export class TripComponent implements OnInit, OnDestroy {
       this.resourceAllocationForm.get('ownershipType')?.setValue(rootOption?.value);
 
       if (this.vehicleOwnershipType === 'Own' && data.tripSheet) {
+        data.tripSheet.vehicleId= data?.tripSheet?.vehicleId || data?.tripSheet?.vehicle?.id;
         this.vehicleOptions = [{
           label: data.tripSheet.vehicle?.vehicleNumber || 'N/A',
-          value: data.tripSheet.vehicleId,
+          value: data?.tripSheet?.vehicleId,
           data: data.tripSheet,
         }];
         this.driverOptions = [{
