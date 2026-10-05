@@ -11,6 +11,7 @@ import { primeNgModules } from "@/importPrimeNg";
 import {
   PR_ENDPOINTS
 } from '@/apiEndPoint';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-pr-table',
@@ -20,8 +21,10 @@ import {
   styleUrl: './pr-table.component.scss'
 })
 export class PrTableComponent implements OnInit {
-  private utilityService = new UtilityService();
+  private utilityService = inject(UtilityService);
   private commonFunctionService = inject(CommonFunctionService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   tableData: any[] = [];
   searchForm!: FormGroup;
   itemGroupOptions: any[] = [];
@@ -130,7 +133,7 @@ export class PrTableComponent implements OnInit {
 
   onSubmit() {
     if (this.selectedRows.length === 0) {
-      this.utilityService.showWarn('No rows selected for RFQ conversion.');
+      this.utilityService.showWarn(this.t('errorMessages.noRowsSelectedForRfq', 'No rows selected for RFQ conversion.'));
       return;
     } else {
 

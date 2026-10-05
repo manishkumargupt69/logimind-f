@@ -76,7 +76,7 @@
         <div class="form-field col-span-3" *ngIf="gsrnForm.get('isPo')?.value === true">
             <label for="poId" class="form-label">{{ t('label.po', 'PO') }} <span style="color: black">*</span></label>
             <p-dropdown formControlName="poId" [options]="poOptions" [disabled]="isReadOnly" [readonly]="isReadOnly" optionLabel="label"
-                optionValue="value" placeholder="Select PO" class="form-dropdown col-span-3"
+                optionValue="value" [placeholder]="t('placeholder.selectPo', 'Select PO')" class="form-dropdown col-span-3"
                 (onFilter)="onPODropdownTypeahead($event)" filter="true" [showClear]="!isReadOnly"></p-dropdown>
         </div>
 
@@ -99,10 +99,10 @@
         </div>
 
         <div class="form-field col-span-3">
-            <label for="itemGroupId" class="form-label">Item Group</label>
+            <label for="itemGroupId" class="form-label">{{ t('label.itemGroup', 'Item Group') }}</label>
             <p-dropdown formControlName="itemGroupId" [options]="itemGroupOptions"
                 [disabled]="isReadOnly || isAutoFilled['itemGroupId']" [readonly]="isReadOnly || isAutoFilled['itemGroupId']" optionLabel="label" optionValue="value"
-                placeholder="Select Item Group" class="form-dropdown col-span-3"
+                [placeholder]="t('placeholder.selectItemGroup', 'Select Item Group')" class="form-dropdown col-span-3"
                 (onFilter)="onItemGroupDropdownTypeahead($event)" filter="true" [showClear]="!(isReadOnly || isAutoFilled['itemGroupId'])"></p-dropdown>
         </div>
 
@@ -143,8 +143,8 @@
         </div>
 
         <div class="form-field col-span-3">
-            <label for="gsrnDate" class="form-label">GSRN Date <span style="color: black">*</span></label>
-            <p-datepicker id="gsrnDate" appendTo="body" formControlName="gsrnDate" dateFormat="dd-M-yy" placeholder="Select GSRN Date"
+            <label for="gsrnDate" class="form-label">{{ t('label.gsrnDate', 'GSRN Date') }} <span style="color: black">*</span></label>
+            <p-datepicker id="gsrnDate" appendTo="body" formControlName="gsrnDate" dateFormat="dd-M-yy" [placeholder]="t('placeholder.selectGsrnDate', 'Select GSRN Date')"
                 class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly" [showOnFocus]="false"
                 [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
@@ -172,16 +172,16 @@
 
         <div class="form-field col-span-3"
             *ngIf="getGsrnBasisLabel(gsrnForm.get('gsrnBasisId')?.value) === 'DeliveryChallan'">
-            <label for="deliveryChallan" class="form-label">Delivery Challan</label>
+            <label for="deliveryChallan" class="form-label">{{ t('label.deliveryChallan', 'Delivery Challan') }}</label>
             <input id="deliveryChallan" type="text" pInputText formControlName="deliveryChallan"
-                placeholder="Enter Delivery Challan" [readonly]="isReadOnly" [disabled]="isReadOnly" class="w-full" />
+                [placeholder]="t('placeholder.enterDeliveryChallan', 'Enter Delivery Challan')" [readonly]="isReadOnly" [disabled]="isReadOnly" class="w-full" />
         </div>
 
         <div class="form-field col-span-3"
             *ngIf="getGsrnBasisLabel(gsrnForm.get('gsrnBasisId')?.value) === 'DeliveryChallan'">
-            <label for="deliveryChallanDate" class="form-label"> Delivery Challan Date</label>
+            <label for="deliveryChallanDate" class="form-label">{{ t('label.deliveryChallanDate', 'Delivery Challan Date') }}</label>
             <p-datepicker id="deliveryChallanDate" appendTo="body" formControlName="deliveryChallanDate" dateFormat="dd-M-yy"
-                placeholder="Select Delivery Challan Date" class="w-full" [disabled]="isReadOnly"
+                [placeholder]="t('placeholder.selectDeliveryChallanDate', 'Select Delivery Challan Date')" class="w-full" [disabled]="isReadOnly"
                 [showIcon]="!isReadOnly" [showOnFocus]="false" [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
                             }">
@@ -190,15 +190,15 @@
 
         <div class="form-field col-span-3"
             *ngIf="getGsrnBasisLabel(gsrnForm.get('gsrnBasisId')?.value) === 'Invoice'">
-            <label for="invoice" class="form-label">Invoice</label>
-            <input id="invoice" type="text" pInputText formControlName="invoice" placeholder="Enter Invoice"
+            <label for="invoice" class="form-label">{{ t('label.invoice', 'Invoice') }}</label>
+            <input id="invoice" type="text" pInputText formControlName="invoice" [placeholder]="t('placeholder.enterInvoice', 'Enter Invoice')"
                 [readonly]="isReadOnly" [disabled]="isReadOnly" class="w-full" />
         </div>
         <div class="form-field col-span-3"
             *ngIf="getGsrnBasisLabel(gsrnForm.get('gsrnBasisId')?.value) === 'Invoice'">
-            <label for="invoiceDate" class="form-label"> Invoice Date</label>
+            <label for="invoiceDate" class="form-label">{{ t('label.invoiceDate', 'Invoice Date') }}</label>
             <p-datepicker id="invoiceDate" appendTo="body" formControlName="invoiceDate" dateFormat="dd-M-yy"
-                placeholder="Select Invoice Date" class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly"
+                [placeholder]="t('placeholder.selectInvoiceDate', 'Select Invoice Date')" class="w-full" [disabled]="isReadOnly" [showIcon]="!isReadOnly"
                 [showOnFocus]="false" [readonlyInput]="isReadOnly" [style]="{
                             'width': '100%'
                             }">
@@ -206,37 +206,37 @@
         </div>
 
         <div class="form-field col-span-3">
-            <label for="description" class="form-label">Description</label>
+            <label for="description" class="form-label">{{ t('label.description', 'Description') }}</label>
             <input id="description" pInputTextarea formControlName="description" rows="3" cols="30"
-                placeholder="Enter Description" pInputText [readonly]="isReadOnly" [disabled]="isReadOnly" class="w-full" />
+                [placeholder]="t('placeholder.enterDescription', 'Enter Description')" pInputText [readonly]="isReadOnly" [disabled]="isReadOnly" class="w-full" />
         </div>
     </div>
 
     <!-- Tyre Order Details Table for Claim / Remould flow -->
     <div *ngIf="isTyreOrderVisible && tyreOrderLines.length > 0" class="mt-8">
-        <h3 class="font-semibold mb-2">{{ isRemould ? 'Remould Tyre Details' : 'Claim Tyre Details' }}</h3>
+        <h3 class="font-semibold mb-2">{{ isRemould ? t('label.remouldTyreDetails', 'Remould Tyre Details') : t('label.claimTyreDetails', 'Claim Tyre Details') }}</h3>
         <p-table [value]="tyreOrderLines.controls">
             <ng-template pTemplate="header">
                 <tr>
-                    <th>Sr No</th>
+                    <th>{{ t('label.srNo', 'Sr No') }}</th>
                     <th *ngIf="isClaim">{{ t('label.sameTyre', 'Same Tyre') }}</th>
-                    <th>Tyre #</th>
-                    <th>Item Code</th>
-                    <th>Make</th>
-                    <th>Model</th>
-                    <th>Size</th>
-                    <th>Total Kms</th>
-                    <th>Current Kms</th>
-                    <th>Current Depth</th>
-                    <th>Life</th>
-                    <th>GSRN Qty</th>
-                    <th>{{ isRemould ? t('label.uom', 'UOM') : t('label.gsrnUom', 'GSRN UOM') }}</th>
-                    <th *ngIf="isRemould">Amount</th>
+                    <th>{{ t('label.tyreNumber', 'Tyre #') }}</th>
+                    <th>{{ t('label.itemCode', 'Item Code') }}</th>
+                    <th>{{ t('label.make', 'Make') }}</th>
+                    <th>{{ t('label.model', 'Model') }}</th>
+                    <th>{{ t('label.size', 'Size') }}</th>
+                    <th>{{ t('label.totalKms', 'Total Kms') }}</th>
+                    <th>{{ t('label.currentKms', 'Current Kms') }}</th>
+                    <th>{{ t('label.currentDepth', 'Current Depth') }}</th>
+                    <th>{{ t('label.life', 'Life') }}</th>
+                    <th>{{ t('label.gsrnQty', 'GSRN Qty') }}</th>
+                    <th>{{ isRemould ? t('label.uomHeader', 'UOM') : t('label.gsrnUom', 'GSRN UOM') }}</th>
+                    <th *ngIf="isRemould">{{ t('label.amount', 'Amount') }}</th>
                     <th *ngIf="isClaim">{{ t('label.claimAmount', 'Claim Amount') }}</th>
                     <th *ngIf="isClaim">{{ t('label.serialNumber', 'Serial Number') }}</th>
-                    <th>Stock Status</th>
-                    <th>Inventory Status</th>
-                    <th>Remarks</th>
+                    <th>{{ t('label.stockStatus', 'Stock Status') }}</th>
+                    <th>{{ t('label.inventoryStatus', 'Inventory Status') }}</th>
+                    <th>{{ t('label.remarks', 'Remarks') }}</th>
                 </tr>
             </ng-template>
             <ng-template pTemplate="body" let-detail let-i="rowIndex">
@@ -257,7 +257,7 @@
                     <td>{{ detail.get('gsrnQty')?.value }}</td>
                     <td>{{ extractUom(detail.get('gsrnUom')?.value) || detail.get('gsrnUom')?.value || '—' }}</td>
                     <td *ngIf="isRemould">
-                        <input type="number" formControlName="amount" class="tableInput" [readonly]="isReadOnly" [disabled]="isReadOnly" placeholder="Enter Amount" />
+                        <input type="number" formControlName="amount" class="tableInput" [readonly]="isReadOnly" [disabled]="isReadOnly" [placeholder]="t('placeholder.enterAmount', 'Enter Amount')" />
                     </td>
                     <td *ngIf="isClaim">
                         <input type="number" formControlName="claimAmount" class="tableInput" [readonly]="isReadOnly || detail.get('sameTyre')?.value" [disabled]="isReadOnly || detail.get('sameTyre')?.value" [placeholder]="t('placeholder.enterClaimAmount', 'Enter Claim Amount')" />
@@ -268,7 +268,7 @@
                     <td>{{ getItemStatusLabel(detail.get('itemStatusId')?.value) || detail.get('stockStatus')?.value }}</td>
                     <td>{{ getInventoryStatusLabel(detail.get('invStatusId')?.value) || detail.get('inventoryStatus')?.value }}</td>
                     <td>
-                        <input type="text" formControlName="remarks" class="tableInput" [readonly]="isReadOnly" [disabled]="isReadOnly" placeholder="Enter Remarks" />
+                        <input type="text" formControlName="remarks" class="tableInput" [readonly]="isReadOnly" [disabled]="isReadOnly" [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" />
                     </td>
                 </tr>
             </ng-template>
@@ -277,20 +277,20 @@
 
     <!-- Repair Order Details Table for RO flow -->
     <div *ngIf="isRO && repairOrderLines.length > 0" class="mt-8">
-        <h3 class="font-semibold mb-2">Repair Order Details</h3>
+        <h3 class="font-semibold mb-2">{{ t('label.repairOrderDetails', 'Repair Order Details') }}</h3>
         <p-table [value]="repairOrderLines.controls">
             <ng-template pTemplate="header">
                 <tr>
-                    <th>Sr No</th>
-                    <th>Item Code</th>
-                    <th>Item Name</th>
-                    <th>Repair Qty</th>
-                    <th>UOM</th>
-                    <th>Amount</th>
-                    <th>Serial Number</th>
-                    <th>Stock Status</th>
-                    <th>Inventory Status</th>
-                    <th>Remarks</th>
+                    <th>{{ t('label.srNo', 'Sr No') }}</th>
+                    <th>{{ t('label.itemCode', 'Item Code') }}</th>
+                    <th>{{ t('label.itemName', 'Item Name') }}</th>
+                    <th>{{ t('label.repairQty', 'Repair Qty') }}</th>
+                    <th>{{ t('label.uomHeader', 'UOM') }}</th>
+                    <th>{{ t('label.amount', 'Amount') }}</th>
+                    <th>{{ t('label.serialNumber', 'Serial Number') }}</th>
+                    <th>{{ t('label.stockStatus', 'Stock Status') }}</th>
+                    <th>{{ t('label.inventoryStatus', 'Inventory Status') }}</th>
+                    <th>{{ t('label.remarks', 'Remarks') }}</th>
                 </tr>
             </ng-template>
             <ng-template pTemplate="body" let-detail let-i="rowIndex">
@@ -300,7 +300,7 @@
                     <td>{{ detail.get('itemLabel')?.value }}</td>
                     <td><input type="number" formControlName="gsrnQty" class="tableInput" [readonly]="true" [disabled]="true" /></td>
                     <td>{{ extractUom(detail.get('gsrnUom')?.value) || detail.get('gsrnUom')?.value || '—' }}</td>
-                    <td><input type="number" formControlName="amount" class="tableInput" [readonly]="isReadOnly" [disabled]="isReadOnly" placeholder="Enter Amount" /></td>
+                    <td><input type="number" formControlName="amount" class="tableInput" [readonly]="isReadOnly" [disabled]="isReadOnly" [placeholder]="t('placeholder.enterAmount', 'Enter Amount')" /></td>
                     <td>
                         <ng-container *ngIf="isSerialRequired(detail)">
                             <button pButton type="button" class="p-button p-button-sm p-button-info"
@@ -313,13 +313,13 @@
                                     {{ detail.value.serialNo.length || 0 }} / {{ detail.value.gsrnQty }}
                                 </span>
                                 <span *ngIf="detail.value.serialNo.length !== detail.value.gsrnQty"
-                                    class="text-red-500 ml-1">Count mismatch</span>
+                                    class="text-red-500 ml-1">{{ t('errorMessages.countMismatch', 'Count mismatch') }}</span>
                             </div>
                         </ng-container>
                     </td>
                     <td>{{ getItemStatusLabel(detail.get('itemStatusId')?.value) || detail.get('stockStatus')?.value }}</td>
                     <td>{{ getInventoryStatusLabel(detail.get('invStatusId')?.value) || detail.get('inventoryStatus')?.value }}</td>
-                    <td><input type="text" formControlName="remarks" class="tableInput" [readonly]="true" [disabled]="true" placeholder="Enter Remarks" /></td>
+                    <td><input type="text" formControlName="remarks" class="tableInput" [readonly]="true" [disabled]="true" [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" /></td>
                 </tr>
             </ng-template>
         </p-table>
@@ -330,84 +330,84 @@
             (click)="toggleTabularVisibility('gsrnDetails')">
             <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
                 <i class="pi" [ngClass]="tabularVisibility['gsrnDetails'] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
-                <span>GSRN Details</span>
+                <span>{{ t('label.gsrnDetails', 'GSRN Details') }}</span>
                 <i *ngIf="true" class="pi" [ngClass]="tabularVisibility['gsrnDetails'] ? 'pi-eye-slash' : 'pi-eye'"></i>
             </div>
         </div>
         <div *ngIf="!isReadOnly && tabularVisibility['gsrnDetails']" class="tabular-input-form"
             [formGroup]="gsrnDetailsInputForm">
             <div class="form-field col-span-3">
-                <label for="itemSubGroupId" class="form-label">Item Sub Group <span
+                <label for="itemSubGroupId" class="form-label">{{ t('label.itemSubGroup', 'Item Sub Group') }} <span
                         style="color: black">*</span></label>
                 <p-dropdown formControlName="itemSubGroupId" [options]="itemSubGroupOptions" [readonly]="isReadOnly"
-                    optionLabel="label" optionValue="value" placeholder="Select Item Sub Group"
+                    optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectItemSubGroup', 'Select Item Sub Group')"
                     class="form-dropdown col-span-3" (onFilter)="onItemSubGroupDropdownTypeahead($event)" filter="true"
                     [showClear]="true"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label for="itemId" class="form-label">Item <span style="color: black">*</span></label>
+                <label for="itemId" class="form-label">{{ t('label.item', 'Item') }} <span style="color: black">*</span></label>
                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="itemId"
-                    [options]="itemOptions" optionLabel="label" optionValue="value" placeholder="Select Item"
+                    [options]="itemOptions" optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectItem', 'Select Item')"
                     filter="true" class="w-full" (onFilter)="onItemDropdownTypeahead($event)"
                     [showClear]="true"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label for="itemCode" class="form-label">Item Code</label>
-                <input id="itemCode" type="text" pInputText formControlName="itemCode" placeholder="Auto-fill from Item"
+                <label for="itemCode" class="form-label">{{ t('label.itemCode', 'Item Code') }}</label>
+                <input id="itemCode" type="text" pInputText formControlName="itemCode" [placeholder]="t('placeholder.autofillFromItem', 'Auto-fill from Item')"
                     class="w-full" readonly />
             </div>
             <div class="form-field col-span-3">
-                <label for="itemDescription" class="form-label">Item Description</label>
+                <label for="itemDescription" class="form-label">{{ t('label.itemDescription', 'Item Description') }}</label>
                 <input id="itemDescription" type="text" pInputText formControlName="itemDescription"
-                    placeholder="Auto-fill from Item" class="w-full" />
+                    [placeholder]="t('placeholder.autofillFromItem', 'Auto-fill from Item')" class="w-full" />
             </div>
             <div class="form-field col-span-3">
-                <label for="make" class="form-label">Make</label>
-                <input id="make" type="text" pInputText formControlName="make" placeholder="Enter Make" class="w-full"
+                <label for="make" class="form-label">{{ t('label.make', 'Make') }}</label>
+                <input id="make" type="text" pInputText formControlName="make" [placeholder]="t('placeholder.enterMake', 'Enter Make')" class="w-full"
                     readonly />
             </div>
             <div class="form-field col-span-3">
-                <label for="poUom" class="form-label">UOM</label>
-                <input id="poUom" type="text" pInputText formControlName="poUom" placeholder="Auto-fill from Item"
+                <label for="poUom" class="form-label">{{ t('label.uomHeader', 'UOM') }}</label>
+                <input id="poUom" type="text" pInputText formControlName="poUom" [placeholder]="t('placeholder.autofillFromItem', 'Auto-fill from Item')"
                     class="w-full" readonly />
             </div>
             <div class="form-field col-span-3">
-                <label for="gsrnUom" class="form-label">GSRN UOM</label>
-                <input id="gsrnUom" type="text" pInputText formControlName="gsrnUom" placeholder="Auto-fill from Item"
+                <label for="gsrnUom" class="form-label">{{ t('label.gsrnUom', 'GSRN UOM') }}</label>
+                <input id="gsrnUom" type="text" pInputText formControlName="gsrnUom" [placeholder]="t('placeholder.autofillFromItem', 'Auto-fill from Item')"
                     class="w-full" readonly />
             </div>
             <div class="form-field col-span-3">
-                <label for="gsrnQty" class="form-label">GSRN Qty <span style="color: black">*</span></label>
-                <input id="gsrnQty" type="number" pInputText formControlName="gsrnQty" placeholder="Enter GSRN Qty"
+                <label for="gsrnQty" class="form-label">{{ t('label.gsrnQty', 'GSRN Qty') }} <span style="color: black">*</span></label>
+                <input id="gsrnQty" type="number" pInputText formControlName="gsrnQty" [placeholder]="t('placeholder.enterGsrnQty', 'Enter GSRN Qty')"
                     class="w-full" />
             </div>
             <div class="form-field col-span-3">
-                <label for="gsrnRate" class="form-label">GSRN Rate <span style="color: black">*</span></label>
-                <input id="gsrnRate" type="number" pInputText formControlName="gsrnRate" placeholder="Enter GSRN Rate"
+                <label for="gsrnRate" class="form-label">{{ t('label.gsrnRate', 'GSRN Rate') }} <span style="color: black">*</span></label>
+                <input id="gsrnRate" type="number" pInputText formControlName="gsrnRate" [placeholder]="t('placeholder.enterGsrnRate', 'Enter GSRN Rate')"
                     class="w-full" />
             </div>
             <div class="form-field col-span-3">
-                <label for="amount" class="form-label">Amount <span style="color: black">*</span></label>
-                <input id="amount" type="number" pInputText formControlName="amount" placeholder="Enter Amount"
+                <label for="amount" class="form-label">{{ t('label.amount', 'Amount') }} <span style="color: black">*</span></label>
+                <input id="amount" type="number" pInputText formControlName="amount" [placeholder]="t('placeholder.enterAmount', 'Enter Amount')"
                     class="w-full" readonly />
             </div>
             <div class="form-field col-span-3">
-                <label for="itemStatusId" class="form-label">Stock Status <span style="color: black">*</span></label>
+                <label for="itemStatusId" class="form-label">{{ t('label.stockStatus', 'Stock Status') }} <span style="color: black">*</span></label>
                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="itemStatusId"
                     [options]="itemStatusOptions" optionLabel="label" optionValue="value" filter="true"
-                    placeholder="Select Stock Status" class="w-full" (onFilter)="onItemStatusDropdownTypeahead($event)"
+                    [placeholder]="t('placeholder.selectStockStatus', 'Select Stock Status')" class="w-full" (onFilter)="onItemStatusDropdownTypeahead($event)"
                     [showClear]="true"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label for="invStatusId" class="form-label">Inventory Status <span style="color: black">*</span></label>
+                <label for="invStatusId" class="form-label">{{ t('label.inventoryStatus', 'Inventory Status') }} <span style="color: black">*</span></label>
                 <p-dropdown [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="invStatusId"
                     [options]="inventoryOptions" optionLabel="label" optionValue="value"
-                    placeholder="Select Stock Status" class="w-full"
+                    [placeholder]="t('placeholder.selectInventory', 'Select Inventory')" class="w-full"
                     (filter)="onInventoryStatusDropdownTypeahead($event)" [showClear]="false"></p-dropdown>
             </div>
             <div class="form-field col-span-3">
-                <label for="remarks" class="form-label">Remarks</label>
-                <input id="remarks" type="text" pInputText formControlName="remarks" placeholder="Enter Remarks"
+                <label for="remarks" class="form-label">{{ t('label.remarks', 'Remarks') }}</label>
+                <input id="remarks" type="text" pInputText formControlName="remarks" [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
                     class="w-full" />
             </div>
             <div class="col-span-3">
@@ -429,22 +429,22 @@
             <p-table [value]="gsrnDetails.controls">
                 <ng-template pTemplate="header">
                     <tr>
-                        <th>Sr No</th>
-                        <th>Item Sub Group</th>
-                        <th>Item</th>
-                        <th>Item Code</th>
-                        <th>Item Description</th>
-                        <th>Make</th>
-                        <th>PO UOM</th>
-                        <th>GSRN Qty</th>
-                        <th>GSRN UOM</th>
-                        <th>GSRN Rate</th>
-                        <th>Amount</th>
-                        <th>Stock Status</th>
-                        <th>Remarks</th>
-                        <th>Inventory Status</th>
-                        <th>Serial No</th>
-                        <th *ngIf="!isReadOnly">Actions</th>
+                        <th>{{ t('label.srNo', 'Sr No') }}</th>
+                        <th>{{ t('label.itemSubGroup', 'Item Sub Group') }}</th>
+                        <th>{{ t('label.item', 'Item') }}</th>
+                        <th>{{ t('label.itemCode', 'Item Code') }}</th>
+                        <th>{{ t('label.itemDescription', 'Item Description') }}</th>
+                        <th>{{ t('label.make', 'Make') }}</th>
+                        <th>{{ t('label.poUom', 'PO UOM') }}</th>
+                        <th>{{ t('label.gsrnQty', 'GSRN Qty') }}</th>
+                        <th>{{ t('label.gsrnUom', 'GSRN UOM') }}</th>
+                        <th>{{ t('label.gsrnRate', 'GSRN Rate') }}</th>
+                        <th>{{ t('label.amount', 'Amount') }}</th>
+                        <th>{{ t('label.stockStatus', 'Stock Status') }}</th>
+                        <th>{{ t('label.remarks', 'Remarks') }}</th>
+                        <th>{{ t('label.inventoryStatus', 'Inventory Status') }}</th>
+                        <th>{{ t('label.serialNo', 'Serial No') }}</th>
+                        <th *ngIf="!isReadOnly">{{ t('label.actions', 'Actions') }}</th>
                     </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-detail let-i="rowIndex">
@@ -476,7 +476,7 @@
                                         {{ detail.value.serialNo.length || 0 }} / {{ detail.value.gsrnQty }}
                                     </span>
                                     <span *ngIf="detail.value.serialNo.length !== detail.value.gsrnQty"
-                                        class="text-red-500 ml-1">Count mismatch</span>
+                                        class="text-red-500 ml-1">{{ t('errorMessages.countMismatch', 'Count mismatch') }}</span>
                                 </div>
                             </ng-container>
                         </td>
@@ -495,28 +495,28 @@
     </div>
     <!-- PO Details Table for PO flow -->
     <div *ngIf="gsrnForm.get('isPo')?.value === true && poDetailsTable.length > 0" class="mt-8">
-        <h3 class="font-semibold mb-2">PO Details</h3>
+        <h3 class="font-semibold mb-2">{{ t('label.poDetails', 'PO Details') }}</h3>
         <p-table [value]="poDetailsTable.controls">
             <ng-template pTemplate="header">
                 <tr>
-                    <th>Sr No</th>
-                    <th>Item Sub Group</th>
-                    <th>Item</th>
-                    <th>Item Code</th>
-                    <th>Item Description</th>
-                    <th>Make</th>
-                    <th>PO UOM</th>
-                    <th>PO Quantity</th>
-                    <th>Received Qty</th>
-                    <th>Balance Qty</th>
-                    <th>GSRN UOM</th>
-                    <th>GSRN Rate</th>
-                    <th>GSRN Qty</th>
-                    <th>Amount</th>
-                    <th>Stock Status</th>
-                    <th>Inventory Status</th>
-                    <th>Remarks</th>
-                    <th>Serial No</th>
+                    <th>{{ t('label.srNo', 'Sr No') }}</th>
+                    <th>{{ t('label.itemSubGroup', 'Item Sub Group') }}</th>
+                    <th>{{ t('label.item', 'Item') }}</th>
+                    <th>{{ t('label.itemCode', 'Item Code') }}</th>
+                    <th>{{ t('label.itemDescription', 'Item Description') }}</th>
+                    <th>{{ t('label.make', 'Make') }}</th>
+                    <th>{{ t('label.poUom', 'PO UOM') }}</th>
+                    <th>{{ t('label.poQuantity', 'PO Quantity') }}</th>
+                    <th>{{ t('label.receivedQty', 'Received Qty') }}</th>
+                    <th>{{ t('label.balanceQty', 'Balance Qty') }}</th>
+                    <th>{{ t('label.gsrnUom', 'GSRN UOM') }}</th>
+                    <th>{{ t('label.gsrnRate', 'GSRN Rate') }}</th>
+                    <th>{{ t('label.gsrnQty', 'GSRN Qty') }}</th>
+                    <th>{{ t('label.amount', 'Amount') }}</th>
+                    <th>{{ t('label.stockStatus', 'Stock Status') }}</th>
+                    <th>{{ t('label.inventoryStatus', 'Inventory Status') }}</th>
+                    <th>{{ t('label.remarks', 'Remarks') }}</th>
+                    <th>{{ t('label.serialNo', 'Serial No') }}</th>
                 </tr>
             </ng-template>
             <ng-template pTemplate="body" let-detail let-i="rowIndex">
@@ -537,12 +537,12 @@
                     <td>{{ detail.get('amount')?.value }}</td>
                     <td>
                         <p-dropdown formControlName="itemStatusId" [options]="itemStatusOptions" optionLabel="label"
-                            optionValue="value" class="w-full" appendTo="body" placeholder="Select Status" [disabled]="isReadOnly" [readonly]="isReadOnly"></p-dropdown>
+                            optionValue="value" class="w-full" appendTo="body" [placeholder]="t('placeholder.selectStatus', 'Select Status')" [disabled]="isReadOnly" [readonly]="isReadOnly"></p-dropdown>
                     </td>
                     <td>
                         <p-dropdown formControlName="invStatusId" [options]="inventoryOptions" optionLabel="label"
                             optionValue="value" class="w-full" appendTo="body" [disabled]="isReadOnly" [readonly]="isReadOnly"
-                            placeholder="select Inventory"></p-dropdown>
+                            [placeholder]="t('placeholder.selectInventory', 'Select Inventory')"></p-dropdown>
                     </td>
                     <td><input formControlName="remarks" class="tableInput" [readonly]="isReadOnly" [disabled]="isReadOnly" /></td>
                     <td>
@@ -557,7 +557,7 @@
                                     {{ detail.value.serialNo.length || 0 }} / {{ detail.value.gsrnQty }}
                                 </span>
                                 <span *ngIf="detail.value.serialNo.length !== detail.value.gsrnQty"
-                                    class="text-red-500 ml-1">Count mismatch</span>
+                                    class="text-red-500 ml-1">{{ t('errorMessages.countMismatch', 'Count mismatch') }}</span>
                             </div>
                         </ng-container>
                     </td>
@@ -567,16 +567,15 @@
     </div>
     <!-- Serial Number Dialog -->
     <div *ngIf="serialDialogVisible" class="modal-backdrop">
-        <app-serial-no-dialog [visible]="serialDialogVisible" [title]="'Add Serial Numbers'" [serialQty]="serialQty"
+        <app-serial-no-dialog [visible]="serialDialogVisible" [title]="t('buttons.addSerialNumbers', 'Add Serial Numbers')" [serialQty]="serialQty"
             [initialSerials]="initialSerials" [readonly]="serialDialogReadOnly || isReadOnly" (onClose)="closeSerialDialog()"
             (onSave)="saveSerials($event)">
         </app-serial-no-dialog>
     </div>
 
-    <p-dialog header="Confirmation" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
+    <p-dialog [header]="t('dialogs.confirmation', 'Confirmation')" [(visible)]="isSubmitDialogVisible" [modal]="true" [closable]="false"
         [style]="{width: '400px'}">
-        <div class="pi pi-exclamation-triangle">Are you sure you want to create data after submit this work flow will be
-            created?</div>
+        <div class="pi pi-exclamation-triangle">{{ t('dialogs.confirmSubmitWorkflow', 'Are you sure you want to create data after submit this work flow will be created?') }}</div>
         <div class="flex justify-end gap-4 mt-6">
             <button pButton type="button" label="{{ t('buttons.no') }}" class="p-button-primary" (click)="onSubmitDialogNo()"></button>
             <button pButton type="button" label="{{ t('buttons.yes') }}" class="p-button-primary" (click)="onSubmitGsrn(true)"></button>
