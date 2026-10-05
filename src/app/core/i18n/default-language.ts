@@ -308,6 +308,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "confirmDeleteApplications": "Are you sure you want to delete {count} application(s)?",
         "confirmDeleteProblemTypes": "Are you sure you want to delete {count} problem type(s)?",
         "confirmDeleteSubProcesses": "Are you sure you want to delete {count} sub-process(es)?",
+        "confirmDeleteStockTransfers": "Are you sure you want to delete {count} stock transfer(s)?",
         "inventoryDetails": "Inventory Details",
         "apiAssignments": "API Assignments",
         "updateClientStatus": "Update Client Status",
@@ -3323,7 +3324,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "transportRouteSaved": "Transport route saved successfully.",
         "selectApplicationToDelete": "Please select at least one application to delete.",
         "selectProblemTypeToDelete": "Please select at least one problem type to delete.",
-        "selectSubProcessToDelete": "Please select at least one sub-process to delete."
+        "selectSubProcessToDelete": "Please select at least one sub-process to delete.",
+        "cannotEditAlreadySubmitted": "You can't edit this form because it has already been submitted.",
+        "dispatchAllowedForSubmittedStatus": "Dispatch is allowed for Submitted status.",
+        "countMismatch": "Count mismatch"
     },
     "meta": {
         "lang": "en",

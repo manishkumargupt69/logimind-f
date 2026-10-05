@@ -279,7 +279,7 @@
             </span>
             <span
               *ngIf="row.serialNo.length !== (isDispatch ? row.dispatchedQty : (isReceive ? row.receivedQty : row.requestedQty))"
-              class="text-red-500 ml-1 font-semibold">Count mismatch</span>
+              class="text-red-500 ml-1 font-semibold">{{ t('errorMessages.countMismatch', 'Count mismatch') }}</span>
             <span *ngIf="isReceive && getMismatchedSerialsForLine({ value: row }).length > 0"
               class="text-amber-600 font-semibold block text-xs mt-1">
               <i class="pi pi-exclamation-triangle mr-0.5"></i>{{ t('label.serialNotInDispatchList', 'Serial not in dispatch list') }}
