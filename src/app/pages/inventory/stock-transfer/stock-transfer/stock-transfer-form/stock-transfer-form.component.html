@@ -251,36 +251,47 @@
       <!-- Cell templates for inline editable cells (dispatch/receive qty) and serial -->
       <ng-template #dispatchedQtyTpl let-row>
         <ng-container *ngIf="isDispatch || isReceive">
-          <input [ngModel]="row.dispatchedQty"
-            (ngModelChange)="getLineControl(row).patchValue({dispatchedQty: $event})"
-            class="tableInput" type="number"
+          <input
+            class="tableInput"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            [formControl]="$any(getLineControl(row).get('dispatchedQty'))"
+            (input)="onDispatchQtyInput($event, row)"
+            (blur)="validateDispatchQty(row._idx)"
             [readonly]="isReadOnly || isReceive" />
         </ng-container>
-        <span *ngIf="!isDispatch && !isReceive">{{ row.dispatchedQty }}</span>
+        <span *ngIf="!isDispatch && !isReceive">{{ getLineControl(row).get('dispatchedQty')?.value ?? row.dispatchedQty }}</span>
       </ng-template>
 
       <ng-template #receivedQtyTpl let-row>
-        <input [ngModel]="row.receivedQty"
-          (ngModelChange)="getLineControl(row).patchValue({receivedQty: $event})"
-          class="tableInput" type="number" />
+        <input
+          class="tableInput"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          [formControl]="$any(getLineControl(row).get('receivedQty'))"
+          (input)="onReceiveQtyInput($event, row)"
+          (blur)="validateDispatchQty(row._idx)"
+          [readonly]="isReadOnly" />
       </ng-template>
 
       <ng-template #serialNoTpl let-row>
-        <ng-container *ngIf="isSerialRequired({ value: row })">
+        <ng-container *ngIf="isSerialRequired(getLineControl(row))">
           <button pButton type="button" class="p-button p-button-sm p-button-info"
             (click)="openSerialDialog(row._idx)"
-            [disabled]="!row.requestedQty">
+            [disabled]="!(isDispatch ? getLineControl(row).get('dispatchedQty')?.value : (isReceive ? getLineControl(row).get('receivedQty')?.value : getLineControl(row).get('requestedQty')?.value))">
             {{ t('buttons.addSerialNumbers', 'Add Serial Numbers') }}
           </button>
-          <div *ngIf="row.serialNo && row.serialNo.length > 0" class="mt-1">
-            <span [ngClass]="{'text-red-500 font-bold': row.serialNo.length !== (isDispatch ? row.dispatchedQty : (isReceive ? row.receivedQty : row.requestedQty))}">
-              {{ row.serialNo.length || 0 }} /
-              {{ isDispatch ? row.dispatchedQty : (isReceive ? row.receivedQty : row.requestedQty) }}
+          <div *ngIf="getLineControl(row).get('serialNo')?.value && getLineControl(row).get('serialNo')?.value.length > 0" class="mt-1">
+            <span [ngClass]="{'text-red-500 font-bold': getLineControl(row).get('serialNo')?.value.length !== (isDispatch ? getLineControl(row).get('dispatchedQty')?.value : (isReceive ? getLineControl(row).get('receivedQty')?.value : getLineControl(row).get('requestedQty')?.value))}">
+              {{ getLineControl(row).get('serialNo')?.value.length || 0 }} /
+              {{ isDispatch ? getLineControl(row).get('dispatchedQty')?.value : (isReceive ? getLineControl(row).get('receivedQty')?.value : getLineControl(row).get('requestedQty')?.value) }}
             </span>
             <span
-              *ngIf="row.serialNo.length !== (isDispatch ? row.dispatchedQty : (isReceive ? row.receivedQty : row.requestedQty))"
+              *ngIf="getLineControl(row).get('serialNo')?.value.length !== (isDispatch ? getLineControl(row).get('dispatchedQty')?.value : (isReceive ? getLineControl(row).get('receivedQty')?.value : getLineControl(row).get('requestedQty')?.value))"
               class="text-red-500 ml-1 font-semibold">Count mismatch</span>
-            <span *ngIf="isReceive && getMismatchedSerialsForLine({ value: row }).length > 0"
+            <span *ngIf="isReceive && getMismatchedSerialsForLine(getLineControl(row)).length > 0"
               class="text-amber-600 font-semibold block text-xs mt-1">
               <i class="pi pi-exclamation-triangle mr-0.5"></i>{{ t('label.serialNotInDispatchList', 'Serial not in dispatch list') }}
             </span>
