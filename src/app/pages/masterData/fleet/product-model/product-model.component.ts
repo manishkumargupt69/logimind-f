@@ -8,6 +8,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { FleetService } from '../fleet.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-product-model',
@@ -18,7 +19,7 @@ import { FleetService } from '../fleet.service';
   styleUrl: './product-model.component.scss'
 })
 
-export class ProductModelComponent {
+export class ProductModelComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -26,6 +27,8 @@ export class ProductModelComponent {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService)
   private destroy$ = new Subject<void>();
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -126,7 +129,7 @@ export class ProductModelComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -166,13 +169,13 @@ export class ProductModelComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one vendor type to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} vendor type(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteProductModels', 'Are you sure you want to delete {count} product model(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.fleetService.deleteProductModel(idArray).subscribe({

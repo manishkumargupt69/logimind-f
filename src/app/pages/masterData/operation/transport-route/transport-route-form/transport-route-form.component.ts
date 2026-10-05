@@ -1,5 +1,6 @@
-import { Component, OnInit, ChangeDetectorRef, Input, Output, EventEmitter, } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, Input, Output, EventEmitter, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { TableModule } from 'primeng/table';
@@ -31,6 +32,8 @@ interface GeoTypeSearchConfig {
 })
 
 export class TransportRouteFormComponent implements OnInit {
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   @Input() model: any = null;
   @Input() mode: 'add' | 'edit' | 'view' = 'add';
   @Output() close = new EventEmitter<void>();
@@ -105,7 +108,7 @@ export class TransportRouteFormComponent implements OnInit {
   }
 
   get submitLabel(): string {
-    return this.mode === 'edit' ? 'Update' : 'Save';
+    return this.mode === 'edit' ? this.t('buttons.update', 'Update') : this.t('buttons.save', 'Save');
   }
 
   isFormValidForSubmission(): boolean {
@@ -477,12 +480,12 @@ export class TransportRouteFormComponent implements OnInit {
 
       if (this.mode === 'edit' && this.model && this.model.id) {
         this.transportRouteService.updateTransportRoute(this.model.id, payload).subscribe(() => {
-          this.utilityService.showSuccess('Transport route updated successfully.');
+          this.utilityService.showSuccess(this.t('errorMessages.transportRouteUpdated', 'Transport route updated successfully.'));
           this.goBack();
         });
       } else {
         this.transportRouteService.addTransportRoute(payload).subscribe(() => {
-          this.utilityService.showSuccess('Transport route saved successfully.');
+          this.utilityService.showSuccess(this.t('errorMessages.transportRouteSaved', 'Transport route saved successfully.'));
           this.goBack();
         });
       }

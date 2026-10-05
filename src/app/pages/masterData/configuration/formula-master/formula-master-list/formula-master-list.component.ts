@@ -9,6 +9,7 @@ import { FormulaMasterService } from '../formula-master.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-formula-master-list',
@@ -53,6 +54,8 @@ export class FormulaMasterListComponent implements OnDestroy {
   private readonly utilityService = inject(UtilityService);
   private readonly commonFunctionService = inject(CommonFunctionService);
   private readonly roleManagementService = inject(RoleManagementService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   private readonly destroy$ = new Subject<void>();
 
@@ -154,7 +157,7 @@ export class FormulaMasterListComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -163,7 +166,7 @@ export class FormulaMasterListComponent implements OnDestroy {
 
   viewData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to view.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToView', 'Please select a row to view.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -180,13 +183,15 @@ export class FormulaMasterListComponent implements OnDestroy {
           : [];
 
     if (!idArray.length) {
-      this.utilityService.showWarn('Please select at least one record to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: 'Are you sure you want to delete this record?',
-      header: 'Delete Confirmation',
+      message: idArray.length === 1
+        ? this.t('dialogs.confirmDeleteRecord', 'Are you sure you want to delete this record?')
+        : this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.formulaService.delete(idArray).subscribe({

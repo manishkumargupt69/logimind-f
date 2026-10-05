@@ -8,7 +8,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { SupportTicketService } from '../support-ticket.service';
-
+import { TranslationService } from '@/core/i18n/translation.service';
 @Component({
   selector: 'app-application',
   standalone: true,
@@ -23,7 +23,9 @@ export class ApplicationComponent {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private supportTicketService = inject(SupportTicketService);
-  private roleManagementService = inject(RoleManagementService)
+  private roleManagementService = inject(RoleManagementService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
@@ -120,7 +122,7 @@ export class ApplicationComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -160,13 +162,13 @@ export class ApplicationComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one application to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectApplicationToDelete', 'Please select at least one application to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} application(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteApplications', 'Are you sure you want to delete {count} application(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.supportTicketService.deleteApplication(idArray).subscribe({

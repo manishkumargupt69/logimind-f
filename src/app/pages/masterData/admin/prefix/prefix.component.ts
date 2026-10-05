@@ -10,6 +10,7 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { Subject, takeUntil } from 'rxjs';
 import { MasterService } from '@/pages/master/master.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-prefix',
@@ -30,6 +31,8 @@ export class PrefixComponent implements OnDestroy {
   private masterService = inject(MasterService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -126,8 +129,8 @@ export class PrefixComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
-      return
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
+      return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
@@ -144,13 +147,13 @@ export class PrefixComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one prefix to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectPrefixToDelete', 'Please select at least one prefix to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} prefix(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeletePrefixes', 'Are you sure you want to delete {count} prefix(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.adminService.deletePrefix(idArray).subscribe({

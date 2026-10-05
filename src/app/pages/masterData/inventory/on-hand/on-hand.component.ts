@@ -12,6 +12,7 @@ import { ConfirmationService } from 'primeng/api';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Subject } from 'rxjs';
 import { InventoryService } from '../inventory.service';
 
@@ -40,6 +41,8 @@ export class OnHandComponent implements OnDestroy {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
@@ -190,7 +193,7 @@ export class OnHandComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.pleaseSelectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -207,13 +210,17 @@ export class OnHandComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one row to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} inventory record(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t(
+        'dialogs.confirmDeleteRecords',
+        `Are you sure you want to delete ${idArray.length} inventory record(s)?`,
+        { count: idArray.length }
+      ),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.inventoryService.deleteOnHandInventory(idArray).subscribe({
@@ -237,7 +244,7 @@ export class OnHandComponent implements OnDestroy {
         link.click();
         document.body.removeChild(link);
       } else {
-        this.utilityService.showError('Download URL not found.');
+        this.utilityService.showError(this.t('errorMessages.failedToDownload', 'Download URL not found.'));
       }
     }, error => {
       this.utilityService.showError(error?.message);
@@ -247,7 +254,7 @@ export class OnHandComponent implements OnDestroy {
   onShowItemCoInventory(event: any) {
     const selectedRow = event && event.data ? event.data : event;
     if (!selectedRow || !selectedRow.companyId || !selectedRow.itemId) {
-      this.utilityService.showWarn('Please select a row with companyId and itemId.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowWithCompanyAndItem', 'Please select a row with companyId and itemId.'));
       return;
     }
     const payload: {} = {
@@ -261,11 +268,11 @@ export class OnHandComponent implements OnDestroy {
           this.inventoryDialogData = response.data;
           this.showInventoryDialog = true;
         } else {
-          this.utilityService.showError('No inventory data found.');
+          this.utilityService.showError(this.t('errorMessages.noInventoryDataFound', 'No inventory data found.'));
         }
       },
       error: (err) => {
-        this.utilityService.showError(err?.error?.message || 'Error fetching inventory data.');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.noInventoryDataFound', 'Error fetching inventory data.'));
       }
     });
   }

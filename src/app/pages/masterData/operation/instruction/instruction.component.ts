@@ -9,6 +9,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { Subject, takeUntil } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { OperationService } from '../operation.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-instruction',
@@ -20,6 +21,8 @@ import { OperationService } from '../operation.service';
   encapsulation: ViewEncapsulation.None
 })
 export class InstructionComponent implements OnDestroy {
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -140,7 +143,7 @@ export class InstructionComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -180,13 +183,13 @@ export class InstructionComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one instruction to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectInstructionToDelete', 'Please select at least one instruction to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} instruction(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteInstructions', 'Are you sure you want to delete {count} instruction(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.operationService.deleteInstruction(idArray).subscribe({

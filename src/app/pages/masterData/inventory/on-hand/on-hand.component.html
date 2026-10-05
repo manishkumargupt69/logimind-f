@@ -1,86 +1,55 @@
 <p-confirmDialog></p-confirmDialog>
 
-<app-master-list
-  [tableKey]="'ON-HAND-INVENTORY'"
-  [rowData]="rowData"
-  [columnDefs]="columnDefs"
-  [defaultColDef]="defaultColDef"
-  [gridOptions]="gridOptions"
-  [totalItems]="totalItems"
-  [page]="lastPayload.page"
-  [limit]="lastPayload.limit"
-  (add)="addData()"
-  (edit)="editData($event)"
-  (delete)="confirmDelete($event)"
-  (view)="viewData($event)"
-  [showActionToolbar]="true"
-  [showGlobalSearch]="true"
-  [showExportButtons]="true"
-  [exportFn]="exportFn"
-  [showPagination]="true"
-  (payloadChange)="onTablePayload($event)"
-  [showAdd]="showAdd"
-  [showEdit]="showEdit"
-  [showDelete]="showDelete"
-  [showView]="showView"
-  [moduleName]="moduleName"
-  [componentName]="componentName"
-  [button1Show]="showItemCoInventory"
-  [button1Label]="'Co. Inventory'"
-  [button1Icon]="'pi pi-calendar-times'"
-  [button1Tooltip]="'Item Company Inventory'"
-  (button1Function)="onShowItemCoInventory($event)"
-  [button2Show]="showDownloadReport"
-  [button2Label]="'Download Report'"
-  [button2Icon]="'pi pi-upload'"
-  [button2Tooltip]="'Download Report'"
-  (button2Function)="downloadReport($event)"  
-  >
+<app-master-list [tableKey]="'ON-HAND-INVENTORY'" [rowData]="rowData" [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page"
+  [limit]="lastPayload.limit" (add)="addData()" (edit)="editData($event)" (delete)="confirmDelete($event)"
+  (view)="viewData($event)" [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true"
+  [exportFn]="exportFn" [showPagination]="true" (payloadChange)="onTablePayload($event)" [showAdd]="showAdd"
+  [showEdit]="showEdit" [showDelete]="showDelete" [showView]="showView" [moduleName]="moduleName"
+  [componentName]="componentName" [button1Show]="showItemCoInventory"
+  [button1Label]="t('buttons.coInventory', 'Co. Inventory')" [button1Icon]="'pi pi-calendar-times'"
+  [button1Tooltip]="t('tooltips.itemCompanyInventory', 'Item Company Inventory')"
+  (button1Function)="onShowItemCoInventory($event)" [button2Show]="showDownloadReport"
+  [button2Label]="t('buttons.downloadReport', 'Download Report')" [button2Icon]="'pi pi-upload'"
+  [button2Tooltip]="t('tooltips.downloadReport', 'Download Report')" (button2Function)="downloadReport($event)">
 </app-master-list>
 
 <!-- Inventory Details Dialog -->
-<p-dialog 
-  [(visible)]="showInventoryDialog" 
-  [modal]="true" 
-  [closable]="true"
-  [draggable]="false"
-  [resizable]="false"
-  styleClass="inventory-dialog"
-  [style]="{width: '90vw', maxWidth: '1400px'}"
-  (onHide)="closeInventoryDialog()">
-  
+<p-dialog [(visible)]="showInventoryDialog" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
+  styleClass="inventory-dialog" [style]="{width: '90vw', maxWidth: '1400px'}" (onHide)="closeInventoryDialog()">
+
   <ng-template pTemplate="header">
     <div class="dialog-header">
       <i class="pi pi-box" style="margin-right: 10px;"></i>
-      <span class="dialog-title">Inventory Details</span>
+      <span class="dialog-title">{{ t('dialogs.inventoryDetails', 'Inventory Details') }}</span>
     </div>
   </ng-template>
 
   <div class="inventory-content" *ngIf="inventoryDialogData">
-    
+
     <!-- Item Information Card -->
     <p-card styleClass="info-card">
       <ng-template pTemplate="header">
         <div class="card-header">
           <i class="pi pi-info-circle"></i>
-          <span>Item Information</span>
+          <span>{{ t('label.itemInformation', 'Item Information') }}</span>
         </div>
       </ng-template>
       <div class="info-grid">
         <div class="info-item">
-          <label>Item Name</label>
+          <label>{{ t('label.itemName', 'Item Name') }}</label>
           <span>{{ inventoryDialogData.itemInfo?.nameCode || 'N/A' }}</span>
         </div>
         <div class="info-item">
-          <label>Item Code</label>
+          <label>{{ t('label.itemCode', 'Item Code') }}</label>
           <span>{{ inventoryDialogData.itemInfo?.itemCode || 'N/A' }}</span>
         </div>
         <div class="info-item">
-          <label>Item Group</label>
+          <label>{{ t('label.itemGroup', 'Item Group') }}</label>
           <span>{{ inventoryDialogData.itemInfo?.itemGroupName || 'N/A' }}</span>
         </div>
         <div class="info-item">
-          <label>Sub Group</label>
+          <label>{{ t('label.subGroup', 'Sub Group') }}</label>
           <span>{{ inventoryDialogData.itemInfo?.itemSubGroupName || 'N/A' }}</span>
         </div>
       </div>
@@ -97,43 +66,43 @@
           <div class="summary-value">{{ inventoryDialogData.summary?.totalRecords || 0 }}</div>
         </div>
       </div> -->
-      
+
       <div class="summary-card">
         <div class="summary-icon total-qty">
           <i class="pi pi-box"></i>
         </div>
         <div class="summary-content">
-          <div class="summary-label">Total Quantity</div>
+          <div class="summary-label">{{ t('label.totalQuantity', 'Total Quantity') }}</div>
           <div class="summary-value">{{ inventoryDialogData.summary?.totalStockQty || 0 }}</div>
         </div>
       </div>
-      
+
       <div class="summary-card">
         <div class="summary-icon total-value">
           <i class="pi pi-money-bill"></i>
         </div>
         <div class="summary-content">
-          <div class="summary-label">Total Value</div>
+          <div class="summary-label">{{ t('label.totalValue', 'Total Value') }}</div>
           <div class="summary-value">₹{{ (inventoryDialogData.summary?.totalValue || 0) | number:'1.2-2' }}</div>
         </div>
       </div>
-      
+
       <div class="summary-card">
         <div class="summary-icon locations">
           <i class="pi pi-map-marker"></i>
         </div>
         <div class="summary-content">
-          <div class="summary-label">Locations</div>
+          <div class="summary-label">{{ t('label.locations', 'Locations') }}</div>
           <div class="summary-value">{{ inventoryDialogData.summary?.uniqueLocations || 0 }}</div>
         </div>
       </div>
-      
+
       <div class="summary-card">
         <div class="summary-icon stores">
           <i class="pi pi-building"></i>
         </div>
         <div class="summary-content">
-          <div class="summary-label">Stores</div>
+          <div class="summary-label">{{ t('label.stores', 'Stores') }}</div>
           <div class="summary-value">{{ inventoryDialogData.summary?.uniqueStores || 0 }}</div>
         </div>
       </div>
@@ -178,7 +147,7 @@
           <span>Detailed Records</span>
         </div>
       </ng-template> -->
-      
+
       <div *ngFor="let record of inventoryDialogData.records; let i = index" class="inventory-record">
         <h3 class="store-title">
           <i class="pi pi-building"></i>
@@ -187,16 +156,16 @@
         <div class="lot-section" *ngIf="record.lots && record.lots.length > 0">
           <h4 class="section-title">
             <i class="pi pi-tags"></i>
-            Lot Information ({{ record.lotCount }} lots)
+            {{ t('label.lotInformation', 'Lot Information ({count} lots)', { count: record.lotCount }) }}
           </h4>
           <p-table [value]="record.lots" styleClass="lot-table">
             <ng-template pTemplate="header">
               <tr>
-                <th>Lot Number</th>
-                <th>Quantity</th>
-                <th>Rate</th>
-                <th>Total Value</th>
-                <th>Created At</th>
+                <th>{{ t('label.lotNumber', 'Lot Number') }}</th>
+                <th>{{ t('label.quantity', 'Quantity') }}</th>
+                <th>{{ t('label.rate', 'Rate') }}</th>
+                <th>{{ t('label.totalValue', 'Total Value') }}</th>
+                <th>{{ t('label.createdAt', 'Created At') }}</th>
               </tr>
             </ng-template>
             <ng-template pTemplate="body" let-lot>
@@ -215,7 +184,7 @@
   </div>
 
   <ng-template pTemplate="footer">
-    <button pButton label="Close" icon="pi pi-times" (click)="closeInventoryDialog()" 
-            class="p-button-secondary"></button>
+    <button pButton label="t('buttons.close', 'Close')" icon="pi pi-times" (click)="closeInventoryDialog()"
+      class="p-button-secondary"></button>
   </ng-template>
 </p-dialog>

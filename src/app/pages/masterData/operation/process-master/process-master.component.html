@@ -25,9 +25,9 @@
   [componentName]="componentName"
 
   [button1Show]="showSubProcessForm"
-  [button1Label]="'Sub Process'"
+  [button1Label]="t('buttons.subProcess', 'Sub Process')"
   [button1Icon]="'pi pi-sitemap'"
-  [button1Tooltip]="'Sub Process Form'"
+  [button1Tooltip]="t('tooltips.subProcessForm', 'Sub Process Form')"
   (button1Function)="onSubProcess($event)"
 ></app-master-list>
 <p-confirmDialog></p-confirmDialog>

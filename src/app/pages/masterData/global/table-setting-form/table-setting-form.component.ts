@@ -59,7 +59,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       this.jsonError = '';
       return true;
     } catch (e: any) {
-      this.jsonError = 'Invalid JSON — please check the format.';
+      this.jsonError = this.t('errorMessages.invalidJsonFormat', 'Invalid JSON — please check the format.');
       return false;
     }
   }
@@ -71,7 +71,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     }
 
     if (!this.validateJson()) {
-      this.utilityService.showWarn('Please enter valid JSON in settings field.');
+      this.utilityService.showWarn(this.t('errorMessages.enterValidJsonInSettings', 'Please enter valid JSON in settings field.'));
       return;
     }
 
@@ -81,7 +81,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     try {
       parsedSettings = JSON.parse(raw);
     } catch {
-      this.utilityService.showWarn('Invalid JSON format.');
+      this.utilityService.showWarn(this.t('errorMessages.invalidJsonFormat', 'Invalid JSON format.'));
       return;
     }
 
@@ -98,11 +98,11 @@ readonly t = this.translationService.translate.bind(this.translationService);
     ).subscribe({
       next: (res: any) => {
         this.isSubmitting = false;
-        this.utilityService.showSuccess(res?.message || 'Table setting saved successfully.');
+        this.utilityService.showSuccess(res?.message || this.t('common.tableSettingSavedSuccess', 'Table setting saved successfully.'));
         this.router.navigate(['/master/config/master-configs']);},
       error: (err: any) => {
         this.isSubmitting = false;
-        this.utilityService.showError(err?.error?.message || 'Error saving table setting.');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.errorSavingTableSetting', 'Error saving table setting.'));
       }
     });
   }
@@ -128,7 +128,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       );
       this.jsonError = '';
     } catch {
-      this.jsonError = 'Cannot format — invalid JSON.';
+      this.jsonError = this.t('errorMessages.cannotFormatInvalidJson', 'Cannot format — invalid JSON.');
     }
   }
 }
