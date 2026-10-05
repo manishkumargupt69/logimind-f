@@ -95,12 +95,12 @@
           <span class="font-bold text-xs text-gray-700 uppercase">{{ t('label.locations', 'Locations') }}</span>
           <p-button icon="pi pi-times" styleClass="p-button-text p-button-rounded p-button-sm p-0 w-6 h-6 text-gray-400" (onClick)="toggleLeftPane()"></p-button>
         </div>
-        <div class="flex-col overflow-y-auto overflow-x-hidden flex-1 hide-scrollbar">
+        <div class="flex flex-col overflow-y-auto overflow-x-hidden flex-1 hide-scrollbar p-2 gap-2 bg-gray-50/50">
           <div *ngFor="let opt of locationOptions; let idx = index" 
-               class="p-2 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors relative"
+               class="p-2 border border-gray-200 rounded-lg cursor-pointer hover:shadow-md hover:border-blue-200 transition-all relative bg-white"
                [ngClass]="{
-                 'bg-blue-50 border-l-4 border-l-blue-600': selectedLocation === opt.value,
-                 'opacity-70': !isCurrentLocation(idx)
+                 'ring-1 ring-blue-500 border-blue-500 bg-blue-50/30 shadow-sm': selectedLocation === opt.value,
+                 'opacity-70 hover:opacity-100': !isCurrentLocation(idx) && selectedLocation !== opt.value
                }"
                (click)="onLocationSelect(opt.value)">
              <div class="flex items-start gap-2">
@@ -112,7 +112,25 @@
                  <span class="font-semibold text-xs text-gray-800 whitespace-nowrap" [title]="opt.segment.location || getRouteSegmentName(opt.segment)" [ngClass]="{'text-blue-800': selectedLocation === opt.value}">{{opt.segment.location || getRouteSegmentName(opt.segment)}}</span>
                  <span *ngIf="isCurrentLocation(idx)" class="text-[10px] font-medium text-blue-600 mt-0.5">{{ t('label.currentLocation', 'Current Location') }}</span>
                  <span *ngIf="isCompletedLocation(idx)" class="text-[10px] font-medium text-green-600 mt-0.5">{{ t('label.completed', 'Completed') }}</span>
-                 <span *ngIf="isPendingLocation(idx) && !isCurrentLocation(idx)" class="text-[10px] font-medium text-gray-500 mt-0.5">{{ t('label.pending', 'Pending') }}</span>
+                 <span *ngIf="isPendingLocation(idx)" class="text-[10px] font-medium text-gray-500 mt-0.5">
+                   {{ t('label.pending', 'Pending') }}: <span class="font-bold text-gray-700">{{ getPendingEventForSegment(opt.segment, idx) }}</span>
+                 </span>
+
+                 <!-- Last Event Info -->
+                 <div *ngIf="opt.segment.lastEventType" class="text-[10px] text-gray-500 mt-0.5">
+                   <span>{{ t('label.lastEvent', 'Last Event') }}: <span class="font-semibold">{{ opt.segment.lastEventType }}</span></span>
+                   <span *ngIf="opt.segment.lastEventAt"> | {{ opt.segment.lastEventAt | date:'dd-MMM-yyyy hh:mm a' }}</span>
+                 </div>
+
+                 <!-- CNs scrollable info -->
+                 <div class="flex flex-col gap-1 mt-1 border-t border-gray-100 pt-1 w-full" *ngIf="opt.segment.loadCns?.length || opt.segment.unloadCns?.length">
+                   <div class="text-[9px] text-gray-600 overflow-x-auto hide-scrollbar whitespace-nowrap" *ngIf="opt.segment.loadCns?.length">
+                     <span class="font-semibold text-green-600">{{ t('label.load', 'Load') }}:</span> {{ getSegmentCnNumbers(opt.segment.loadCns) }}
+                   </div>
+                   <div class="text-[9px] text-gray-600 overflow-x-auto hide-scrollbar whitespace-nowrap" *ngIf="opt.segment.unloadCns?.length">
+                     <span class="font-semibold text-red-600">{{ t('label.unload', 'Unload') }}:</span> {{ getSegmentCnNumbers(opt.segment.unloadCns) }}
+                   </div>
+                 </div>
                </div>
              </div>
           </div>
@@ -178,7 +196,7 @@
         [columns]="cnColumns"
         [actionTemplate]="cnActionTpl"
         [actionHeader]="t('label.actions', 'Actions')"
-        [cellTemplates]="{'sequence': cnSequenceTpl, 'cnNumber': cnNumberTpl, 'totalPackages': cnPackagesTpl, 'ghuName': cnGhuNameTpl, 'ghuSl': cnGhuSlTpl}"
+        [cellTemplates]="{'sequence': cnSequenceTpl, 'cnNumber': cnNumberTpl, 'ghuName': cnGhuNameTpl, 'ghuSl': cnGhuSlTpl}"
         [paginator]="true"
         [download]="true"
         [exportFileName]="'cn-details-export'"
@@ -194,12 +212,7 @@
       <ng-template #cnNumberTpl let-row>
         <span class="font-medium text-blue-700">{{ getConsignmentNumber(row) }}</span>
       </ng-template>
-      <ng-template #cnPackagesTpl let-row>
-        <div class="flex items-center gap-2 justify-center">
-          <i class="pi pi-box text-blue-500"></i>
-          <span class="font-medium">{{ getConsignmentTotalPackages(row) ?? '-' }}</span>
-        </div>
-      </ng-template>
+
       <ng-template #cnGhuNameTpl let-row>
         <span class="text-sm text-gray-700 font-medium">
           {{ getGhuNamesForConsignment(row, currentSeg).join(', ') || '-' }}
@@ -278,31 +291,34 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-2 flex-1 min-h-0" [ngClass]="(ghuPendingCollapsed() || ghuScannedCollapsed()) ? 'xl:grid-cols-1' : 'xl:grid-cols-2'">
-        <!-- Pending Table (Left Column) -->
-        <div class="bg-white rounded-xl shadow-sm border border-blue-200 overflow-hidden flex flex-col" [ngClass]="ghuPendingCollapsed() ? 'h-auto flex-none' : 'min-h-0 flex-1'">
-          <div class="flex justify-between items-center p-3 border-b border-blue-100 bg-blue-50/50 cursor-pointer" (click)="ghuPendingCollapsed.set(!ghuPendingCollapsed())">
-            <div class="flex items-center gap-3">
-              <div class="text-blue-700">
-                <i class="pi pi-list text-2xl"></i>
-              </div>
-              <i class="pi text-blue-700" [ngClass]="ghuPendingCollapsed() ? 'pi-chevron-right' : 'pi-chevron-down'"></i>
-              <h3 class="text-sm font-bold text-blue-900 m-0">
-                <span>{{ t('label.pendingGhus', 'Pending GHUs') }}</span>
-              </h3>
-              <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-1 rounded-full">
-                {{ filteredPendingGhuList.length }}
-              </span>
-            </div>
-            <div class="flex items-center gap-2" (click)="$event.stopPropagation()">
-              <p-button size="small" icon="pi pi-arrow-right" [label]="t('buttons.scan', 'Scan')"
-                (onClick)="moveSelectedToScanned()" [disabled]="!hasArrivedAtSegment() || selectedPendingGhus().size === 0">
-              </p-button>
-            </div>
+      <!-- Tabs Header -->
+      <div class="flex gap-4 border-b border-gray-200 mb-2">
+        <button class="pb-2 px-1 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2"
+                [ngClass]="activeGhuTab() === 'PENDING' ? 'border-blue-600 text-blue-700' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                (click)="activeGhuTab.set('PENDING')">
+          <i class="pi pi-list"></i>
+          {{ t('label.pendingGhus', 'Pending GHUs') }} 
+          <span class="bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded-full">{{ filteredPendingGhuList.length }}</span>
+        </button>
+        <button class="pb-2 px-1 text-sm font-semibold border-b-2 transition-colors flex items-center gap-2"
+                [ngClass]="activeGhuTab() === 'SCANNED' ? 'border-green-600 text-green-700' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                (click)="activeGhuTab.set('SCANNED')">
+          <i class="pi pi-check-circle"></i>
+          {{ t('label.scannedGhus', 'Scanned GHUs') }}
+          <span class="bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded-full">{{ filteredScannedGhuList.length }}</span>
+        </button>
+      </div>
+
+      <div class="flex-1 min-h-0 flex flex-col">
+        <!-- Pending Table (Tab Content) -->
+        <div *ngIf="activeGhuTab() === 'PENDING'" class="bg-white rounded-xl shadow-sm border border-blue-200 overflow-hidden flex flex-col min-h-0 flex-1">
+          <div class="flex justify-end items-center p-2 border-b border-blue-100 bg-blue-50/50">
+            <p-button size="small" icon="pi pi-arrow-right" [label]="t('buttons.scan', 'Scan')"
+              (onClick)="moveSelectedToScanned()" [disabled]="!hasArrivedAtSegment() || selectedPendingGhus().size === 0">
+            </p-button>
           </div>
           
           <app-sortable-filter-table
-            *ngIf="!ghuPendingCollapsed()"
             class="compact-sft-table flex-1 min-h-0 flex flex-col [&>div.sft-container]:flex-1 [&>div.sft-container]:flex [&>div.sft-container]:flex-col [&_.sft-scroll]:flex-1 [&_.sft-scroll]:overflow-auto"
             styleClass="p-datatable-sm text-xs"
             [data]="filteredPendingGhuList"
@@ -311,11 +327,9 @@
             [headerCheckboxState]="pendingGhuList().length > 0 && selectedPendingGhus().size === pendingGhuList().length"
             [headerCheckboxDisabled]="!hasArrivedAtSegment() || pendingGhuList().length === 0"
             (headerCheckboxToggle)="onToggleAllPendingChange()"
-            [paginator]="true"
+            [paginator]="false"
             [download]="true"
             [exportFileName]="'pending-ghu-export'"
-            [rows]="5"
-            [rowsPerPageOptions]="[5, 10, 20]"
             [emptyMessage]="t('empty.pendingGhus', 'No pending GHUs found.')">
           </app-sortable-filter-table>
 
@@ -327,30 +341,15 @@
           </ng-template>
         </div>
 
-        <!-- Scanned Table (Right Column) -->
-        <div class="bg-white rounded-xl shadow-sm border border-green-200 overflow-hidden flex flex-col" [ngClass]="ghuScannedCollapsed() ? 'h-auto flex-none' : 'min-h-0 flex-1'">
-          <div class="flex justify-between items-center p-3 border-b border-green-100 bg-green-50/50 cursor-pointer" (click)="ghuScannedCollapsed.set(!ghuScannedCollapsed())">
-            <div class="flex items-center gap-3">
-              <div class="text-green-700">
-                <i class="pi pi-check-circle text-2xl"></i>
-              </div>
-              <i class="pi text-green-700" [ngClass]="ghuScannedCollapsed() ? 'pi-chevron-right' : 'pi-chevron-down'"></i>
-              <h3 class="text-sm font-bold text-green-900 m-0">
-                <span>{{ t('label.scannedGhus', 'Scanned GHUs') }}</span>
-              </h3>
-              <span class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-1 rounded-full">
-                {{ filteredScannedGhuList.length }}
-              </span>
-            </div>
-            <div class="flex items-center gap-2" (click)="$event.stopPropagation()">
-              <p-button size="small" icon="pi pi-arrow-left" severity="warn" [label]="t('buttons.undoScan', 'Undo Scan')"
-                (onClick)="moveSelectedToPending()" [disabled]="!hasArrivedAtSegment() || selectedScannedGhus().size === 0">
-              </p-button>
-            </div>
+        <!-- Scanned Table (Tab Content) -->
+        <div *ngIf="activeGhuTab() === 'SCANNED'" class="bg-white rounded-xl shadow-sm border border-green-200 overflow-hidden flex flex-col min-h-0 flex-1">
+          <div class="flex justify-end items-center p-2 border-b border-green-100 bg-green-50/50">
+            <p-button size="small" icon="pi pi-arrow-left" severity="warn" [label]="t('buttons.undoScan', 'Undo Scan')"
+              (onClick)="moveSelectedToPending()" [disabled]="!hasArrivedAtSegment() || selectedScannedGhus().size === 0">
+            </p-button>
           </div>
           
           <app-sortable-filter-table
-            *ngIf="!ghuScannedCollapsed()"
             class="compact-sft-table flex-1 min-h-0 flex flex-col [&>div.sft-container]:flex-1 [&>div.sft-container]:flex [&>div.sft-container]:flex-col [&_.sft-scroll]:flex-1 [&_.sft-scroll]:overflow-auto"
             styleClass="p-datatable-sm text-xs"
             [data]="filteredScannedGhuList"
@@ -360,11 +359,9 @@
             [headerCheckboxState]="getUnsavedScannedCount() > 0 && selectedScannedGhus().size === getUnsavedScannedCount()"
             [headerCheckboxDisabled]="!hasArrivedAtSegment() || getUnsavedScannedCount() === 0"
             (headerCheckboxToggle)="onToggleAllScannedChange()"
-            [paginator]="true"
+            [paginator]="false"
             [download]="true"
             [exportFileName]="'scanned-ghu-export'"
-            [rows]="5"
-            [rowsPerPageOptions]="[5, 10, 20]"
             [emptyMessage]="t('empty.scannedGhus', 'No GHUs scanned yet.')">
           </app-sortable-filter-table>
 
