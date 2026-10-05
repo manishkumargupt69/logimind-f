@@ -1,6 +1,6 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject, signal, computed, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject, signal, computed, ViewChild, effect } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
@@ -470,7 +470,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         label: seg.location || this.getRouteSegmentName(seg),
         lat,
         lng,
-        sequenceCode: this.getPointLabel(idx)
+        sequenceCode: this.getPointLabel(idx),
+        status: this.isCompletedLocation(idx) ? 'completed' : (this.isCurrentLocation(idx) ? 'current' : 'pending')
       };
     });
     
@@ -535,7 +536,24 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   isCompletedLocation(idx: number): boolean {
     const seg = this.locationOptions[idx]?.segment;
     if (!seg) return false;
-    return !!seg.vehicleArrivedAt || !!seg.vehicleDepartedAt || (seg.operationEvents || []).some((e:any) => e.eventType === 'ARRIVAL' || e.eventType === 'DEPARTURE');
+    
+    const isLastPoint = idx === this.locationOptions.length - 1;
+    if (isLastPoint) {
+      const hasUnloadCns = Array.isArray(seg.unloadCns) && seg.unloadCns.length > 0;
+      if (hasUnloadCns) {
+        // Mark complete only after all unload CNs are unloaded
+        return (seg.unloadCns || []).every(cn => {
+          const cnNumber = this.getConsignmentNumber(cn);
+          return (seg.operationEvents || []).some((e: any) => e.eventType === 'UNLOAD' && e.cnNumber === cnNumber);
+        });
+      } else {
+        // If no unload CNs, mark complete when arrived
+        return !!seg.vehicleArrivedAt || (seg.operationEvents || []).some((e:any) => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL');
+      }
+    } else {
+      // For all other points, mark complete only after departure
+      return !!seg.vehicleDepartedAt || (seg.operationEvents || []).some((e:any) => e.eventType === 'DEPARTURE');
+    }
   }
 
   isPendingLocation(idx: number): boolean {
@@ -684,6 +702,9 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     return this.translationService.translate(key, fallback);
   }
 
+  ghuPendingCollapsed = signal<boolean>(false);
+  ghuScannedCollapsed = signal<boolean>(false);
+
   constructor() {
     this.tripExecutionActionForm = this.fb.group({
       eventDateTime: this.fb.control<Date | null>(null),
@@ -692,6 +713,20 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       bulkPodOk: this.fb.control<boolean | null>(false),
       items: this.fb.array<TripExecutionItemFormGroup>([])
     });
+
+    effect(() => {
+      const mode = this.selectedViewMode();
+      const hasScanned = this.scannedGhuList().length > 0;
+      if (mode === 'GHU') {
+        if (hasScanned) {
+          this.ghuPendingCollapsed.set(true);
+          this.ghuScannedCollapsed.set(false);
+        } else {
+          this.ghuPendingCollapsed.set(false);
+          this.ghuScannedCollapsed.set(true);
+        }
+      }
+    }, { allowSignalWrites: true });
   }
 
   ngOnInit(): void {
@@ -900,11 +935,6 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   onViewModeChange(mode: 'CN' | 'GHU' | null): void {
     if (!mode) {
       this.cdr.markForCheck();
-      return;
-    }
-    if (mode === 'GHU' && !this.hasArrivedAtSegment()) {
-      this.utilityService.showWarn(this.t('errorMessages.arriveFirstForGhu', 'Please complete ARRIVE first before using GHU mode.'));
-      setTimeout(() => this.selectedViewMode.set('CN'), 0);
       return;
     }
     this.selectedViewMode.set(mode);
