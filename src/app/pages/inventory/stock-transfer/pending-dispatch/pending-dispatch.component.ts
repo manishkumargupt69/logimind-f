@@ -11,6 +11,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { StockTransferService } from '../stock-transfer.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-pending-dispatch',
@@ -26,6 +27,8 @@ export class PendingDispatchComponent {
   private utilityService = inject(UtilityService);
   private stockService = inject(StockTransferService);
   private roleManagementService = inject(RoleManagementService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
@@ -149,7 +152,7 @@ export class PendingDispatchComponent {
     }
     const selected = Array.isArray(dataRow) ? dataRow[0] : dataRow;
     if (selected?.status?.codeValue !== 'Submitted') {
-      this.utilityService.showWarn('Dispatch is allowed for Submitted status.');
+      this.utilityService.showWarn(this.t('errorMessages.dispatchAllowedForSubmittedStatus', 'Dispatch is allowed for Submitted status.'));
       return;
     }
     this.router.navigate(['/inventory/stock-transfer/dispatch-stn/form'], {

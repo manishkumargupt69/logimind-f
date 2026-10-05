@@ -256,14 +256,15 @@ export class UomComponent implements OnDestroy {
 
     if (idArray.length === 0) {
       this.utilityService.showWarn(
-        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.t('errorMessages.selectUomToDelete', 'Please select at least one UOM to delete.')
       );
       return;
     }
 
     const messageText = this.t(
-      'dialogs.deleteConfirmationMessage',
-      `Are you sure you want to delete ${idArray.length} UOM(s)?`
+      'dialogs.confirmDeleteUoms',
+      `Are you sure you want to delete ${idArray.length} UOM(s)?`,
+      { count: idArray.length }
     );
     const headerText = this.t('dialogs.deleteConfirmation', 'Delete Confirmation');
 

@@ -12,6 +12,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { StockTransferService } from '../stock-transfer.service';
 import { INTERNAL_STOCK_TRANSFER_ENDPOINTS } from '@/apiEndPoint';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-stock-transfer',
@@ -28,8 +29,10 @@ export class StockTransferComponent implements OnDestroy {
   private utilityService = inject(UtilityService);
   private stockService = inject(StockTransferService);
   private roleManagementService = inject(RoleManagementService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
 
   printConfig = {
     endPoint: INTERNAL_STOCK_TRANSFER_ENDPOINTS.GET_DETAIL,
@@ -147,13 +150,13 @@ export class StockTransferComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one row to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} stock transfer(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteStockTransfers', 'Are you sure you want to delete {count} stock transfer(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.stockService.deleteStockTransfers(idArray).subscribe({
@@ -198,16 +201,16 @@ export class StockTransferComponent implements OnDestroy {
   }
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     if (selected && selected.submit === true) {
-      this.utilityService.showWarn("You can't edit this form because it has already been submitted.");
+      this.utilityService.showWarn(this.t('errorMessages.cannotEditAlreadySubmitted', "You can't edit this form because it has already been submitted."));
       return;
     }
     this.router.navigate(['/inventory/stock-transfer/generate-stn/form'], {

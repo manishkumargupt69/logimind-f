@@ -11,6 +11,7 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { AccountService } from '../account.service';
 import { VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-vendor',
@@ -27,9 +28,11 @@ export class VendorComponent implements OnDestroy {
   private utilityService = inject(UtilityService);
   private accountService = inject(AccountService);
   private configService = inject(MasterFieldConfigService);
-  private roleManagementService = inject(RoleManagementService)
+  private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   readonly approvalHistoryConfig: ApprovalHistoryConfig = {
     endpoint: `${VENDOR_ENDPOINTS.GET_DETAIL}/:id`,
     payload: { select: { approvals: true } },
@@ -44,10 +47,10 @@ export class VendorComponent implements OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
-  showAddLabel = "Add";
-  showEditLabel = "Edit";
-  showDeleteLabel = "Delete";
-  showViewLabel = "View";
+  showAddLabel = this.t('buttons.add', 'Add');
+  showEditLabel = this.t('buttons.edit', 'Edit');
+  showDeleteLabel = this.t('buttons.delete', 'Delete');
+  showViewLabel = this.t('buttons.view', 'View');
   moduleName = '';
   componentName = '';
   vendorTeam = false;
@@ -113,7 +116,7 @@ export class VendorComponent implements OnDestroy {
             attachments: true
           }
         },
-        vendorEquipments:{select:{serials:true, equipment:{select:{nameCode:true, id:true}}}},
+        vendorEquipments: { select: { serials: true, equipment: { select: { nameCode: true, id: true } } } },
       }
     };
   }
@@ -204,12 +207,12 @@ export class VendorComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['/masterData/account/vendor/vendor-form'], {
@@ -232,13 +235,13 @@ export class VendorComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one vendor to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectVendorToDelete', 'Please select at least one vendor to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} vendor(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteVendors', 'Are you sure you want to delete {count} vendor(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.accountService.deleteVendor(idArray).subscribe({

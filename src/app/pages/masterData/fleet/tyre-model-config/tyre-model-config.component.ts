@@ -7,6 +7,7 @@ import { ConfirmationService } from 'primeng/api';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, forkJoin } from 'rxjs';
 import { FleetService } from '../fleet.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-tyre-model-config',
@@ -24,6 +25,8 @@ export class TyreModelConfigComponent implements OnInit, OnDestroy {
   private fleetService = inject(FleetService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -126,7 +129,7 @@ export class TyreModelConfigComponent implements OnInit, OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -165,19 +168,19 @@ export class TyreModelConfigComponent implements OnInit, OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one record to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} Tyre Model Configuration record(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteTyreModelConfigs', 'Are you sure you want to delete {count} tyre model configuration(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         const deleteCalls = idArray.map((id: string) => this.fleetService.deleteTyreModelConfigure(id));
         forkJoin(deleteCalls).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Deleted successfully');
+            this.utilityService.showSuccess(this.t('common.deletedSuccessfully', 'Deleted successfully'));
             this.getData(this.lastPayload);
           },
           error: () => {

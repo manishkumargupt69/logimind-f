@@ -19,6 +19,7 @@ import { ProcurementService } from '../procurement.service';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { AuthService } from '@/pages/auth/auth.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 import { TripViewDialogComponent } from '@/pages/masterData/fleet/trip/trip-view-dialog/trip-view-dialog.component';
 
@@ -92,6 +93,8 @@ export class VendorPortalComponent {
   private destroy$ = new Subject<void>();
   private cdr = inject(ChangeDetectorRef);
   private authService = inject(AuthService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   @Input() responded: boolean = false;
 
@@ -195,7 +198,7 @@ export class VendorPortalComponent {
       this.targetTripId = tripId;
       this.showTripViewDialog = true;
     } else {
-      this.utilityService.showInfo('Trip Not found for this bid.');
+      this.utilityService.showInfo(this.t('errorMessages.tripNotFoundForBid', 'Trip Not found for this bid.'));
     }
   }
 
@@ -204,7 +207,7 @@ export class VendorPortalComponent {
     const bidSupplierId = row?.id;
 
     if (!bidSupplierId) {
-      this.utilityService.showInfo('No Bid Supplier found.');
+      this.utilityService.showInfo(this.t('errorMessages.noBidSupplierFound', 'No Bid Supplier found.'));
       return;
     }
 
@@ -213,8 +216,8 @@ export class VendorPortalComponent {
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to Interested in this Bid?`,
-      header: 'Interest Confirmation',
+      message: this.t('dialogs.confirmInterestedInBid', 'Are you sure you want to be interested in this bid?'),
+      header: this.t('dialogs.interestConfirmation', 'Interest Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         (this.process_Service['vendorVehicleBiddingShowInterest'] as CallableFunction)(
@@ -222,11 +225,11 @@ export class VendorPortalComponent {
           payload
         ).subscribe({
           next: (res: any) => {
-            this.utilityService.showSuccess(res?.message || 'Interest submitted successfully');
+            this.utilityService.showSuccess(res?.message || this.t('common.interestSubmittedSuccessfully', 'Interest submitted successfully'));
             this.getData(this.lastPayload);
           },
           error: (err: any) => {
-            this.utilityService.showError(err?.error?.message || 'Failed to submit');
+            this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToSubmit', 'Failed to submit'));
           }
         });
       },
@@ -418,7 +421,7 @@ export class VendorPortalComponent {
         this.cdr.detectChanges();
       },
       error: (err: any) => {
-        this.utilityService.showError(err?.error?.message || 'Failed to load bid details');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToLoadBidDetails', 'Failed to load bid details'));
         this.showBiddingTable = false;
       }
     });
@@ -430,7 +433,7 @@ export class VendorPortalComponent {
     const row = this.detailResponseItems[index];
 
     if (this.bidType === 'HANDLER') {
-      this.personsDialogTitle = `Handler Details — ${row.location || ''}`;
+      this.personsDialogTitle = `${this.t('label.handlerDetails', 'Handler Details')} — ${row.location || ''}`;
       const reqCount = row.handlerCount ?? 1;
       const existing = (row.handlers || []).map(h => ({ ...h }));
       while (existing.length < reqCount) {
@@ -438,7 +441,7 @@ export class VendorPortalComponent {
       }
       this.tempHandlers = existing.slice(0, reqCount);
     } else if (this.bidType === 'EQUIPMENT') {
-      this.personsDialogTitle = `Equipment Details — ${row.equipmentName || ''}`;
+      this.personsDialogTitle = `${this.t('label.equipmentDetails', 'Equipment Details')} — ${row.equipmentName || ''}`;
       const reqCount = row.quantity ?? 1;
       const existing = (row.equipments || []).map(e => ({ ...e }));
       while (existing.length < reqCount) {
@@ -589,7 +592,7 @@ export class VendorPortalComponent {
     const bidSupplierId = this.responseRow.id;
 
     if (!bidSupplierId) {
-      this.utilityService.showWarn('Bid supplier ID not found!');
+      this.utilityService.showWarn(this.t('errorMessages.bidSupplierIdNotFound', 'Bid supplier ID not found!'));
       return;
     }
 
@@ -658,13 +661,13 @@ export class VendorPortalComponent {
       payload
     ).subscribe({
       next: (res: any) => {
-        this.utilityService.showSuccess(res?.message || 'Response submitted successfully');
+        this.utilityService.showSuccess(res?.message || this.t('common.responseSubmittedSuccessfully', 'Response submitted successfully'));
         this.showResponseDialog = false;
         this.resetBiddingState();
         this.getData(this.lastPayload);
       },
       error: (err: any) => {
-        this.utilityService.showError(err?.error?.message || 'Failed to submit response');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToSubmitResponse', 'Failed to submit response'));
       }
     });
   }
@@ -809,11 +812,11 @@ export class VendorPortalComponent {
 
   getBidTypeLabel(): string {
     const labels: Record<string, string> = {
-      VEHICLE: 'Vehicle Bid',
-      HANDLER: 'Handler Bid',
-      EQUIPMENT: 'Equipment Bid',
-      GOODS_AND_SERVICES: 'GOODS_AND_SERVICES Bid',
+      VEHICLE: this.t('label.vehicleBid', 'Vehicle Bid'),
+      HANDLER: this.t('label.handlerBid', 'Handler Bid'),
+      EQUIPMENT: this.t('label.equipmentBid', 'Equipment Bid'),
+      GOODS_AND_SERVICES: this.t('label.goodsAndServicesBid', 'Goods and Services Bid'),
     };
-    return labels[this.bidType] || 'Bid';
+    return labels[this.bidType] || this.t('label.bid', 'Bid');
   }
 }

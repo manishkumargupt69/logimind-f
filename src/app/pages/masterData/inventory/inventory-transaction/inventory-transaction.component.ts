@@ -7,6 +7,7 @@ import { ConfirmationService } from 'primeng/api';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Subject, takeUntil } from 'rxjs';
 import { InventoryService } from '../inventory.service';
 
@@ -27,6 +28,8 @@ export class InventoryTransactionComponent implements OnDestroy {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
@@ -171,16 +174,20 @@ export class InventoryTransactionComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one row to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectInventoryTransactionToDelete', 'Please select at least one inventory transaction to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} transaction(s)?`,  // message updated
-      header: 'Delete Confirmation',
+      message: this.t(
+        'dialogs.confirmDeleteInventoryTransactions',
+        `Are you sure you want to delete ${idArray.length} transaction(s)?`,
+        { count: idArray.length }
+      ),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.inventoryService.deleteInventoryTransaction(idArray).subscribe({  // service method same
+        this.inventoryService.deleteInventoryTransaction(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
           }
