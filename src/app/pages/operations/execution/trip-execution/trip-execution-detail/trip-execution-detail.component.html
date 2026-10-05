@@ -257,6 +257,7 @@
             [severity]="isScanningActive() ? 'danger' : 'success'"
             [label]="isScanningActive() ? t('buttons.stopScanning', 'Stop Scanning') : t('buttons.startScanning', 'Start Scanning')"
             size="small"
+            [disabled]="!hasArrivedAtSegment()"
             (onClick)="toggleScanner()">
           </p-button>
 
@@ -277,14 +278,15 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 xl:grid-cols-2 gap-2 flex-1 min-h-0">
+      <div class="grid grid-cols-1 gap-2 flex-1 min-h-0" [ngClass]="(ghuPendingCollapsed() || ghuScannedCollapsed()) ? 'xl:grid-cols-1' : 'xl:grid-cols-2'">
         <!-- Pending Table (Left Column) -->
-        <div class="bg-white rounded-xl shadow-sm border border-blue-200 overflow-hidden flex flex-col min-h-0">
-          <div class="flex justify-between items-center p-3 border-b border-blue-100 bg-blue-50/50">
+        <div class="bg-white rounded-xl shadow-sm border border-blue-200 overflow-hidden flex flex-col" [ngClass]="ghuPendingCollapsed() ? 'h-auto flex-none' : 'min-h-0 flex-1'">
+          <div class="flex justify-between items-center p-3 border-b border-blue-100 bg-blue-50/50 cursor-pointer" (click)="ghuPendingCollapsed.set(!ghuPendingCollapsed())">
             <div class="flex items-center gap-3">
               <div class="text-blue-700">
                 <i class="pi pi-list text-2xl"></i>
               </div>
+              <i class="pi text-blue-700" [ngClass]="ghuPendingCollapsed() ? 'pi-chevron-right' : 'pi-chevron-down'"></i>
               <h3 class="text-sm font-bold text-blue-900 m-0">
                 <span>{{ t('label.pendingGhus', 'Pending GHUs') }}</span>
               </h3>
@@ -292,21 +294,22 @@
                 {{ filteredPendingGhuList.length }}
               </span>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2" (click)="$event.stopPropagation()">
               <p-button size="small" icon="pi pi-arrow-right" [label]="t('buttons.scan', 'Scan')"
-                (onClick)="moveSelectedToScanned()" [disabled]="selectedPendingGhus().size === 0">
+                (onClick)="moveSelectedToScanned()" [disabled]="!hasArrivedAtSegment() || selectedPendingGhus().size === 0">
               </p-button>
             </div>
           </div>
           
           <app-sortable-filter-table
+            *ngIf="!ghuPendingCollapsed()"
             class="compact-sft-table flex-1 min-h-0 flex flex-col [&>div.sft-container]:flex-1 [&>div.sft-container]:flex [&>div.sft-container]:flex-col [&_.sft-scroll]:flex-1 [&_.sft-scroll]:overflow-auto"
             styleClass="p-datatable-sm text-xs"
             [data]="filteredPendingGhuList"
             [columns]="ghuPendingColumns"
             [cellTemplates]="{'checkbox': pendingCheckboxTpl, 'ghuNameCode': ghuNameCodeTpl, 'ghuNumber': ghuNumberTpl, 'cnNumber': ghuCnNumberTpl}"
             [headerCheckboxState]="pendingGhuList().length > 0 && selectedPendingGhus().size === pendingGhuList().length"
-            [headerCheckboxDisabled]="pendingGhuList().length === 0"
+            [headerCheckboxDisabled]="!hasArrivedAtSegment() || pendingGhuList().length === 0"
             (headerCheckboxToggle)="onToggleAllPendingChange()"
             [paginator]="true"
             [download]="true"
@@ -319,18 +322,19 @@
           <!-- Cell Templates for Pending GHU -->
           <ng-template #pendingCheckboxTpl let-row>
             <div class="text-center">
-              <p-checkbox [binary]="true" [ngModel]="selectedPendingGhus().has(row.ghuNumber)" (onChange)="togglePendingGhu(row.ghuNumber, $event.checked)"></p-checkbox>
+              <p-checkbox [binary]="true" [ngModel]="selectedPendingGhus().has(row.ghuNumber)" (onChange)="togglePendingGhu(row.ghuNumber, $event.checked)" [disabled]="!hasArrivedAtSegment()"></p-checkbox>
             </div>
           </ng-template>
         </div>
 
         <!-- Scanned Table (Right Column) -->
-        <div class="bg-white rounded-xl shadow-sm border border-green-200 overflow-hidden flex flex-col min-h-0">
-          <div class="flex justify-between items-center p-3 border-b border-green-100 bg-green-50/50">
+        <div class="bg-white rounded-xl shadow-sm border border-green-200 overflow-hidden flex flex-col" [ngClass]="ghuScannedCollapsed() ? 'h-auto flex-none' : 'min-h-0 flex-1'">
+          <div class="flex justify-between items-center p-3 border-b border-green-100 bg-green-50/50 cursor-pointer" (click)="ghuScannedCollapsed.set(!ghuScannedCollapsed())">
             <div class="flex items-center gap-3">
               <div class="text-green-700">
                 <i class="pi pi-check-circle text-2xl"></i>
               </div>
+              <i class="pi text-green-700" [ngClass]="ghuScannedCollapsed() ? 'pi-chevron-right' : 'pi-chevron-down'"></i>
               <h3 class="text-sm font-bold text-green-900 m-0">
                 <span>{{ t('label.scannedGhus', 'Scanned GHUs') }}</span>
               </h3>
@@ -338,14 +342,15 @@
                 {{ filteredScannedGhuList.length }}
               </span>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2" (click)="$event.stopPropagation()">
               <p-button size="small" icon="pi pi-arrow-left" severity="warn" [label]="t('buttons.undoScan', 'Undo Scan')"
-                (onClick)="moveSelectedToPending()" [disabled]="selectedScannedGhus().size === 0">
+                (onClick)="moveSelectedToPending()" [disabled]="!hasArrivedAtSegment() || selectedScannedGhus().size === 0">
               </p-button>
             </div>
           </div>
           
           <app-sortable-filter-table
+            *ngIf="!ghuScannedCollapsed()"
             class="compact-sft-table flex-1 min-h-0 flex flex-col [&>div.sft-container]:flex-1 [&>div.sft-container]:flex [&>div.sft-container]:flex-col [&_.sft-scroll]:flex-1 [&_.sft-scroll]:overflow-auto"
             styleClass="p-datatable-sm text-xs"
             [data]="filteredScannedGhuList"
@@ -353,7 +358,7 @@
             [cellTemplates]="{'checkbox': scannedCheckboxTpl, 'ghuNameCode': ghuNameCodeTpl, 'ghuNumber': ghuNumberTpl, 'cnNumber': ghuCnNumberTpl}"
             [headerTemplates]="{'checkbox': scannedHeaderCheckboxTpl}"
             [headerCheckboxState]="getUnsavedScannedCount() > 0 && selectedScannedGhus().size === getUnsavedScannedCount()"
-            [headerCheckboxDisabled]="getUnsavedScannedCount() === 0"
+            [headerCheckboxDisabled]="!hasArrivedAtSegment() || getUnsavedScannedCount() === 0"
             (headerCheckboxToggle)="onToggleAllScannedChange()"
             [paginator]="true"
             [download]="true"
@@ -366,14 +371,14 @@
           <!-- Cell Templates for Scanned GHU -->
           <ng-template #scannedHeaderCheckboxTpl let-column>
             <div class="flex items-center pl-2 w-full" (click)="$event.stopPropagation()">
-              <p-checkbox [binary]="true" [ngModel]="getUnsavedScannedCount() > 0 && selectedScannedGhus().size === getUnsavedScannedCount()" (ngModelChange)="onToggleAllScannedChange()" [disabled]="getUnsavedScannedCount() === 0"></p-checkbox>
+              <p-checkbox [binary]="true" [ngModel]="getUnsavedScannedCount() > 0 && selectedScannedGhus().size === getUnsavedScannedCount()" (ngModelChange)="onToggleAllScannedChange()" [disabled]="!hasArrivedAtSegment() || getUnsavedScannedCount() === 0"></p-checkbox>
             </div>
           </ng-template>
           <ng-template #scannedCheckboxTpl let-row>
             <div class="flex items-center gap-2 pl-2">
-              <p-checkbox [binary]="true" [ngModel]="selectedScannedGhus().has(row.ghuNumber)" (onChange)="toggleScannedGhu(row.ghuNumber, $event.checked)" [disabled]="isCnSaved(row.cnNumber, ghuViewMode())"></p-checkbox>
+              <p-checkbox [binary]="true" [ngModel]="selectedScannedGhus().has(row.ghuNumber)" (onChange)="toggleScannedGhu(row.ghuNumber, $event.checked)" [disabled]="!hasArrivedAtSegment() || isCnSaved(row.cnNumber, ghuViewMode())"></p-checkbox>
               <button type="button" class="p-button p-component p-button-icon-only p-button-danger p-button-sm h-6 w-6"
-                [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" (click)="openDepsDialog(row.ghuNumber, row.cnNumber, 'Damage')">
+                [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" [disabled]="!hasArrivedAtSegment()" (click)="openDepsDialog(row.ghuNumber, row.cnNumber, 'Damage')">
                 <i class="p-button-icon pi pi-exclamation-triangle" style="font-size: 0.75rem;"></i>
               </button>
             </div>
