@@ -8,7 +8,7 @@ import { CommonModule } from '@angular/common';
 import { TextareaModule } from 'primeng/textarea';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { DatePickerModule } from 'primeng/datepicker';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { DialogModule } from 'primeng/dialog';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
@@ -111,6 +111,7 @@ export class StockTransferFormComponent implements OnInit {
 
     readonly translationService = inject(TranslationService);
     readonly t = this.translationService.translate.bind(this.translationService);
+    private activatedRoute = inject(ActivatedRoute);
 
     get lines(): FormArray {
         return this.stockTransferForm.get('lines') as FormArray;
@@ -120,9 +121,20 @@ export class StockTransferFormComponent implements OnInit {
         return this.isReadOnly || this.isDispatch || this.isReceive;
     }
 
+    get toStoreReadOnly(): boolean {
+        return this.isReadOnly || this.isDispatch;
+    }
+
     // ── Sortable-filter-table columns and data (cached to prevent change-detection lag) ──
     linesColumns: SortableFilterColumn[] = [];
     linesTableData: any[] = [];
+
+    getSerialNoHeader(): string {
+        const rawSerialHeader = this.t('label.serialNo', 'Serial No');
+        return (!rawSerialHeader || rawSerialHeader.startsWith('LABEL_') || rawSerialHeader === 'LABEL_SERIAL_NUMBER')
+            ? 'Serial No'
+            : rawSerialHeader;
+    }
 
     initColumns(): void {
         const cols: SortableFilterColumn[] = [
@@ -141,7 +153,7 @@ export class StockTransferFormComponent implements OnInit {
         if (this.isReceive) {
             cols.push({ key: 'receivedQty', header: this.t('label.receiveQty', 'Receive Qty') });
         }
-        cols.push({ key: 'serialNo', header: this.t('label.serialNo', 'Serial No') });
+        cols.push({ key: 'serialNo', header: this.getSerialNoHeader(), minWidth: '150px' });
         this.linesColumns = cols;
     }
 
@@ -189,10 +201,25 @@ export class StockTransferFormComponent implements OnInit {
 
         const navigation = (window as any).history.state;
         const info = navigation?.info;
-        if (info?.viewOnly) { this.isReadOnly = true; }
-        this.pageFrom = info?.mode || 'stockTransfer';
-        if (info?.mode === 'dispatch') { this.isDispatch = true; }
-        if (info?.mode === 'receive') { this.isReceive = true; }
+        if (info?.viewOnly || this.activatedRoute.snapshot.queryParamMap.get('viewOnly') === 'true') {
+            this.isReadOnly = true;
+        }
+
+        // Infer mode from current URL or navigation state info
+        const currentUrl = this.router.url.toLowerCase();
+        let mode = info?.mode;
+        if (!mode) {
+            if (currentUrl.includes('/dispatch-stn/') || currentUrl.includes('/dispatch')) {
+                mode = 'dispatch';
+            } else if (currentUrl.includes('/receive-stn/') || currentUrl.includes('/receive')) {
+                mode = 'receive';
+            } else {
+                mode = 'stockTransfer';
+            }
+        }
+        this.pageFrom = mode || 'stockTransfer';
+        if (this.pageFrom === 'dispatch') { this.isDispatch = true; }
+        if (this.pageFrom === 'receive') { this.isReceive = true; }
         if (this.isDispatch) { this.dispatchDate = this.dispatchDate ?? new Date(); }
         if (this.isReceive) { this.receiveDate = this.receiveDate ?? new Date(); }
         this.initColumns();
@@ -279,9 +306,21 @@ export class StockTransferFormComponent implements OnInit {
 
 
 
-        this.isEditMode = !!info?.initialValue?.id;
-        if (this.isEditMode) {
-            this.fetchAndPatchStockTransfer(info.initialValue.id);
+        if (info?.initialValue?.toLocationId) {
+            const locId = info.initialValue.toLocationId;
+            this.toStorePayload = { sortBy: 'storeName', sortOrder: 'asc', filters: { locationId: locId } };
+            if (info.initialValue.toStoreId) {
+                this.toStoreSelectedOption = {
+                    id: info.initialValue.toStoreId,
+                    storeName: info.initialValue.toStore?.storeName || info.initialValue.toStoreId
+                };
+            }
+        }
+
+        const transferId = info?.initialValue?.id || this.activatedRoute.snapshot.queryParamMap.get('id');
+        this.isEditMode = !!transferId;
+        if (this.isEditMode && transferId) {
+            this.fetchAndPatchStockTransfer(transferId);
         }
     }
 
@@ -343,6 +382,28 @@ export class StockTransferFormComponent implements OnInit {
         }
     }
 
+    /**
+     * Extracts serial numbers from InventoryTransaction where docType contains 'dispatch' (case-insensitive).
+     */
+    getDispatchedSerialsFromTransactions(data: any): Array<{ serialNo: string; itemId?: string }> {
+        if (!data || !Array.isArray(data.InventoryTransaction)) return [];
+        const serials: Array<{ serialNo: string; itemId?: string }> = [];
+        data.InventoryTransaction
+            .filter((tx: any) => tx.docType && String(tx.docType).toLowerCase().includes('dispatch'))
+            .forEach((tx: any) => {
+                if (Array.isArray(tx.inventoryTransactionSerial)) {
+                    tx.inventoryTransactionSerial.forEach((s: any) => {
+                        const sn = typeof s === 'object' ? s.serialNo : s;
+                        const itemId = typeof s === 'object' ? s.itemId : undefined;
+                        if (sn != null && String(sn).trim() !== '') {
+                            serials.push({ serialNo: String(sn).trim(), itemId });
+                        }
+                    });
+                }
+            });
+        return serials;
+    }
+
     fetchAndPatchStockTransfer(id: string): void {
         const functionToCall: any = {
             'dispatch': this.stockService.detailDispatchStockTransfer.bind(this.stockService),
@@ -353,6 +414,16 @@ export class StockTransferFormComponent implements OnInit {
         serviceFunction(id, {
             include: {
                 internalStockSerial: true,
+                InventoryTransaction: {
+                    select: {
+                        docType: true,
+                        inventoryTransactionSerial: {
+                            select: {
+                                serialNo: true
+                            }
+                        }
+                    }
+                },
                 'fromLocation': { 'select': { 'branchName': true, 'id': true, 'nameCode': true } },
                 'toLocation': { 'select': { 'branchName': true, 'id': true, 'nameCode': true } },
                 'fromStore': { 'select': { 'storeName': true, 'id': true } },
@@ -383,18 +454,22 @@ export class StockTransferFormComponent implements OnInit {
                     };
                     this.fromStorePayload = { sortBy: 'storeName', sortOrder: 'asc', filters: { locationId: data.fromLocationId } };
                 }
-                if (data.toLocationId) {
+                const toLocId = data.toLocationId || data.toLocation?.id;
+                if (toLocId) {
                     this.toLocationSelectedOption = {
-                        id: data.toLocationId,
-                        nameCode: data.toLocation?.nameCode || data.toLocation?.branchName || data.toLocationId
+                        id: toLocId,
+                        nameCode: data.toLocation?.nameCode || data.toLocation?.branchName || toLocId
                     };
-                    this.toStorePayload = { sortBy: 'storeName', sortOrder: 'asc', filters: { locationId: data.toLocationId } };
+                    this.toStorePayload = { sortBy: 'storeName', sortOrder: 'asc', filters: { locationId: toLocId } };
                 }
                 if (data.fromStoreId && data.fromStore) {
                     this.fromStoreSelectedOption = { id: data.fromStoreId, storeName: data.fromStore.storeName };
                 }
-                if (data.toStoreId && data.toStore) {
-                    this.toStoreSelectedOption = { id: data.toStoreId, storeName: data.toStore.storeName };
+                const toStId = data.toStoreId || data.toStore?.id;
+                if (toStId && data.toStore) {
+                    this.toStoreSelectedOption = { id: toStId, storeName: data.toStore.storeName || toStId };
+                } else if (toStId) {
+                    this.toStoreSelectedOption = { id: toStId, storeName: toStId };
                 }
                 if (data.itemGroupId && data.itemGroup) {
                     this.itemGroupSelectedOption = { id: data.itemGroupId, nameCode: data.itemGroup.nameCode };
@@ -428,13 +503,32 @@ export class StockTransferFormComponent implements OnInit {
                 if (dispatchDateValue) this.dispatchDate = dispatchDateValue as Date;
                 if (receiveDateValue) this.receiveDate = receiveDateValue as Date;
 
+                // Extract dispatch serial numbers from InventoryTransaction where docType contains 'dispatch'
+                const allDispatchSerials = this.getDispatchedSerialsFromTransactions(data);
+
                 // Patch lines — labels come directly from nested API includes
                 this.lines.clear();
+                let serialOffset = 0;
                 (data.lines || []).forEach((row: any, idx: number) => {
                     if ((!row.internalStockSerial || row.internalStockSerial.length === 0) && Array.isArray(data.internalStockSerial)) {
                         row.internalStockSerial = data.internalStockSerial.filter((s: any) =>
                             (s.internalStockLineId && s.internalStockLineId === row.id) || (s.itemId && s.itemId === row.itemId)
                         );
+                    }
+                    if (this.isReceive && allDispatchSerials.length > 0) {
+                        const matchingByItem = allDispatchSerials.filter(s => s.itemId && s.itemId === row.itemId);
+                        let lineSerials: string[] = [];
+                        if (matchingByItem.length > 0) {
+                            lineSerials = matchingByItem.map(s => s.serialNo);
+                        } else {
+                            const qty = row.dispatchedQty != null && Number(row.dispatchedQty) > 0
+                                ? Number(row.dispatchedQty)
+                                : allDispatchSerials.length;
+                            lineSerials = allDispatchSerials.slice(serialOffset, serialOffset + qty).map(s => s.serialNo);
+                            serialOffset += qty;
+                        }
+                        row.dispatchedSerialNo = lineSerials;
+                        row.serialNo = lineSerials;
                     }
                     this.lines.push(this.createStockTransferDetailFormGroup(row, idx));
                 });
@@ -463,6 +557,15 @@ export class StockTransferFormComponent implements OnInit {
             this.toStorePayload = { sortBy: 'storeName', sortOrder: 'asc', filters: { locationId: option.id } };
         }
         this.validateLocations();
+    }
+
+    onToStoreSelect(option: any): void {
+        this.toStoreSelectedOption = option ?? null;
+        if (option?.id) {
+            this.stockTransferForm.get('toStoreId')?.setValue(option.id);
+        } else {
+            this.stockTransferForm.get('toStoreId')?.setValue(null);
+        }
     }
 
     onItemGroupSelect(option: any): void {
@@ -506,12 +609,31 @@ export class StockTransferFormComponent implements OnInit {
         // KEY FIX: inventoryStatus.nameCode comes directly from the API include
         const inventoryStatusLabel = row.inventoryStatus?.nameCode || row.inventoryStatusLabel || '';
 
-        const serialArray = Array.isArray(row.internalStockSerial)
-            ? row.internalStockSerial.map((s: any) => typeof s === 'object' ? s.serialNo : s)
-            : (Array.isArray(row.serialNo) ? row.serialNo : []);
-        const dispatchedSerialArray = Array.isArray(row.internalStockSerial)
-            ? row.internalStockSerial.map((s: any) => typeof s === 'object' ? s.serialNo : s)
-            : (Array.isArray(row.dispatchedSerialNo) ? row.dispatchedSerialNo : []);
+        let serialArray: string[] = [];
+        let dispatchedSerialArray: string[] = [];
+
+        if (this.isReceive) {
+            // In receive mode: serials MUST come from dispatched serials (ISTN-DISPATCH transaction)
+            if (Array.isArray(row.dispatchedSerialNo) && row.dispatchedSerialNo.length > 0) {
+                dispatchedSerialArray = row.dispatchedSerialNo.map((s: any) => typeof s === 'object' ? s.serialNo : String(s).trim());
+            } else if (Array.isArray(row.serialNo) && row.serialNo.length > 0) {
+                dispatchedSerialArray = row.serialNo.map((s: any) => typeof s === 'object' ? s.serialNo : String(s).trim());
+            }
+            serialArray = Array.isArray(row.serialNo) && row.serialNo.length > 0
+                ? row.serialNo.map((s: any) => typeof s === 'object' ? s.serialNo : String(s).trim())
+                : [...dispatchedSerialArray];
+        } else {
+            serialArray = Array.isArray(row.internalStockSerial) && row.internalStockSerial.length > 0
+                ? row.internalStockSerial.map((s: any) => typeof s === 'object' ? s.serialNo : s)
+                : (Array.isArray(row.serialNo) ? row.serialNo : []);
+            dispatchedSerialArray = Array.isArray(row.dispatchedSerialNo) && row.dispatchedSerialNo.length > 0
+                ? row.dispatchedSerialNo.map((s: any) => typeof s === 'object' ? s.serialNo : s)
+                : (Array.isArray(row.internalStockSerial) ? row.internalStockSerial.map((s: any) => typeof s === 'object' ? s.serialNo : s) : []);
+        }
+
+        const initialReceivedQty = (this.isReceive && (!row.receivedQty || Number(row.receivedQty) === 0) && row.dispatchedQty != null)
+            ? Number(row.dispatchedQty)
+            : (row.receivedQty ?? null);
 
         return this.fb.group({
             id: row.id ?? null,
@@ -529,7 +651,7 @@ export class StockTransferFormComponent implements OnInit {
             availableQty: row.availableQty ?? null,
             requestedQty: row.requestedQty ?? null,
             dispatchedQty: row.dispatchedQty ?? null,
-            receivedQty: row.receivedQty ?? null,
+            receivedQty: initialReceivedQty,
             serialNo: [serialArray],
             dispatchedSerialNo: [dispatchedSerialArray],
             internalStockSerial: [row.internalStockSerial || []]
@@ -705,6 +827,11 @@ export class StockTransferFormComponent implements OnInit {
     }
 
     onCancel(): void {
+        const returnUrl = (window as any).history.state?.info?.returnUrl;
+        if (returnUrl) {
+            this.router.navigateByUrl(returnUrl);
+            return;
+        }
         if (this.isReceive) {
             this.router.navigate(['/inventory/stock-transfer/receive-stn']);
         } else if (this.isDispatch) {
@@ -870,6 +997,11 @@ export class StockTransferFormComponent implements OnInit {
         const info = (window as any).history.state?.info;
         const originalLines = info?.initialValue?.lines || [];
         const uiLines = this.lines.value;
+        const toStoreId = this.stockTransferForm.get('toStoreId')?.value;
+        if (!toStoreId) {
+            this.utilityService.showWarn(this.t('errorMessages.selectToStore', 'Please select a To Store before receiving.'));
+            return;
+        }
         for (let i = 0; i < this.lines.length; i++) {
             const row = this.lines.at(i).value;
             const dispQty = row.dispatchedQty != null && row.dispatchedQty !== '' ? Number(row.dispatchedQty) : 0;
@@ -926,7 +1058,8 @@ export class StockTransferFormComponent implements OnInit {
         }
         const payload: any = {
             receiveDate: this.formatDateToISO(this.receiveDate ?? new Date()),
-            lines: cleanedLines
+            toStoreId,
+            lines: cleanedLines.map((l: any) => ({ ...l, toStoreId: l.toStoreId || toStoreId }))
         };
         const id = info?.initialValue?.id;
         if (!id) return;

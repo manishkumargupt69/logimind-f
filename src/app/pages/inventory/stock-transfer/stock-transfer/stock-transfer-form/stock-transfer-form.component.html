@@ -63,11 +63,20 @@
 
     <!-- To Store -->
     <div class="col-span-3 form-field">
-      <label for="toStoreId" class="form-label">{{ t('label.toStore', 'To Store') }}</label>
-      <app-lazy-dropdown id="toStoreId" [endpoint]="storeEndpoint" [payload]="toStorePayload" optionLabel="storeName"
-        optionValue="id" labelField="storeName" [placeholder]="t('placeholder.selectToStore', 'Select to store')"
-        [readonly]="headerReadOnly" [disabled]="headerReadOnly" [selectedOptionData]="toStoreSelectedOption"
-        formControlName="toStoreId">
+      <label for="toStoreId" class="form-label">{{ t('label.toStore', 'To Store') }} <span *ngIf="isReceive" style="color: black">*</span></label>
+      <app-lazy-dropdown
+        id="toStoreId"
+        [endpoint]="storeEndpoint"
+        [payload]="toStorePayload"
+        optionLabel="storeName"
+        optionValue="id"
+        labelField="storeName"
+        [placeholder]="t('placeholder.selectToStore', 'Select to store')"
+        [readonly]="toStoreReadOnly"
+        [disabled]="toStoreReadOnly"
+        [selectedOptionData]="toStoreSelectedOption"
+        formControlName="toStoreId"
+        (optionSelect)="onToStoreSelect($event)">
       </app-lazy-dropdown>
     </div>
 
@@ -208,9 +217,13 @@
 
       <ng-template #serialNoTpl let-row>
         <ng-container *ngIf="isSerialRequired(getLineControl(row))">
-          <button pButton type="button" class="p-button p-button-sm p-button-info" (click)="openSerialDialog(row._idx)"
+          <button pButton type="button" class="p-button p-button-sm p-button-info serial-action-btn"
+            (click)="openSerialDialog(row._idx)"
             [disabled]="!(isDispatch ? getLineControl(row).get('dispatchedQty')?.value : (isReceive ? getLineControl(row).get('receivedQty')?.value : getLineControl(row).get('requestedQty')?.value))">
-            {{ t('buttons.addSerialNumbers', 'Add Serial Numbers') }}
+            <i class="pi pi-list mr-1"></i>
+            {{ (getLineControl(row).get('serialNo')?.value?.length > 0)
+                ? (isReadOnly ? t('buttons.viewSerials', 'View Serials') : t('buttons.editSerials', 'Edit Serials'))
+                : t('buttons.addSerials', 'Add Serials') }}
           </button>
           <div
             *ngIf="getLineControl(row).get('serialNo')?.value && getLineControl(row).get('serialNo')?.value.length > 0"
@@ -245,9 +258,24 @@
         </div>
       </ng-template>
 
-      <app-sortable-filter-table [data]="linesTableData" [columns]="linesColumns" [rowsVisible]="8"
+      <!-- Header template for serialNo to guarantee clean display even if cached data has LABEL_SERIAL_NUMBER -->
+      <ng-template #serialNoHeaderTpl let-column>
+        <span class="sft-th-label" [title]="getSerialNoHeader()">
+          {{ getSerialNoHeader() }}
+        </span>
+      </ng-template>
+
+      <app-sortable-filter-table
+        [data]="linesTableData"
+        [columns]="linesColumns"
+        [rowsVisible]="8"
         [actionTemplate]="!isDispatch && !isReceive && !isReadOnly ? actionTpl : null"
-        [actionHeader]="t('label.actions', 'Actions')" [frozenActionColumn]="true" [cellTemplates]="{
+        [actionHeader]="t('label.actions', 'Actions')"
+        [frozenActionColumn]="true"
+        [headerTemplates]="{
+        serialNo: serialNoHeaderTpl
+        }"
+        [cellTemplates]="{
         dispatchedQty: dispatchedQtyTpl,
         receivedQty: receivedQtyTpl,
         serialNo: serialNoTpl
@@ -257,8 +285,13 @@
   </div>
 
   <div *ngIf="serialDialogVisible" class="modal-backdrop">
-    <app-serial-no-dialog [visible]="serialDialogVisible" [title]="t('dialogs.addSerialNumbers', 'Add Serial Numbers')"
-      [serialQty]="serialQty" [initialSerials]="initialSerials" [readonly]="isReadOnly" (onClose)="closeSerialDialog()"
+    <app-serial-no-dialog
+      [visible]="serialDialogVisible"
+      [title]="(initialSerials && initialSerials.length > 0) ? (isReadOnly ? t('dialogs.viewSerialNumbers', 'View Serial Numbers') : t('dialogs.editSerialNumbers', 'Edit Serial Numbers')) : t('dialogs.addSerialNumbers', 'Add Serial Numbers')"
+      [serialQty]="serialQty"
+      [initialSerials]="initialSerials"
+      [readonly]="isReadOnly"
+      (onClose)="closeSerialDialog()"
       (onSave)="saveSerials($event)">
     </app-serial-no-dialog>
   </div>
