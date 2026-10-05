@@ -187,7 +187,9 @@
       <div class="flex-1 overflow-hidden flex flex-col min-h-0 p-3 bg-gray-50/50">
         <div *ngIf="selectedSegment() as currentSeg" class="flex flex-col flex-1 min-h-0">
           <!-- CN Wise View Table -->
-          <div *ngIf="selectedViewMode() === 'CN'" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col flex-1 min-h-0">
+          <div *ngIf="selectedViewMode() === 'CN'" class="flex gap-2 flex-1 min-h-0">
+            <!-- CN List Side -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col flex-1 min-h-0 transition-all duration-300">
 
       <app-sortable-filter-table
         class="compact-sft-table flex-1 min-h-0 flex flex-col [&>div.sft-container]:flex-1 [&>div.sft-container]:flex [&>div.sft-container]:flex-col [&_.sft-scroll]:flex-1 [&_.sft-scroll]:overflow-auto"
@@ -196,14 +198,55 @@
         [columns]="cnColumns"
         [actionTemplate]="cnActionTpl"
         [actionHeader]="t('label.actions', 'Actions')"
-        [cellTemplates]="{'sequence': cnSequenceTpl, 'cnNumber': cnNumberTpl, 'ghuName': cnGhuNameTpl, 'ghuSl': cnGhuSlTpl}"
-        [paginator]="true"
-        [download]="true"
+        [cellTemplates]="{'sequence': cnSequenceTpl, 'cnNumber': cnNumberTpl}"
+        [rowClickable]="true"
+        (rowClick)="onCnRowClick($event)"
+        [paginator]="false"
+        [download]="false"
         [exportFileName]="'cn-details-export'"
-        [rows]="5"
-        [rowsPerPageOptions]="[5, 10, 20]"
         [emptyMessage]="t('empty.cns', 'No CNs found for this location.')">
       </app-sortable-filter-table>
+            </div>
+            
+            <!-- Right Pane for GHU Details & POD Info -->
+            <div *ngIf="selectedCnForRightPane() as selectedCn" class="w-[350px] bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col min-h-0 transition-all duration-300">
+              <div class="p-3 border-b border-gray-200 bg-gray-50 flex justify-between items-start">
+                <div class="flex items-center gap-1">
+                  <h3 class="font-bold text-gray-800 text-sm m-0">{{ t('label.ghuDetails', 'GHU Details') }}</h3>
+                  <span class="text-sm font-medium text-gray-600">({{ t('label.cn', 'CN') }}: <span class="text-blue-700">{{ getConsignmentNumber(selectedCn) }}</span>)</span>
+                </div>
+              </div>
+              <div class="flex-1 overflow-auto p-2">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr class="bg-gray-100 border-b border-gray-200">
+                      <th class="p-2 font-semibold text-gray-700">{{ t('label.ghuName', 'GHU Name') }}</th>
+                      <th class="p-2 font-semibold text-gray-700">{{ t('label.ghuNumber', 'GHU #') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let ghu of getGhuObjectsForConsignment(selectedCn, currentSeg)" class="border-b border-gray-100 hover:bg-gray-50">
+                      <td class="p-2 text-gray-800">{{ ghu.nameCode || ghu.name || '-' }}</td>
+                      <td class="p-2 text-gray-600">{{ ghu.number || '-' }}</td>
+                    </tr>
+                    <tr *ngIf="getGhuObjectsForConsignment(selectedCn, currentSeg).length === 0">
+                      <td colspan="2" class="p-4 text-center text-gray-500">{{ t('empty.ghus', 'No GHUs found for this CN.') }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="p-3 border-t border-gray-200 bg-gray-50 flex flex-col gap-2 mt-auto">
+                <div class="flex justify-between items-center text-sm">
+                  <span class="text-gray-600 font-medium">{{ t('label.podStatus', 'POD Status') }}:</span>
+                  <p-tag [severity]="isPodSubmittedForCn(selectedCn, currentSeg) ? 'success' : 'warn'" [value]="isPodSubmittedForCn(selectedCn, currentSeg) ? t('label.submitted', 'Submitted') : t('label.pending', 'Pending')"></p-tag>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                  <span class="text-gray-600 font-medium">{{ t('label.podDoc', 'POD Doc') }}:</span>
+                  <i *ngIf="isPodSubmittedForCn(selectedCn, currentSeg)" class="pi pi-file-check text-green-600 text-lg" [pTooltip]="t('label.documentUploaded', 'Document Uploaded')"></i>
+                  <span *ngIf="!isPodSubmittedForCn(selectedCn, currentSeg)" class="text-gray-400 font-bold">-</span>
+                </div>
+              </div>
+            </div>
 
       <!-- Cell Templates for CN View -->
       <ng-template #cnSequenceTpl let-row let-i="rowIndex">
@@ -211,17 +254,6 @@
       </ng-template>
       <ng-template #cnNumberTpl let-row>
         <span class="font-medium text-blue-700">{{ getConsignmentNumber(row) }}</span>
-      </ng-template>
-
-      <ng-template #cnGhuNameTpl let-row>
-        <span class="text-sm text-gray-700 font-medium">
-          {{ getGhuNamesForConsignment(row, currentSeg).join(', ') || '-' }}
-        </span>
-      </ng-template>
-      <ng-template #cnGhuSlTpl let-row>
-        <span class="text-sm text-gray-600">
-          {{ getGhuSerialsForConsignment(row, currentSeg).join(', ') || '-' }}
-        </span>
       </ng-template>
       
       <!-- Action Template for CN View -->

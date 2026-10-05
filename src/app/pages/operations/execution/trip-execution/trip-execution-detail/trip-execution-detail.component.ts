@@ -269,7 +269,15 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   vehicleBalanceItems = signal<any[]>([]);
   showMapViewDialog = signal<boolean>(false);
   showLeftPane = signal<boolean>(true);
+  selectedCnForRightPane = signal<any>(null);
 
+  closeRightPane() {
+    this.selectedCnForRightPane.set(null);
+  }
+
+  onCnRowClick(row: any) {
+    this.selectedCnForRightPane.set(row);
+  }
   isScanningActive = signal<boolean>(false);
   scannerStatus = signal<'Stopped' | 'Ready' | 'Processing'>('Stopped');
   isScannerAttached = signal<boolean>(false);
@@ -282,9 +290,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   // --- New Table Columns ---
   cnColumns: SortableFilterColumn[] = [
     { key: 'sequence', header: '#', minWidth: '60px', align: 'center', sortable: false, filterable: false },
-    { key: 'cnNumber', header: 'CN Number', minWidth: '120px' },
-    { key: 'ghuName', header: 'GHU Name', minWidth: '200px' },
-    { key: 'ghuSl', header: 'GHU #', minWidth: '150px' }
+    { key: 'cnNumber', header: 'CN Number', minWidth: '120px' }
   ];
 
   ghuPendingColumns: SortableFilterColumn[] = [
@@ -965,8 +971,16 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       } else if (Array.isArray(foundOpt.segment.unloadCns) && foundOpt.segment.unloadCns.length > 0) {
         this.ghuViewMode.set('UNLOAD');
       }
+      
+      const cns = this.currentSegmentCnList;
+      if (cns.length > 0) {
+        this.selectedCnForRightPane.set(cns[0]);
+      } else {
+        this.selectedCnForRightPane.set(null);
+      }
     } else {
       this.selectedSegment.set(null);
+      this.selectedCnForRightPane.set(null);
     }
     this.cdr.markForCheck();
   }
@@ -977,6 +991,12 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       return;
     }
     this.selectedViewMode.set(mode);
+    if (mode === 'CN') {
+      const cns = this.currentSegmentCnList;
+      if (cns.length > 0 && !this.selectedCnForRightPane()) {
+        this.selectedCnForRightPane.set(cns[0]);
+      }
+    }
   }
 
   onGhuViewModeChange(mode: 'LOAD' | 'UNLOAD' | null): void {
