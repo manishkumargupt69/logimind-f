@@ -1,76 +1,56 @@
 <p-confirmDialog [style]="{ width: '450px' }" appendTo="body"></p-confirmDialog>
 
-<div class="p-2 space-y-3">
+<div class="p-2 h-[calc(100vh-120px)] flex flex-col">
   <!-- Header / Top Bar -->
-  <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-    <div class="flex items-center gap-4">
-      <div class="p-3 bg-green-100 rounded-lg text-green-700 flex items-center justify-center cursor-pointer"
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-2 pb-2 border-b border-gray-200">
+    <div class="flex items-center gap-3">
+      <!-- Toggle Left Pane Button -->
+      <p-button icon="pi pi-bars" styleClass="p-button-text p-button-sm text-gray-600 p-0 m-0 w-8 h-8" (onClick)="toggleLeftPane()" [pTooltip]="t('buttons.toggleSidebar', 'Toggle Sidebar')"></p-button>
+
+      <div class="p-2 bg-green-100 rounded-lg text-green-700 flex items-center justify-center cursor-pointer"
            (click)="openVehicleBalance()"
            [pTooltip]="t('buttons.vehicleBalance', 'Vehicle Balance')">
-        <i class="pi pi-truck text-2xl"></i>
+        <i class="pi pi-truck text-xl"></i>
       </div>
       <div>
-        <h2 class="text-xl font-bold text-gray-800 m-0">
+        <h2 class="text-lg font-bold text-gray-800 m-0">
           {{ selectedTrip?.tripNumber || '-' }}
         </h2>
+      </div>
+
+      <!-- Overall Progress -->
+      <div class="flex flex-col ml-3">
+        <span class="text-[10px] font-semibold text-gray-500 uppercase">{{ t('label.tripProgress', 'Trip Progress') }}</span>
+        <div class="flex items-center gap-2">
+           <p-progressBar [value]="tripProgressPercentage" [showValue]="false" styleClass="w-24 h-1.5"></p-progressBar>
+           <span class="text-xs font-bold text-gray-700">{{completedPointsCount}}/{{totalPointsCount}} ({{tripProgressPercentage}}%)</span>
+        </div>
+      </div>
+      <!-- Point Summary (CN & GHU count) -->
+      <div class="flex flex-col ml-3 border-l pl-3 border-gray-300" *ngIf="selectedSegment()">
+        <span class="text-[10px] font-semibold text-gray-500 uppercase">{{ t('label.pointSummary', 'Point Summary') }}</span>
+        <span class="text-xs font-bold text-gray-700">
+           {{totalCnAtPoint}} {{ t('label.cns', 'CNs') }} | {{totalGhuAtPoint}} {{ t('label.ghus', 'GHUs') }}
+        </span>
       </div>
     </div>
 
     <!-- Top Action Controls -->
-    <div class="flex flex-wrap items-center gap-3">
-      <!-- Location Dropdown -->
-      <div class="flex items-center gap-2">
-        <label class="text-sm font-semibold text-gray-700">{{ t('label.location', 'Location') }}</label>
-        <p-dropdown
-          [options]="locationOptions"
-          [(ngModel)]="selectedLocation"
-          (onChange)="onLocationSelect($event.value)"
-          optionLabel="label"
-          optionValue="value"
-          optionDisabled="disabled"
-          placeholder="Select Location"
-          styleClass="w-56 p-inputtext-sm rounded-lg">
-        </p-dropdown>
-      </div>
-
-      <!-- Top Arrive & Departure Buttons Next to Location Dropdown -->
-      <div class="flex items-center gap-2" *ngIf="selectedSegment() as currentSeg">
-        <p-button
-          *ngIf="isSegmentActionVisible(currentSeg, 'ARRIVE', currentSegmentRowIndex)"
-          size="small"
-          icon="pi pi-map-marker"
-          severity="success"
-          [label]="t('buttons.arrive', 'Arrive')"
-          [disabled]="loadingTrip() || loading()"
-          (onClick)="openTripExecutionActionDialog(currentSeg, 'ARRIVE')">
-        </p-button>
-        <p-button
-          *ngIf="isSegmentActionVisible(currentSeg, 'DEPARTURE', currentSegmentRowIndex)"
-          size="small"
-          icon="pi pi-send"
-          severity="info"
-          [label]="t('buttons.departure', 'Departure')"
-
-          [pTooltip]="getDepartureTooltip(currentSeg)"
-          [disabled]="isDepartureDisabled(currentSeg) || loadingTrip() || loading()"
-          (onClick)="openTripExecutionActionDialog(currentSeg, 'DEPARTURE')">
-        </p-button>
-        <p-button
-          *ngIf="isSkipVisible(currentSeg, currentSegmentRowIndex)"
-          size="small"
-          icon="pi pi-forward"
-          severity="warn"
-          [label]="t('buttons.skip', 'Skip')"
-          [disabled]="loadingTrip() || loading()"
-          (onClick)="openSkipDialog(currentSeg)">
-        </p-button>
-      </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Map View Button -->
+      <p-button
+        icon="pi pi-map"
+        [label]="t('buttons.mapView', 'Map View')"
+        styleClass="p-button-outlined p-button-info p-button-sm text-xs"
+        pTooltip="View Points on Map"
+        (onClick)="openMapView()">
+      </p-button>
 
       <!-- Dispatched History Button -->
       <p-button
         icon="pi pi-history"
         [label]="t('buttons.history', 'History')"
-        styleClass="p-button-outlined p-button-secondary p-button-sm"
+        styleClass="p-button-outlined p-button-secondary p-button-sm text-xs"
         pTooltip="View Dispatched / Departed History"
         (onClick)="openHistoryDialog()">
       </p-button>
@@ -80,19 +60,19 @@
         *ngIf="!isTripReachedLastDestination"
         icon="pi pi-sort-alt"
         [label]="t('buttons.transhipment', 'Transhipment')"
-        styleClass="p-button-outlined p-button-secondary p-button-sm"
+        styleClass="p-button-outlined p-button-secondary p-button-sm text-xs"
         pTooltip="Trip Transhipment"
         [disabled]="loadingTrip() || loading()"
         (onClick)="openTranshipmentDialog()">
       </p-button>
 
       <!-- View Mode Toggle (CN Wise vs GHU Wise) -->
-      <div class="flex items-center gap-1 border-l pl-3">
+      <div class="flex items-center gap-1 border-l pl-2">
         <p-button
           [label]="selectedViewMode() === 'CN' ? t('buttons.ghuWise', 'GHU Wise') : t('buttons.cnWise', 'CN Wise')"
           [icon]="selectedViewMode() === 'CN' ? 'pi pi-box' : 'pi pi-list'"
           size="small"
-          styleClass="p-button-sm p-button-outlined"
+          styleClass="p-button-sm p-button-outlined text-xs"
           (onClick)="onViewModeChange(selectedViewMode() === 'CN' ? 'GHU' : 'CN')">
         </p-button>
       </div>
@@ -100,16 +80,100 @@
   </div>
 
   <!-- Loading State -->
-  <div *ngIf="loadingTrip()" class="flex justify-center p-8 text-gray-500">
+  <div *ngIf="loadingTrip()" class="flex justify-center p-8 text-gray-500 flex-1">
     <i class="pi pi-spin pi-spinner text-2xl mr-2"></i> {{ t('label.loading', 'Loading Trip Execution details...') }}
   </div>
 
-  <!-- Main Table Content -->
-  <div *ngIf="!loadingTrip() && selectedSegment() as currentSeg">
-    <!-- CN Wise View Table -->
-    <div *ngIf="selectedViewMode() === 'CN'" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+  <!-- Main Layout -->
+  <div *ngIf="!loadingTrip()" class="flex-1 min-h-0 flex gap-2 pb-2 overflow-hidden w-full">
+    
+    <!-- LEFT SIDE: Fixed List of Locations -->
+    <div class="h-full bg-white border border-gray-200 rounded-lg shadow-sm flex flex-col overflow-hidden resize-x relative transition-all duration-300" 
+         [ngClass]="showLeftPane() ? 'w-[250px] min-w-[200px] max-w-[50%]' : 'w-0 min-w-0 border-none opacity-0'">
+      <div *ngIf="showLeftPane()" class="flex flex-col w-full h-full min-w-[200px]">
+        <div class="p-2 bg-gray-50 border-b border-gray-200 sticky top-0 z-10 flex justify-between items-center">
+          <span class="font-bold text-xs text-gray-700 uppercase">{{ t('label.locations', 'Locations') }}</span>
+          <p-button icon="pi pi-times" styleClass="p-button-text p-button-rounded p-button-sm p-0 w-6 h-6 text-gray-400" (onClick)="toggleLeftPane()"></p-button>
+        </div>
+        <div class="flex-col overflow-y-auto overflow-x-hidden flex-1 hide-scrollbar">
+          <div *ngFor="let opt of locationOptions; let idx = index" 
+               class="p-2 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors relative"
+               [ngClass]="{
+                 'bg-blue-50 border-l-4 border-l-blue-600': selectedLocation === opt.value,
+                 'opacity-70': !isCurrentLocation(idx)
+               }"
+               (click)="onLocationSelect(opt.value)">
+             <div class="flex items-start gap-2">
+               <div class="mt-0.5 rounded-full w-4 h-4 flex items-center justify-center text-[9px] font-bold text-white flex-shrink-0"
+                    [ngClass]="getLocationStatusColorClass(idx)">
+                 {{getPointLabel(idx)}}
+               </div>
+               <div class="flex flex-col flex-1 min-w-0 hide-scrollbar overflow-x-auto">
+                 <span class="font-semibold text-xs text-gray-800 whitespace-nowrap" [title]="opt.segment.location || getRouteSegmentName(opt.segment)" [ngClass]="{'text-blue-800': selectedLocation === opt.value}">{{opt.segment.location || getRouteSegmentName(opt.segment)}}</span>
+                 <span *ngIf="isCurrentLocation(idx)" class="text-[10px] font-medium text-blue-600 mt-0.5">{{ t('label.currentLocation', 'Current Location') }}</span>
+                 <span *ngIf="isCompletedLocation(idx)" class="text-[10px] font-medium text-green-600 mt-0.5">{{ t('label.completed', 'Completed') }}</span>
+                 <span *ngIf="isPendingLocation(idx) && !isCurrentLocation(idx)" class="text-[10px] font-medium text-gray-500 mt-0.5">{{ t('label.pending', 'Pending') }}</span>
+               </div>
+             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: Main Table Content & Actions -->
+    <div class="flex-1 min-w-0 h-full bg-white border border-gray-200 rounded-lg shadow-sm flex flex-col overflow-hidden">
+            
+            <!-- Top Action Controls for Current Segment -->
+            <div class="p-2 bg-gray-50 border-b border-gray-200 flex justify-between items-center flex-wrap gap-2">
+               <span class="font-bold text-gray-800 text-sm">{{ selectedLocationLabel }}</span>
+         
+         <div class="flex items-center gap-2" *ngIf="selectedSegment() as currentSeg">
+           <ng-container *ngIf="isCurrentLocationSelected()">
+             <p-button
+               *ngIf="isSegmentActionVisible(currentSeg, 'ARRIVE', currentSegmentRowIndex)"
+               size="small"
+               icon="pi pi-map-marker"
+               severity="success"
+               [label]="t('buttons.arrive', 'Arrive')"
+               [disabled]="loadingTrip() || loading()"
+               (onClick)="openTripExecutionActionDialog(currentSeg, 'ARRIVE')">
+             </p-button>
+             <p-button
+               *ngIf="isSegmentActionVisible(currentSeg, 'DEPARTURE', currentSegmentRowIndex)"
+               size="small"
+               icon="pi pi-send"
+               severity="info"
+               [label]="t('buttons.departure', 'Departure')"
+               [pTooltip]="getDepartureTooltip(currentSeg)"
+               [disabled]="isDepartureDisabled(currentSeg) || loadingTrip() || loading()"
+               (onClick)="openTripExecutionActionDialog(currentSeg, 'DEPARTURE')">
+             </p-button>
+             <p-button
+               *ngIf="isSkipVisible(currentSeg, currentSegmentRowIndex)"
+               size="small"
+               icon="pi pi-forward"
+               severity="warn"
+               [label]="t('buttons.skip', 'Skip')"
+               [disabled]="loadingTrip() || loading()"
+               (onClick)="openSkipDialog(currentSeg)">
+             </p-button>
+           </ng-container>
+           
+           <span *ngIf="!isCurrentLocationSelected()" class="text-xs text-orange-600 bg-orange-100 px-2 py-1 rounded font-semibold border border-orange-200">
+             {{ t('info.actionsOnlyCurrentLocation', 'Actions only available for current location') }}
+           </span>
+         </div>
+      </div>
+
+      <!-- Scrollable Content Area -->
+      <div class="flex-1 overflow-hidden flex flex-col min-h-0 p-3 bg-gray-50/50">
+        <div *ngIf="selectedSegment() as currentSeg" class="flex flex-col flex-1 min-h-0">
+          <!-- CN Wise View Table -->
+          <div *ngIf="selectedViewMode() === 'CN'" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col flex-1 min-h-0">
 
       <app-sortable-filter-table
+        class="compact-sft-table flex-1 min-h-0 flex flex-col [&>div.sft-container]:flex-1 [&>div.sft-container]:flex [&>div.sft-container]:flex-col [&_.sft-scroll]:flex-1 [&_.sft-scroll]:overflow-auto"
+        styleClass="p-datatable-sm text-xs"
         [data]="filteredSegmentCnList"
         [columns]="cnColumns"
         [actionTemplate]="cnActionTpl"
@@ -118,8 +182,8 @@
         [paginator]="true"
         [download]="true"
         [exportFileName]="'cn-details-export'"
-        [rows]="10"
-        [rowsPerPageOptions]="[10, 20, 50]"
+        [rows]="5"
+        [rowsPerPageOptions]="[5, 10, 20]"
         [emptyMessage]="t('empty.cns', 'No CNs found for this location.')">
       </app-sortable-filter-table>
 
@@ -183,7 +247,7 @@
     </div>
 
     <!-- GHU Wise View Tables -->
-    <div *ngIf="selectedViewMode() === 'GHU'" class="flex flex-col gap-3">
+    <div *ngIf="selectedViewMode() === 'GHU'" class="flex flex-col gap-2 flex-1 min-h-0">
       
       <!-- GHU Mode Toggle & Scanner Controls -->
       <div class="flex flex-wrap items-center justify-between gap-4 mb-2">
@@ -213,30 +277,31 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 xl:grid-cols-2 gap-2">
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-2 flex-1 min-h-0">
         <!-- Pending Table (Left Column) -->
-        <div class="bg-white rounded-xl shadow-sm border border-blue-200 overflow-hidden flex flex-col">
+        <div class="bg-white rounded-xl shadow-sm border border-blue-200 overflow-hidden flex flex-col min-h-0">
           <div class="flex justify-between items-center p-3 border-b border-blue-100 bg-blue-50/50">
             <div class="flex items-center gap-3">
               <div class="text-blue-700">
                 <i class="pi pi-list text-2xl"></i>
               </div>
-              <h3 class="text-lg font-bold text-blue-900 m-0">
-                <span *ngIf="ghuViewMode() === 'LOAD'">{{ t('label.loadPendingGhus', 'Load Pending GHUs') }}</span>
-                <span *ngIf="ghuViewMode() === 'UNLOAD'">{{ t('label.unloadPendingGhus', 'Unload Pending GHUs') }}</span>
+              <h3 class="text-sm font-bold text-blue-900 m-0">
+                <span>{{ t('label.pendingGhus', 'Pending GHUs') }}</span>
               </h3>
               <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-1 rounded-full">
                 {{ filteredPendingGhuList.length }}
               </span>
             </div>
             <div class="flex items-center gap-2">
-              <p-button size="small" icon="pi pi-arrow-right" [label]="t('buttons.scanSelected', 'Scan Selected')"
+              <p-button size="small" icon="pi pi-arrow-right" [label]="t('buttons.scan', 'Scan')"
                 (onClick)="moveSelectedToScanned()" [disabled]="selectedPendingGhus().size === 0">
               </p-button>
             </div>
           </div>
           
           <app-sortable-filter-table
+            class="compact-sft-table flex-1 min-h-0 flex flex-col [&>div.sft-container]:flex-1 [&>div.sft-container]:flex [&>div.sft-container]:flex-col [&_.sft-scroll]:flex-1 [&_.sft-scroll]:overflow-auto"
+            styleClass="p-datatable-sm text-xs"
             [data]="filteredPendingGhuList"
             [columns]="ghuPendingColumns"
             [cellTemplates]="{'checkbox': pendingCheckboxTpl, 'ghuNameCode': ghuNameCodeTpl, 'ghuNumber': ghuNumberTpl, 'cnNumber': ghuCnNumberTpl}"
@@ -246,8 +311,8 @@
             [paginator]="true"
             [download]="true"
             [exportFileName]="'pending-ghu-export'"
-            [rows]="10"
-            [rowsPerPageOptions]="[10, 20, 50]"
+            [rows]="5"
+            [rowsPerPageOptions]="[5, 10, 20]"
             [emptyMessage]="t('empty.pendingGhus', 'No pending GHUs found.')">
           </app-sortable-filter-table>
 
@@ -260,15 +325,14 @@
         </div>
 
         <!-- Scanned Table (Right Column) -->
-        <div class="bg-white rounded-xl shadow-sm border border-green-200 overflow-hidden flex flex-col">
+        <div class="bg-white rounded-xl shadow-sm border border-green-200 overflow-hidden flex flex-col min-h-0">
           <div class="flex justify-between items-center p-3 border-b border-green-100 bg-green-50/50">
             <div class="flex items-center gap-3">
               <div class="text-green-700">
                 <i class="pi pi-check-circle text-2xl"></i>
               </div>
-              <h3 class="text-lg font-bold text-green-900 m-0">
-                <span *ngIf="ghuViewMode() === 'LOAD'">{{ t('label.loadScannedGhus', 'Load Scanned GHUs') }}</span>
-                <span *ngIf="ghuViewMode() === 'UNLOAD'">{{ t('label.unloadScannedGhus', 'Unload Scanned GHUs') }}</span>
+              <h3 class="text-sm font-bold text-green-900 m-0">
+                <span>{{ t('label.scannedGhus', 'Scanned GHUs') }}</span>
               </h3>
               <span class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-1 rounded-full">
                 {{ filteredScannedGhuList.length }}
@@ -282,6 +346,8 @@
           </div>
           
           <app-sortable-filter-table
+            class="compact-sft-table flex-1 min-h-0 flex flex-col [&>div.sft-container]:flex-1 [&>div.sft-container]:flex [&>div.sft-container]:flex-col [&_.sft-scroll]:flex-1 [&_.sft-scroll]:overflow-auto"
+            styleClass="p-datatable-sm text-xs"
             [data]="filteredScannedGhuList"
             [columns]="ghuScannedColumns"
             [cellTemplates]="{'checkbox': scannedCheckboxTpl, 'ghuNameCode': ghuNameCodeTpl, 'ghuNumber': ghuNumberTpl, 'cnNumber': ghuCnNumberTpl}"
@@ -292,8 +358,8 @@
             [paginator]="true"
             [download]="true"
             [exportFileName]="'scanned-ghu-export'"
-            [rows]="10"
-            [rowsPerPageOptions]="[10, 20, 50]"
+            [rows]="5"
+            [rowsPerPageOptions]="[5, 10, 20]"
             [emptyMessage]="t('empty.scannedGhus', 'No GHUs scanned yet.')">
           </app-sortable-filter-table>
 
@@ -338,8 +404,22 @@
         </div>
       </div>
     </div>
+    </div>
   </div>
-</div>
+          </div>
+    </div>
+  </div>
+
+<!-- Map View Dialog -->
+<app-dynamic-map-viewer
+  [visible]="showMapViewDialog()"
+  (visibleChange)="showMapViewDialog.set($event)"
+  [points]="routeMapPoints()"
+  [mode]="'route'"
+  [showRouteList]="false"
+  [showRouteSummary]="false"
+  [title]="t('dialogs.mapView', 'Map View - Points Progress')">
+</app-dynamic-map-viewer>
 
 <!-- History Modal (Departed Locations) -->
 <p-dialog

@@ -48,6 +48,8 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
   @Input() routeEta = '';
   @Input() mode: 'single' | 'route' | 'cluster' = 'route';
   @Input() points: DynamicMapPoint[] = [];
+  @Input() showRouteList = true;
+  @Input() showRouteSummary = true;
 
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() close = new EventEmitter<void>();

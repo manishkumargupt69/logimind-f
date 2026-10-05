@@ -9,14 +9,14 @@
   (onHide)="onHide()"
   styleClass="dynamic-map-viewer-dialog">
 
-  <div class="dynamic-map-viewer-summary" *ngIf="mode === 'route'">
+  <div class="dynamic-map-viewer-summary" *ngIf="mode === 'route' && showRouteSummary">
     <div><span class="dynamic-map-viewer-summary__label">Route Name:</span> {{ routeName || '-' }}</div>
     <div><span class="dynamic-map-viewer-summary__label">Total Route:</span> {{ formattedRouteKm }} Km</div>
     <div><span class="dynamic-map-viewer-summary__label">ETA:</span> {{ routeEta || '-' }}</div>
   </div>
 
-  <div class="dynamic-map-viewer-layout">
-    <div class="dynamic-map-viewer-list" *ngIf="mode === 'route' && displayPoints.length">
+  <div class="dynamic-map-viewer-layout" [ngClass]="{'dynamic-map-viewer-layout--full': mode !== 'route' || !displayPoints.length || !showRouteList}">
+    <div class="dynamic-map-viewer-list" *ngIf="mode === 'route' && displayPoints.length && showRouteList">
       <h4>Locations</h4>
       <div class="dynamic-map-list-scroll">
         <p-table
