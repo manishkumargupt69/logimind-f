@@ -9,6 +9,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { FleetService } from '../fleet.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-driver-counselling',
@@ -28,6 +29,8 @@ export class DriverCounsellingComponent implements OnDestroy {
   private roleManagementService = inject(RoleManagementService)
   private destroy$ = new Subject<void>();
   private commonFunctionService = inject(CommonFunctionService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
 
   rowData: any[] = [];
@@ -37,10 +40,18 @@ export class DriverCounsellingComponent implements OnDestroy {
   showEdit = false;
   showDelete = false;
   showView = false;
-  showAddLabel = "Add";
-  showEditLabel = "Edit";
-  showDeleteLabel = "Delete";
-  showViewLabel = "View";
+  get showAddLabel(): string {
+    return this.t('buttons.add', 'Add');
+  }
+  get showEditLabel(): string {
+    return this.t('buttons.edit', 'Edit');
+  }
+  get showDeleteLabel(): string {
+    return this.t('buttons.delete', 'Delete');
+  }
+  get showViewLabel(): string {
+    return this.t('buttons.view', 'View');
+  }
   moduleName = '';
   componentName = '';
   columnDefs = [];
@@ -72,11 +83,11 @@ export class DriverCounsellingComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
       include: {
         vehicle: { select: { vehicleNumber: true } },
         docType: { select: { codeValue: true } },
-        driver: { select: { nameCode: true, code: true} },
+        driver: { select: { nameCode: true, code: true } },
         incidentCategory: { select: { codeValue: true } },
       }
     };
@@ -134,13 +145,13 @@ export class DriverCounsellingComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
 
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['/masterData/fleet/driverCounselling/driverCounselling-form'], {
@@ -180,13 +191,13 @@ export class DriverCounsellingComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one driver counselling record to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} driver counselling(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteDriverCounsellings', 'Are you sure you want to delete {count} driver counselling record(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.fleetService.deleteDriverCounselling(idArray).subscribe({

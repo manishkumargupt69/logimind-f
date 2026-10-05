@@ -18,6 +18,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { FormsModule } from '@angular/forms';
 import { ConfigurationService } from '../configuration.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-work-engine',
@@ -38,6 +39,8 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -145,7 +148,7 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -214,13 +217,13 @@ export class WorkEngineComponent implements OnInit, OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one work engine to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectWorkEngineToDelete', 'Please select at least one work engine to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} work engine(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteWorkEngines', 'Are you sure you want to delete {count} work engine(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.configurationService?.deleteWorkEngine(idArray)?.subscribe({

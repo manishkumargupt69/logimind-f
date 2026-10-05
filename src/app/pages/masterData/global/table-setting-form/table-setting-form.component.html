@@ -1,6 +1,6 @@
 <div class="card w-full p-6">
 
-  <h2 class="text-xl font-semibold text-gray-700 mb-6">Table Setting</h2>
+  <h2 class="text-xl font-semibold text-gray-700 mb-6">{{ t('label.tableSetting', 'Table Setting') }}</h2>
 
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
     <div class="grid grid-cols-12 gap-4">
@@ -8,18 +8,18 @@
       <!-- Table Name -->
       <div class="col-span-12 md:col-span-4 form-field">
         <label class="form-label">
-          Table Name <span class="required-mark">*</span>
+          {{ t('label.tableName', 'Table Name') }} <span class="required-mark">*</span>
         </label>
         <input
           pInputText
           formControlName="tableName"
           type="text"
-          placeholder="Enter table name (e.g. ODA)"
+          [placeholder]="t('placeholder.enterTableName', 'Enter table name (e.g. ODA)')"
           class="w-full" />
         <small
           class="text-red-500"
           *ngIf="form.get('tableName')?.invalid && form.get('tableName')?.touched">
-          Table name is required.
+          {{ t('errorMessages.tableNameRequired', 'Table name is required.') }}
         </small>
       </div>
 
@@ -27,13 +27,13 @@
       <div class="col-span-12 form-field">
         <div class="flex items-center justify-between mb-1">
           <label class="form-label mb-0">
-            Settings (JSON) <span class="required-mark">*</span>
+            {{ t('label.settingsJson', 'Settings (JSON)') }} <span class="required-mark">*</span>
           </label>
           <!-- Format button — pretty print karo -->
           <button
             type="button"
             pButton
-            label="Format JSON"
+            [label]="t('buttons.formatJson', 'Format JSON')"
             icon="pi pi-code"
             class="p-button-primary"
             (click)="formatJson()">
@@ -44,16 +44,7 @@
           pTextarea
           formControlName="settings"
           rows="14"
-          placeholder='Paste your JSON array here, e.g.
-[
-  {
-    "hide": false,
-    "field": "zoneType.codeValue",
-    "order": 1,
-    "width": 140,
-    "headerName": "Zone Type"
-  }
-]'
+          [placeholder]="t('placeholder.pasteJsonArray', 'Paste your JSON array here...')"
           class="w-full font-mono text-sm"
           style="resize: vertical;">
         </textarea>
@@ -67,14 +58,14 @@
         <small
           class="text-red-500"
           *ngIf="!jsonError && form.get('settings')?.invalid && form.get('settings')?.touched">
-          Settings JSON is required.
+          {{ t('errorMessages.settingsJsonRequired', 'Settings JSON is required.') }}
         </small>
 
         <!-- Valid indicator -->
         <small
           class="text-green-600"
           *ngIf="!jsonError && form.get('settings')?.value?.trim() && form.get('settings')?.valid">
-          <i class="pi pi-check-circle mr-1"></i>Valid JSON
+          <i class="pi pi-check-circle mr-1"></i>{{ t('info.validJson', 'Valid JSON') }}
         </small>
       </div>
 

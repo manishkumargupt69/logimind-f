@@ -17,6 +17,7 @@ import { UomService } from '@/shared/services/uom.service';
 import { ProcurementService } from '../procurement.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { UOM_ENDPOINTS } from '@/apiEndPoint';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-bidrfq-response',
@@ -40,9 +41,10 @@ export class BidrfqResponseComponent {
   private utilityService = inject(UtilityService);
   private process_Service = inject(ProcurementService);
   private uomService = inject(UomService);
-  private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -124,10 +126,12 @@ export class BidrfqResponseComponent {
   showItemsTable = false;
 
   uomOptions: any[] = [];
-  interestedOptions = [
-    { label: 'Yes', value: true },
-    { label: 'No', value: false },
-  ];
+  get interestedOptions() {
+    return [
+      { label: this.t('common.yes', 'Yes'), value: true },
+      { label: this.t('common.no', 'No'), value: false },
+    ];
+  }
 
   // Helper to reset items table state
   private resetItemsTable() {
@@ -177,7 +181,7 @@ export class BidrfqResponseComponent {
     const formValue = this.responseForm.getRawValue();
     const rfqId = this.responseRow?.rfqId;
     if (!rfqId) {
-      this.utilityService.showWarn('RFQ ID not found!');
+      this.utilityService.showWarn(this.t('errorMessages.rfqIdNotFound', 'RFQ ID not found!'));
       return;
     }
     const responseParty = this.itemsTableData.map(item => {
@@ -192,13 +196,13 @@ export class BidrfqResponseComponent {
     };
     this.process_Service.vendorShowInterest(rfqId, payload).subscribe({
       next: (res) => {
-        this.utilityService.showSuccess('Response submitted!');
+        this.utilityService.showSuccess(this.t('common.responseSubmittedSuccessfully', 'Response submitted!'));
         this.showResponseDialog = false;
         this.getData(this.lastPayload);
         this.router.navigate(['procurement/vendor-portal']);
       },
       error: (err) => {
-        this.utilityService.showError('Failed to submit response!');
+        this.utilityService.showError(this.t('errorMessages.failedToSubmitResponse', 'Failed to submit response!'));
       }
     });
   }
@@ -228,7 +232,7 @@ export class BidrfqResponseComponent {
         row.scoreRanking = res?.data?.rank || 0;
       },
       error: (err: any) => {
-        this.utilityService.showError('Failed to fetch score ranking!');
+        this.utilityService.showError(this.t('errorMessages.failedToFetchScoreRanking', 'Failed to fetch score ranking!'));
       }
     });
   }
@@ -249,7 +253,7 @@ export class BidrfqResponseComponent {
           }
         },
         error: (err) => {
-          this.utilityService.showError('Failed to fetch RFQ details!');
+          this.utilityService.showError(this.t('errorMessages.failedToFetchRfqDetails', 'Failed to fetch RFQ details!'));
           this.showItemsTable = false;
         }
       });

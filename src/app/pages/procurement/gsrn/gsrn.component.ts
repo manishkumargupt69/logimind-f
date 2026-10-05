@@ -10,6 +10,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { ProcurementService } from '../procurement.service';
 import { GSRN_ENDPOINTS } from '@/apiEndPoint';
 import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-gsrn',
@@ -28,6 +29,8 @@ export class GsrnComponent {
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -185,18 +188,18 @@ export class GsrnComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     const statusCode = selected?.status?.codeValue || selected?.codeValue || (typeof selected?.status === 'string' ? selected?.status : '');
     if (statusCode === 'Approved') {
-      this.utilityService.showWarn("You cannot edit this GSRN because it is already approved.");
+      this.utilityService.showWarn(this.t('errorMessages.cannotEditApprovedGsrn', 'You cannot edit this GSRN because it is already approved.'));
       return;
     }
     if (statusCode === 'Submitted' || selected?.submit === true) {
-      this.utilityService.showWarn("You can't edit this form because it has already been submitted.");
+      this.utilityService.showWarn(this.t('errorMessages.cannotEditAlreadySubmitted', "You can't edit this form because it has already been submitted."));
       return;
     }
     this.router.navigate(['/procurement/gsrn/gsrn-form'], {
@@ -214,22 +217,22 @@ export class GsrnComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one gsrn to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectGsrnToDelete', 'Please select at least one gsrn to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} gsrn(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteGsrn', `Are you sure you want to delete ${idArray.length} gsrn(s)?`, { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.process_Service.deleteGsrn(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('GSRN(s) deleted successfully.');
+            this.utilityService.showSuccess(this.t('common.gsrnDeletedSuccessfully', 'GSRN(s) deleted successfully.'));
           },
           error: (err) => {
-            this.utilityService.showError('Error deleting gsrn(s).');
+            this.utilityService.showError(this.t('errorMessages.errorDeletingGsrn', 'Error deleting gsrn(s).'));
           }
         });
       },

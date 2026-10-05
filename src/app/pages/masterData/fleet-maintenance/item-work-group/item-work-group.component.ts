@@ -10,6 +10,7 @@ import { forkJoin, Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { FleetMaintenanceService } from '../fleet-maintenance.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-item-work-group',
@@ -29,6 +30,8 @@ export class ItemWorkGroupComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService);
   private route = inject(ActivatedRoute);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
 
   rowData: any[] = [];
@@ -148,12 +151,12 @@ export class ItemWorkGroupComponent implements OnInit, OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['/masterData/fleet-maintenance/item-work-group/item-work-group-form'], {
@@ -167,7 +170,7 @@ export class ItemWorkGroupComponent implements OnInit, OnDestroy {
 
   viewData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to view.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToView', 'Please select a row to view.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -183,7 +186,7 @@ export class ItemWorkGroupComponent implements OnInit, OnDestroy {
 
   onSubItemGroup(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -196,13 +199,13 @@ export class ItemWorkGroupComponent implements OnInit, OnDestroy {
     const idArray = Array.isArray(item) ? item.map((row: any) => row.id || row).filter((id: any) => !!id) : typeof item === 'string' ? [item] : item && typeof item === 'object' && item.id ? [item.id] : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one mechanic to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} mechanic\'s(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteItemWorkGroups', 'Are you sure you want to delete {count} item work group(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         const deleteCalls = idArray.map((id) => this.config_Service.deleteItemWorkGroup(id));
