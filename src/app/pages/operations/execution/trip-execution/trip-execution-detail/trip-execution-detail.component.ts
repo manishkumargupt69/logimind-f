@@ -1,6 +1,6 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject, signal, computed, ViewChild, effect } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject, signal, computed, ViewChild, effect, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
@@ -283,7 +283,6 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   cnColumns: SortableFilterColumn[] = [
     { key: 'sequence', header: '#', minWidth: '60px', align: 'center', sortable: false, filterable: false },
     { key: 'cnNumber', header: 'CN Number', minWidth: '120px' },
-    { key: 'totalPackages', header: 'Total Packages', minWidth: '120px', align: 'center' },
     { key: 'ghuName', header: 'GHU Name', minWidth: '200px' },
     { key: 'ghuSl', header: 'GHU #', minWidth: '150px' }
   ];
@@ -560,6 +559,49 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     return !this.isCompletedLocation(idx);
   }
 
+  getPendingEventForSegment(segment: TripRouteSegment, index: number): string {
+    const events: any[] = segment.operationEvents || [];
+    const hasArrived = !!segment.vehicleArrivedAt || events.some((e: any) => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL');
+    const hasDeparted = !!segment.vehicleDepartedAt || events.some((e: any) => e.eventType === 'DEPARTURE');
+    
+    if (!hasArrived) {
+      return this.t('label.arrive', 'Arrive');
+    }
+
+    if (hasDeparted) {
+      return '-';
+    }
+
+    const unloadCns = segment.unloadCns || [];
+    const hasPendingUnload = unloadCns.some(cn => {
+      const cnNumber = this.getConsignmentNumber(cn);
+      return !events.some((e: any) => e.eventType === 'UNLOAD' && e.cnNumber === cnNumber);
+    });
+    if (hasPendingUnload) {
+      return this.t('label.unload', 'Unload');
+    }
+
+    const loadCns = segment.loadCns || [];
+    const hasPendingLoad = loadCns.some(cn => {
+      const cnNumber = this.getConsignmentNumber(cn);
+      return !events.some((e: any) => e.eventType === 'LOAD' && e.cnNumber === cnNumber);
+    });
+    if (hasPendingLoad) {
+      return this.t('label.load', 'Load');
+    }
+
+    if (index < this.routeSegments.length - 1) {
+       return this.t('label.departure', 'Departure');
+    } else {
+       return this.t('label.completed', 'Completed');
+    }
+  }
+
+  getSegmentCnNumbers(cns: TripExecutionConsignment[] | undefined): string {
+    if (!cns || cns.length === 0) return '';
+    return cns.map(cn => this.getConsignmentNumber(cn)).join(', ');
+  }
+
   getLocationStatusColorClass(idx: number): string {
     if (this.isCompletedLocation(idx)) return 'bg-green-500';
     if (this.isCurrentLocation(idx)) return 'bg-blue-600';
@@ -702,8 +744,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     return this.translationService.translate(key, fallback);
   }
 
-  ghuPendingCollapsed = signal<boolean>(false);
-  ghuScannedCollapsed = signal<boolean>(false);
+  activeGhuTab = signal<'PENDING' | 'SCANNED'>('PENDING');
 
   constructor() {
     this.tripExecutionActionForm = this.fb.group({
@@ -716,14 +757,12 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
     effect(() => {
       const mode = this.selectedViewMode();
-      const hasScanned = this.scannedGhuList().length > 0;
       if (mode === 'GHU') {
+        const hasScanned = untracked(() => this.scannedGhuList().length > 0);
         if (hasScanned) {
-          this.ghuPendingCollapsed.set(true);
-          this.ghuScannedCollapsed.set(false);
+          this.activeGhuTab.set('SCANNED');
         } else {
-          this.ghuPendingCollapsed.set(false);
-          this.ghuScannedCollapsed.set(true);
+          this.activeGhuTab.set('PENDING');
         }
       }
     }, { allowSignalWrites: true });
