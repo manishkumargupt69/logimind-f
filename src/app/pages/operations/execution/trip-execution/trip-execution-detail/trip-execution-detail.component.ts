@@ -1168,6 +1168,22 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     return false;
   }
 
+  getSegmentAggregate(segment: TripRouteSegment, type: 'LOAD' | 'UNLOAD', property: 'totalWeight' | 'totalVolume', fallback?: number): number {
+    const cns = type === 'LOAD' ? segment.loadCns : segment.unloadCns;
+    if (!cns || cns.length === 0) return fallback || 0;
+    let sum = 0;
+    for (const cn of cns) {
+      const rec = (typeof cn === 'string' ? this.getConsignmentByNumber(cn) : cn) as any;
+      sum += Number(rec?.[property]) || 0;
+    }
+    return sum || fallback || 0;
+  }
+
+  getCnProperty(cn: TripExecutionConsignment, property: 'totalWeight' | 'totalVolume'): number {
+    const rec = (typeof cn === 'string' ? this.getConsignmentByNumber(cn) : cn) as any;
+    return Number(rec?.[property]) || 0;
+  }
+
   getDepartureTooltip(routeSegment: TripRouteSegment | null = this.selectedSegment()): string {
     return this.t('buttons.departure', 'Departure');
   }
