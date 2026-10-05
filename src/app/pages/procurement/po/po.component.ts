@@ -10,6 +10,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { ProcurementService } from '../procurement.service';
 import { PO_ENDPOINTS } from '@/apiEndPoint';
 import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-po',
@@ -28,6 +29,8 @@ export class PoComponent {
   private roleManagementService = inject(RoleManagementService);
   private process_Service = inject(ProcurementService)
   private destroy$ = new Subject<void>();
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
 
   printConfig = {
@@ -182,13 +185,13 @@ export class PoComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (selected.status?.codeValue === 'Fully Closed') {
-      this.utilityService.showWarn('Cannot edit a PO that is Fully Closed.');
+      this.utilityService.showWarn(this.t('errorMessages.cannotEditFullyClosedPo', 'Cannot edit a PO that is Fully Closed.'));
       return;
     }
     this.router.navigate(['/procurement/po/po-form'], {
@@ -207,22 +210,22 @@ export class PoComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one po to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectPoToDelete', 'Please select at least one po to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} po(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeletePo', `Are you sure you want to delete ${idArray.length} po(s)?`, { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.process_Service.deletePo(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('PO(s) deleted successfully.');
+            this.utilityService.showSuccess(this.t('common.poDeletedSuccessfully', 'PO(s) deleted successfully.'));
           },
           error: (err) => {
-            this.utilityService.showError('Error deleting po(s).');
+            this.utilityService.showError(this.t('errorMessages.errorDeletingPo', 'Error deleting po(s).'));
           }
         });
       },

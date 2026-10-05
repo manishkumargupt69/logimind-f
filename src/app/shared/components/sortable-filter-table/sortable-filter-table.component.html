@@ -103,7 +103,9 @@
 
       <tbody>
         <!-- Data rows (paginated/filtered/sorted) -->
-        <tr *ngFor="let processedRow of displayedRows; let rowIndex = index; let isLast = last; let isFirst = first; trackBy: trackByOriginalIndex">
+        <tr *ngFor="let processedRow of displayedRows; let rowIndex = index; let isLast = last; let isFirst = first; trackBy: trackByOriginalIndex"
+            (click)="rowClick.emit(processedRow.row)"
+            [ngClass]="{'cursor-pointer hover:bg-gray-50 transition-colors': rowClickable}">
           <td *ngFor="let column of columns; let columnIndex = index"
             [class.sft-td--center]="column.align === 'center'"
             [class.sft-td--right]="column.align === 'right'"

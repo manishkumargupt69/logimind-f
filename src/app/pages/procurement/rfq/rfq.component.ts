@@ -16,6 +16,7 @@ import { ProcurementService } from '../procurement.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { primeNgModules } from "@/importPrimeNg";
 import { RFQ_ENDPOINTS } from '@/apiEndPoint';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-rfq',
@@ -34,6 +35,8 @@ export class RfqComponent implements OnInit, OnDestroy {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonFunctionService = inject(CommonFunctionService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   printConfig = {
     endPoint: RFQ_ENDPOINTS.GET_DETAIL,
@@ -106,7 +109,7 @@ export class RfqComponent implements OnInit, OnDestroy {
 
   onAddPo() {
     if (!this.selectedRows?.length) {
-      this.utilityService.showWarn('Please select one row.');
+      this.utilityService.showWarn(this.t('errorMessages.selectOneRow', 'Please select one row.'));
       return;
     }
     const rfq = this.rowData.find(r => r.id === this.selectedRows[0]?.id) || null;
@@ -194,7 +197,7 @@ export class RfqComponent implements OnInit, OnDestroy {
 
     this.process_Service.saveVendorResponse(payload).subscribe(() => {
       this.showPoDialog = false;
-      this.utilityService.showSuccess('PO Created Successfully');
+      this.utilityService.showSuccess(this.t('common.poCreatedSuccessfully', 'PO Created Successfully'));
       this.getData(this.lastPayload);
     });
   }

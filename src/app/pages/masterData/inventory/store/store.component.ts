@@ -8,6 +8,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject } from 'rxjs';
 import { InventoryService } from '../inventory.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-store',
@@ -18,6 +19,8 @@ import { InventoryService } from '../inventory.service';
   styleUrl: './store.component.scss'
 })
 export class StoreComponent {
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -64,7 +67,7 @@ export class StoreComponent {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
       include: {
         contactPerson: { select: { nameCode: true } },
         location: { select: { nameCode: true } }
@@ -124,7 +127,7 @@ export class StoreComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -164,13 +167,13 @@ export class StoreComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one store to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectStoreToDelete', 'Please select at least one store to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} store(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteStores', 'Are you sure you want to delete {count} store(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.inventoryService.deleteStore(idArray).subscribe({

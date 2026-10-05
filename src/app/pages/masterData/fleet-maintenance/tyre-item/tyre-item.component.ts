@@ -10,6 +10,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { InventoryService } from '../../inventory/inventory.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-tyre-item',
@@ -29,7 +30,9 @@ export class TyreItemComponent implements OnDestroy {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   private destroy$ = new Subject<void>();
   rowData: any[] = [];
@@ -163,12 +166,12 @@ export class TyreItemComponent implements OnDestroy {
   }
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['/masterData/fleet-maintenance/tyre-item/tyre-item-form'], {
@@ -184,13 +187,13 @@ export class TyreItemComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one row to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} item(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteTyreItems', 'Are you sure you want to delete {count} tyre item(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.inventoryService.deleteItem(idArray).subscribe({

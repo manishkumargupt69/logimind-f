@@ -347,7 +347,7 @@ export class RoleMenuMappingComponent {
     }
 
     if (!components.length) {
-      this.utilityService.showWarn('Select at least one menu item.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneMenuItem', 'Please select at least one menu item.'));
       return;
     }
 
@@ -363,7 +363,7 @@ export class RoleMenuMappingComponent {
         this.router.navigate(['/dashboards/analytics']);
       },
       error: (err) => {
-        this.utilityService.showError(err?.error?.message || 'Error saving role component map.');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.errorSavingRoleComponentMap', 'Error saving role component map.'));
       }
     });
   }

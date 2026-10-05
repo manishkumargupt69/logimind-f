@@ -123,6 +123,16 @@ export class IstnReceiveComponent implements OnDestroy {
         dispatchDate: { not: null },
       },
       include: {
+        InventoryTransaction: {
+          select: {
+            docType: true,
+            inventoryTransactionSerial: {
+              select: {
+                serialNo: true
+              }
+            }
+          }
+        },
         itemGroup: { select: { nameCode: true } },
         fromStore: { select: { storeName: true } },
         toStore: { select: { storeName: true } },
@@ -151,7 +161,7 @@ export class IstnReceiveComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(dataRow) ? dataRow[0] : dataRow;
-    this.router.navigate(['/inventory/stock-transfer/generate-stn/generate-stn-form'], {
+    this.router.navigate(['/inventory/stock-transfer/receive-stn/form'], {
       state: {
         info: {
           master: 'stock transfer',

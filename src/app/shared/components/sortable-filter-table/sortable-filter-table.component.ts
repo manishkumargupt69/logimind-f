@@ -108,7 +108,9 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
 
   @Input() headerCheckboxState: boolean = false;
   @Input() headerCheckboxDisabled: boolean = false;
+  @Input() rowClickable: boolean = false;
   @Output() headerCheckboxToggle = new EventEmitter<boolean>();
+  @Output() rowClick = new EventEmitter<any>();
 
   @ViewChild('filterPopover') filterPopover!: Popover;
   @ViewChild('scrollContainer', { read: ElementRef }) private scrollContainer?: ElementRef;

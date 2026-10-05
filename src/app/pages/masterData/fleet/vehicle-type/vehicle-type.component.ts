@@ -8,6 +8,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { FleetService } from '../fleet.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-vehicle-type',
@@ -26,6 +27,8 @@ export class VehicleTypeComponent implements OnDestroy {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService)
   private destroy$ = new Subject<void>();
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -65,8 +68,8 @@ export class VehicleTypeComponent implements OnDestroy {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
-      include:{vehicleCategory:{select:{codeValue:true,id:true}}, bodyType:{select:{codeValue:true,id:true}}}
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
+      include: { vehicleCategory: { select: { codeValue: true, id: true } }, bodyType: { select: { codeValue: true, id: true } } }
     };
   }
   constructor(private route: ActivatedRoute) { }
@@ -122,7 +125,7 @@ export class VehicleTypeComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -162,13 +165,13 @@ export class VehicleTypeComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one vendor type to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} vendor type(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteVehicleTypes', 'Are you sure you want to delete {count} vehicle type(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.fleetService.deleteVehicleType(idArray).subscribe({

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
@@ -7,6 +7,7 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { ProcurementService } from '../procurement.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-vendor-team',
@@ -17,6 +18,8 @@ import { ProcurementService } from '../procurement.service';
   styleUrl: './vendor-team.component.scss'
 })
 export class VendorTeamComponent implements OnInit {
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   // ─── Table State ──────────────────────────────────────────────────────────────
   rowData: any[] = [];
@@ -130,7 +133,7 @@ export class VendorTeamComponent implements OnInit {
       include: {
         attachments: true,
         role: { select: { nameCode: true } },
-        vendor:{select:{id:true, nameCode:true}}
+        vendor: { select: { id: true, nameCode: true } }
       },
       ...extra,
     };
@@ -147,14 +150,14 @@ export class VendorTeamComponent implements OnInit {
 
   editData(row: any): void {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
 
     const selected = Array.isArray(row) ? row[0] : row;
 
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
 
@@ -185,25 +188,25 @@ export class VendorTeamComponent implements OnInit {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one team member to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectTeamMemberToDelete', 'Please select at least one team member to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} team member(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteTeamMembers', 'Are you sure you want to delete {count} team member(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.procurementService.deleteTeam(idArray).subscribe({
           next: (response: any) => {
             this.getData(this.lastPayload);
             this.utilityService.showSuccess(
-              response?.message || 'Team member(s) deleted successfully.'
+              response?.message || this.t('common.teamMemberDeletedSuccessfully', 'Team member(s) deleted successfully.')
             );
           },
           error: (err: any) => {
             this.utilityService.showError(
-              err?.error?.message || 'Error deleting team member(s).'
+              err?.error?.message || this.t('errorMessages.errorDeletingTeamMember', 'Error deleting team member(s).')
             );
           }
         });

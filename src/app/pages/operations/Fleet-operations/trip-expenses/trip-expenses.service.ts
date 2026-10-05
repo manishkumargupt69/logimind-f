@@ -16,6 +16,10 @@ export class TripExpensesService {
         };
     }
 
+    getTripExpenses(payload: any): Observable<any> {
+        return this.apiClient.post(TRIP_EXPENSES_ENDPOINTS.GET_ALL, payload);
+    }
+
     addTripExpense(payload: any): Observable<any> {
         return this.apiClient.post(TRIP_EXPENSES_ENDPOINTS.ADD, payload);
     }

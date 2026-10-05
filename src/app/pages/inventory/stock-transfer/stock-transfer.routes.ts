@@ -28,8 +28,23 @@ export const STOCK_TRANSFER_ROUTES: Routes = [
         loadComponent: () => import('./stock-transfer/stock-transfer.component').then(m => m.StockTransferComponent)
     },
     {
-        path: 'generate-stn/generate-stn-form',
+        path: 'generate-stn/form',
         data: { breadcrumb: 'Generate STN Form' },
+        loadComponent: () => import('./stock-transfer/stock-transfer-form/stock-transfer-form.component').then((m) => m.StockTransferFormComponent)
+    },
+    {
+        path: 'generate-stn/generate-stn-form',
+        redirectTo: 'generate-stn/form',
+        pathMatch: 'full'
+    },
+    {
+        path: 'dispatch-stn/form',
+        data: { breadcrumb: 'Dispatch STN Form' },
+        loadComponent: () => import('./stock-transfer/stock-transfer-form/stock-transfer-form.component').then((m) => m.StockTransferFormComponent)
+    },
+    {
+        path: 'receive-stn/form',
+        data: { breadcrumb: 'Receive STN Form' },
         loadComponent: () => import('./stock-transfer/stock-transfer-form/stock-transfer-form.component').then((m) => m.StockTransferFormComponent)
     },
     // {

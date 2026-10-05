@@ -9,6 +9,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { OperationService } from '../operation.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-ship-point',
@@ -20,7 +21,8 @@ import { OperationService } from '../operation.service';
   encapsulation: ViewEncapsulation.None
 })
 export class ShipPointComponent implements OnDestroy {
-
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -147,13 +149,13 @@ export class ShipPointComponent implements OnDestroy {
   }
   editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
-      return
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
+      return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate([`masterData/operation/ship-point/ship-point-form/${selected.id}`], {
@@ -169,13 +171,13 @@ export class ShipPointComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one ship point to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectShipPointToDelete', 'Please select at least one ship point to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} ship point(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteShipPoints', 'Are you sure you want to delete {count} ship point(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.operationService.deleteShipPoint(idArray).subscribe({

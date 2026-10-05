@@ -10,6 +10,8 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { MasterListComponent } from '@/shared/master-list.component';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { AdminService } from '../admin.service';
+import { TranslationService } from '@/core/i18n/translation.service';
+
 @Component({
   selector: 'app-branch',
   standalone: true,
@@ -27,7 +29,9 @@ export class BranchComponent {
   private formEvents = inject(MasterFormEventsService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonFunctionService = inject(CommonFunctionService)
+  private commonFunctionService = inject(CommonFunctionService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -129,14 +133,14 @@ export class BranchComponent {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
-      return
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
+      return;
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     const userClientId = this.commonFunctionService.getCurrentUserClientId();
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['masterData/admin/branch/branch-form'], {
@@ -168,13 +172,13 @@ export class BranchComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one branch to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectBranchToDelete', 'Please select at least one branch to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} branch(es)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteBranches', 'Are you sure you want to delete {count} branch(es)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.adminService.deleteLocation(idArray).subscribe({
