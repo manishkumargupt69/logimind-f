@@ -184,22 +184,32 @@ export class MaterialRequestComponent implements OnInit, OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one material request to delete.');
+      this.utilityService.showWarn(
+        this.translationService.translate('info.selectMaterialRequestToDelete', 'Please select at least one material request to delete.')
+      );
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} material request(s)?`,
-      header: 'Delete Confirmation',
+      message: this.translationService.translate(
+        'dialogs.confirmDeleteMaterialRequests',
+        `Are you sure you want to delete ${idArray.length} material request(s)?`,
+        { count: idArray.length }
+      ),
+      header: this.translationService.translate('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.procurementService.deleteMaterialRequest(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Material request(s) deleted successfully.');
+            this.utilityService.showSuccess(
+              this.translationService.translate('common.materialRequestsDeletedSuccessfully', 'Material request(s) deleted successfully.')
+            );
           },
           error: (err) => {
-            this.utilityService.showError('Error deleting material request(s).');
+            this.utilityService.showError(
+              this.translationService.translate('errorMessages.errorDeletingMaterialRequests', 'Error deleting material request(s).')
+            );
           }
         });
       },

@@ -11,6 +11,7 @@ import { Subject } from 'rxjs';
 import { CreditControlService } from '../../credit-control.service';
 import { CUSTOMER_CONTRACT_ENDPOINTS } from '@/apiEndPoint';
 import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-customer-contract',
@@ -30,6 +31,8 @@ export class CustomerContractComponent implements OnDestroy {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   readonly approvalHistoryConfig: ApprovalHistoryConfig = {
     endpoint: `${CUSTOMER_CONTRACT_ENDPOINTS.GET_DETAIL}/:id`,
@@ -112,35 +115,35 @@ export class CustomerContractComponent implements OnDestroy {
           }
         },
         labourRates: {
-            "select": {
+          "select": {
+            "id": true,
+            "geoType": true,
+            "GeoName": true,
+            "workSubGroupId": true,
+            "workItemId": true,
+            "rate": true,
+            "startDate": true,
+            "endDate": true,
+            "workSubGroup": {
+              "select": {
                 "id": true,
-                "geoType": true,
-                "GeoName": true,
-                "workSubGroupId": true,
-                "workItemId": true,
-                "rate": true,
-                "startDate": true,
-                "endDate": true,
-                "workSubGroup": {
-                    "select": {
-                        "id": true,
-                        "itemWorkSubGroup": {
-                            "select": {
-                                "id": true,
-                                "codeValue": true
-                            }
-                        }
-                    }
-                },
-                "workItem": {
-                    "select": {
-                        "id": true,
-                        "nameCode": true
-                    }
+                "itemWorkSubGroup": {
+                  "select": {
+                    "id": true,
+                    "codeValue": true
+                  }
                 }
+              }
+            },
+            "workItem": {
+              "select": {
+                "id": true,
+                "nameCode": true
+              }
             }
+          }
         },
-        
+
         status: { select: { codeValue: true } }
       }
     };
@@ -202,7 +205,7 @@ export class CustomerContractComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -246,13 +249,13 @@ export class CustomerContractComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one customer contract to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectCustomerContractToDelete', 'Please select at least one customer contract to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} customer contract(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteCustomerContracts', 'Are you sure you want to delete {count} customer contract(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.creditControlService.deleteContract(idArray).subscribe({

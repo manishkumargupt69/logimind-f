@@ -9,6 +9,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-customer-group',
@@ -28,6 +29,8 @@ export class CustomerGroupComponent {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonFunctionService = inject(CommonFunctionService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -36,10 +39,10 @@ export class CustomerGroupComponent {
   showEdit = true;
   showDelete = false;
   showView = false;
-  showAddLabel = 'Add';
-  showEditLabel = 'Edit';
-  showDeleteLabel = 'Delete';
-  showViewLabel = 'View';
+  showAddLabel = this.t('buttons.add', 'Add');
+  showEditLabel = this.t('buttons.edit', 'Edit');
+  showDeleteLabel = this.t('buttons.delete', 'Delete');
+  showViewLabel = this.t('buttons.view', 'View');
   moduleName = '';
   componentName = '';
   columnDefs = [];
@@ -72,7 +75,7 @@ export class CustomerGroupComponent {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
       include: {
         postalCode: { select: { code: true } },
         state: { select: { nameCode: true } },
@@ -151,13 +154,13 @@ export class CustomerGroupComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
 
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['/masterData/creditControl/customer-group/customer-group-form'], {
@@ -198,13 +201,13 @@ export class CustomerGroupComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one customer to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectCustomerGroupToDelete', 'Please select at least one customer group to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} customer(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteCustomerGroups', 'Are you sure you want to delete {count} customer group(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.creditControlService.deleteCustomerGroup(idArray).subscribe({

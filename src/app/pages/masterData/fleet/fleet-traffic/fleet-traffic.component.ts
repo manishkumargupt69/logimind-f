@@ -8,6 +8,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { FleetService } from '../fleet.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-fleet-traffic',
@@ -17,7 +18,7 @@ import { FleetService } from '../fleet.service';
   templateUrl: './fleet-traffic.component.html',
   styleUrl: './fleet-traffic.component.scss'
 })
-export class FleetTrafficComponent {
+export class FleetTrafficComponent implements OnDestroy {
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -25,6 +26,8 @@ export class FleetTrafficComponent {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService)
   private destroy$ = new Subject<void>();
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -64,7 +67,7 @@ export class FleetTrafficComponent {
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),      ...extra,
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
       include: {
         branch: {
           select: { nameCode: true }
@@ -72,7 +75,7 @@ export class FleetTrafficComponent {
         fleetType: {
           select: { codeValue: true }
         },
-        fleetSupervisor:{
+        fleetSupervisor: {
           select: { nameCode: true, id: true }
         }
       }
@@ -149,7 +152,7 @@ export class FleetTrafficComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -171,13 +174,13 @@ export class FleetTrafficComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one fleet traffic to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} fleet traffic(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteFleetTraffics', 'Are you sure you want to delete {count} fleet traffic(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.fleetService.deleteFleetTraffic(idArray).subscribe({

@@ -44,11 +44,13 @@ export class VendorTeamFormComponent {
   private utilityService = new UtilityService();
   editForm!: FormGroup;
 
-  genderOptions: any[] = [
-    { label: 'Male', value: 'MALE' },
-    { label: 'Female', value: 'FEMALE' },
-    { label: 'Other', value: 'OTHERS' }
-  ];
+  get genderOptions(): any[] {
+    return [
+      { label: this.t('label.male', 'Male'), value: 'MALE' },
+      { label: this.t('label.female', 'Female'), value: 'FEMALE' },
+      { label: this.t('label.other', 'Other'), value: 'OTHERS' }
+    ];
+  }
 
   roleOptions: any[] = [];
   addEditType: 'Save' | 'Update' = 'Save';
@@ -213,14 +215,14 @@ export class VendorTeamFormComponent {
 
   onSubmit(): void {
     if (!this.editForm.valid) {
-      this.utilityService.showWarn('Please fill all required fields');
+      this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields'));
       return;
     }
 
     const vendorId = this.authService.getVendorId();
 
     if (!vendorId) {
-      this.utilityService.showWarn('Vendor ID not found. Please login again.');
+      this.utilityService.showWarn(this.t('errorMessages.vendorIdNotFound', 'Vendor ID not found. Please login again.'));
       return;
     }
 
