@@ -333,7 +333,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
 
       if (!this.selectedHyperlinkRow.id) {
         return this.utilityService.showInfo(
-          `No valid Document Id found for ${this.fromPage}.`
+          this.t('info.noValidDocumentIdFound', `No valid Document Id found for ${this.fromPage}.`, { page: this.fromPage })
         );
       }
 
@@ -383,7 +383,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     if (this.isJobSheetDoc(row)) {
       const jobSheetId = row?.jobSheetId;
       if (!jobSheetId) {
-        this.utilityService.showError('No valid Job Sheet ID found for approval.');
+        this.utilityService.showError(this.t('errorMessages.noValidJobSheetId', 'No valid Job Sheet ID found for approval.'));
         return;
       }
       this.dialogType = 'approve';
@@ -471,13 +471,13 @@ export class ApprovalComponent implements OnInit, OnDestroy {
         error: (err) => {
           this.loadingJobSheetDetails = false;
           this.showJobSheetApprovalDialog = false;
-          this.utilityService.showError('Failed to fetch Job Sheet details.');
+          this.utilityService.showError(this.t('errorMessages.failedToFetchJobSheetDetails', 'Failed to fetch Job Sheet details.'));
         }
       });
     } else if (this.isMaterialRequestDoc(row)) {
       const materialRequestId = row?.materialRequestId || row?.mrId || row?.documentId || row?.id;
       if (!materialRequestId) {
-        this.utilityService.showError('No valid Material Request ID found for approval.');
+        this.utilityService.showError(this.t('errorMessages.noValidMaterialRequestId', 'No valid Material Request ID found for approval.'));
         return;
       }
       this.dialogType = 'approve';
@@ -730,9 +730,9 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       this.process_Service.approveById(this.selectedId, payload).subscribe({
         next: (response) => {
           if (response?.status === 'error') {
-            this.utilityService.showError(response?.message || 'Approval failed.');
+            this.utilityService.showError(response?.message || this.t('errorMessages.approvalFailed', 'Approval failed.'));
           } else {
-            this.utilityService.showSuccess(response?.message || 'Approved successfully.');
+            this.utilityService.showSuccess(response?.message || this.t('common.approvedSuccessfully', 'Approved successfully.'));
             this.getData(this.lastPayload);
           }
           this.closeRemarksDialog();
@@ -747,7 +747,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
           if (response?.status === 'error') {
             this.utilityService.showError(response?.message);
           } else {
-            this.utilityService.showSuccess(response?.message || 'Rejected successfully.');
+            this.utilityService.showSuccess(response?.message || this.t('common.rejectedSuccessfully', 'Rejected successfully.'));
             this.getData(this.lastPayload);
           }
           this.closeRemarksDialog();
@@ -1145,9 +1145,9 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     this.process_Service.approveById(this.selectedId, payload).subscribe({
       next: (response) => {
         if (response?.status === 'error') {
-          this.utilityService.showError(response?.message || 'Approval failed.');
+          this.utilityService.showError(response?.message || this.t('errorMessages.approvalFailed', 'Approval failed.'));
         } else {
-          this.utilityService.showSuccess(response?.message || 'Approved successfully.');
+          this.utilityService.showSuccess(response?.message || this.t('common.approvedSuccessfully', 'Approved successfully.'));
           this.getData(this.lastPayload);
         }
         this.closeJobSheetApprovalDialog();
@@ -1229,7 +1229,9 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   }
 
   getDialogHeader(): string {
-    return this.dialogType === 'approve' ? 'Approval Remarks' : 'Rejection Remarks';
+    return this.dialogType === 'approve'
+      ? this.t('dialogs.approvalRemarks', 'Approval Remarks')
+      : this.t('dialogs.rejectionRemarks', 'Rejection Remarks');
   }
 
   getMaterialApprovalDialogHeader(): string {
@@ -1320,7 +1322,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
         this.totalItems = response?.data?.totalRecords || 0;
       },
       error: () => {
-        this.utilityService.showError('Error fetching approval data.');
+        this.utilityService.showError(this.t('errorMessages.errorFetchingApprovalData', 'Error fetching approval data.'));
       }
     });
   }

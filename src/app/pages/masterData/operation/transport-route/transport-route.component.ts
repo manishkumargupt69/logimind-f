@@ -10,6 +10,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { OperationService } from '../operation.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 @Component({
   selector: 'app-transport-route',
   standalone: true,
@@ -20,6 +21,8 @@ import { OperationService } from '../operation.service';
   encapsulation: ViewEncapsulation.None
 })
 export class TransportRouteComponent implements OnDestroy {
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
@@ -122,12 +125,12 @@ export class TransportRouteComponent implements OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['masterData/operation/service-network-leg/service-network-leg-form'], {
@@ -149,7 +152,7 @@ export class TransportRouteComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!selected.id) {
-      this.utilityService.showWarn('Invalid transport route selected.');
+      this.utilityService.showWarn(this.t('errorMessages.invalidTransportRoute', 'Invalid transport route selected.'));
       return;
     }
     this.router.navigate(['masterData/operation/service-network-leg/service-network-leg-form'], {
@@ -167,13 +170,13 @@ export class TransportRouteComponent implements OnDestroy {
       : (typeof item === 'string' ? [item] : (item && typeof item === 'object' && item.id ? [item.id] : []));
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one transport route to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectTransportRouteToDelete', 'Please select at least one transport route to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} transport route(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteTransportRoutes', 'Are you sure you want to delete {count} transport route(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.operationService.deleteTransportRoute(idArray).subscribe({

@@ -8,6 +8,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject, takeUntil } from 'rxjs';
 import { SupportTicketService } from '../support-ticket.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-problem-type',
@@ -24,7 +25,9 @@ export class ProblemTypeComponent {
   private utilityService = inject(UtilityService);
   private supportTicketService = inject(SupportTicketService);
   private configService = inject(MasterFieldConfigService);
-  private roleManagementService = inject(RoleManagementService)
+  private roleManagementService = inject(RoleManagementService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
@@ -126,7 +129,7 @@ export class ProblemTypeComponent {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -166,13 +169,13 @@ export class ProblemTypeComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one problem type to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectProblemTypeToDelete', 'Please select at least one problem type to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} problem type(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteProblemTypes', 'Are you sure you want to delete {count} problem type(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.supportTicketService.deleteProblemType(idArray).subscribe({

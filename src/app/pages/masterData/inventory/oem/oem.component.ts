@@ -138,12 +138,12 @@ export class OemComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.pleaseSelectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEditRecord', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['/masterData/inventory/oem/oem-form'], {
@@ -170,7 +170,7 @@ export class OemComponent implements OnDestroy {
 
   onProduct(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to view its products.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToViewProducts', 'Please select a row to view its products.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -183,13 +183,17 @@ export class OemComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one OEM to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectOemToDelete', 'Please select at least one OEM to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} OEM(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t(
+        'dialogs.confirmDeleteOems',
+        `Are you sure you want to delete ${idArray.length} OEM(s)?`,
+        { count: idArray.length }
+      ),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.inventoryService.deleteOem(idArray).subscribe({

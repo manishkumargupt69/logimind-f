@@ -16,7 +16,7 @@
 
             </div>
 
-            <span style="color: red;" *ngIf="!showRoleDropdown">Only Client Admin Can Access This Page</span>
+            <span style="color: red;" *ngIf="!showRoleDropdown">{{ t('info.onlyClientAdminAccess', 'Only Client Admin Can Access This Page') }}</span>
 
             <!-- Tree Structure -->
             <div class="col-span-12 md:col-span-6 mt-6" *ngIf="treeStructure.length">

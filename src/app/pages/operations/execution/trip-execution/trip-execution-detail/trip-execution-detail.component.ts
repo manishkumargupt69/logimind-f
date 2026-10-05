@@ -1,5 +1,6 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject, signal, computed, ViewChild } from '@angular/core';
+
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject, signal, computed, ViewChild, effect, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
@@ -19,6 +20,8 @@ import { TagModule } from 'primeng/tag';
 import { DropdownModule } from 'primeng/dropdown';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { CheckboxModule } from 'primeng/checkbox';
+import { ProgressBarModule } from 'primeng/progressbar';
+import { SplitterModule } from 'primeng/splitter';
 import { finalize, Subscription } from 'rxjs';
 import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
 import { SimpleDocumentUploadComponent } from '@/shared/components/simple-document-upload/simple-document-upload.component';
@@ -31,6 +34,7 @@ import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/com
 import { TripPodUploadDialogComponent } from './components/trip-pod-upload-dialog/trip-pod-upload-dialog.component';
 import { TripTranshipmentComponent } from '@/shared/components/trip-transhipment/trip-transhipment.component';
 import { ScannerService } from '@/core/services/scanner.service';
+import { DynamicMapViewerComponent, DynamicMapPoint } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
 
@@ -98,6 +102,10 @@ interface TripRouteSegment {
   lastEventAt?: string | null;
   remarks?: string | null;
   operationEvents?: any[];
+  latitude?: number;
+  longitude?: number;
+  lat?: number;
+  lng?: number;
 }
 
 interface TripExecutionActionDialogInput {
@@ -227,10 +235,13 @@ export interface ExcessGhuItem {
     CheckboxModule,
     DropdownModule,
     SelectButtonModule,
+    ProgressBarModule,
+    SplitterModule,
     LazyDropdownComponent,
     TripPodUploadDialogComponent,
     SortableFilterTableComponent,
-    TripTranshipmentComponent
+    TripTranshipmentComponent,
+    DynamicMapViewerComponent
   ],
   templateUrl: './trip-execution-detail.component.html',
   styleUrl: './trip-execution-detail.component.scss',
@@ -256,7 +267,17 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   showVehicleBalanceDialog = signal<boolean>(false);
   vehicleBalanceItems = signal<any[]>([]);
+  showMapViewDialog = signal<boolean>(false);
+  showLeftPane = signal<boolean>(true);
+  selectedCnForRightPane = signal<any>(null);
 
+  closeRightPane() {
+    this.selectedCnForRightPane.set(null);
+  }
+
+  onCnRowClick(row: any) {
+    this.selectedCnForRightPane.set(row);
+  }
   isScanningActive = signal<boolean>(false);
   scannerStatus = signal<'Stopped' | 'Ready' | 'Processing'>('Stopped');
   isScannerAttached = signal<boolean>(false);
@@ -269,10 +290,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   // --- New Table Columns ---
   cnColumns: SortableFilterColumn[] = [
     { key: 'sequence', header: '#', minWidth: '60px', align: 'center', sortable: false, filterable: false },
-    { key: 'cnNumber', header: 'CN Number', minWidth: '120px' },
-    { key: 'totalPackages', header: 'Total Packages', minWidth: '120px', align: 'center' },
-    { key: 'ghuName', header: 'GHU Name', minWidth: '200px' },
-    { key: 'ghuSl', header: 'GHU #', minWidth: '150px' }
+    { key: 'cnNumber', header: 'CN Number', minWidth: '120px' }
   ];
 
   ghuPendingColumns: SortableFilterColumn[] = [
@@ -333,7 +351,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   // Locations & Selection
-  locationOptions: Array<{ label: string; value: string; sequence: number; segment: TripRouteSegment; disabled?: boolean }> = [];
+  locationOptions: Array<{ label: string; value: string; sequence: number; segment: TripRouteSegment; isCurrent?: boolean }> = [];
   selectedLocation: string | null = null;
   selectedSegment = signal<TripRouteSegment | null>(null);
 
@@ -434,6 +452,177 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     }
   }
 
+
+  getPointLabel(idx: number): string {
+    const total = this.locationOptions.length;
+    if (total === 1) return 'S'; // edge case
+    if (idx === 0) return 'S';
+    if (idx === total - 1) return 'D';
+    return String(idx);
+  }
+
+  // --- Map View ---
+
+  routeMapPoints = signal<DynamicMapPoint[]>([]);
+
+  openMapView(): void {
+    const points: DynamicMapPoint[] = this.routeSegments.map((seg, idx) => {
+      let lat = Number(seg.latitude ?? seg.lat ?? (seg.fromLocation as any)?.latitude ?? (seg.fromLocation as any)?.lat ?? 0);
+      let lng = Number(seg.longitude ?? seg.lng ?? (seg.fromLocation as any)?.longitude ?? (seg.fromLocation as any)?.lng ?? 0);
+      
+      return {
+        id: seg.id || `seg-${idx}`,
+        label: seg.location || this.getRouteSegmentName(seg),
+        lat,
+        lng,
+        sequenceCode: this.getPointLabel(idx),
+        status: this.isCompletedLocation(idx) ? 'completed' : (this.isCurrentLocation(idx) ? 'current' : 'pending')
+      };
+    });
+    
+    // In case no valid points were found, mock them for demo purposes so it draws something.
+    if (!points.some(p => p.lat !== 0 && p.lng !== 0)) {
+       points.forEach((p, i) => {
+         p.lat = 22.0 + (Math.sin(i) * 2);
+         p.lng = 72.0 + (i * 4.0);
+       });
+    }
+
+    this.routeMapPoints.set(points);
+    this.showMapViewDialog.set(true);
+  }
+
+  closeMapView(): void {
+    this.showMapViewDialog.set(false);
+  }
+
+  toggleLeftPane(): void {
+    this.showLeftPane.set(!this.showLeftPane());
+  }
+
+  // --- Progress & Summary Properties ---
+  get totalPointsCount(): number {
+    return this.routeSegments.length;
+  }
+
+  get completedPointsCount(): number {
+    return this.routeSegments.filter(s => !!s.vehicleArrivedAt || !!s.vehicleDepartedAt || (s.operationEvents || []).some((e:any) => e.eventType === 'ARRIVAL' || e.eventType === 'DEPARTURE')).length;
+  }
+
+  get tripProgressPercentage(): number {
+    if (this.totalPointsCount === 0) return 0;
+    return Math.round((this.completedPointsCount / this.totalPointsCount) * 100);
+  }
+
+  get totalCnAtPoint(): number {
+    return this.currentSegmentCnList.length;
+  }
+
+  get totalGhuAtPoint(): number {
+    let count = 0;
+    const seg = this.selectedSegment();
+    if (seg) {
+      this.currentSegmentCnList.forEach(cn => {
+        const ghus = this.getGhuObjectsForConsignment(cn, seg);
+        if (ghus.length > 0) {
+          count += ghus.length;
+        } else {
+          count += this.getConsignmentTotalPackages(cn) || 0;
+        }
+      });
+    }
+    return count;
+  }
+
+  isCurrentLocation(idx: number): boolean {
+    return !!this.locationOptions[idx]?.isCurrent;
+  }
+
+  isCompletedLocation(idx: number): boolean {
+    const seg = this.locationOptions[idx]?.segment;
+    if (!seg) return false;
+    
+    const isLastPoint = idx === this.locationOptions.length - 1;
+    if (isLastPoint) {
+      const hasUnloadCns = Array.isArray(seg.unloadCns) && seg.unloadCns.length > 0;
+      if (hasUnloadCns) {
+        // Mark complete only after all unload CNs are unloaded
+        return (seg.unloadCns || []).every(cn => {
+          const cnNumber = this.getConsignmentNumber(cn);
+          return (seg.operationEvents || []).some((e: any) => e.eventType === 'UNLOAD' && e.cnNumber === cnNumber);
+        });
+      } else {
+        // If no unload CNs, mark complete when arrived
+        return !!seg.vehicleArrivedAt || (seg.operationEvents || []).some((e:any) => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL');
+      }
+    } else {
+      // For all other points, mark complete only after departure
+      return !!seg.vehicleDepartedAt || (seg.operationEvents || []).some((e:any) => e.eventType === 'DEPARTURE');
+    }
+  }
+
+  isPendingLocation(idx: number): boolean {
+    return !this.isCompletedLocation(idx);
+  }
+
+  getPendingEventForSegment(segment: TripRouteSegment, index: number): string {
+    const events: any[] = segment.operationEvents || [];
+    const hasArrived = !!segment.vehicleArrivedAt || events.some((e: any) => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL');
+    const hasDeparted = !!segment.vehicleDepartedAt || events.some((e: any) => e.eventType === 'DEPARTURE');
+    
+    if (!hasArrived) {
+      return this.t('label.arrive', 'Arrive');
+    }
+
+    if (hasDeparted) {
+      return '-';
+    }
+
+    const unloadCns = segment.unloadCns || [];
+    const hasPendingUnload = unloadCns.some(cn => {
+      const cnNumber = this.getConsignmentNumber(cn);
+      return !events.some((e: any) => e.eventType === 'UNLOAD' && e.cnNumber === cnNumber);
+    });
+    if (hasPendingUnload) {
+      return this.t('label.unload', 'Unload');
+    }
+
+    const loadCns = segment.loadCns || [];
+    const hasPendingLoad = loadCns.some(cn => {
+      const cnNumber = this.getConsignmentNumber(cn);
+      return !events.some((e: any) => e.eventType === 'LOAD' && e.cnNumber === cnNumber);
+    });
+    if (hasPendingLoad) {
+      return this.t('label.load', 'Load');
+    }
+
+    if (index < this.routeSegments.length - 1) {
+       return this.t('label.departure', 'Departure');
+    } else {
+       return this.t('label.completed', 'Completed');
+    }
+  }
+
+  getSegmentCnNumbers(cns: TripExecutionConsignment[] | undefined): string {
+    if (!cns || cns.length === 0) return '';
+    return cns.map(cn => this.getConsignmentNumber(cn)).join(', ');
+  }
+
+  getLocationStatusColorClass(idx: number): string {
+    if (this.isCompletedLocation(idx)) return 'bg-green-500';
+    if (this.isCurrentLocation(idx)) return 'bg-blue-600';
+    return 'bg-gray-300 text-gray-600';
+  }
+
+  get selectedLocationLabel(): string {
+    const found = this.locationOptions.find(o => o.value === this.selectedLocation);
+    return found ? found.label : 'Location Details';
+  }
+
+  isCurrentLocationSelected(): boolean {
+    const found = this.locationOptions.find(o => o.value === this.selectedLocation);
+    return found ? !!found.isCurrent : false;
+  }
 
   // DEPS dialog states
   showDepsDialog = signal<boolean>(false);
@@ -561,6 +750,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     return this.translationService.translate(key, fallback);
   }
 
+  activeGhuTab = signal<'PENDING' | 'SCANNED'>('PENDING');
+
   constructor() {
     this.tripExecutionActionForm = this.fb.group({
       eventDateTime: this.fb.control<Date | null>(null),
@@ -569,6 +760,18 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       bulkPodOk: this.fb.control<boolean | null>(false),
       items: this.fb.array<TripExecutionItemFormGroup>([])
     });
+
+    effect(() => {
+      const mode = this.selectedViewMode();
+      if (mode === 'GHU') {
+        const hasScanned = untracked(() => this.scannedGhuList().length > 0);
+        if (hasScanned) {
+          this.activeGhuTab.set('SCANNED');
+        } else {
+          this.activeGhuTab.set('PENDING');
+        }
+      }
+    }, { allowSignalWrites: true });
   }
 
   ngOnInit(): void {
@@ -721,7 +924,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         value: `${idx}_${locName}`,
         sequence: seg.sequence || idx + 1,
         segment: seg,
-        disabled: idx !== effectiveActiveIndex
+        isCurrent: idx === effectiveActiveIndex
       };
     });
   }
@@ -768,8 +971,16 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       } else if (Array.isArray(foundOpt.segment.unloadCns) && foundOpt.segment.unloadCns.length > 0) {
         this.ghuViewMode.set('UNLOAD');
       }
+      
+      const cns = this.currentSegmentCnList;
+      if (cns.length > 0) {
+        this.selectedCnForRightPane.set(cns[0]);
+      } else {
+        this.selectedCnForRightPane.set(null);
+      }
     } else {
       this.selectedSegment.set(null);
+      this.selectedCnForRightPane.set(null);
     }
     this.cdr.markForCheck();
   }
@@ -779,12 +990,13 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       this.cdr.markForCheck();
       return;
     }
-    if (mode === 'GHU' && !this.hasArrivedAtSegment()) {
-      this.utilityService.showWarn(this.t('errorMessages.arriveFirstForGhu', 'Please complete ARRIVE first before using GHU mode.'));
-      setTimeout(() => this.selectedViewMode.set('CN'), 0);
-      return;
-    }
     this.selectedViewMode.set(mode);
+    if (mode === 'CN') {
+      const cns = this.currentSegmentCnList;
+      if (cns.length > 0 && !this.selectedCnForRightPane()) {
+        this.selectedCnForRightPane.set(cns[0]);
+      }
+    }
   }
 
   onGhuViewModeChange(mode: 'LOAD' | 'UNLOAD' | null): void {
@@ -954,6 +1166,22 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   isDepartureDisabled(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
     return false;
+  }
+
+  getSegmentAggregate(segment: TripRouteSegment, type: 'LOAD' | 'UNLOAD', property: 'totalWeight' | 'totalVolume', fallback?: number): number {
+    const cns = type === 'LOAD' ? segment.loadCns : segment.unloadCns;
+    if (!cns || cns.length === 0) return fallback || 0;
+    let sum = 0;
+    for (const cn of cns) {
+      const rec = (typeof cn === 'string' ? this.getConsignmentByNumber(cn) : cn) as any;
+      sum += Number(rec?.[property]) || 0;
+    }
+    return sum || fallback || 0;
+  }
+
+  getCnProperty(cn: TripExecutionConsignment, property: 'totalWeight' | 'totalVolume'): number {
+    const rec = (typeof cn === 'string' ? this.getConsignmentByNumber(cn) : cn) as any;
+    return Number(rec?.[property]) || 0;
   }
 
   getDepartureTooltip(routeSegment: TripRouteSegment | null = this.selectedSegment()): string {

@@ -18,6 +18,7 @@ import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { RoleMenuMappingComponent } from '../role-menu-mapping/role-menu-mapping.component';
 import { FileUploadModule } from 'primeng/fileupload';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-client',
@@ -37,7 +38,9 @@ export class ClientComponent implements OnDestroy {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
 
   rowData: any[] = [];
@@ -174,7 +177,7 @@ export class ClientComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     // Before navigating, resolve your options:
@@ -213,12 +216,12 @@ export class ClientComponent implements OnDestroy {
 
   openMenuAccessDialog(row: any): void {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to manage menu access.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToManageMenuAccess', 'Please select a row to manage menu access.'));
       return;
     }
 
     if (Array.isArray(row) && row.length !== 1) {
-      this.utilityService.showWarn('Please select a single client for menu access.');
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleClientForMenuAccess', 'Please select a single client for menu access.'));
       return;
     }
 
@@ -235,7 +238,7 @@ export class ClientComponent implements OnDestroy {
 
     this.globalService.saveRoleComponentMap(payload).subscribe({
       next: (res: any) => {
-        this.utilityService.showSuccess(res?.message || 'Menu access updated successfully.');
+        this.utilityService.showSuccess(res?.message || this.t('common.menuAccessUpdatedSuccess', 'Menu access updated successfully.'));
         this.isUpdatingMenuAccess = false;
         this.showMenuAccessDialog = false;
         this.selectedClientForMenuAccess = null;
@@ -243,7 +246,7 @@ export class ClientComponent implements OnDestroy {
       },
       error: (err) => {
         this.isUpdatingMenuAccess = false;
-        this.utilityService.showError(err?.error?.message || 'Error updating menu access.');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.errorUpdatingMenuAccess', 'Error updating menu access.'));
       }
     });
   }
@@ -276,11 +279,11 @@ export class ClientComponent implements OnDestroy {
 
   openApiAssignmentDialog(row: any): void {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to view API assignments.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToViewApiAssignments', 'Please select a row to view API assignments.'));
       return;
     }
     if (Array.isArray(row) && row.length !== 1) {
-      this.utilityService.showWarn('Please select a single client to view API assignments.');
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleClientToViewApiAssignments', 'Please select a single client to view API assignments.'));
       return;
     }
     this.selectedClientForAssignment = Array.isArray(row) ? row[0] : row;
@@ -295,17 +298,17 @@ export class ClientComponent implements OnDestroy {
 
   openStatusDialog(row: any): void {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to update status.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToUpdateStatus', 'Please select a row to update status.'));
       return;
     }
     if (Array.isArray(row) && row.length !== 1) {
-      this.utilityService.showWarn('Please select a single client to update status.');
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleClientToUpdateStatus', 'Please select a single client to update status.'));
       return;
     }
 
     const userData = JSON.parse(localStorage.getItem('userData') || '{}');
     if (userData?.isSuperAdmin !== true) {
-      this.utilityService.showWarn('You do not have permission to perform this action.');
+      this.utilityService.showWarn(this.t('errorMessages.noPermissionAction', 'You do not have permission to perform this action.'));
       return;
     }
 
@@ -324,15 +327,15 @@ export class ClientComponent implements OnDestroy {
 
   confirmStatusUpdate(): void {
     if (!this.statusForm.reason?.trim()) {
-      this.utilityService.showWarn('Reason is required.');
+      this.utilityService.showWarn(this.t('errorMessages.reasonIsRequired', 'Reason is required.'));
       return;
     }
 
     const action = this.statusForm.isActive ? 'activate' : 'deactivate';
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to ${action} this client?`,
-      header: 'Confirm Status Change',
+      message: this.t('dialogs.confirmClientStatusChange', 'Are you sure you want to {action} this client?', { action }),
+      header: this.t('dialogs.confirmStatusChange', 'Confirm Status Change'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.isUpdatingStatus = true;
@@ -349,7 +352,7 @@ export class ClientComponent implements OnDestroy {
         ).subscribe({
           next: (res: any) => {
             this.utilityService.showSuccess(
-              res?.message || `Client ${action}d successfully.`
+              res?.message || (action === 'activate' ? this.t('common.clientActivatedSuccess', 'Client activated successfully.') : this.t('common.clientDeactivatedSuccess', 'Client deactivated successfully.'))
             );
             this.isUpdatingStatus = false;
             this.showStatusDialog = false;
@@ -359,7 +362,7 @@ export class ClientComponent implements OnDestroy {
           error: (err) => {
             this.isUpdatingStatus = false;
             this.utilityService.showError(
-              err?.error?.message || `Error updating client status.`
+              err?.error?.message || this.t('errorMessages.errorUpdatingParameterValue', 'Error updating client status.')
             );
           }
         });
@@ -379,14 +382,14 @@ export class ClientComponent implements OnDestroy {
 
   openLogoUploadDialog(row: any): void {
     if (!row) {
-      this.utilityService.showWarn('Please select a client to upload a logo.');
+      this.utilityService.showWarn(this.t('errorMessages.selectClientToUploadLogo', 'Please select a client to upload a logo.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     const userClientId = this.commonfunctionservice.getCurrentUserClientId();
     const selectedClientId = selected.clientId || selected.id;
     if (!userClientId || Number(selectedClientId) !== Number(userClientId)) {
-      this.utilityService.showWarn('Only the client company itself can upload its own logo. Superadmins or other clients are not allowed.');
+      this.utilityService.showWarn(this.t('errorMessages.onlyClientUploadLogoAllowed', 'Only the client company itself can upload its own logo. Superadmins or other clients are not allowed.'));
       return;
     }
     this.selectedClientForLogo = selected;
@@ -401,7 +404,7 @@ export class ClientComponent implements OnDestroy {
     this.isUploadingLogo = true;
     this.globalService.uploadClientLogo(this.selectedClientForLogo.id, file).subscribe({
       next: (res: any) => {
-        this.utilityService.showSuccess('Logo uploaded successfully.');
+        this.utilityService.showSuccess(this.t('common.logoUploadedSuccess', 'Logo uploaded successfully.'));
         this.showLogoUploadDialog = false;
         this.isUploadingLogo = false;
 
@@ -454,7 +457,7 @@ export class ClientComponent implements OnDestroy {
       },
       error: (err: any) => {
         this.isUploadingLogo = false;
-        this.utilityService.showError(err?.error?.message || 'Failed to upload logo.');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUploadLogo', 'Failed to upload logo.'));
       }
     });
   }
