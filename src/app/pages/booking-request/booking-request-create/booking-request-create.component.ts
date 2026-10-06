@@ -107,6 +107,9 @@ export interface ArticleExcelRow {
 
 
 
+import { GhuLabelPrintService } from '@/shared/services/ghu-label-print.service';
+import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-preview-modal.component';
+
 @Component({
   selector: 'app-booking-request-create',
   templateUrl: './booking-request-create.component.html',
@@ -136,6 +139,7 @@ export interface ArticleExcelRow {
     TableModule,
     DialogModule,
     SerialNoDialogComponent,
+    PrintPreviewModalComponent,
     LazyDropdownComponent,
     primeNgModules],
   providers: [
@@ -144,9 +148,13 @@ export interface ArticleExcelRow {
   ]
 })
 export class BookingRequestCreateComponent implements OnInit, OnDestroy {
+  showPrintPreview = false;
+  rawPrintHtml = '';
+  
   private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
   private masterFieldConfigService = inject(MasterFieldConfigService);
+  private ghuLabelPrintService = inject(GhuLabelPrintService);
   private masterApiService = inject(MasterApiService);
   private operationService = inject(OperationService);
   private uomService = inject(UomService);
@@ -7295,6 +7303,21 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       },
       { emitEvent: false }
     );
+  }
+
+  printGHUSerialsFromView(serialNoData: any): void {
+    if (!serialNoData) return;
+    let serials: string[] = [];
+    if (Array.isArray(serialNoData)) {
+      serials = serialNoData.map((s: any) => typeof s === 'object' ? s.serialNo : s).filter(Boolean).map(String);
+    } else if (typeof serialNoData === 'string') {
+      serials = serialNoData.split(',').map(s => s.trim()).filter(Boolean);
+    }
+    
+    if (serials.length > 0) {
+      this.rawPrintHtml = this.ghuLabelPrintService.generateHtml(serials);
+      this.showPrintPreview = true;
+    }
   }
 }
 

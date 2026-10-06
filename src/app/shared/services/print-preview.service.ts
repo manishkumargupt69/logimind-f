@@ -39,7 +39,7 @@ import { take } from 'rxjs/operators';
  */
 export interface PrintConfig {
   /** Base API endpoint. The resolved ID is appended as `{endPoint}/{id}` unless `appendId` is false. */
-  endPoint: string;
+  endPoint?: string;
 
   /** Show the **Print** button in the preview modal footer. */
   print?: boolean;
