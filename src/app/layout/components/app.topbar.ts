@@ -35,7 +35,7 @@ import { SessionContextService } from '@/core/session/session-context.service';
             <div class="topbar-start-left">
                 <a class="layout-topbar-logo topbar-logo-link" [routerLink]="[dashboardUrl]">
                     <span class="topbar-logo-badge">
-                        <img src="images/JIVONEX.png" alt="JIVONEX Design Logo" class="topbar-logo-image" />
+                        <img src="images/JIVONEX_ICON.jpeg" alt="JIVONEX Design Logo" class="topbar-logo-image" />
                     </span>
                     <p class="topbar-project-name">{{ projectName() }}</p>
                     <svg width="41" height="32" viewBox="0 0 41 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="layout-topbar-logo-slim"></svg>
