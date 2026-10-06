@@ -1,5 +1,5 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject, signal, computed, ViewChild, effect, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -71,6 +71,12 @@ interface TripExecutionConsignmentRecord {
     ghuNameCode?: string;
     ghuId?: string;
   }>;
+  podDocuments?: any[];
+  attachments?: any[];
+  podStatusId?: string;
+  podStatus?: string;
+  podStatusValue?: string;
+  remarks?: string;
 }
 
 type TripExecutionConsignment = string | TripExecutionConsignmentRecord;
@@ -260,7 +266,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
 
   private scannerService = inject(ScannerService);
-
+  private sanitizer = inject(DomSanitizer);
   tripId: string | null = null;
   selectedTrip: any = null;
   loadingTrip = signal<boolean>(false);
@@ -641,6 +647,33 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   loadingGhuHistory = signal<boolean>(false);
   ghuHistoryList = signal<any[]>([]);
   activeHistoryImage = signal<string | null>(null);
+  activePodFileUrl = signal<string | null>(null);
+  activePodSafeUrl = signal<SafeResourceUrl | null>(null);
+  activePodFileType = signal<string | null>(null);
+
+  getPodDocumentsForCn(consignment: TripExecutionConsignment): any[] {
+    const cnNumber = this.getConsignmentNumber(consignment);
+    const cnRec = this.getConsignmentByNumber(cnNumber);
+    if (!cnRec) return [];
+    return cnRec.podDocuments || cnRec.attachments || [];
+  }
+
+  getPodDetailsForCn(consignment: TripExecutionConsignment): any {
+    const cnNumber = this.getConsignmentNumber(consignment);
+    const cnRec = this.getConsignmentByNumber(cnNumber);
+    if (!cnRec) return null;
+    return {
+      statusValue: cnRec.podStatusValue || cnRec.podStatus || null,
+      remarks: cnRec.remarks || null
+    };
+  }
+
+  openPodFilePreview(url: string, type?: string): void {
+    if (!url) return;
+    this.activePodFileUrl.set(url);
+    this.activePodSafeUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
+    this.activePodFileType.set(type || 'image');
+  }
 
   // GHU lazy dropdown endpoint and payload
   ghuLazyEndpoint = GHU_ENDPOINTS.GET_ALL;
@@ -1193,9 +1226,17 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     const cnRec = this.getConsignmentByNumber(cnNumber);
     const cnId = cnRec?.cnId || (cnRec as any)?.id || '';
 
+    let existingFiles = this.podFilesByCn.get(cnNumber) || [];
+    if (cnRec) {
+      const cnRecFiles = this.mapExistingPodFiles(cnRec.podDocuments || cnRec.attachments || []);
+      if (cnRecFiles.length > 0) {
+        existingFiles = cnRecFiles;
+      }
+    }
+
     this.selectedPodCnNumber.set(cnNumber);
     this.selectedPodCnId.set(cnId);
-    this.selectedPodExistingFiles.set(this.podFilesByCn.get(cnNumber) || []);
+    this.selectedPodExistingFiles.set(existingFiles);
     this.selectedPodInitialOk.set(true);
     this.showDedicatedPodDialog.set(true);
     this.cdr.markForCheck();
