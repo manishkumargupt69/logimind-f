@@ -1261,7 +1261,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
     if (Array.isArray(details) && details.length > 0) {
       return details.map(d => {
-        const num = d?.serialNo || d?.serialNumber || d?.serNo || d?.ghuNumber || String(d || '-');
+        const num = d?.serialNo || d?.serialNumber || d?.serNo || d?.ghuNumber || '-';
         const ghuName = d?.ghuName || rootGhuName || d?.name || d?.serialName || num;
         const ghuCode = d?.ghuCode || rootGhuCode || '';
         const nameCode = d?.ghuNameCode || (ghuName && ghuCode ? `${ghuName} (${ghuCode})` : (rootGhuNameCode || ghuName));
@@ -1275,7 +1275,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
           const nameCode = rootGhuNameCode || rootGhuName || s;
           return { id: '', number: s, name: nameCode, nameCode };
         }
-        const num = s?.serialNo || s?.serialNumber || s?.serNo || s?.ghuNumber || String(s || '-');
+        const num = s?.serialNo || s?.serialNumber || s?.serNo || s?.ghuNumber || '-';
         const ghuName = s?.ghuName || rootGhuName || s?.name || s?.serialName || num;
         const ghuCode = s?.ghuCode || rootGhuCode || '';
         const nameCode = s?.ghuNameCode || (ghuName && ghuCode ? `${ghuName} (${ghuCode})` : (rootGhuNameCode || ghuName));
@@ -2552,7 +2552,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     }
 
     return (Array.isArray(serials) ? serials : []).map(s =>
-      String(typeof s === 'string' ? s : (s?.serialNumber || s?.serNo || s?.ghuNumber || s))
+      String(typeof s === 'string' ? s : (s?.serialNumber || s?.serNo || s?.ghuNumber || '-'))
     );
   }
 
