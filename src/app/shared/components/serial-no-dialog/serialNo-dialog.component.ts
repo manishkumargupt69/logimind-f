@@ -1,12 +1,16 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormArray, FormBuilder, FormGroup } from '@angular/forms';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { ScannerService } from '@/core/services/scanner.service';
+import { Subscription } from 'rxjs';
+import { ConfirmationService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
     selector: 'app-serial-no-dialog',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule],
+    imports: [CommonModule, ReactiveFormsModule, ConfirmDialogModule],
     template: `
         <div *ngIf="visible" class="modal-backdrop">
             <div class="serial-popup">
@@ -22,7 +26,22 @@ import { TranslationService } from '@/core/i18n/translation.service';
                         <button type="button" (click)="addSingleEntry()">+ {{ t('buttons.single', 'Single') }}</button>
                         <button type="button" (click)="addRangeEntry()">+ {{ t('buttons.range', 'Range') }}</button>
                         <button type="button" (click)="activateRandomMode()">+ {{ t('buttons.random', 'Random') }}</button>
+                        <button type="button" (click)="activateScannerMode()">+ {{ t('buttons.scanner', 'Scanner') }}</button>
                     </div>
+
+                    <div *ngIf="scannerMode && !readonly" style="display: flex; align-items: center; justify-content: flex-start; gap: 15px; margin-bottom: 15px; padding: 8px 12px; background-color: #f0f9ff; border-radius: 6px; border: 1px solid #bae6fd; width: 100%; overflow: hidden;">
+                        <span class="serial-label" style="color: #0369a1; font-weight: bold; white-space: nowrap; flex-shrink: 0; width: 90px;">{{ t('label.hidScanner', 'HID Scanner') }}</span>
+                        
+                        <button type="button" class="btn-save" style="flex-shrink: 0; white-space: nowrap; padding: 6px 16px; font-size: 13px; height: auto; min-height: 32px; line-height: 1.2; display: flex; align-items: center; justify-content: center;" [style.background-color]="isScannerStarted ? '#ef4444' : '#10b981'" (click)="toggleScanner()">
+                             <i class="pi" [ngClass]="isScannerStarted ? 'pi-stop-circle' : 'pi-play'" style="margin-right: 6px; font-size: 13px;"></i>
+                             {{ isScannerStarted ? t('buttons.stopScanning', 'Stop Scanning') : (isScannerAttached ? t('buttons.startScanning', 'Start Scanning') : t('buttons.connectScanner', 'Connect Scanner')) }}
+                        </button>
+
+                        <span *ngIf="lastScannedSerial" style="font-size: 13px; font-weight: 500; color: #4b5563; background-color: #e0f2fe; padding: 6px 12px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;">
+                            {{ t('label.lastScanned', 'Last:') }} <span style="font-weight: bold; color: #0369a1;">{{ lastScannedSerial }}</span>
+                        </span>
+                    </div>
+
                     <div formArrayName="entries">
                         <div *ngFor="let entry of serialEntryControls; let idx = index" [formGroupName]="idx"
                             [ngClass]="{'serial-row': true, 'single': entry.value.type === 'SINGLE'}">
@@ -36,7 +55,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
                                     <span class="serial-label">Single<span *ngIf="entry.value.value && entry.value.value !== ''" class="range-count"> (1)</span></span>
                                     <input class="serial-input" formControlName="value" placeholder="Serial No" [readonly]="readonly" />
                                     <button *ngIf="!readonly" type="button" class="icon-btn" (click)="removeSerialEntry(idx)"><i class="pi pi-trash mr-1"></i></button>
-                            </ng-container>
+                                </ng-container>
                                 <ng-container *ngIf="entry.value.type === 'RANGE'">
                                     <span class="serial-label">Range<span *ngIf="isValidRange(entry.value.from, entry.value.to)" class="range-count"> ({{ entry.value.to - entry.value.from + 1 }})</span></span>
                                     <input class="serial-input" formControlName="from" placeholder="From" [readonly]="readonly" />
@@ -60,11 +79,12 @@ import { TranslationService } from '@/core/i18n/translation.service';
                     </div>
                 </div>
             </div>
+            <p-confirmDialog key="scannerDisconnect" styleClass="scanner-confirm-dialog" appendTo="body" rejectButtonStyleClass="p-button-text"></p-confirmDialog>
         </div>
 `,
     styleUrls: ['./serialNo-dialog.component.scss']
 })
-export class SerialNoDialogComponent implements OnInit, OnChanges {
+export class SerialNoDialogComponent implements OnInit, OnChanges, OnDestroy {
     readonly translationService = inject(TranslationService);
     readonly t = this.translationService.translate.bind(this.translationService);
     @Input() visible: boolean = false;
@@ -77,7 +97,16 @@ export class SerialNoDialogComponent implements OnInit, OnChanges {
 
     serialForm: FormGroup;
     randomMode: boolean = false;
+    scannerMode: boolean = false;
     serialError: string = '';
+
+    private scannerService = inject(ScannerService);
+    private confirmationService = inject(ConfirmationService);
+    isScannerAttached = false;
+    isScannerStarted = false;
+    lastScannedSerial: string = '';
+    private scannerSubscription: Subscription | null = null;
+    private deviceAttachedSubscription: Subscription | null = null;
 
     constructor(private fb: FormBuilder) {
         this.serialForm = this.fb.group({ entries: this.fb.array([]) });
@@ -89,10 +118,20 @@ export class SerialNoDialogComponent implements OnInit, OnChanges {
 
     ngOnInit() {
         this.resetForm();
+        this.deviceAttachedSubscription = this.scannerService.getDeviceAttachedObservable().subscribe(attached => {
+            this.isScannerAttached = attached;
+        });
     }
 
     ngOnChanges() {
         this.resetForm();
+    }
+
+    ngOnDestroy() {
+        this.stopScanner();
+        if (this.deviceAttachedSubscription) {
+            this.deviceAttachedSubscription.unsubscribe();
+        }
     }
 
     onDeleteAll() {
@@ -105,6 +144,7 @@ export class SerialNoDialogComponent implements OnInit, OnChanges {
     resetForm() {
         this.serialForm = this.fb.group({ entries: this.fb.array([]) });
         this.randomMode = false;
+        this.scannerMode = false;
         const arr = this.serialForm.get('entries') as FormArray;
         if (this.initialSerials && this.initialSerials.length) {
             this.initialSerials.forEach(s => arr.push(this.createSerialEntry('SINGLE')));
@@ -123,21 +163,25 @@ export class SerialNoDialogComponent implements OnInit, OnChanges {
     }
 
     addSingleEntry() {
+        this.stopScanner();
         if (this.randomMode) {
             this.randomMode = false;
             const arr = this.serialForm.get('entries') as FormArray;
             arr.clear();
         }
+        this.scannerMode = false;
         const arr = this.serialForm.get('entries') as FormArray;
         arr.push(this.createSerialEntry('SINGLE'));
     }
 
     addRangeEntry() {
+        this.stopScanner();
         if (this.randomMode) {
             this.randomMode = false;
             const arr = this.serialForm.get('entries') as FormArray;
             arr.clear();
         }
+        this.scannerMode = false;
         const arr = this.serialForm.get('entries') as FormArray;
         arr.push(this.createSerialEntry('RANGE'));
     }
@@ -149,7 +193,9 @@ export class SerialNoDialogComponent implements OnInit, OnChanges {
     }
 
     activateRandomMode() {
+        this.stopScanner();
         this.randomMode = true;
+        this.scannerMode = false;
         const arr = this.serialForm.get('entries') as FormArray;
         arr.clear();
         for (let i = 0; i < this.serialQty; i++) {
@@ -165,6 +211,81 @@ export class SerialNoDialogComponent implements OnInit, OnChanges {
         const next = document.querySelectorAll('.serial-input-random')[idx + 1] as HTMLElement;
         if (next) {
             next.focus();
+        }
+    }
+
+    activateScannerMode() {
+        this.stopScanner();
+        this.scannerMode = true;
+        this.randomMode = false;
+        this.lastScannedSerial = '';
+        const arr = this.serialForm.get('entries') as FormArray;
+        arr.clear();
+        this.serialError = '';
+    }
+
+    async toggleScanner() {
+        if (this.isScannerStarted) {
+            if (this.isScannerAttached) {
+                this.confirmationService.confirm({
+                    key: 'scannerDisconnect',
+                    message: this.t('dialogs.confirmDisconnectScanner', 'Do you also want to disconnect the scanner device?'),
+                    header: this.t('dialogs.disconnectScanner', 'Disconnect Scanner'),
+                    icon: 'pi pi-exclamation-triangle',
+                    accept: async () => {
+                        this.stopScanner();
+                        await this.scannerService.disconnectScanner();
+                    },
+                    reject: () => {
+                        this.stopScanner();
+                    }
+                });
+            } else {
+                this.stopScanner();
+            }
+        } else {
+            if (!this.isScannerAttached) {
+                const granted = await this.scannerService.requestScannerPermission();
+                if (!granted) {
+                    this.serialError = 'Scanner connection failed or denied.';
+                    return;
+                }
+            }
+            this.scannerService.start();
+            this.isScannerStarted = true;
+            this.serialError = '';
+            
+            if (!this.scannerSubscription) {
+                this.scannerSubscription = this.scannerService.getScanObservable().subscribe(serial => {
+                    this.handleScannedSerial(serial);
+                });
+            }
+        }
+    }
+    
+    stopScanner() {
+        if (this.isScannerStarted) {
+            this.scannerService.stop();
+            this.isScannerStarted = false;
+        }
+        if (this.scannerSubscription) {
+            this.scannerSubscription.unsubscribe();
+            this.scannerSubscription = null;
+        }
+    }
+
+    handleScannedSerial(serial: string) {
+        const value = serial.trim();
+        if (value) {
+            if (this.getSerialCount() >= this.serialQty) {
+                this.serialError = 'Maximum serial quantity reached.';
+                return;
+            }
+            const arr = this.serialForm.get('entries') as FormArray;
+            // Insert at the beginning so the latest scan is visible at the top
+            arr.insert(0, this.fb.group({ type: 'SINGLE', value: value }));
+            this.lastScannedSerial = value;
+            this.serialError = '';
         }
     }
 
@@ -202,6 +323,7 @@ export class SerialNoDialogComponent implements OnInit, OnChanges {
     }
 
     close() {
+        this.stopScanner();
         this.onClose.emit();
         this.resetForm();
     }
