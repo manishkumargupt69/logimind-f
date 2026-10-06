@@ -10,7 +10,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
-import { DropdownOptionsConfig, FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
+import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { MobileCountryInputComponent } from '@/shared/components/mobile-country-input/mobile-country-input.component';
 import { StepperComponent } from '@/shared/components/stepper/stepper.component';
@@ -106,17 +106,6 @@ export class DriverFormComponent {
     showDelete: true,
     viewMode: 'both',
     groupByDocumentType: true
-  };
-
-  documentTypeOptionsConfig: DropdownOptionsConfig = {
-    apiUrl: environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL,
-    payload: {
-      filters: { codeType: 'DocumentType' },
-      sortBy: 'codeValue',
-      sortOrder: 'asc'
-    },
-    labelField: 'codeValue',
-    valueField: 'id'
   };
 
   readonly maritalStatusOptions = [
