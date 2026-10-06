@@ -155,7 +155,7 @@ export class PendingDispatchComponent {
       this.utilityService.showWarn(this.t('errorMessages.dispatchAllowedForSubmittedStatus', 'Dispatch is allowed for Submitted status.'));
       return;
     }
-    this.router.navigate(['/inventory/stock-transfer/generate-stn/generate-stn-form'], {
+    this.router.navigate(['/inventory/stock-transfer/dispatch-stn/form'], {
       state: {
         info: {
           master: 'stock transfer',
