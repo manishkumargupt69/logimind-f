@@ -231,3 +231,15 @@
     width: 100%;
   }
 }
+
+::ng-deep .scanner-confirm-dialog {
+  z-index: 999999 !important;
+}
+
+::ng-deep .p-dialog-mask:has(.scanner-confirm-dialog) {
+  z-index: 999998 !important;
+}
+
+::ng-deep .p-confirm-dialog.scanner-confirm-dialog {
+  z-index: 999999 !important;
+}

@@ -58,7 +58,7 @@
   <!-- Documents -->
   <section *ngIf="currentStep === 8" class="card w-full mt-4 p-6">
     <h3 class="vehicle-form-section-title">{{ t('group.documentUpload', 'Documents') }}</h3><app-file-upload
-      [config]="fileUploadConfig" [isReadOnly]="isView" [documentTypeOptionsConfig]="documentTypeOptionsConfig"
+      [config]="fileUploadConfig" [isReadOnly]="isView" [docType]="'Vehicle'"
       [existingFiles]="vehicleId ? displayDocumentArray : uploadedFiles"
       (filesChange)="onFilesChange($event)"></app-file-upload>
   </section>

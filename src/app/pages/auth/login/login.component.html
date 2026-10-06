@@ -13,8 +13,12 @@
                   ? (t('forgotPassword.title', 'Forgot Password'))
                   : (t('label.welcomeBack', 'Welcome back')) }}
               </p>
-              <h2 [class.forgot-mode-title]="authView !== 'login'">
-                {{ authView === 'forgot' ? forgotTitle : authView === 'reset' ? resetTitle : 'JIVONEX' }}
+              <h2 *ngIf="authView === 'login'" class="brand-wordmark">
+                <img src="/images/JIVONEX_ICON.jpeg" alt="" aria-hidden="true" />
+                <span>Jivone<b>x</b></span>
+              </h2>
+              <h2 *ngIf="authView !== 'login'">
+                {{ authView === 'forgot' ? forgotTitle : resetTitle }}
               </h2>
             </div>
           </div>

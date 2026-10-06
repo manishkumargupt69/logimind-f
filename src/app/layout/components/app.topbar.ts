@@ -35,7 +35,7 @@ import { SessionContextService } from '@/core/session/session-context.service';
             <div class="topbar-start-left">
                 <a class="layout-topbar-logo topbar-logo-link" [routerLink]="[dashboardUrl]">
                     <span class="topbar-logo-badge">
-                        <img src="images/LOGIMIND.png" alt="LOGIMIND Design Logo" class="topbar-logo-image" />
+                        <img src="images/JIVONEX_ICON.jpeg" alt="JIVONEX Design Logo" class="topbar-logo-image" />
                     </span>
                     <p class="topbar-project-name">{{ projectName() }}</p>
                     <svg width="41" height="32" viewBox="0 0 41 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="layout-topbar-logo-slim"></svg>
@@ -73,8 +73,8 @@ import { SessionContextService } from '@/core/session/session-context.service';
             <div class="layout-topbar-actions-end">
                 <ul class="layout-topbar-items">
                     <li ngi>
-                        <marquee *ngIf="clientName.length" class="selected-company" [pTooltip]="tr('label.client', 'Client')" style="font-weight: 500; display: flex; align-items: center; font-size: 1rem">
-                            <i class="pi pi-building" style="font-size: 0.7rem;">&nbsp;&nbsp;</i>{{ clientName }}
+                        <marquee *ngIf="selectedCompany?.length" class="selected-company" [pTooltip]="tr('label.company', 'Company')" style="font-weight: 500; display: flex; align-items: center; font-size: 1rem">
+                            <i class="pi pi-building" style="font-size: 0.7rem;">&nbsp;&nbsp;</i>{{ selectedCompany }}
                         </marquee>
                         <span class="selected-company" [pTooltip]="tr('label.userName', 'User Name')" style="font-size: 0.8rem">
                             <i class="pi pi-users" style="font-size: 0.7rem;">&nbsp;&nbsp;</i>{{ userName }}
