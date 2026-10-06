@@ -1,5 +1,5 @@
 import { TranslationService } from '@/core/i18n/translation.service';
-
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject, signal, computed, ViewChild, effect, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -71,6 +71,12 @@ interface TripExecutionConsignmentRecord {
     ghuNameCode?: string;
     ghuId?: string;
   }>;
+  podDocuments?: any[];
+  attachments?: any[];
+  podStatusId?: string;
+  podStatus?: string;
+  podStatusValue?: string;
+  remarks?: string;
 }
 
 type TripExecutionConsignment = string | TripExecutionConsignmentRecord;
@@ -260,7 +266,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
 
   private scannerService = inject(ScannerService);
-
+  private sanitizer = inject(DomSanitizer);
   tripId: string | null = null;
   selectedTrip: any = null;
   loadingTrip = signal<boolean>(false);
@@ -641,6 +647,33 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   loadingGhuHistory = signal<boolean>(false);
   ghuHistoryList = signal<any[]>([]);
   activeHistoryImage = signal<string | null>(null);
+  activePodFileUrl = signal<string | null>(null);
+  activePodSafeUrl = signal<SafeResourceUrl | null>(null);
+  activePodFileType = signal<string | null>(null);
+
+  getPodDocumentsForCn(consignment: TripExecutionConsignment): any[] {
+    const cnNumber = this.getConsignmentNumber(consignment);
+    const cnRec = this.getConsignmentByNumber(cnNumber);
+    if (!cnRec) return [];
+    return cnRec.podDocuments || cnRec.attachments || [];
+  }
+
+  getPodDetailsForCn(consignment: TripExecutionConsignment): any {
+    const cnNumber = this.getConsignmentNumber(consignment);
+    const cnRec = this.getConsignmentByNumber(cnNumber);
+    if (!cnRec) return null;
+    return {
+      statusValue: cnRec.podStatusValue || cnRec.podStatus || null,
+      remarks: cnRec.remarks || null
+    };
+  }
+
+  openPodFilePreview(url: string, type?: string): void {
+    if (!url) return;
+    this.activePodFileUrl.set(url);
+    this.activePodSafeUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
+    this.activePodFileType.set(type || 'image');
+  }
 
   // GHU lazy dropdown endpoint and payload
   ghuLazyEndpoint = GHU_ENDPOINTS.GET_ALL;
@@ -909,7 +942,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     for (let i = 0; i < segments.length; i++) {
       const seg = segments[i];
       const hasDeparted = !!seg.vehicleDepartedAt || (seg.operationEvents || []).some(e => e.eventType === 'DEPARTURE');
-      const hasSkipped = (seg.operationEvents || []).some(e => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
+      const hasSkipped = (seg.operationEvents || []).some(e => e.eventType === 'SKIP');
       if (!hasDeparted && !hasSkipped) {
         activeIndex = i;
         break;
@@ -939,7 +972,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     for (let i = 0; i < segments.length; i++) {
       const seg = segments[i];
       const hasDeparted = !!seg.vehicleDepartedAt || (seg.operationEvents || []).some(e => e.eventType === 'DEPARTURE');
-      const hasSkipped = (seg.operationEvents || []).some(e => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
+      const hasSkipped = (seg.operationEvents || []).some(e => e.eventType === 'SKIP');
       
       if (!hasDeparted && !hasSkipped) {
         // Active/In-progress location found!
@@ -1193,9 +1226,17 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     const cnRec = this.getConsignmentByNumber(cnNumber);
     const cnId = cnRec?.cnId || (cnRec as any)?.id || '';
 
+    let existingFiles = this.podFilesByCn.get(cnNumber) || [];
+    if (cnRec) {
+      const cnRecFiles = this.mapExistingPodFiles(cnRec.podDocuments || cnRec.attachments || []);
+      if (cnRecFiles.length > 0) {
+        existingFiles = cnRecFiles;
+      }
+    }
+
     this.selectedPodCnNumber.set(cnNumber);
     this.selectedPodCnId.set(cnId);
-    this.selectedPodExistingFiles.set(this.podFilesByCn.get(cnNumber) || []);
+    this.selectedPodExistingFiles.set(existingFiles);
     this.selectedPodInitialOk.set(true);
     this.showDedicatedPodDialog.set(true);
     this.cdr.markForCheck();
@@ -1934,7 +1975,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       if (rowIndex === 0) return true;
       const previousSegment = this.routeSegments[rowIndex - 1];
       const prevDeparted = !!previousSegment?.vehicleDepartedAt || (previousSegment?.operationEvents || []).some(e => e.eventType === 'DEPARTURE');
-      const prevSkipped = (previousSegment?.operationEvents || []).some(e => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
+      const prevSkipped = (previousSegment?.operationEvents || []).some(e => e.eventType === 'SKIP');
       return prevDeparted || prevSkipped;
     }
     if (!hasArrived) return false;
@@ -1945,7 +1986,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   isSkipVisible(routeSegment: TripRouteSegment, rowIndex: number): boolean {
-    const hasSkipped = (routeSegment.operationEvents || []).some(e => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
+    const hasSkipped = (routeSegment.operationEvents || []).some(e => e.eventType === 'SKIP');
     if (hasSkipped) return false;
     if (rowIndex === 0 || rowIndex === (this.routeSegments?.length || 0) - 1) return false;
     if (!this.isSegmentActionEnabled(routeSegment, 'ARRIVE', rowIndex)) return false;
@@ -1989,7 +2030,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   isSegmentActionVisible(routeSegment: TripRouteSegment, actionType: TripExecutionActionType, rowIndex: number): boolean {
-    const hasSkipped = (routeSegment.operationEvents || []).some(e => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
+    const hasSkipped = (routeSegment.operationEvents || []).some(e => e.eventType === 'SKIP');
     if (hasSkipped) return false;
     if (!this.isSegmentActionEnabled(routeSegment, actionType, rowIndex)) {
       return false;
@@ -2180,6 +2221,43 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
        
        if (insertIndex >= 0) {
          newSequence.splice(insertIndex + 1, 0, currentId);
+
+         // Validate Load/Unload sequence
+         const seqMap = new Map<string, number>();
+         newSequence.forEach((id, index) => seqMap.set(id, index));
+         
+         const cnTrack = new Map<string, { loadIndex?: number, unloadIndex?: number }>();
+         for (const seg of this.routeSegments) {
+           const segId = this.getRouteSegmentId(seg);
+           if (!segId || !seqMap.has(segId)) continue;
+           
+           const index = seqMap.get(segId)!;
+           
+           if (seg.loadCns) {
+             for (const cn of seg.loadCns) {
+               const cnNum = this.getConsignmentNumber(cn);
+               if (!cnTrack.has(cnNum)) cnTrack.set(cnNum, {});
+               cnTrack.get(cnNum)!.loadIndex = index;
+             }
+           }
+           if (seg.unloadCns) {
+             for (const cn of seg.unloadCns) {
+               const cnNum = this.getConsignmentNumber(cn);
+               if (!cnTrack.has(cnNum)) cnTrack.set(cnNum, {});
+               cnTrack.get(cnNum)!.unloadIndex = index;
+             }
+           }
+         }
+         
+         for (const [cnNum, indices] of cnTrack.entries()) {
+           if (indices.loadIndex !== undefined && indices.unloadIndex !== undefined) {
+             if (indices.unloadIndex < indices.loadIndex) {
+               this.utilityService.showWarn(`Cannot reschedule: Consignment ${cnNum} would be unloaded before it is loaded.`);
+               return; // Block submission
+             }
+           }
+         }
+
          payload.data.sequence = newSequence;
        }
      }

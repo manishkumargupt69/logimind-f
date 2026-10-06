@@ -47,6 +47,8 @@ interface TripExecutionConsignmentRecord {
   serialNumbers?: any[];
   ghus?: any[];
   ghuList?: any[];
+  podDocuments?: any[];
+  attachments?: any[];
 }
 
 type TripExecutionConsignment = string | TripExecutionConsignmentRecord;
