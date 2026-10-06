@@ -962,7 +962,8 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Select a State',
                 options: {
-                  type: 'dynamic',
+                  type: 'dependent',
+                  parentField: 'countryId',
                   endpoint: 'state/search-state',
                   optionLabel: 'nameCode',
                   optionValue: 'id',
