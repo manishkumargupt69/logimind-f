@@ -1,4 +1,37 @@
 <div class="cn-tracking-page">
+    <!-- Search Controls -->
+    <section class="search-bar">
+        <div class="search-stack">
+            <p-dropdown [options]="customerOptions" [(ngModel)]="selectedCustomerId"
+                [ngModelOptions]="{ standalone: true }"
+                [placeholder]="t('placeholder.selectCustomer', 'Select Customer')" [filter]="true" [showClear]="true"
+                (onChange)="onCustomerSelect($event.value)" class="filter-dropdown"
+                (onFilter)="onCustomerDropdownTypeahead($event)">
+            </p-dropdown>
+
+            <p-dropdown *ngIf="selectedCustomerId" [options]="bookingOptions" [(ngModel)]="selectedBookingId"
+                [ngModelOptions]="{ standalone: true }"
+                [placeholder]="bookingLoading ? t('common.loading', 'Loading...') : t('placeholder.selectBooking', 'Select Booking')"
+                [filter]="true" [showClear]="true" [disabled]="bookingLoading"
+                (onFilter)="onCNDropdownTypeahead($event)" (onChange)="onBookingSelect($event.value)"
+                class="filter-dropdown">
+            </p-dropdown>
+
+            <div class="search-wrap">
+                <i class="pi pi-search"></i>
+                <input pInputText [(ngModel)]="gcNumber" (input)="onGcInput()" (keyup.enter)="onGcSearch()"
+                    [ngModelOptions]="{ standalone: true }"
+                    [placeholder]="t('placeholder.enterCnNumber', 'Enter CN Number')" class="search-input" />
+                <button pButton type="button" class="p-button-primary search-btn" (click)="onGcSearch()"
+                    [disabled]="!gcNumber || loading">
+                    <span *ngIf="!loading">{{ t('buttons.search', 'Search') }}</span>
+                    <span *ngIf="loading" class="spinner"></span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    @if (trackingData) {
     <div class="tracking-header">
         <!-- <div class="header-top">
             <div class="page-title">
@@ -67,7 +100,7 @@
                 <div class="point-content">
                     <span class="point-name">{{ trackingData.route.bookingBranch.name }}</span>
                     <span class="point-type">Booking Branch</span>
-                    <span class="point-date">03 Sep 2026</span>
+                    <span class="point-date">{{ trackingData.cn.bookingDate }}</span>
                 </div>
             </div>
 
@@ -88,7 +121,8 @@
                 <div class="point-content">
                     <span class="point-name">{{ trackingData.route.currentLocation.name }}</span>
                     <span class="point-type current-label">Current Location</span>
-                    <span class="point-date">05 Sep 2026 · 10:42 AM</span>
+                    <span class="point-date">{{ trackingData.currentMovement.lastUpdated || trackingData.lastUpdated
+                        }}</span>
                 </div>
             </div>
 
@@ -97,7 +131,7 @@
                 <div class="point-content">
                     <span class="point-name">{{ trackingData.route.destinationBranch.name }}</span>
                     <span class="point-type">Delivery Branch</span>
-                    <span class="point-date">EDD · 08 Sep 2026</span>
+                    <span class="point-date">EDD · {{ trackingData.delivery.edd }}</span>
                 </div>
             </div>
         </div>
@@ -196,6 +230,10 @@
                             <span>{{ event.description }}</span>
                         </div>
                     </div>
+                </div>
+                <div *ngIf="trackingData.journey.length === 0"
+                    style="padding: 2rem; text-align: center; color: #64748b;">
+                    <span>{{ t('label.noJourneyEvents', 'No journey events recorded yet.') }}</span>
                 </div>
             </div>
         </div>
@@ -333,6 +371,13 @@
                     <p>{{ event.description }}</p>
                 </div>
             </div>
+            } @empty {
+            <div class="empty-documents" style="padding: 2.5rem 1rem;">
+                <i class="pi pi-map"></i>
+                <strong>{{ t('label.noJourneyEvents', 'No Journey Events') }}</strong>
+                <span>{{ t('label.noJourneyEventsDesc', 'No journey events have been recorded for this consignment
+                    yet.') }}</span>
+            </div>
             }
         </div>
     </div>
@@ -345,7 +390,7 @@
                 <h3>Articles</h3>
                 <span>Shipment article details</span>
             </div>
-            <div class="article-count">{{ trackingData.articles.length }} Articles</div>
+            <div class="article-count">{{ filteredArticles.length }} Articles</div>
         </div>
 
         <div class="articles-toolbar">
@@ -364,25 +409,25 @@
                         <th>#</th>
                         <th>Article No.</th>
                         <th>Description</th>
-                        <th>Package Type</th>
+                        <th>Category</th>
                         <th>Quantity</th>
-                        <th>Weight</th>
-                        <th>Status</th>
+                        <th>Unit Price</th>
+                        <th>Total Price</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr *ngFor="let article of trackingData.articles; let i = index">
+                    <tr *ngFor="let article of filteredArticles; let i = index">
                         <td class="article-index">{{ i + 1 | number:'2.0-0' }}</td>
                         <td><strong class="article-number">{{ article.articleNumber }}</strong></td>
                         <td>{{ article.description }}</td>
-                        <td><span class="package-type">{{ article.packageType }}</span></td>
+                        <td><span class="package-type">{{ article.articleCategory }}</span></td>
                         <td>{{ article.quantity }}</td>
-                        <td>{{ article.weight }} {{ article.weightUom }}</td>
-                        <td>
-                            <span class="article-status" [class.in-transit]="article.status === 'In Transit'">
-                                <span class="status-dot"></span>
-                                {{ article.status }}
-                            </span>
+                        <td>{{article.unitPrice}}</td>
+                        <td>{{article.totalPrice}}</td>
+                    </tr>
+                    <tr *ngIf="filteredArticles.length === 0">
+                        <td colspan="7" style="text-align: center; color: #64748b; padding: 2rem;">
+                            {{ t('label.noArticlesFound', 'No articles found') }}
                         </td>
                     </tr>
                 </tbody>
@@ -438,47 +483,50 @@
         </div>
 
         <div class="support-options">
-            <div class="support-option">
+            <div class="support-option" *ngIf="trackingData.support.email">
                 <div class="support-option-icon"><i class="pi pi-headphones"></i></div>
                 <div class="support-option-content">
-                    <strong>Logimind Support</strong>
-                    <span>We're here to help</span>
+                    <strong>{{ trackingData.support.contactName || t('label.customerSupport', 'Customer Support')
+                        }}</strong>
+                    <span>{{ t('label.hereToHelp', 'We\'re here to help') }}</span>
                     <small>{{ trackingData.support.email }}</small>
                 </div>
-                <button pButton type="button" icon="pi pi-envelope" label="Email"
+                <button pButton type="button" icon="pi pi-envelope" [label]="t('buttons.email', 'Email')"
                     class="support-action p-button-outlined"></button>
             </div>
 
-            <div class="support-option">
+            <div class="support-option" *ngIf="trackingData.support.phone">
                 <div class="support-option-icon call"><i class="pi pi-phone"></i></div>
                 <div class="support-option-content">
-                    <strong>Call Support</strong>
-                    <span>Get quick assistance</span>
+                    <strong>{{ t('label.callSupport', 'Call Support') }}</strong>
+                    <span>{{ t('label.quickAssistance', 'Get quick assistance') }}</span>
                     <small>{{ trackingData.support.phone }}</small>
                 </div>
-                <button pButton type="button" icon="pi pi-phone" label="Call"
+                <button pButton type="button" icon="pi pi-phone" [label]="t('buttons.call', 'Call')"
                     class="support-action p-button-outlined"></button>
             </div>
 
             <div class="support-option">
                 <div class="support-option-icon issue"><i class="pi pi-exclamation-triangle"></i></div>
                 <div class="support-option-content">
-                    <strong>Report an Issue</strong>
-                    <span>Something wrong with your shipment?</span>
-                    <small>Raise a support request</small>
+                    <strong>{{ t('label.reportIssue', 'Report an Issue') }}</strong>
+                    <span>{{ t('label.reportIssueDesc', 'Something wrong with your shipment?') }}</span>
+                    <small>{{ t('label.raiseSupportRequest', 'Raise a support request') }}</small>
                 </div>
-                <button pButton type="button" icon="pi pi-arrow-right" label="Report"
+                <button pButton type="button" icon="pi pi-arrow-right" [label]="t('buttons.report', 'Report')"
                     class="support-action p-button-outlined"></button>
             </div>
         </div>
 
-        <div class="delivery-assistance">
+        <div class="delivery-assistance"
+            *ngIf="trackingData.currentMovement.deliveryExecutive.contact && trackingData.currentMovement.deliveryExecutive.contact !== '-'">
             <div class="assistance-icon"><i class="pi pi-truck"></i></div>
             <div class="assistance-content">
-                <strong>Need delivery assistance?</strong>
-                <span>Contact the delivery executive for shipment-related assistance.</span>
+                <strong>{{ t('label.deliveryAssistance', 'Need delivery assistance?') }}</strong>
+                <span>{{ t('label.deliveryAssistanceDesc', 'Contact the delivery executive for shipment-related
+                    assistance.') }}</span>
             </div>
-            <button pButton type="button" icon="pi pi-phone" label="Contact Driver"
+            <button pButton type="button" icon="pi pi-phone" [label]="t('buttons.contactDriver', 'Contact Driver')"
                 class="contact-driver p-button-outlined"></button>
         </div>
     </div>
@@ -511,4 +559,23 @@
             <span>Support</span>
         </button>
     </div>
+    } @else if (loading) {
+    <div class="state-card loading-state">
+        <div class="spinner-large"></div>
+        <span>{{ t('common.loading', 'Loading CN details...') }}</span>
+    </div>
+    } @else if (searched) {
+    <div class="state-card empty-state">
+        <i class="pi pi-exclamation-circle state-icon"></i>
+        <h3>{{ t('errorMessages.noTrackingInfo', 'No tracking information found') }}</h3>
+        <p>{{ t('errorMessages.checkCnNumber', 'Please verify the CN number and try again.') }}</p>
+    </div>
+    } @else {
+    <div class="state-card initial-state">
+        <i class="pi pi-compass state-icon"></i>
+        <h3>{{ t('label.cnTracking', 'CN Tracking') }}</h3>
+        <p>{{ t('label.searchConsignmentPrompt', 'Select a customer and booking, or enter a CN number to track
+            shipment.') }}</p>
+    </div>
+    }
 </div>

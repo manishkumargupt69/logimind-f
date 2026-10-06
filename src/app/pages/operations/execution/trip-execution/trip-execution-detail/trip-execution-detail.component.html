@@ -245,15 +245,56 @@
                   </table>
                 </div>
               </div>
-              <div class="p-3 border-t border-gray-200 bg-gray-50 flex flex-col gap-2 mt-auto">
-                <div class="flex justify-between items-center text-sm">
-                  <span class="text-gray-600 font-medium">{{ t('label.podStatus', 'POD Status') }}:</span>
-                  <p-tag [severity]="isPodSubmittedForCn(selectedCn, currentSeg) ? 'success' : 'warn'" [value]="isPodSubmittedForCn(selectedCn, currentSeg) ? t('label.submitted', 'Submitted') : t('label.pending', 'Pending')"></p-tag>
-                </div>
-                <div class="flex justify-between items-center text-sm">
-                  <span class="text-gray-600 font-medium">{{ t('label.podDoc', 'POD Doc') }}:</span>
-                  <i *ngIf="isPodSubmittedForCn(selectedCn, currentSeg)" class="pi pi-file-check text-green-600 text-lg" [pTooltip]="t('label.documentUploaded', 'Document Uploaded')"></i>
-                  <span *ngIf="!isPodSubmittedForCn(selectedCn, currentSeg)" class="text-gray-400 font-bold">-</span>
+              <div class="p-3 border-t border-gray-200 bg-gray-50 flex flex-col gap-2 mt-auto" *ngIf="isPodButtonVisible(selectedCn, currentSeg)">
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-semibold text-gray-700">{{ t('label.podSummary', 'POD Details') }}</span>
+                    <p-tag [severity]="isPodSubmittedForCn(selectedCn, currentSeg) ? 'success' : 'warn'" [value]="isPodSubmittedForCn(selectedCn, currentSeg) ? t('label.submitted', 'Submitted') : t('label.pending', 'Pending')"></p-tag>
+                  </div>
+                  
+                  <div *ngIf="isPodSubmittedForCn(selectedCn, currentSeg)" class="flex flex-col gap-2 mt-1">
+                    <div class="flex flex-col text-xs text-gray-600 bg-white p-2 border rounded shadow-sm">
+                      <span class="font-medium text-gray-800 mb-1" *ngIf="getPodDetailsForCn(selectedCn)?.statusValue">
+                        Status: <span [ngClass]="getPodDetailsForCn(selectedCn)?.statusValue === 'OK' ? 'text-green-600' : 'text-red-600'">{{ getPodDetailsForCn(selectedCn)?.statusValue }}</span>
+                      </span>
+                      <span *ngIf="getPodDetailsForCn(selectedCn)?.remarks" class="italic text-gray-500">
+                        "{{ getPodDetailsForCn(selectedCn)?.remarks }}"
+                      </span>
+                      <span *ngIf="!getPodDetailsForCn(selectedCn)?.statusValue && !getPodDetailsForCn(selectedCn)?.remarks" class="text-gray-400 italic">
+                        {{ t('empty.noRemarks', 'No details provided.') }}
+                      </span>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 mt-1" *ngIf="getPodDocumentsForCn(selectedCn).length > 0">
+                      <div *ngFor="let doc of getPodDocumentsForCn(selectedCn)" 
+                           class="relative flex flex-col items-center justify-center w-16 h-16 border rounded-md bg-white shadow-sm cursor-pointer hover:border-blue-500 hover:shadow-md transition-all overflow-hidden"
+                           (click)="openPodFilePreview(doc.signedUrl || doc.attachmentUrl, doc.type || doc.documentType)"
+                           [pTooltip]="doc.description || 'Click to preview'">
+                        
+                        <!-- Thumbnail Image -->
+                        <img *ngIf="!(doc.type || doc.documentType)?.includes('pdf') && !(doc.signedUrl || doc.attachmentUrl)?.includes('.pdf')" 
+                             [src]="doc.signedUrl || doc.attachmentUrl" 
+                             class="w-full h-full object-cover" 
+                             alt="Preview" />
+                             
+                        <!-- Document Icon for PDF -->
+                        <div *ngIf="(doc.type || doc.documentType)?.includes('pdf') || (doc.signedUrl || doc.attachmentUrl)?.includes('.pdf')" 
+                             class="flex flex-col items-center justify-center w-full h-full bg-red-50 text-red-500">
+                          <i class="pi pi-file-pdf text-2xl"></i>
+                        </div>
+                        
+                        <!-- Doc No Overlay -->
+                        <div class="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-[9px] text-center truncate px-1 py-0.5"
+                             [title]="doc.documentNumber || doc.documentName || doc.name || 'Doc'">
+                          {{ doc.documentNumber || doc.documentName || doc.name || 'Doc' }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div *ngIf="!isPodSubmittedForCn(selectedCn, currentSeg)" class="text-xs text-gray-500 italic mt-1">
+                    {{ t('empty.noPodDetails', 'No POD details available yet.') }}
+                  </div>
                 </div>
               </div>
             </div>
@@ -1103,6 +1144,26 @@
         <span>{{ t('buttons.download', 'Download') }}</span>
       </a>
       <p-button [label]="t('buttons.close', 'Close')" icon="pi pi-times" styleClass="p-button-secondary" (onClick)="activeHistoryImage.set(null)"></p-button>
+    </div>
+  </div>
+</p-dialog>
+
+<!-- POD File Preview Dialog -->
+<p-dialog [visible]="!!activePodFileUrl()" (visibleChange)="activePodFileUrl.set(null)" [modal]="true" [header]="t('dialogs.podPreview', 'POD Document Preview')" [style]="{ width: '60vw', maxWidth: '800px' }">
+  <div class="flex flex-col items-center justify-center gap-4 p-2">
+    <ng-container *ngIf="activePodFileUrl()">
+      <!-- If it's a PDF -->
+      <iframe *ngIf="activePodFileType()?.includes('pdf') || activePodFileUrl()?.includes('.pdf')" [src]="activePodSafeUrl()" class="w-full h-[60vh] border rounded"></iframe>
+      
+      <!-- If it's an Image -->
+      <img *ngIf="!activePodFileType()?.includes('pdf') && !activePodFileUrl()?.includes('.pdf')" [src]="activePodFileUrl()" class="max-w-full max-h-[60vh] object-contain rounded border" alt="POD Preview" />
+    </ng-container>
+    <div class="flex gap-2 justify-end w-full">
+      <a *ngIf="activePodFileUrl()" [href]="activePodFileUrl()" target="_blank" download class="p-button p-component p-button-primary no-underline flex items-center gap-2">
+        <i class="pi pi-download"></i>
+        <span>{{ t('buttons.download', 'Download') }}</span>
+      </a>
+      <p-button [label]="t('buttons.close', 'Close')" icon="pi pi-times" styleClass="p-button-secondary" (onClick)="activePodFileUrl.set(null)"></p-button>
     </div>
   </div>
 </p-dialog>
