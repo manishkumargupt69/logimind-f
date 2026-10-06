@@ -83,19 +83,11 @@
                     {{ t(field.labelKey, field.labelFallback) }}
                     <span *ngIf="field.required" class="required">*</span>
                   </label>
-                  <input
-                      pInputText
-                      [id]="field.control"
-                      [type]="field.numbersOnly ? 'number' : (field.type || 'text')"
-                      [attr.inputmode]="field.floatOnly ? 'decimal' : null"
-                      [formControlName]="field.control"
-                      [readonly]="isReadOnly"
-                      [attr.maxlength]="field.maxLength || null"
-                      [placeholder]="t(field.placeholderKey || 'placeholder.enterValue',
-                                      field.placeholderFallback || 'Enter value')"
-                      class="w-full"
-                      (input)="onTextInput(field, $event)"
-                    />
+                  <input pInputText [id]="field.control" [type]="field.numbersOnly ? 'number' : (field.type || 'text')"
+                    [attr.inputmode]="field.floatOnly ? 'decimal' : null" [formControlName]="field.control"
+                    [readonly]="isReadOnly" [attr.maxlength]="field.maxLength || null" [placeholder]="t(field.placeholderKey || 'placeholder.enterValue',
+                                      field.placeholderFallback || 'Enter value')" class="w-full"
+                    (input)="onTextInput(field, $event)" />
                   <small *ngIf="isFieldInvalid(field.control)" class="p-error">
                     {{ t('errorMessages.invalidOrRequired', 'Enter a valid value') }}
                   </small>
@@ -198,7 +190,8 @@
               <ng-container *ngSwitchCase="'date'">
                 <label [for]="field.control" class="form-label">{{ t(field.labelKey, field.labelFallback) }}</label>
                 <p-datepicker [inputId]="field.control" [formControlName]="field.control" dateFormat="dd-M-yy"
-                  appendTo="body" [showIcon]="true" [showOnFocus]="false" [readonlyInput]="isReadOnly" [disabled]="isReadOnly"
+                  appendTo="body" [showIcon]="true" [showOnFocus]="false" [readonlyInput]="isReadOnly"
+                  [disabled]="isReadOnly"
                   [placeholder]="t((field.placeholderKey || 'placeholder.selectDate'), (field.placeholderFallback || 'Select Date'))"
                   [style]="{ width: '100%' }">
                 </p-datepicker>
@@ -255,8 +248,7 @@
   <!-- Step 5: Documents -->
   <div *ngIf="currentStep === 5" class="card w-full mt-4 p-6">
     <h3 class="driver-form-section-title">{{ t('group.documentUpload', 'Document Upload') }}</h3>
-    <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isReadOnly"
-      [documentTypeOptionsConfig]="documentTypeOptionsConfig"
+    <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isReadOnly" [docType]="'Driver'"
       [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles" (filesChange)="onFilesChange($event)"
       (filePreview)="onFilePreview($event)" (fileDownload)="onFileDownload($event)" (fileDelete)="onFileDelete($event)">
     </app-file-upload>

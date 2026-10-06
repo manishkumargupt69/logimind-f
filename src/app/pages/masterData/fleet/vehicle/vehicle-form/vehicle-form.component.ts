@@ -12,7 +12,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { SESSION_KEYS, SessionContextService } from '@/core/session/session-context.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { DropdownOptionsConfig, FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
+import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
 import { StepperComponent } from '@/shared/components/stepper/stepper.component';
 import type { StepChangeEvent, StepItem } from '@/shared/components/stepper/stepper.interfaces';
 import { FleetService } from '../../fleet.service';
@@ -73,7 +73,6 @@ export class VehicleFormComponent implements OnInit {
   uploadedFiles: any[] = [];
   displayDocumentArray: any[] = [];
   readonly fileUploadConfig: FileUploadConfig = { maxFileSize: 10, allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png'], multipleFiles: true, showPreview: true, showDownload: true, showDelete: true, viewMode: 'both', groupByDocumentType: true };
-  readonly documentTypeOptionsConfig: DropdownOptionsConfig = { apiUrl: environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL, payload: { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' }, labelField: 'codeValue', valueField: 'id' };
   readonly steps: StepItem[] = [
     { label: 'Basic Information' }, { label: 'Manufacturer & Dealer' }, { label: 'Tyres' },
     { label: 'Ownership Histories' }, { label: 'GPS Devices' }, { label: 'Insurance' }, { label: 'Preferred Customers' }, { label: 'Documents' }
