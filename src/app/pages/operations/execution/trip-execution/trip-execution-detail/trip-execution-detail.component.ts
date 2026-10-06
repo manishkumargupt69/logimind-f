@@ -2221,6 +2221,43 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
        
        if (insertIndex >= 0) {
          newSequence.splice(insertIndex + 1, 0, currentId);
+
+         // Validate Load/Unload sequence
+         const seqMap = new Map<string, number>();
+         newSequence.forEach((id, index) => seqMap.set(id, index));
+         
+         const cnTrack = new Map<string, { loadIndex?: number, unloadIndex?: number }>();
+         for (const seg of this.routeSegments) {
+           const segId = this.getRouteSegmentId(seg);
+           if (!segId || !seqMap.has(segId)) continue;
+           
+           const index = seqMap.get(segId)!;
+           
+           if (seg.loadCns) {
+             for (const cn of seg.loadCns) {
+               const cnNum = this.getConsignmentNumber(cn);
+               if (!cnTrack.has(cnNum)) cnTrack.set(cnNum, {});
+               cnTrack.get(cnNum)!.loadIndex = index;
+             }
+           }
+           if (seg.unloadCns) {
+             for (const cn of seg.unloadCns) {
+               const cnNum = this.getConsignmentNumber(cn);
+               if (!cnTrack.has(cnNum)) cnTrack.set(cnNum, {});
+               cnTrack.get(cnNum)!.unloadIndex = index;
+             }
+           }
+         }
+         
+         for (const [cnNum, indices] of cnTrack.entries()) {
+           if (indices.loadIndex !== undefined && indices.unloadIndex !== undefined) {
+             if (indices.unloadIndex < indices.loadIndex) {
+               this.utilityService.showWarn(`Cannot reschedule: Consignment ${cnNum} would be unloaded before it is loaded.`);
+               return; // Block submission
+             }
+           }
+         }
+
          payload.data.sequence = newSequence;
        }
      }
