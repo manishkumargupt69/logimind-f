@@ -104,4 +104,28 @@ html[dir="rtl"] {
         right: auto !important;
         left: 16px !important;
     }
+
+    .master-list-sort-toggle--on .master-list-sort-toggle__thumb {
+        transform: translateX(-0.62rem) !important;
+    }
+
+    .layout-topbar .layout-topbar-start {
+        padding-right: 1.5rem !important;
+    }
+
+    .layout-topbar .layout-topbar-end {
+        padding-left: 0.5rem !important;
+    }
+
+    .layout-menu {
+        .layout-menuitem-icon {
+            margin-right: 0 !important;
+            margin-left: 0.75rem !important;
+        }
+
+        .layout-submenu-toggler {
+            margin-left: 0 !important;
+            margin-right: auto !important;
+        }
+    }
 }
