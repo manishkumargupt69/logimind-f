@@ -1590,6 +1590,7 @@ export class AppTopbar implements OnInit, OnDestroy {
             en: 'us',
             ja: 'jp',
             hi: 'in',
+            ta: 'in',
             'zh-cn': 'cn'
         };
         return map[normalizedCode] || normalizedCode;
