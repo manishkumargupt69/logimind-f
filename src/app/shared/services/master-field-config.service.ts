@@ -13097,10 +13097,10 @@ export class MasterFieldConfigService {
                   type: 'dynamic',
                   endpoint: 'carrier/search-carrier',
                   params: {},
-                  optionLabel: 'name',
+                  optionLabel: 'nameCode',
                   optionValue: 'id',
                   payload: {
-                    sortBy: 'name',
+                    sortBy: 'nameCode',
                     sortOrder: 'asc',
                   }
                 }
@@ -18333,6 +18333,23 @@ export class MasterFieldConfigService {
           {
             group: 'Basic Information',
             fields: [
+              {
+                name: 'code',
+                label: 'label.code',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Code is required',
+                  }
+                },
+                transformType: 'allUppercase',
+                placeholder: 'placeholder.enterCode'
+              },
               {
                 name: 'name',
                 label: 'Carrier Name',
