@@ -307,19 +307,32 @@ body .p-button.p-button-icon-only {
 
 .p-button.p-button-primary,
 body .p-button.p-button-primary,
-.p-buttonset .p-button.p-button-primary {
+.p-buttonset .p-button.p-button-primary,
+.p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-warning):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-text):not(.p-button-link):not(.p-button-outlined),
+body .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-warning):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-text):not(.p-button-link):not(.p-button-outlined) {
   background: var(--topbar-menu-button-bg) !important;
   border-color: var(--topbar-menu-button-bg) !important;
   color: var(--topbar-menu-button-text-color) !important;
 }
 
-/* Primary button hover — same per-theme hover variables. */
+.p-button.p-button-primary .p-button-icon,
+.p-button.p-button-primary .p-button-label,
+.p-button.p-button-primary i,
+.p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-warning):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-text):not(.p-button-link):not(.p-button-outlined) .p-button-icon,
+.p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-warning):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-text):not(.p-button-link):not(.p-button-outlined) .p-button-label,
+.p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-warning):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-text):not(.p-button-link):not(.p-button-outlined) i {
+  color: var(--topbar-menu-button-text-color) !important;
+}
+
+/* Primary and default button hover — unified theme menu button hover gradient. */
 .p-button.p-button-primary:not(:disabled):hover,
 body .p-button.p-button-primary:not(:disabled):hover,
-.p-buttonset .p-button.p-button-primary:not(:disabled):hover {
-  background: var(--topbar-item-hover-bg) !important;
-  border-color: var(--topbar-item-hover-bg) !important;
-  color: var(--topbar-item-hover-text-color) !important;
+.p-buttonset .p-button.p-button-primary:not(:disabled):hover,
+.p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-warning):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-text):not(.p-button-link):not(.p-button-outlined):not(:disabled):hover,
+body .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-warning):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-text):not(.p-button-link):not(.p-button-outlined):not(:disabled):hover {
+  background: var(--topbar-menu-button-hover-bg) !important;
+  border-color: var(--topbar-menu-button-hover-bg) !important;
+  color: var(--topbar-menu-button-text-color) !important;
 }
 
 .p-button.p-button-primary:not(:disabled):hover .p-button-icon,
@@ -327,14 +340,21 @@ body .p-button.p-button-primary:not(:disabled):hover,
 .p-button.p-button-primary:not(:disabled):hover i,
 body .p-button.p-button-primary:not(:disabled):hover .p-button-icon,
 body .p-button.p-button-primary:not(:disabled):hover .p-button-label,
-body .p-button.p-button-primary:not(:disabled):hover i {
-  color: var(--topbar-item-hover-text-color) !important;
+body .p-button.p-button-primary:not(:disabled):hover i,
+.p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-warning):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-text):not(.p-button-link):not(.p-button-outlined):not(:disabled):hover .p-button-icon,
+.p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-warning):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-text):not(.p-button-link):not(.p-button-outlined):not(:disabled):hover .p-button-label,
+.p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-warning):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-text):not(.p-button-link):not(.p-button-outlined):not(:disabled):hover i {
+  color: var(--topbar-menu-button-text-color) !important;
 }
 
 .p-button.p-button-primary:disabled,
 body .p-button.p-button-primary:disabled,
 .p-button.p-button-primary.p-disabled,
-body .p-button.p-button-primary.p-disabled {
+body .p-button.p-button-primary.p-disabled,
+.p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-warning):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-text):not(.p-button-link):not(.p-button-outlined):disabled,
+body .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-warning):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-text):not(.p-button-link):not(.p-button-outlined):disabled,
+.p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-warning):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-text):not(.p-button-link):not(.p-button-outlined).p-disabled,
+body .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-info):not(.p-button-warn):not(.p-button-warning):not(.p-button-help):not(.p-button-danger):not(.p-button-contrast):not(.p-button-text):not(.p-button-link):not(.p-button-outlined).p-disabled {
   background: color-mix(in srgb, var(--topbar-menu-button-bg) 55%, #ffffff 45%) !important;
   border-color: color-mix(in srgb, var(--topbar-menu-button-bg) 55%, #ffffff 45%) !important;
   color: var(--topbar-menu-button-text-color) !important;

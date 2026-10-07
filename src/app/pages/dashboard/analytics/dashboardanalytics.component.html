@@ -1,0 +1,504 @@
+<div class="jivonex-dashboard-container">
+  <!-- Top Command Header & Filter Ribbon -->
+  <div class="dashboard-header-card">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg flex items-center justify-center bg-[#0c3155] text-white shadow-sm">
+            <i class="pi pi-chart-line text-lg"></i>
+          </div>
+          <div>
+            <h1 class="header-title m-0">
+              {{ t('label.analyticsDashboard', 'TMS Central Operations & Intelligence Dashboard') }}
+            </h1>
+            <p class="header-subtitle m-0">
+              {{ t('info.dashboardSubtitle', 'Live multi-module analytics across Operations, Bookings, Job Sheets, Procurement & Financials') }}
+              &bull; <span class="font-semibold text-slate-700">{{ todayDisplay }}</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters & Refresh -->
+      <div class="filter-group">
+        <!-- Hub Selector -->
+        <p-select
+          [options]="hubOptions"
+          [(ngModel)]="selectedHub"
+          (onChange)="onFilterChange()"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-56 p-select-sm"
+          [placeholder]="t('placeholder.selectHub', 'All Hubs')">
+        </p-select>
+
+        <!-- Fleet Type Selector -->
+        <p-select
+          [options]="fleetTypeOptions"
+          [(ngModel)]="selectedFleetType"
+          (onChange)="onFilterChange()"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-52 p-select-sm"
+          [placeholder]="t('placeholder.fleetType', 'All Fleet')">
+        </p-select>
+
+        <!-- Time Range Toggle -->
+        <div class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200">
+          <button
+            *ngFor="let opt of timeRangeOptions"
+            type="button"
+            (click)="setTimeRange(opt.value)"
+            class="px-3 py-1 text-xs font-semibold rounded-md transition-all duration-150 border-none cursor-pointer"
+            [ngClass]="selectedTimeRange() === opt.value ? 'bg-[#0c3155] text-white shadow-xs' : 'bg-transparent text-slate-600 hover:text-slate-900'">
+            {{ opt.label }}
+          </button>
+        </div>
+
+        <!-- Reload Button -->
+        <p-button
+          icon="pi pi-refresh"
+          [loading]="isLoading()"
+          (onClick)="loadData()"
+          severity="secondary"
+          size="small"
+          [pTooltip]="t('tooltips.refreshData', 'Refresh Dashboard Data')">
+        </p-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fast Action Toolbar -->
+  <div class="quick-action-bar">
+    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1 flex items-center gap-1">
+      <i class="pi pi-bolt text-amber-500"></i> {{ t('label.quickActions', 'Quick Actions:') }}
+    </span>
+
+    <button
+      pButton
+
+      type="button"
+      icon="pi pi-plus"
+      [label]="t('buttons.newBooking', 'New Booking / CN')"
+      (click)="navigate('/operations/cn-management/create')"
+      class="p-button p-button-primary">
+    </button>
+
+    <button
+      pButton
+      pRipple
+      type="button"
+      icon="pi pi-file-edit"
+      [label]="t('buttons.createTripsheet', 'Create Tripsheet')"
+      (click)="navigate('/masterData/fleet/tripsheet/tripsheet-form')"
+      class="action-btn teal-action">
+    </button>
+
+    <button
+      pButton
+      pRipple
+      type="button"
+      icon="pi pi-wrench"
+      [label]="t('buttons.newJobSheet', 'New Job Sheet')"
+      (click)="navigate('/fleet-maintenance/job-sheet-managment')"
+      class="action-btn teal-action">
+    </button>
+
+    <button
+      pButton
+      pRipple
+      type="button"
+      icon="pi pi-shopping-cart"
+      [label]="t('buttons.raisePrPo', 'Raise PR / PO')"
+      (click)="navigate('/procurement/purchaserequisition')"
+      class="action-btn teal-action">
+    </button>
+
+    <button
+      pButton
+      pRipple
+      type="button"
+      icon="pi pi-map-marker"
+      [label]="t('buttons.liveTracking', 'Live GPS Tracking Map')"
+      (click)="navigate('/gps-data/tracking')"
+      class="action-btn primary-action">
+    </button>
+  </div>
+
+  <!-- Row 1: Cross-Functional Core KPI Scorecards -->
+  <div *ngIf="dashboardData() as data" class="kpi-grid">
+    <!-- 1. Operations & Fleet Card -->
+    <div
+      class="kpi-card cursor-pointer"
+      [style.--card-accent]="data.kpiCards.operations.accentColor"
+      (click)="navigate(data.kpiCards.operations.routeLink)">
+      <div class="kpi-top">
+        <span class="kpi-title" [title]="data.kpiCards.operations.title">
+          {{ t('label.operationsFleet', data.kpiCards.operations.title) }}
+        </span>
+        <div class="icon-box bg-teal-50 text-teal-700">
+          <i [class]="data.kpiCards.operations.icon"></i>
+        </div>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-main-val">{{ data.kpiCards.operations.mainValue }}</span>
+        <p-tag [value]="data.kpiCards.operations.highlightBadge" severity="success"></p-tag>
+      </div>
+      <div class="kpi-footer-note" [title]="data.kpiCards.operations.trendText">
+        <i class="pi pi-arrow-up-right text-emerald-600"></i>
+        <span>{{ data.kpiCards.operations.trendText }}</span>
+      </div>
+    </div>
+
+    <!-- 2. Booking & Consignments Card -->
+    <div
+      class="kpi-card cursor-pointer"
+      [style.--card-accent]="data.kpiCards.bookings.accentColor"
+      (click)="navigate(data.kpiCards.bookings.routeLink)">
+      <div class="kpi-top">
+        <span class="kpi-title" [title]="data.kpiCards.bookings.title">
+          {{ t('label.bookingConsignments', data.kpiCards.bookings.title) }}
+        </span>
+        <div class="icon-box bg-blue-50 text-blue-900">
+          <i [class]="data.kpiCards.bookings.icon"></i>
+        </div>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-main-val">{{ data.kpiCards.bookings.mainValue }}</span>
+        <p-tag [value]="data.kpiCards.bookings.highlightBadge" severity="info"></p-tag>
+      </div>
+      <div class="kpi-footer-note" [title]="data.kpiCards.bookings.trendText">
+        <i class="pi pi-chart-bar text-blue-700"></i>
+        <span>{{ data.kpiCards.bookings.trendText }}</span>
+      </div>
+    </div>
+
+    <!-- 3. Fleet Maintenance & Job Sheets Card -->
+    <div
+      class="kpi-card cursor-pointer"
+      [style.--card-accent]="data.kpiCards.jobSheets.accentColor"
+      (click)="navigate(data.kpiCards.jobSheets.routeLink)">
+      <div class="kpi-top">
+        <span class="kpi-title" [title]="data.kpiCards.jobSheets.title">
+          {{ t('label.fleetMaintenanceJobSheets', data.kpiCards.jobSheets.title) }}
+        </span>
+        <div class="icon-box bg-amber-50 text-amber-700">
+          <i [class]="data.kpiCards.jobSheets.icon"></i>
+        </div>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-main-val">{{ data.kpiCards.jobSheets.mainValue }}</span>
+        <p-tag [value]="data.kpiCards.jobSheets.highlightBadge" severity="danger"></p-tag>
+      </div>
+      <div class="kpi-footer-note" [title]="data.kpiCards.jobSheets.trendText">
+        <i class="pi pi-clock text-amber-600"></i>
+        <span>{{ data.kpiCards.jobSheets.trendText }}</span>
+      </div>
+    </div>
+
+    <!-- 4. Procurement & Inward Flow Card -->
+    <div
+      class="kpi-card cursor-pointer"
+      [style.--card-accent]="data.kpiCards.procurement.accentColor"
+      (click)="navigate(data.kpiCards.procurement.routeLink)">
+      <div class="kpi-top">
+        <span class="kpi-title" [title]="data.kpiCards.procurement.title">
+          {{ t('label.procurementInwardFlow', data.kpiCards.procurement.title) }}
+        </span>
+        <div class="icon-box bg-indigo-50 text-indigo-700">
+          <i [class]="data.kpiCards.procurement.icon"></i>
+        </div>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-main-val">{{ data.kpiCards.procurement.mainValue }}</span>
+        <p-tag [value]="data.kpiCards.procurement.highlightBadge" severity="warn"></p-tag>
+      </div>
+      <div class="kpi-footer-note" [title]="data.kpiCards.procurement.trendText">
+        <i class="pi pi-check-circle text-indigo-600"></i>
+        <span>{{ data.kpiCards.procurement.trendText }}</span>
+      </div>
+    </div>
+
+    <!-- 5. Trip Financials & Control Card -->
+    <div
+      class="kpi-card cursor-pointer"
+      [style.--card-accent]="data.kpiCards.financials.accentColor"
+      (click)="navigate(data.kpiCards.financials.routeLink)">
+      <div class="kpi-top">
+        <span class="kpi-title" [title]="data.kpiCards.financials.title">
+          {{ t('label.tripFinancialsControl', data.kpiCards.financials.title) }}
+        </span>
+        <div class="icon-box bg-emerald-50 text-emerald-700">
+          <i [class]="data.kpiCards.financials.icon"></i>
+        </div>
+      </div>
+      <div class="kpi-value-row">
+        <span class="kpi-main-val">{{ data.kpiCards.financials.mainValue }}</span>
+        <p-tag [value]="data.kpiCards.financials.highlightBadge" severity="warn"></p-tag>
+      </div>
+      <div class="kpi-footer-note" [title]="data.kpiCards.financials.trendText">
+        <i class="pi pi-filter text-emerald-600"></i>
+        <span>{{ data.kpiCards.financials.trendText }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Skeletons when fetching -->
+  <div *ngIf="isLoading() && !dashboardData()" class="kpi-grid">
+    <p-skeleton *ngFor="let i of [1, 2, 3, 4, 5]" height="100px" borderRadius="10px"></p-skeleton>
+  </div>
+
+  <!-- Row 2: Operations Funnel & Workshop Severity -->
+  <div *ngIf="dashboardData() as data" class="grid grid-cols-12 gap-6">
+    <!-- Trip Execution Pipeline Funnel -->
+    <div class="col-span-12 lg:col-span-8">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="title-group">
+            <div class="chart-main-title flex items-center gap-2">
+              <i class="pi pi-sliders-h text-teal-600"></i>
+              {{ t('label.tripExecutionPipeline', 'Trip Execution Pipeline & Lifecycle') }}
+            </div>
+            <div class="chart-subtitle">
+              {{ t('info.tripLifecycleSub', 'Live shipment volume across Booking, Dispatched, In-Transit, Hub Delivery & Financial Settlement') }}
+            </div>
+          </div>
+          <p-tag value="Real-Time" severity="info" styleClass="text-xs"></p-tag>
+        </div>
+        <div class="chart-body">
+          <p-chart type="bar" [data]="data.charts.tripFunnel" [options]="barChartOptions" height="280px"></p-chart>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workshop Job Sheets Severity Donut -->
+    <div class="col-span-12 lg:col-span-4">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="title-group">
+            <div class="chart-main-title flex items-center gap-2">
+              <i class="pi pi-cog text-amber-600"></i>
+              {{ t('label.workshopSeverity', 'Workshop Job Sheets by Severity') }}
+            </div>
+            <div class="chart-subtitle">
+              {{ t('info.workshopSub', 'Preventive ORM vs Breakdown Critical vs Scheduled Service') }}
+            </div>
+          </div>
+          <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded">18 Active Bays</span>
+        </div>
+        <div class="chart-body flex items-center justify-center">
+          <p-chart type="doughnut" [data]="data.charts.workshopSeverity" [options]="doughnutOptions" height="260px"></p-chart>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 3: Booking Capacity & Procurement Velocity -->
+  <div *ngIf="dashboardData() as data" class="grid grid-cols-12 gap-6">
+    <!-- Booking vs Capacity -->
+    <div class="col-span-12 lg:col-span-6">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="title-group">
+            <div class="chart-main-title flex items-center gap-2">
+              <i class="pi pi-chart-line text-[#0c3155]"></i>
+              {{ t('label.bookingVsCapacity', 'Booking Volume vs. Fleet Capacity Ratio') }}
+            </div>
+            <div class="chart-subtitle">
+              {{ t('info.bookingCapacitySub', 'Daily cargo tonnage booked vs actual fleet dispatched & capacity threshold') }}
+            </div>
+          </div>
+          <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded">Avg 88.4% Load</span>
+        </div>
+        <div class="chart-body">
+          <p-chart type="bar" [data]="data.charts.bookingCapacity" [options]="lineBarChartOptions" height="280px"></p-chart>
+        </div>
+      </div>
+    </div>
+
+    <!-- Procurement Velocity Flow -->
+    <div class="col-span-12 lg:col-span-6">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="title-group">
+            <div class="chart-main-title flex items-center gap-2">
+              <i class="pi pi-sync text-indigo-600"></i>
+              {{ t('label.procurementVelocity', 'Procurement & Material Flow Velocity') }}
+            </div>
+            <div class="chart-subtitle">
+              {{ t('info.procurementSub', 'PR Requisitions ➔ RFQ Bids ➔ PO Approved ➔ Vendor Dispatched ➔ GSRN Inward') }}
+            </div>
+          </div>
+          <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2 py-1 rounded">Avg TAT: 4.2 Days</span>
+        </div>
+        <div class="chart-body">
+          <p-chart type="bar" [data]="data.charts.procurementVelocity" [options]="barChartOptions" height="280px"></p-chart>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 4: Trip Advance Budget vs Actual Disbursed -->
+  <div *ngIf="dashboardData() as data" class="grid grid-cols-12 gap-6">
+    <div class="col-span-12">
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="title-group">
+            <div class="chart-main-title flex items-center gap-2">
+              <i class="pi pi-dollar text-emerald-600"></i>
+              {{ t('label.tripFinancialVariance', 'Trip Advance Budget vs. Disbursed Variance by Cost Head') }}
+            </div>
+            <div class="chart-subtitle">
+              {{ t('info.financialVarianceSub', 'Comparison of matrix budgeted advance vs actual funds disbursed across Cash, Happay Fuel, Toll and Maintenance') }}
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2 py-1 rounded">
+              Budget: ₹ 56.5 L
+            </span>
+            <span class="text-xs font-bold text-teal-800 bg-teal-50 px-2 py-1 rounded">
+              Disbursed: ₹ 54.2 L (-4.0%)
+            </span>
+          </div>
+        </div>
+        <div class="chart-body">
+          <p-chart type="bar" [data]="data.charts.financialVariance" [options]="lineBarChartOptions" height="240px"></p-chart>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 5: Real-Time Actionable Exception Radar (Interactive Table) -->
+  <div *ngIf="dashboardData() as data" class="exceptions-card">
+    <div class="exceptions-header">
+      <div class="title-wrap">
+        <div class="radar-title">
+          <i class="pi pi-exclamation-triangle text-amber-500"></i>
+          {{ t('label.actionableExceptions', 'Real-Time Operational Exception Radar') }}
+        </div>
+        <div class="radar-sub">
+          {{ t('info.radarSub', 'Immediate action worklists requiring dispatcher, workshop, accounts, or procurement intervention') }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Filter Pills -->
+    <div class="tab-pills">
+      <button
+        type="button"
+        (click)="setActiveTab('delayed')"
+        class="tab-pill-btn"
+        [class.active-tab]="activeTab() === 'delayed'">
+        <i class="pi pi-clock"></i>
+        <span>{{ t('label.delayedTrips', 'Delayed In-Transit Trips') }}</span>
+        <span class="badge-count">{{ data.exceptions.delayedTrips.length }}</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="setActiveTab('challan')"
+        class="tab-pill-btn"
+        [class.active-tab]="activeTab() === 'challan'">
+        <i class="pi pi-file-excel"></i>
+        <span>{{ t('label.vehiclesWithoutChallan', 'Vehicles Without Challan') }}</span>
+        <span class="badge-count">{{ data.exceptions.vehiclesWithoutChallan.length }}</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="setActiveTab('jobsheet')"
+        class="tab-pill-btn"
+        [class.active-tab]="activeTab() === 'jobsheet'">
+        <i class="pi pi-wrench"></i>
+        <span>{{ t('label.criticalBreakdown', 'Critical Breakdown Job Sheets') }}</span>
+        <span class="badge-count">{{ data.exceptions.breakdownJobSheets.length }}</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="setActiveTab('procurement')"
+        class="tab-pill-btn"
+        [class.active-tab]="activeTab() === 'procurement'">
+        <i class="pi pi-inbox"></i>
+        <span>{{ t('label.pendingProcurement', 'Pending GSRN & Gate Passes') }}</span>
+        <span class="badge-count">{{ data.exceptions.pendingProcurement.length }}</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="setActiveTab('unsettled')"
+        class="tab-pill-btn"
+        [class.active-tab]="activeTab() === 'unsettled'">
+        <i class="pi pi-wallet"></i>
+        <span>{{ t('label.unsettledTrips', 'Unsettled Trips (>48h)') }}</span>
+        <span class="badge-count">{{ data.exceptions.unsettledTrips.length }}</span>
+      </button>
+    </div>
+
+    <!-- Exception Table -->
+    <div class="table-container">
+      <p-table
+        [value]="activeExceptions()"
+        [rows]="5"
+        responsiveLayout="scroll"
+        styleClass="p-datatable-sm p-datatable-striped">
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="min-width: 140px">{{ t('label.referenceNo', 'Ref #') }}</th>
+            <th style="min-width: 220px">{{ t('label.entityVehicle', 'Entity / Vehicle') }}</th>
+            <th style="min-width: 260px">{{ t('label.details', 'Details / Route / Issue') }}</th>
+            <th style="min-width: 160px">{{ t('label.timeElapsed', 'Time / Age / ETA') }}</th>
+            <th style="min-width: 160px">{{ t('label.status', 'Status') }}</th>
+            <th style="width: 140px; text-align: right">{{ t('label.action', 'Action') }}</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-row>
+          <tr>
+            <td>
+              <span class="font-bold text-[#0c3155] bg-slate-100 px-2 py-1 rounded text-xs">
+                {{ row.refNo }}
+              </span>
+            </td>
+            <td>
+              <div class="font-semibold text-slate-800 text-sm">{{ row.entityName }}</div>
+              <div class="text-xs text-slate-500">{{ row.secondaryInfo }}</div>
+            </td>
+            <td>
+              <div class="text-sm text-slate-700 font-medium">{{ row.routeOrLocation }}</div>
+            </td>
+            <td>
+              <span class="text-xs font-semibold text-slate-600 bg-slate-50 px-2 py-1 rounded border border-slate-200">
+                {{ row.timeOrDate }}
+              </span>
+            </td>
+            <td>
+              <p-tag [value]="row.badgeLabel" [severity]="row.badgeSeverity" styleClass="text-xs"></p-tag>
+            </td>
+            <td style="text-align: right">
+              <button
+                pButton
+                pRipple
+                type="button"
+                [label]="row.actionLabel"
+                icon="pi pi-external-link"
+                size="small"
+                (click)="navigate(row.actionRoute, row.queryParams)"
+                class="p-button-outlined p-button-sm !text-xs !py-1 !px-2.5">
+              </button>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="6" class="text-center p-6 text-slate-500">
+              <i class="pi pi-check-circle text-emerald-500 text-2xl mb-2"></i>
+              <div>{{ t('info.noExceptionsFound', 'No critical exceptions reported in this category.') }}</div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>
