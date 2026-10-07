@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { DOCTYPE_STATUS_ENDPOINTS, STATUS_MANAGEMENT_ENDPOINTS, WORK_ENGINE_ENDPOINTS } from '@/apiEndPoint';
+import { CARRIER_ENDPOINTS, DOCTYPE_STATUS_ENDPOINTS, STATUS_MANAGEMENT_ENDPOINTS, WORK_ENGINE_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -29,5 +29,15 @@ export class ConfigurationService {
     return this.apiClient.post<{ status: string; data: any }>(
       `${DOCTYPE_STATUS_ENDPOINTS.ADD}`, data
     );
+  }
+
+  getCarrier(payload: any): Observable<any> {
+    return this.apiClient.post(CARRIER_ENDPOINTS['GET_ALL'], payload);
+  }
+
+  deleteCarrier(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.apiClient.delete(CARRIER_ENDPOINTS['DELETE'], 'api', {
+      body: { ids }
+    });
   }
 }
