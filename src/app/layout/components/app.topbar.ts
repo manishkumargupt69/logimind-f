@@ -59,8 +59,8 @@ import { SessionContextService } from '@/core/session/session-context.service';
 
         <div class="layout-topbar-center topbar-center-shell">
             <div class="topbar-datetime" aria-label="Current date and time">
-                <span class="topbar-datetime__date">{{ currentDate }}</span>
-                <span class="topbar-datetime__time">{{ currentTime }}</span>
+                <span class="topbar-datetime__date" dir="ltr">{{ currentDate }}</span>
+                <span class="topbar-datetime__time" dir="ltr">{{ currentTime }}</span>
             </div>
         </div>
 
@@ -1059,7 +1059,12 @@ export class AppTopbar implements OnInit, OnDestroy {
         const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const month = monthNames[now.getMonth()];
         const year = now.getFullYear();
-        this.currentDate = `${day}-${month}-${year}`;
+        const isRtl = document.documentElement.dir === 'rtl';
+        if (isRtl) {
+            this.currentDate = `${year}-${month}-${day}`;
+        } else {
+            this.currentDate = `${day}-${month}-${year}`;
+        }
         this.currentTime = now.toLocaleTimeString('en-US', {
             hour: '2-digit',
             minute: '2-digit',
