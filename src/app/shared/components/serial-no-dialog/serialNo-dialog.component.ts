@@ -6,17 +6,22 @@ import { ScannerService } from '@/core/services/scanner.service';
 import { Subscription } from 'rxjs';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { GhuLabelPrintService } from '@/shared/services/ghu-label-print.service';
+import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-preview-modal.component';
 
 @Component({
     selector: 'app-serial-no-dialog',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, ConfirmDialogModule],
+    imports: [CommonModule, ReactiveFormsModule, ConfirmDialogModule, PrintPreviewModalComponent],
     template: `
         <div *ngIf="visible" class="modal-backdrop">
             <div class="serial-popup">
                 <div class="serial-popup-header">
                     <span>{{ title }}</span>
-                    <span class="close-btn" (click)="close()">&times;</span>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <i class="pi pi-print" style="cursor: pointer; font-size: 1.1rem;" (click)="printGHUSerials()" [title]="t('buttons.print', 'Print')"></i>
+                        <span class="close-btn" (click)="close()">&times;</span>
+                    </div>
                 </div>
                 <form [formGroup]="serialForm" class="serial-popup-body">
                     <div class="serial-info">
@@ -71,16 +76,25 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
                         <span *ngIf="serialError" class="ml-2">{{ serialError }}</span>
                     </div>
                 </form>
-                <div class="serial-popup-footer" *ngIf="!readonly">
-                    <button type="button" class="btn-delete" (click)="onDeleteAll()">{{ t('buttons.delete', 'Delete') }}</button>
+                <div class="serial-popup-footer">
+                    <button *ngIf="!readonly" type="button" class="btn-delete" (click)="onDeleteAll()">{{ t('buttons.delete', 'Delete') }}</button>
+                    <!-- Empty div for alignment if delete is hidden -->
+                    <div *ngIf="readonly"></div> 
                     <div style="display: flex; gap: 10px;">
-                        <button type="button" class="btn-cancel" (click)="close()">{{ t('buttons.cancel', 'Cancel') }}</button>
-                        <button type="button" class="btn-save" [disabled]="getSerialCount() !== serialQty" (click)="save()">{{ t('buttons.save', 'Save') }}</button>
+                        <button type="button" class="btn-cancel" (click)="close()">{{ readonly ? t('buttons.close', 'Close') : t('buttons.cancel', 'Cancel') }}</button>
+                        <button *ngIf="!readonly" type="button" class="btn-save" [disabled]="getSerialCount() !== serialQty" (click)="save()">{{ t('buttons.save', 'Save') }}</button>
                     </div>
                 </div>
             </div>
             <p-confirmDialog key="scannerDisconnect" styleClass="scanner-confirm-dialog" appendTo="body" rejectButtonStyleClass="p-button-text"></p-confirmDialog>
         </div>
+        
+        <app-print-preview-modal
+            *ngIf="showPrintPreview"
+            [(visible)]="showPrintPreview"
+            [rawHtml]="rawPrintHtml"
+            [config]="{ print: true, dialogHeader: t('buttons.print', 'Print') + ' GHU Labels', endPoint: '' }">
+        </app-print-preview-modal>
 `,
     styleUrls: ['./serialNo-dialog.component.scss']
 })
@@ -107,6 +121,10 @@ export class SerialNoDialogComponent implements OnInit, OnChanges, OnDestroy {
     lastScannedSerial: string = '';
     private scannerSubscription: Subscription | null = null;
     private deviceAttachedSubscription: Subscription | null = null;
+    private ghuLabelPrintService = inject(GhuLabelPrintService);
+    
+    showPrintPreview = false;
+    rawPrintHtml = '';
 
     constructor(private fb: FormBuilder) {
         this.serialForm = this.fb.group({ entries: this.fb.array([]) });
@@ -342,5 +360,13 @@ export class SerialNoDialogComponent implements OnInit, OnChanges, OnDestroy {
         }
         this.onSave.emit(serials);
         this.resetForm();
+    }
+
+    printGHUSerials() {
+        const serials = this.generateSerials().map((s: any) => String(s));
+        if (serials.length > 0) {
+            this.rawPrintHtml = this.ghuLabelPrintService.generateHtml(serials);
+            this.showPrintPreview = true;
+        }
     }
 }

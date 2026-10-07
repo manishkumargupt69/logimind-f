@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, effect } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { AuthService } from './app/pages/auth/auth.service';
 import { LayoutService } from './app/layout/service/layout.service';
@@ -12,6 +12,8 @@ import { ToastModule } from 'primeng/toast';
 import { AppToastComponent } from './app/shared/components/app-toast/app-toast.component';
 import { ExcelErrorDialogComponent } from './app/shared/components/excel-error-dialog/excel-error-dialog.component';
 import { GlobalSnackbarComponent } from './app/shared/components/global-snackbar/global-snackbar.component';
+
+import { TranslationService } from './app/core/i18n/translation.service';
 
 @Component({
     selector: 'app-root',
@@ -27,6 +29,30 @@ import { GlobalSnackbarComponent } from './app/shared/components/global-snackbar
     `
 })
 export class AppComponent implements OnInit {
+    private translationService = inject(TranslationService);
+
+    constructor() {
+        effect(() => {
+            const currentLangCode = this.translationService.languageCode();
+            this.applyDirectionality(currentLangCode);
+        });
+    }
+
+    private applyDirectionality(langCode: string) {
+        try {
+            const loginInfo = JSON.parse(localStorage.getItem('loginInfo') || '{}');
+            const languageData = loginInfo?.languageData || [];
+            const activeLang = languageData.find((l: any) => l.code === langCode);
+            
+            if (activeLang?.rightToLeft) {
+                document.documentElement.setAttribute('dir', 'rtl');
+            } else {
+                document.documentElement.setAttribute('dir', 'ltr');
+            }
+        } catch (e) {
+            document.documentElement.setAttribute('dir', 'ltr');
+        }
+    }
     private authService = inject(AuthService);
     private layoutService = inject(LayoutService);
     private projectNameService = inject(ProjectNameService);
