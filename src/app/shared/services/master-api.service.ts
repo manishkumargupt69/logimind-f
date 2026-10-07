@@ -108,7 +108,8 @@ import {
   STOCK_STATUS_ENDPOINTS,
   AI_DOCUMENT_TYPE,
   AI_SUB_DOCUMENT_TYPE,
-  VEHICLE_DAILY_KILOMETER_ENDPOINTS
+  VEHICLE_DAILY_KILOMETER_ENDPOINTS,
+  CARRIER_ENDPOINTS
 } from '../../apiEndPoint';
 
 @Injectable({
@@ -224,7 +225,8 @@ export class MasterApiService {
       'inventory-status': INVENTORY_STATUS_ENDPOINTS,
       'stock-status': STOCK_STATUS_ENDPOINTS,
       'ai-document-type': AI_DOCUMENT_TYPE,
-      'vehicleDailyKilometer': VEHICLE_DAILY_KILOMETER_ENDPOINTS
+      'vehicleDailyKilometer': VEHICLE_DAILY_KILOMETER_ENDPOINTS,
+      'carrier': CARRIER_ENDPOINTS
     };
 
     return endpointMap[master] || null;
