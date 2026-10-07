@@ -991,7 +991,7 @@ export class MasterFormComponent implements OnInit {
       'gsrn': '/procurement/gsrn',
       'dailyFuelRate': '/masterData/fleet/daily-fuel-rate',
       'tripAdvanceBudgetMatrix': '/masterData/fleet/trip-advance-budget-matrix',
-      'carrier': '/master/config/carrier',
+      'carrier': '/masterData/configuration/carrier',
       'schedule': '/master/config/schedule',
       'application': '/masterData/supportTicket/application',
       'sub-process': '/masterData/supportTicket/support-ticket-setup',
