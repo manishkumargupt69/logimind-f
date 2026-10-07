@@ -272,10 +272,9 @@ body .p-button {
 .p-button:not(:disabled):hover,
 body .p-button:not(:disabled):hover {
   transform: translateY(-1px);
-  background: var(--topbar-bg) !important;
-  background-color: var(--topbar-bg) !important;
-  border-color: var(--topbar-bg) !important;
-  color: var(--topbar-item-text-color) !important;
+  background: var(--topbar-menu-button-hover-bg) !important;
+  border-color: var(--topbar-menu-button-hover-bg) !important;
+  color: var(--topbar-menu-button-text-color) !important;
 }
 
 .p-button:not(:disabled):hover .p-button-icon,
@@ -284,7 +283,7 @@ body .p-button:not(:disabled):hover {
 body .p-button:not(:disabled):hover .p-button-icon,
 body .p-button:not(:disabled):hover .p-button-label,
 body .p-button:not(:disabled):hover i {
-  color: var(--topbar-item-text-color) !important;
+  color: var(--topbar-menu-button-text-color) !important;
 }
 
 .p-button:active,
