@@ -13080,7 +13080,7 @@ export class MasterFieldConfigService {
               },
               {
                 name: 'carrierId',
-                label: 'label.carrier',
+                label: 'Carrier',
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
@@ -13094,16 +13094,13 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Select a carrier',
                 options: {
-                  type: 'dependent',
-                  parentField: { field: 'transportModeId', otherField: 'codeValue', mapTo: 'vendorTypes.some.type.codeValue.equals' },
-                  endpoint: 'vendor/search-vendor',
+                  type: 'dynamic',
+                  endpoint: 'carrier/search-carrier',
                   params: {},
-                  optionLabel: 'nameCode',
+                  optionLabel: 'name',
                   optionValue: 'id',
                   payload: {
-                    include: { vendorTypes: { include: { type: { select: { codeValue: true } } } }, status: { select: { codeValue: true } } },
-                    filters: { 'status': { 'codeValue': 'Approved' } },
-                    sortBy: 'nameCode',
+                    sortBy: 'name',
                     sortOrder: 'asc',
                   }
                 }
