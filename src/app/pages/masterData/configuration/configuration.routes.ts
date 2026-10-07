@@ -24,4 +24,16 @@ export const CONFIGURATION_ROUTES: Routes = [
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
+    {
+        path: 'carrier',
+        data: { breadcrumb: 'Carrier' },
+        loadComponent: () => import('./carrier/carrier.component').then((m) => m.CarrierComponent)
+    },
+    {
+        path: 'carrier/carrier-form',
+        data: { breadcrumb: 'Carrier Form' },
+        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        canActivate: [FormAccessGuard]
+    }
+
 ];

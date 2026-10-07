@@ -13080,7 +13080,7 @@ export class MasterFieldConfigService {
               },
               {
                 name: 'carrierId',
-                label: 'label.carrier',
+                label: 'Carrier',
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
@@ -13094,16 +13094,13 @@ export class MasterFieldConfigService {
                 },
                 placeholder: 'Select a carrier',
                 options: {
-                  type: 'dependent',
-                  parentField: { field: 'transportModeId', otherField: 'codeValue', mapTo: 'vendorTypes.some.type.codeValue.equals' },
-                  endpoint: 'vendor/search-vendor',
+                  type: 'dynamic',
+                  endpoint: 'carrier/search-carrier',
                   params: {},
-                  optionLabel: 'nameCode',
+                  optionLabel: 'name',
                   optionValue: 'id',
                   payload: {
-                    include: { vendorTypes: { include: { type: { select: { codeValue: true } } } }, status: { select: { codeValue: true } } },
-                    filters: { 'status': { 'codeValue': 'Approved' } },
-                    sortBy: 'nameCode',
+                    sortBy: 'name',
                     sortOrder: 'asc',
                   }
                 }
@@ -18330,6 +18327,146 @@ export class MasterFieldConfigService {
             ]
           }
         ];
+      }
+      case 'carrier': {
+        return [
+          {
+            group: 'Basic Information',
+            fields: [
+              {
+                name: 'name',
+                label: 'Carrier Name',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Carrier name is required',
+                  }
+                },
+                transformType: 'capitalizeWithNumber',
+                placeholder: 'Enter Carrier Name'
+              },
+              {
+                name: 'carrierTypeId',
+                label: 'Carrier Type',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select a carrier type'
+                  }
+                },
+                placeholder: 'Select a carrier type',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  params: {},
+                  optionLabel: 'codeValue',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc',
+                    filters: { codeType: 'Carrier Type' }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            group: 'Contact Information',
+            fields: [
+              {
+                name: 'contactPerson',
+                label: 'Contact Person Name',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    pattern: '^[A-Za-z0-9\\s\\-_\\./]+$'
+                  },
+                  errorMessages: {
+                    required: 'Contact person name is required',
+                    pattern: 'Contact person name can only contain letters, spaces, hyphens, underscores, and dots'
+                  }
+                },
+                placeholder: 'Enter Contact Person Name',
+                transformType: 'capitalizeWithNumbers',
+                specialCase: './-_'
+              },
+              {
+                name: 'phone',
+                label: 'Phone',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    pattern: '^[6-9]\\d{9}$',
+                    minlength: 10,
+                    maxlength: 10
+                  },
+                  errorMessages: {
+                    required: 'Phone number is required',
+                    pattern: 'Phone number must start with 6, 7, 8, or 9',
+                    minlength: 'Phone number must be exactly 10 digits',
+                    maxlength: 'Phone number must be exactly 10 digits'
+                  }
+                },
+                transformType: 'numbers-only',
+                placeholder: 'e.g. 9876543210',
+              },
+              {
+                name: 'email',
+                label: 'Email',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'email',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    email: true,
+                    pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+                  },
+                  errorMessages: {
+                    required: 'Email address is required',
+                    email: 'Please enter a valid email address',
+                    pattern: 'Please enter a valid email address format'
+                  }
+                },
+                placeholder: 'e.g. example@email.com',
+              },
+              {
+                name: 'address',
+                label: 'Address',
+                colClass: 'col-span-6',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                    pattern: '^[a-zA-Z0-9\\s,\'\\-\\./#()&]+$'
+                  },
+                  errorMessages: {
+                    pattern: 'Address can only contain letters, numbers, spaces, and common punctuation'
+                  }
+                },
+                placeholder: "e.g. 123 Main St, Apt 4B",
+                specialCase: "-./#&, ()'"
+              }
+            ]
+          }
+        ]
       }
 
       default: return [];

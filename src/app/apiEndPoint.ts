@@ -1100,6 +1100,13 @@ export const STATUS_MANAGEMENT_ENDPOINTS = {
     DELETE: `statusHandler/delete-status-handler`,
     GET_DETAIL: `statusHandler/details-status-handler`
 }
+export const CARRIER_ENDPOINTS = {
+    ADD: `carrier/add-carrier`,
+    GET_ALL: `carrier/search-carrier`,
+    UPDATE: `carrier/update-carrier`,
+    DELETE: `carrier/delete-carrier`,
+    GET_DETAIL: `carrier/details-carrier`
+}
 export const CHATBOT_ADMIN_ENDPOINTS = {
     FAQS: `chatbot/admin/faqs`,
     AI_CHAT: `chatBot/ai-chat`,
