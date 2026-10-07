@@ -128,4 +128,12 @@ html[dir="rtl"] {
             margin-right: auto !important;
         }
     }
+
+    .dropdown-menu-item,
+    .logout-btn {
+        .menu-icon-badge {
+            margin-right: 0 !important;
+            margin-left: 0.5rem !important;
+        }
+    }
 }
