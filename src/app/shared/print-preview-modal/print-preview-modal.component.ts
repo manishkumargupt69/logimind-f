@@ -89,8 +89,10 @@ import { TranslationService } from '@/core/i18n/translation.service';
       [style]="{ width: '100vw', height: '100vh', margin: '0' }"
       [contentStyle]="{ padding: '0', overflow: 'hidden' }"
       styleClass="print-preview-dialog"
+      maskStyleClass="print-preview-mask"
       [draggable]="false"
       [resizable]="false"
+      appendTo="body"
     >
       <!-- ── Custom Header with Actions ── -->
       <ng-template pTemplate="header">
@@ -158,7 +160,12 @@ import { TranslationService } from '@/core/i18n/translation.service';
     </p-dialog>
   `,
   styles: [`
-    :host ::ng-deep .print-preview-dialog.p-dialog {
+    ::ng-deep .print-preview-mask {
+      z-index: 200000 !important;
+    }
+
+    ::ng-deep .print-preview-dialog.p-dialog {
+      z-index: 200001 !important;
       max-height: 100vh !important;
       height: 100vh !important;
       max-width: 100vw !important;
@@ -169,7 +176,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
       left: 0 !important;
     }
 
-    :host ::ng-deep .print-preview-dialog .p-dialog-content {
+    ::ng-deep .print-preview-dialog .p-dialog-content {
       padding: 0 !important;
       overflow: hidden !important;
       height: calc(100vh - 46px) !important; /* height minus header */
@@ -177,23 +184,23 @@ import { TranslationService } from '@/core/i18n/translation.service';
     }
 
     @media (min-width: 768px) {
-      :host ::ng-deep .print-preview-dialog.p-dialog {
-        max-width: 90vw !important;
-        width: 90vw !important;
-        max-height: 98vh !important;
-        height: 98vh !important;
+      ::ng-deep .print-preview-dialog.p-dialog {
+        max-width: 95vw !important;
+        width: 750px !important;
+        max-height: 100vh !important;
+        height: 100vh !important;
         border-radius: 6px !important;
         top: auto !important;
         left: auto !important;
         margin: auto !important;
       }
 
-      :host ::ng-deep .print-preview-dialog .p-dialog-content {
-        height: calc(98vh - 46px) !important;
+      ::ng-deep .print-preview-dialog .p-dialog-content {
+        height: calc(100vh - 46px) !important;
       }
     }
 
-    :host ::ng-deep .print-preview-dialog .p-dialog-header {
+    ::ng-deep .print-preview-dialog .p-dialog-header {
       padding: 0.4rem 1rem;
       border-bottom: 1px solid var(--surface-border, #e2e8f0);
       display: flex;
@@ -238,7 +245,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
       height: 100%;
     }
 
-    :host ::ng-deep .print-preview-spinner {
+    ::ng-deep .print-preview-spinner {
       width: 48px !important;
       height: 48px !important;
     }
@@ -296,6 +303,11 @@ export class PrintPreviewModalComponent implements OnChanges {
    */
   @Input() row?: any;
 
+  /**
+   * If provided, the modal skips the API call and uses this raw HTML string for the preview.
+   */
+  @Input() rawHtml?: string;
+
   /** Controls dialog open/close (two-way bindable with `[(visible)]`). */
   @Input() visible = false;
   @Output() visibleChange = new EventEmitter<boolean>();
@@ -321,8 +333,11 @@ export class PrintPreviewModalComponent implements OnChanges {
     const rowChanged = changes['row'] && !changes['row'].firstChange &&
       JSON.stringify(changes['row'].currentValue) !== JSON.stringify(changes['row'].previousValue);
 
-    // Fetch whenever the dialog is newly opened OR config/row updates while open
-    if (visibleOpened || ((configChanged || rowChanged) && this.visible)) {
+    const rawHtmlChanged = changes['rawHtml'] && !changes['rawHtml'].firstChange &&
+      changes['rawHtml'].currentValue !== changes['rawHtml'].previousValue;
+
+    // Fetch whenever the dialog is newly opened OR config/row/rawHtml updates while open
+    if (visibleOpened || ((configChanged || rowChanged || rawHtmlChanged) && this.visible)) {
       this.fetchPreview();
     }
   }
@@ -359,14 +374,19 @@ export class PrintPreviewModalComponent implements OnChanges {
   // ── Private helpers ───────────────────────────────────────────────────────
 
   private async fetchPreview(): Promise<void> {
-    if (!this.config) return;
+    if (!this.config && !this.rawHtml) return;
 
     this.loading = true;
     this.htmlContent = '';
     this.cdr.markForCheck();
 
-    const endpoint = await this.resolveEndpoint();
-    const html = await this.printService.fetchHtml(endpoint, this.config.payload);
+    let html: string | null = null;
+    if (this.rawHtml) {
+      html = this.rawHtml;
+    } else if (this.config && this.config.endPoint) {
+      const endpoint = await this.resolveEndpoint();
+      html = await this.printService.fetchHtml(endpoint, this.config.payload);
+    }
 
     this.loading = false;
     this.htmlContent = html ?? '';
@@ -383,11 +403,11 @@ export class PrintPreviewModalComponent implements OnChanges {
 
     // If caller explicitly said not to append an ID, use the endPoint as-is
     if (cfg.appendId === false) {
-      return cfg.endPoint;
+      return cfg.endPoint || '';
     }
 
     const row = this.row;
-    if (!row) return cfg.endPoint;
+    if (!row) return cfg.endPoint || '';
 
     const resolvedId = cfg.idResolver
       ? await Promise.resolve(cfg.idResolver(row))
@@ -395,7 +415,7 @@ export class PrintPreviewModalComponent implements OnChanges {
 
     return resolvedId != null
       ? `${cfg.endPoint}/${resolvedId}`
-      : cfg.endPoint;
+      : cfg.endPoint || '';
   }
 
   private writeToIframe(): void {
