@@ -14974,7 +14974,7 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'vehicleType/search-vehicleType',
-                  payload: { sortBy: 'vehicleType', sortOrder: 'asc' },
+                  payload: { sortBy: 'vehicleType', sortOrder: 'asc', select: { vehicleType: true, id: true, capacityUom: true, capacity: true } },
                   optionLabel: 'vehicleType',
                   optionValue: 'id'
                 },
@@ -14985,7 +14985,7 @@ export class MasterFieldConfigService {
                 label: 'label.uom',
                 colClass: 'col-span-3',
                 linkedTo: 'vehicleTypeId',
-                linkedField: 'uom',
+                linkedField: 'capacityUom',
                 config: {
                   type: 'text',
                   editable: false,
@@ -14994,23 +14994,6 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Auto-fill from vehicle type'
-              },
-              {
-                name: 'userType',
-                label: 'label.userType',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'User Uom is required'
-                  }
-                },
-                placeholder: 'Enter user uom',
-                transformType: 'allUppercase'
               },
               {
                 name: 'capacity',
