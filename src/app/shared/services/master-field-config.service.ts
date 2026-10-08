@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { PRODUCT_MODEL_ENDPOINTS, QUICK_CODE_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS, STORE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS, VENDOR_ENDPOINTS, ITEM_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS, STOCK_STATUS_ENDPOINTS, AI_DOCUMENT_TYPE, AI_SUB_DOCUMENT_TYPE, INVENTORY_STATUS_ENDPOINTS } from '@/apiEndPoint';
+import { PRODUCT_MODEL_ENDPOINTS, QUICK_CODE_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS, STORE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS, VENDOR_ENDPOINTS, ITEM_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS, STOCK_STATUS_ENDPOINTS, AI_DOCUMENT_TYPE, AI_SUB_DOCUMENT_TYPE, INVENTORY_STATUS_ENDPOINTS, COUNTRY_ENDPOINTS } from '@/apiEndPoint';
 import { group } from '@angular/animations';
 
 
@@ -2811,27 +2811,32 @@ export class MasterFieldConfigService {
                         name: 'consigneeCountryId',
                         label: 'label.consigneeCountry',
                         colClass: 'col-span-3',
+                        type: 'select',
                         config: {
-                          type: 'select',
                           editable: true,
                           validations: {
                             required: true
                           },
                           errorMessages: {
-                            required: 'Please select a country'
+                            required: 'Item is required'
                           }
                         },
-                        placeholder: 'Select a Country',
+                        placeholder: 'Select an item',
+                        linkKey: 'item',
                         options: {
                           type: 'dynamic',
-                          endpoint: 'country/search-country',
-                          optionLabel: 'nameCode',
-                          optionValue: 'id',
+                          endpoint: COUNTRY_ENDPOINTS.GET_ALL,
                           payload: {
                             sortBy: 'nameCode',
-                            sortOrder: 'asc'
-                          }
-                        }
+                            sortOrder: 'asc',
+                            select: {
+                              id: true,
+                              nameCode: true
+                            }
+                          },
+                          optionLabel: 'nameCode',
+                          optionValue: 'id'
+                        },
                       },
                       {
                         name: 'itemId',
