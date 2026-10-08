@@ -280,13 +280,17 @@ export class VehicleComponent {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one vehicle to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} vehicle(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t(
+        'dialogs.confirmDeleteRecords',
+        `Are you sure you want to delete ${idArray.length} record(s)?`,
+        { count: idArray.length }
+      ),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.fleetService.deleteVehicle(idArray).subscribe({
@@ -476,15 +480,13 @@ export class VehicleComponent {
     this.fleetService.attachTrailerVehicle(payload).pipe(
       takeUntil(this.destroy$)
     ).subscribe({
-      next: (response: any) => {
+      next: () => {
         this.isSubmittingAttachDetach = false;
-        this.utilityService.showSuccess(response?.message || this.t('info.attachSuccess', 'Vehicle/Trailer attached successfully.'));
         this.showAttachDetachDialog = false;
         this.getData(this.lastPayload);
       },
-      error: (err: any) => {
+      error: () => {
         this.isSubmittingAttachDetach = false;
-        this.utilityService.showError(err?.error?.message || this.t('errorMessages.attachFailed', 'Failed to attach vehicle/trailer.'));
       }
     });
   }
@@ -513,15 +515,13 @@ export class VehicleComponent {
     this.fleetService.detachTrailerVehicle(payload).pipe(
       takeUntil(this.destroy$)
     ).subscribe({
-      next: (response: any) => {
+      next: () => {
         this.isSubmittingAttachDetach = false;
-        this.utilityService.showSuccess(response?.message || this.t('info.detachSuccess', 'Trailer detached successfully.'));
         this.showAttachDetachDialog = false;
         this.getData(this.lastPayload);
       },
-      error: (err: any) => {
+      error: () => {
         this.isSubmittingAttachDetach = false;
-        this.utilityService.showError(err?.error?.message || this.t('errorMessages.detachFailed', 'Failed to detach trailer.'));
       }
     });
   }

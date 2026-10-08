@@ -179,22 +179,24 @@ export class SupplierReturnItemsComponent implements OnInit, OnDestroy {
   confirmDelete(ids: string | string[]) {
     const idArray = Array.isArray(ids) ? ids : [ids];
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one item to delete.');
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
+      );
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} return item(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t(
+        'dialogs.confirmDeleteRecords',
+        'Are you sure you want to delete {count} record(s)?',
+        { count: idArray.length }
+      ),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.procurementService.deleteSupplierReturn(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess('Deleted successfully.');
-          },
-          error: () => {
-            this.utilityService.showError('Error deleting item(s).');
           }
         });
       }

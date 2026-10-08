@@ -9,13 +9,13 @@
     <div class="ai-insights-header">
       <div class="ai-insights-header-left">
         <i class="pi pi-shield ai-insights-logo-icon"></i>
-        <span class="ai-insights-title">App Insights</span>
-        <span class="ai-live-badge"><span class="ai-live-dot"></span>Live</span>
+        <span class="ai-insights-title">{{ t('label.appInsights', 'App Insights') }}</span>
+        <span class="ai-live-badge"><span class="ai-live-dot"></span>{{ t('label.live', 'Live') }}</span>
       </div>
       <div class="ai-insights-header-right">
         <button class="ai-ask-ai-btn" (click)="openChat()">
           <i class="pi pi-sparkles"></i>
-          <span>Ask AI</span>
+          <span>{{ t('buttons.askAi', 'Ask AI') }}</span>
         </button>
       </div>
     </div>
@@ -28,24 +28,24 @@
         <div class="ai-summary-item ai-summary-item--critical">
           <i class="pi pi-exclamation-circle"></i>
           <span class="ai-summary-count">{{ alertSummary.critical }}</span>
-          <span class="ai-summary-label">Critical</span>
+          <span class="ai-summary-label">{{ t('label.critical', 'Critical') }}</span>
         </div>
         <div class="ai-summary-sep"></div>
         <div class="ai-summary-item ai-summary-item--warning">
           <i class="pi pi-exclamation-triangle"></i>
           <span class="ai-summary-count">{{ alertSummary.warning }}</span>
-          <span class="ai-summary-label">Warnings</span>
+          <span class="ai-summary-label">{{ t('label.warnings', 'Warnings') }}</span>
         </div>
         <div class="ai-summary-sep"></div>
         <div class="ai-summary-item ai-summary-item--info">
           <i class="pi pi-info-circle"></i>
           <span class="ai-summary-count">{{ alertSummary.info }}</span>
-          <span class="ai-summary-label">Info</span>
+          <span class="ai-summary-label">{{ t('label.info', 'Info') }}</span>
         </div>
         <div class="ai-summary-spacer"></div>
         <div class="ai-summary-timestamp">
           <i class="pi pi-clock"></i>
-          Last refreshed: just now
+          {{ t('info.lastRefreshedJustNow', 'Last refreshed: just now') }}
         </div>
       </div>
 
@@ -53,7 +53,7 @@
       <div class="ai-section">
         <div class="ai-section-hdr ai-section-hdr--critical ai-section-hdr--toggle" (click)="toggleSection('critical')">
           <i class="pi pi-times-circle"></i>
-          Critical Issues &amp; Errors
+          {{ t('label.criticalIssuesAndErrors', 'Critical Issues & Errors') }}
           <span class="ai-section-count ai-section-count--critical">{{ criticalIssues.length }}</span>
           <i class="pi ai-section-chevron" [class.pi-chevron-down]="!isSectionCollapsed('critical')" [class.pi-chevron-right]="isSectionCollapsed('critical')"></i>
         </div>
@@ -79,7 +79,7 @@
       <!-- Contracts & Compliance -->
       <div class="ai-section">        <div class="ai-section-hdr ai-section-hdr--warning ai-section-hdr--toggle" (click)="toggleSection('contracts')">
           <i class="pi pi-file-edit"></i>
-          Contracts &amp; Compliance
+          {{ t('label.contractsAndCompliance', 'Contracts & Compliance') }}
           <span class="ai-section-count ai-section-count--warning">{{ contractAlerts.length }}</span>
           <i class="pi ai-section-chevron" [class.pi-chevron-down]="!isSectionCollapsed('contracts')" [class.pi-chevron-right]="isSectionCollapsed('contracts')"></i>
         </div>
@@ -95,7 +95,7 @@
             <div class="ai-contract-expiry">
               <span class="ai-expiry-badge" [class.ai-expiry-badge--expired]="c.daysLeft < 0" [class.ai-expiry-badge--urgent]="c.daysLeft >= 0 && c.daysLeft <= 7" [class.ai-expiry-badge--soon]="c.daysLeft > 7">
                 <i class="pi pi-calendar"></i>
-                {{ c.daysLeft < 0 ? 'Expired ' + (-c.daysLeft) + 'd ago' : c.daysLeft + ' days left' }}
+                {{ c.daysLeft < 0 ? t('label.expiredDaysAgo', 'Expired {count}d ago', { count: -c.daysLeft }) : t('label.daysLeft', '{count} days left', { count: c.daysLeft }) }}
               </span>
             </div>
           </div>
@@ -106,7 +106,7 @@
       <div class="ai-section">
         <div class="ai-section-hdr ai-section-hdr--toggle" (click)="toggleSection('pending')">
           <i class="pi pi-inbox"></i>
-          Pending Actions
+          {{ t('label.pendingActions', 'Pending Actions') }}
           <span class="ai-section-count">{{ pendingActions.length }}</span>
           <i class="pi ai-section-chevron" [class.pi-chevron-down]="!isSectionCollapsed('pending')" [class.pi-chevron-right]="isSectionCollapsed('pending')"></i>
         </div>
@@ -129,7 +129,7 @@
       <div class="ai-section">
         <div class="ai-section-hdr ai-section-hdr--toggle" (click)="toggleSection('anomaly')">
           <i class="pi pi-eye"></i>
-          Anomaly Detection
+          {{ t('label.anomalyDetection', 'Anomaly Detection') }}
           <span class="ai-section-count">{{ anomalies.length }}</span>
           <i class="pi ai-section-chevron" [class.pi-chevron-down]="!isSectionCollapsed('anomaly')" [class.pi-chevron-right]="isSectionCollapsed('anomaly')"></i>
         </div>
@@ -176,23 +176,23 @@
       <div class="ai-sb-tabs">
         <button class="ai-sb-tab" [class.ai-sb-tab--active]="activeTab === 'chat'" (click)="activeTab = 'chat'">
           <i class="pi pi-comments"></i>
-          <span>Chat</span>
+          <span>{{ t('buttons.chat', 'Chat') }}</span>
         </button>
         <button class="ai-sb-tab" [class.ai-sb-tab--active]="activeTab === 'quick'" (click)="activeTab = 'quick'">
           <i class="pi pi-bolt"></i>
-          <span>Quick</span>
+          <span>{{ t('buttons.quick', 'Quick') }}</span>
         </button>
         <button class="ai-sb-tab" [class.ai-sb-tab--active]="activeTab === 'history'" (click)="activeTab = 'history'">
           <i class="pi pi-history"></i>
-          <span>History</span>
+          <span>{{ t('buttons.history', 'History') }}</span>
           <span class="ai-sb-tab-cnt" *ngIf="conversations.length">{{ conversations.length }}</span>
         </button>
       </div>
       <div class="ai-sb-actions">
-        <button class="ai-icon-btn" (click)="newConversation(); activeTab = 'chat'" pTooltip="New chat" tooltipPosition="bottom"><i class="pi pi-plus"></i></button>
+        <button class="ai-icon-btn" (click)="newConversation(); activeTab = 'chat'" [pTooltip]="t('tooltips.newChat', 'New chat')" tooltipPosition="bottom"><i class="pi pi-plus"></i></button>
         <!-- In chatOnly/popup mode show ✕ close; on full page show collapse chevron -->
-        <button *ngIf="chatOnly"  class="ai-icon-btn ai-icon-btn--close" (click)="closeRequest.emit()" pTooltip="Close" tooltipPosition="bottom"><i class="pi pi-times"></i></button>
-        <button *ngIf="!chatOnly" class="ai-icon-btn" (click)="sidebarCollapsed = true" pTooltip="Collapse" tooltipPosition="bottom"><i class="pi pi-chevron-right"></i></button>
+        <button *ngIf="chatOnly"  class="ai-icon-btn ai-icon-btn--close" (click)="closeRequest.emit()" [pTooltip]="t('tooltips.close', 'Close')" tooltipPosition="bottom"><i class="pi pi-times"></i></button>
+        <button *ngIf="!chatOnly" class="ai-icon-btn" (click)="sidebarCollapsed = true" [pTooltip]="t('tooltips.collapse', 'Collapse')" tooltipPosition="bottom"><i class="pi pi-chevron-right"></i></button>
       </div>
     </div>
 
@@ -205,7 +205,7 @@
         <div *ngIf="!hasMessages && !activeConversation?.isLoadingMessages" class="ai-welcome">
           <div class="ai-welcome-avatar"><i class="pi pi-sparkles"></i></div>
           <div class="ai-welcome-name">{{ greeting }}<span *ngIf="userName">, {{ userName }}</span>!</div>
-          <div class="ai-welcome-sub">Ask me about any alerts, issues, or anything across the application.</div>
+          <div class="ai-welcome-sub">{{ t('info.askMeAboutAlerts', 'Ask me about any alerts, issues, or anything across the application.') }}</div>
           <div class="ai-welcome-chips">
             <button *ngFor="let s of quickPrompts.slice(0,4)" class="ai-welcome-chip" (click)="sendShortcut(s.prompt)">
               <i [class]="s.icon"></i>
@@ -217,7 +217,7 @@
         <!-- Session loading -->
         <div *ngIf="activeConversation?.isLoadingMessages" class="ai-session-load">
           <div class="cb-typing-indicator"><span></span><span></span><span></span></div>
-          <span class="cb-loading-text">Loading conversation…</span>
+          <span class="cb-loading-text">{{ t('info.loadingConversation', 'Loading conversation…') }}</span>
         </div>
 
         <!-- Messages -->
@@ -250,17 +250,17 @@
 
               <div *ngIf="msg.hasError && !msg.isLoading" class="cb-error-actions">
                 <button class="cb-retry-btn" (click)="retryMessage(msg)" type="button">
-                  <i class="pi pi-refresh"></i><span>Retry</span>
+                  <i class="pi pi-refresh"></i><span>{{ t('buttons.retry', 'Retry') }}</span>
                 </button>
               </div>
             </div>
 
             <div *ngIf="!msg.isLoading" class="cb-msg-hover-bar" [class.cb-hover-bar-user]="msg.role === 'user'">
-              <button class="cb-hbar-btn" (click)="copyMessage(msg)" pTooltip="Copy" tooltipPosition="top" type="button"><i class="pi pi-copy"></i></button>
-              <button *ngIf="msg.role === 'assistant' && !isLoading" class="cb-hbar-btn" (click)="retryMessage(msg)" pTooltip="Regenerate" tooltipPosition="top" type="button"><i class="pi pi-refresh"></i></button>
-              <button *ngIf="msg.role === 'user' && !isLoading" class="cb-hbar-btn" (click)="editMessage(msg)" pTooltip="Edit" tooltipPosition="top" type="button"><i class="pi pi-pencil"></i></button>
-              <button *ngIf="msg.role === 'user' && !isLoading" class="cb-hbar-btn" (click)="retryUserMessage(msg)" pTooltip="Re-send" tooltipPosition="top" type="button"><i class="pi pi-replay"></i></button>
-              <button class="cb-hbar-btn" [class.cb-hbar-starred]="msg.isStarred" (click)="toggleStar(msg)" [pTooltip]="msg.isStarred ? 'Unstar' : 'Star'" tooltipPosition="top" type="button"><i [ngClass]="msg.isStarred ? 'pi pi-star-fill' : 'pi pi-star'"></i></button>
+              <button class="cb-hbar-btn" (click)="copyMessage(msg)" [pTooltip]="t('tooltips.copy', 'Copy')" tooltipPosition="top" type="button"><i class="pi pi-copy"></i></button>
+              <button *ngIf="msg.role === 'assistant' && !isLoading" class="cb-hbar-btn" (click)="retryMessage(msg)" [pTooltip]="t('tooltips.regenerate', 'Regenerate')" tooltipPosition="top" type="button"><i class="pi pi-refresh"></i></button>
+              <button *ngIf="msg.role === 'user' && !isLoading" class="cb-hbar-btn" (click)="editMessage(msg)" [pTooltip]="t('tooltips.edit', 'Edit')" tooltipPosition="top" type="button"><i class="pi pi-pencil"></i></button>
+              <button *ngIf="msg.role === 'user' && !isLoading" class="cb-hbar-btn" (click)="retryUserMessage(msg)" [pTooltip]="t('buttons.reSend', 'Re-send')" tooltipPosition="top" type="button"><i class="pi pi-replay"></i></button>
+              <button class="cb-hbar-btn" [class.cb-hbar-starred]="msg.isStarred" (click)="toggleStar(msg)" [pTooltip]="msg.isStarred ? t('buttons.unstar', 'Unstar') : t('buttons.star', 'Star')" tooltipPosition="top" type="button"><i [ngClass]="msg.isStarred ? 'pi pi-star-fill' : 'pi pi-star'"></i></button>
             </div>
 
             <div class="cb-msg-meta-row">
@@ -281,7 +281,7 @@
         <div *ngIf="showQuickActions" class="ai-qa-menu">
           <div class="ai-qa-menu-hdr">
             <i class="pi pi-bolt"></i>
-            <span>Quick Prompts</span>
+            <span>{{ t('label.quickPrompts', 'Quick Prompts') }}</span>
             <button class="ai-qa-menu-close" (click)="showQuickActions = false"><i class="pi pi-times"></i></button>
           </div>
           <div class="ai-qa-menu-items">
@@ -293,11 +293,11 @@
         </div>
         <div *ngIf="editingMsgId" class="cb-editing-banner">
           <i class="pi pi-pencil"></i>
-          <span>Editing — modify and send</span>
+          <span>{{ t('label.editingModifyAndSend', 'Editing — modify and send') }}</span>
           <button class="cb-editing-cancel" (click)="cancelEditMode()" type="button"><i class="pi pi-times"></i></button>
         </div>
         <div class="ai-input-box" [class.ai-input-box--editing]="editingMsgId">
-          <button class="ai-qa-trigger" (click)="showQuickActions = !showQuickActions" [class.ai-qa-trigger--active]="showQuickActions" pTooltip="Quick prompts" tooltipPosition="top">
+          <button class="ai-qa-trigger" (click)="showQuickActions = !showQuickActions" [class.ai-qa-trigger--active]="showQuickActions" [pTooltip]="t('tooltips.quickPrompts', 'Quick prompts')" tooltipPosition="top">
             <i class="pi pi-bolt"></i>
           </button>
           <textarea
@@ -308,7 +308,7 @@
             (input)="onTextareaInput($event)"
             [disabled]="isLoading"
             rows="1"
-            placeholder="Message AI…">
+            [placeholder]="t('placeholder.messageAi', 'Message AI…')">
           </textarea>
           <button class="ai-send-btn" [class.ai-send-btn--ready]="userInput.trim() && !isLoading" [disabled]="!userInput.trim() || isLoading" (click)="sendMessage()">
             <i *ngIf="!isLoading" class="pi pi-send"></i>
@@ -326,7 +326,7 @@
       <div class="ai-hist-search-row">
         <div class="ai-hist-search-box">
           <i class="pi pi-search"></i>
-          <input type="text" [(ngModel)]="historySearch" placeholder="Search conversations…" class="ai-hist-search-input">
+          <input type="text" [(ngModel)]="historySearch" [placeholder]="t('placeholder.searchConversations', 'Search conversations…')" class="ai-hist-search-input">
           <button *ngIf="historySearch" class="ai-hist-search-clear" (click)="historySearch = ''"><i class="pi pi-times"></i></button>
         </div>
       </div>
@@ -350,7 +350,7 @@
                   <ng-container *ngIf="!conv.isFromServer"> · {{ conv.messages.length }} msg</ng-container>
                 </span>
               </div>
-              <button class="ai-hist-item-del" (click)="deleteConversation(conv, $event)" pTooltip="Delete" tooltipPosition="left">
+              <button class="ai-hist-item-del" (click)="deleteConversation(conv, $event)" [pTooltip]="t('tooltips.delete', 'Delete')" tooltipPosition="left">
                 <i class="pi pi-trash"></i>
               </button>
             </button>
@@ -360,7 +360,7 @@
         <ng-template #noHistory>
           <div class="ai-hist-empty">
             <i class="pi pi-comments"></i>
-            <p>{{ historySearch ? 'No matching conversations' : 'No conversations yet' }}</p>
+            <p>{{ historySearch ? t('label.noMatchingConversations', 'No matching conversations') : t('label.noConversationsYet', 'No conversations yet') }}</p>
           </div>
         </ng-template>
       </div>
@@ -372,7 +372,7 @@
       <div class="ai-quick-tab">
         <div class="ai-quick-tab-intro">
           <i class="pi pi-bolt"></i>
-          <span>Select a prompt to send instantly to AI</span>
+          <span>{{ t('label.selectPromptToSend', 'Select a prompt to send instantly to AI') }}</span>
         </div>
         <div class="ai-qt-list">
           <button *ngFor="let s of quickPrompts" class="ai-qt-item" [class.ai-qt-item--featured]="s.featured" (click)="sendShortcut(s.prompt)">
@@ -392,7 +392,7 @@
   </div><!-- /ai-sidebar -->
 
   <!-- Expand button when sidebar is collapsed -->
-  <div class="ai-expand-btn" *ngIf="sidebarCollapsed" (click)="sidebarCollapsed = false; activeTab = 'chat'" pTooltip="Open Chat" tooltipPosition="left">
+  <div class="ai-expand-btn" *ngIf="sidebarCollapsed" (click)="sidebarCollapsed = false; activeTab = 'chat'" [pTooltip]="t('buttons.openChat', 'Open Chat')" tooltipPosition="left">
     <i class="pi pi-comments"></i>
     <span *ngIf="isLoading" class="ai-expand-dot"></span>
   </div>
@@ -401,11 +401,11 @@
   <div class="ai-mobile-nav">
     <button class="ai-mobile-nav-btn" [class.ai-mobile-nav-btn--active]="mobileView === 'chat'" (click)="mobileView = 'chat'">
       <i class="pi pi-comments"></i>
-      <span>Chat</span>
+      <span>{{ t('buttons.chat', 'Chat') }}</span>
     </button>
     <button class="ai-mobile-nav-btn" [class.ai-mobile-nav-btn--active]="mobileView === 'insights'" (click)="mobileView = 'insights'">
       <i class="pi pi-shield"></i>
-      <span>Insights</span>
+      <span>{{ t('buttons.insights', 'Insights') }}</span>
     </button>
   </div>
 

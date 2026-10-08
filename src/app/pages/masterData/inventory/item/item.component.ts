@@ -209,14 +209,14 @@ export class ItemComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectItemToDelete', 'Please select at least one item to delete.'));
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
       message: this.t(
-        'dialogs.confirmDeleteItems',
-        `Are you sure you want to delete ${idArray.length} item(s)?`,
+        'dialogs.confirmDeleteRecords',
+        `Are you sure you want to delete ${idArray.length} record(s)?`,
         { count: idArray.length }
       ),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),

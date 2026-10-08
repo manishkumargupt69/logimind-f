@@ -125,8 +125,7 @@ export class ProcessFormComponent {
         });
       } else {
         this.processService.addProcess(data).subscribe({
-          next: (response: any) => {
-            this.utilityService.showSuccess(response?.message);
+          next: () => {
             this.router.navigate(['/masterData/operation/process']);
           }
         });

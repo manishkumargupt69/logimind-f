@@ -1663,12 +1663,8 @@ export class GsrnFormComponent {
       : this.process_service.addGsrn(payload);
 
     action$.subscribe({
-      next: (res: any) => {
-        this.utilityService.showSuccess(res?.message);
+      next: () => {
         this.route.navigate(['/procurement/gsrn']);
-      },
-      error: (err: any) => {
-        this.utilityService.showError(err?.error?.message);
       }
     });
   }

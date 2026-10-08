@@ -1351,6 +1351,10 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
       this.settingId = null;
       this.hasAppliedSavedSettings = false;
       this.isSettingsLoaded = false;
+      this.gridOptions = {
+        ...this.gridOptions,
+        enableRtl: document.documentElement.dir === 'rtl'
+      };
       this.loadTableSettings();
 
       if (this.gridApi) {
@@ -1606,6 +1610,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
 
     this.gridOptions = {
       ...this.gridOptions,
+      enableRtl: document.documentElement.dir === 'rtl',
       rowHeight: 28,
       headerHeight: 22,
       tooltipShowDelay: this.tooltipShowDelay,
@@ -2188,7 +2193,6 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
     if (!this.gridApi) return;
     this.isColumnSettingsOpen = true;
     const columnState = this.gridApi.getColumnState();
-
     this.columnSettings = columnState.map((state, index) => {
       const col = this.columnDefs.find(c => c.field === state.colId);
       const previousSetting = this.columnSettings.find(s => s.field === state.colId);
@@ -2482,6 +2486,7 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
       width: setting.width ?? undefined,
       order: setting.order ?? 0
     }));
+
     const orderedDefs = [...this.columnDefs].sort((a, b) => {
       const aOrder = settings.find(s => s.field === a.field)?.order ?? 0;
       const bOrder = settings.find(s => s.field === b.field)?.order ?? 0;

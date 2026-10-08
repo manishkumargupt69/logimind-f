@@ -236,7 +236,7 @@ export class UserComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     // Before navigating, resolve your options:
@@ -289,13 +289,13 @@ export class UserComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one user to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} user(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteRecords', `Are you sure you want to delete ${idArray.length} record(s)?`, { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.adminService.deleteUser(idArray).subscribe({
@@ -360,30 +360,30 @@ export class UserComponent implements OnDestroy {
 
     this.resetPasswordSubmitting = true;
     this.userService.adminResetUserPassword(payload).subscribe({
-      next: () => {
+      next: (res: any) => {
         this.resetPasswordSubmitting = false;
         this.utilityService.showSuccess(
-          this.t('successMessages.passwordResetSuccess', 'Password reset successfully.')
+          res?.message || this.t('newPassword.passwordResetSuccess', 'Password reset successfully.')
         );
         this.onResetPasswordDialogHide();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.resetPasswordSubmitting = false;
-        this.utilityService.showError(err?.error?.message || err?.message || 'Failed to reset password.');
+        this.utilityService.showError(err?.error?.message || err?.message);
       }
     });
   }
 
   get toggleButtonLabel(): string {
     return this.selectedRowForStatus?.isActive
-      ? 'Deactivate'
-      : 'Activate';
+      ? this.t('buttons.deactivate', 'Deactivate')
+      : this.t('buttons.activate', 'Activate');
   }
 
   get toggleButtonIcon(): string {
     return this.selectedRowForStatus?.isActive
-      ? 'pi pi-check-circle'
-      : 'pi pi-ban';
+      ? 'pi pi-ban'
+      : 'pi pi-check-circle';
   }
 
   onSelectionChange(row: any) {
@@ -394,12 +394,12 @@ export class UserComponent implements OnDestroy {
     const rawUserData = localStorage.getItem('userData');
     const userData = rawUserData ? JSON.parse(rawUserData) : null;
     if (!userData?.isAdmin) {
-      this.utilityService.showWarn('You do not have permission to perform this task.');
+      this.utilityService.showWarn(this.t('errorMessages.noPermissionAction', 'You do not have permission to perform this task.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!selected?.id) {
-      this.utilityService.showWarn('Please select a row.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRow', 'Please select a row.'));
       return;
     }
 
@@ -434,8 +434,14 @@ export class UserComponent implements OnDestroy {
 
     // ── Confirmation popup ────────────────────────────────────
     this.confirmationService.confirm({
-      message: `Are you sure you want to ${actionLabel} <strong>${userName}</strong>?`,
-      header: `${newStatus ? 'Activate' : 'Deactivate'} Confirmation`,
+      message: this.t(
+        newStatus ? 'dialogs.activateEmployee' : 'dialogs.deactivateEmployee',
+        `Are you sure you want to ${actionLabel} ${userName}?`
+      ),
+      header: this.t(
+        newStatus ? 'dialogs.activateEmployee' : 'dialogs.deactivateEmployee',
+        `${newStatus ? 'Activate' : 'Deactivate'} Confirmation`
+      ),
       icon: newStatus ? 'pi pi-check-circle' : 'pi pi-ban',
       accept: () => {
         const { reason, remark } = this.toggleStatusForm.getRawValue();
@@ -445,16 +451,14 @@ export class UserComponent implements OnDestroy {
           reason,
           remark
         }).subscribe({
-          next: (res: any) => {
+          next: () => {
             this.toggleStatusSubmitting = false;
-            this.utilityService.showSuccess(res?.message || `User ${actionLabel}d successfully.`);
             this.getData(this.lastPayload);
             this.selectedRowForStatus = null;
             this.onToggleStatusDialogHide();
           },
-          error: (err: any) => {
+          error: () => {
             this.toggleStatusSubmitting = false;
-            this.utilityService.showError(err?.error?.message || `Failed to ${actionLabel} user.`);
           }
         });
       }

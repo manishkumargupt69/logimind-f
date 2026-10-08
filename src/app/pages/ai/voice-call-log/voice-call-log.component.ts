@@ -64,6 +64,12 @@ export class VoiceCallLogComponent implements OnInit, OnDestroy {
     this.selectedRow = selected;
   }
 
+  hyperLinkLabels = {
+    transcription: this.t('label.viewCall', 'View Call'),
+    rating: this.t('label.viewRating', 'View Rating'),
+    enquiry_escalation_analysis: this.t('label.viewEscalationAnalysis', 'View Escalation Analysis')
+  };
+
   rowData: any[] = [];
   totalItems: number = 0;
   showView = false;
