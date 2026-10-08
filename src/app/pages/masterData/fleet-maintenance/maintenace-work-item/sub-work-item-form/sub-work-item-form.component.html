@@ -23,7 +23,7 @@
     <app-sortable-filter-table [data]="workItems" [columns]="tableColumns" [cellTemplates]="cellTemplatesMap"
       [actionTemplate]="!viewOnly ? actionCol : null" [actionHeader]="t('label.actions', 'Actions')" [paginator]="true"
       [rows]="10" [rowsPerPageOptions]="[5, 10, 25, 50]"
-      [emptyMessage]="t('messages.noWorkItemsFound', 'No work items found. Click \'Add Work Item\' to create one.')">
+      [emptyMessage]="t('info.noWorkItemsFound', 'No work items found. Click \'Add Work Item\' to create one.')">
     </app-sortable-filter-table>
   </div>
 

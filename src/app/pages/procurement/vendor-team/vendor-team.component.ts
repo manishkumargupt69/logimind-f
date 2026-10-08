@@ -188,26 +188,24 @@ export class VendorTeamComponent implements OnInit {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectTeamMemberToDelete', 'Please select at least one team member to delete.'));
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
+      );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.t('dialogs.confirmDeleteTeamMembers', 'Are you sure you want to delete {count} team member(s)?', { count: idArray.length }),
+      message: this.t(
+        'dialogs.confirmDeleteRecords',
+        'Are you sure you want to delete {count} record(s)?',
+        { count: idArray.length }
+      ),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.procurementService.deleteTeam(idArray).subscribe({
-          next: (response: any) => {
+          next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess(
-              response?.message || this.t('common.teamMemberDeletedSuccessfully', 'Team member(s) deleted successfully.')
-            );
-          },
-          error: (err: any) => {
-            this.utilityService.showError(
-              err?.error?.message || this.t('errorMessages.errorDeletingTeamMember', 'Error deleting team member(s).')
-            );
           }
         });
       },

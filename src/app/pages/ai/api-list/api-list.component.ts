@@ -20,6 +20,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { AiService } from '../ai.service';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-api-list',
@@ -54,6 +55,18 @@ export class ApiListComponent implements OnDestroy {
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
   private commonfunctionservice = inject(CommonFunctionService)
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
+
+  statusOptions = [
+    { label: this.t('label.on', 'On'), value: 'ON' },
+    { label: this.t('label.off', 'Off'), value: 'OFF' }
+  ];
+
+  assignmentStatusOptions = [
+    { label: this.t('label.active', 'ACTIVE'), value: 'ACTIVE' },
+    { label: this.t('label.inactive', 'INACTIVE'), value: 'INACTIVE' }
+  ];
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -184,7 +197,7 @@ export class ApiListComponent implements OnDestroy {
   addScheduler(event: any) {
     const selectedRows = Array.isArray(event) ? event : event ? [event] : [];
     if (selectedRows.length !== 1 || !selectedRows[0]?.id) {
-      this.utilityService.showWarn('Please select row to add scheduler.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToAddScheduler', 'Please select a row to add scheduler.'));
       return;
     }
 
@@ -197,7 +210,7 @@ export class ApiListComponent implements OnDestroy {
     );
 
     if (apisWithAssignments.length === 0) {
-      this.utilityService.showWarn('No custom-config-allowed APIs found in the selected row.');
+      this.utilityService.showWarn(this.t('errorMessages.noCustomConfigApisFound', 'No custom config allowed APIs found in this row.'));
       return;
     }
 
@@ -222,7 +235,7 @@ export class ApiListComponent implements OnDestroy {
   addConfig(event: any) {
     const selectedRows = Array.isArray(event) ? event : event ? [event] : [];
     if (selectedRows.length !== 1 || !selectedRows[0]?.id) {
-      this.utilityService.showWarn('Please select row to add configuration.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToAddConfig', 'Please select a row to add config.'));
       return;
     }
 
@@ -235,7 +248,7 @@ export class ApiListComponent implements OnDestroy {
     );
 
     if (apisWithAssignments.length === 0) {
-      this.utilityService.showWarn('No custom-config-allowed APIs found in the selected row.');
+      this.utilityService.showWarn(this.t('errorMessages.noCustomConfigApisFound', 'No custom config allowed APIs found in this row.'));
       return;
     }
 
@@ -261,18 +274,18 @@ export class ApiListComponent implements OnDestroy {
     const selectedRows = Array.isArray(event) ? event : event ? [event] : [];
 
     if (!(this.commonfunctionservice.getCurrentUserClientId() === 1000)) {
-      this.utilityService.showWarn('You are not allowed to Assign API.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToAssignApi', 'You are not allowed to assign API for this record.'));
       return;
     }
 
     if (selectedRows.length !== 1 || !selectedRows[0]?.id) {
-      this.utilityService.showWarn('Please select row to assign.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToAssign', 'Please select a row to assign.'));
       return;
     }
     const selected = selectedRows[0];
     const apis = Array.isArray(selected?.apis) ? selected.apis : [];
     if (apis.length === 0) {
-      this.utilityService.showWarn('No APIs found in the selected row.');
+      this.utilityService.showWarn(this.t('errorMessages.noApisFoundInRow', 'No APIs found in the selected row.'));
       return;
     }
 
@@ -471,7 +484,7 @@ export class ApiListComponent implements OnDestroy {
     const selectedApi = this.configApiOptions.find((option) => option.value === formValue.apiId);
 
     if (!selectedApi?.assignmentId) {
-      this.utilityService.showWarn('Assignment is required to add config.');
+      this.utilityService.showWarn(this.t('errorMessages.assignmentRequiredToAddConfig', 'Selected module has no assignment. Please assign client before configuring.'));
       return;
     }
 
@@ -482,7 +495,7 @@ export class ApiListComponent implements OnDestroy {
         ? JSON.parse(formValue.secretConfig)
         : {};
     } catch {
-      this.utilityService.showWarn('Secret Config must be valid JSON.');
+      this.utilityService.showWarn(this.t('errorMessages.secretConfigValidJson', 'Secret Config must be valid JSON.'));
       return;
     }
 
@@ -501,15 +514,12 @@ export class ApiListComponent implements OnDestroy {
 
     request$.subscribe({
       next: () => {
-        this.utilityService.showSuccess(
-          this.editingConfigId ? 'API config updated successfully.' : 'API config added successfully.'
-        );
         this.getData(this.lastPayload);
         this.closeConfigDialog();
       },
       error: (err) => {
         this.configSubmitting = false;
-        this.utilityService.showError(err?.error?.message || 'Error adding API config.');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.errorAddingApiConfig', 'Error adding API configuration'));
       }
     });
   }
@@ -524,7 +534,7 @@ export class ApiListComponent implements OnDestroy {
     const selectedApi = this.scheduleApiOptions.find((option) => option.value === formValue.apiId);
 
     if (!selectedApi?.assignmentId) {
-      this.utilityService.showWarn('Assignment is required to add scheduler.');
+      this.utilityService.showWarn(this.t('errorMessages.assignmentRequiredToAddScheduler', 'Selected module has no assignment. Please assign client before scheduling.'));
       return;
     }
 
@@ -542,15 +552,11 @@ export class ApiListComponent implements OnDestroy {
 
     request$.subscribe({
       next: () => {
-        this.utilityService.showSuccess(
-          this.editingScheduleId ? 'API schedule updated successfully.' : 'API schedule added successfully.'
-        );
         this.getData(this.lastPayload);
         this.closeScheduleDialog();
       },
       error: (err) => {
         this.scheduleSubmitting = false;
-        this.utilityService.showError(err?.error?.message || 'Error adding API schedule.');
       }
     });
   }
@@ -600,14 +606,13 @@ export class ApiListComponent implements OnDestroy {
       : this.aiservice.addClientApiAssignment(payload);
 
     request$.subscribe({
-      next: (res: any) => {
-        this.utilityService.showSuccess(res?.message || 'Assignment saved successfully.');
+      next: () => {
         this.getData(this.lastPayload);
         this.closeAssignFormDialog();
       },
       error: (err) => {
         this.assignSubmitting = false;
-        this.utilityService.showError(err?.error?.message || 'Error saving assignment.');
+        console.error('Error saving assignment:', err);
       }
     });
   }
@@ -631,7 +636,7 @@ export class ApiListComponent implements OnDestroy {
         });
       },
       error: (err) => {
-        this.utilityService.showError(err?.message || 'Error fetching assignment details.');
+        console.error('Error fetching assignment details:', err);
       }
     });
 
@@ -641,12 +646,12 @@ export class ApiListComponent implements OnDestroy {
   confirmDeleteAssignment(assignmentId: string) {
 
     this.confirmationService.confirm({
-      message: 'Are you sure you want to delete this assignment?',
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteAssignment', 'Are you sure you want to delete this assignment?'),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.aiservice.deleteClientApiAssignment([assignmentId]).subscribe({
-          next: (res: any) => {
+          next: () => {
             this.getData(this.lastPayload);
             if (this.selectedAssignmentRow?.id) {
               setTimeout(() => {
@@ -657,6 +662,7 @@ export class ApiListComponent implements OnDestroy {
             }
           },
           error: (err) => {
+            console.error('Delete assignment error:', err);
           }
         });
       }
@@ -675,7 +681,7 @@ export class ApiListComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     let isSuperAdmin = this.commonfunctionservice.getCurrentUserClientId() === 1000;
@@ -683,7 +689,7 @@ export class ApiListComponent implements OnDestroy {
 
     const selected = Array.isArray(row) ? row[0] : row;
     if (!(isSuperAdmin && !isOwnerClient) && !(!isSuperAdmin && isOwnerClient)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['/ai/api-module/form'], {
@@ -722,13 +728,19 @@ export class ApiListComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one API to delete.');
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
+      );
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} API(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t(
+        'dialogs.confirmDeleteRecords',
+        'Are you sure you want to delete {count} record(s)?',
+        { count: idArray.length }
+      ),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.aiservice.deleteApi(idArray).subscribe({

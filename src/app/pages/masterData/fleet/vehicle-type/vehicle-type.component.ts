@@ -69,7 +69,11 @@ export class VehicleTypeComponent implements OnDestroy {
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
-      include: { vehicleCategory: { select: { codeValue: true, id: true } }, bodyType: { select: { codeValue: true, id: true } } }
+      include: {
+        vehicleCategory: { select: { codeValue: true, id: true } },
+        bodyType: { select: { codeValue: true, id: true } },
+        transportMode: true
+      }
     };
   }
   constructor(private route: ActivatedRoute) { }
@@ -170,15 +174,13 @@ export class VehicleTypeComponent implements OnDestroy {
     }
 
     this.confirmationService.confirm({
-      message: this.t('dialogs.confirmDeleteVehicleTypes', 'Are you sure you want to delete {count} vehicle type(s)?', { count: idArray.length }),
+      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: idArray.length }),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.fleetService.deleteVehicleType(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
           }
         });
       },

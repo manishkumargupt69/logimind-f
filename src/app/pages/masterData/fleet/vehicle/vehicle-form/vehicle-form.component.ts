@@ -207,7 +207,7 @@ export class VehicleFormComponent implements OnInit {
     this.select('vendorId', 'label.vendorName', 'Vendor Name', VENDOR_ENDPOINTS.GET_ALL, 'nameCode', 'id', {
       sortBy: 'nameCode', sortOrder: 'asc',
       include: { status: { select: { codeValue: true } } },
-      filters: { 'status': { 'codeValue': 'Approved' } }
+      filters: { 'status': { 'codeValue': 'Approved' }, vendorTypes: { some: { type: { codeValue: 'IOT Service' } } } }
     }, true),
     { name: 'imeiNumber', label: 'label.imeiNumber', fallback: 'IMEI Number', type: 'text', required: true }];
   readonly insuranceColumns: FieldDefinition[] = [

@@ -284,39 +284,27 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
 
     if (!prod.id) {
       this.oemService.addOemProduct(payload).subscribe({
-        next: (response: any) => {
+        next: () => {
           this.isSaving = false;
-          this.utilityService.showSuccess(
-            response?.message || this.t('common.productAdded', 'Product added successfully.')
-          );
           prod.editing = false;
           this.editingProduct = null;
           this.loadProducts();
         },
-        error: (err: any) => {
+        error: () => {
           this.isSaving = false;
-          this.utilityService.showError(
-            err?.error?.message || this.t('common.productSaveFailed', 'Failed to add product.')
-          );
           this.cdr.markForCheck();
         }
       });
     } else {
       this.oemService.updateOemProduct(prod.id, payload).subscribe({
-        next: (response: any) => {
+        next: () => {
           this.isSaving = false;
-          this.utilityService.showSuccess(
-            response?.message || this.t('common.productUpdated', 'Product updated successfully.')
-          );
           prod.editing = false;
           this.editingProduct = null;
           this.loadProducts();
         },
-        error: (err: any) => {
+        error: () => {
           this.isSaving = false;
-          this.utilityService.showError(
-            err?.error?.message || this.t('common.productUpdateFailed', 'Failed to update product.')
-          );
           this.cdr.markForCheck();
         }
       });
@@ -356,17 +344,9 @@ export class ProductFormComponent implements OnInit, AfterViewInit {
   deleteProductRow(prod: any): void {
     if (prod.id) {
       this.oemService.deleteOemProduct([prod.id]).subscribe({
-        next: (response: any) => {
-          this.utilityService.showSuccess(
-            response?.message || this.t('common.productDeleted', 'Product deleted successfully.')
-          );
+        next: () => {
           this.selectedOemProducts = this.selectedOemProducts.filter(p => p !== prod);
           this.cdr.markForCheck();
-        },
-        error: (err: any) => {
-          this.utilityService.showError(
-            err?.error?.message || this.t('common.productDeleteFailed', 'Failed to delete product.')
-          );
         }
       });
     } else {

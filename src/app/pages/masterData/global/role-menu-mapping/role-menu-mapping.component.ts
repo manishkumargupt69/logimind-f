@@ -342,7 +342,7 @@ export class RoleMenuMappingComponent {
     };
 
     if (!payload.roleId) {
-      this.utilityService.showWarn('Please select a role.');
+      this.utilityService.showWarn(this.t('errorMessages.pleaseSelectRole', 'Please select a role.'));
       return;
     }
 
@@ -358,12 +358,8 @@ export class RoleMenuMappingComponent {
 
     // Call your service here
     this.globalService.saveRoleComponentMap(payload).subscribe({
-      next: (res: any) => {
-        this.utilityService.showSuccess(res?.message);
+      next: () => {
         this.router.navigate(['/dashboards/analytics']);
-      },
-      error: (err) => {
-        this.utilityService.showError(err?.error?.message || this.t('errorMessages.errorSavingRoleComponentMap', 'Error saving role component map.'));
       }
     });
   }

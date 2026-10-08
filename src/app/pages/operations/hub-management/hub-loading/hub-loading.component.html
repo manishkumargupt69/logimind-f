@@ -67,18 +67,24 @@
           </p-dropdown>
         </div>
         <div class="form-field">
-          <label for="tripId">Trip #</label>
-          <p-dropdown id="tripId" formControlName="tripId" [options]="tripOptions" optionLabel="tripNumber"
-            optionValue="id" placeholder="Select Trip" [filter]="true" filterBy="tripNumber" appendTo="body">
+          <label for="destinationBranchId">Destination (Branch)</label>
+          <p-dropdown id="destinationBranchId" formControlName="destinationBranchId" [options]="branchOptions" optionLabel="nameCode"
+            optionValue="id" placeholder="Select Destination" [filter]="true" filterBy="nameCode" appendTo="body">
           </p-dropdown>
         </div>
         <div class="form-field">
-          <label for="vehicleNumber">Vehicle Number</label>
-          <input pInputText id="vehicleNumber" formControlName="vehicleNumber" placeholder="Vehicle number" [readonly]="true" />
+          <label for="ownershipType">Ownership Type</label>
+          <p-dropdown id="ownershipType" formControlName="ownershipType" [options]="ownershipOptions" optionLabel="codeValue"
+            optionValue="codeValue" placeholder="Select Ownership Type" [filter]="true" filterBy="codeValue" appendTo="body">
+          </p-dropdown>
         </div>
         <div class="form-field">
-          <label for="driverName">Driver Name</label>
-          <input pInputText id="driverName" formControlName="driverName" placeholder="Driver name" [readonly]="true" />
+          <label for="vehicleId">Vehicle</label>
+          <app-lazy-dropdown id="vehicleId" formControlName="vehicleId" [endpoint]="VEHICLE_ENDPOINTS.GET_ALL" optionLabel="vehicleNumber" optionValue="id" placeholder="Select Vehicle" [payload]="vehiclePayload" (onSelect)="onVehicleSelected($event)"></app-lazy-dropdown>
+        </div>
+        <div class="form-field">
+          <label for="driverId">Driver</label>
+          <app-lazy-dropdown id="driverId" formControlName="driverId" [endpoint]="DRIVER_MASTER_ENDPOINTS.GET_ALL" optionLabel="nameCode" optionValue="id" placeholder="Select Driver" (onSelect)="onDriverSelected($event)"></app-lazy-dropdown>
         </div>
         <div class="form-field">
           <label for="dateTime">Date &amp; Time</label>
@@ -93,6 +99,12 @@
       </div>
       <!-- Scan input and action buttons are now in the action bar above the table -->
           <div class="eligible-action-bar" style="width: 100%; display: flex; flex-direction: row; gap: 1rem; align-items: center; background: #f4f6fa; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; box-shadow: 0 1px 4px rgba(0,0,0,0.03); min-width: 0;">
+              <button pButton type="button" label="Search" icon="pi pi-search" class="p-button-primary" style="min-width: 120px;"
+                (click)="searchInventory()" [disabled]="isSearching || hubLoadingForm.get('branchId')?.invalid">
+              </button>
+              <button pButton type="button" label="Clear" icon="pi pi-filter-slash" class="p-button-secondary" style="min-width: 120px;"
+                (click)="clearInventory()">
+              </button>
               <div class="modern-scan-input-group" style="display: flex; align-items: center; gap: 0.5rem; flex: 1 1 0; min-width: 0;">
                 <span class="scan-icon"><i class="pi pi-barcode"></i></span>
                 <input pInputText id="scanInput" formControlName="scanInput" placeholder="Filter by CN No / GHU No / FC Number"

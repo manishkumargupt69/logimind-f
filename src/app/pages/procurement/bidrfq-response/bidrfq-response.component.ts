@@ -195,14 +195,10 @@ export class BidrfqResponseComponent {
       responseParty
     };
     this.process_Service.vendorShowInterest(rfqId, payload).subscribe({
-      next: (res) => {
-        this.utilityService.showSuccess(this.t('common.responseSubmittedSuccessfully', 'Response submitted!'));
+      next: () => {
         this.showResponseDialog = false;
         this.getData(this.lastPayload);
         this.router.navigate(['procurement/vendor-portal']);
-      },
-      error: (err) => {
-        this.utilityService.showError(this.t('errorMessages.failedToSubmitResponse', 'Failed to submit response!'));
       }
     });
   }

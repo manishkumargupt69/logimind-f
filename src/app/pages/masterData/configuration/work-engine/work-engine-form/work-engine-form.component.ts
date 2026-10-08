@@ -185,13 +185,8 @@ export class WorkEngineFormComponent implements OnInit {
     let url = environment.baseUrls.api + (isEdit ? 'WorkEngine/update-WorkEngine/' + (formValue.id || '') : 'WorkEngine/add-WorkEngine/');
     const httpCall = isEdit ? this.http.put<any>(url, payload) : this.http.post<any>(url, payload);
     httpCall.subscribe({
-      next: (res: any) => {
-        // Show success snackbar and navigate back
-        this.utilityService.showSuccess(res?.message); this.onBack();
-      },
-      error: (err: any) => {
-        // handle error, e.g., show a message
-        this.utilityService.showError(err?.error?.message);
+      next: () => {
+        this.onBack();
       }
     });
   }

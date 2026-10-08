@@ -28,6 +28,8 @@ export class MaterialRequestComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private route = inject(ActivatedRoute);
 
+  readonly t = this.translationService.translate.bind(this.translationService);
+
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
@@ -185,31 +187,23 @@ export class MaterialRequestComponent implements OnInit, OnDestroy {
 
     if (idArray.length === 0) {
       this.utilityService.showWarn(
-        this.translationService.translate('info.selectMaterialRequestToDelete', 'Please select at least one material request to delete.')
+        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
       );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.translationService.translate(
-        'dialogs.confirmDeleteMaterialRequests',
-        `Are you sure you want to delete ${idArray.length} material request(s)?`,
+      message: this.t(
+        'dialogs.confirmDeleteRecords',
+        'Are you sure you want to delete {count} record(s)?',
         { count: idArray.length }
       ),
-      header: this.translationService.translate('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.procurementService.deleteMaterialRequest(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess(
-              this.translationService.translate('common.materialRequestsDeletedSuccessfully', 'Material request(s) deleted successfully.')
-            );
-          },
-          error: (err) => {
-            this.utilityService.showError(
-              this.translationService.translate('errorMessages.errorDeletingMaterialRequests', 'Error deleting material request(s).')
-            );
           }
         });
       },

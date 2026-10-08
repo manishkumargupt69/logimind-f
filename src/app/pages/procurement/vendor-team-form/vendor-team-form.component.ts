@@ -255,13 +255,8 @@ export class VendorTeamFormComponent {
       : this.procurementService.addTeam(formData);
 
     request$.subscribe({
-      next: (response: any) => {
-        this.utilityService.showSuccess(response?.data?.message || response?.message);
+      next: () => {
         this.router.navigate(['/procurement/vendorTeam']);
-      },
-      error: (err: any) => {
-        const errorMessage = err?.error?.message || err?.message;
-        this.utilityService.showError(errorMessage);
       }
     });
   }
