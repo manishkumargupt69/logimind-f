@@ -436,7 +436,7 @@ export class ServiceNetworkFormComponent implements OnInit {
     if (this.networkArray.length === 0) {
       const mainFrom = this.form.get('fromGeoName')?.value;
       if (mainFrom && newLeg.from && mainFrom.toLowerCase() !== newLeg.from.toLowerCase()) {
-        this.utilityService.showSuccess(
+        this.utilityService.showWarn(
           this.t('errorMessages.fromPointShouldBeSame', 'From point should be same')
         );
         return;
@@ -445,7 +445,7 @@ export class ServiceNetworkFormComponent implements OnInit {
       const prevLeg = this.networkArray.at(this.networkArray.length - 1);
       const prevTo = prevLeg.get('to')?.value;
       if (prevTo && newLeg.from && prevTo.toLowerCase() !== newLeg.from.toLowerCase()) {
-        this.utilityService.showSuccess(
+        this.utilityService.showWarn(
           this.t('errorMessages.newLegMustStartFromPreviousTo', 'Each new leg must start from the previous leg\'s To location')
         );
         return;

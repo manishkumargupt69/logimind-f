@@ -240,7 +240,7 @@ export class MechanicComponent implements OnInit, OnDestroy {
     }
 
     this.confirmationService.confirm({
-      message: this.t('dialogs.confirmDeleteMechanics', 'Are you sure you want to delete {count} mechanic(s)?', { count: idArray.length }),
+      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: idArray.length }),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {

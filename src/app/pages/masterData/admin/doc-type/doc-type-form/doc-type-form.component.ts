@@ -100,22 +100,14 @@ export class DocTypeFormComponent {
       };
       if (id) {
         this.docTypeService.updateDocType(id, data).subscribe({
-          next: (res: any) => {
-            this.utilityService.showSuccess(res?.message);
+          next: () => {
             this.router.navigate(['/masterData/admin/doc-type']);
-          },
-          error: (err: any) => {
-            this.utilityService.showError(err?.message);
           }
         });
       } else {
         this.docTypeService.addDocType(data).subscribe({
-          next: (res: any) => {
-            this.utilityService.showSuccess(res?.message);
+          next: () => {
             this.router.navigate(['/masterData/admin/doc-type']);
-          },
-          error: (err: any) => {
-            this.utilityService.showError(err?.message);
           }
         });
       }

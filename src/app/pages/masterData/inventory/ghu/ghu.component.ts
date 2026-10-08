@@ -181,14 +181,14 @@ export class GhuComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectGhuToDelete', 'Please select at least one GHU to delete.'));
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
       message: this.t(
-        'dialogs.confirmDeleteGhus',
-        `Are you sure you want to delete ${idArray.length} ghu(s)?`,
+        'dialogs.confirmDeleteRecords',
+        `Are you sure you want to delete ${idArray.length} record(s)?`,
         { count: idArray.length }
       ),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),

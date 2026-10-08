@@ -404,7 +404,7 @@ export class BranchFormComponent implements OnInit {
   onSubmit(): void {
     if (this.branchForm.invalid) {
       this.branchForm.markAllAsTouched();
-      this.utilityService.showWarn(this.t('error.fillRequiredFields', 'Please fill all required fields correctly.'));
+      this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields correctly.'));
       return;
     }
 
@@ -454,26 +454,22 @@ export class BranchFormComponent implements OnInit {
     if (this.branchId) {
       payload.id = this.branchId;
       this.masterApiService.updateMaster('branch', this.branchId, payload).subscribe({
-        next: (res: any) => {
+        next: () => {
           this.submitting = false;
-          this.utilityService.showSuccess(res?.message);
           this.router.navigateByUrl(this.returnUrl);
         },
-        error: (err: any) => {
+        error: () => {
           this.submitting = false;
-          this.utilityService.showError(err?.error?.message);
         }
       });
     } else {
       this.masterApiService.addMaster('branch', payload).subscribe({
-        next: (res: any) => {
+        next: () => {
           this.submitting = false;
-          this.utilityService.showSuccess(res?.message);
           this.router.navigateByUrl(this.returnUrl);
         },
-        error: (err: any) => {
+        error: () => {
           this.submitting = false;
-          this.utilityService.showError(err?.error?.message);
         }
       });
     }
@@ -482,7 +478,7 @@ export class BranchFormComponent implements OnInit {
   onReset(): void {
     if (this.branchId && this.initialDetailData) {
       this.patchForm(this.initialDetailData);
-      this.utilityService.showInfo(this.t('message.formReset', 'Form reset to loaded data.'));
+      this.utilityService.showInfo(this.t('info.formReset', 'Form reset to loaded data.'));
     } else {
       this.branchForm.reset();
       this.selectedStatusOption = null;
@@ -491,7 +487,7 @@ export class BranchFormComponent implements OnInit {
       this.selectedCityOption = null;
       this.selectedPostalCodeOption = null;
       this.selectedZoneOption = null;
-      this.utilityService.showInfo(this.t('message.formCleared', 'Form cleared.'));
+      this.utilityService.showInfo(this.t('info.formCleared', 'Form cleared.'));
     }
   }
 

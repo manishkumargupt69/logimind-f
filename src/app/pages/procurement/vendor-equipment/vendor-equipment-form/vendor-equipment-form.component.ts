@@ -218,11 +218,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
       : this.procurementService.addVendorEquipment(payload);
 
     request$.subscribe({
-      next: (response: any) => {
-        this.utilityService.showSuccess(response?.message || response?.data?.message);
+      next: () => {
         this.router.navigate(['/procurement/vendorEquipment']);
-      },
-      error: (err: any) => this.utilityService.showError(err?.error?.message || err?.message),
+      }
     });
   }
 

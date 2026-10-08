@@ -156,12 +156,12 @@ export class StockStatusComponent implements OnDestroy {
 
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn(this.t('errorMessages.pleaseSelectRowToEdit', 'Please select a row to edit.'));
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEditRecord', 'You are not allowed to edit this record.'));
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['/masterData/global/stock-status/stock-form'], {
@@ -183,14 +183,14 @@ export class StockStatusComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectStockStatusToDelete', 'Please select at least one stock-status to delete.'));
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
       message: this.t(
-        'dialogs.confirmDeleteStockStatuses',
-        `Are you sure you want to delete ${idArray.length} stock-status(s)?`,
+        'dialogs.confirmDeleteRecords',
+        `Are you sure you want to delete ${idArray.length} record(s)?`,
         { count: idArray.length }
       ),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),

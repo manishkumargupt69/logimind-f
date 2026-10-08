@@ -1,18 +1,18 @@
-import {Component, ElementRef, Input, OnInit, ViewChild} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {InplaceModule} from 'primeng/inplace';
-import {ButtonModule} from 'primeng/button';
-import {RippleModule} from 'primeng/ripple';
-import {MenuModule} from 'primeng/menu';
-import {FormsModule} from '@angular/forms';
-import {InputTextModule} from 'primeng/inputtext';
-import {CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray, transferArrayItem} from '@angular/cdk/drag-drop';
-import {MenuItem} from 'primeng/api';
-import {Kanban} from '@/apps/kanban/index';
-import {KanbanService} from '@/apps/kanban/service/kanban.service';
-import {KanbanCardType, KanbanListType} from '@/types/kanban';
-import {KanbanCard} from '@/apps/kanban/kanbancard';
-import {TooltipModule} from 'primeng/tooltip';
+import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { InplaceModule } from 'primeng/inplace';
+import { ButtonModule } from 'primeng/button';
+import { RippleModule } from 'primeng/ripple';
+import { MenuModule } from 'primeng/menu';
+import { FormsModule } from '@angular/forms';
+import { InputTextModule } from 'primeng/inputtext';
+import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
+import { MenuItem } from 'primeng/api';
+import { Kanban } from '@/apps/kanban/index';
+import { KanbanService } from '@/apps/kanban/service/kanban.service';
+import { KanbanCardType, KanbanListType } from '@/types/kanban';
+import { KanbanCard } from '@/apps/kanban/kanbancard';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
     selector: 'kanban-list',
@@ -123,7 +123,7 @@ export class KanbanList implements OnInit {
     constructor(
         public parent: Kanban,
         private kanbanService: KanbanService
-    ) {}
+    ) { }
 
     ngOnInit(): void {
         this.isMobileDevice = this.kanbanService.isMobileDevice();

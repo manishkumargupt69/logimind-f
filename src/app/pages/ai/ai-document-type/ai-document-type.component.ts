@@ -7,6 +7,7 @@ import { ConfirmationService } from 'primeng/api';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject } from 'rxjs';
 import { AiService } from '../ai.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-ai-document-type',
@@ -24,6 +25,8 @@ export class AiDocumentTypeComponent implements OnInit, OnDestroy {
   private utilityService = inject(UtilityService);
   private aiService = inject(AiService);
   private roleManagementService = inject(RoleManagementService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
@@ -110,7 +113,7 @@ export class AiDocumentTypeComponent implements OnInit, OnDestroy {
 
   onSubDocument(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a document type.');
+      this.utilityService.showWarn(this.t('errorMessages.selectDocumentType', 'Please select a document type.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -144,7 +147,7 @@ export class AiDocumentTypeComponent implements OnInit, OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -183,18 +186,23 @@ export class AiDocumentTypeComponent implements OnInit, OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one document type to delete.');
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
+      );
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} document type(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t(
+        'dialogs.confirmDeleteRecords',
+        'Are you sure you want to delete {count} record(s)?',
+        { count: idArray.length }
+      ),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.aiService.deleteAiDocumentType(idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Document Type deleted successfully');
             this.getData(this.lastPayload);
           },
           error: (err) => {

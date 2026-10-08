@@ -649,7 +649,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
         }
       });
     } else {
-      this.maxApprovalAmount = Number(row?.amount) || 0;
+      this.maxApprovalAmount = Number(row?.amount ?? row?.approvedAmount) || 0;
       this.approvalAmount = this.maxApprovalAmount;
       this.dialogType = 'approve';
       this.showRemarksDialog = true;
@@ -698,7 +698,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.dialogType === 'approve') {
+    if (this.showApprovalAmountField) {
       if (this.isApprovalAmountInvalid()) {
         this.utilityService.showWarn(
           this.t('errorMessages.approvalAmountRequired', 'Approval amount is mandatory.')
@@ -723,7 +723,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     if (this.isJobSheetDoc(row) || this.isMaterialRequestDoc(row)) {
       payload.materialApprovals = [];
     } else {
-      payload.approvedAmount = this.dialogType === 'approve' ? this.approvalAmount : 0;
+      payload.approvedAmount = this.showApprovalAmountField ? (this.approvalAmount ?? 0) : 0;
     }
 
     if (this.dialogType === 'approve') {
@@ -1271,24 +1271,29 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     return code === 'jobsheet';
   }
 
+  get showApprovalAmountField(): boolean {
+    return this.dialogType === 'approve' && this.maxApprovalAmount > 0;
+  }
+
   isApprovalAmountInvalid(): boolean {
-    if (this.dialogType === 'reject') return false;
+    if (this.dialogType === 'reject' || !this.showApprovalAmountField) return false;
     return (
       this.approvalAmount === null ||
       this.approvalAmount === undefined ||
-      Number.isNaN(Number(this.approvalAmount))
+      Number.isNaN(Number(this.approvalAmount)) ||
+      Number(this.approvalAmount) < 0
     );
   }
 
   isApprovalAmountExceeded(): boolean {
-    if (this.dialogType === 'reject') return false;
+    if (this.dialogType === 'reject' || !this.showApprovalAmountField) return false;
     if (this.approvalAmount === null || this.approvalAmount === undefined) return false;
     return Number(this.approvalAmount) > this.maxApprovalAmount;
   }
 
   isSubmitDisabled(): boolean {
     if (!this.remarks || this.remarks.trim() === '') return true;
-    if (this.dialogType === 'approve') {
+    if (this.showApprovalAmountField) {
       if (this.isApprovalAmountInvalid()) return true;
       if (this.isApprovalAmountExceeded()) return true;
     }

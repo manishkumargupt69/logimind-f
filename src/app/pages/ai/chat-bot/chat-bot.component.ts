@@ -81,6 +81,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   private readonly aiService = inject(AiService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private readonly sessionFacade = inject(SessionFacade);
   private readonly chatIdb = inject(ChatIdbService);
   private readonly cdr = inject(ChangeDetectorRef);

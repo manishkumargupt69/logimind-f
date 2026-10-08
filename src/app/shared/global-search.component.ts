@@ -34,6 +34,8 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
     }
     .global-search-input {
       width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
       height: 2rem;
       font-size: 13px;
       border-radius: 6px;
@@ -51,6 +53,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
     @media (max-width: 768px) {
       .global-search {
         width: 100%;
+        min-width: 0;
       }
     }
   `]

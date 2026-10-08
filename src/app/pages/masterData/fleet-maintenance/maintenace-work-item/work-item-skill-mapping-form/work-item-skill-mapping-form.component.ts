@@ -142,22 +142,14 @@ export class WorkItemSkillMappingFormComponent implements OnInit, OnDestroy {
 
     if (this.isEditMode && this.mappingId) {
       this.mappingService.update(this.mappingId, payload).subscribe({
-        next: (res: any) => {
-          this.utilityService.showSuccess(res.message || this.t('successMessages.updated', 'Work Group updated successfully'));
+        next: () => {
           this.cancel();
-        },
-        error: (err) => {
-          this.utilityService.showError(err.error?.message || this.t('errorMessages.updateFailed', 'Error updating work group'));
         }
       });
     } else {
       this.mappingService.create(payload).subscribe({
-        next: (res: any) => {
-          this.utilityService.showSuccess(res.message || this.t('successMessages.created', 'Work Group added successfully'));
+        next: () => {
           this.cancel();
-        },
-        error: (err) => {
-          this.utilityService.showError(err.error?.message || this.t('errorMessages.createFailed', 'Error adding work group'));
         }
       });
     }

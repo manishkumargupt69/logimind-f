@@ -191,7 +191,7 @@ export const CONFIG_ROUTES: Routes = [
     {
         path: 'schedule/schedule-form',
         data: { breadcrumb: 'Schedule Master Form' },
-        loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+        loadComponent: () => import('./schedule/schedule-form/schedule-form.component').then((m) => m.ScheduleFormComponent),
         canActivate: [FormAccessGuard]
     },
     {
