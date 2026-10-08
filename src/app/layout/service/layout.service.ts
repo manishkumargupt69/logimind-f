@@ -51,8 +51,8 @@ export class LayoutService {
         surface: null,
         darkTheme: false,
         menuMode: 'static',
-        menuTheme: 'light',
-        topbarTheme: 'bluegrey',
+        menuTheme: 'jivonex',
+        topbarTheme: 'jivonex',
         menuProfilePosition: 'end'
     };
 

@@ -33,12 +33,11 @@ import { SessionContextService } from '@/core/session/session-context.service';
     imports: [RouterModule, CommonModule, StyleClassModule, Ripple, ButtonModule, ButtonModule, MegaMenuModule, OverlayPanelModule, DropdownModule, FormsModule, BreadcrumbModule, TruncatePipe, TooltipModule, ActiveSessionsComponent],
     template: ` <div class="layout-topbar-start topbar-start-shell">
             <div class="topbar-start-left">
-                <a class="layout-topbar-logo topbar-logo-link" [routerLink]="[dashboardUrl]">
-                    <span class="topbar-logo-badge">
-                        <img src="images/JIVONEX_ICON.jpeg" alt="JIVONEX Design Logo" class="topbar-logo-image" />
+                <a class="flex justify-center align-center" [routerLink]="[dashboardUrl]">
+                    <span class="flex justify-center align-center w-[34px] h-[34px] rounded-[50%] overflow-hidden bg-white">
+                        <img src="images/JIVONEX_ICON.jpeg" alt="JIVONEX Design Logo" class="w-full h-full object-contain scale-75" />
                     </span>
-                    <p class="topbar-project-name">{{ projectName() }}</p>
-                    <svg width="41" height="32" viewBox="0 0 41 32" fill="none" xmlns="http://www.w3.org/2000/svg" class="layout-topbar-logo-slim"></svg>
+ 
                 </a>
                 <a #menuButton class="layout-menu-button" (click)="onMenuButtonClick()" [attr.aria-label]="'Toggle Navigation Menu'">
                     <i class="pi pi-chevron-right desktop-menu-icon"></i>
@@ -85,23 +84,11 @@ import { SessionContextService } from '@/core/session/session-context.service';
                             <i class="pi pi-cog"></i>
                         </button>
                     </li>
-                    <li>
-                        <a pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
-                            <i class="pi pi-table"></i>
-                        </a>
-                        <div class="hidden">
-                            <div class="flex flex-wrap">
-                                <div class="w-4/12 flex flex-col items-center p-4">
-                                    <button pButton pRipple rounded class="mb-2" icon="pi pi-image"></button>
-                                    <span>{{ tr('common.products', 'Products') }}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </li>
+                
                     <li>
                         <!-- Client Logo Trigger -->
                         <a #desktopUserTrigger *ngIf="hasClientLogo" (click)="toggleUserMenu($event)" style="width: auto; border-radius: var(--app-radius-md); background-color: var(--topbar-bg); display: flex; align-items: center; justify-content: center;" class="cursor-pointer">
-                            <img [src]="clientLogoUrl" (error)="onLogoImageError()" alt="client-logo" style="width: 100px; height: 36px; object-fit: contain; background-color: var(--topbar-bg);" class="rounded-md cursor-pointer" />
+                            <img [src]="clientLogoUrl" loading="lazy" (error)="onLogoImageError()" alt="client-logo" class="w-fill max-w-[100px] h-full object-contain rounded-md cursor-pointer" />
                         </a>
 
                         <!-- Generic User Icon Trigger (Fallback when no client logo) -->
