@@ -174,15 +174,13 @@ export class ProductModelComponent implements OnDestroy {
     }
 
     this.confirmationService.confirm({
-      message: this.t('dialogs.confirmDeleteProductModels', 'Are you sure you want to delete {count} product model(s)?', { count: idArray.length }),
+      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: idArray.length }),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.fleetService.deleteProductModel(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
           }
         });
       },

@@ -134,16 +134,19 @@ export class HappayMasterComponent implements OnInit, OnDestroy {
 
   confirmDelete(item: any) {
     const idArray = Array.isArray(item) ? item.map((row: any) => row.id || row).filter((id: any) => !!id) : typeof item === 'string' ? [item] : item && typeof item === 'object' && item.id ? [item.id] : [];
-    if (idArray.length === 0) return this.utilityService.showWarn(this.t('errorMessages.selectRecordToDelete', 'Please select at least one record to delete.'));
+    if (idArray.length === 0) return this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
 
     this.confirmationService.confirm({
-      message: this.t('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete the selected record(s)?'),
+      message: this.t(
+        'dialogs.confirmDeleteRecords',
+        `Are you sure you want to delete ${idArray.length} record(s)?`,
+        { count: idArray.length }
+      ),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.fleetService.deleteHappayMaster(idArray[0]).subscribe({
           next: () => {
-            this.utilityService.showSuccess(this.t('common.deletedSuccessfully', 'Deleted successfully'));
             this.getData(this.lastPayload);
           }
         });

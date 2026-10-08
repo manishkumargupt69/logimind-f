@@ -479,14 +479,16 @@ export class TransportRouteFormComponent implements OnInit {
       }
 
       if (this.mode === 'edit' && this.model && this.model.id) {
-        this.transportRouteService.updateTransportRoute(this.model.id, payload).subscribe(() => {
-          this.utilityService.showSuccess(this.t('errorMessages.transportRouteUpdated', 'Transport route updated successfully.'));
-          this.goBack();
+        this.transportRouteService.updateTransportRoute(this.model.id, payload).subscribe({
+          next: () => {
+            this.goBack();
+          }
         });
       } else {
-        this.transportRouteService.addTransportRoute(payload).subscribe(() => {
-          this.utilityService.showSuccess(this.t('errorMessages.transportRouteSaved', 'Transport route saved successfully.'));
-          this.goBack();
+        this.transportRouteService.addTransportRoute(payload).subscribe({
+          next: () => {
+            this.goBack();
+          }
         });
       }
     } else {

@@ -172,20 +172,18 @@ export class SupportTicketSetupComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectSubProcessToDelete', 'Please select at least one sub-process to delete.'));
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.t('dialogs.confirmDeleteSubProcesses', 'Are you sure you want to delete {count} sub-process(es)?', { count: idArray.length }),
+      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: idArray.length }),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.supportTicketService.deleteSubProcess(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
           }
         });
       },

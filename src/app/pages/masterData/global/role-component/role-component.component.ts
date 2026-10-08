@@ -143,14 +143,14 @@ export class RoleComponentComponent implements OnDestroy {
 
   confirmDelete(ids: any[]) {
     if (!ids || !ids.length) {
-      this.utilityService.showWarn(this.t('errorMessages.selectRoleComponentToDelete', 'Please select at least one role component to delete.'));
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
       message: this.t(
-        'dialogs.confirmDeleteRoleComponents',
-        `Are you sure you want to delete ${ids.length} role component(s)?`,
+        'dialogs.confirmDeleteRecords',
+        `Are you sure you want to delete ${ids.length} record(s)?`,
         { count: ids.length }
       ),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
@@ -158,7 +158,7 @@ export class RoleComponentComponent implements OnDestroy {
       accept: () => {
         const idArray = ids.map((row: any) => row.id);
         this.globalService.deleteRoleComponent(idArray).subscribe({
-          next: (response) => {
+          next: () => {
             this.getData(this.lastPayload);
           }
         });

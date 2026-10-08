@@ -2176,14 +2176,10 @@ export class ReturnItemsFormComponent implements OnInit, AfterViewInit, OnDestro
     request$.subscribe({
       next: () => {
         this.isSubmitting = false;
-        this.utilityService.showSuccess(
-          this.isEditMode ? 'Supplier return updated successfully.' : 'Supplier return created successfully.'
-        );
         this.router.navigateByUrl(this.returnUrl);
       },
-      error: (err: any) => {
+      error: () => {
         this.isSubmitting = false;
-        this.utilityService.showError(err?.error?.message || 'Failed to save supplier return.');
         this.cdr.markForCheck();
       }
     });

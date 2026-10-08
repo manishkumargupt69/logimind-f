@@ -229,11 +229,11 @@ export class SubDocumentFormComponent implements OnInit, AfterViewInit {
           }
           doc.editing = false;
           this.editingRow = null;
-          this.utilityService.showSuccess(res?.message || 'Sub Document added successfully.');
+          this.utilityService.showSuccess(res?.message || this.t('info.subDocumentAddedSuccess', 'Sub Document added successfully.'));
           this.loadSubDocuments(this.model.documentTypeId);
         },
         error: (err) => {
-           this.utilityService.showError(err?.error?.message || 'Failed to add sub document.');
+           this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToAddSubDocument', 'Failed to add sub document.'));
         }
       });
     } else {
@@ -243,11 +243,11 @@ export class SubDocumentFormComponent implements OnInit, AfterViewInit {
           doc.editing = false;
           delete doc._original;
           this.editingRow = null;
-          this.utilityService.showSuccess(res?.message || 'Sub Document updated successfully.');
+          this.utilityService.showSuccess(res?.message || this.t('info.subDocumentUpdatedSuccess', 'Sub Document updated successfully.'));
           this.loadSubDocuments(this.model.documentTypeId);
         },
         error: (err) => {
-           this.utilityService.showError(err?.error?.message || 'Failed to update sub document.');
+           this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToUpdateSubDocument', 'Failed to update sub document.'));
         }
       });
     }
@@ -280,11 +280,11 @@ export class SubDocumentFormComponent implements OnInit, AfterViewInit {
       accept: () => {
         this.aiService.deleteAiSubDocumentType(doc.id).subscribe({
           next: () => {
-            this.utilityService.showSuccess('Sub Document deleted successfully.');
+            this.utilityService.showSuccess(this.t('info.subDocumentDeletedSuccess', 'Sub Document deleted successfully.'));
             this.subDocuments = this.subDocuments.filter(d => d !== doc);
           },
           error: (err) => {
-             this.utilityService.showError(err?.error?.message || 'Failed to delete sub document.');
+             this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToDeleteSubDocument', 'Failed to delete sub document.'));
           }
         });
       }

@@ -227,13 +227,13 @@ export class QuickCodeComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.'));
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
     this.confirmationService.confirm({
       message: this.t(
         'dialogs.confirmDeleteRecords',
-        `Are you sure you want to delete ${idArray.length} item(s)?`,
+        `Are you sure you want to delete ${idArray.length} record(s)?`,
         { count: idArray.length }
       ),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
@@ -304,13 +304,9 @@ export class QuickCodeComponent implements OnDestroy {
       aliasName: formValue.aliasName
     }
     this.globalService.upsertALias(dataObject).subscribe({
-      next: (response: any) => {
-        this.utilityService.showSuccess(response?.message);
+      next: () => {
         this.closeAliasDialog();
         this.getData(this.lastPayload);
-      },
-      error: (error) => {
-        this.utilityService.showError(error?.error?.message);
       }
     });
   }
