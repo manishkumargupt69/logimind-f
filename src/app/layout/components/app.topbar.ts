@@ -59,8 +59,8 @@ import { SessionContextService } from '@/core/session/session-context.service';
 
         <div class="layout-topbar-center topbar-center-shell">
             <div class="topbar-datetime" aria-label="Current date and time">
-                <span class="topbar-datetime__date">{{ currentDate }}</span>
-                <span class="topbar-datetime__time">{{ currentTime }}</span>
+                <span class="topbar-datetime__date" dir="ltr">{{ currentDate }}</span>
+                <span class="topbar-datetime__time" dir="ltr">{{ currentTime }}</span>
             </div>
         </div>
 
@@ -1059,7 +1059,12 @@ export class AppTopbar implements OnInit, OnDestroy {
         const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const month = monthNames[now.getMonth()];
         const year = now.getFullYear();
-        this.currentDate = `${day}-${month}-${year}`;
+        const isRtl = document.documentElement.dir === 'rtl';
+        if (isRtl) {
+            this.currentDate = `${year}-${month}-${day}`;
+        } else {
+            this.currentDate = `${day}-${month}-${year}`;
+        }
         this.currentTime = now.toLocaleTimeString('en-US', {
             hour: '2-digit',
             minute: '2-digit',
@@ -1590,6 +1595,7 @@ export class AppTopbar implements OnInit, OnDestroy {
             en: 'us',
             ja: 'jp',
             hi: 'in',
+            ta: 'in',
             'zh-cn': 'cn'
         };
         return map[normalizedCode] || normalizedCode;
@@ -1601,6 +1607,11 @@ export class AppTopbar implements OnInit, OnDestroy {
         const selectedLanguageCode = this.normalizeLanguageCode(this.selectedLanguage?.code) || DEFAULT_LANGUAGE_CODE;
 
         try {
+            if (this.loginInfo?.userData) {
+                this.loginInfo.userData.defaultLanguage = selectedLanguageCode;
+                localStorage.setItem('loginInfo', JSON.stringify(this.loginInfo));
+            }
+
             // Persist the new language code to localStorage + signals IMMEDIATELY so that
             // every API request fired by reactive effects (e.g. master-list loadTableSettings)
             // carries the correct Language header from this point forward.
@@ -1672,8 +1683,8 @@ export class AppTopbar implements OnInit, OnDestroy {
 
     private async hydrateLanguageOnLoad(): Promise<void> {
         const activeLanguageCode =
-            this.normalizeLanguageCode(this.translationService.languageCode()) ||
             this.normalizeLanguageCode(this.loginInfo?.userData?.defaultLanguage) ||
+            this.normalizeLanguageCode(this.translationService.languageCode()) ||
             DEFAULT_LANGUAGE_CODE;
         const activeRoleId = this.getActiveRoleId();
 
