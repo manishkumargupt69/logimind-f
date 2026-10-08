@@ -7130,6 +7130,19 @@ export class MasterFieldConfigService {
                   }
                 }
               },
+              {
+                name: 'prePrinted',
+                label: 'label.prePrintedLabel',
+                colClass: 'col-span-1',
+                config: {
+                  type: 'checkbox',
+                  editable: true,
+                  defaultValue: false,
+                  validations: {
+                    required: false
+                  }
+                }
+              },
             ]
           }
         ];

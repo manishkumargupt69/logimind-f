@@ -12,6 +12,7 @@ import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { Subject, takeUntil } from 'rxjs';
+import { TranslationService } from '@/core/i18n/translation.service';
 import type { ColDef } from 'ag-grid-community';
 import { GN } from '@/apiEndPoint';
 
@@ -36,6 +37,8 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   private config_Service = inject(ConfigService);
   private roleManagementService = inject(RoleManagementService);
   private masterDataService = inject(MasterDataService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
   printConfig = {
     endPoint: GN.GET_DETAIL,
@@ -241,7 +244,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   }
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -253,6 +256,26 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       },
       queryParams: {
         mode: 'edit',
+        id: selected.id,
+        fromPage: 'CN'
+      }
+    });
+  }
+
+  async viewData(row: any) {
+    if (!row) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToView', 'Please select a row to view.'));
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['operations/cn-management/create'], {
+      info: {
+        master: 'CN',
+        initialValue: selected,
+        returnUrl: this.router.url
+      },
+      queryParams: {
+        mode: 'view',
         id: selected.id,
         fromPage: 'CN'
       }
