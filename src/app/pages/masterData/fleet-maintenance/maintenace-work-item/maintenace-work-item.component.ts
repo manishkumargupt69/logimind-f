@@ -182,12 +182,12 @@ export class MaintenaceWorkItemComponent {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['/masterData/fleet-maintenance/work-item-skill-mapping/work-item-skill-mapping-form'], {
@@ -201,7 +201,7 @@ export class MaintenaceWorkItemComponent {
 
   viewData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to view.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToView', 'Please select a row to view.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -217,7 +217,7 @@ export class MaintenaceWorkItemComponent {
 
   onWorkSubGroup(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to manage work items.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToManageWorkItems', 'Please select a row to manage work items.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -230,13 +230,13 @@ export class MaintenaceWorkItemComponent {
     const idArray = Array.isArray(item) ? item.map((row: any) => row.id || row).filter((id: any) => !!id) : typeof item === 'string' ? [item] : item && typeof item === 'object' && item.id ? [item.id] : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one work item skill maping to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} work item skill mapping(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteRecords', `Are you sure you want to delete ${idArray.length} record(s)?`, { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         const deleteCalls = idArray.map((id) => this.config_Service.deleteMaintenanceWorkItem(id));

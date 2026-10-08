@@ -315,39 +315,27 @@ export class ItemSubGroupFormComponent implements OnInit, AfterViewInit {
 
     if (!sub.id) {
       this.itemGroupService.addItemSubGroup(payload).subscribe({
-        next: (response: any) => {
+        next: () => {
           this.isSaving = false;
-          this.utilityService.showSuccess(
-            response?.message || this.t('common.subGroupAdded', 'Item sub group added successfully.')
-          );
           sub.editing = false;
           this.editingSubGroup = null;
           this.loadSubGroups();
         },
-        error: (err: any) => {
+        error: () => {
           this.isSaving = false;
-          this.utilityService.showError(
-            err?.error?.message || this.t('common.subGroupSaveFailed', 'Failed to add item sub group.')
-          );
           this.cdr.markForCheck();
         }
       });
     } else {
       this.itemGroupService.updateItemSubGroup(sub.id, payload).subscribe({
-        next: (response: any) => {
+        next: () => {
           this.isSaving = false;
-          this.utilityService.showSuccess(
-            response?.message || this.t('common.subGroupUpdated', 'Item sub group updated successfully.')
-          );
           sub.editing = false;
           this.editingSubGroup = null;
           this.loadSubGroups();
         },
-        error: (err: any) => {
+        error: () => {
           this.isSaving = false;
-          this.utilityService.showError(
-            err?.error?.message || this.t('common.subGroupUpdateFailed', 'Failed to update item sub group.')
-          );
           this.cdr.markForCheck();
         }
       });
@@ -387,17 +375,9 @@ export class ItemSubGroupFormComponent implements OnInit, AfterViewInit {
   deleteSubGroupRow(sub: any): void {
     if (sub.id) {
       this.itemGroupService.deleteItemSubGroup([sub.id]).subscribe({
-        next: (response: any) => {
-          this.utilityService.showSuccess(
-            response?.message || this.t('common.subGroupDeleted', 'Item sub group deleted successfully.')
-          );
+        next: () => {
           this.selectedItemGroupSubGroups = this.selectedItemGroupSubGroups.filter(s => s !== sub);
           this.cdr.markForCheck();
-        },
-        error: (err: any) => {
-          this.utilityService.showError(
-            err?.error?.message || this.t('common.subGroupDeleteFailed', 'Failed to delete item sub group.')
-          );
         }
       });
     } else {

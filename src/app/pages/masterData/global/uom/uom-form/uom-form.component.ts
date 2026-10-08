@@ -144,22 +144,14 @@ export class UomFormComponent implements OnInit {
       };
       if (id) {
         this.globalService.updateUom(id, data).subscribe({
-          next: (response: any) => {
-            this.utilityService.showSuccess(response?.data?.message || response?.message);
+          next: () => {
             this.router.navigate(['/masterData/global/uom']);
-          },
-          error: (err: any) => {
-            this.utilityService.showError(err?.error?.message || err?.message);
           }
         });
       } else {
         this.globalService.addUom(data).subscribe({
-          next: (response: any) => {
-            this.utilityService.showSuccess(response?.data?.message || response?.message);
+          next: () => {
             this.router.navigate(['/masterData/global/uom']);
-          },
-          error: (err: any) => {
-            this.utilityService.showError(err?.error?.message || err?.message);
           }
         });
       }

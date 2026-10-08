@@ -271,14 +271,14 @@ export class AppConfigurator implements OnInit, OnDestroy {
         // 1. Update the layout config signal.
         this.layoutService.layoutConfig.update((config) => ({
             ...config,
-            ...(themeData.primary            !== undefined && { primary:            themeData.primary }),
-            ...(themeData.surface            !== undefined && { surface:            themeData.surface }),
-            ...(themeData.darkTheme          !== undefined && { darkTheme:          themeData.darkTheme }),
-            ...(themeData.menuTheme          !== undefined && { menuTheme:          themeData.menuTheme }),
-            ...(themeData.topbarTheme        !== undefined && { topbarTheme:        themeData.topbarTheme }),
-            ...(themeData.menuMode           !== undefined && { menuMode:           themeData.menuMode as MenuMode }),
+            ...(themeData.primary !== undefined && { primary: themeData.primary }),
+            ...(themeData.surface !== undefined && { surface: themeData.surface }),
+            ...(themeData.darkTheme !== undefined && { darkTheme: themeData.darkTheme }),
+            ...(themeData.menuTheme !== undefined && { menuTheme: themeData.menuTheme }),
+            ...(themeData.topbarTheme !== undefined && { topbarTheme: themeData.topbarTheme }),
+            ...(themeData.menuMode !== undefined && { menuMode: themeData.menuMode as MenuMode }),
             ...(themeData.menuProfilePosition !== undefined && { menuProfilePosition: themeData.menuProfilePosition }),
-            ...(themeData.fontFamily         !== undefined && { fontFamily:         themeData.fontFamily }),
+            ...(themeData.fontFamily !== undefined && { fontFamily: themeData.fontFamily }),
         }));
 
         // 2. Re-apply PrimeNG colour tokens.
@@ -315,6 +315,7 @@ export class AppConfigurator implements OnInit, OnDestroy {
     ];
 
     menuThemes = [
+        { name: 'jivonex', color: '#0c3155' },
         { name: 'light', color: '#FDFEFF' },
         { name: 'dark', color: '#434B54' },
         { name: 'indigo', color: '#1A237E' },
@@ -330,6 +331,7 @@ export class AppConfigurator implements OnInit, OnDestroy {
     ];
 
     topbarThemes = [
+        { name: 'jivonex', color: '#0c3155' },
         { name: 'deeppurple', color: '#5D2971' },
         { name: 'darkcyanblue', color: '#27586B' },
         { name: 'olivegreen', color: '#707C15' },

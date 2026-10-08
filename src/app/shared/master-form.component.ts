@@ -667,6 +667,26 @@ export class MasterFormComponent implements OnInit {
         return data;
       }
     },
+    'vehicle-type': {
+      endpoint: 'vehicleType/details-vehicleType',
+      payload: {
+        include: {
+          transportMode: true,
+          vehicleCategory: {
+            select: {
+              codeValue: true,
+              id: true
+            }
+          },
+          bodyType: {
+            select: {
+              codeValue: true,
+              id: true
+            }
+          }
+        }
+      }
+    },
     'vehicle': {
       endpoint: 'vehicle/details-vehicle',
       payload: {

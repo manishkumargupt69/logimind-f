@@ -167,8 +167,9 @@ export class MenuMasterFormComponent implements OnInit, OnDestroy {
     const payload = this.removeEmptyValues(this.form.getRawValue());
     const request$ = this.menuId ? this.globalService.updateMenuMaster(this.menuId, payload) : this.globalService.addMenuMaster(payload);
     request$.pipe(takeUntil(this.destroy$)).subscribe({
-      next: (res: any) => { this.utilityService.showSuccess(res.message); this.router.navigateByUrl(this.returnUrl); },
-      error: (err: any) => this.utilityService.showError(err?.error?.message)
+      next: () => { 
+        this.router.navigateByUrl(this.returnUrl); 
+      }
     });
   }
 

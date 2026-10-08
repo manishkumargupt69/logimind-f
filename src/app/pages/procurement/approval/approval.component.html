@@ -187,8 +187,8 @@
     </div>
   </div>
 
-  <!-- Amount field — only show for approve -->
-  <div class="form-field mb-3" *ngIf="dialogType === 'approve'">
+  <!-- Amount field — only show for approve and when amount > 0 -->
+  <div class="form-field mb-3" *ngIf="showApprovalAmountField">
     <label for="approvalAmount" class="block text-900 font-semibold mb-1">
       {{ t('label.approvalAmount', 'Approval Amount') }} <span class="required" style="color: red;">*</span>
     </label>

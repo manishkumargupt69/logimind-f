@@ -237,16 +237,14 @@ export class ClientComponent implements OnDestroy {
     this.isUpdatingMenuAccess = true;
 
     this.globalService.saveRoleComponentMap(payload).subscribe({
-      next: (res: any) => {
-        this.utilityService.showSuccess(res?.message || this.t('common.menuAccessUpdatedSuccess', 'Menu access updated successfully.'));
+      next: () => {
         this.isUpdatingMenuAccess = false;
         this.showMenuAccessDialog = false;
         this.selectedClientForMenuAccess = null;
         this.getData(this.lastPayload);
       },
-      error: (err) => {
+      error: () => {
         this.isUpdatingMenuAccess = false;
-        this.utilityService.showError(err?.error?.message || this.t('errorMessages.errorUpdatingMenuAccess', 'Error updating menu access.'));
       }
     });
   }
@@ -350,25 +348,18 @@ export class ClientComponent implements OnDestroy {
           this.selectedClientForStatus?.id,
           payload
         ).subscribe({
-          next: (res: any) => {
-            this.utilityService.showSuccess(
-              res?.message || (action === 'activate' ? this.t('common.clientActivatedSuccess', 'Client activated successfully.') : this.t('common.clientDeactivatedSuccess', 'Client deactivated successfully.'))
-            );
+          next: () => {
             this.isUpdatingStatus = false;
             this.showStatusDialog = false;
             this.selectedClientForStatus = null;
             this.getData(this.lastPayload);
           },
-          error: (err) => {
+          error: () => {
             this.isUpdatingStatus = false;
-            this.utilityService.showError(
-              err?.error?.message || this.t('errorMessages.errorUpdatingParameterValue', 'Error updating client status.')
-            );
           }
         });
       },
       reject: () => {
-        // Dialog band, form open rehti hai — user dobara try kar sakta hai
       }
     });
   }
@@ -404,7 +395,6 @@ export class ClientComponent implements OnDestroy {
     this.isUploadingLogo = true;
     this.globalService.uploadClientLogo(this.selectedClientForLogo.id, file).subscribe({
       next: (res: any) => {
-        this.utilityService.showSuccess(this.t('common.logoUploadedSuccess', 'Logo uploaded successfully.'));
         this.showLogoUploadDialog = false;
         this.isUploadingLogo = false;
 

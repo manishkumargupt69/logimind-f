@@ -76,15 +76,15 @@ export class EmployeeComponent {
   }
 
   get toggleButtonLabel(): string {
-    return this.isCurrentActive ? this.t('buttons.inactive', 'Inactive') : this.t('buttons.active', 'Active');
+    return this.t('buttons.inactive', 'Inactive');
   }
 
   get toggleButtonIcon(): string {
-    return this.isCurrentActive ? 'pi pi-ban' : 'pi pi-check-circle';
+    return 'pi pi-ban';
   }
 
   get toggleButtonTooltip(): string {
-    return this.isCurrentActive ? this.t('tooltips.markInactive', 'Mark Inactive') : this.t('tooltips.markActive', 'Mark Active');
+    return this.t('tooltips.markInactive', 'Mark Inactive');
   }
 
   columnDefs = [];
@@ -230,6 +230,7 @@ export class EmployeeComponent {
       this.utilityService.showWarn(this.t('errorMessages.selectRow', 'Please select a row.'));
       return;
     }
+    if (selected.isActive !== true && selected.isActive !== 'true') return;
 
     this.toggleStatusTarget = selected;
     this.toggleStatusForm.reset({ reason: '', remark: '' });
@@ -257,14 +258,12 @@ export class EmployeeComponent {
 
     const selected = this.toggleStatusTarget;
     if (!selected?.id) return;
-
-    const currentActive = selected?.isActive === true || selected?.isActive === 'true';
-    const newStatus = !currentActive;
+    if (selected.isActive !== true && selected.isActive !== 'true') return;
     const { reason, remark } = this.toggleStatusForm.getRawValue();
 
     this.toggleStatusSubmitting = true;
     this.config_Service.activeInactiveEmployee(selected.id, {
-      isActive: newStatus,
+      isActive: false,
       reason,
       remark
     }).subscribe({
@@ -288,6 +287,5 @@ export class EmployeeComponent {
   }
 
 }
-
 
 
