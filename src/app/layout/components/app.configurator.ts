@@ -50,7 +50,7 @@ declare type SurfacesType = {
             <i class="pi pi-cog"></i>
         </button>
 
-        <p-drawer [(visible)]="visible" (onHide)="layoutService.hideConfigSidebar()" position="right" [transitionOptions]="'.3s cubic-bezier(0, 0, 0.2, 1)'" styleClass="layout-config-sidebar w-80" header="Settings">
+        <p-drawer [(visible)]="visible" (onHide)="layoutService.hideConfigSidebar()" [position]="isRTL ? 'left' : 'right'" [transitionOptions]="'.3s cubic-bezier(0, 0, 0.2, 1)'" styleClass="layout-config-sidebar w-80" header="Settings">
             <div class="flex flex-col gap-4">
                 <div>
                     <span class="text-lg font-semibold">Primary</span>
@@ -246,6 +246,10 @@ export class AppConfigurator implements OnInit, OnDestroy {
 
     get userId(): string {
         return this.authService.getLoginInfo()?.userData?.id || '';
+    }
+
+    get isRTL(): boolean {
+        return document.documentElement.getAttribute('dir') === 'rtl';
     }
 
     ngOnInit(): void {
