@@ -201,7 +201,9 @@ export class SlaMasterComponent implements OnInit, OnDestroy {
   confirmDelete(ids: string[] | string) {
     const idArray = Array.isArray(ids) ? ids : [ids];
     if (idArray.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.'));
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
+      );
       return;
     }
     this.confirmationService.confirm({

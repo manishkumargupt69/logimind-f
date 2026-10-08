@@ -393,16 +393,18 @@ export class TripExpensesComponent implements OnInit, OnDestroy {
   confirmDelete(item: any) {
     const idArray = Array.isArray(item) ? item.map((row: any) => row.id).filter(Boolean) : [item?.id].filter(Boolean);
 
-    if (idArray.length === 0) return;
+    if (idArray.length === 0) {
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
+      return;
+    }
 
     this.confirmationService.confirm({
-      message: this.t('dialogs.confirmDeleteMessage', `Are you sure you want to delete ${idArray.length} record(s)?`),
+      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: idArray.length }),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.masterApiService.deleteMaster(this.masterKey, idArray).subscribe({
           next: () => {
-            this.utilityService.showSuccess(this.t('info.deleteSuccess', 'Records deleted successfully.'));
             this.getData(this.lastPayload);
           }
         });

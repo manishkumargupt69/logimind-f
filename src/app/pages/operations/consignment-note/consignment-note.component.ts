@@ -14,6 +14,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { Subject, takeUntil } from 'rxjs';
 import type { ColDef } from 'ag-grid-community';
 import { GN } from '@/apiEndPoint';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-consignment-note',
@@ -36,6 +37,8 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   private config_Service = inject(ConfigService);
   private roleManagementService = inject(RoleManagementService);
   private masterDataService = inject(MasterDataService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
   printConfig = {
     endPoint: GN.GET_DETAIL,
@@ -261,13 +264,13 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
 
   async confirmDelete(selectedIds: string[]) {
     if (!selectedIds || selectedIds.length === 0) {
-      this.utilityService.showWarn('Please select rows to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${selectedIds.length} selected CN(s)?`,
-      header: 'Confirm Delete',
+      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: selectedIds.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.deleteData(selectedIds);

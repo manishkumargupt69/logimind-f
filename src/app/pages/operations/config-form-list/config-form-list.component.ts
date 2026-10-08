@@ -112,30 +112,16 @@ export class ConfigFormListComponent implements OnInit {
   deleteConfig(cfg: any): void {
     if (!cfg || !cfg.id) return;
     this.confirmationService.confirm({
-      message: this.t('dialogs.confirmDeleteFormConfig', 'Are you sure you want to delete this configuration rule?'),
-      header: this.t('dialogs.confirmDeleteHeader', 'Confirm Deletion'),
+      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: 1 }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
-      acceptButtonProps: { severity: 'danger', label: this.t('buttons.delete', 'Delete') },
-      rejectButtonProps: { severity: 'secondary', label: this.t('buttons.cancel', 'Cancel') },
       accept: () => {
         this.masterDataService.deleteConfigFormList(cfg.id).subscribe({
           next: () => {
-            this.messageService.add({
-              severity: 'success',
-              summary: this.t('common.success', 'Success'),
-              detail: this.t('info.configDeleted', 'Configuration deleted successfully'),
-            });
             this.fetchConfigList();
             if (this.selectedConfig === cfg) {
               this.selectedConfig = null;
             }
-          },
-          error: (err: any) => {
-            this.messageService.add({
-              severity: 'error',
-              summary: this.t('common.error', 'Error'),
-              detail: err?.error?.message || this.t('info.configDeleteFailed', 'Failed to delete configuration'),
-            });
           },
         });
       },
