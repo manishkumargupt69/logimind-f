@@ -8,6 +8,7 @@
   [button1Label]="toggleButtonLabel"
   [button1Icon]="toggleButtonIcon"
   [button1Tooltip]="toggleButtonTooltip"
+  [button1Enable]="isCurrentActive"
   (button1Function)="toggleActiveStatus($event)">
 </app-master-list>
 <p-confirmDialog></p-confirmDialog>
@@ -26,8 +27,8 @@
 >
   <ng-template pTemplate="header">
     <div class="flex items-center gap-2 font-semibold text-lg">
-      <i [class]="isCurrentActive ? 'pi pi-ban' : 'pi pi-check-circle'"></i>
-      <span>{{ isCurrentActive ? t('dialogs.deactivateEmployee', 'Deactivate Employee') : t('dialogs.activateEmployee', 'Activate Employee') }}</span>
+      <i class="pi pi-ban"></i>
+      <span>{{ t('dialogs.deactivateEmployee', 'Deactivate Employee') }}</span>
     </div>
   </ng-template>
 
@@ -83,8 +84,8 @@
     <button
       pButton
       type="button"
-      [label]="isCurrentActive ? t('buttons.deactivate', 'Deactivate') : t('buttons.activate', 'Activate')"
-      [icon]="isCurrentActive ? 'pi pi-ban' : 'pi pi-check-circle'"
+      [label]="t('buttons.deactivate', 'Deactivate')"
+      [icon]="'pi pi-ban'"
       [loading]="toggleStatusSubmitting"
       (click)="submitToggleStatus()"
     ></button>
