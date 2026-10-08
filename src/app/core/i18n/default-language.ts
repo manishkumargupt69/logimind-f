@@ -746,6 +746,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterMaterialGroupOptional": "Enter Material Group (Optional)",
         "itemType": "Select Item Type",
         "selectPriority": "Select Priority",
+        "dayDiffrance": "Day Difference",
+        "dayDifference": "Day Difference",
         "enterCode": "Enter Code",
         "openingBalance": "Enter Opening Balance",
         "selectVehicleCategory": "Select Vehicle Category",
@@ -2666,10 +2668,16 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "vendorResponse": "Vendor Response",
         "enteredPrice": "Entered Price",
         "prNumbers": "PR Numbers",
-        "prQty": "PR Qty"
+        "prQty": "PR Qty",
+        "scheduleFromDate": "Schedule From Date",
+        "scheduleToDate": "Schedule To Date",
+        "dayDiffrance": "Day Difference",
+        "dayDifference": "Day Difference",
     },
+
     "errorMessages": {
         "invalidRecordId": "Invalid record ID.",
+        "dayDifferenceCannotBeNegative": "Day difference cannot be negative",
         "failedToLoad": "Failed to load",
         "failedToLoadHierarchy": "Failed to load hierarchy. Please try again.",
         "failedToSaveHierarchy": "Failed to save hierarchy. Please try again.",

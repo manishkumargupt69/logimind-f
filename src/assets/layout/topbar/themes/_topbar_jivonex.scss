@@ -1,8 +1,8 @@
 .layout-topbar-jivonex {
     /* Surface / Base (Light Theme) */
-    --topbar-bg: rgba(27, 185, 182, 0.15);
+    --topbar-bg: rgba(27, 185, 182, 0.7);
     //  #ffffff;
-    --topbar-start-bg: rgba(27, 185, 182, 0.1);
+    --topbar-start-bg: rgba(27, 185, 182, 0.7);
     --topbar-border-bottom: 1px solid #e2e8f0; // Clean, subtle division from content
 
     /* High-Contrast Text & Icons against White */
@@ -14,8 +14,10 @@
     --topbar-item-hover-text-color: #0f8f8e; // Teal active/hover state
 
     /* Menu / Hamburger Button (Teal Brand Hero) */
-    --topbar-menu-button-bg: linear-gradient(135deg, #0f8f8e 0%, #1bb9b6 100%);
-    --topbar-menu-button-hover-bg: linear-gradient(135deg, #0c3155 0%, #0f8f8e 100%);
+    --topbar-menu-button-bg: #ffb54c;
+    // linear-gradient(135deg, #0f8f8e 0%, #1bb9b6 100%);
+    --topbar-menu-button-hover-bg: #ffb54c;
+    //  linear-gradient(135deg, #0c3155 0%, #0f8f8e 100%);
     --topbar-menu-button-text-color: #ffffff; // White icon inside the dark teal button
     --topbar-menu-button-shadow: 0 2px 6px rgba(15, 143, 142, 0.25);
 

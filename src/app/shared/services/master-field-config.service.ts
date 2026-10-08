@@ -9376,6 +9376,32 @@ export class MasterFieldConfigService {
                 transformType: 'capitalWithNumbers',
                 placeholder: 'placeholder.enterVehicleType',
               },
+
+              {
+                name: 'transportModeId',
+                label: 'label.transportMode',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'errorMessages.thisFieldRequired'
+                  }
+                },
+                placeholder: 'placeholder.selectTransportMode',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: { filters: { codeType: 'TransportMode' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+
+
               {
                 name: 'vehicleCategoryId',
                 label: 'label.vehicleCategory',
@@ -13168,7 +13194,7 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: {
-                    required: true
+                    required: false
                   },
                   errorMessages: {
                     required: 'Please select a vendor'
@@ -13197,9 +13223,50 @@ export class MasterFieldConfigService {
                 }
               },
               {
+                name: 'uom',
+                label: 'label.uom',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'UOM is required'
+                  },
+                },
+                placeholder: 'Select UOM',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'uom/search-uom',
+                  payload: {
+                    // filters: { type: { codeValue: 'Weight' } },
+                    "select": {
+                      "id": true,
+                      "typeId": true,
+                      "description": true,
+                      "type": { select: { codeType: true, id: true } },
+                      "options": true,
+
+                    },
+                    sortBy: 'options',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  responseTransform: (response: any) =>
+                    (response.data?.data?.flatMap((i: any) => i.optionDetails || []) || [])
+                      .map((o: any) => ({
+                        label: o.aliasName || o.value,
+                        value: o.value
+                      })).sort((a: any, b: any) => a.label.localeCompare(b.label))
+                }
+              },
+              {
                 name: 'remarks',
                 label: 'label.remarks',
-                colClass: 'col-span-6',
+                colClass: 'col-span-3',
                 config: {
                   type: 'text',
                   editable: true,
@@ -13400,8 +13467,8 @@ export class MasterFieldConfigService {
                 }
               },
               {
-                name: 'departureTime',
-                label: 'label.departureDate',
+                name: 'scheduleFromDate',
+                label: 'label.scheduleFromDate',
                 colClass: 'col-span-3',
                 config: {
                   type: 'date',
@@ -13411,10 +13478,10 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'Departure Date is required'
+                    required: 'Schedule Date is required'
                   }
                 },
-                placeholder: 'Departure Date'
+                placeholder: 'Schedule Date'
               },
               {
                 name: 'toShipPointId',
@@ -13440,8 +13507,8 @@ export class MasterFieldConfigService {
                 }
               },
               {
-                name: 'arrivalTime',
-                label: 'label.arrivalDate',
+                name: 'scheduleToDate',
+                label: 'label.scheduleToDate',
                 colClass: 'col-span-3',
                 config: {
                   type: 'date',
@@ -13451,10 +13518,27 @@ export class MasterFieldConfigService {
                     required: true
                   },
                   errorMessages: {
-                    required: 'Arrival Date is required'
+                    required: 'Schedule Date is required'
                   }
                 },
-                placeholder: 'Arrival Date'
+                placeholder: 'Schedule Date'
+              },
+              {
+                name: 'daysDiffrance',
+                label: 'label.dayDifference',
+                colClass: 'col-span-3',
+                placeholder: 'placeholder.dayDifference',
+                config: {
+                  type: 'number',
+                  editable: false,
+                  validations: {
+                    required: false,
+                    min: 0,
+                  },
+                  errorMessages: {
+                    min: 'errorMessages.dayDifferenceCannotBeNegative'
+                  }
+                }
               },
               {
                 name: 'transitTimeHours',
@@ -18391,7 +18475,49 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'codeValue',
                     sortOrder: 'asc',
-                    filters: { codeType: 'Carrier Type' }
+                    filters: { codeType: 'TransportMode' }
+                  }
+                }
+              },
+              {
+                name: 'vehicleTypeId',
+                label: 'label.vehicleType',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'errorMessages.thisFieldRequired'
+                  }
+                },
+                placeholder: 'placeholder.selectVehicleType',
+                options: {
+                  type: 'dependent',
+                  endpoint: 'vehicleType/search-vehicleType',
+                  parentField: { field: 'carrierTypeId', mapTo: 'transportModeId', flatFilter: true },
+                  flatFilter: true,
+                  optionLabel: 'vehicleType',
+                  optionValue: 'id',
+                  payload: {
+                    sortBy: 'createdAt',
+                    sortOrder: 'desc',
+                    include: {
+                      vehicleCategory: {
+                        select: {
+                          codeValue: true,
+                          id: true
+                        }
+                      },
+                      bodyType: {
+                        select: {
+                          codeValue: true,
+                          id: true
+                        }
+                      }
+                    }
                   }
                 }
               }
