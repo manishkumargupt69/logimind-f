@@ -24,7 +24,6 @@ import { TooltipModule } from 'primeng/tooltip';
 import { SelectModule } from 'primeng/select';
 import { SkeletonModule } from 'primeng/skeleton';
 import { DividerModule } from 'primeng/divider';
-import { Ripple } from 'primeng/ripple';
 
 import { TranslationService } from '@/core/i18n/translation.service';
 import {
@@ -55,8 +54,7 @@ interface DropdownOption {
     TooltipModule,
     SelectModule,
     SkeletonModule,
-    DividerModule,
-    Ripple
+    DividerModule
   ],
   templateUrl: './dashboardanalytics.component.html',
   styleUrl: './dashboardanalytics.component.scss'
