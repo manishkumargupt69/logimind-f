@@ -2322,6 +2322,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "orderBreakAllowed": "Order Break Allowed",
         "multiCNAllowed": "Multi CN Allowed",
         "CNBreakAllowed": "CN Break Allowed",
+        "prePrintedLabel": "Pre Printed Label",
         "accountGroup": "Account Group",
         "accountSubGroup": "Account Sub Group",
         "tallyAccountName": "Tally Account Name",
