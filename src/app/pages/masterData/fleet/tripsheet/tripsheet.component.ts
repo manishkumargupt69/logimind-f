@@ -221,14 +221,15 @@ export class TripsheetComponent {
 
     if (idArray.length === 0) {
       this.utilityService.showWarn(
-        this.t('errorMessages.selectRowToDelete', 'Please select at least one tripsheet to delete.')
+        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
       );
       return;
     }
 
     const messageText = this.t(
-      'dialogs.deleteConfirmationMessage',
-      `Are you sure you want to delete ${idArray.length} tripsheet(s)?`
+      'dialogs.confirmDeleteRecords',
+      `Are you sure you want to delete ${idArray.length} record(s)?`,
+      { count: idArray.length }
     );
     const headerText = this.t('dialogs.deleteConfirmation', 'Delete Confirmation');
 
@@ -238,13 +239,9 @@ export class TripsheetComponent {
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.fleetService?.deleteTripsheet(idArray)?.subscribe({
-          next: (res: any) => {
-            this.utilityService?.showError(res?.message);
+          next: () => {
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err?.message);
-          },
+          }
         });
       },
     });

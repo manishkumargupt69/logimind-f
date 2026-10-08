@@ -167,7 +167,7 @@ export class TyreMasterComponent implements OnInit {
 
   navigateToTraceTyre() {
     if (!this.selectedRowData) {
-      this.utilityService.showWarn('Please select a tyre first.');
+      this.utilityService.showWarn(this.t('errorMessages.selectTyreFirst', 'Please select a tyre first.'));
       return;
     }
     const tyreId = this.selectedRowData.id;
@@ -194,7 +194,7 @@ export class TyreMasterComponent implements OnInit {
 
     this.fleetService.updateTyreStockStatus(tyreId, payload).subscribe({
       next: (response) => {
-        this.utilityService.showSuccess(this.t('successMessages.updatedSuccessfully', 'Stock status updated successfully'));
+        this.utilityService.showSuccess(this.t('info.stockStatusUpdatedSuccessfully', 'Stock status updated successfully'));
         this.closeStatusDialog();
         this.isSubmitting = false;
         this.getData(this.lastPayload);
@@ -263,12 +263,12 @@ export class TyreMasterComponent implements OnInit {
   }
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     this.router.navigate(['/masterData/fleet-maintenance/tyre-master/tyre-master-form'], {

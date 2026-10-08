@@ -173,17 +173,13 @@ export class TyreModelConfigComponent implements OnInit, OnDestroy {
     }
 
     this.confirmationService.confirm({
-      message: this.t('dialogs.confirmDeleteTyreModelConfigs', 'Are you sure you want to delete {count} tyre model configuration(s)?', { count: idArray.length }),
+      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: idArray.length }),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         const deleteCalls = idArray.map((id: string) => this.fleetService.deleteTyreModelConfigure(id));
         forkJoin(deleteCalls).subscribe({
           next: () => {
-            this.utilityService.showSuccess(this.t('common.deletedSuccessfully', 'Deleted successfully'));
-            this.getData(this.lastPayload);
-          },
-          error: () => {
             this.getData(this.lastPayload);
           }
         });

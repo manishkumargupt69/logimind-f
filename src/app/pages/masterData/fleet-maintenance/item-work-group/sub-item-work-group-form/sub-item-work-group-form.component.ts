@@ -228,14 +228,14 @@ export class SubItemWorkGroupFormComponent implements OnInit, AfterViewInit {
           },
           error: (err: any) => {
             this.loading = false;
-            this.utilityService.showError(err?.error?.message || 'Failed to fetch sub item groups.');
+            this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToFetchSubItemGroups', 'Failed to fetch sub item groups.'));
             this.cdr.markForCheck();
           }
         });
       },
       error: (err: any) => {
         this.loading = false;
-        this.utilityService.showError(err?.error?.message || 'Failed to fetch item work group details.');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToFetchItemWorkGroupDetails', 'Failed to fetch item work group details.'));
         this.cdr.markForCheck();
       }
     });
@@ -346,41 +346,29 @@ export class SubItemWorkGroupFormComponent implements OnInit, AfterViewInit {
 
     if (!sub.id) {
       this.fleetMaintenanceService.addItemWorkSubGroup(payload).subscribe({
-        next: (response: any) => {
+        next: () => {
           this.isSaving = false;
           delete sub._original;
           sub.editing = false;
           this.editingRow = null;
-          this.utilityService.showSuccess(
-            response?.message || this.t('common.subItemAdded', 'Sub item group added successfully.')
-          );
           this.onItemWorkGroupChange();
         },
-        error: (err: any) => {
+        error: () => {
           this.isSaving = false;
-          this.utilityService.showError(
-            err?.error?.message || this.t('common.subItemSaveFailed', 'Failed to add sub item group.')
-          );
           this.cdr.markForCheck();
         }
       });
     } else {
       this.fleetMaintenanceService.updateItemWorkSubGroup(sub.id, payload).subscribe({
-        next: (response: any) => {
+        next: () => {
           this.isSaving = false;
           delete sub._original;
           sub.editing = false;
           this.editingRow = null;
-          this.utilityService.showSuccess(
-            response?.message || this.t('common.subItemUpdated', 'Sub item group updated successfully.')
-          );
           this.onItemWorkGroupChange();
         },
-        error: (err: any) => {
+        error: () => {
           this.isSaving = false;
-          this.utilityService.showError(
-            err?.error?.message || this.t('common.subItemUpdateFailed', 'Failed to update sub item group.')
-          );
           this.cdr.markForCheck();
         }
       });
@@ -427,17 +415,9 @@ export class SubItemWorkGroupFormComponent implements OnInit, AfterViewInit {
   deleteSubItemRow(sub: any): void {
     if (sub.id) {
       this.fleetMaintenanceService.deleteItemWorkSubGroup(sub.id).subscribe({
-        next: (response: any) => {
-          this.utilityService.showSuccess(
-            response?.message || this.t('common.subItemDeleted', 'Sub item group deleted successfully.')
-          );
+        next: () => {
           this.selectedSubItemGroups = this.selectedSubItemGroups.filter(s => s !== sub);
           this.cdr.markForCheck();
-        },
-        error: (err: any) => {
-          this.utilityService.showError(
-            err?.error?.message || this.t('common.subItemDeleteFailed', 'Failed to delete sub item group.')
-          );
         }
       });
     } else {

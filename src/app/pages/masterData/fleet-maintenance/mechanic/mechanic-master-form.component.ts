@@ -403,22 +403,14 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
 
     if (this.isEditMode && this.mechanicId) {
       this.fleetMaintenanceService.updateMechanic(this.mechanicId, payload).subscribe({
-        next: (res) => {
-          this.utilityService.showSuccess(res.message || 'Mechanic updated successfully');
+        next: () => {
           this.cancel();
-        },
-        error: (err) => {
-          this.utilityService.showError(err.error?.message || 'Error updating mechanic');
         }
       });
     } else {
       this.fleetMaintenanceService.addMechanic(payload).subscribe({
-        next: (res) => {
-          this.utilityService.showSuccess(res.message || 'Mechanic added successfully');
+        next: () => {
           this.cancel();
-        },
-        error: (err) => {
-          this.utilityService.showError(err.error?.message || 'Error adding mechanic');
         }
       });
     }

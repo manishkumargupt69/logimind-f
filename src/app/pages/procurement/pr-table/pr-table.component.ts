@@ -155,12 +155,8 @@ export class PrTableComponent implements OnInit {
       };
       payload = this.cleanObject(payload);
       this.purchasingService.addRfq(payload).subscribe({
-        next: (res: any) => {
-          this.utilityService.showSuccess(res.message);
+        next: () => {
           this.router.navigate(['/procurement/purchaserequisition']);
-        },
-        error: (err: any) => {
-          this.utilityService.showError(err.error.message);
         }
       });
     }

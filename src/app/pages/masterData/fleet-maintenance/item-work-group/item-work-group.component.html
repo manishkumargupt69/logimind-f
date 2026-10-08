@@ -6,9 +6,9 @@
     (delete)="confirmDelete($event)" (view)="viewData($event)" (payloadChange)="onTablePayload($event)"
     [moduleName]="moduleName" [componentName]="componentName"
     [button1Show]="showSubItemGroupForm"
-    [button1Label]="'Sub Item Group'"
+    [button1Label]="t('buttons.subItemGroup', 'Sub Item Group')"
     [button1Icon]="'pi pi-sitemap'"
-    [button1Tooltip]="'Sub Item Group Form'"
+    [button1Tooltip]="t('tooltips.subItemGroupForm', 'Sub Item Group Form')"
     (button1Function)="onSubItemGroup($event)">
 </app-master-list>
 <p-confirmDialog></p-confirmDialog>

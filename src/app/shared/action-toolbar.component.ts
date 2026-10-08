@@ -104,34 +104,59 @@ import { TranslationService } from '@/core/i18n/translation.service';
   `,
   styles: [`
     :host {
-      display: block;
-      width: 100%;
+      display: inline-flex;
+      align-items: center;
       min-width: 0;
+      max-width: 100%;
+      flex-shrink: 0;
     }
     :host ::ng-deep .action-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.45rem;
-      width: 100%;
-      min-width: 0;
-      flex-wrap: wrap;
-    }
-    :host ::ng-deep .action-toolbar .toolbar-group {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      flex-wrap: wrap;
       min-width: 0;
+      max-width: 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--surface-border, #cbd5e1) transparent;
+      padding-bottom: 1px;
     }
-    :host ::ng-deep .action-toolbar button{
-    text: var(--topbar-menu-button-text-color);
-    background: var(--topbar-menu-button-bg);
-    border: var(--topbar-menu-button-bg);
-    color: var(--topbar-menu-button-text-color);
-    &:hover {
-    background: var(--topbar-menu-button-hover-bg);
+    :host ::ng-deep .action-toolbar::-webkit-scrollbar {
+      height: 3px;
     }
+    :host ::ng-deep .action-toolbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    :host ::ng-deep .action-toolbar::-webkit-scrollbar-thumb {
+      background: var(--surface-border, #cbd5e1);
+      border-radius: 3px;
+    }
+    :host ::ng-deep .action-toolbar .toolbar-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: nowrap;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+    :host ::ng-deep .action-toolbar .toolbar-group:empty {
+      display: none;
+    }
+    :host ::ng-deep .action-toolbar button,
+    :host ::ng-deep .action-toolbar .p-button {
+      background: var(--topbar-menu-button-bg);
+      border: var(--topbar-menu-button-bg);
+      color: var(--topbar-menu-button-text-color);
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+    }
+    :host ::ng-deep .action-toolbar button:hover,
+    :host ::ng-deep .action-toolbar .p-button:hover {
+      background: var(--topbar-menu-button-hover-bg);
     }
     :host ::ng-deep .action-toolbar .p-button,
     :host ::ng-deep .action-toolbar .p-component {
@@ -153,11 +178,17 @@ import { TranslationService } from '@/core/i18n/translation.service';
       font-weight: 500 !important;
     }
     @media (max-width: 768px) {
+      :host {
+        width: 100%;
+      }
       :host ::ng-deep .action-toolbar {
-        align-items: flex-start;
+        width: 100%;
+        flex-wrap: nowrap;
+        align-items: center;
       }
       :host ::ng-deep .action-toolbar .toolbar-group {
-        width: 100%;
+        width: auto;
+        flex-wrap: nowrap;
       }
       :host ::ng-deep .action-toolbar .toolbar-group-end {
         justify-content: flex-start;

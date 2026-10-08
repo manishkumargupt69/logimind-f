@@ -372,26 +372,18 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
 
     if (row.id) {
       this.mappingService.updateWorkItem(row.id, payload).subscribe({
-        next: (res: any) => {
-          this.utilityService.showSuccess(res?.message || this.t('successMessages.updated', 'Work item updated successfully'));
+        next: () => {
           row.editing = false;
           this.editingRow = null;
           this.loadWorkItems();
-        },
-        error: (err: any) => {
-          this.utilityService.showError(err?.error?.message || this.t('errorMessages.updateFailed', 'Failed to update work item.'));
         }
       });
     } else {
       this.mappingService.addWorkItem(payload).subscribe({
-        next: (res: any) => {
-          this.utilityService.showSuccess(res?.message || this.t('successMessages.created', 'Work item added successfully'));
+        next: () => {
           row.editing = false;
           this.editingRow = null;
           this.loadWorkItems();
-        },
-        error: (err: any) => {
-          this.utilityService.showError(err?.error?.message || this.t('errorMessages.saveFailed', 'Failed to add work item.'));
         }
       });
     }
@@ -424,14 +416,12 @@ export class SubWorkItemFormComponent implements OnInit, AfterViewInit {
       const row = this.deleteTarget;
       if (row.id) {
         this.mappingService.deleteWorkItem(row.id).subscribe({
-          next: (res: any) => {
-            this.utilityService.showSuccess(res?.message || this.t('successMessages.deleted', 'Work item deleted successfully'));
+          next: () => {
             this.showDeleteDialog = false;
             this.deleteTarget = null;
             this.loadWorkItems();
           },
-          error: (err: any) => {
-            this.utilityService.showError(err?.error?.message || this.t('errorMessages.deleteFailed', 'Failed to delete work item.'));
+          error: () => {
             this.showDeleteDialog = false;
             this.deleteTarget = null;
             this.cdr.markForCheck();

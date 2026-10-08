@@ -18,6 +18,8 @@ import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { VENDOR_ENDPOINTS, VEHICLE_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
 interface HubConsignmentRow {
   id: string;
@@ -68,6 +70,7 @@ interface DamageDialogData {
     InputTextModule,
     TextareaModule,
     CheckboxModule,
+    LazyDropdownComponent,
     primeNgModules
   ],
   templateUrl: './hub-loading.component.html',
@@ -111,9 +114,25 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
   hubLoadingForm!: FormGroup;
 
-  tripOptions: any[] = [];
   branchOptions: any[] = [];
+  ownershipOptions: any[] = [];
+  vehicleOptions: any[] = [];
+  driverOptions: any[] = [];
+  
   selectedVehicleCapacity: number | null = null;
+  
+  // Endpoint definitions for lazy dropdowns
+  VEHICLE_ENDPOINTS = VEHICLE_ENDPOINTS;
+  DRIVER_MASTER_ENDPOINTS = DRIVER_MASTER_ENDPOINTS;
+  
+  // Keep track of ownershipType for vehicle filtering
+  get vehiclePayload(): any {
+    const ownershipType = this.hubLoadingForm.get('ownershipType')?.value;
+    if (ownershipType === 'Own') {
+      return { filters: { ownershipType: 'Own' } };
+    }
+    return {};
+  }
 
   hasSearched = false;
   isSearching = false;
@@ -185,7 +204,8 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initForm();
-    this.loadBranches({ reloadTripsAfterLoad: true });
+    this.loadBranches({ reloadTripsAfterLoad: false });
+    this.loadOwnershipTypes();
   }
 
   ngOnDestroy(): void {
@@ -199,16 +219,16 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.hubLoadingForm.reset(
       {
         branchId: storedBranchId,
-        tripId: '',
-        vehicleNumber: '',
-        driverName: '',
+        destinationBranchId: '',
+        ownershipType: '',
+        vehicleId: '',
+        driverId: '',
         dateTime: new Date(),
         scanInput: ''
       },
       { emitEvent: false }
     );
 
-    this.tripOptions = [];
     this.selectedVehicleCapacity = null;
     this.hasSearched = false;
     this.eligibleConsignments = [];
@@ -225,7 +245,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     };
 
     if (storedBranchId) {
-      this.loadTrips();
+      // Branch selected logic if any
     }
   }
 
@@ -234,9 +254,10 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
     this.hubLoadingForm = this.fb.group({
       branchId: [storedBranchId, Validators.required],
-      tripId: [''],
-      vehicleNumber: [''],
-      driverName: [''],
+      destinationBranchId: ['', Validators.required],
+      ownershipType: ['', Validators.required],
+      vehicleId: ['', Validators.required],
+      driverId: ['', Validators.required],
       dateTime: [new Date(), Validators.required],
       scanInput: ['']
     });
@@ -247,33 +268,21 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
         this.onBranchChanged(branchId || '');
       });
 
-    this.hubLoadingForm.get('tripId')?.valueChanges
+    this.hubLoadingForm.get('destinationBranchId')?.valueChanges
       .pipe(takeUntil(this.destroy$))
-      .subscribe((tripId: string) => {
-        // Always clear first so previous trip's values don't linger
-        this.hubLoadingForm.patchValue(
-          { vehicleNumber: '', driverName: '' },
-          { emitEvent: false }
-        );
-        this.selectedVehicleCapacity = null;
-
-        const selectedTrip = (this.tripOptions || []).find(t => t?.id === tripId);
-        if (selectedTrip) {
-          const vehicleNumber = selectedTrip.vehicleNumber || null;
-          const driverName = selectedTrip.driverName || null;
-          const capacity = selectedTrip?.vehicleType?.capacity ?? null;
-          this.hubLoadingForm.patchValue(
-            {
-              vehicleNumber: vehicleNumber ?? '',
-              driverName: driverName ?? ''
-            },
-            { emitEvent: false }
-          );
-          this.selectedVehicleCapacity = capacity;
-          this.fetchInventoryByTrip(tripId);
-        } else {
-          this.clearInventory();
+      .subscribe((destId: string) => {
+        const branchId = this.hubLoadingForm.get('branchId')?.value;
+        if (destId && branchId && destId === branchId) {
+          this.utilityService.showWarn('Destination Location cannot be same as Current Location.');
+          this.hubLoadingForm.get('destinationBranchId')?.setValue('', { emitEvent: false });
         }
+      });
+
+    this.hubLoadingForm.get('ownershipType')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.hubLoadingForm.patchValue({ vehicleId: '' }, { emitEvent: false });
+        this.selectedVehicleCapacity = null;
       });
 
     this.hubLoadingForm.get('scanInput')?.valueChanges
@@ -283,14 +292,33 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       });
   }
 
+  loadOwnershipTypes(): void {
+    this.hubService.getQuickCodes('OwnershipType').subscribe({
+      next: (res: any) => {
+        this.ownershipOptions = res?.data?.data || [];
+      },
+      error: (err: any) => {
+        console.error('Failed to load ownership types', err);
+      }
+    });
+  }
+
+  onVehicleSelected(option: any): void {
+    if (!option) {
+      this.selectedVehicleCapacity = null;
+      return;
+    }
+    this.selectedVehicleCapacity = option?.vehicleType?.capacity || option?.capacityRcTon || null;
+  }
+
+  onDriverSelected(option: any): void {
+    // Driver selected logic if any
+  }
+
   private onBranchChanged(branchId: string): void {
-    this.tripOptions = [];
     this.selectedVehicleCapacity = null;
     this.hubLoadingForm.patchValue(
       {
-        tripId: '',
-        vehicleNumber: '',
-        driverName: '',
         scanInput: ''
       },
       { emitEvent: false }
@@ -304,7 +332,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.selectedScannedConsignment = null;
 
     if (branchId) {
-      this.loadTrips();
+      // Branch changed logic if any
     }
   }
 
@@ -315,7 +343,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
         const branchId = (this.hubLoadingForm.get('branchId')?.value as string) || '';
         if (options?.reloadTripsAfterLoad && branchId) {
-          this.loadTrips();
+          // Additional logic if any
         }
       },
       error: (err: any) => {
@@ -325,88 +353,18 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     });
   }
 
-  loadTrips(): void {
-    const branchId = (this.hubLoadingForm.get('branchId')?.value as string) || '';
+  searchInventory(): void {
+    const branchId = this.hubLoadingForm.get('branchId')?.value;
     if (!branchId) {
-      this.tripOptions = [];
+      this.utilityService.showWarn('Please select a Location (Branch) first.');
       return;
     }
-
-    const branchName = this.getSelectedBranchNameForTrip();
-    if (!branchName) {
-      // On initial page load, branch options may not be loaded yet
-      if (!this.branchOptions || this.branchOptions.length === 0) {
-        this.loadBranches({ reloadTripsAfterLoad: true });
-      }
-      this.tripOptions = [];
-      return;
-    }
-
-    // Requirement: for trip search don't send id; send branch label/name.
-    // Hub Loading: filter should be for source and via only.
-    const payload: any = {
-      page: 1,
-      limit: 1000,
-      filters: {
-        startDate: null,
-        OR: [
-          { source: { contains: branchName } },
-          { via: { contains: branchName } }
-        ]
-      },
-      include: {
-        vehicleType: { select: { capacity: true } }
-      }
-    };
-
-    this.fleetService.getTrip(payload).subscribe({
-      next: (res: any) => {
-        const trips = res?.data?.data || [];
-        this.tripOptions = trips.filter((t: any) => {
-          const src = (t?.source || '').toString();
-          const via = t?.via;
-          const viaMatch = Array.isArray(via)
-            ? via.some((v: any) => (v || '').toString().includes(branchName))
-            : (via || '').toString().includes(branchName);
-          return src.includes(branchName) || viaMatch;
-        });
-      },
-      error: (err: any) => {
-        console.error('Trip load error:', err);
-        this.utilityService.showError(err?.error?.message || 'Failed to load trips.');
-        this.tripOptions = [];
-      }
-    });
-  }
-
-  private getSelectedBranchNameForTrip(): string {
-    const branchId = (this.hubLoadingForm.get('branchId')?.value as string) || '';
-    const match = (this.branchOptions || []).find((l: any) => l?.id === branchId);
-
-    const directName = (match?.branchName || match?.branch?.branchName || match?.name || '').toString().trim();
-    if (directName) return directName;
-
-    const nameCode = (match?.nameCode || '').toString().trim();
-    if (!nameCode) return '';
-
-    const idx = nameCode.indexOf(' (');
-    return idx > 0 ? nameCode.slice(0, idx) : nameCode;
-  }
-
-  fetchInventoryByTrip(tripId: string): void {
-    if (!tripId) return;
 
     this.isSearching = true;
     const payload = {
       filters: {
         "status":"received",
-        gc: {
-          bookingJobs: {
-            some: {
-              tripId
-            }
-          }
-        }
+        "branchId": branchId
       },
       "select": {
           "id": true,
@@ -475,7 +433,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       });
   }
 
-  private clearInventory(): void {
+  clearInventory(): void {
     this.hasSearched = false;
     this.eligibleConsignments = [];
     this.filteredEligibleConsignments = [];
@@ -617,10 +575,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         this.utilityService.showSuccess(res?.message || 'Consignment(s) scanned successfully.');
         // Re-fetch inventory from API to reflect updated scan state
-        const tripId = (this.hubLoadingForm.get('tripId')?.value as string) || '';
-        if (tripId) {
-          this.fetchInventoryByTrip(tripId);
-        }
+        this.searchInventory();
       },
       error: (err: any) => {
         console.error('Hub loading scan error:', err);
@@ -668,10 +623,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
         this.showDamageDialog = false;
         this.selectedScannedConsignment = null;
         // Re-fetch inventory from API to reflect updated damage state
-        const tripId = (this.hubLoadingForm.get('tripId')?.value as string) || '';
-        if (tripId) {
-          this.fetchInventoryByTrip(tripId);
-        }
+        this.searchInventory();
       },
       error: (err: any) => {
         console.error('Hub loading mark damage error:', err);
@@ -694,21 +646,21 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const tripId = (this.hubLoadingForm.get('tripId')?.value as string) || '';
-    const selectedTrip = (this.tripOptions || []).find(t => t?.id === tripId);
-
-    const scheduleId =
-      (selectedTrip?.scheduleId || selectedTrip?.schedule?.id || selectedTrip?.tripScheduleId || '') as string;
+    if (this.hubLoadingForm.invalid) {
+      this.utilityService.showWarn('Please fill all required fields.');
+      this.hubLoadingForm.markAllAsTouched();
+      return;
+    }
 
     const dateTime = this.hubLoadingForm.get('dateTime')?.value;
     const loadingDate = dateTime ? new Date(dateTime).toISOString() : new Date().toISOString();
 
     const payload: any = {
-      ...(tripId ? { tripId } : {}),
       branchId,
-      vehicleNumber: (this.hubLoadingForm.get('vehicleNumber')?.value || null) as string | null,
-      driverName: (this.hubLoadingForm.get('driverName')?.value || null) as string | null,
-      ...(scheduleId ? { scheduleId } : {}),
+      destinationBranchId: this.hubLoadingForm.get('destinationBranchId')?.value,
+      ownershipType: this.hubLoadingForm.get('ownershipType')?.value,
+      vehicleId: this.hubLoadingForm.get('vehicleId')?.value,
+      driverId: this.hubLoadingForm.get('driverId')?.value,
       loadingDate,
       totalWeight: this.totalWeight,
       totalVolume: this.totalVolume,

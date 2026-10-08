@@ -197,7 +197,6 @@ export class RfqComponent implements OnInit, OnDestroy {
 
     this.process_Service.saveVendorResponse(payload).subscribe(() => {
       this.showPoDialog = false;
-      this.utilityService.showSuccess(this.t('common.poCreatedSuccessfully', 'PO Created Successfully'));
       this.getData(this.lastPayload);
     });
   }
