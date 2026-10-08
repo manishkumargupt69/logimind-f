@@ -210,22 +210,24 @@ export class PoComponent {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectPoToDelete', 'Please select at least one po to delete.'));
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
+      );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.t('dialogs.confirmDeletePo', `Are you sure you want to delete ${idArray.length} po(s)?`, { count: idArray.length }),
+      message: this.t(
+        'dialogs.confirmDeleteRecords',
+        'Are you sure you want to delete {count} record(s)?',
+        { count: idArray.length }
+      ),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.process_Service.deletePo(idArray).subscribe({
           next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess(this.t('common.poDeletedSuccessfully', 'PO(s) deleted successfully.'));
-          },
-          error: (err) => {
-            this.utilityService.showError(this.t('errorMessages.errorDeletingPo', 'Error deleting po(s).'));
           }
         });
       },

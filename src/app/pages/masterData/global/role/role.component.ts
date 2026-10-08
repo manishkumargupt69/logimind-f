@@ -185,14 +185,14 @@ export class RoleComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectRoleToDelete', 'Please select at least one role to delete.'));
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
       message: this.t(
-        'dialogs.confirmDeleteRoles',
-        `Are you sure you want to delete ${idArray.length} role(s)?`,
+        'dialogs.confirmDeleteRecords',
+        `Are you sure you want to delete ${idArray.length} record(s)?`,
         { count: idArray.length }
       ),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),

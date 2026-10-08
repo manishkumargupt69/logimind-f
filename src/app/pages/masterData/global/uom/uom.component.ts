@@ -169,13 +169,9 @@ export class UomComponent implements OnDestroy {
     }
 
     this.globalService.upsertAlias(dataObject).subscribe({
-      next: (response: any) => {
-        this.utilityService.showSuccess(response?.message);
+      next: () => {
         this.closeAliasDialog();
         this.getData(this.lastPayload);
-      },
-      error: (error: any) => {
-        this.utilityService.showError(error?.error?.message);
       }
     });
   }
@@ -256,14 +252,14 @@ export class UomComponent implements OnDestroy {
 
     if (idArray.length === 0) {
       this.utilityService.showWarn(
-        this.t('errorMessages.selectUomToDelete', 'Please select at least one UOM to delete.')
+        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
       );
       return;
     }
 
     const messageText = this.t(
-      'dialogs.confirmDeleteUoms',
-      `Are you sure you want to delete ${idArray.length} UOM(s)?`,
+      'dialogs.confirmDeleteRecords',
+      `Are you sure you want to delete ${idArray.length} record(s)?`,
       { count: idArray.length }
     );
     const headerText = this.t('dialogs.deleteConfirmation', 'Delete Confirmation');
@@ -274,12 +270,8 @@ export class UomComponent implements OnDestroy {
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.globalService.deleteUom(idArray).subscribe({
-          next: (response: any) => {
+          next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess(response?.message);
-          },
-          error: (err: any) => {
-            this.utilityService.showError(err?.message);
           }
         });
       },

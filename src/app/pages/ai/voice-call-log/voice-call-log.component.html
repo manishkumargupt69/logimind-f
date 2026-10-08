@@ -7,7 +7,7 @@
   [button1Icon]="'pi pi-comment'" [button1Tooltip]="t('tooltips.feedback', 'Update Feedback')"
   (button1Function)="openFeedbackModal($event)" (selectionChange)="onSelectionChange($event)"
   [hyperLinkFields]="['transcription', 'rating', 'enquiry_escalation_analysis']"
-  [hyperLinkLabels]="{ transcription: 'View Call', rating: 'View Rating', enquiry_escalation_analysis: 'View Escalation Analysis' }"
+  [hyperLinkLabels]="hyperLinkLabels"
   (hyperLinkClicked)="onHyperLinkClicked($event)">
 </app-master-list>
 <p-confirmDialog></p-confirmDialog>

@@ -224,30 +224,23 @@ export class CityComponent implements OnDestroy {
 
     if (idArray.length === 0) {
       this.utilityService.showWarn(
-        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
       );
       return;
     }
 
     this.confirmationService.confirm({
       message: this.t(
-        'dialogs.deleteConfirmationMessage',
-        `Are you sure you want to delete ${idArray.length} city(s)?`
+        'dialogs.confirmDeleteRecords',
+        `Are you sure you want to delete ${idArray.length} record(s)?`,
+        { count: idArray.length }
       ),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.operationService.deleteCity(idArray).subscribe({
-          next: (res: any) => {
-            this.utilityService.showSuccess(
-              res?.data?.message || res?.message
-            );
+          next: () => {
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(
-              err?.error?.message || err?.message
-            );
           }
         });
       },
@@ -423,13 +416,9 @@ export class CityComponent implements OnDestroy {
     };
 
     this.operationService.facilityCity(updatePayload).subscribe({
-      next: (response: any) => {
-        this.utilityService.showSuccess(response?.data?.message || response?.message);
+      next: () => {
         this.closeFacilityDialog();
         this.getData(this.lastPayload);
-      },
-      error: (error) => {
-        this.utilityService.showError(error?.error?.message);
       }
     });
   }

@@ -96,13 +96,12 @@ readonly t = this.translationService.translate.bind(this.translationService);
       `${environment.baseUrls.api}tableSetting/save-tableSetting`,
       payload
     ).subscribe({
-      next: (res: any) => {
+      next: () => {
         this.isSubmitting = false;
-        this.utilityService.showSuccess(res?.message || this.t('common.tableSettingSavedSuccess', 'Table setting saved successfully.'));
-        this.router.navigate(['/master/config/master-configs']);},
-      error: (err: any) => {
+        this.router.navigate(['/master/config/master-configs']);
+      },
+      error: () => {
         this.isSubmitting = false;
-        this.utilityService.showError(err?.error?.message || this.t('errorMessages.errorSavingTableSetting', 'Error saving table setting.'));
       }
     });
   }

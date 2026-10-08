@@ -2808,6 +2808,32 @@ export class MasterFieldConfigService {
                   tabular: {
                     columns: [
                       {
+                        name: 'consigneeCountryId',
+                        label: 'label.consigneeCountry',
+                        colClass: 'col-span-3',
+                        config: {
+                          type: 'select',
+                          editable: true,
+                          validations: {
+                            required: true
+                          },
+                          errorMessages: {
+                            required: 'Please select a country'
+                          }
+                        },
+                        placeholder: 'Select a Country',
+                        options: {
+                          type: 'dynamic',
+                          endpoint: 'country/search-country',
+                          optionLabel: 'nameCode',
+                          optionValue: 'id',
+                          payload: {
+                            sortBy: 'nameCode',
+                            sortOrder: 'asc'
+                          }
+                        }
+                      },
+                      {
                         name: 'itemId',
                         label: 'label.item',
                         colClass: 'col-span-3',
@@ -2842,7 +2868,7 @@ export class MasterFieldConfigService {
                       },
                       {
                         name: 'requiredUom',
-                        label: 'label.requiredUom',
+                        label: 'label.itemUom',
                         colClass: 'col-span-3',
                         type: 'text',
                         placeholder: 'Auto-filled from item',

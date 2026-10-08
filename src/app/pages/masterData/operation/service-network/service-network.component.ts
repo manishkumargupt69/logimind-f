@@ -173,14 +173,15 @@ export class ServiceNetworkComponent implements OnDestroy {
 
     if (idArray.length === 0) {
       this.utilityService.showWarn(
-        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
       );
       return;
     }
 
     const messageText = this.t(
-      'dialogs.deleteConfirmationMessage',
-      `Are you sure you want to delete ${idArray.length} service network(s)?`
+      'dialogs.confirmDeleteRecords',
+      `Are you sure you want to delete ${idArray.length} record(s)?`,
+      { count: idArray.length }
     );
     const headerText = this.t('dialogs.deleteConfirmation', 'Delete Confirmation');
 
@@ -190,8 +191,7 @@ export class ServiceNetworkComponent implements OnDestroy {
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.operationService.deleteServiceNetwork(idArray).subscribe({
-          next: (res: any) => {
-            // ✅ API response as-is
+          next: () => {
             this.getData(this.lastPayload);
           }
         });

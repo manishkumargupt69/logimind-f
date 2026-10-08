@@ -462,12 +462,8 @@ export class TyreModelConfigFormComponent implements OnInit {
     request$
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
-        next: (res: any) => {
-          this.utilityService.showSuccess(res?.message);
+        next: () => {
           this.goBack();
-        },
-        error: (err: any) => {
-          this.utilityService.showError(err?.error?.message);
         }
       });
   }

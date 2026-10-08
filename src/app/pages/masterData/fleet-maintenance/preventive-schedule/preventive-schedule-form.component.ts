@@ -129,7 +129,7 @@ export class PreventiveScheduleFormComponent implements OnInit, AfterViewInit, O
       header: this.t('label.mandatory', 'Mandatory'),
       minWidth: '7rem',
       align: 'center',
-      getValue: (row: FormGroup) => row.get('mandatory')?.value ? 'Yes' : 'No'
+      getValue: (row: FormGroup) => row.get('mandatory')?.value ? this.t('label.yes', 'Yes') : this.t('label.no', 'No')
     }
   ];
 
@@ -432,7 +432,7 @@ export class PreventiveScheduleFormComponent implements OnInit, AfterViewInit, O
           }
         },
         error: (err) => {
-          this.utilityService.showError(err.error?.message || 'Error loading preventive schedule details');
+          this.utilityService.showError(err.error?.message || this.t('errorMessages.errorLoadingPreventiveScheduleDetails', 'Error loading preventive schedule details'));
         }
       });
   }
@@ -499,22 +499,14 @@ export class PreventiveScheduleFormComponent implements OnInit, AfterViewInit, O
 
     if (this.isEditMode && this.scheduleId) {
       this.fleetMaintenanceService.updatePreventiveSchedule(this.scheduleId, payload).subscribe({
-        next: (res) => {
-          this.utilityService.showSuccess(res.message || 'Preventive Schedule updated successfully');
+        next: () => {
           this.cancel();
-        },
-        error: (err) => {
-          this.utilityService.showError(err.error?.message || 'Error updating preventive schedule');
         }
       });
     } else {
       this.fleetMaintenanceService.addPreventiveSchedule(payload).subscribe({
-        next: (res) => {
-          this.utilityService.showSuccess(res.message || 'Preventive Schedule added successfully');
+        next: () => {
           this.cancel();
-        },
-        error: (err) => {
-          this.utilityService.showError(err.error?.message || 'Error adding preventive schedule');
         }
       });
     }

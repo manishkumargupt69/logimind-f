@@ -26,8 +26,8 @@
   [moduleName]="moduleName"
   [componentName]="componentName"
   [button1Show]="showSubDocumentForm"
-  [button1Label]="'Sub Document'"
+  [button1Label]="t('buttons.subDocument', 'Sub Document')"
   [button1Icon]="'pi pi-plus-circle'"
-  [button1Tooltip]="'Add Sub Document for selected Document Type'"
+  [button1Tooltip]="t('tooltips.addSubDocumentForSelectedDocType', 'Add Sub Document for selected Document Type')"
   (button1Function)="onSubDocument($event)">
 </app-master-list>

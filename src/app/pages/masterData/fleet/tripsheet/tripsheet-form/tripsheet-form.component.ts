@@ -108,28 +108,22 @@ export class TripsheetFormComponent implements OnInit {
       };
       if (id) {
         this.tripsheetService.updateTripsheet(id, data).subscribe({
-          next: (res: any) => {
+          next: () => {
             this.loading = false;
-            this.utilityService.showSuccess(res?.data?.message || res?.message || 'Tripsheet updated successfully');
             this.router.navigate(['/masterData/fleet/tripsheet']);
           },
-          error: (err: any) => {
+          error: () => {
             this.loading = false;
-            const errorMessage = err?.error?.message || err?.message || 'Failed to update tripsheet.';
-            this.utilityService.showError(errorMessage);
           }
         });
       } else {
         this.tripsheetService.addTripsheet(data).subscribe({
-          next: (res: any) => {
+          next: () => {
             this.loading = false;
-            this.utilityService.showSuccess(res?.data?.message || res?.message || 'Tripsheet added successfully');
             this.router.navigate(['/masterData/fleet/tripsheet']);
           },
-          error: (err: any) => {
+          error: () => {
             this.loading = false;
-            const errorMessage = err?.error?.message || err?.message || 'Failed to add tripsheet.';
-            this.utilityService.showError(errorMessage);
           }
         });
       }
