@@ -1655,6 +1655,82 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     );
   };
 
+  
+  showPrintAllSelection = false;
+  printAllSerialsList: { ghuName: string, serial: string, selected: boolean, printData: any }[] = [];
+  selectAllPrintAll = true;
+  showPrintAllPreview = false;
+  rawPrintAllHtml = '';
+
+  hasAnyGhuLabels(): boolean {
+    const shipments = this.shipmentDetailsArray.value || [];
+    return shipments.some((s: any) => s.labelSerials && s.labelSerials.length > 0);
+  }
+
+  openPrintAllLabelsDialog(singleShipment?: any) {
+    this.printAllSerialsList = [];
+    const shipments = singleShipment ? [singleShipment] : (this.shipmentDetailsArray.value || []);
+    
+    const servingBranchName = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
+    const deliveryBranchName = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
+    const articleNames = this.ArticleArray.value.map((a: any) => a.articleName || a.articleNameCode || a.name || '').filter(Boolean).join(', ');
+    const customerName = this.bookingForm.get('customerName')?.value;
+    const weightUom = this.bookingForm.get('loadWeightUom')?.value || 'KG';
+
+    shipments.forEach((shipment: any) => {
+        const serials = shipment.labelSerials || [];
+        const ghuName = shipment.ghuName || shipment.ghuDescription || '';
+        const weight = shipment.weight;
+
+        const printData = {
+          customerName,
+          cnNo: this.displayCnNo,
+          originBranch: servingBranchName,
+          deliveryBranch: deliveryBranchName,
+          articleNames,
+          weight,
+          weightUom,
+          ghuName
+        };
+
+        serials.forEach((serial: string) => {
+           this.printAllSerialsList.push({
+               ghuName,
+               serial,
+               selected: true,
+               printData
+           });
+        });
+    });
+
+    if (this.printAllSerialsList.length > 0) {
+        this.selectAllPrintAll = true;
+        this.showPrintAllSelection = true;
+    } else {
+        this.utilityService.showWarn('No labels found to print.');
+    }
+  }
+
+  toggleAllPrintAll() {
+    this.printAllSerialsList.forEach(item => item.selected = this.selectAllPrintAll);
+  }
+
+  checkAllPrintAllStatus() {
+    this.selectAllPrintAll = this.printAllSerialsList.every(item => item.selected);
+  }
+
+  confirmPrintAll() {
+      const selectedItems = this.printAllSerialsList.filter(item => item.selected).map(item => ({
+          serial: item.serial,
+          data: item.printData
+      }));
+      if (selectedItems.length > 0) {
+          this.rawPrintAllHtml = this.ghuLabelPrintService.generateHtmlForMultiple(selectedItems);
+          this.showPrintAllSelection = false;
+          this.showPrintAllPreview = true;
+      }
+  }
+
   openGhuLabelsDialog() {
     const qty = this.tempShipmentForm.get('quantity')?.value || 0;
     if (qty <= 0) {
