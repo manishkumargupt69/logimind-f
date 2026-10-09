@@ -666,9 +666,16 @@ p-progressBar {
     }
 
     &:last-child > td {
-      border-bottom: 1px solid #dee2e6;
+      border: 1px solid #dee2e6 !important;
+    }
+
+    &.inline-edit-row > td {
+      border: 1px solid #dee2e6 !important;
+      border-left: 1px solid #dee2e6 !important;
+      border-right: 1px solid #dee2e6 !important;
     }
   }
+
 
   .p-datatable-tfoot > tr {
     > td {
