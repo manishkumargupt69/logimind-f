@@ -12,8 +12,10 @@ import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { Subject, takeUntil } from 'rxjs';
+import { TranslationService } from '@/core/i18n/translation.service';
 import type { ColDef } from 'ag-grid-community';
 import { GN } from '@/apiEndPoint';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-consignment-note',
@@ -36,6 +38,8 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   private config_Service = inject(ConfigService);
   private roleManagementService = inject(RoleManagementService);
   private masterDataService = inject(MasterDataService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
   printConfig = {
     endPoint: GN.GET_DETAIL,
@@ -241,7 +245,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   }
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -259,15 +263,35 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     });
   }
 
+  async viewData(row: any) {
+    if (!row) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToView', 'Please select a row to view.'));
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['operations/cn-management/create'], {
+      info: {
+        master: 'CN',
+        initialValue: selected,
+        returnUrl: this.router.url
+      },
+      queryParams: {
+        mode: 'view',
+        id: selected.id,
+        fromPage: 'CN'
+      }
+    });
+  }
+
   async confirmDelete(selectedIds: string[]) {
     if (!selectedIds || selectedIds.length === 0) {
-      this.utilityService.showWarn('Please select rows to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${selectedIds.length} selected CN(s)?`,
-      header: 'Confirm Delete',
+      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: selectedIds.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.deleteData(selectedIds);
