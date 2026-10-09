@@ -881,7 +881,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   
   showGhuLabelsDialog = false;
   currentLabelSerials: string[] = [];
-  currentPrePrinted: boolean = false;
   currentShipmentQty: number = 0;
 
   // Display arrays for tables (to prevent real-time updates during editing)
@@ -1662,15 +1661,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       return;
     }
     this.currentShipmentQty = qty;
-    this.currentPrePrinted = this.tempShipmentForm.get('prePrinted')?.value || false;
     this.currentLabelSerials = this.tempShipmentForm.get('labelSerials')?.value || [];
     this.showGhuLabelsDialog = true;
   }
 
   saveGhuLabels(event: {serials: string[], prePrinted: boolean}) {
     this.tempShipmentForm.patchValue({ 
-      labelSerials: event.serials,
-      prePrinted: event.prePrinted
+      labelSerials: event.serials
     });
     this.currentLabelSerials = event.serials;
     this.showGhuLabelsDialog = false;
@@ -1714,8 +1711,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       hsnCode: [''],
       materialGroup: [''],
       isHazardous: [null, [Validators.required]],
-      labelSerials: new FormControl([]),
-      prePrinted: [false]
+      labelSerials: new FormControl([])
     });
 
     if (initialValues) {
@@ -3670,13 +3666,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const defaultValues = {
       ghuid: '', ghuDescription: '', ghuCode: '', ghuName: '', serialNo: '', quantity: 1, weight: null, totalWeight: 1,
       weightUom: defaultKg, volumeUom: defaultCft, dimensions: '', totalVolume: 1, materialId: '', goodsValue: null,
-      hsnCode: '', materialGroup: '', isHazardous: false, labelSerials: [], prePrinted: false
+      hsnCode: '', materialGroup: '', isHazardous: false, labelSerials: []
     };
     this.addArrayItemGeneric(this.tempShipmentForm, this.editingShipmentIndex, defaultValues, 'Shipment');
     this.editingShipmentIndex = -1;
     this.currentGhuSerials = [];
     this.currentLabelSerials = [];
-    this.currentPrePrinted = false;
     this.tempShipmentForm.reset(defaultValues);
     Object.keys(this.tempShipmentForm.controls).forEach(key => {
       this.tempShipmentForm.get(key)?.markAsUntouched();

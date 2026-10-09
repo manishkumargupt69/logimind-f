@@ -31,7 +31,7 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
                             Enter labels as singles or ranges. Total must match <span>{{ serialQty }}</span>.
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px;" *ngIf="!readonly">
-                            <p-checkbox [(ngModel)]="prePrinted" [ngModelOptions]="{standalone: true}" [binary]="true" (onChange)="onPrePrintedChange()"></p-checkbox>
+                            <p-checkbox [(ngModel)]="prePrinted" [ngModelOptions]="{standalone: true}" [binary]="true" [readonly]="true" [disabled]="true" (onChange)="onPrePrintedChange()"></p-checkbox>
                             <label style="margin: 0; font-size: 13px; font-weight: 500;">Pre-printed</label>
                         </div>
                     </div>
