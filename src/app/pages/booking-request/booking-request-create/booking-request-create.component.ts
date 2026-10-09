@@ -2163,6 +2163,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             id: true,
             name: true,
             code: true,
+            prePrinted: true,
             country: {
               "select": {
                 "id": true,
@@ -2291,6 +2292,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.transportServiceNetwork.id = mockBookingData?.serviceNetworkId || null;
         this.consignorId = consignorId || null;
         this.consigneeId = consigneeId || null;
+        this.prePrinted = mockBookingData?.prePrinted || false;
 
         // mockBookingData?.bookingJobs?.sort((a: any, b: any) => (a?.sequence || 0) - (b?.sequence || 0));
 
@@ -6488,6 +6490,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.onConsignorChange({ value: null });
     this.onConsigneeChange({ value: null });
     this.selectedCustomerOption = item;
+    this.prePrinted = item?.prePrinted || false;
     // Update local option cache so existing logic that does customerOptions.find() still works
     const optObj = { label: item.nameCode, value: item.id, data: item };
     const idx = this.customerOptions.findIndex(o => o.value === item.id);
