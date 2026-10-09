@@ -907,7 +907,7 @@
 
               <!-- Article Table -->
               <div *ngIf="ArticleArray.length > 0" class="charge-table">
-                <p-table [value]="ArticleArray.controls" [scrollable]="true" scrollHeight="400px">
+                <p-table [value]="ArticleArray.controls" [scrollable]="true" scrollHeight="400px" styleClass="p-datatable-sm p-datatable-gridlines">
                   <ng-template pTemplate="header">
                     <tr>
                       <th>Sl. No.</th>
@@ -1100,7 +1100,7 @@
 </ng-template>
               <!-- Shipment Table -->
               <div class="charge-table">
-                <p-table [value]="displayShipmentDetailsArray" [scrollable]="true" scrollHeight="400px">
+                <p-table [value]="displayShipmentDetailsArray" [scrollable]="true" scrollHeight="400px" styleClass="p-datatable-sm p-datatable-gridlines">
                   <ng-template pTemplate="header">
                     <tr>
                       <th style="min-width: 150px;">{{ t('label.ghu', 'GHU') }} <span class="required">*</span></th>
@@ -1314,7 +1314,7 @@
 
               <!-- Charge Table -->
               <div *ngIf="ChargeArray.length > 0" class="charge-table">
-                <p-table [value]="ChargeArray.controls" [scrollable]="true" scrollHeight="400px">
+                <p-table [value]="ChargeArray.controls" [scrollable]="true" scrollHeight="400px" styleClass="p-datatable-sm p-datatable-gridlines">
                   <ng-template pTemplate="header">
                     <tr>
                       <th>{{ t('label.chargeType', 'Charge Type') }}</th>
@@ -1471,7 +1471,7 @@
 
               <!-- Instructions Table -->
               <div *ngIf="instructionsArray.length > 0" class="charge-table">
-                <p-table [value]="instructionsArray.controls" [scrollable]="true" scrollHeight="400px">
+                <p-table [value]="instructionsArray.controls" [scrollable]="true" scrollHeight="400px" styleClass="p-datatable-sm p-datatable-gridlines">
                   <ng-template pTemplate="header">
                     <tr>
                       <th>{{ t('label.instructionType', 'Instruction Type') }}</th>
@@ -1573,7 +1573,7 @@
 
               <!-- Invoice Table -->
               <div *ngIf="invoiceArray.length > 0" class="invoice-table">
-                <p-table [value]="invoiceArray.controls" [scrollable]="true" scrollHeight="400px">
+                <p-table [value]="invoiceArray.controls" [scrollable]="true" scrollHeight="400px" styleClass="p-datatable-sm p-datatable-gridlines">
                   <ng-template pTemplate="header">
                     <tr>
                       <th>{{ t('label.invoiceNumber', 'Invoice Number') }}</th>
