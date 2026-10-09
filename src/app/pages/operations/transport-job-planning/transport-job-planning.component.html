@@ -15,10 +15,13 @@
 
         <div class="form-field">
           <label for="mode">{{ t('label.transportMode', 'Transport Mode') }}<span class="required">*</span></label>
-          <p-select id="mode" [options]="modeOptions" formControlName="mode"
-            [placeholder]="t('placeholder.selectMode', 'Select Mode')" appendTo="body"
-            (onChange)="hubLoadingForm.get('vehicleType')?.reset(); onModeChange($event);" [showClear]="true"
-            class="w-full" optionLabel="label" optionValue="value"></p-select>
+          <app-lazy-dropdown [endpoint]="quickCodeEndpoint" [payload]="modePayload" [optionLabel]="'codeValue'"
+            [optionValue]="'codeValue'" [labelField]="'codeValue'" [value]="hubLoadingForm.get('mode')?.value"
+            [selectedOptionData]="selectedTransportModeOption"
+            [placeholder]="t('placeholder.selectMode', 'Select Mode')"
+            (optionSelect)="onTransportModeOptionSelect($event)"
+            (valueChange)="hubLoadingForm.get('mode')?.setValue($event); hubLoadingForm.get('vehicleType')?.reset(); onModeChange({ value: $event })">
+          </app-lazy-dropdown>
           <div class="error-message" *ngIf="hubLoadingForm.get('mode')?.invalid && hubLoadingForm.get('mode')?.touched">
             {{ t('errorMessages.transportModeRequired', 'Transport Mode is required') }}
           </div>
