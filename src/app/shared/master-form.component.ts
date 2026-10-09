@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DynamicFormComponent } from './dynamic-form/dynamic-form.component';
+import { DynamicFormV2Component } from './dynamic';
 import { MasterFieldConfigService } from './services/master-field-config.service';
 import { MasterApiService } from './services/master-api.service';
 import { UtilityService } from '../layout/service/utility.service';
@@ -8,36 +9,65 @@ import { Observable } from 'rxjs';
 import { environment } from 'src/environment/environment';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import { DRIVER_COUNSELLING_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, VEHICLE_DAILY_KILOMETER_ENDPOINTS } from '@/apiEndPoint';
+import { MasterDetailConfigService } from './services/master-detail-config.service';
+
+export const NEW_DYNAMIC_MASTERS: string[] = ['country'];
 
 @Component({
   selector: 'app-master-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, DynamicFormComponent],
+  imports: [CommonModule, DynamicFormComponent, DynamicFormV2Component],
   // providers: [MasterFieldConfigService],
   template: `
-    <app-dynamic-form
-      *ngIf="isAddMode||showPage"
-      [fields]="fields"
-      [initialValue]="initialValue"
-      [submitLabel]="submitLabel"
-      [returnUrl]="returnUrl"
-      [master]="master"
-      [isAddMode]="isAddMode"
-      [isEditMode]="!isAddMode && !viewOnly"
-      [isViewMode]="viewOnly"
-      [showSubmitButton]="showSubmitButton"
-      [viewOnly]="viewOnly"
-      (formSubmit)="formSubmit($event)"
-      (formSaveAndStay)="onFormSaveAndStay($event)"
-      (formCancel)="formCancel()"
-      (submitConfirmed)="onSubmitConfirmed($event)"
-    ></app-dynamic-form>
+    <ng-container *ngIf="isAddMode || showPage">
+      <app-dynamic-form-v2
+        *ngIf="isNewDynamicMaster(); else legacyDynamicForm"
+        [fields]="fields"
+        [initialValue]="initialValue"
+        [submitLabel]="submitLabel"
+        [returnUrl]="returnUrl"
+        [master]="master"
+        [isAddMode]="isAddMode"
+        [isEditMode]="!isAddMode && !viewOnly"
+        [isViewMode]="viewOnly"
+        [showSubmitButton]="showSubmitButton"
+        [viewOnly]="viewOnly"
+        (formSubmit)="formSubmit($event)"
+        (formSaveAndStay)="onFormSaveAndStay($event)"
+        (formCancel)="formCancel()"
+        (submitConfirmed)="onSubmitConfirmed($event)"
+      ></app-dynamic-form-v2>
+
+      <ng-template #legacyDynamicForm>
+        <app-dynamic-form
+          [fields]="fields"
+          [initialValue]="initialValue"
+          [submitLabel]="submitLabel"
+          [returnUrl]="returnUrl"
+          [master]="master"
+          [isAddMode]="isAddMode"
+          [isEditMode]="!isAddMode && !viewOnly"
+          [isViewMode]="viewOnly"
+          [showSubmitButton]="showSubmitButton"
+          [viewOnly]="viewOnly"
+          (formSubmit)="formSubmit($event)"
+          (formSaveAndStay)="onFormSaveAndStay($event)"
+          (formCancel)="formCancel()"
+          (submitConfirmed)="onSubmitConfirmed($event)"
+        ></app-dynamic-form>
+      </ng-template>
+    </ng-container>
   `
 })
 export class MasterFormComponent implements OnInit {
   @ViewChild(DynamicFormComponent) dynamicFormRef!: DynamicFormComponent;
+  @ViewChild(DynamicFormV2Component) dynamicFormV2Ref!: DynamicFormV2Component;
+
+  isNewDynamicMaster(): boolean {
+    return NEW_DYNAMIC_MASTERS.includes(this.master);
+  }
+
   fields: any[] = [];
   initialValue: any = {};
   submitLabel = 'Save';
@@ -60,6 +90,7 @@ export class MasterFormComponent implements OnInit {
     private http: HttpClient,
     private configService: MasterFieldConfigService,
     private masterApiService: MasterApiService,
+    private detailConfigService: MasterDetailConfigService,
     private utilityService: UtilityService,
     cdr: ChangeDetectorRef
   ) {
@@ -70,30 +101,37 @@ export class MasterFormComponent implements OnInit {
       this.master = nav.extras.info['master'] || this.masterType;
       const options = nav.extras.info['options'] || {};
       this.fields = this.configService.getFields(this.master) || [];
-      this.initialValue = this.resolveLinkedFields(nav.extras.info['initialValue'] || this.selectedData || {});
-      (this.fields as any[]).forEach((group: any) => {
-        (group.fields as any[]).forEach((field: any) => {
-          const idKey = field.config?.mappingIdKey || 'id';
-          const labelKey = field.options?.optionLabel || 'nameCode';
-          if (field.config?.type === 'multi-select') {
-            this.initialValue = this.handleMultiSelect(
-              this.initialValue,
-              field.name,
-              idKey,
-              labelKey
-            );
-          }
+      const incomingInitialValue = nav.extras.info['initialValue'] || this.selectedData || {};
+      const hasId = !!(incomingInitialValue && incomingInitialValue.id);
+
+      if (this.isNewDynamicMaster()) {
+        this.initialValue = hasId ? { id: incomingInitialValue.id } : {};
+      } else {
+        this.initialValue = this.resolveLinkedFields(incomingInitialValue);
+        (this.fields as any[]).forEach((group: any) => {
+          (group.fields as any[]).forEach((field: any) => {
+            const idKey = field.config?.mappingIdKey || 'id';
+            const labelKey = field.options?.optionLabel || 'nameCode';
+            if (field.config?.type === 'multi-select') {
+              this.initialValue = this.handleMultiSelect(
+                this.initialValue,
+                field.name,
+                idKey,
+                labelKey
+              );
+            }
+          });
         });
-      });
+      }
+
       this.returnUrl = nav.extras.info['returnUrl'] || this.fromUrl || '/dashboards';
       this.viewOnly = !!nav.extras.info['viewOnly'] || this.isReadOnly;
-      const hasId = !!(this.initialValue && this.initialValue.id);
       const action = hasId ? 'Update' : 'Save';
       this.isAddMode = !hasId;
       this.submitLabel = `${action}`;
       this.showSubmitButton = !!options.showSubmitButton;
-      const master = this.masterConfig[this.master] || {};
-      if (Object.keys(master).length) this.getMasterData(master);
+      const master = this.detailConfigService.getConfig(this.master);
+      if (master) this.getMasterData(master);
     } else {
       // Handle direct URL access - extract master from URL path
       const urlSegments = this.router.url.split('/');
@@ -129,12 +167,16 @@ export class MasterFormComponent implements OnInit {
     if (this.selectedData?.id) {
       this.master = this.masterType;
       this.fields = this.configService.getFields(this.master) || [];
-      this.initialValue = this.resolveLinkedFields(this.selectedData || {});
+      if (this.isNewDynamicMaster()) {
+        this.initialValue = { id: this.selectedData.id };
+      } else {
+        this.initialValue = this.resolveLinkedFields(this.selectedData || {});
+      }
       this.returnUrl = this.fromUrl || '/dashboards';
       this.viewOnly = this.isReadOnly;
-      const master = this.masterConfig[this.master] || {};
+      const master = this.detailConfigService.getConfig(this.master);
       this.returnUrl = this.fromUrl || this.returnUrl;
-      if (Object.keys(master).length) this.getMasterData(master);
+      if (master) this.getMasterData(master);
     }
 
     this.cdr.markForCheck();
@@ -200,605 +242,6 @@ export class MasterFormComponent implements OnInit {
   }
 
 
-  masterConfig: any = {
-    'ai-document-type': {
-      endpoint: 'aiDocumentType/details-documentType'
-    },
-    'item': {
-      endpoint: 'item/details-item',
-      payload: {
-        include: {
-          oem: {
-            select: {
-              nameCode: true
-            }
-          },
-          goodsService: {
-            select: {
-              codeValue: true
-            }
-          },
-          itemType: {
-            select: {
-              codeValue: true
-            }
-          },
-          purpose: {
-            select: {
-              codeValue: true
-            }
-          },
-          workGroup: {
-            select: {
-              id: true,
-              itemWorkGroup: {
-                select: {
-                  id: true,
-                  codeValue: true
-                }
-              }
-            }
-          },
-          workSubGroup: { select: { itemWorkSubGroup: { select: { codeValue: true } } } },
-          itemGroup: {
-            select: {
-              nameCode: true
-            }
-          },
-          itemSubGroup: {
-            select: {
-              nameCode: true
-            }
-          },
-          invTrackingMethod: {
-            select: {
-              codeValue: true
-            }
-          },
-          assetType: {
-            select: {
-              codeValue: true
-            }
-          },
-          fsnCategory: {
-            select: {
-              codeValue: true
-            }
-          },
-          depreciationMethod: {
-            select: {
-              codeValue: true
-            }
-          },
-          hsnSacCode: {
-            "select": {
-              "hsnSacCode": true
-            }
-          },
-          "usedInItemCode": {
-            "select": {
-              "nameCode": true
-            }
-          }
-        }
-      }
-    },
-    'tripExpense': {
-      endpoint: 'tripExpenseRequest/details-tripExpenseRequest',
-      payload: {
-        include: {
-          trip: true
-        }
-      }
-    },
-    'rfq': {
-      endpoint: 'rfq/details-rfq',
-      payload: {
-        include: {
-          status: { select: { codeValue: true } },
-          department: { select: { nameCode: true } },
-          itemGroup: { select: { nameCode: true } },
-          deliveryLocation: { select: { nameCode: true } },
-          prRfqLinks: {
-            include: {
-              pr: {
-                select: { prNumber: true }
-              }
-            }
-          },
-          rfqSupplier: {
-            include: {
-              rfqResponse: true,
-              vendor: { select: { nameCode: true, name: true, address1: true } }
-            }
-          },
-          rfqItem: {
-            include: {
-              itemSubGroup: { select: { nameCode: true } },
-              item: {
-                select: {
-                  nameCode: true,
-                  hsnSacCode: true,
-                }
-              }
-            }
-          }
-        },
-      }
-    },
-    'po': {
-      endpoint: 'po/details-po',
-      payload: {
-        include: {
-          branch: { select: { nameCode: true } },
-          deliveryStore: { select: { storeName: true } },
-          vendor: { select: { nameCode: true } },
-          itemNature: { select: { codeValue: true } },
-          itemGroup: { select: { nameCode: true } },
-          paymentTerm: { select: { name: true } },
-          paymentMode: { select: { codeValue: true } },
-          deliveryMode: { select: { codeValue: true } },
-          status: { select: { codeValue: true } },
-          poPaymentStatus: { select: { codeValue: true } },
-          PODetails: {
-            include: {
-              lineStatus: { select: { codeValue: true } },
-              itemSubGroup: { select: { nameCode: true } },
-              item: {
-                select: {
-                  nameCode: true,
-                  hsnSacCode: true,
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    'vendor': {
-      endpoint: 'vendor/details-vendor',
-      payload: {
-        include: {
-          company: { select: { nameCode: true } },
-          postalCode: { select: { code: true } },
-          state: { select: { nameCode: true } },
-          city: { select: { name: true } },
-          country: { select: { nameCode: true } },
-          vendorTypes: {
-            include: {
-              type: { select: { codeValue: true } }
-            }
-          },
-          associatedBranches: {
-            include: { branch: { select: { nameCode: true } } }
-          },
-          status: { select: { codeValue: true } },
-          vendorRating: { select: { codeValue: true } },
-          vendorBranches: {
-            include: {
-              state: { select: { nameCode: true } },
-            }
-          },
-          bankDetails: {
-            include: {
-              bankName: { select: { codeValue: true } }
-            }
-          }
-        }
-      }
-    },
-    'mechanic': {
-      endpoint: 'mechanicMaster/details-mechanicMaster',
-      payload: {
-        include: {
-          workGroup: {
-            select: {
-              id: true,
-              description: true,
-              itemWorkGroup: { select: { id: true, codeValue: true } }
-            }
-          },
-          skillMatrix: {
-            select: {
-              id: true,
-              skillLevel: { select: { id: true, codeValue: true } },
-              workSubGroup: {
-                select: {
-                  id: true,
-                  itemWorkSubGroup: { select: { id: true, codeValue: true } }
-                }
-              },
-              fromDate: true,
-              toDate: true
-            }
-          },
-          employee: { select: { id: true, nameCode: true } }
-        }
-      },
-      responseTransform: (data: any) => {
-        if (data) {
-          if (data.workGroup) {
-            data.workGroupId = data.workGroup.id;
-            data.workGroupIdOptions = [{
-              id: data.workGroup.id,
-              displayLabel: data.workGroup.description || data.workGroup.itemWorkGroup?.codeValue || ''
-            }];
-          }
-          if (Array.isArray(data.skillMatrix)) {
-            data.skillMatrix.forEach((item: any) => {
-              if (item.workSubGroup) {
-                item.workSubGroupId = item.workSubGroup.id;
-                item.workSubGroupIdOptions = [{
-                  id: item.workSubGroup.id,
-                  codeValue: item.workSubGroup.itemWorkSubGroup?.codeValue
-                }];
-              }
-            });
-          }
-        }
-        return data;
-      }
-    },
-    'work-item-skill-mapping': {
-      endpoint: 'workItemSkillMapping/details-workItemSkillMapping',
-      payload: {
-        "include": {
-          "workGroup": {
-            "select": {
-              "itemWorkGroup": {
-                "select": {
-                  "moduleName": true,
-                  "codeType": true,
-                  "codeValue": true,
-                  "description": true
-                }
-              }
-            }
-          },
-          "maintenanceWorkItems": {
-            "select": {
-              "workItemDescription": true,
-              "workSubGroup": {
-                "select": {
-                  "id": true,
-                  "itemWorkSubGroup": true
-                }
-              },
-              "workItem": {
-                "select": {
-                  "id": true,
-                  "itemId": true,
-                  "itemCode": true,
-                  "itemName": true,
-                  "nameCode": true
-                }
-              },
-              "skills": {
-                "select": {
-                  "skill": {
-                    "select": {
-                      "codeValue": true,
-                      "id": true
-                    }
-                  }
-                }
-              },
-              "maintenanceWorkGroup": true
-            }
-          }
-        }
-      },
-      responseTransform: (data: any) => {
-        if (data && Array.isArray(data.maintenanceWorkItems)) {
-          data.maintenanceWorkItems.forEach((item: any) => {
-            if (item.workSubGroup) {
-              item.workSubGroupId = item.workSubGroup.id;
-              item.workSubGroupIdOptions = [{
-                id: item.workSubGroup.id,
-                codeValue: item.workSubGroup.itemWorkSubGroup?.codeValue
-              }];
-            }
-            if (item.workItem) {
-              item.workItemId = item.workItem.id;
-              item.workItemIdOptions = [{
-                id: item.workItem.id,
-                nameCode: item.workItem.nameCode || item.workItem.itemCode || item.workItem.itemName
-              }];
-            }
-            if (item.skills && Array.isArray(item.skills)) {
-              item.skills = item.skills.map((s: any) => ({
-                id: s.skill?.id,
-                codeValue: s.skill?.codeValue
-              }));
-            }
-          });
-        }
-        return data;
-      }
-    },
-    'preventive-schedule': {
-      endpoint: 'pmScheduleHeader/details-pmScheduleHeader',
-      payload: {
-        include: {
-          details: {
-            select: {
-              workItem: true,
-              workGroup: {
-                select: {
-                  id: true,
-                  itemWorkSubGroup: {
-                    select: { id: true, codeValue: true }
-                  }
-                }
-              },
-              everyRunKm: true,
-              periodDays: true,
-              mandatory: true
-            },
-          }
-        }
-      },
-      responseTransform: (data: any) => {
-        if (data && Array.isArray(data.details)) {
-          data.details.forEach((item: any) => {
-            if (item.workGroup) {
-              item.workGroupId = item.workGroup.id;
-              item.workGroupIdOptions = [{
-                id: item.workGroup.id,
-                codeValue: item.workGroup.itemWorkSubGroup?.codeValue || ''
-              }];
-            }
-            if (item.workItem) {
-              item.workItemId = item.workItem.id;
-              item.workItemIdOptions = [{
-                id: item.workItem.id,
-                nameCode: item.workItem.nameCode || item.workItem.itemName || item.workItem.itemCode || ''
-              }];
-            }
-          });
-        }
-        return data;
-      }
-    },
-    'orm': {
-      endpoint: 'onRoadMaintenance/details-onRoadMaintenance',
-
-      payload: {
-        "include": {
-          nearestCity: { "select": { "id": true, "nameCode": true } },
-          "attachments": true,
-          "parts": {
-            "select": {
-              "qty": true,
-              "itemSubGroup": {
-                "select": {
-                  "nameCode": true,
-                  "id": true
-                }
-              },
-              "itemGroup": {
-                "select": {
-                  "nameCode": true,
-                  "id": true
-                }
-              },
-              "item": {
-                "select": {
-                  "nameCode": true,
-                  "id": true
-                }
-              },
-              "oldPartsRequired": true
-            }
-          },
-          "ormNature": {
-            "select": {
-              "codeValue": true
-            }
-          },
-          "ormType": {
-            "select": {
-              "codeValue": true
-            }
-          },
-          "vehicle": {
-            "select": {
-              "fleetTraffic": {
-                "select": {
-                  "fleetTrafficName": true,
-                  "fleetSupervisor": true,
-                  "email": true
-                }
-              }
-            }
-          },
-          "driver": {
-            "select": {
-              "id": true,
-              "name": true,
-              "code": true,
-              "nameCode": true
-            }
-          },
-          "workGroup": {
-            "select": {
-              "id": true,
-              "itemWorkSubGroup": {
-                "select": {
-                  "id": true,
-                  "codeValue": true,
-                  "codeType": true
-                }
-              }
-            }
-          }
-        }
-      },
-      responseTransform: (data: any) => {
-        if (data) {
-          if (data.workGroup) {
-            data.workGroupId = data.workGroup.id;
-            data.workGroupIdOptions = [{
-              id: data.workGroup.id,
-              codeValue: data.workGroup.itemWorkSubGroup?.codeValue || ''
-            }];
-          } else if (data.jobGroup) {
-            data.workGroupId = data.jobGroup.id;
-            data.workGroupIdOptions = [{
-              id: data.jobGroup.id,
-              codeValue: data.jobGroup.codeValue || ''
-            }];
-          }
-          if (data.workItem) {
-            data.workItemId = data.workItem.id;
-            data.workItemIdOptions = [{
-              id: data.workItem.id,
-              nameCode: data.workItem.nameCode || data.workItem.itemName || data.workItem.itemCode || ''
-            }];
-          }
-          if (data.nearestCity) {
-            data.nearestCityId = data.nearestCity.id;
-            data.nearestCityIdOptions = [{
-              id: data.nearestCity.id,
-              name: data.nearestCity.name || ''
-            }];
-          }
-        }
-        return data;
-      }
-    },
-    'vehicle': {
-      endpoint: 'vehicle/details-vehicle',
-      payload: {
-        include: {
-          vehicleStatus: { select: { codeValue: true } },
-          vehicleType: { select: { vehicleType: true } },
-          segment: { select: { codeValue: true } },
-          fleetTraffic: { select: { fleetTrafficName: true } },
-          controllingLocation: { select: { nameCode: true } },
-          vendor: { select: { id: true, nameCode: true } },
-          company: { select: { id: true, nameCode: true } },
-          documents: true,
-          currentTyres: true,
-          gpsDevices: {
-            include: {
-              vendor: { select: { nameCode: true } }
-            }
-          },
-          insurances: {
-            include: {
-              insuranceVendor: { select: { nameCode: true } },
-              claimStatus: { select: { codeValue: true } },
-              insuranceType: { select: { codeValue: true } }
-            }
-          },
-          ownershipHistories: true,
-          preferredCustomers: {
-            include: {
-              customer: { select: { nameCode: true } }
-            }
-          }
-        }
-      }
-    },
-    'item-work-group': {
-      endpoint: 'itemWorkGroup/details-itemWorkGroup',
-      payload: {
-        include: {}
-      }
-    },
-    'driverCounselling': {
-      endpoint: DRIVER_COUNSELLING_ENDPOINTS.GET_DETAIL,
-      payload: {
-        include: {
-          vehicle: { select: { vehicleNumber: true } },
-          docType: { select: { codeValue: true } },
-          driver: { select: { nameCode: true } },
-          documents: true
-        }
-      }
-    },
-    'driver': {
-      endpoint: DRIVER_MASTER_ENDPOINTS.GET_DETAIL,
-      payload: {
-        include: {
-          tempCity: { select: { name: true } },
-          tempCountry: { select: { name: true } },
-          tempState: { select: { name: true } },
-          tempPincode: { select: { code: true } },
-          permCity: { select: { name: true } },
-          permCountry: { select: { name: true } },
-          permState: { select: { name: true } },
-          permPincode: { select: { code: true } },
-          status: { select: { codeValue: true } },
-          vehicleMaster: { select: { vehicleNumber: true } },
-          licenseType: { select: { codeValue: true } },
-          employmentType: { select: { codeValue: true } },
-          documents: true
-        }
-      }
-    },
-    'skill': {
-      endpoint: 'skillMaster/details-skillMaster',
-      payload: {
-        include: {
-          "workGroup": {
-            "include": {
-              "itemWorkGroup": true
-            }
-          },
-          details: {
-            include: {
-              workSubGroup: {
-                include: {
-                  itemWorkSubGroup: true
-                }
-              },
-              skillSets: {
-                include: {
-                  skillSet: true
-                }
-              }
-            }
-          }
-        }
-      },
-      responseTransform: (data: any) => {
-        if (data) {
-          if (data.workGroup) {
-            data.workGroupIdOptions = [{
-              id: data.workGroup.id,
-              displayLabel: data.workGroup.description || data.workGroup.itemWorkGroup?.codeValue || '',
-              description: data.workGroup.description,
-              itemWorkGroup: data.workGroup.itemWorkGroup
-            }];
-          }
-          if (Array.isArray(data.details)) {
-            data.details.forEach((detail: any) => {
-              if (detail.workSubGroup) {
-                detail.workSubGroup = {
-                  id: detail.workSubGroup.id,
-                  codeValue: detail.workSubGroup.itemWorkSubGroup?.codeValue || '',
-                  codeType: detail.workSubGroup.itemWorkSubGroup?.codeType || ''
-                };
-              }
-              if (Array.isArray(detail.skillSets)) {
-                detail.skillSets = detail.skillSets.map((ss: any) => ({
-                  id: ss.skillSetId,
-                  skillSetId: ss.skillSetId,
-                  codeValue: ss.skillSet?.codeValue || '',
-                  codeType: ss.skillSet?.codeType || 'SkillSet'
-                }));
-              }
-            });
-          }
-        }
-        return data;
-      }
-    }
-
-  };
-
   getMasterData(master: any) {
     this.showPage = false;
     const id = this.initialValue?.id;
@@ -833,6 +276,9 @@ export class MasterFormComponent implements OnInit {
       },
       error: (err) => {
         console.error(`Error fetching master data`, err);
+        if (this.isNewDynamicMaster()) {
+          this.initialValue = {};
+        }
         this.showPage = true;
         this.cdr.markForCheck();
       }
@@ -853,6 +299,7 @@ export class MasterFormComponent implements OnInit {
       next: (res: any) => {
         this.isSubmitting = false;
         this.dynamicFormRef?.onReset();
+        this.dynamicFormV2Ref?.onReset();
         this.cdr.markForCheck();
       },
       error: (err: any) => {
