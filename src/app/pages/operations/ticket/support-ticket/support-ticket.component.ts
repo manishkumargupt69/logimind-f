@@ -21,6 +21,7 @@ import { AdminService } from '@/pages/masterData/admin/admin.service';
 import { ListStateService } from '@/shared/services/list-state.service';
 import { TicketService } from '../ticket.service';
 import { ConfigurationService } from '@/pages/masterData/configuration/configuration.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-support-ticket',
@@ -56,6 +57,8 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   private adminService = inject(AdminService);
   private fb = inject(FormBuilder);
   private listStateService = inject(ListStateService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   private readonly FILTER_STATE_KEY = 'SUPPORT-TICKET::status-filter';
 
@@ -295,7 +298,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
       try {
         sessionStorage.setItem('ticket_grid_selected_id_support', selected.id);
         sessionStorage.setItem('ticket_grid_selected_id_last', selected.id);
-      } catch {}
+      } catch { }
     }
     this.router.navigate(['/operations/ticket/support-ticket/support-ticket-form'], {
       state: { row: selected, returnUrl: this.router.url }
@@ -315,7 +318,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
       try {
         sessionStorage.setItem('ticket_grid_selected_id_support', selected.id);
         sessionStorage.setItem('ticket_grid_selected_id_last', selected.id);
-      } catch {}
+      } catch { }
     }
     this.router.navigate(['/operations/ticket/support-ticket/support-ticket-form'], {
       state: { row: selected, viewOnly: true, returnUrl: this.router.url }
@@ -484,12 +487,12 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   confirmDelete(ids: string | string[]) {
     const idArray = Array.isArray(ids) ? ids : [ids];
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one support ticket to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} support ticket(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.ticketService.deleteSupportTicket(idArray).subscribe({

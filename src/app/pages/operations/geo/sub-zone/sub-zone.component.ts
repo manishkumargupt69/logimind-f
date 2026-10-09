@@ -10,6 +10,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { GeoService } from '../geo.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-sub-zone',
@@ -29,7 +30,9 @@ export class SubZoneComponent implements OnDestroy {
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
-  private commonfunctionservice = inject(CommonFunctionService)
+  private commonfunctionservice = inject(CommonFunctionService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -182,13 +185,19 @@ export class SubZoneComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one subzone to delete.');
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
+      );
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} subzone(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t(
+        'dialogs.confirmDeleteRecords',
+        'Are you sure you want to delete {count} record(s)?',
+        { count: idArray.length }
+      ),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.geoService.deleteSubZone(idArray).subscribe({

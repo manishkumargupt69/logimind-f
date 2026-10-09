@@ -122,19 +122,20 @@ export class ExternalJobSheetManagmentComponent implements OnInit {
   onDeleteAction(item: any): void {
     const selected = Array.isArray(item) ? item : [item];
     const ids = selected.map((i: any) => (typeof i === 'string' ? i : i?.id)).filter(Boolean);
-    if (!ids.length) return;
+    if (!ids.length) {
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
+      return;
+    }
 
     this.confirmationService.confirm({
-      message: this.t('dialogs.confirmDeleteRecords', `Are you sure you want to delete ${ids.length} record(s)?`),
-      header: this.t('dialogs.confirmDeletion', 'Confirm Deletion'),
+      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: ids.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         forkJoin(ids.map((id: string) => this.service.delete(id))).subscribe({
           next: () => {
-            this.utilityService.showSuccess(this.t('successMessages.recordDeleted', 'Deleted successfully.'));
             this.getData(this.lastPayload);
-          },
-          error: () => this.utilityService.showError(this.t('errorMessages.deleteFailed', 'Failed to delete.'))
+          }
         });
       }
     });

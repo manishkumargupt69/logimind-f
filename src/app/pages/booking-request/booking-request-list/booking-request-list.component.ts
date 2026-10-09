@@ -318,23 +318,19 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneBr', 'Please select at least one BR to delete.'));
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.t('dialogs.deleteConfirmationMessage', `Are you sure you want to delete ${idArray.length} Br(s)?`),
+      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: idArray.length }),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.bookingService.deleteBooking(idArray).subscribe({
-          next: (response: any) => {
+          next: () => {
             this.getData(this.lastPayload);
-            this.utilityService.showSuccess(response?.message || 'BR(s) deleted successfully.');
           },
-          error: (err) => {
-            this.utilityService.showError(err?.error?.message || 'Failed to delete BR(s). Please try again.');
-          }
         });
       },
     });

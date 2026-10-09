@@ -274,17 +274,13 @@ export class SubDocumentFormComponent implements OnInit, AfterViewInit {
     }
     
     this.confirmationService.confirm({
-      message: this.t('dialogs.deleteSubDocumentConfirmMessage', 'Are you sure you want to delete this sub document?'),
-      header: this.t('dialogs.confirmDelete', 'Confirm Delete'),
+      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: 1 }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.aiService.deleteAiSubDocumentType(doc.id).subscribe({
           next: () => {
-            this.utilityService.showSuccess(this.t('info.subDocumentDeletedSuccess', 'Sub Document deleted successfully.'));
             this.subDocuments = this.subDocuments.filter(d => d !== doc);
-          },
-          error: (err) => {
-             this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToDeleteSubDocument', 'Failed to delete sub document.'));
           }
         });
       }

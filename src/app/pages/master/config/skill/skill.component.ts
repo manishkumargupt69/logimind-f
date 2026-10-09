@@ -256,12 +256,18 @@ export class SkillComponent implements OnInit, OnDestroy {
         const idArray = Array.isArray(item) ? item.map((row: any) => row.id || row).filter((id: any) => !!id) : typeof item === 'string' ? [item] : item && typeof item === 'object' && item.id ? [item.id] : [];
 
         if (idArray.length === 0) {
-            this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneSkillToDelete', 'Please select at least one skill to delete.'));
+            this.utilityService.showWarn(
+                this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
+            );
             return;
         }
 
         this.confirmationService.confirm({
-            message: this.t('dialogs.confirmDeleteSkills', 'Are you sure you want to delete {count} skill(s)?', { count: idArray.length }),
+            message: this.t(
+                'dialogs.confirmDeleteRecords',
+                'Are you sure you want to delete {count} record(s)?',
+                { count: idArray.length }
+            ),
             header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
             icon: 'pi pi-exclamation-triangle',
             accept: () => {

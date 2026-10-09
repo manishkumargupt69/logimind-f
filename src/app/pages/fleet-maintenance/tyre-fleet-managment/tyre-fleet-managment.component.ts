@@ -175,28 +175,24 @@ export class TyreFleetManagmentComponent implements OnInit {
     if (!item) return;
     const selected = Array.isArray(item) ? item : [item];
     const ids = selected.map((i) => (typeof i === 'string' ? i : i?.id)).filter(Boolean);
-    if (ids.length === 0) return;
+    if (ids.length === 0) {
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
+      return;
+    }
 
     this.confirmationService.confirm({
       message: this.t(
-        'dialogs.confirmDeleteOrderBills',
-        `Are you sure you want to delete the selected order bill(s)?`
+        'dialogs.confirmDeleteRecords',
+        'Are you sure you want to delete {count} record(s)?',
+        { count: ids.length }
       ),
-      header: this.t('dialogs.confirmDeletion', 'Confirm Deletion'),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         const deleteCalls = ids.map((id) => this.tyreFleetService.deleteOrderBill(id));
         forkJoin(deleteCalls).subscribe({
           next: () => {
-            this.utilityService.showSuccess(
-              this.t('info.deleteOrderBillSuccess', 'Order bill(s) deleted successfully')
-            );
             this.getData(this.lastPayload);
-          },
-          error: () => {
-            this.utilityService.showError(
-              this.t('info.deleteOrderBillError', 'Failed to delete order bill(s)')
-            );
           },
         });
       },
