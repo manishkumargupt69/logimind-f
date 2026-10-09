@@ -217,25 +217,23 @@ export class FormConfigComponent implements OnInit, OnDestroy {
 
     if (!idArray.length) {
       this.utilityService.showWarn(
-        this.t('errorMessages.selectRowToDelete', 'Please select at least one row to delete.')
+        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
       );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.t('dialogs.deleteConfirmationMessage', 'Are you sure you want to delete this form configuration?'),
+      message: this.t(
+        'dialogs.confirmDeleteRecords',
+        'Are you sure you want to delete {count} record(s)?',
+        { count: idArray.length }
+      ),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.formConfigService.delete(idArray).pipe(takeUntil(this.destroy$)).subscribe({
           next: () => {
-            this.utilityService.showSuccess(
-              this.t('messages.deletedSuccessfully', 'Deleted successfully')
-            );
             this.getData();
-          },
-          error: (error) => {
-            this.utilityService.showError(error?.error?.message || error?.message);
           }
         });
       }

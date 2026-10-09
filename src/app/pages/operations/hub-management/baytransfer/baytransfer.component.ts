@@ -8,6 +8,7 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { Subject } from 'rxjs';
 import { RoleManagementService } from '@/shared/services/role-management.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { HubManagementService } from '../hub.service';
 
 @Component({
@@ -28,6 +29,8 @@ export class BayTransferListComponent implements OnDestroy {
   private formEvents = inject(MasterFormEventsService);
   private configService = inject(MasterFieldConfigService);
   private roleManagementService = inject(RoleManagementService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
 
   rowData: any[] = [];
@@ -132,23 +135,18 @@ export class BayTransferListComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn('Please select at least one bay transfer to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${idArray.length} bay transfer(s)?`,
-      header: 'Delete Confirmation',
+      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: idArray.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.hubService?.deleteBaytransfer(idArray)?.subscribe({
           next: () => {
-            this.utilityService?.showSuccess('Bay transfer(s) deleted successfully.');
             this.getData(this.lastPayload);
-          },
-          error: (err: any) => {
-            console.error('Delete API error:', err);
-            this.utilityService.showError(err?.error?.message || 'Error deleting bay transfer(s).');
           },
         });
       },

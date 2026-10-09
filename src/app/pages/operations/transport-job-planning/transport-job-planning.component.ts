@@ -293,7 +293,8 @@ export class TransportJobPlanningComponent implements OnInit {
       sortBy: 'vehicleNumber',
       sortOrder: 'asc',
       include: {
-        drivers: { select: { id: true, nameCode: true } }
+        drivers: { select: { id: true, nameCode: true } },
+        vehicleType:{ select: { id: true, vehicleType: true, capacity: true, capacityUom: true } }
       },
       ...(this.vehicleOwnershipType ? { filters: { ownershipType: this.vehicleOwnershipType } } : {})
     };
@@ -307,7 +308,7 @@ export class TransportJobPlanningComponent implements OnInit {
       sortOrder: 'asc',
       filters: { vehicle: { ownershipType: 'Own' }, status: { codeValue: 'Created' } },
       include: {
-        vehicle: { select: { vehicleNumber: true, id: true } },
+        vehicle: { select: { vehicleNumber: true, id: true, vehicleType:{ select: { id: true, vehicleType: true,capacity: true, capacityUom: true } } } },
         driver: { select: { nameCode: true, id: true } },
         status: { select: { codeValue: true, id: true } },
         branch: { select: { nameCode: true, id: true } }
@@ -386,11 +387,6 @@ export class TransportJobPlanningComponent implements OnInit {
   toggleFilter() {
     this.isFilterVisible.update(value => !value);
   }
-
-  modeOptions = [
-    { label: this.t('label.air', 'Air'), value: 'Air' },
-    { label: this.t('label.road', 'Road'), value: 'Road' },
-  ];
 
   legBehaviourOptions = [
     { label: this.t('label.pickup', 'Pickup'), value: 'Pickup' },
@@ -481,6 +477,7 @@ export class TransportJobPlanningComponent implements OnInit {
   selectedSourceObject: any = null;
   selectedDestinationObject: any = null;
   selectedOwnershipOption: any = null;
+  selectedTransportModeOption: any = null;
   selectedVehicleTypeOption: any = null;
   selectedVehicleOption: any = null;
   selectedDriverOption: any = null;
@@ -742,6 +739,15 @@ export class TransportJobPlanningComponent implements OnInit {
     this.hubLoadingForm.patchValue({ vehicleId: null, driverId: null, settlementId: null });
   }
 
+  onTransportModeOptionSelect(option: any): void {
+    if (option) {
+      const selectedData = option.data || option;
+      this.selectedTransportModeOption = { id: selectedData.id, codeValue: selectedData.codeValue };
+    } else {
+      this.selectedTransportModeOption = null;
+    }
+  }
+
   onOwnershipTypeFilter(event: any): void {
     this.loadownershipType(event?.filter ?? '');
   }
@@ -868,6 +874,8 @@ export class TransportJobPlanningComponent implements OnInit {
       driverId: driverId || null,
       settlementId: this.vehicleOwnershipType === 'Own' ? selectedVehicle?.id : null
     });
+
+    selectedVehicle.vehicleType = selectedVehicle?.vehicle?.vehicleType || selectedVehicle?.vehicleType|| null;
 
     if (selectedVehicle?.vehicleType) {
       const vType = selectedVehicle.vehicleType;
@@ -1133,6 +1141,8 @@ export class TransportJobPlanningComponent implements OnInit {
     this.vehicleOwnershipType = ownershipLabel || this.vehicleOwnershipType;
 
     this.selectedOwnershipOption = ownershipValue ? { id: ownershipValue, codeValue: ownershipLabel } : null;
+    const prefillMode = tripData?.transportMode || tripData?.mode;
+    this.selectedTransportModeOption = prefillMode ? { codeValue: prefillMode } : null;
     this.selectedVehicleTypeOption = vehicleTypeValue ? { id: vehicleTypeValue, vehicleType: vehicleTypeLabel } : null;
     if (vehicleValue) {
       const vVal = vehicleValue;
@@ -1518,6 +1528,7 @@ export class TransportJobPlanningComponent implements OnInit {
     this.vehicleOptions = [];
     this.driverOptions = [];
     this.selectedOwnershipOption = null;
+    this.selectedTransportModeOption = null;
     this.selectedVehicleTypeOption = null;
     this.selectedVehicleOption = null;
     this.selectedDriverOption = null;

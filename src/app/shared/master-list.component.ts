@@ -188,208 +188,211 @@ export class HtmlTooltipComponent {
   <!-- Toolbar -->
   <div class="master-list-toolbar">
 
-    <app-action-toolbar
-      *ngIf="showActionToolbar"
-      [showAdd]="showAdd"
-      [showEdit]="showEdit"
-      [showDelete]="showDelete"
-      [showView]="showView"
-      [showAddLabel]="showAddLabel"
-      [showEditLabel]="showEditLabel"
-      [showDeleteLabel]="showDeleteLabel"
-      [showViewLabel]="showViewLabel"
-      [enableAdd]="true"
-      [enableView]="enableView"
-     
-      [enableDelete]="selectedRow"
-      [enableCustomize]="!isReadOnlySettings"
-      [showCustomize]="isOwner"
-      [showClearFilters]="true"
-      [enableClearFilters]="true"
-      [enableEdit]="enableEdit"
-      [showAddRfq]="showAddRfq"
-      [enableAddRfq]="enableAddRfq"
-      (addRfq)="addRfq.emit()"
-      [showAddPo]="showAddPo"
-      [enableAddPo]="enableAddPo"
-      (addPo)="addPo.emit()"
-  [showAddApproval]="tableKey === 'APPROVAL' ? showAddApproval : false"
-  [enableAddApproval]="tableKey === 'APPROVAL' ? enableAddApproval : false"
-  (addApproval)="addApproval.emit()"
-  [showAddCodeType]="showAddCodeType"
-  [enableAddCodeType]="showAddCodeType"
-      [showDispatch]="tableKey === 'PENDING-DISPATCH' || tableKey === 'REPAIR-ORDER'"
-      [showReceive]="tableKey === 'ISTN-RECEIVE' "
-      [enableDispatch]="(tableKey === 'PENDING-DISPATCH' || tableKey === 'REPAIR-ORDER') ? (tableKey === 'REPAIR-ORDER' ? !!selectedRow : enableDispatch) : !!selectedRow"
-      [enableReceive]="tableKey === 'ISTN-RECEIVE' ? enableReceive : !!selectedRow"
-      [showRetry]="tableKey === 'NOTIFICATION'"
-      [enableRetry]="enableRetry"
-      (retry)="onRetryClicked()"
-      (add)="add.emit()"
+    <div class="master-list-actions-bar" *ngIf="showActionToolbar || approvalHistoryConfig || printConfig">
+      <app-action-toolbar
+        *ngIf="showActionToolbar"
+        [showAdd]="showAdd"
+        [showEdit]="showEdit"
+        [showDelete]="showDelete"
+        [showView]="showView"
+        [showAddLabel]="showAddLabel"
+        [showEditLabel]="showEditLabel"
+        [showDeleteLabel]="showDeleteLabel"
+        [showViewLabel]="showViewLabel"
+        [enableAdd]="true"
+        [enableView]="enableView"
+       
+        [enableDelete]="selectedRow"
+        [enableCustomize]="!isReadOnlySettings"
+        [showCustomize]="isOwner"
+        [showClearFilters]="true"
+        [enableClearFilters]="true"
+        [enableEdit]="enableEdit"
+        [showAddRfq]="showAddRfq"
+        [enableAddRfq]="enableAddRfq"
+        (addRfq)="addRfq.emit()"
+        [showAddPo]="showAddPo"
+        [enableAddPo]="enableAddPo"
+        (addPo)="addPo.emit()"
+    [showAddApproval]="tableKey === 'APPROVAL' ? showAddApproval : false"
+    [enableAddApproval]="tableKey === 'APPROVAL' ? enableAddApproval : false"
+    (addApproval)="addApproval.emit()"
+    [showAddCodeType]="showAddCodeType"
+    [enableAddCodeType]="showAddCodeType"
+        [showDispatch]="tableKey === 'PENDING-DISPATCH' || tableKey === 'REPAIR-ORDER'"
+        [showReceive]="tableKey === 'ISTN-RECEIVE' "
+        [enableDispatch]="(tableKey === 'PENDING-DISPATCH' || tableKey === 'REPAIR-ORDER') ? (tableKey === 'REPAIR-ORDER' ? !!selectedRow : enableDispatch) : !!selectedRow"
+        [enableReceive]="tableKey === 'ISTN-RECEIVE' ? enableReceive : !!selectedRow"
+        [showRetry]="tableKey === 'NOTIFICATION'"
+        [enableRetry]="enableRetry"
+        (retry)="onRetryClicked()"
+        (add)="add.emit()"
 
-      [showUpsert]="(tableKey === 'SERVICE' || tableKey === 'JOB' || tableKey === 'JOB-MASTER')  && showUpsert"
-      [enableUpsert]="!!selectedRow"
-      [upsertButtonLabel]="upsertButtonLabel"
-      [upsertButtonIcon]="upsertButtonIcon"
-      (upsert)="upsert.emit(selectedRow)"
+        [showUpsert]="(tableKey === 'SERVICE' || tableKey === 'JOB' || tableKey === 'JOB-MASTER')  && showUpsert"
+        [enableUpsert]="!!selectedRow"
+        [upsertButtonLabel]="upsertButtonLabel"
+        [upsertButtonIcon]="upsertButtonIcon"
+        (upsert)="upsert.emit(selectedRow)"
 
-      [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY' || tableKey === 'CONSIGNMENT-NOTE' || tableKey==='QUESTIONARY-CONFIG'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'FIXED-ASSET'
-      ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL' || tableKey === 'BULK-UPLOAD' || tableKey === 'TRIP-ADVANCE-MASTER' || tableKey === 'TRIP-ADVANCE-REQUEST' || tableKey === 'ITEM_GROUP' || tableKey === 'MATERIAL-AGAINST-JS' || tableKey === 'MATERIAL-AGAINST-JS-PENDING' || tableKey === 'OEM' || tableKey === 'TRIP-BUDGET-ASSIGNMENT'
-      ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP'
-      || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'JOBSHEET-WORK-ITEM' || tableKey === 'JOBSHEET-WORK-REASSIGN' || tableKey === 'VEHICLE' || tableKey === 'JOB-SHEET' 
-      || tableKey === 'TYRE-FLEET-ORDER-BILL' || tableKey === 'PM-SCHEDULE-MASTER' || tableKey === 'TRIPSHEET' || tableKey === 'TYRE' || tableKey === 'VOICE-CALL-LOG' || tableKey === 'AI-DOCUMENT-TYPE' || tableKey === 'WORK-ITEM-SKILL-MAPPING' || tableKey === 'ORM' || tableKey === 'EMPLOYEE')  && button1Show"
-      [button1Label]="button1Label"
-      [button1Icon]="button1Icon"
-      [button1Tooltip]="button1Tooltip"
-      [button1Enable]="button1Enable"
-      (button1Function)="button1Function.emit(selectedRow)"
+        [button1Show]="(tableKey === 'BR-EXECUTION-PLAN'||tableKey==='ON-HAND-INVENTORY' || tableKey === 'CONSIGNMENT-NOTE' || tableKey==='QUESTIONARY-CONFIG'||tableKey === 'TRIP'||tableKey === 'PROCESS'||tableKey === 'VEHICLE_EVENT' || tableKey === 'TRIP' || tableKey === 'API-MODULE' || tableKey === 'FIXED-ASSET'
+        ||tableKey === 'CLIENT' || tableKey === 'UOM' || tableKey === 'AUTO-MAIL' || tableKey === 'BULK-UPLOAD' || tableKey === 'TRIP-ADVANCE-MASTER' || tableKey === 'TRIP-ADVANCE-REQUEST' || tableKey === 'ITEM_GROUP' || tableKey === 'MATERIAL-AGAINST-JS' || tableKey === 'MATERIAL-AGAINST-JS-PENDING' || tableKey === 'OEM' || tableKey === 'TRIP-BUDGET-ASSIGNMENT'
+        ||tableKey === 'EMPTY-TRIP' ||tableKey === 'SUPPORT-TICKET'||tableKey === 'BIDDING_LIST'|| tableKey === 'USER' || tableKey === 'STATUS'||tableKey === 'QUICK-CODE'||tableKey === 'ACCESS-MANAGEMENT'||tableKey === 'VENDOR'||tableKey === 'CITY'|| tableKey === 'MODULE' || tableKey === 'POSTAL-CODE' || tableKey === 'SUBURB' || tableKey === 'ITEM-WORK-GROUP'
+        || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'JOBSHEET-WORK-ITEM' || tableKey === 'JOBSHEET-WORK-REASSIGN' || tableKey === 'VEHICLE' || tableKey === 'JOB-SHEET' 
+        || tableKey === 'TYRE-FLEET-ORDER-BILL' || tableKey === 'PM-SCHEDULE-MASTER' || tableKey === 'TRIPSHEET' || tableKey === 'TYRE' || tableKey === 'VOICE-CALL-LOG' || tableKey === 'AI-DOCUMENT-TYPE' || tableKey === 'WORK-ITEM-SKILL-MAPPING' || tableKey === 'ORM' || tableKey === 'EMPLOYEE')  && button1Show"
+        [button1Label]="button1Label"
+        [button1Icon]="button1Icon"
+        [button1Tooltip]="button1Tooltip"
+        [button1Enable]="button1Enable"
+        (button1Function)="button1Function.emit(selectedRow)"
 
-      [button2Show]="(tableKey === 'BR-EXECUTION-PLAN' || tableKey === 'BIDDING_LIST' || tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'EMPTY-TRIP' || tableKey === 'CLIENT' ||tableKey==='ON-HAND-INVENTORY' || tableKey === 'TRIP'||tableKey === 'SUPPORT-TICKET' || tableKey === 'API-MODULE' || tableKey === 'USER' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'TRIPSHEET' || tableKey === 'JOB-SHEET' || tableKey === 'TYRE'|| tableKey === 'MATERIAL-AGAINST-JS' || tableKey === 'JOBSHEET-WORK-REASSIGN' || tableKey === 'VEHICLE')  && button2Show"
-      [button2Label]="button2Label"
-      [button2Icon]="button2Icon"
-      [button2Tooltip]="button2Tooltip"
-      [button2Enable]="button2Enable"
-      (button2Function)="button2Function.emit(selectedRow)"
+        [button2Show]="(tableKey === 'BR-EXECUTION-PLAN' || tableKey === 'BIDDING_LIST' || tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'EMPTY-TRIP'|| tableKey === 'CONSIGNMENT-NOTE' || tableKey === 'CLIENT' ||tableKey==='ON-HAND-INVENTORY' || tableKey === 'TRIP'||tableKey === 'SUPPORT-TICKET' || tableKey === 'API-MODULE' || tableKey === 'USER' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'TRIPSHEET' || tableKey === 'JOB-SHEET' || tableKey === 'TYRE'|| tableKey === 'MATERIAL-AGAINST-JS' || tableKey === 'JOBSHEET-WORK-REASSIGN' || tableKey === 'VEHICLE')  && button2Show"
+        [button2Label]="button2Label"
+        [button2Icon]="button2Icon"
+        [button2Tooltip]="button2Tooltip"
+        [button2Enable]="button2Enable"
+        (button2Function)="button2Function.emit(selectedRow)"
 
-      [button3Show]="(tableKey === 'TRIP'  || tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'API-MODULE' || tableKey === 'SUPPORT-TICKET' || tableKey === 'CLIENT' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'TRIPSHEET' || tableKey === 'JOB-SHEET')  && button3Show"
-      [button3Label]="button3Label"
-      [button3Icon]="button3Icon"
-      [button3Tooltip]="button3Tooltip"
-      [button3Enable]="button3Enable"
-      (button3Function)="button3Function.emit(selectedRow)"
+        [button3Show]="(tableKey === 'TRIP'  || tableKey==='QUESTIONARY-CONFIG'|| tableKey === 'API-MODULE' || tableKey === 'SUPPORT-TICKET' || tableKey === 'CLIENT' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'TRIPSHEET' || tableKey === 'JOB-SHEET')  && button3Show"
+        [button3Label]="button3Label"
+        [button3Icon]="button3Icon"
+        [button3Tooltip]="button3Tooltip"
+        [button3Enable]="button3Enable"
+        (button3Function)="button3Function.emit(selectedRow)"
 
-      [button4Show]="(tableKey === 'SUPPORT-TICKET' || tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'CLIENT' || tableKey === 'TRIPSHEET') && button4Show"
-      [button4Label]="button4Label"
-      [button4Icon]="button4Icon"
-      [button4Tooltip]="button4Tooltip"
-      [button4Enable]="button4Enable"
-      (button4Function)="button4Function.emit(selectedRow)"
+        [button4Show]="(tableKey === 'SUPPORT-TICKET' || tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'CLIENT' || tableKey === 'TRIPSHEET') && button4Show"
+        [button4Label]="button4Label"
+        [button4Icon]="button4Icon"
+        [button4Tooltip]="button4Tooltip"
+        [button4Enable]="button4Enable"
+        (button4Function)="button4Function.emit(selectedRow)"
 
-      [button5Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK') && button5Show"
-      [button5Label]="button5Label"
-      [button5Icon]="button5Icon"
-      [button5Tooltip]="button5Tooltip"
-      [button5Enable]="button5Enable||!!selectedRow"
-      (button5Function)="button5Function.emit(selectedRow)"
+        [button5Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK') && button5Show"
+        [button5Label]="button5Label"
+        [button5Icon]="button5Icon"
+        [button5Tooltip]="button5Tooltip"
+        [button5Enable]="button5Enable||!!selectedRow"
+        (button5Function)="button5Function.emit(selectedRow)"
 
-      [button6Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE') && button6Show"
-      [button6Label]="button6Label"
-      [button6Icon]="button6Icon"
-      [button6Tooltip]="button6Tooltip"
-      [button6Enable]="button6Enable||!!selectedRow"
-      (button6Function)="button6Function.emit(selectedRow)"
+        [button6Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE') && button6Show"
+        [button6Label]="button6Label"
+        [button6Icon]="button6Icon"
+        [button6Tooltip]="button6Tooltip"
+        [button6Enable]="button6Enable||!!selectedRow"
+        (button6Function)="button6Function.emit(selectedRow)"
 
-      [button7Show]="(tableKey === 'TRIP') && button7Show"
-      [button7Label]="button7Label"
-      [button7Icon]="button7Icon"
-      [button7Tooltip]="button7Tooltip"
-      [button7Enable]="button7Enable||!!selectedRow"
-      (button7Function)="button7Function.emit(selectedRow)"
+        [button7Show]="(tableKey === 'TRIP') && button7Show"
+        [button7Label]="button7Label"
+        [button7Icon]="button7Icon"
+        [button7Tooltip]="button7Tooltip"
+        [button7Enable]="button7Enable||!!selectedRow"
+        (button7Function)="button7Function.emit(selectedRow)"
 
-      [button8Show]="(tableKey === 'TRIP') && button8Show"
-      [button8Label]="button8Label"
-      [button8Icon]="button8Icon"
-      [button8Tooltip]="button8Tooltip"
-      [button8Enable]="button8Enable||!!selectedRow"
-      (button8Function)="button8Function.emit(selectedRow)"
+        [button8Show]="(tableKey === 'TRIP') && button8Show"
+        [button8Label]="button8Label"
+        [button8Icon]="button8Icon"
+        [button8Tooltip]="button8Tooltip"
+        [button8Enable]="button8Enable||!!selectedRow"
+        (button8Function)="button8Function.emit(selectedRow)"
 
-      [button9Show]="(tableKey === 'TRIP') && button9Show"
-      [button9Label]="button9Label"
-      [button9Icon]="button9Icon"
-      [button9Tooltip]="button9Tooltip"
-      [button9Enable]="button9Enable||!!selectedRow"
-      (button9Function)="button9Function.emit(selectedRow)"
+        [button9Show]="(tableKey === 'TRIP') && button9Show"
+        [button9Label]="button9Label"
+        [button9Icon]="button9Icon"
+        [button9Tooltip]="button9Tooltip"
+        [button9Enable]="button9Enable||!!selectedRow"
+        (button9Function)="button9Function.emit(selectedRow)"
 
-      [button10Show]="(tableKey === 'TEST') && button10Show"
-      [button10Label]="button10Label"
-      [button10Icon]="button10Icon"
-      [button10Tooltip]="button10Tooltip"
-      [button10Enable]="button10Enable||!!selectedRow"
-      (button10Function)="button10Function.emit(selectedRow)"
+        [button10Show]="(tableKey === 'TEST') && button10Show"
+        [button10Label]="button10Label"
+        [button10Icon]="button10Icon"
+        [button10Tooltip]="button10Tooltip"
+        [button10Enable]="button10Enable||!!selectedRow"
+        (button10Function)="button10Function.emit(selectedRow)"
 
-      (edit)="edit.emit(selectedRow)"
-      (view)="view.emit(selectedRow)"
-      (customize)="openColumnSettings()"
-      (delete)="emitSelectedIdsForDelete()"
-      (clearFilters)="onClearFilters()"
-      (dispatch)="dispatch.emit(selectedRow)"
-      (receive)="receive.emit(selectedRow)"
-      [showRejectApproval]="tableKey === 'APPROVAL' ? showRejectApproval : false"
-      [enableRejectApproval]="tableKey === 'APPROVAL' ? enableRejectApproval : false"
-      (rejectApproval)="rejectApproval.emit()"
-      [showConfirmBr]="showConfirmBr"
-      [enableConfirmBr]="enableConfirmBr"
-      (confirmBr)="confirmBr.emit(selectedRow)"
-      [showResponse]="showResponse"
-      [enableResponse]="enableResponse"
-      (response)="response.emit()"
-      [showConfirmCn]="showConfirmCn"
-      [enableConfirmCn]="enableConfirmCn"
-      (confirmCn)="confirmCn.emit(selectedRow)"
-      (addCodeType)="addCodeType.emit()"
-    ></app-action-toolbar>
-    @if(approvalHistoryConfig) {
-          <button
-            pButton
-            type="button"
-            icon="pi pi-history"
-            class="p-button-sm master-list-approval-history-btn"
-            [pTooltip]="t('tooltips.approvalHistory', 'Approval History')"
-            tooltipPosition="top"
-            [disabled]="!isSingleRowSelected"
-            (click)="openApprovalHistory()"
-            aria-label="Open approval history"
-            id="btn-approval-history">
-          </button>
-    }
-
-
-    <app-global-search class="master-list-search" *ngIf="showGlobalSearch" [searchStringValue]="searchString" (search)="onSearch($event)"></app-global-search>
-    <div
-      class="master-list-sort-hint"
-      aria-label="Sort mode toggle">
-
-      <i class="pi pi-sort-alt" aria-hidden="true"></i>
-      <span>{{ isMultiSortEnabled ? 'Multi' : 'Single' }}</span>
-      <button
-        type="button"
-        class="master-list-sort-toggle"
-        role="switch"
-        [attr.aria-checked]="isMultiSortEnabled"
-        [attr.aria-label]="isMultiSortEnabled ? 'Switch to single sort' : 'Switch to multi sort'"
-        [class.master-list-sort-toggle--on]="isMultiSortEnabled"
-        (click)="onSortModeToggle()">
-        <span class="master-list-sort-toggle__track">
-          <span class="master-list-sort-toggle__thumb"></span>
-        </span>
-        <span class="master-list-sort-toggle__label">{{ isMultiSortEnabled ? 'ON' : 'OFF' }}</span>
-      </button>
-
-      <button
-        pButton
-        type="button"
-        icon="pi pi-filter-slash"
-        class="p-button-text p-button-sm master-list-sort-clear"
-        [disabled]="!sortModel"
-        pTooltip="Clear all sorting"
-        tooltipPosition="left"
-        (click)="clearAllSorting()"
-        aria-label="Clear all sorting">
-      </button>
+        (edit)="edit.emit(selectedRow)"
+        (view)="view.emit(selectedRow)"
+        (customize)="openColumnSettings()"
+        (delete)="emitSelectedIdsForDelete()"
+        (clearFilters)="onClearFilters()"
+        (dispatch)="dispatch.emit(selectedRow)"
+        (receive)="receive.emit(selectedRow)"
+        [showRejectApproval]="tableKey === 'APPROVAL' ? showRejectApproval : false"
+        [enableRejectApproval]="tableKey === 'APPROVAL' ? enableRejectApproval : false"
+        (rejectApproval)="rejectApproval.emit()"
+        [showConfirmBr]="showConfirmBr"
+        [enableConfirmBr]="enableConfirmBr"
+        (confirmBr)="confirmBr.emit(selectedRow)"
+        [showResponse]="showResponse"
+        [enableResponse]="enableResponse"
+        (response)="response.emit()"
+        [showConfirmCn]="showConfirmCn"
+        [enableConfirmCn]="enableConfirmCn"
+        (confirmCn)="confirmCn.emit(selectedRow)"
+        (addCodeType)="addCodeType.emit()"
+      ></app-action-toolbar>
+      @if(approvalHistoryConfig) {
+        <button
+          pButton
+          type="button"
+          icon="pi pi-history"
+          class="p-button-sm master-list-approval-history-btn"
+          [pTooltip]="t('tooltips.approvalHistory', 'Approval History')"
+          tooltipPosition="top"
+          [disabled]="!isSingleRowSelected"
+          (click)="openApprovalHistory()"
+          aria-label="Open approval history"
+          id="btn-approval-history">
+        </button>
+      }
+      @if(printConfig) {
+        <button
+          pButton
+          type="button"
+          icon="pi pi-print"
+          class="p-button-sm master-list-preview-btn"
+          pTooltip="Print Preview"
+          tooltipPosition="top"
+          [disabled]="!selectedRow"
+          (click)="showPrintPreviewDialog = true"
+          aria-label="Open print preview">
+        </button>
+      }
     </div>
-    @if(printConfig) {
-          <button
-            pButton
-            type="button"
-            icon="pi pi-print"
-            class="p-button-sm master-list-preview-btn"
-            pTooltip="Print Preview"
-            tooltipPosition="top"
-            [disabled]="!selectedRow"
-            (click)="showPrintPreviewDialog = true"
-            aria-label="Open print preview">
-          </button>
-    }
+
+    <div class="master-list-search-filter">
+      <app-global-search class="master-list-search" *ngIf="showGlobalSearch" [searchStringValue]="searchString" (search)="onSearch($event)"></app-global-search>
+      <div
+        class="master-list-sort-hint"
+        aria-label="Sort mode toggle">
+
+        <i class="pi pi-sort-alt" aria-hidden="true"></i>
+        <span>{{ isMultiSortEnabled ? 'Multi' : 'Single' }}</span>
+        <button
+          type="button"
+          class="master-list-sort-toggle"
+          role="switch"
+          [attr.aria-checked]="isMultiSortEnabled"
+          [attr.aria-label]="isMultiSortEnabled ? 'Switch to single sort' : 'Switch to multi sort'"
+          [class.master-list-sort-toggle--on]="isMultiSortEnabled"
+          (click)="onSortModeToggle()">
+          <span class="master-list-sort-toggle__track">
+            <span class="master-list-sort-toggle__thumb"></span>
+          </span>
+          <span class="master-list-sort-toggle__label">{{ isMultiSortEnabled ? 'ON' : 'OFF' }}</span>
+        </button>
+
+        <button
+          pButton
+          type="button"
+          icon="pi pi-filter-slash"
+          class="p-button-text p-button-sm master-list-sort-clear"
+          [disabled]="!sortModel"
+          pTooltip="Clear all sorting"
+          tooltipPosition="left"
+          (click)="clearAllSorting()"
+          aria-label="Clear all sorting">
+        </button>
+      </div>
+    </div>
 
   </div>
 
@@ -543,6 +546,63 @@ export class HtmlTooltipComponent {
     margin-top: 0;
     padding-bottom: 0.3rem;
     padding-top: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .master-list-actions-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface-border, #cbd5e1) transparent;
+    padding-bottom: 2px;
+  }
+
+  .master-list-actions-bar::-webkit-scrollbar {
+    height: 3px;
+  }
+
+  .master-list-actions-bar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .master-list-actions-bar::-webkit-scrollbar-thumb {
+    background: var(--surface-border, #cbd5e1);
+    border-radius: 3px;
+  }
+
+  .master-list-actions-bar app-action-toolbar {
+    overflow: visible !important;
+    flex-shrink: 0;
+  }
+
+  .master-list-actions-bar app-action-toolbar ::ng-deep .action-toolbar {
+    overflow: visible !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  .master-list-actions-bar .p-button,
+  .master-list-actions-bar .icon-only-button,
+  .master-list-actions-bar button {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .master-list-search-filter {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+    min-width: 0;
   }
 
   .master-list-footer {
@@ -566,6 +626,7 @@ export class HtmlTooltipComponent {
 
   .master-list-search {
     flex-shrink: 0;
+    min-width: 0;
   }
 
   .master-list-sort-hint {
@@ -605,7 +666,8 @@ export class HtmlTooltipComponent {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    margin: 0 0.25rem !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
     transition: background-color 0.15s, border-color 0.15s, color 0.15s;
   }
 
@@ -783,18 +845,60 @@ export class HtmlTooltipComponent {
       gap: 0;
     }
 
-    .master-list-toolbar,
-    .master-list-footer {
-      flex-wrap: wrap;
-      align-items: flex-start;
-    }
-
-    .master-list-search {
+    .master-list-toolbar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.35rem;
       width: 100%;
     }
 
+    .master-list-actions-bar {
+      width: 100%;
+      max-width: 100%;
+      flex: 0 0 auto;
+      overflow-x: auto;
+      overflow-y: hidden;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 3px;
+    }
+
+    .master-list-search-filter {
+      width: 100%;
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .master-list-search {
+      flex: 1 1 0%;
+      min-width: 0;
+      width: auto;
+    }
+
+    .master-list-search ::ng-deep .global-search {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    .master-list-search ::ng-deep .global-search-input {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+
     .master-list-sort-hint {
-      margin-left: auto;
+      flex-shrink: 0;
+      margin-left: 0;
+    }
+
+    .master-list-footer {
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
     }
   }
   `]

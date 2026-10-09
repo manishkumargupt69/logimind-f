@@ -3,9 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
 import {
-    EMPTY_TRIP_ENDPOINTS,
     TRIPSHEET_ENDPOINTS,
-    TRIP_ADVANCE_REQUEST_ENDPOINTS,
+    TRIP_BUDGET_ASSIGNMENT_ENDPOINTS,
     TRIP_EXPENSES_ENDPOINTS,
     DRIVER_COUNSELLING_ENDPOINTS
 } from '@/apiEndPoint';
@@ -28,44 +27,72 @@ export class TripsheetService {
         return this.apiClient.post(`${TRIPSHEET_ENDPOINTS.GET_DETAIL}/${id}`, payload);
     }
 
-    getTripAdvances(tripIds: string[], vehicleId?: string): Observable<any> {
-        const filters: any = {};
-        if (tripIds && tripIds.length > 0) {
-            filters.tripId = { in: tripIds };
-        } else if (vehicleId) {
-            filters.vehicleId = { equals: vehicleId };
-        }
+    getTripBudgetAssignments(tripIds: string[]): Observable<any> {
         const payload = {
-            filters,
-            include: {
-                advanceType: { include: { advanceType: true } },
-                advancePurpose: true,
-                status: true,
-                trip: true,
-                vehicle: true,
-                fuelVendor: true,
-                fuelCity: true,
-                fuelType: true
+            page: 1,
+            limit: 1000,
+            sortBy: 'createdAt',
+            sortOrder: 'desc',
+            select: {
+                tripId: true,
+                budgetAmount: true,
+                budgetedHSD: true,
+                budgetedHSDAmount: true,
+                tripSheetNo: true,
+                tripNumber: true,
+                disburses: true
             },
-            limit: 1000
+            filters: {
+                tripId: {
+                    in: tripIds
+                }
+            }
         };
-        return this.apiClient.post(TRIP_ADVANCE_REQUEST_ENDPOINTS.GET_ALL, payload);
+        return this.apiClient.post(TRIP_BUDGET_ASSIGNMENT_ENDPOINTS.GET_ALL, payload);
     }
 
-    getTripExpenses(tripIds: string[], vehicleId?: string): Observable<any> {
-        const filters: any = {};
-        if (tripIds && tripIds.length > 0) {
-            filters.tripId = { in: tripIds };
-        } else if (vehicleId) {
-            filters.vehicleId = { equals: vehicleId };
-        }
+    getTripExpenses(tripIds: string[]): Observable<any> {
         const payload = {
-            filters,
-            include: {
-                expenseType: true,
-                status: true,
-                trip: true,
-                vehicle: true
+            filters: {
+                tripId: {
+                    in: tripIds
+                }
+            },
+            select: {
+                expenseDate: true,
+                vehicleNumber: true,
+                expenseAmount: true,
+                approvedAmount: true,
+                expenseStatus: true,
+                tripAdvanceRequestId: true,
+                remarks: true,
+                expenseType: {
+                    select: {
+                        codeValue: true
+                    }
+                },
+                status: {
+                    select: {
+                        codeValue: true
+                    }
+                },
+                trip: {
+                    select: {
+                        id: true,
+                        tripNumber: true,
+                        source: true
+                    }
+                },
+                tripAdvanceRequest: {
+                    select: {
+                        advanceAmount: true,
+                        approvedAmount: true,
+                        disburseAmount: true,
+                        balanceAmount: true,
+                        hsdRatePerLitere: true,
+                        hsdLtr: true
+                    }
+                }
             },
             limit: 1000
         };

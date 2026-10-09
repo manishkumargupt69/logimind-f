@@ -300,11 +300,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
     if (!this.canShuffleJob(deleting)) return;
 
     this.confirmationService.confirm({
-      message: this.t('dialogs.confirmDeleteJob', 'Are you sure you want to delete this job?'),
-      header: this.t('dialogs.confirmation', 'Confirm Action'),
+      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: 1 }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
-      acceptLabel: this.t('buttons.yes', 'Yes'),
-      rejectLabel: this.t('buttons.no', 'No'),
       accept: () => {
         this.performDeleteJobRow(index);
       }
