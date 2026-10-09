@@ -1667,9 +1667,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return shipments.some((s: any) => s.labelSerials && s.labelSerials.length > 0);
   }
 
-  openPrintAllLabelsDialog() {
+  openPrintAllLabelsDialog(singleShipment?: any) {
     this.printAllSerialsList = [];
-    const shipments = this.shipmentDetailsArray.value || [];
+    const shipments = singleShipment ? [singleShipment] : (this.shipmentDetailsArray.value || []);
     
     const servingBranchName = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
     const deliveryBranchName = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
