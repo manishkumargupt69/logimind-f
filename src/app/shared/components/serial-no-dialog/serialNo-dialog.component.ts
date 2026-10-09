@@ -13,6 +13,7 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
     selector: 'app-serial-no-dialog',
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, ConfirmDialogModule, PrintPreviewModalComponent],
+    providers: [ConfirmationService],
     template: `
         <div *ngIf="visible" class="modal-backdrop">
             <div class="serial-popup">
@@ -86,8 +87,8 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
                     </div>
                 </div>
             </div>
-            <p-confirmDialog key="scannerDisconnect" styleClass="scanner-confirm-dialog" appendTo="body" rejectButtonStyleClass="p-button-text"></p-confirmDialog>
         </div>
+        <p-confirmDialog key="scannerDisconnect" styleClass="scanner-confirm-dialog" appendTo="body" rejectButtonStyleClass="p-button-text"></p-confirmDialog>
         
         <app-print-preview-modal
             *ngIf="showPrintPreview"
