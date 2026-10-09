@@ -1056,10 +1056,6 @@
                         </div>
                       </td>
                       <td>
-                        <input pInputText [disabled]="true" [readonly]="true" formControlName="materialGroup" [placeholder]="t('placeholder.enterMaterialGroupOptional', 'Enter Material Group (Optional)')"
-                          class="w-full" />
-                      </td>
-                      <td>
                         <app-lazy-dropdown
                           formControlName="materialId"
                           [endpoint]="materialLazyEndpoint"
@@ -1072,6 +1068,10 @@
                           (optionSelect)="onMaterialOptionSelect($event)"
                           class="w-full">
                         </app-lazy-dropdown>
+                      </td>
+                      <td>
+                        <input pInputText [disabled]="true" [readonly]="true" formControlName="materialGroup" [placeholder]="t('placeholder.enterMaterialGroupOptional', 'Enter Material Group (Optional)')"
+                          class="w-full" />
                       </td>
                       <td>
                         <input pInputText type="number" formControlName="goodsValue" [placeholder]="t('placeholder.enterValue', 'Enter Value')"
@@ -1099,22 +1099,22 @@
                 <p-table [value]="displayShipmentDetailsArray" [scrollable]="true" scrollHeight="400px">
                   <ng-template pTemplate="header">
                     <tr>
-                      <th style="min-width: 150px;">{{ t('label.ghu', 'GHU') }}</th>
-                      <th style="min-width: 150px;">{{ t('label.ghuDescription', 'GHU Description') }}</th>
-                      <th style="min-width: 100px;">{{ t('label.qty', 'Qty') }}</th>
-                      <th style="min-width: 120px;">{{ t('label.weightUom', 'Weight UOM') }}</th>
+                      <th style="min-width: 150px;">{{ t('label.ghu', 'GHU') }} <span class="required">*</span></th>
+                      <th style="min-width: 150px;">{{ t('label.ghuDescription', 'GHU Description') }} <span class="required">*</span></th>
+                      <th style="min-width: 100px;">{{ t('label.qty', 'Qty') }} <span class="required">*</span></th>
+                      <th style="min-width: 120px;">{{ t('label.weightUom', 'Weight UOM') }} <span class="required">*</span></th>
                       <th style="min-width: 100px;">{{ t('label.weight', 'Weight') }}</th>
                       <th style="min-width: 100px;">{{ t('label.totalWeight', 'Total Weight') }}</th>
-                      <th style="min-width: 120px;">{{ t('label.volumeUom', 'Volume UOM') }}</th>
+                      <th style="min-width: 120px;">{{ t('label.volumeUom', 'Volume UOM') }} <span class="required">*</span></th>
                       <th style="min-width: 150px;">{{ t('label.qxlwxh', 'QxLxWxH') }}</th>
                       <th style="min-width: 100px;">{{ t('label.totalVolume', 'Total Volume') }}</th>
                       <th style="min-width: 180px;">{{ t('label.ghuSerialNo', 'GHU S.No.') }}</th>
                       <th style="min-width: 180px;">{{ t('label.ghuLabelSerials', 'GHU Label Serials') }}</th>
+                      <th style="min-width: 150px;">{{ t('label.contains', 'Contains') }} <span class="required">*</span></th>
                       <th style="min-width: 120px;">{{ t('label.materialGroup', 'Material Group') }}</th>
-                      <th style="min-width: 150px;">{{ t('label.contains', 'Contains') }}</th>
                       <th style="min-width: 100px;">{{ t('label.goodsValue', 'Goods Value') }}</th>
                       <th style="min-width: 100px;">{{ t('label.hsnCode', 'HSN Code') }}</th>
-                      <th style="min-width: 100px;">{{ t('label.hazardous', 'Hazardous') }}</th>
+                      <th style="min-width: 100px;">{{ t('label.hazardous', 'Hazardous') }} <span class="required">*</span></th>
                       <th style="min-width: 120px;">{{ t('label.actions', 'Actions') }}</th>
                     </tr>
                   </ng-template>
@@ -1158,8 +1158,8 @@
                         </ng-container>
                         <span *ngIf="!shipment?.labelSerials?.length">—</span>
                       </td>
-                      <td>{{ shipment?.materialGroup }}</td>
                       <td>{{ shipment?.material?.nameCode || containsLabelMap().get(shipment?.materialId) || shipment?.materialId }}</td>
+                      <td>{{ shipment?.materialGroup }}</td>
                       <td>{{ shipment?.goodsValue | number:'1.2-2' }}</td>
                       <td>{{ shipment?.hsnCode }}</td>
                       <td>{{ hazardousLabelMap().get(shipment?.isHazardous) ?? '-' }}</td>
@@ -1755,8 +1755,8 @@
                           <span>{{ t('label.qxlwxh', 'QxLxWxH') }}</span>
                           <span>{{ t('label.totalVolume', 'Total Volume') }}</span>
                           <span>{{ t('label.ghuSerialNo', 'GHU S.No.') }}</span>
-                          <span>{{ t('label.materialGroup', 'Material Group') }}</span>
                           <span>{{ t('label.contains', 'Contains') }}</span>
+                          <span>{{ t('label.materialGroup', 'Material Group') }}</span>
                           <span>{{ t('label.goodsValue', 'Goods Value') }}</span>
                           <span>{{ t('label.hsnCode', 'HSN Code') }}</span>
                           <span>{{ t('label.hazardous', 'Hazardous') }}</span>
@@ -1773,8 +1773,8 @@
                             <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px;">{{ shipment.get('serialNo')?.value || '-' }}</span>
                             <i *ngIf="shipment.get('serialNo')?.value" class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="printGHUSerialsFromView(shipment.get('serialNo')?.value)" [pTooltip]="t('buttons.print', 'Print')"></i>
                           </span>
-                          <span>{{ shipment.get('materialGroup')?.value }}</span>
                           <span>{{ shipment.get('material')?.value?.nameCode || containsLabelMap().get(shipment.get('materialId')?.value) || shipment.get('materialId')?.value }}</span>
+                          <span>{{ shipment.get('materialGroup')?.value }}</span>
                           <span>{{ shipment.get('goodsValue')?.value | currency:'INR' }}</span>
                           <span>{{ shipment.get('hsnCode')?.value }}</span>
                           <span>{{ hazardousLabelMap().get(shipment.get('isHazardous')?.value) ?? '-' }}</span>
@@ -2261,7 +2261,8 @@
   [title]="'GHU Labels'"
   [serialQty]="currentShipmentQty"
   [initialSerials]="currentLabelSerials"
-  [prePrinted]="currentPrePrinted"
+  [prePrinted]="prePrinted"
+  [printData]="currentPrintData"
   (onClose)="showGhuLabelsDialog = false"
   (onSave)="saveGhuLabels($event)">
 </app-ghu-labels-dialog>
@@ -2294,5 +2295,6 @@
   [serialQty]="viewGhuLabelsQty"
   [initialSerials]="viewGhuLabelsData"
   [readonly]="true"
+  [printData]="currentPrintData"
   (onClose)="closeViewGhuLabelsDialog()">
 </app-ghu-labels-dialog>
