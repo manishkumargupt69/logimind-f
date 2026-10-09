@@ -40,6 +40,7 @@ import { ConfirmationService } from 'primeng/api';
     DynamicMapViewerComponent,
     TooltipModule
   ],
+  providers: [ConfirmationService],
   templateUrl: './trip-transhipment.component.html',
   styleUrl: './trip-transhipment.component.scss'
 })
