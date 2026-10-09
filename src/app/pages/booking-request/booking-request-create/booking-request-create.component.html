@@ -950,8 +950,12 @@
             <div class="charges-section">
               <div class="charges-header">
                 <h4>{{ t('label.shipmentDetails', 'Shipment Details') }}</h4>
-                <button pButton *ngIf="!isReadOnly" type="button" [label]="t('buttons.addShipment', 'Add Shipment')" icon="pi pi-plus"
-                  class="p-button-success" (click)="addShipmentDetail()"></button>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                  <button pButton type="button" [label]="t('buttons.printAllLabels', 'Print All Labels')" icon="pi pi-print"
+                    class="p-button-secondary" (click)="openPrintAllLabelsDialog()" *ngIf="hasAnyGhuLabels()"></button>
+                  <button pButton *ngIf="!isReadOnly" type="button" [label]="t('buttons.addShipment', 'Add Shipment')" icon="pi pi-plus"
+                    class="p-button-success" (click)="addShipmentDetail()"></button>
+                </div>
               </div>
 
               
@@ -2298,3 +2302,46 @@
   [printData]="currentPrintData"
   (onClose)="closeViewGhuLabelsDialog()">
 </app-ghu-labels-dialog>
+
+<p-dialog *ngIf="showPrintAllSelection" [(visible)]="showPrintAllSelection" [header]="t('dialogs.selectAllLabelsToPrint', 'Select Labels to Print')" [modal]="true" appendTo="body" [style]="{width: '600px', zIndex: 99999}" [baseZIndex]="99999">
+    <div style="margin-bottom: 15px;">
+        <p-table [value]="printAllSerialsList" styleClass="p-datatable-sm p-datatable-gridlines" [scrollable]="true" scrollHeight="300px">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th style="width: 3rem; text-align: center;">
+                        <p-checkbox [binary]="true" [(ngModel)]="selectAllPrintAll" [ngModelOptions]="{standalone: true}" (onChange)="toggleAllPrintAll()"></p-checkbox>
+                    </th>
+                    <th style="width: 4rem; text-align: center;">SL No</th>
+                    <th>GHU Name</th>
+                    <th>Serial No</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-item let-i="rowIndex">
+                <tr>
+                    <td style="text-align: center;">
+                        <p-checkbox [binary]="true" [(ngModel)]="item.selected" [ngModelOptions]="{standalone: true}" (onChange)="checkAllPrintAllStatus()"></p-checkbox>
+                    </td>
+                    <td style="text-align: center;">{{i + 1}}</td>
+                    <td>{{item.ghuName}}</td>
+                    <td>{{item.serial}}</td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td colspan="4" style="text-align: center;">No GHU Labels available to print.</td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+    <ng-template pTemplate="footer">
+        <button pButton type="button" label="Cancel" icon="pi pi-times" class="p-button-text" (click)="showPrintAllSelection = false"></button>
+        <button pButton type="button" label="Print Selected" icon="pi pi-print" class="p-button-success" (click)="confirmPrintAll()"></button>
+    </ng-template>
+</p-dialog>
+
+<app-print-preview-modal
+  *ngIf="showPrintAllPreview"
+  [(visible)]="showPrintAllPreview"
+  [rawHtml]="rawPrintAllHtml"
+  [config]="{ print: true, dialogHeader: t('buttons.print', 'Print') + ' All GHU Labels', endPoint: '' }">
+</app-print-preview-modal>
