@@ -55,6 +55,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   showDelete = false;
   showConfirmCn = true;
   enableConfirm = false;
+  showPrintGhuLabel = false;
   moduleName = '';
   componentName = '';
   columnDefs: ColDef[] = []
@@ -201,6 +202,15 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
     this.showConfirmCn = permissions.includes('write');
+    this.showPrintGhuLabel = permissions.includes('write');
+  }
+
+
+  printGhuLabel(row: any) {
+    if (!row) {
+      this.utilityService.showWarn('Please select a row to print GHU label.');
+      return;
+    }
   }
 
   getData(payload: any) {

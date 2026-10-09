@@ -7,6 +7,12 @@
     [showDelete]="showDelete" [moduleName]="moduleName" [componentName]="componentName" (add)="addData()"
     (edit)="editData($event)" (view)="viewData($event)" (delete)="confirmDelete($event)" [button1Show]="showConfirmCn"
     [button1Enable]="enableConfirm" [button1Label]="'Confirm CN'" [button1Icon]="'pi pi-check'"
-    [button1Tooltip]="'Confirm CN'" (button1Function)="confirmCn($event)">
+    [button1Tooltip]="'Confirm CN'" (button1Function)="confirmCn($event)"
+    [button2Show]="showPrintGhuLabel"
+    [button2Label]="'Print GHU Label'" 
+    [button2Icon]="'pi pi-print'"
+    [button2Tooltip]="'Print GHU Label'" 
+    (button2Function)="printGhuLabel($event)"
+    >
   </app-master-list>
 </div>
