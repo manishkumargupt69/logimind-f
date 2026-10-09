@@ -227,12 +227,18 @@ export class JobComponent implements OnDestroy {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn(this.translationService.translate('errorMessages.selectAtLeastOneJobToDelete', 'Please select at least one job to delete.'));
+      this.utilityService.showWarn(
+        this.translationService.translate('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
+      );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.translationService.translate('dialogs.confirmDeleteJobs', `Are you sure you want to delete ${idArray.length} job(s)?`, { count: idArray.length }),
+      message: this.translationService.translate(
+        'dialogs.confirmDeleteRecords',
+        'Are you sure you want to delete {count} record(s)?',
+        { count: idArray.length }
+      ),
       header: this.translationService.translate('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {

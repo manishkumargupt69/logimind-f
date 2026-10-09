@@ -71,7 +71,7 @@ export class ScheduleComponent implements OnDestroy {
         scheduleType: { select: { codeValue: true } },
         vehicleType: { select: { vehicleType: true } },
         transportMode: { select: { codeValue: true } },
-        carrier: { select: { nameCode: true, id:true } },
+        carrier: { select: { nameCode: true, id: true } },
         fromShipPoint: { select: { nameCode: true } },
         toShipPoint: { select: { nameCode: true } },
         vendor: { select: { nameCode: true } },
@@ -184,23 +184,25 @@ export class ScheduleComponent implements OnDestroy {
           : [];
 
     if (idArray.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneScheduleToDelete', 'Please select at least one schedule to delete.'));
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
+      );
       return;
     }
 
     this.confirmationService.confirm({
-      message: this.t('dialogs.confirmDeleteSchedules', 'Are you sure you want to delete {count} schedule(s)?', { count: idArray.length }),
+      message: this.t(
+        'dialogs.confirmDeleteRecords',
+        'Are you sure you want to delete {count} record(s)?',
+        { count: idArray.length }
+      ),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.config_Service.deleteSchedule(idArray).subscribe({
-          next: (response: any) => {
-            this.utilityService.showSuccess(response?.message);
+          next: () => {
             this.getData(this.lastPayload);
-          },
-          error: (err) => {
-            this.utilityService.showError(err?.error?.message);
-          },
+          }
         });
       },
     });
