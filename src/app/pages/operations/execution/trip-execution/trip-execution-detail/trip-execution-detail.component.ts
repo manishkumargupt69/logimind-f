@@ -53,6 +53,15 @@ interface TripExecutionConsignmentRecord {
   serialNumbers?: any[];
   ghus?: any[];
   ghuList?: any[];
+  labelSerialDetails?: Array<{
+    serialNo?: string;
+    serialNumber?: string;
+    ghuName?: string;
+    ghuCode?: string;
+    ghuDescription?: string;
+    ghuNameCode?: string;
+    ghuId?: string;
+  }>;
   ghuDetails?: Array<{
     serialNo?: string;
     serialNumber?: string;
@@ -1281,8 +1290,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
     if (typeof consignment === 'object' && consignment !== null) {
       const rec = consignment as any;
-      details = rec.ghuDetails || rec.serialDetails || [];
-      serials = rec.serials || rec.serialNumbers || rec.ghus || rec.ghuList || [];
+      details = rec.labelSerialDetails || rec.ghuDetails || rec.serialDetails || [];
+      serials = rec.labelSerials || rec.labelSerialNumbers || rec.serials || rec.serialNumbers || rec.ghus || rec.ghuList || [];
       rootGhuName = rec.ghuName || '';
       rootGhuCode = rec.ghuCode || '';
       rootGhuNameCode = rec.ghuNameCode || (rootGhuName && rootGhuCode ? `${rootGhuName} (${rootGhuCode})` : rootGhuName);
@@ -1292,8 +1301,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       const segDetails = (routeSegment as any).loadCnsDetails || (routeSegment as any).unloadCnsDetails || [];
       const matched = segDetails.find((d: any) => d?.cnNumber === cnNum || d?.cnId === cnNum);
       if (matched) {
-        details = matched.ghuDetails || matched.serialDetails || [];
-        serials = matched.serials || matched.serialNumbers || matched.ghus || matched.ghuList || [];
+        details = matched.labelSerialDetails || matched.ghuDetails || matched.serialDetails || [];
+        serials = matched.labelSerials || matched.labelSerialNumbers || matched.serials || matched.serialNumbers || matched.ghus || matched.ghuList || [];
         if (!rootGhuName) rootGhuName = matched.ghuName || '';
         if (!rootGhuCode) rootGhuCode = matched.ghuCode || '';
         if (!rootGhuNameCode) rootGhuNameCode = matched.ghuNameCode || (rootGhuName && rootGhuCode ? `${rootGhuName} (${rootGhuCode})` : rootGhuName);
@@ -3984,14 +3993,18 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
           if (!cnDetails) {
             cnDetails = (segment.loadCns || []).find((cn: any) => cn.cnNumber === event.cnNumber);
           }
-          if (cnDetails && Array.isArray(cnDetails.serialDetails)) {
-            for (const serial of cnDetails.serialDetails) {
-              const key = `${event.cnNumber}_${serial.serialNumber}`;
-              loadedGhus.set(key, {
-                cnNumber: event.cnNumber,
-                ghuSl: serial.serialNumber,
-                ghuName: serial.ghuNameCode || serial.ghuName
-              });
+          if (cnDetails) {
+            const arr = cnDetails.labelSerialDetails || cnDetails.serialDetails || cnDetails.ghuDetails || [];
+            if (Array.isArray(arr)) {
+              for (const serial of arr) {
+                const serialNum = serial.serialNo || serial.serialNumber;
+                const key = `${event.cnNumber}_${serialNum}`;
+                loadedGhus.set(key, {
+                  cnNumber: event.cnNumber,
+                  ghuSl: serialNum,
+                  ghuName: serial.ghuNameCode || serial.ghuName
+                });
+              }
             }
           }
         } else if (event.eventType === 'UNLOAD' && event.cnNumber) {
