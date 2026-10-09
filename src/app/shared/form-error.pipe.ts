@@ -16,7 +16,7 @@ export class FormErrorPipe implements PipeTransform {
 
     const errorKeys = Object.keys(control.errors); // Get all validation error keys
     if (errorKeys.length > 0) {
-      const errorKey = errorKeys[0]; // Prioritize the first error key
+      const errorKey = control.errors['required'] ? 'required' : errorKeys[0]; // Prioritize required error
 
       // Default messages
       const defaultMessages: { [key: string]: string } = {
@@ -33,8 +33,12 @@ export class FormErrorPipe implements PipeTransform {
         // Add more default messages as needed
       };
 
-      // Return the message from the field's config.errorMessages or default message
-      const rawMessage = field?.config?.errorMessages?.[errorKey] || defaultMessages[errorKey] || `Invalid value`;
+      // Return the message from the field's config.errorMessages or field.errorMessages or default message
+      const rawMessage =
+        field?.config?.errorMessages?.[errorKey] ||
+        field?.errorMessages?.[errorKey] ||
+        defaultMessages[errorKey] ||
+        `Invalid value`;
       return this.translation.translate(rawMessage, rawMessage);
     }
 
