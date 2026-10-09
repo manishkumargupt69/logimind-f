@@ -18,6 +18,7 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
     selector: 'app-ghu-labels-dialog',
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, FormsModule, ConfirmDialogModule, PrintPreviewModalComponent, CheckboxModule, DialogModule, ButtonModule, TableModule],
+    providers: [ConfirmationService],
     template: `
         <p-dialog [(visible)]="visible" [modal]="true" [draggable]="true" appendTo="body" [style]="{width: '680px', maxWidth: '100vw'}" styleClass="ghu-labels-dialog" (onHide)="close()">
             <ng-template pTemplate="header">
@@ -91,8 +92,9 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
                     </div>
                 </div>
             </ng-template>
-            <p-confirmDialog key="scannerDisconnect" styleClass="scanner-confirm-dialog" appendTo="body" rejectButtonStyleClass="p-button-text"></p-confirmDialog>
         </p-dialog>
+        
+        <p-confirmDialog key="scannerDisconnect" styleClass="scanner-confirm-dialog" appendTo="body" rejectButtonStyleClass="p-button-text"></p-confirmDialog>
         
         <app-print-preview-modal
             *ngIf="showPrintPreview"
