@@ -15,7 +15,6 @@ import { Subject, takeUntil } from 'rxjs';
 import { TranslationService } from '@/core/i18n/translation.service';
 import type { ColDef } from 'ag-grid-community';
 import { GN } from '@/apiEndPoint';
-import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
   selector: 'app-consignment-note',
