@@ -882,6 +882,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   showGhuLabelsDialog = false;
   currentLabelSerials: string[] = [];
   currentShipmentQty: number = 0;
+  currentPrintData: any = null;
 
   // Display arrays for tables (to prevent real-time updates during editing)
   displayShipmentDetailsArray: any[] = [];
@@ -1662,6 +1663,26 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
     this.currentShipmentQty = qty;
     this.currentLabelSerials = this.tempShipmentForm.get('labelSerials')?.value || [];
+    
+    const servingBranchName = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
+    const deliveryBranchName = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
+    const articleNames = this.ArticleArray.value.map((a: any) => a.articleName || a.articleNameCode || a.name || '').filter(Boolean).join(', ');
+    const customerName = this.bookingForm.get('customerName')?.value;
+    const weight = this.tempShipmentForm.get('weight')?.value;
+    const weightUom = this.bookingForm.get('loadWeightUom')?.value || 'KG';
+    const ghuName = this.tempShipmentForm.get('ghuName')?.value || this.tempShipmentForm.get('ghuDescription')?.value || '';
+
+    this.currentPrintData = {
+      customerName,
+      cnNo: this.displayCnNo,
+      originBranch: servingBranchName,
+      deliveryBranch: deliveryBranchName,
+      articleNames,
+      weight,
+      weightUom,
+      ghuName
+    };
+    
     this.showGhuLabelsDialog = true;
   }
 
@@ -6372,6 +6393,25 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.viewGhuLabelsData = [];
     }
     this.viewGhuLabelsQty = this.viewGhuLabelsData.length;
+
+    const servingBranchName = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
+    const deliveryBranchName = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
+    const articleNames = this.ArticleArray.value.map((a: any) => a.articleName || a.articleNameCode || a.name || '').filter(Boolean).join(', ');
+    const customerName = this.bookingForm.get('customerName')?.value;
+    const weightUom = this.bookingForm.get('loadWeightUom')?.value || 'KG';
+    const ghuName = shipment?.ghuName || shipment?.ghuDescription || '';
+    
+    this.currentPrintData = {
+      customerName,
+      cnNo: this.displayCnNo,
+      originBranch: servingBranchName,
+      deliveryBranch: deliveryBranchName,
+      articleNames,
+      weight: shipment?.weight,
+      weightUom,
+      ghuName
+    };
+
     this.showViewGhuLabelsDialog = true;
   }
 

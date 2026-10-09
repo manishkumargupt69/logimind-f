@@ -2262,6 +2262,7 @@
   [serialQty]="currentShipmentQty"
   [initialSerials]="currentLabelSerials"
   [prePrinted]="prePrinted"
+  [printData]="currentPrintData"
   (onClose)="showGhuLabelsDialog = false"
   (onSave)="saveGhuLabels($event)">
 </app-ghu-labels-dialog>
@@ -2294,5 +2295,6 @@
   [serialQty]="viewGhuLabelsQty"
   [initialSerials]="viewGhuLabelsData"
   [readonly]="true"
+  [printData]="currentPrintData"
   (onClose)="closeViewGhuLabelsDialog()">
 </app-ghu-labels-dialog>
