@@ -881,8 +881,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   
   showGhuLabelsDialog = false;
   currentLabelSerials: string[] = [];
-  currentPrePrinted: boolean = false;
   currentShipmentQty: number = 0;
+  currentPrintData: any = null;
 
   // Display arrays for tables (to prevent real-time updates during editing)
   displayShipmentDetailsArray: any[] = [];
@@ -1662,15 +1662,33 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       return;
     }
     this.currentShipmentQty = qty;
-    this.currentPrePrinted = this.tempShipmentForm.get('prePrinted')?.value || false;
     this.currentLabelSerials = this.tempShipmentForm.get('labelSerials')?.value || [];
+    
+    const servingBranchName = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
+    const deliveryBranchName = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
+    const articleNames = this.ArticleArray.value.map((a: any) => a.articleName || a.articleNameCode || a.name || '').filter(Boolean).join(', ');
+    const customerName = this.bookingForm.get('customerName')?.value;
+    const weight = this.tempShipmentForm.get('weight')?.value;
+    const weightUom = this.bookingForm.get('loadWeightUom')?.value || 'KG';
+    const ghuName = this.tempShipmentForm.get('ghuName')?.value || this.tempShipmentForm.get('ghuDescription')?.value || '';
+
+    this.currentPrintData = {
+      customerName,
+      cnNo: this.displayCnNo,
+      originBranch: servingBranchName,
+      deliveryBranch: deliveryBranchName,
+      articleNames,
+      weight,
+      weightUom,
+      ghuName
+    };
+    
     this.showGhuLabelsDialog = true;
   }
 
   saveGhuLabels(event: {serials: string[], prePrinted: boolean}) {
     this.tempShipmentForm.patchValue({ 
-      labelSerials: event.serials,
-      prePrinted: event.prePrinted
+      labelSerials: event.serials
     });
     this.currentLabelSerials = event.serials;
     this.showGhuLabelsDialog = false;
@@ -1714,8 +1732,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       hsnCode: [''],
       materialGroup: [''],
       isHazardous: [null, [Validators.required]],
-      labelSerials: new FormControl([]),
-      prePrinted: [false]
+      labelSerials: new FormControl([])
     });
 
     if (initialValues) {
@@ -2167,6 +2184,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             id: true,
             name: true,
             code: true,
+            prePrinted: true,
             country: {
               "select": {
                 "id": true,
@@ -2295,6 +2313,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.transportServiceNetwork.id = mockBookingData?.serviceNetworkId || null;
         this.consignorId = consignorId || null;
         this.consigneeId = consigneeId || null;
+        this.prePrinted = mockBookingData?.prePrinted || false;
 
         // mockBookingData?.bookingJobs?.sort((a: any, b: any) => (a?.sequence || 0) - (b?.sequence || 0));
 
@@ -3670,13 +3689,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const defaultValues = {
       ghuid: '', ghuDescription: '', ghuCode: '', ghuName: '', serialNo: '', quantity: 1, weight: null, totalWeight: 1,
       weightUom: defaultKg, volumeUom: defaultCft, dimensions: '', totalVolume: 1, materialId: '', goodsValue: null,
-      hsnCode: '', materialGroup: '', isHazardous: false, labelSerials: [], prePrinted: false
+      hsnCode: '', materialGroup: '', isHazardous: false, labelSerials: []
     };
     this.addArrayItemGeneric(this.tempShipmentForm, this.editingShipmentIndex, defaultValues, 'Shipment');
     this.editingShipmentIndex = -1;
     this.currentGhuSerials = [];
     this.currentLabelSerials = [];
-    this.currentPrePrinted = false;
     this.tempShipmentForm.reset(defaultValues);
     Object.keys(this.tempShipmentForm.controls).forEach(key => {
       this.tempShipmentForm.get(key)?.markAsUntouched();
@@ -6375,6 +6393,25 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.viewGhuLabelsData = [];
     }
     this.viewGhuLabelsQty = this.viewGhuLabelsData.length;
+
+    const servingBranchName = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
+    const deliveryBranchName = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
+    const articleNames = this.ArticleArray.value.map((a: any) => a.articleName || a.articleNameCode || a.name || '').filter(Boolean).join(', ');
+    const customerName = this.bookingForm.get('customerName')?.value;
+    const weightUom = this.bookingForm.get('loadWeightUom')?.value || 'KG';
+    const ghuName = shipment?.ghuName || shipment?.ghuDescription || '';
+    
+    this.currentPrintData = {
+      customerName,
+      cnNo: this.displayCnNo,
+      originBranch: servingBranchName,
+      deliveryBranch: deliveryBranchName,
+      articleNames,
+      weight: shipment?.weight,
+      weightUom,
+      ghuName
+    };
+
     this.showViewGhuLabelsDialog = true;
   }
 
@@ -6493,6 +6530,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.onConsignorChange({ value: null });
     this.onConsigneeChange({ value: null });
     this.selectedCustomerOption = item;
+    this.prePrinted = item?.prePrinted || false;
     // Update local option cache so existing logic that does customerOptions.find() still works
     const optObj = { label: item.nameCode, value: item.id, data: item };
     const idx = this.customerOptions.findIndex(o => o.value === item.id);

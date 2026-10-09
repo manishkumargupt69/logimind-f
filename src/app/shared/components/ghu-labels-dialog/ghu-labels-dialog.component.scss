@@ -243,3 +243,7 @@
 ::ng-deep .p-confirm-dialog.scanner-confirm-dialog {
   z-index: 999999 !important;
 }
+
+::ng-deep .ghu-labels-dialog .p-dialog-header { background: #3b82f6 !important; color: #ffffff !important; padding: 14px 18px !important; border-top-left-radius: 6px; border-top-right-radius: 6px; }
+::ng-deep .ghu-labels-dialog .p-dialog-header .p-dialog-header-icon { color: #ffffff !important; }
+::ng-deep .ghu-labels-dialog .p-dialog-header .p-dialog-header-icon { color: #ffffff !important; }
