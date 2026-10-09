@@ -1,5 +1,16 @@
 import { Injectable } from '@angular/core';
 
+export interface GhuLabelPrintData {
+  customerName: string;
+  cnNo: string;
+  originBranch: string;
+  deliveryBranch: string;
+  articleNames: string;
+  weight: string;
+  weightUom?: string;
+  ghuName?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -8,9 +19,10 @@ export class GhuLabelPrintService {
   /**
    * Generates GHU Label HTML.
    * @param serials Array of GHU serial numbers to print.
+   * @param data Dynamic data for printing.
    * @returns HTML string for the label.
    */
-  generateHtml(serials: string[]): string {
+  generateHtml(serials: string[], data?: GhuLabelPrintData): string {
     if (!serials || serials.length === 0) {
       return '';
     }
@@ -116,28 +128,55 @@ export class GhuLabelPrintService {
         <body>
     `;
 
+    let companyName = 'COMPANY NAME';
+    let logoSrc = '/images/APML_Logo.jpg';
+    try {
+       const userStr = sessionStorage.getItem('userData') || localStorage.getItem('userData');
+       if (userStr) {
+           const userData = JSON.parse(userStr);
+           companyName = userData?.userData?.defaultCompanyName || userData?.userData?.clientName || 'COMPANY NAME';
+       }
+       const storedCompany = localStorage.getItem('selectedCompany');
+       if (storedCompany) {
+           companyName = storedCompany;
+       }
+       if (userStr) {
+           const userData = JSON.parse(userStr);
+           if (userData?.userData?.profile) {
+               logoSrc = userData.userData.profile;
+           }
+       }
+       const cachedLogoUrl = sessionStorage.getItem('cachedClientLogoUrl');
+       if (cachedLogoUrl && logoSrc === '/images/APML_Logo.jpg') {
+           logoSrc = cachedLogoUrl;
+       }
+    } catch(e) {}
+
+    const d = data || { customerName: '', cnNo: '', originBranch: '', deliveryBranch: '', articleNames: '', weight: '', weightUom: '' };
+    const weightDisplay = d.weight ? `${d.weight} ${d.weightUom || 'KG'}` : '';
+
     serials.forEach((serial, index) => {
         htmlContent += `
             <div class="label-container ${index < serials.length - 1 ? 'page-break' : ''}">
-                <div class="label-top">
-                    <div class="logo-container">
-                        <img class="logo-img" src="/images/APML_Logo.jpg" alt="APML Logo" />
+                <div class="label-top" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                    <div class="logo-container" style="width: 100px; flex-shrink: 0;">
+                        <img class="logo-img" style="width: 100%; object-fit: contain;" src="${logoSrc}" alt="Logo" />
                     </div>
-                    <div class="phone-container">
-                        <div class="phone-number">9 300 300 300</div>
+                    <div class="phone-container" style="flex: 1; padding: 0 10px; text-align: center; overflow: hidden;">
+                        <div class="phone-number" style="font-size: 16px; word-break: break-word; white-space: normal; line-height: 1.2; font-weight: 900; color: #b91c1c;">${companyName}</div>
                     </div>
-                    <div class="qr-container">
+                    <div class="qr-container" style="width: 100px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center;">
                         <img class="qr-code" src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${serial}" />
                         <div class="ghu-number">${serial}</div>
                     </div>
                 </div>
                 <div class="label-details">
-                    <div class="detail-row"><span class="detail-label">Name</span><span class="detail-value"></span></div>
-                    <div class="detail-row"><span class="detail-label">GC No.</span><span class="detail-value"></span></div>
-                    <div class="detail-row"><span class="detail-label">From</span><span class="detail-value"></span></div>
-                    <div class="detail-row"><span class="detail-label">To</span><span class="detail-value"></span></div>
-                    <div class="detail-row"><span class="detail-label">Article Name</span><span class="detail-value"></span></div>
-                    <div class="detail-row"><span class="detail-label">Packet No.</span><span class="detail-value"></span></div>
+                    <div class="detail-row"><span class="detail-label">Name</span><span class="detail-value">${d.customerName || ''}</span></div>
+                    <div class="detail-row"><span class="detail-label">CN No.</span><span class="detail-value">${d.cnNo || ''}</span></div>
+                    <div class="detail-row"><span class="detail-label">From</span><span class="detail-value">${d.originBranch || ''}</span></div>
+                    <div class="detail-row"><span class="detail-label">To</span><span class="detail-value">${d.deliveryBranch || ''}</span></div>
+                    <div class="detail-row"><span class="detail-label">GHU Name</span><span class="detail-value">${d.ghuName || ''}</span></div>
+                    <div class="detail-row"><span class="detail-label">Weight</span><span class="detail-value">${weightDisplay}</span></div>
                 </div>
             </div>
         `;
