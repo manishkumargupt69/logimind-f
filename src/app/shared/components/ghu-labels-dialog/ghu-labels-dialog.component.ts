@@ -7,6 +7,9 @@ import { Subscription } from 'rxjs';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { CheckboxModule } from 'primeng/checkbox';
+import { DialogModule } from 'primeng/dialog';
+import { ButtonModule } from 'primeng/button';
+import { TableModule } from 'primeng/table';
 import { FormsModule } from '@angular/forms';
 import { GhuLabelPrintService } from '@/shared/services/ghu-label-print.service';
 import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-preview-modal.component';
@@ -14,24 +17,22 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
 @Component({
     selector: 'app-ghu-labels-dialog',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, FormsModule, ConfirmDialogModule, PrintPreviewModalComponent, CheckboxModule],
+    imports: [CommonModule, ReactiveFormsModule, FormsModule, ConfirmDialogModule, PrintPreviewModalComponent, CheckboxModule, DialogModule, ButtonModule, TableModule],
     template: `
-        <div *ngIf="visible" class="modal-backdrop">
-            <div class="serial-popup">
-                <div class="serial-popup-header">
-                    <span>{{ title }}</span>
-                    <div style="display: flex; align-items: center; gap: 15px;">
-                        <i class="pi pi-print" style="cursor: pointer; font-size: 1.1rem;" (click)="printGHUSerials()" [title]="t('buttons.print', 'Print')"></i>
-                        <span class="close-btn" (click)="close()">&times;</span>
-                    </div>
+        <p-dialog [(visible)]="visible" [modal]="true" [draggable]="true" appendTo="body" [style]="{width: '680px', maxWidth: '100vw'}" styleClass="ghu-labels-dialog" (onHide)="close()">
+            <ng-template pTemplate="header">
+                <span class="p-dialog-title" style="font-weight: 600; font-size: 1.25rem;">{{ title }}</span>
+                <div style="margin-left: auto; display: flex; align-items: center; margin-right: 1rem;">
+                    <i class="pi pi-print" style="cursor: pointer; font-size: 1.2rem;" (click)="printGHUSerials()" [title]="t('buttons.print', 'Print')"></i>
                 </div>
-                <form [formGroup]="serialForm" class="serial-popup-body">
+            </ng-template>
+            <form [formGroup]="serialForm" class="serial-popup-body" style="padding-top: 10px;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
                         <div class="serial-info" style="margin-bottom: 0;">
                             Enter labels as singles or ranges. Total must match <span>{{ serialQty }}</span>.
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px;" *ngIf="!readonly">
-                            <p-checkbox [(ngModel)]="prePrinted" [ngModelOptions]="{standalone: true}" [binary]="true" (onChange)="onPrePrintedChange()"></p-checkbox>
+                            <p-checkbox [(ngModel)]="prePrinted" [ngModelOptions]="{standalone: true}" [binary]="true" [readonly]="true" [disabled]="true" (onChange)="onPrePrintedChange()"></p-checkbox>
                             <label style="margin: 0; font-size: 13px; font-weight: 500;">Pre-printed</label>
                         </div>
                     </div>
@@ -80,18 +81,18 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
                         <span *ngIf="serialError" class="ml-2">{{ serialError }}</span>
                     </div>
                 </form>
-                <div class="serial-popup-footer">
-                    <button *ngIf="!readonly" type="button" class="btn-delete" (click)="onDeleteAll()">{{ t('buttons.delete', 'Delete') }}</button>
-                    <!-- Empty div for alignment if delete is hidden -->
+            <ng-template pTemplate="footer">
+                <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+                    <button *ngIf="!readonly" pButton type="button" severity="danger" [label]="t('buttons.delete', 'Delete')" (click)="onDeleteAll()"></button>
                     <div *ngIf="readonly"></div> 
                     <div style="display: flex; gap: 10px;">
-                        <button type="button" class="btn-cancel" (click)="close()">{{ readonly ? t('buttons.close', 'Close') : t('buttons.cancel', 'Cancel') }}</button>
-                        <button *ngIf="!readonly" type="button" class="btn-save" [disabled]="getSerialCount() !== serialQty" (click)="save()">{{ t('buttons.save', 'Save') }}</button>
+                        <button pButton type="button" class="p-button-text" [label]="readonly ? t('buttons.close', 'Close') : t('buttons.cancel', 'Cancel')" (click)="close()"></button>
+                        <button *ngIf="!readonly" pButton type="button" [disabled]="getSerialCount() !== serialQty" [label]="t('buttons.save', 'Save')" (click)="save()"></button>
                     </div>
                 </div>
-            </div>
+            </ng-template>
             <p-confirmDialog key="scannerDisconnect" styleClass="scanner-confirm-dialog" appendTo="body" rejectButtonStyleClass="p-button-text"></p-confirmDialog>
-        </div>
+        </p-dialog>
         
         <app-print-preview-modal
             *ngIf="showPrintPreview"
@@ -99,6 +100,35 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
             [rawHtml]="rawPrintHtml"
             [config]="{ print: true, dialogHeader: t('buttons.print', 'Print') + ' GHU Labels', endPoint: '' }">
         </app-print-preview-modal>
+
+        <p-dialog *ngIf="showPrintSelection" [(visible)]="showPrintSelection" [header]="t('dialogs.selectLabelsToPrint', 'Select Labels to Print')" [modal]="true" appendTo="body" [style]="{width: '500px', zIndex: 99999}" [baseZIndex]="99999">
+            <div style="margin-bottom: 15px;">
+               <p-table [value]="printSerialsList" styleClass="p-datatable-sm p-datatable-gridlines" [scrollable]="true" scrollHeight="300px">
+                   <ng-template pTemplate="header">
+                       <tr>
+                           <th style="width: 3rem; text-align: center;">
+                               <p-checkbox [binary]="true" [(ngModel)]="selectAllPrint" [ngModelOptions]="{standalone: true}" (onChange)="toggleAllPrint()"></p-checkbox>
+                           </th>
+                           <th>Serial No</th>
+                           <th>GHU Name</th>
+                       </tr>
+                   </ng-template>
+                   <ng-template pTemplate="body" let-item>
+                       <tr>
+                           <td style="text-align: center;">
+                               <p-checkbox [binary]="true" [(ngModel)]="item.selected" [ngModelOptions]="{standalone: true}" (onChange)="checkAllPrintStatus()"></p-checkbox>
+                           </td>
+                           <td>{{item.serial}}</td>
+                           <td>{{printData?.ghuName || ''}}</td>
+                       </tr>
+                   </ng-template>
+               </p-table>
+            </div>
+            <ng-template pTemplate="footer">
+                <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" class="p-button-text" (click)="showPrintSelection = false"></button>
+                <button pButton type="button" [label]="t('buttons.print', 'Print')" (click)="confirmPrint()"></button>
+            </ng-template>
+        </p-dialog>
 `,
     styleUrls: ['./ghu-labels-dialog.component.scss']
 })
@@ -111,6 +141,7 @@ export class GhuLabelsDialogComponent implements OnInit, OnChanges, OnDestroy {
     @Input() initialSerials: string[] = [];
     @Input() readonly: boolean = false;
     @Input() prePrinted: boolean = false;
+    @Input() printData: any;
     @Output() onClose = new EventEmitter<void>();
     @Output() onSave = new EventEmitter<{serials: string[], prePrinted: boolean}>();
 
@@ -130,6 +161,10 @@ export class GhuLabelsDialogComponent implements OnInit, OnChanges, OnDestroy {
     
     showPrintPreview = false;
     rawPrintHtml = '';
+    
+    showPrintSelection = false;
+    printSerialsList: {serial: string, selected: boolean}[] = [];
+    selectAllPrint = true;
 
     constructor(private fb: FormBuilder) {
         this.serialForm = this.fb.group({ entries: this.fb.array([]) });
@@ -431,7 +466,25 @@ export class GhuLabelsDialogComponent implements OnInit, OnChanges, OnDestroy {
     printGHUSerials() {
         const serials = this.generateSerials().map((s: any) => String(s));
         if (serials.length > 0) {
-            this.rawPrintHtml = this.ghuLabelPrintService.generateHtml(serials);
+            this.printSerialsList = serials.map(s => ({ serial: s, selected: true }));
+            this.selectAllPrint = true;
+            this.showPrintSelection = true;
+        }
+    }
+
+    toggleAllPrint() {
+        this.printSerialsList.forEach(item => item.selected = this.selectAllPrint);
+    }
+
+    checkAllPrintStatus() {
+        this.selectAllPrint = this.printSerialsList.every(item => item.selected);
+    }
+
+    confirmPrint() {
+        const selectedSerials = this.printSerialsList.filter(item => item.selected).map(item => item.serial);
+        if (selectedSerials.length > 0) {
+            this.rawPrintHtml = this.ghuLabelPrintService.generateHtml(selectedSerials, this.printData);
+            this.showPrintSelection = false;
             this.showPrintPreview = true;
         }
     }
