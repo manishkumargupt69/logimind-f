@@ -2,6 +2,10 @@ import { Injectable } from '@angular/core';
 import {
   COUNTRY_ENDPOINTS,
   DRIVER_COUNSELLING_ENDPOINTS,
+  HSN_CODE_ENDPOINTS,
+  LANGUAGE_ENDPOINTS,
+  PAYMENT_TERMS_ENDPOINTS,
+  SYSTEM_LEVEL_ENDPOINTS,
 } from '@/apiEndPoint';
 
 export interface MasterDetailConfig {
@@ -493,6 +497,18 @@ export class MasterDetailConfigService {
         }
         return data;
       }
+    },
+    'systemLevel': {
+      endpoint: SYSTEM_LEVEL_ENDPOINTS.GET_DETAIL
+    },
+    'language': {
+      endpoint: LANGUAGE_ENDPOINTS.GET_DETAIL
+    },
+    'payment-terms': {
+      endpoint: PAYMENT_TERMS_ENDPOINTS.GET_DETAIL
+    },
+    'HSN Code': {
+      endpoint: HSN_CODE_ENDPOINTS.GET_DETAIL
     }
   };
 
