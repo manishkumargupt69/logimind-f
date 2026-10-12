@@ -12,19 +12,27 @@ import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { Subject, takeUntil } from 'rxjs';
+import { TranslationService } from '@/core/i18n/translation.service';
 import type { ColDef } from 'ag-grid-community';
 import { GN } from '@/apiEndPoint';
-
+import { primeNgModules } from '@/importPrimeNg';
+import { FormsModule } from '@angular/forms';
+import { GhuLabelPrintService } from '@/shared/services/ghu-label-print.service';
+import { cnManagementService } from '../cn-management/services/cn-managementService';
+import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-preview-modal.component';
 @Component({
   selector: 'app-consignment-note',
   templateUrl: './consignment-note.component.html',
   styleUrl: './consignment-note.component.scss',
   imports: [
     CommonModule,
+    FormsModule,
     MasterListComponent,
     ButtonModule,
     ConfirmDialogModule,
-    TooltipModule
+    TooltipModule,
+    PrintPreviewModalComponent,
+    primeNgModules
   ],
   providers: [ConfirmationService],
 
@@ -36,6 +44,10 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   private config_Service = inject(ConfigService);
   private roleManagementService = inject(RoleManagementService);
   private masterDataService = inject(MasterDataService);
+  private translationService = inject(TranslationService);
+  private cnManagementService = inject(cnManagementService);
+  private ghuLabelPrintService = inject(GhuLabelPrintService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
   printConfig = {
     endPoint: GN.GET_DETAIL,
@@ -52,6 +64,13 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   showDelete = false;
   showConfirmCn = true;
   enableConfirm = false;
+  showPrintGhuLabel = false;
+  
+  printAllSerialsList: { ghuName: string, serial: string, selected: boolean, printData: any }[] = [];
+  selectAllPrintAll = true;
+  showPrintAllSelection = false;
+  showPrintAllPreview = false;
+  rawPrintAllHtml = '';
   moduleName = '';
   componentName = '';
   columnDefs: ColDef[] = []
@@ -198,6 +217,123 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
     this.showConfirmCn = permissions.includes('write');
+    this.showPrintGhuLabel = permissions.includes('write');
+  }
+
+
+  printGhuLabel(row: any) {
+    if (!row) {
+      this.utilityService.showWarn('Please select a row to print GHU label.');
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    const payload = {
+      include: {
+        shipmentDetails: {
+          select: {
+            "id": true,
+            "ghuid": true,
+            "ghuName": true,
+            "ghuCode": true,
+            "ghuDescription": true,
+            "quantity": true,
+            "weight": true,
+            "totalWeight": true,
+            "totalVolume": true,
+            "totalDistance": true,
+            "totalPackages": true,
+            "weightUom": true,
+            "volumeUom": true,
+            "goodsValue": true,
+            "hsnCode": true,
+            "materialGroup": true,
+            "dimensions": true,
+            "isHazardous": true,
+            "material": {select:{id: true, materialName: true, nameCode:true}},
+            "materialId": true,
+            "bookingRequestId": true,
+            "gcId": true,
+            "articleMasterId": true,
+            "serials": true,
+            "labelSerials": true
+          }
+        },
+        bookingBranch: { select: { branchName: true } },
+        servingBranch: { select: { branchName: true } },
+        deliveryBranch: { select: { branchName: true } },
+        customer: { select: { nameCode: true, name: true } },
+      }
+    };
+    this.cnManagementService.getBookingById(selected.id, payload).subscribe(response => {
+      if (response &&  response?.data?.data?.shipmentDetails && response?.data?.data?.shipmentDetails?.length > 0) {
+        const cnData = response.data.data;
+        const shipments = cnData.shipmentDetails || [];
+        this.printAllSerialsList = [];
+        
+        const servingBranchName = cnData.servingBranch?.branchName || '';
+        const deliveryBranchName = cnData.deliveryBranch?.branchName || '';
+        const customerName = cnData.customer?.name || cnData.customer?.nameCode || '';
+        const weightUom = cnData.loadWeightUom || '-';
+
+        shipments.forEach((shipment: any) => {
+          const serials = shipment.labelSerials || [];
+          if (serials.length > 0) {
+            const ghuName = shipment.ghuName || shipment.ghuDescription || '';
+            const weight = shipment.weight;
+            
+            const printData = {
+              customerName,
+              cnNo: cnData.gcNumber || "-",
+              originBranch: servingBranchName,
+              deliveryBranch: deliveryBranchName,
+              weight,
+              weightUom,
+              ghuName
+            };
+
+            serials.forEach((serial: any) => {
+              this.printAllSerialsList.push({
+                ghuName,
+                serial: serial.serialNo,
+                selected: true,
+                printData
+              });
+            });
+          }
+        });
+
+        if (this.printAllSerialsList.length > 0) {
+          this.selectAllPrintAll = true;
+          this.showPrintAllSelection = true;
+        } else {
+          this.utilityService.showWarn('No GHU Labels available to print for this Consignment Note.');
+        }
+      }else{
+        this.utilityService.showWarn('No shipment details available for this Consignment Note.');
+      }
+    });
+  }
+
+  toggleAllPrintAll() {
+    this.printAllSerialsList.forEach(item => item.selected = this.selectAllPrintAll);
+  }
+
+  checkAllPrintAllStatus() {
+    this.selectAllPrintAll = this.printAllSerialsList.every(item => item.selected);
+  }
+
+  confirmPrintAll() {
+    const selectedItems = this.printAllSerialsList.filter(item => item.selected).map(item => ({
+      serial: item.serial,
+      data: item.printData
+    }));
+    if (selectedItems.length > 0) {
+      this.rawPrintAllHtml = this.ghuLabelPrintService.generateHtmlForMultiple(selectedItems);
+      this.showPrintAllSelection = false;
+      this.showPrintAllPreview = true;
+    } else {
+      this.utilityService.showWarn('Please select at least one label to print.');
+    }
   }
 
   getData(payload: any) {
@@ -241,7 +377,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   }
   async editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -259,15 +395,35 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     });
   }
 
+  async viewData(row: any) {
+    if (!row) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToView', 'Please select a row to view.'));
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['operations/cn-management/create'], {
+      info: {
+        master: 'CN',
+        initialValue: selected,
+        returnUrl: this.router.url
+      },
+      queryParams: {
+        mode: 'view',
+        id: selected.id,
+        fromPage: 'CN'
+      }
+    });
+  }
+
   async confirmDelete(selectedIds: string[]) {
     if (!selectedIds || selectedIds.length === 0) {
-      this.utilityService.showWarn('Please select rows to delete.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
       return;
     }
 
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete ${selectedIds.length} selected CN(s)?`,
-      header: 'Confirm Delete',
+      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: selectedIds.length }),
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.deleteData(selectedIds);

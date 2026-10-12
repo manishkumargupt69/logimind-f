@@ -666,7 +666,33 @@ p-progressBar {
     }
 
     &:last-child > td {
-      border-bottom: 1px solid #dee2e6;
+      border: 1px solid #dee2e6 !important;
+    }
+
+    &.inline-edit-row > td {
+      border: 1px solid #dee2e6 !important;
+      border-left: 1px solid #dee2e6 !important;
+      border-right: 1px solid #dee2e6 !important;
+    }
+  }
+
+
+  .p-datatable-tfoot > tr {
+    > td {
+      border: 1px solid #dee2e6;
+      white-space: nowrap;
+      padding: 0 $spacing-sm;
+      vertical-align: middle;
+      font-size: 1rem;
+      background-color: #fff;
+
+      &:first-child {
+        border-left: 1px solid #dee2e6;
+      }
+
+      &:last-child {
+        border-right: 1px solid #dee2e6;
+      }
     }
   }
 
@@ -2083,6 +2109,9 @@ p-progressBar {
     flex: 1;
     font-size: 13px;
     color: #6b7280;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 
     .serial-trigger-field--filled & {
       color: #374151;

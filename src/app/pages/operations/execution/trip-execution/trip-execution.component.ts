@@ -1037,20 +1037,26 @@ export class TripExecutionComponent implements OnInit {
     let serials: any[] = [];
 
     if (typeof consignment === 'object' && consignment !== null) {
-      serials = (consignment as any).serials || (consignment as any).serialNumbers || (consignment as any).ghus || (consignment as any).ghuList || [];
+      const rec = consignment as any;
+      serials = rec.labelSerialDetails || rec.labelSerials || rec.labelSerialNumbers || rec.serials || rec.serialNumbers || rec.ghus || rec.ghuList || [];
     }
 
     if ((!serials || !serials.length) && routeSegment) {
-      const details = (routeSegment as any).loadCnsDetails || (routeSegment as any).unloadCnsDetails || [];
-      const matched = details.find((d: any) => d?.cnNumber === cnNum || d?.cnId === cnNum);
+      const allCns = [
+        ...((routeSegment as any).loadCnsDetails || []),
+        ...((routeSegment as any).unloadCnsDetails || []),
+        ...((routeSegment as any).loadCns || []),
+        ...((routeSegment as any).unloadCns || [])
+      ];
+      const matched = allCns.find((d: any) => this.getConsignmentNumber(d) === cnNum);
       if (matched) {
-        serials = matched.serials || matched.serialNumbers || matched.ghus || matched.ghuList || [];
+        serials = matched.labelSerialDetails || matched.labelSerials || matched.labelSerialNumbers || matched.serials || matched.serialNumbers || matched.ghus || matched.ghuList || [];
       }
     }
 
     return (Array.isArray(serials) ? serials : []).map(s =>
-      typeof s === 'string' ? s : (s?.serialNumber || s?.serNo || s?.ghuNumber || String(s))
-    );
+      typeof s === 'string' ? s : (s?.serialNo || s?.serialNumber || s?.labelNo || s?.serNo || s?.ghuNumber || s?.ghuSl || s?.number || String(s))
+    ).filter(n => n && n !== '-');
   }
 
   getGhuButtonLabel(rowIndex: number): string {

@@ -188,11 +188,17 @@ export class SystemLevelComponent implements OnDestroy {
   confirmDelete(ids: string | string[]) {
     const idArray = Array.isArray(ids) ? ids : [ids];
     if (idArray.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneSystemLevelToDelete', 'Please select at least one system level to delete.'));
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
+      );
       return;
     }
     this.confirmationService.confirm({
-      message: this.t('dialogs.confirmDeleteSystemLevels', `Are you sure you want to delete ${idArray.length} system level(s)?`, { count: idArray.length }),
+      message: this.t(
+        'dialogs.confirmDeleteRecords',
+        'Are you sure you want to delete {count} record(s)?',
+        { count: idArray.length }
+      ),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {

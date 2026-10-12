@@ -13,6 +13,7 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
     selector: 'app-serial-no-dialog',
     standalone: true,
     imports: [CommonModule, ReactiveFormsModule, ConfirmDialogModule, PrintPreviewModalComponent],
+    providers: [ConfirmationService],
     template: `
         <div *ngIf="visible" class="modal-backdrop">
             <div class="serial-popup">
@@ -62,8 +63,8 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
                                     <button *ngIf="!readonly" type="button" class="icon-btn" (click)="removeSerialEntry(idx)"><i class="pi pi-trash mr-1"></i></button>
                                 </ng-container>
                                 <ng-container *ngIf="entry.value.type === 'RANGE'">
-                                    <span class="serial-label">Range<span *ngIf="isValidRange(entry.value.from, entry.value.to)" class="range-count"> ({{ entry.value.to - entry.value.from + 1 }})</span></span>
-                                    <input class="serial-input" formControlName="from" placeholder="From" [readonly]="readonly" />
+                                    <span class="serial-label">Range<span *ngIf="isValidRange(entry.value.from, entry.value.to)" class="range-count"> ({{ getRangeCount(entry.value.from, entry.value.to) }})</span></span>
+                                    <input class="serial-input" formControlName="from" placeholder="From" [readonly]="readonly" (input)="onFromInput(idx)" />
                                     <input class="serial-input" formControlName="to" placeholder="To" [readonly]="readonly" />
                                     <button *ngIf="!readonly" type="button" class="icon-btn" (click)="removeSerialEntry(idx)"><i class="pi pi-trash mr-1"></i></button>
                                 </ng-container>
@@ -86,8 +87,8 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
                     </div>
                 </div>
             </div>
-            <p-confirmDialog key="scannerDisconnect" styleClass="scanner-confirm-dialog" appendTo="body" rejectButtonStyleClass="p-button-text"></p-confirmDialog>
         </div>
+        <p-confirmDialog key="scannerDisconnect" styleClass="scanner-confirm-dialog" appendTo="body" rejectButtonStyleClass="p-button-text"></p-confirmDialog>
         
         <app-print-preview-modal
             *ngIf="showPrintPreview"
@@ -174,10 +175,76 @@ export class SerialNoDialogComponent implements OnInit, OnChanges, OnDestroy {
         this.serialError = '';
     }
 
+    parseAlphanumeric(str: string): { prefix: string, num: number, pad: number } | null {
+        if (!str) return null;
+        const match = str.match(/^(.*?)(\d+)$/);
+        if (match) {
+            return { prefix: match[1], num: parseInt(match[2], 10), pad: match[2].length };
+        }
+        return null;
+    }
+
     isValidRange(from: any, to: any): boolean {
-        const fromNum = Number(from);
-        const toNum = Number(to);
-        return !isNaN(fromNum) && !isNaN(toNum) && toNum >= fromNum && from !== '' && to !== '';
+        if (!from || !to) return false;
+        if (!isNaN(+from) && !isNaN(+to)) {
+            return +to >= +from;
+        }
+        const fromParsed = this.parseAlphanumeric(from);
+        const toParsed = this.parseAlphanumeric(to);
+        if (fromParsed && toParsed && fromParsed.prefix === toParsed.prefix) {
+            return toParsed.num >= fromParsed.num;
+        }
+        return false;
+    }
+
+    getRangeCount(from: any, to: any): number {
+        if (!this.isValidRange(from, to)) return 0;
+        if (!isNaN(+from) && !isNaN(+to)) {
+            return +to - +from + 1;
+        }
+        const fromParsed = this.parseAlphanumeric(from);
+        const toParsed = this.parseAlphanumeric(to);
+        if (fromParsed && toParsed) {
+            return toParsed.num - fromParsed.num + 1;
+        }
+        return 0;
+    }
+
+    onFromInput(idx: number) {
+        if (this.readonly || !this.serialQty) return;
+        const arr = this.serialForm.get('entries') as FormArray;
+        const ctrl = arr.at(idx);
+        if (ctrl && ctrl.value.type === 'RANGE') {
+            const fromValue = ctrl.value.from;
+            const remainingQty = this.serialQty - this.getSerialCountExcluding(idx);
+            if (fromValue && remainingQty > 0) {
+                if (!isNaN(+fromValue)) {
+                    ctrl.patchValue({ to: String(+fromValue + remainingQty - 1) }, { emitEvent: false });
+                } else {
+                    const parsed = this.parseAlphanumeric(fromValue);
+                    if (parsed) {
+                        const toNum = parsed.num + remainingQty - 1;
+                        const toStr = parsed.prefix + toNum.toString().padStart(parsed.pad, '0');
+                        ctrl.patchValue({ to: toStr }, { emitEvent: false });
+                    }
+                }
+            }
+        }
+    }
+
+    getSerialCountExcluding(excludeIdx: number): number {
+        const arr = this.serialForm.get('entries') as FormArray;
+        let count = 0;
+        arr.controls.forEach((ctrl: any, idx: number) => {
+            if (idx === excludeIdx) return;
+            const val = ctrl.value;
+            if (val.type === 'SINGLE' && val.value !== '' && val.value !== null) {
+                count += 1;
+            } else if (val.type === 'RANGE') {
+                count += this.getRangeCount(val.from, val.to);
+            }
+        });
+        return count;
     }
 
     addSingleEntry() {
@@ -327,12 +394,20 @@ export class SerialNoDialogComponent implements OnInit, OnChanges, OnDestroy {
             if (val.type === 'SINGLE' && val.value !== '' && val.value !== null) {
                 serials.push(String(val.value));
             }
-            if (val.type === 'RANGE' && val.from !== '' && val.to !== '' && !isNaN(+val.from) && !isNaN(+val.to)) {
-                const from = +val.from;
-                const to = +val.to;
-                if (from <= to) {
+            if (val.type === 'RANGE' && this.isValidRange(val.from, val.to)) {
+                if (!isNaN(+val.from) && !isNaN(+val.to)) {
+                    const from = +val.from;
+                    const to = +val.to;
                     for (let i = from; i <= to; i++) {
                         serials.push(String(i));
+                    }
+                } else {
+                    const fromParsed = this.parseAlphanumeric(val.from);
+                    const toParsed = this.parseAlphanumeric(val.to);
+                    if (fromParsed && toParsed) {
+                        for (let i = fromParsed.num; i <= toParsed.num; i++) {
+                            serials.push(fromParsed.prefix + i.toString().padStart(fromParsed.pad, '0'));
+                        }
                     }
                 }
             }

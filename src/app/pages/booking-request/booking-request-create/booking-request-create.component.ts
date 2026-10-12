@@ -109,6 +109,7 @@ export interface ArticleExcelRow {
 
 import { GhuLabelPrintService } from '@/shared/services/ghu-label-print.service';
 import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-preview-modal.component';
+import { GhuLabelsDialogComponent } from '@/shared/components/ghu-labels-dialog/ghu-labels-dialog.component';
 
 @Component({
   selector: 'app-booking-request-create',
@@ -138,6 +139,7 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
     ProgressBarModule,
     TableModule,
     DialogModule,
+    GhuLabelsDialogComponent,
     SerialNoDialogComponent,
     PrintPreviewModalComponent,
     LazyDropdownComponent,
@@ -205,6 +207,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   showViewSerialsDialog = false;
   viewSerialsData: string[] = [];
   viewSerialsQty = 0;
+  showViewGhuLabelsDialog = false;
+  viewGhuLabelsData: string[] = [];
+  viewGhuLabelsQty = 0;
   brStatus: string | null = null;
   gcStatus: string | null = null;
   showValidationErrorsDialog = false;
@@ -787,6 +792,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     "multiCNAllowed": true,
     "CNBreakAllowed": true,
     "isCNSAddAllowed": true,
+    "prePrinted": true,
     "name": true,
     "code": true,
     "nameCode": true, } };
@@ -870,6 +876,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   // Service Jobs properties
   serviceJobsData: any[] = [];
+
+  prePrinted: boolean = false;
+  
+  showGhuLabelsDialog = false;
+  currentLabelSerials: string[] = [];
+  currentShipmentQty: number = 0;
+  currentPrintData: any = null;
 
   // Display arrays for tables (to prevent real-time updates during editing)
   displayShipmentDetailsArray: any[] = [];
@@ -1642,7 +1655,196 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     );
   };
 
-  // Proper placement: temp form initializers after constructor, before ngOnInit
+  
+  showPrintAllSelection = false;
+  printAllSerialsList: { ghuName: string, serial: string, selected: boolean, printData: any }[] = [];
+  selectAllPrintAll = true;
+  showPrintAllPreview = false;
+  rawPrintAllHtml = '';
+
+  hasAnyGhuLabels(): boolean {
+    const shipments = this.shipmentDetailsArray.value || [];
+    return shipments.some((s: any) => s.labelSerials && s.labelSerials.length > 0);
+  }
+
+  openPrintAllLabelsDialog(singleShipment?: any) {
+    this.printAllSerialsList = [];
+    const shipments = singleShipment ? [singleShipment] : (this.shipmentDetailsArray.value || []);
+    
+    const servingBranchName = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
+    const deliveryBranchName = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
+    const articleNames = this.ArticleArray.value.map((a: any) => a.articleName || a.articleNameCode || a.name || '').filter(Boolean).join(', ');
+    const customerName = this.bookingForm.get('customerName')?.value;
+    const weightUom = this.bookingForm.get('loadWeightUom')?.value || 'KG';
+
+    shipments.forEach((shipment: any) => {
+        const serials = shipment.labelSerials || [];
+        const ghuName = shipment.ghuName || shipment.ghuDescription || '';
+        const weight = shipment.weight;
+
+        const printData = {
+          customerName,
+          cnNo: this.displayCnNo,
+          originBranch: servingBranchName,
+          deliveryBranch: deliveryBranchName,
+          articleNames,
+          weight,
+          weightUom,
+          ghuName
+        };
+
+        serials.forEach((serial: string) => {
+           this.printAllSerialsList.push({
+               ghuName,
+               serial,
+               selected: true,
+               printData
+           });
+        });
+    });
+
+    if (this.printAllSerialsList.length > 0) {
+        this.selectAllPrintAll = true;
+        this.showPrintAllSelection = true;
+    } else {
+        this.utilityService.showWarn('No labels found to print.');
+    }
+  }
+
+  toggleAllPrintAll() {
+    this.printAllSerialsList.forEach(item => item.selected = this.selectAllPrintAll);
+  }
+
+  checkAllPrintAllStatus() {
+    this.selectAllPrintAll = this.printAllSerialsList.every(item => item.selected);
+  }
+
+  confirmPrintAll() {
+      const selectedItems = this.printAllSerialsList.filter(item => item.selected).map(item => ({
+          serial: item.serial,
+          data: item.printData
+      }));
+      if (selectedItems.length > 0) {
+          this.rawPrintAllHtml = this.ghuLabelPrintService.generateHtmlForMultiple(selectedItems);
+          this.showPrintAllSelection = false;
+          this.showPrintAllPreview = true;
+      }
+  }
+
+  openGhuLabelsDialog() {
+    const qty = this.tempShipmentForm.get('quantity')?.value || 0;
+    if (qty <= 0) {
+      this.utilityService.showWarn('Please enter a valid quantity first');
+      return;
+    }
+    this.currentShipmentQty = qty;
+    this.currentLabelSerials = this.tempShipmentForm.get('labelSerials')?.value || [];
+    
+    const servingBranchName = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
+    const deliveryBranchName = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
+    const articleNames = this.ArticleArray.value.map((a: any) => a.articleName || a.articleNameCode || a.name || '').filter(Boolean).join(', ');
+    const customerName = this.bookingForm.get('customerName')?.value;
+    const weight = this.tempShipmentForm.get('weight')?.value;
+    const weightUom = this.bookingForm.get('loadWeightUom')?.value || 'KG';
+    const ghuName = this.tempShipmentForm.get('ghuName')?.value || this.tempShipmentForm.get('ghuDescription')?.value || '';
+
+    this.currentPrintData = {
+      customerName,
+      cnNo: this.displayCnNo,
+      originBranch: servingBranchName,
+      deliveryBranch: deliveryBranchName,
+      articleNames,
+      weight,
+      weightUom,
+      ghuName
+    };
+    
+    this.showGhuLabelsDialog = true;
+  }
+
+  saveGhuLabels(event: {serials: string[], prePrinted: boolean}) {
+    this.tempShipmentForm.patchValue({ 
+      labelSerials: event.serials
+    });
+    this.currentLabelSerials = event.serials;
+    this.showGhuLabelsDialog = false;
+  }
+
+  createShipmentFormGroup(initialValues?: any): FormGroup {
+    if (initialValues) {
+      if (initialValues.labels && !initialValues.labelSerials) {
+        initialValues.labelSerials = initialValues.labels;
+      }
+      if (initialValues.labelSerials) {
+        const ls = Array.isArray(initialValues.labelSerials) ? initialValues.labelSerials : [initialValues.labelSerials];
+        initialValues.labelSerials = ls.map((s: any) => typeof s === 'object' ? (s.serialNo || s.labelNo) : s).filter(Boolean);
+      }
+      if (initialValues.serialNo) {
+        const sn = Array.isArray(initialValues.serialNo) ? initialValues.serialNo : [initialValues.serialNo];
+        initialValues.serialNo = sn.map((s: any) => typeof s === 'object' ? s.serialNo : s).filter(Boolean);
+      }
+      if (initialValues.serials) {
+        const sr = Array.isArray(initialValues.serials) ? initialValues.serials : [initialValues.serials];
+        initialValues.serials = sr.map((s: any) => typeof s === 'object' ? s.serialNo : s).filter(Boolean);
+      }
+    }
+
+    const group = this.fb.group({
+      ghuid: ['', [Validators.required]],
+      ghuDescription: ['', [Validators.required]],
+      serialNo: [''],
+      ghuName: [''],
+      ghuCode: ['', [Validators.required]],
+      quantity: [null, [Validators.required, Validators.min(1), Validators.pattern('^[0-9]*$')]],
+      weightUom: ['KG', [Validators.required]],
+      weight: [null, [Validators.min(1)]],
+      totalWeight: [null, [Validators.min(1)]],
+      volumeUom: ['CFT', [Validators.required]],
+      dimensions: [''],
+      totalVolume: [null, [Validators.min(1)]],
+      materialId: ['', [Validators.required]],
+      material: [null],
+      goodsValue: [''],
+      hsnCode: [''],
+      materialGroup: [''],
+      isHazardous: [null, [Validators.required]],
+      labelSerials: new FormControl([])
+    });
+
+    if (initialValues) {
+      group.patchValue(initialValues);
+    }
+
+    group.get('weight')?.valueChanges.subscribe(w => {
+      const vControl = group.get('totalVolume');
+      if (w) {
+        vControl?.clearValidators();
+      } else {
+        vControl?.setValidators([Validators.required, Validators.min(1)]);
+      }
+      vControl?.updateValueAndValidity({ emitEvent: false });
+    });
+
+    group.get('totalVolume')?.valueChanges.subscribe(v => {
+      const wControl = group.get('weight');
+      const wTotalControl = group.get('totalWeight');
+      if (v) {
+        wControl?.clearValidators();
+        wTotalControl?.clearValidators();
+      } else {
+        wControl?.setValidators([Validators.required, Validators.min(1)]);
+        wTotalControl?.setValidators([Validators.required, Validators.min(1)]);
+      }
+      wControl?.updateValueAndValidity({ emitEvent: false });
+      wTotalControl?.updateValueAndValidity({ emitEvent: false });
+    });
+
+    group.get('weight')?.updateValueAndValidity({ emitEvent: false });
+    group.get('totalVolume')?.updateValueAndValidity({ emitEvent: false });
+
+    return group;
+  }
+
   private initializeTempForms(): void {
     this.tempInvoiceForm = this.fb.group({
       invoiceNumber: ['', [Validators.required]],
@@ -1683,26 +1885,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       totalPrice: ['']
     });
 
-    this.tempShipmentForm = this.fb.group({
-      ghuid: ['', [Validators.required]],
-      ghuDescription: ['', [Validators.required]],
-      serialNo: [''],
-      ghuName: [''],
-      ghuCode: ['', [Validators.required]],
-      quantity: [null, [Validators.required, Validators.min(1), Validators.pattern('^[0-9]*$')]],
-      weightUom: ['KG', [Validators.required]],
-      weight: [null, [Validators.required, Validators.min(1)]],
-      totalWeight: [1, [Validators.required, Validators.min(1)]],
-      volumeUom: ['CFT', [Validators.required]],
-      dimensions: [''],
-      totalVolume: [1, [Validators.required, Validators.min(1)]],
-      materialId: ['', [Validators.required]],
-      material: [null],
-      goodsValue: [''],
-      hsnCode: [''],
-      materialGroup: [''],
-      isHazardous: [null, [Validators.required]]
-    });
+    this.tempShipmentForm = this.createShipmentFormGroup();
 
     this.tempInstructionForm = this.fb.group({
       instructionType: ['',],
@@ -2062,7 +2245,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             "bookingRequestId": true,
             "gcId": true,
             "articleMasterId": true,
-            "serials": true
+            "serials": true,
+            "labelSerials": true
           }
         },
         vehicleType: { select: { vehicleType: true, id: true } },
@@ -2076,6 +2260,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             id: true,
             name: true,
             code: true,
+            prePrinted: true,
             country: {
               "select": {
                 "id": true,
@@ -2204,6 +2389,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.transportServiceNetwork.id = mockBookingData?.serviceNetworkId || null;
         this.consignorId = consignorId || null;
         this.consigneeId = consigneeId || null;
+        this.prePrinted = mockBookingData?.prePrinted || false;
 
         // mockBookingData?.bookingJobs?.sort((a: any, b: any) => (a?.sequence || 0) - (b?.sequence || 0));
 
@@ -2541,7 +2727,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             hsnCode: [item.hsnCode],
             materialGroup: [item.materialGroup],
             isHazardous: [item.isHazardous],
-            serials: [item.serials || []]
+            serials: [item.serials || []],
+            labelSerials: [Array.isArray(item.labelSerials) ? item.labelSerials.map((s: any) => s.serialNo) : (item.labelSerials || [])],
           }));
         });
 
@@ -3224,7 +3411,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private createFormGroup(values: any, validators: { [key: string]: any[] }): FormGroup {
     const group: { [key: string]: any } = {};
     Object.keys(values).forEach(key => {
-      group[key] = [values[key], validators[key] || []];
+      group[key] = new FormControl(values[key], validators[key] || []);
     });
     return this.fb.group(group);
   }
@@ -3578,10 +3765,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const defaultValues = {
       ghuid: '', ghuDescription: '', ghuCode: '', ghuName: '', serialNo: '', quantity: 1, weight: null, totalWeight: 1,
       weightUom: defaultKg, volumeUom: defaultCft, dimensions: '', totalVolume: 1, materialId: '', goodsValue: null,
-      hsnCode: '', materialGroup: '', isHazardous: false
+      hsnCode: '', materialGroup: '', isHazardous: false, labelSerials: []
     };
     this.addArrayItemGeneric(this.tempShipmentForm, this.editingShipmentIndex, defaultValues, 'Shipment');
     this.editingShipmentIndex = -1;
+    this.currentGhuSerials = [];
+    this.currentLabelSerials = [];
     this.tempShipmentForm.reset(defaultValues);
     Object.keys(this.tempShipmentForm.controls).forEach(key => {
       this.tempShipmentForm.get(key)?.markAsUntouched();
@@ -3621,7 +3810,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         hsnCode: values.hsnCode ?? '',
         materialGroup: values.materialGroup ?? '',
         isHazardous: values.isHazardous ?? false,
-        serials: [[]]
+        serials: [[]],
+        labelSerials: values.labelSerials ?? [],
       });
       this.editingShipmentIndex = index;
       // Set lazy-dropdown seeds for GHU and material edit-mode display
@@ -3640,7 +3830,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       }
       this.currentGhuSerials = Array.isArray(values.serialNo)
         ? values.serialNo.map((s: any) => typeof s === 'object' ? s.serialNo : s).filter(Boolean)
-        : [];
+        : (typeof values.serialNo === 'string' ? values.serialNo.split(',').map((s: string) => s.trim()).filter(Boolean) : []);
+      this.currentLabelSerials = Array.isArray(values.labelSerials || values.labels)
+        ? (values.labelSerials || values.labels).map((s: any) => typeof s === 'object' ? (s.serialNo || s.labelNo) : s).filter(Boolean)
+        : (typeof (values.labelSerials || values.labels) === 'string' ? (values.labelSerials || values.labels).split(',').map((s: string) => s.trim()).filter(Boolean) : []);
       this.serialDialogQty = values.quantity || 0;
       const dimensionsString = values.dimensions;
       if (dimensionsString) {
@@ -3683,6 +3876,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.editingShipmentIndex, validators, 'Shipment', 'editingShipmentIndex'
     );
     this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
+    console.log('DEBUG saveShipmentDetail - temp form value labelSerials:', this.tempShipmentForm.value.labelSerials);
+    console.log('DEBUG saveShipmentDetail - array value labelSerials:', this.shipmentDetailsArray.value[this.editingShipmentIndex !== null ? this.editingShipmentIndex : this.shipmentDetailsArray.length - 1]?.labelSerials);
+    console.log('DEBUG saveShipmentDetail - display array labelSerials:', this.displayShipmentDetailsArray[this.editingShipmentIndex !== null ? this.editingShipmentIndex : this.displayShipmentDetailsArray.length - 1]?.labelSerials);
     this.currentGhuSerials = [];
     this.serialDialogQty = 0;
     this.addChargetable();
@@ -4211,6 +4407,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     // Remove documents from payload since files/filesMeta already carry the info
     const { documents, ...payloadRest } = formValueWithDates;
+    
+    // Remove prePrinted from shipmentDetails as per requirements
+    if (payloadRest.shipmentDetails && Array.isArray(payloadRest.shipmentDetails)) {
+      payloadRest.shipmentDetails.forEach((detail: any) => {
+        if (detail.hasOwnProperty('prePrinted')) {
+          delete detail.prePrinted;
+        }
+      });
+    }
+
     // Remove keys with empty string, null, undefined, or empty array, and only include visible fields
     const payload = this.cleanDeep(payloadRest, this.isFieldVisible.bind(this));
 
@@ -6248,6 +6454,48 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.viewSerialsData = [];
   }
 
+  openViewGhuLabelsDialog(shipment: any): void {
+    let labelSerials = shipment?.labelSerials || shipment?.labels;
+    if (labelSerials) {
+      if (typeof labelSerials === 'string') {
+        labelSerials = labelSerials.split(',').map(s => s.trim()).filter(Boolean);
+      } else if (!Array.isArray(labelSerials)) {
+        labelSerials = [labelSerials];
+      }
+      this.viewGhuLabelsData = labelSerials.map((s: any) =>
+        typeof s === 'object' ? (s.serialNo || s.labelNo) : s
+      ).filter(Boolean);
+    } else {
+      this.viewGhuLabelsData = [];
+    }
+    this.viewGhuLabelsQty = this.viewGhuLabelsData.length;
+
+    const servingBranchName = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
+    const deliveryBranchName = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
+    const articleNames = this.ArticleArray.value.map((a: any) => a.articleName || a.articleNameCode || a.name || '').filter(Boolean).join(', ');
+    const customerName = this.bookingForm.get('customerName')?.value;
+    const weightUom = this.bookingForm.get('loadWeightUom')?.value || 'KG';
+    const ghuName = shipment?.ghuName || shipment?.ghuDescription || '';
+    
+    this.currentPrintData = {
+      customerName,
+      cnNo: this.displayCnNo,
+      originBranch: servingBranchName,
+      deliveryBranch: deliveryBranchName,
+      articleNames,
+      weight: shipment?.weight,
+      weightUom,
+      ghuName
+    };
+
+    this.showViewGhuLabelsDialog = true;
+  }
+
+  closeViewGhuLabelsDialog(): void {
+    this.showViewGhuLabelsDialog = false;
+    this.viewGhuLabelsData = [];
+  }
+
 
   // Handle contains selection and auto-populate instructions
   onContainsChange(event: any): void {
@@ -6358,6 +6606,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.onConsignorChange({ value: null });
     this.onConsigneeChange({ value: null });
     this.selectedCustomerOption = item;
+    this.prePrinted = item?.prePrinted || false;
     // Update local option cache so existing logic that does customerOptions.find() still works
     const optObj = { label: item.nameCode, value: item.id, data: item };
     const idx = this.customerOptions.findIndex(o => o.value === item.id);

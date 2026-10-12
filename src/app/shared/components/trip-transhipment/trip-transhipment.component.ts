@@ -40,6 +40,7 @@ import { ConfirmationService } from 'primeng/api';
     DynamicMapViewerComponent,
     TooltipModule
   ],
+  providers: [ConfirmationService],
   templateUrl: './trip-transhipment.component.html',
   styleUrl: './trip-transhipment.component.scss'
 })
@@ -184,7 +185,17 @@ export class TripTranshipmentComponent implements OnDestroy {
   open(tripId: string, tripNumber?: string, balanceGhus?: any[], toLocation?: string, toCityId?: string, currentTravelledDistance?: number, remainingRouteSegments?: any[]) {
     this.tripId = tripId;
     this.tripNumber = tripNumber || null;
-    this.balanceGhus = balanceGhus ? [...balanceGhus] : [];
+    this.balanceGhus = (balanceGhus || []).map(g => {
+      const serialNum = g.serialNo || g.serialNumber || g.ghuSl || g.ghuNumber || g.number || (typeof g === 'string' ? g : '');
+      const ghuName = g.ghuNameCode || g.ghuName || g.name || serialNum;
+      return {
+        ...g,
+        ghuSl: serialNum,
+        ghuNumber: serialNum,
+        ghuName: ghuName,
+        cnNumber: g.cnNumber || ''
+      };
+    });
     this.shiftedGhus = [];
     this.selectedBalanceGhus = [];
     this.selectedShiftedGhus = [];
@@ -521,17 +532,22 @@ export class TripTranshipmentComponent implements OnDestroy {
 
     const input = this.scanQueue.shift();
     if (input) {
-      const existsInBalance = this.balanceGhus.find(g => g.ghuNumber === input || g.ghuName === input || g.ghuSl === input);
+      const existsInBalance = this.balanceGhus.find(g =>
+        g.ghuNumber === input || g.ghuName === input || g.ghuSl === input || g.serialNo === input || g.number === input
+      );
       if (existsInBalance) {
-        this.balanceGhus = this.balanceGhus.filter(g => g.ghuSl !== existsInBalance.ghuSl);
+        const idToMatch = existsInBalance.ghuSl || existsInBalance.ghuNumber;
+        this.balanceGhus = this.balanceGhus.filter(g => (g.ghuSl || g.ghuNumber) !== idToMatch);
         this.shiftedGhus = [...this.shiftedGhus, existsInBalance];
         
         // Remove from selected balance if present
-        this.selectedBalanceGhus = this.selectedBalanceGhus.filter(g => g.ghuSl !== existsInBalance.ghuSl);
+        this.selectedBalanceGhus = this.selectedBalanceGhus.filter(g => (g.ghuSl || g.ghuNumber) !== idToMatch);
         this.updateHeaderCheckboxes();
         this.lastScannedGhu.set(existsInBalance.ghuNumber || existsInBalance.ghuSl || input);
       } else {
-        const existsInShifted = this.shiftedGhus.find(g => g.ghuNumber === input || g.ghuName === input || g.ghuSl === input);
+        const existsInShifted = this.shiftedGhus.find(g =>
+          g.ghuNumber === input || g.ghuName === input || g.ghuSl === input || g.serialNo === input || g.number === input
+        );
         if (existsInShifted) {
           this.utilityService.showWarn(this.t('errorMessages.ghuAlreadyScanned', `GHU ${input} is already scanned (shifted).`));
         } else {
@@ -655,10 +671,11 @@ export class TripTranshipmentComponent implements OnDestroy {
   }
 
   toggleBalanceRow(row: any) {
-    if (!row || !row.ghuSl) return;
-    const idx = this.selectedBalanceGhus.findIndex(g => g && g.ghuSl === row.ghuSl);
+    const rowId = row?.ghuSl || row?.ghuNumber;
+    if (!rowId) return;
+    const idx = this.selectedBalanceGhus.findIndex(g => g && (g.ghuSl || g.ghuNumber) === rowId);
     if (idx >= 0) {
-      this.selectedBalanceGhus = this.selectedBalanceGhus.filter(g => g && g.ghuSl !== row.ghuSl);
+      this.selectedBalanceGhus = this.selectedBalanceGhus.filter(g => g && (g.ghuSl || g.ghuNumber) !== rowId);
     } else {
       this.selectedBalanceGhus = [...this.selectedBalanceGhus, row];
     }
@@ -666,15 +683,17 @@ export class TripTranshipmentComponent implements OnDestroy {
   }
 
   isBalanceSelected(row: any) {
-    if (!row || !row.ghuSl) return false;
-    return this.selectedBalanceGhus.some(g => g && g.ghuSl === row.ghuSl);
+    const rowId = row?.ghuSl || row?.ghuNumber;
+    if (!rowId) return false;
+    return this.selectedBalanceGhus.some(g => g && (g.ghuSl || g.ghuNumber) === rowId);
   }
 
   toggleShiftedRow(row: any) {
-    if (!row || !row.ghuSl) return;
-    const idx = this.selectedShiftedGhus.findIndex(g => g && g.ghuSl === row.ghuSl);
+    const rowId = row?.ghuSl || row?.ghuNumber;
+    if (!rowId) return;
+    const idx = this.selectedShiftedGhus.findIndex(g => g && (g.ghuSl || g.ghuNumber) === rowId);
     if (idx >= 0) {
-      this.selectedShiftedGhus = this.selectedShiftedGhus.filter(g => g && g.ghuSl !== row.ghuSl);
+      this.selectedShiftedGhus = this.selectedShiftedGhus.filter(g => g && (g.ghuSl || g.ghuNumber) !== rowId);
     } else {
       this.selectedShiftedGhus = [...this.selectedShiftedGhus, row];
     }
@@ -682,8 +701,9 @@ export class TripTranshipmentComponent implements OnDestroy {
   }
 
   isShiftedSelected(row: any) {
-    if (!row || !row.ghuSl) return false;
-    return this.selectedShiftedGhus.some(g => g && g.ghuSl === row.ghuSl);
+    const rowId = row?.ghuSl || row?.ghuNumber;
+    if (!rowId) return false;
+    return this.selectedShiftedGhus.some(g => g && (g.ghuSl || g.ghuNumber) === rowId);
   }
 
   onSubmit() {
