@@ -64,17 +64,6 @@
         (onClick)="openTranshipmentDialog()">
       </p-button>
 
-      <!-- View Mode Toggle (CN List vs Scan) -->
-      <div class="flex items-center gap-1 border-l pl-2">
-        <p-button
-          [label]="selectedViewMode() === 'CN' ? t('buttons.scan', 'Scan') : t('buttons.cnList', 'CN List')"
-          [icon]="selectedViewMode() === 'CN' ? 'pi pi-barcode' : 'pi pi-list'"
-          size="small"
-          styleClass="p-button-sm p-button-outlined text-xs"
-          [pTooltip]="selectedViewMode() === 'CN' ? t('tooltips.scanView', 'Switch to Scan (GHU) View') : t('tooltips.cnListView', 'Switch to CN List View')"
-          (onClick)="onViewModeChange(selectedViewMode() === 'CN' ? 'GHU' : 'CN')">
-        </p-button>
-      </div>
     </div>
   </div>
 
@@ -166,6 +155,16 @@
                [pTooltip]="getDepartureTooltip(currentSeg)"
                [disabled]="isDepartureDisabled(currentSeg) || loadingTrip() || loading()"
                (onClick)="openTripExecutionActionDialog(currentSeg, 'DEPARTURE')">
+             </p-button>
+
+             <!-- View Mode Toggle (Scan vs CN List) placed after Departure -->
+             <p-button
+               [label]="selectedViewMode() === 'CN' ? t('buttons.scan', 'Scan') : t('buttons.cnList', 'CN List')"
+               [icon]="selectedViewMode() === 'CN' ? 'pi pi-barcode' : 'pi pi-list'"
+               size="small"
+               styleClass="p-button-sm p-button-outlined text-xs"
+               [pTooltip]="selectedViewMode() === 'CN' ? t('tooltips.scanView', 'Switch to Scan (GHU) View') : t('tooltips.cnListView', 'Switch to CN List View')"
+               (onClick)="onViewModeChange(selectedViewMode() === 'CN' ? 'GHU' : 'CN')">
              </p-button>
              <p-button
                *ngIf="isSkipVisible(currentSeg, currentSegmentRowIndex)"
