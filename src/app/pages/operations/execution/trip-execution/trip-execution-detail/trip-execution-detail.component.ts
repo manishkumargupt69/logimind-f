@@ -395,6 +395,16 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     { key: 'ghuNumber', header: 'GHU #', width: '1%', minWidth: '70px' },
     { key: 'cnNumber', header: 'CN Number', width: '1%', minWidth: '100px' }
   ];
+
+  eventHistoryColumns: SortableFilterColumn[] = [
+    { key: 'sequence', header: 'Seq', width: '70px', minWidth: '60px', align: 'center', sortable: true, filterable: true },
+    { key: 'location', header: 'Location', minWidth: '180px', sortable: true, filterable: true },
+    { key: 'eventType', header: 'Event Type', width: '130px', minWidth: '110px', align: 'center', sortable: true, filterable: true },
+    { key: 'cnNumber', header: 'CN Number', width: '150px', minWidth: '120px', sortable: true, filterable: true },
+    { key: 'eventDateTime', header: 'Event Date & Time', width: '190px', minWidth: '170px', sortable: true, filterable: true },
+    { key: 'createdBy', header: 'Recorded By', width: '160px', minWidth: '130px', sortable: true, filterable: true },
+    { key: 'remarks', header: 'Remarks', minWidth: '140px', sortable: true, filterable: true }
+  ];
   
   /** Controls whether export to excel button is shown on tables in this page (default: false) */
   @Input() showTableExport = false;
@@ -1209,7 +1219,180 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     return this.routeSegments.findIndex(s => this.getRouteSegmentId(s) === this.getRouteSegmentId(current));
   }
 
-  // Departed / Dispatched history locations
+  // Event History items across all locations and operations
+  get historyItems(): Array<{
+    sequence: number | string;
+    location: string;
+    cnNumber?: string;
+    qty?: number | string | null;
+    eventType: string;
+    eventDateTime?: string | null;
+    remarks?: string | null;
+    createdBy?: string | null;
+    ghuSummary?: string;
+  }> {
+    const list: Array<{
+      sequence: number | string;
+      location: string;
+      cnNumber?: string;
+      qty?: number | string | null;
+      eventType: string;
+      eventDateTime?: string | null;
+      remarks?: string | null;
+      createdBy?: string | null;
+      ghuSummary?: string;
+    }> = [];
+
+    this.routeSegments.forEach(seg => {
+      const locName = seg.location || this.getRouteSegmentName(seg);
+      const seq = seg.sequence || '-';
+
+      // Collect CN numbers associated with this segment for reference
+      const segmentCns: string[] = [];
+      const allSegmentConsignments = [
+        ...((seg as any).loadCnsDetails || []),
+        ...((seg as any).unloadCnsDetails || []),
+        ...(seg.loadCns || []),
+        ...(seg.unloadCns || [])
+      ];
+      allSegmentConsignments.forEach(c => {
+        const cnNum = this.getConsignmentNumber(c);
+        if (cnNum && !segmentCns.includes(cnNum)) {
+          segmentCns.push(cnNum);
+        }
+      });
+      const segmentCnSummary = segmentCns.join(', ');
+
+      // 1. Gather all operation events and events (deduplicated by id or key)
+      const rawEvents: any[] = [];
+      const seenEventIds = new Set<string>();
+      const addEventIfUnique = (ev: any) => {
+        if (!ev) return;
+        const key = ev.id || `${ev.eventType}_${ev.eventDateTime}_${ev.cnNumber || ev.cnId || ''}`;
+        if (!seenEventIds.has(key)) {
+          seenEventIds.add(key);
+          rawEvents.push(ev);
+        }
+      };
+
+      (seg.operationEvents || []).forEach(addEventIfUnique);
+      ((seg as any).events || []).forEach(addEventIfUnique);
+
+      if (rawEvents.length > 0) {
+        rawEvents.forEach(ev => {
+          let ghuText = '';
+          if (Array.isArray(ev.ghus) && ev.ghus.length > 0) {
+            ghuText = ev.ghus.map((g: any) => typeof g === 'string' ? g : (g.serialNo || g.serialNumber || g.ghuNumber || g.number)).filter(Boolean).join(', ');
+          }
+          // Resolve CN Number: ev.cnNumber -> ev.cnId resolved -> or segment's CNs if empty
+          let cnNum = ev.cnNumber || ev.cnNo || '';
+          if (!cnNum && ev.cnId) {
+            const foundCn = this.getConsignmentByNumber(ev.cnId);
+            if (foundCn) {
+              cnNum = this.getConsignmentNumber(foundCn);
+            }
+          }
+          if (!cnNum && (ev.eventType === 'LOAD' || ev.eventType === 'UNLOAD' || ev.eventType === 'ARRIVE' || ev.eventType === 'DEPARTURE')) {
+            cnNum = segmentCnSummary;
+          }
+
+          list.push({
+            sequence: seq,
+            location: locName,
+            cnNumber: cnNum || segmentCnSummary || '-',
+            qty: ev.qty != null ? ev.qty : null,
+            eventType: ev.eventType || '-',
+            eventDateTime: ev.eventDateTime || ev.createdAt || null,
+            remarks: ev.remarks || '-',
+            createdBy: ev.createdBy || (seg as any).createdBy || '-',
+            ghuSummary: ghuText
+          });
+        });
+      }
+
+      // 2. If segment has arrived and not recorded in operationEvents, include ARRIVE
+      const hasArriveEvent = rawEvents.some(e => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL');
+      if (seg.vehicleArrivedAt && !hasArriveEvent) {
+        list.push({
+          sequence: seq,
+          location: locName,
+          cnNumber: segmentCnSummary || '-',
+          qty: null,
+          eventType: 'ARRIVE',
+          eventDateTime: seg.vehicleArrivedAt,
+          remarks: '-',
+          createdBy: (seg as any).createdBy || '-',
+          ghuSummary: ''
+        });
+      }
+
+      // 3. If segment has departed and not recorded in operationEvents, include DEPARTURE
+      const hasDepartureEvent = rawEvents.some(e => e.eventType === 'DEPARTURE');
+      if (seg.vehicleDepartedAt && !hasDepartureEvent) {
+        list.push({
+          sequence: seq,
+          location: locName,
+          cnNumber: segmentCnSummary || '-',
+          qty: null,
+          eventType: 'DEPARTURE',
+          eventDateTime: seg.vehicleDepartedAt,
+          remarks: seg.remarks || '-',
+          createdBy: (seg as any).updateBy || (seg as any).createdBy || '-',
+          ghuSummary: ''
+        });
+      }
+
+      // 4. Fallback if segment only has lastEventType
+      if (rawEvents.length === 0 && !seg.vehicleArrivedAt && !seg.vehicleDepartedAt && seg.lastEventType) {
+        list.push({
+          sequence: seq,
+          location: locName,
+          cnNumber: segmentCnSummary || '-',
+          qty: null,
+          eventType: seg.lastEventType,
+          eventDateTime: seg.lastEventAt || null,
+          remarks: seg.remarks || '-',
+          createdBy: (seg as any).updateBy || (seg as any).createdBy || '-',
+          ghuSummary: ''
+        });
+      }
+    });
+
+    // Sort by sequence ascending, then event date ascending
+    return list.sort((a, b) => {
+      const seqA = typeof a.sequence === 'number' ? a.sequence : parseInt(String(a.sequence), 10) || 0;
+      const seqB = typeof b.sequence === 'number' ? b.sequence : parseInt(String(b.sequence), 10) || 0;
+      if (seqA !== seqB) {
+        return seqA - seqB;
+      }
+      const timeA = a.eventDateTime ? new Date(a.eventDateTime).getTime() : 0;
+      const timeB = b.eventDateTime ? new Date(b.eventDateTime).getTime() : 0;
+      return timeA - timeB;
+    });
+  }
+
+  getEventSeverity(eventType: string): 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast' {
+    switch ((eventType || '').toUpperCase()) {
+      case 'ARRIVE':
+      case 'ARRIVAL':
+        return 'info';
+      case 'DEPARTURE':
+      case 'DEPART':
+        return 'success';
+      case 'LOAD':
+        return 'warn';
+      case 'UNLOAD':
+        return 'secondary';
+      case 'SKIP':
+        return 'danger';
+      case 'RESCHEDULE':
+        return 'warn';
+      default:
+        return 'info';
+    }
+  }
+
+  // Departed / Dispatched history locations (kept for backward compatibility if referenced)
   get departedHistorySegments(): TripRouteSegment[] {
     return this.routeSegments.filter(s => {
       return !!s.vehicleDepartedAt || (s.operationEvents || []).some(e => e.eventType === 'DEPARTURE');
@@ -1687,6 +1870,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     this.selectedPendingGhus().forEach(ghu => scanned.add(ghu));
     this.scannedGhusSet.set(scanned);
     this.selectedPendingGhus.set(new Set());
+    this.activeGhuTab.set('SCANNED');
     this.cdr.markForCheck();
   }
 
@@ -1711,6 +1895,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         const scanned = new Set(this.scannedGhusSet());
         scanned.add(exists.ghuNumber);
         this.scannedGhusSet.set(scanned);
+        this.activeGhuTab.set('SCANNED');
       }
     } else {
       this.utilityService.showWarn(`GHU ${input} not found in this segment.`);
@@ -4175,6 +4360,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
           scanned.add(exists.ghuNumber);
           this.scannedGhusSet.set(scanned);
           this.lastScannedGhu.set(exists.ghuNumber);
+          this.activeGhuTab.set('SCANNED');
           
           const pending = new Set(this.selectedPendingGhus());
           if (pending.has(exists.ghuNumber)) {
