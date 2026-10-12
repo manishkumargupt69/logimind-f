@@ -1,7 +1,7 @@
 import {
   Component, Input, Output, EventEmitter, TemplateRef, inject, OnChanges, OnInit, AfterViewInit,
   SimpleChanges, ChangeDetectionStrategy, ViewChild,
-  ElementRef, DestroyRef, NgZone, signal, computed
+  ElementRef, DestroyRef, NgZone, signal, computed, ChangeDetectorRef
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -24,6 +24,8 @@ export interface SortableFilterColumn {
   sortable?: boolean;
   filterable?: boolean;
   minWidth?: string;
+  width?: string;
+  maxWidth?: string;
   align?: 'left' | 'center' | 'right';
   /**
    * Controls cell text-wrapping. Defaults to true (wrap at word boundaries
@@ -70,6 +72,7 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   private readonly translationService = inject(TranslationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly ngZone = inject(NgZone);
+  private readonly cdr = inject(ChangeDetectorRef);
   readonly t = this.translationService.translate.bind(this.translationService);
 
   @Input({ required: true }) data: any[] = [];
@@ -81,9 +84,19 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   @Input() emptyMessage: string = '';
   /** Rows visible before scroll kicks in when paginator is false. Default: 10. */
   @Input() rowsVisible = 10;
-  /** Controls visibility of Excel download button. Default: false. Set [download]="true" to enable. */
+  /** Controls visibility of Excel download button. Default: false. Set [download]="true", [showExport]="true", or [export]="true" to enable. */
   @Input() download = false;
+  @Input() showExport = false;
+  @Input() export = false;
+  @Input() showExcelDownload = false;
+
+  get canExport(): boolean {
+    return this.download || this.showExport || this.export || this.showExcelDownload;
+  }
+
   @Input() exportFileName = 'export-data';
+  /** Enables Excel-style draggable column resizing on table header borders. Default: true. */
+  @Input() resizableColumns = true;
 
   /** Controls local pagination. Default: false (scrolling mode). Set [isPagination]="true" or [paginator]="true" to enable pagination. */
   @Input() paginator = false;
@@ -294,6 +307,11 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   private applyScrollHeight(): void {
     if (!this.scrollContainer || this.paginator) return;
     const scrollElement = this.scrollContainer.nativeElement as HTMLElement;
+    if (this.rowsVisible <= 0) {
+      scrollElement.style.maxHeight = 'none';
+      scrollElement.style.height = '100%';
+      return;
+    }
     const tableHeaderElement = scrollElement.querySelector('thead') as HTMLElement | null;
     const firstBodyRowElement = scrollElement.querySelector('tbody tr') as HTMLElement | null;
     if (!tableHeaderElement) return;
@@ -582,5 +600,47 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
     } catch (err) {
       console.error('Failed to export Excel file:', err);
     }
+  }
+
+  // ── Excel-like column resizing ───────────────────────────────────────────
+  private resizingColumn: SortableFilterColumn | null = null;
+  private resizeStartX = 0;
+  private resizeStartWidth = 0;
+
+  onColResizeStart(column: SortableFilterColumn, event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.resizingColumn = column;
+    this.resizeStartX = event.clientX;
+    const thElement = (event.target as HTMLElement).closest('th');
+    this.resizeStartWidth = thElement ? thElement.getBoundingClientRect().width : 80;
+
+    const onMouseMove = (e: MouseEvent) => {
+      if (!this.resizingColumn) return;
+      const delta = e.clientX - this.resizeStartX;
+      const newWidth = Math.max(30, Math.round(this.resizeStartWidth + delta));
+      this.resizingColumn.width = `${newWidth}px`;
+      this.resizingColumn.minWidth = `${newWidth}px`;
+      this._columns.set([...this.columns]);
+      this.cdr.markForCheck();
+    };
+
+    const onMouseUp = () => {
+      this.resizingColumn = null;
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+  }
+
+  onColAutoFit(column: SortableFilterColumn, event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    delete column.width;
+    delete column.minWidth;
+    this._columns.set([...this.columns]);
+    this.cdr.markForCheck();
   }
 }
