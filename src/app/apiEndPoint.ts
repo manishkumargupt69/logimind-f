@@ -1468,7 +1468,8 @@ export const DEPS_ENDPOINTS = {
     BY_CN: 'deps/by-cn',
     ADD: 'deps/add-deps',
     UPDATE: 'deps/update-deps',
-    DELETE: 'deps/delete-deps'
+    DELETE: 'deps/delete-deps',
+    SAVE_INVESTIGATION: 'deps/save-investigation'
 }
 
 export const MATERIAL_REQUEST_ENDPOINTS = {
