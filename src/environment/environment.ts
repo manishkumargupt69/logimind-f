@@ -4,7 +4,7 @@ export const environment = {
   production: false,
   useDummyTrackingData: true,
   baseUrls: {
-    api: 'http://dev.loginetra.com/api/',
+    api: 'https://dev.jivonex.com/api/',
     // api: 'http://192.168.1.35:5012/',
     ai: 'http://34.100.253.156:8000/',
   },
