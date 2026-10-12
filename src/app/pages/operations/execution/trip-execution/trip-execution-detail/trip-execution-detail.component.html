@@ -44,12 +44,12 @@
         (onClick)="openMapView()">
       </p-button>
 
-      <!-- Dispatched History Button -->
+      <!-- Event History Button -->
       <p-button
         icon="pi pi-history"
         [label]="t('buttons.history', 'History')"
         styleClass="p-button-outlined p-button-secondary p-button-sm text-xs"
-        pTooltip="View Dispatched / Departed History"
+        [pTooltip]="t('tooltips.eventHistory', 'View Event History')"
         (onClick)="openHistoryDialog()">
       </p-button>
 
@@ -524,43 +524,57 @@
   [title]="t('dialogs.mapView', 'Map View - Points Progress')">
 </app-dynamic-map-viewer>
 
-<!-- History Modal (Departed Locations) -->
+<!-- Event History Modal -->
 <p-dialog
   [(visible)]="showHistoryDialog"
   [modal]="true"
-  [header]="t('dialogs.history', 'Dispatched / Departed History')"
-  [style]="{ width: '80vw', maxWidth: '1000px' }"
+  [header]="t('dialogs.eventHistory', 'Event History')"
+  [style]="{ width: '85vw', maxWidth: '1100px' }"
   (onHide)="closeHistoryDialog()">
-  <p-table [value]="departedHistorySegments" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
-    <ng-template pTemplate="header">
-      <tr>
-        <th class="w-12 text-center">Seq</th>
-        <th>{{ t('label.location', 'Location') }}</th>
-        <th>{{ t('label.lastEvent', 'Last Event') }}</th>
-        <th>{{ t('label.lastEventAt', 'Last Event Date') }}</th>
-        <th>{{ t('label.departedAt', 'Departed Date') }}</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-seg>
-      <tr>
-        <td class="text-center">{{ seg.sequence || '-' }}</td>
-        <td class="font-semibold">{{ seg.location || getRouteSegmentName(seg) }}</td>
-        <td>
-          <p-tag *ngIf="seg.lastEventType" [value]="seg.lastEventType" severity="info"></p-tag>
-          <span *ngIf="!seg.lastEventType">-</span>
-        </td>
-        <td>{{ seg.lastEventAt ? (seg.lastEventAt | date:'dd-MMM-yyyy hh:mm a') : '-' }}</td>
-        <td>{{ seg.vehicleDepartedAt ? (seg.vehicleDepartedAt | date:'dd-MMM-yyyy hh:mm a') : '-' }}</td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="emptymessage">
-      <tr>
-        <td colspan="5" class="text-center p-4 text-gray-500">
-          {{ t('empty.history', 'No departed history found.') }}
-        </td>
-      </tr>
-    </ng-template>
-  </p-table>
+  <div class="h-[60vh] flex flex-col min-h-0 overflow-hidden">
+    <app-sortable-filter-table
+      class="compact-sft-table flex-1 min-h-0 flex flex-col h-full [&>div.sft-container]:flex-1 [&>div.sft-container]:flex [&>div.sft-container]:flex-col [&>div.sft-container]:h-full [&_.sft-scroll]:flex-1 [&_.sft-scroll]:overflow-auto [&_.sft-scroll]:!max-h-none [&_.sft-scroll]:!h-full"
+      styleClass="p-datatable-sm text-xs"
+      [data]="historyItems"
+      [columns]="eventHistoryColumns"
+      [cellTemplates]="{
+        'eventType': historyEventTypeTpl,
+        'cnNumber': historyCnNumberTpl,
+        'eventDateTime': historyEventDateTimeTpl
+      }"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 20, 50]"
+      [download]="true"
+      [exportFileName]="'trip-event-history-export'"
+      [emptyMessage]="t('empty.eventHistory', 'No events found.')">
+    </app-sortable-filter-table>
+  </div>
+
+  <ng-template #historyEventTypeTpl let-item>
+    <div class="flex justify-center w-full">
+      <p-tag *ngIf="item.eventType && item.eventType !== '-'" [value]="item.eventType" [severity]="getEventSeverity(item.eventType)"></p-tag>
+      <span *ngIf="!item.eventType || item.eventType === '-'">-</span>
+    </div>
+  </ng-template>
+
+  <ng-template #historyCnNumberTpl let-item>
+    <div *ngIf="item.cnNumber && item.cnNumber !== '-'">
+      <span class="font-medium text-blue-700">{{ item.cnNumber }}</span>
+      <span *ngIf="item.qty != null && item.qty !== '-'" class="text-xs text-gray-500 block">
+        Qty: {{ item.qty }}
+      </span>
+      <span *ngIf="item.ghuSummary" class="text-xs text-gray-500 block" [title]="item.ghuSummary">
+        GHU: {{ item.ghuSummary }}
+      </span>
+    </div>
+    <span *ngIf="!item.cnNumber || item.cnNumber === '-'" class="text-gray-400">-</span>
+  </ng-template>
+
+  <ng-template #historyEventDateTimeTpl let-item>
+    <span>{{ item.eventDateTime ? (item.eventDateTime | date:'dd-MMM-yyyy hh:mm a') : '-' }}</span>
+  </ng-template>
+
   <ng-template pTemplate="footer">
     <p-button [label]="t('buttons.close', 'Close')" icon="pi pi-times" styleClass="p-button-secondary" (onClick)="closeHistoryDialog()"></p-button>
   </ng-template>
