@@ -117,6 +117,7 @@
     color: var(--topbar-item-text-color, #ffffff) !important;
     vertical-align: middle;
     white-space: nowrap;
+    position: relative;
   }
 
   th.sft-th--sortable {
@@ -125,6 +126,34 @@
 
     &:hover {
       background-color: var(--topbar-hover-bg, #1a56a4) !important;
+    }
+  }
+
+  .sft-col-resizer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 6px;
+    height: 100%;
+    cursor: col-resize;
+    user-select: none;
+    z-index: 25;
+    background: transparent;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 20%;
+      bottom: 20%;
+      right: 2px;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.25);
+      transition: background-color 0.15s, width 0.15s;
+    }
+
+    &:hover::after {
+      background-color: #60a5fa;
+      width: 3px;
     }
   }
 
@@ -143,6 +172,26 @@
     vertical-align: middle;
     font-size: 0.8rem;
   }
+  th.sft-th--checkbox {
+    width: 1% !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+    padding-left: 0.25rem !important;
+    padding-right: 0.25rem !important;
+
+    .sft-th-inner {
+      justify-content: center !important;
+      width: 100% !important;
+    }
+  }
+
+  td.sft-td--checkbox {
+    width: 1% !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+    padding-left: 0.25rem !important;
+    padding-right: 0.25rem !important;
+  }
 
   .sft-cell-content {
     /* Make text scrollable horizontally without visible scrollbar */
@@ -150,6 +199,13 @@
     overflow-x: auto;
     overflow-y: hidden;
     max-width: 150px; /* needed for overflow to work */
+
+    &.sft-cell-content--checkbox {
+      max-width: none !important;
+      width: fit-content !important;
+      margin: 0 auto;
+      overflow: visible !important;
+    }
 
     /* Hide scrollbar */
     &::-webkit-scrollbar {
