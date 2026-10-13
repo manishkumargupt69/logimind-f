@@ -4,13 +4,7 @@ import { FormBuilder, FormGroup, FormArray, ReactiveFormsModule, FormsModule, Va
 import { Router } from '@angular/router';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
-import { DatePickerModule } from 'primeng/datepicker';
-import { InputNumberModule } from 'primeng/inputnumber';
-import { DropdownModule } from 'primeng/dropdown';
-import { MultiSelectModule } from 'primeng/multiselect';
-import { TextareaModule } from 'primeng/textarea';
 import { TooltipModule } from 'primeng/tooltip';
-import { DialogModule } from 'primeng/dialog';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { FileUploadComponent, UploadedFile, FileUploadConfig, DropdownOptionsConfig } from '@/shared/components/file-upload/file-upload.component';
 import { TranslationService } from '@/core/i18n/translation.service';
@@ -18,20 +12,9 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { OrderManagementService } from '../../order-management.service';
 import { GN, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
-
-export enum DEPS_Type {
-  Damage = 'Damage',
-  Shortage = 'Shortage',
-  Excess = 'Excess',
-  Pilferage = 'Pilferage'
-}
-
-export interface SerialOption {
-  label: string;
-  value: string;
-  ghuName?: string;
-}
-
+import { DepsIncidentComponent } from './components/deps-incident/deps-incident.component';
+import { DepsInvestigationComponent } from './components/deps-investigation/deps-investigation.component';
+import { DEPS_Type, SerialOption } from '../deps.model';
 @Component({
   selector: 'app-deps-form',
   standalone: true,
@@ -42,15 +25,11 @@ export interface SerialOption {
     FormsModule,
     InputTextModule,
     ButtonModule,
-    DatePickerModule,
-    InputNumberModule,
-    DropdownModule,
-    MultiSelectModule,
-    TextareaModule,
     TooltipModule,
-    DialogModule,
     LazyDropdownComponent,
-    FileUploadComponent
+    FileUploadComponent,
+    DepsIncidentComponent,
+    DepsInvestigationComponent
   ],
   templateUrl: './deps-form.component.html',
   styleUrl: './deps-form.component.scss'
@@ -109,41 +88,7 @@ export class DepsFormComponent implements OnInit {
   currentCnId: string | null = null;
   totalCnPackages: number = 0;
   availableSerialNumbers: SerialOption[] = [];
-
-  // QuickCode Endpoints and Payloads for Incidents
-  readonly quickCodeEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
-  readonly depsReasonPayload = { filters: { codeType: 'DEPSReasonMaster' }, sortBy: 'codeValue', sortOrder: 'asc' };
-  readonly incidentLocationPayload = { filters: { codeType: 'DepsIncidentLocation' }, sortBy: 'codeValue', sortOrder: 'asc' };
-  readonly incidentEventPayload = { filters: { codeType: 'DepsIncidentEvent' }, sortBy: 'codeValue', sortOrder: 'asc' };
-
-  readonly depsTypeOptions = [
-    { label: this.t('label.damage', 'Damage'), value: DEPS_Type.Damage },
-    { label: this.t('label.shortage', 'Shortage'), value: DEPS_Type.Shortage },
-    { label: this.t('label.excess', 'Excess'), value: DEPS_Type.Excess },
-    { label: this.t('label.pilferage', 'Pilferage'), value: DEPS_Type.Pilferage }
-  ];
-
-  readonly reportedByOptions = [
-    { label: this.t('label.internal', 'Internal'), value: 'Internal' },
-    { label: this.t('label.customer', 'Customer'), value: 'Customer' }
-  ];
-
-  // User & Role Endpoints for Investigation
-  readonly userEndpoint = 'user/search-user';
-  readonly userPayload = { filters: { isActive: true }, sortBy: 'nameCode', sortOrder: 'asc' };
-  readonly roleEndpoint = 'role/search-role';
-  readonly rolePayload = { sortBy: 'roleName', sortOrder: 'asc' };
-
-  // Investigation Dropdown Payloads
-  readonly investigationFindingPayload = { filters: { codeType: 'DepsInvestigationFinding' }, sortBy: 'codeValue', sortOrder: 'asc' };
-  readonly settlementModePayload = { filters: { codeType: 'DepsSettlementMode' }, sortBy: 'codeValue', sortOrder: 'asc' };
-  readonly incidentStatusPayload = { filters: { codeType: 'DepsIncidentStatus' }, sortBy: 'codeValue', sortOrder: 'asc' };
-
-  // Responsible Person Dialog State
-  showResponsiblePersonDialog: boolean = false;
   responsiblePersonForm!: FormGroup;
-  editingResponsiblePersonIndex: number = -1;
-
   readonly uploadConfig: FileUploadConfig = {
     maxFileSize: 20,
     allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.mp4', '.avi', '.mov', '.xlsx', '.xls'],
@@ -182,7 +127,6 @@ export class DepsFormComponent implements OnInit {
     }
 
     this.initForm();
-    this.initResponsiblePersonForm();
 
     if (this.editId) {
       this.loadDepsDetail(this.editId);
@@ -261,7 +205,7 @@ export class DepsFormComponent implements OnInit {
   getAvailableSerialsForIncident(index: number): SerialOption[] {
     const selectedInOtherIncidents = new Set<string>();
     this.incidents.controls.forEach((ctrl, i) => {
-      if (i !== index) {
+      if (i !== index && ctrl.get('depsType')?.value !== DEPS_Type.Excess && ctrl.get('depsType')?.value !== 'Excess') {
         const pkgs = ctrl.get('packageNumbers')?.value || [];
         if (Array.isArray(pkgs)) {
           pkgs.forEach((p: string) => selectedInOtherIncidents.add(String(p)));
@@ -405,7 +349,7 @@ export class DepsFormComponent implements OnInit {
       // Investigation Controls
       investigatorId: [{ value: data.investigatorId || null, disabled: this.isReadOnly }],
       investigatorName: [{ value: data.investigatorName || '', disabled: this.isReadOnly }],
-      investigatorOption: [data.investigatorOption || (data.investigatorId ? { id: data.investigatorId, name: data.investigatorName } : null)],
+      investigatorOption: [data.investigatorOption || (data.investigatorId ? { id: data.investigatorId, nameCode: data.investigatorName } : null)],
       investigationFindingId: [{ value: data.investigationFindingId || data.investigationFinding?.id || null, disabled: this.isReadOnly }],
       investigationFindingOption: [data.investigationFinding || null],
       investigationFindingRemarks: [{ value: data.investigationFindingRemarks || '', disabled: this.isReadOnly }],
@@ -431,7 +375,7 @@ export class DepsFormComponent implements OnInit {
       roleOption: [data.roleOption || (data.roleId ? { id: data.roleId, roleName: data.roleName } : null)],
       userId: [{ value: data.userId || null, disabled: this.isReadOnly }, Validators.required],
       userName: [{ value: data.userName || '', disabled: this.isReadOnly }],
-      userOption: [data.userOption || (data.userId ? { id: data.userId, name: data.userName } : null)],
+      userOption: [data.userOption || (data.userId ? { id: data.userId, nameCode: data.userName } : null)],
       recoveryPercentage: [{ value: data.recoveryPercentage ?? 0, disabled: this.isReadOnly }, [Validators.required, Validators.min(0), Validators.max(100)]],
       recoveryAmount: [{ value: data.recoveryAmount ?? 0, disabled: this.isReadOnly }, [Validators.required, Validators.min(0)]],
       remarks: [{ value: data.remarks || '', disabled: this.isReadOnly }]
@@ -447,251 +391,18 @@ export class DepsFormComponent implements OnInit {
       roleOption: [data.roleOption || (data.roleId ? { id: data.roleId, roleName: data.roleName } : null)],
       userId: [{ value: data.userId || null, disabled: this.isReadOnly }, Validators.required],
       userName: [{ value: data.userName || '', disabled: this.isReadOnly }],
-      userOption: [data.userOption || (data.userId ? { id: data.userId, name: data.userName } : null)],
+      userOption: [data.userOption || (data.userId ? { id: data.userId, nameCode: data.userName } : null)],
       recoveryPercentage: [{ value: data.recoveryPercentage ?? 0, disabled: this.isReadOnly }, [Validators.required, Validators.min(0), Validators.max(100)]],
       recoveryAmount: [{ value: data.recoveryAmount ?? 0, disabled: this.isReadOnly }, [Validators.required, Validators.min(0)]],
       remarks: [{ value: data.remarks || '', disabled: this.isReadOnly }]
     });
   }
 
-  openAddResponsiblePersonDialog(): void {
-    if (this.isReadOnly) return;
-    this.editingResponsiblePersonIndex = -1;
-    this.initResponsiblePersonForm({
-      depsIncidentId: this.currentIncidentForm?.get('id')?.value || null
-    });
-    this.showResponsiblePersonDialog = true;
-    this.cdr.markForCheck();
-  }
 
-  openEditResponsiblePersonDialog(index: number): void {
-    if (this.isReadOnly) return;
-    const array = this.currentResponsiblePersons;
-    if (!array || index < 0 || index >= array.length) return;
-    const ctrl = array.at(index) as FormGroup;
-    this.editingResponsiblePersonIndex = index;
-    this.initResponsiblePersonForm(ctrl.getRawValue());
-    this.showResponsiblePersonDialog = true;
-    this.cdr.markForCheck();
-  }
-
-  onRoleSelect(role: any): void {
-    if (role) {
-      this.responsiblePersonForm.patchValue({
-        roleId: role.id,
-        roleName: role.roleName || role.name || '',
-        roleOption: role
-      });
-    } else {
-      this.responsiblePersonForm.patchValue({
-        roleId: null,
-        roleName: '',
-        roleOption: null
-      });
+  onInvestigationSaved(): void {
+    if (this.editId) {
+      this.loadDepsDetail(this.editId);
     }
-    this.cdr.markForCheck();
-  }
-
-  onUserSelect(user: any): void {
-    if (user) {
-      this.responsiblePersonForm.patchValue({
-        userId: user.id,
-        userName: user.nameCode || user.name || user.userName || '',
-        userOption: user
-      });
-    } else {
-      this.responsiblePersonForm.patchValue({
-        userId: null,
-        userName: '',
-        userOption: null
-      });
-    }
-    this.cdr.markForCheck();
-  }
-
-  onResponsiblePersonPercentageChange(pct: number | null): void {
-    if (pct != null && this.currentIncidentForm) {
-      const settledAmount = Number(
-        this.currentIncidentForm.get('recoverySettledAmount')?.value ||
-        this.currentIncidentForm.get('assessedClaimAmount')?.value ||
-        this.currentIncidentForm.get('incidentClaimAmount')?.value ||
-        0
-      );
-      if (settledAmount > 0) {
-        const calculatedAmount = Math.round(((settledAmount * Number(pct)) / 100) * 100) / 100;
-        this.responsiblePersonForm.get('recoveryAmount')?.setValue(calculatedAmount);
-      }
-    }
-  }
-
-  onResponsiblePersonAmountChange(amount: number | null): void {
-    if (amount != null && this.currentIncidentForm) {
-      const settledAmount = Number(
-        this.currentIncidentForm.get('recoverySettledAmount')?.value ||
-        this.currentIncidentForm.get('assessedClaimAmount')?.value ||
-        this.currentIncidentForm.get('incidentClaimAmount')?.value ||
-        0
-      );
-      if (settledAmount > 0) {
-        const calculatedPct = Math.round(((Number(amount) / settledAmount) * 100) * 100) / 100;
-        if (calculatedPct <= 100) {
-          this.responsiblePersonForm.get('recoveryPercentage')?.setValue(calculatedPct);
-        }
-      }
-    }
-  }
-
-  saveResponsiblePerson(): void {
-    if (this.responsiblePersonForm.invalid) {
-      this.responsiblePersonForm.markAllAsTouched();
-      this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields'));
-      return;
-    }
-
-    const val = this.responsiblePersonForm.getRawValue();
-    const array = this.currentResponsiblePersons;
-    if (!array) return;
-
-    if (this.editingResponsiblePersonIndex >= 0 && this.editingResponsiblePersonIndex < array.length) {
-      const targetGroup = array.at(this.editingResponsiblePersonIndex) as FormGroup;
-      targetGroup.patchValue(val);
-    } else {
-      array.push(this.createResponsiblePersonGroup(val));
-    }
-
-    this.showResponsiblePersonDialog = false;
-    this.editingResponsiblePersonIndex = -1;
-    this.cdr.markForCheck();
-  }
-
-  removeResponsiblePerson(index: number): void {
-    if (this.isReadOnly) return;
-    const array = this.currentResponsiblePersons;
-    if (array && index >= 0 && index < array.length) {
-      array.removeAt(index);
-      this.cdr.markForCheck();
-    }
-  }
-
-  onInvestigatorSelect(user: any): void {
-    if (!this.currentIncidentForm) return;
-    if (user) {
-      this.currentIncidentForm.patchValue({
-        investigatorId: user.id,
-        investigatorName: user.nameCode || user.name || user.userName || '',
-        investigatorOption: user
-      });
-    } else {
-      this.currentIncidentForm.patchValue({
-        investigatorId: null,
-        investigatorName: '',
-        investigatorOption: null
-      });
-    }
-    this.cdr.markForCheck();
-  }
-
-  onFindingSelect(finding: any): void {
-    if (!this.currentIncidentForm) return;
-    if (finding) {
-      this.currentIncidentForm.patchValue({
-        investigationFindingId: finding.id,
-        investigationFindingOption: finding
-      });
-    } else {
-      this.currentIncidentForm.patchValue({
-        investigationFindingId: null,
-        investigationFindingOption: null
-      });
-    }
-    this.cdr.markForCheck();
-  }
-
-  onSettlementModeSelect(mode: any): void {
-    if (!this.currentIncidentForm) return;
-    if (mode) {
-      this.currentIncidentForm.patchValue({
-        recoverySettlementModeId: mode.id,
-        recoverySettlementModeOption: mode
-      });
-    } else {
-      this.currentIncidentForm.patchValue({
-        recoverySettlementModeId: null,
-        recoverySettlementModeOption: null
-      });
-    }
-    this.cdr.markForCheck();
-  }
-
-  onIncidentStatusSelect(status: any): void {
-    if (!this.currentIncidentForm) return;
-    if (status) {
-      this.currentIncidentForm.patchValue({
-        depsIncidentStatusId: status.id,
-        depsIncidentStatusOption: status,
-        status: status.codeValue || status.name || 'Open'
-      });
-    } else {
-      this.currentIncidentForm.patchValue({
-        depsIncidentStatusId: null,
-        depsIncidentStatusOption: null
-      });
-    }
-    this.cdr.markForCheck();
-  }
-
-  onSaveInvestigation(): void {
-    if (!this.currentIncidentForm) {
-      this.utilityService.showWarn(this.t('errorMessages.selectIncidentFirst', 'Please select an incident first'));
-      return;
-    }
-
-    const incidentId = this.currentIncidentForm.get('id')?.value;
-    if (!incidentId) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.saveIncidentFirst', 'Please save the DEPS case first before saving the investigation')
-      );
-      return;
-    }
-
-    const raw = this.currentIncidentForm.getRawValue();
-    const responsiblePersons = (raw.responsiblePersons || []).map((rp: any) => ({
-      ...(rp.id ? { id: rp.id } : {}),
-      depsIncidentId: incidentId,
-      roleId: rp.roleId || null,
-      roleName: rp.roleName || null,
-      userId: rp.userId || null,
-      userName: rp.userName || null,
-      recoveryPercentage: Number(rp.recoveryPercentage) || 0,
-      recoveryAmount: Number(rp.recoveryAmount) || 0,
-      remarks: rp.remarks || null
-    }));
-
-    const payload = {
-      depsIncidentId: incidentId,
-      investigatorId: raw.investigatorId || null,
-      investigatorName: raw.investigatorName || null,
-      investigationFindingId: raw.investigationFindingId || null,
-      investigationFindingRemarks: raw.investigationFindingRemarks || null,
-      assessedClaimAmount: raw.assessedClaimAmount != null ? Number(raw.assessedClaimAmount) : null,
-      recoverySettledAmount: raw.recoverySettledAmount != null ? Number(raw.recoverySettledAmount) : null,
-      recoverySettlementModeId: raw.recoverySettlementModeId || null,
-      depsIncidentStatusId: raw.depsIncidentStatusId || null,
-      supervisorRemarks: raw.supervisorRemarks || null,
-      responsiblePersons
-    };
-
-    this.orderService.saveInvestigation(incidentId, payload).subscribe({
-      next: (res: any) => {
-        this.utilityService.showSuccess(res?.message || this.t('info.investigationSavedSuccess', 'Investigation saved successfully'));
-        if (this.editId) {
-          this.loadDepsDetail(this.editId);
-        }
-      },
-      error: (err: any) => {
-        this.utilityService.showError(err?.error?.message || this.t('errorMessages.operationFailed', 'Failed to save investigation'));
-      }
-    });
   }
 
   onIncidentPkgQtyChange(qty: string | number | null | undefined, index: number): void {
@@ -754,20 +465,6 @@ export class DepsFormComponent implements OnInit {
       this.activeIncidentIndex = Math.max(0, this.incidents.length - 1);
     }
     this.cdr.markForCheck();
-  }
-
-  prevIncident(): void {
-    if (this.activeIncidentIndex > 0) {
-      this.activeIncidentIndex--;
-      this.cdr.markForCheck();
-    }
-  }
-
-  nextIncident(): void {
-    if (this.activeIncidentIndex < this.incidents.length - 1) {
-      this.activeIncidentIndex++;
-      this.cdr.markForCheck();
-    }
   }
 
   onDepsTypeSelect(depsType: string, index: number): void {
@@ -1014,8 +711,9 @@ export class DepsFormComponent implements OnInit {
       return;
     }
 
-    // 2. Validate total incidentPkgQty against cnInvoiceQty (cannot exceed)
-    const totalIncidentQty = incidents.reduce((sum: number, inc: any) => sum + Number(inc.incidentPkgQty || 0), 0);
+    // 2. Validate total incidentPkgQty against cnInvoiceQty (cannot exceed for non-Excess incidents)
+    const nonExcessIncidents = incidents.filter((inc: any) => inc.depsType !== DEPS_Type.Excess && inc.depsType !== 'Excess');
+    const totalIncidentQty = nonExcessIncidents.reduce((sum: number, inc: any) => sum + Number(inc.incidentPkgQty || 0), 0);
     const invoiceQty = this.totalCnPackages || Number(this.selectedCnData?.totalPackages || 0);
     if (invoiceQty > 0 && totalIncidentQty > invoiceQty) {
       this.utilityService.showWarn(
