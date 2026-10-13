@@ -34,7 +34,7 @@ import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/com
 import { TripPodUploadDialogComponent } from './components/trip-pod-upload-dialog/trip-pod-upload-dialog.component';
 import { TripTranshipmentComponent } from '@/shared/components/trip-transhipment/trip-transhipment.component';
 import { ScannerService } from '@/core/services/scanner.service';
-import { DynamicMapViewerComponent, DynamicMapPoint } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
+import { DynamicMapViewerComponent, DynamicMapPoint, DynamicMapVehicleMarker } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
 
@@ -567,6 +567,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   // --- Map View ---
 
   routeMapPoints = signal<DynamicMapPoint[]>([]);
+  vehicleMapMarker = signal<DynamicMapVehicleMarker | null>(null);
 
   openMapView(): void {
     const points: DynamicMapPoint[] = this.routeSegments.map((seg, idx) => {
@@ -592,7 +593,62 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     }
 
     this.routeMapPoints.set(points);
+
+    // Extract current vehicle location and details from selectedTrip.vehicle
+    const vehicle = this.selectedTrip?.vehicle;
+    if (vehicle) {
+      const vLat = Number(
+        vehicle.lat ??
+        vehicle.latitude ??
+        vehicle.currentGPSStatus?.[0]?.lat ??
+        vehicle.currentGPSStatus?.[0]?.latitude ??
+        0
+      );
+      const vLng = Number(
+        vehicle.lng ??
+        vehicle.long ??
+        vehicle.longitude ??
+        vehicle.currentGPSStatus?.[0]?.lng ??
+        vehicle.currentGPSStatus?.[0]?.long ??
+        vehicle.currentGPSStatus?.[0]?.longitude ??
+        0
+      );
+      const rawAddress = vehicle.address || vehicle.gpsLastLocation || vehicle.currentGPSStatus?.[0]?.address || '';
+      const formattedAddress = rawAddress ? (rawAddress.includes('_') ? rawAddress.replace(/_/g, ' ') : rawAddress) : '';
+      const vNumber = vehicle.vehicleNumber || vehicle.name || '';
+      const vTime = vehicle.gpsLastLocationTime || vehicle.currentGPSStatus?.[0]?.time || vehicle.currentGPSStatus?.[0]?.gpsLastLocationTime || '';
+      const driverName = this.selectedTrip?.driver?.name || '';
+      const driverMobile = this.selectedTrip?.driver?.mobile || '';
+
+      if (this.isValidCoordinate(vLat, vLng)) {
+        this.vehicleMapMarker.set({
+          lat: vLat,
+          lng: vLng,
+          vehicleNumber: vNumber,
+          address: formattedAddress,
+          time: vTime,
+          driverName,
+          driverMobile
+        });
+      } else {
+        this.vehicleMapMarker.set(null);
+      }
+    } else {
+      this.vehicleMapMarker.set(null);
+    }
+
     this.showMapViewDialog.set(true);
+  }
+
+  private isValidCoordinate(lat: number, lng: number): boolean {
+    const latitude = Number(lat);
+    const longitude = Number(lng);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      return false;
+    }
+    const inRange = latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
+    const isZeroCoordinate = latitude === 0 && longitude === 0;
+    return inRange && !isZeroCoordinate;
   }
 
   closeMapView(): void {
@@ -1043,6 +1099,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         id: true,
         tripNumber: true,
         tripEvents: true,
+        vehicle: true,
+        driver: true,
         routeSegment: { include: { operationEvents: { include: { podDocuments: true } } } }
       }
     };
