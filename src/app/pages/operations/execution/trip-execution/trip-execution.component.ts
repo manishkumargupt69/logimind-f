@@ -1080,13 +1080,10 @@ export class TripExecutionComponent implements OnInit {
     if (Array.isArray(ghuArray) && ghuArray.length > 0) {
       for (const ghu of ghuArray) {
         if (!ghu) continue;
-        const list = Array.isArray(ghu.labelSerials) && ghu.labelSerials.length > 0
-          ? ghu.labelSerials
-          : (Array.isArray(ghu.serials) && ghu.serials.length > 0 ? ghu.serials : []);
+        const list: string[] = Array.isArray(ghu.labelSerials) ? ghu.labelSerials : [];
         for (const s of list) {
-          const serialNum = typeof s === 'string' ? s : (s?.serialNo || s?.serialNumber || s?.labelNo || s?.ghuNumber || s?.ghuSl || s?.number || String(s));
-          if (serialNum && serialNum !== '-') {
-            serials.push(String(serialNum));
+          if (typeof s === 'string' && s.trim() && s !== '-') {
+            serials.push(s.trim());
           }
         }
       }

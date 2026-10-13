@@ -26,9 +26,15 @@
       <!-- Point Summary (CN & GHU count) -->
       <div class="flex flex-col ml-3 border-l pl-3 border-gray-300" *ngIf="selectedSegment()">
         <span class="text-[10px] font-semibold text-gray-500 uppercase">{{ t('label.pointSummary', 'Point Summary') }}</span>
-        <span class="text-xs font-bold text-gray-700 whitespace-nowrap">
-           {{ totalCnAtPoint }} {{ t('label.cns', 'CNs') }} | {{ pointGhuSummary.totalSerials }} {{ t('label.serials', 'Serials') }}
-           <span class="text-gray-500 font-normal">({{ pointGhuSummary.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }})</span>
+        <span class="text-xs font-bold text-gray-700 whitespace-nowrap" [pTooltip]="pointGhuSummary.summaryText">
+           {{ totalCnAtPoint }} {{ t('label.cns', 'CNs') }} | 
+           <ng-container *ngIf="pointGhuSummary.totalSerials > 0; else noSerialsPoint">
+             {{ pointGhuSummary.totalSerials }} {{ t('label.serials', 'Serials') }}
+             <span class="text-gray-500 font-normal">({{ pointGhuSummary.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }})</span>
+           </ng-container>
+           <ng-template #noSerialsPoint>
+             {{ pointGhuSummary.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }}
+           </ng-template>
         </span>
       </div>
     </div>
@@ -229,7 +235,12 @@
                     <i class="pi pi-clone text-gray-400"></i> {{ getCnProperty(selectedCn, 'totalVolume') | number:'1.0-2' }} CFT
                   </span>
                   <span *ngIf="getCnGhuSummary(selectedCn, currentSeg) as cnSum" class="font-bold text-blue-700 whitespace-nowrap" [pTooltip]="cnSum.summaryText">
-                    {{ cnSum.totalSerials }} {{ t('label.serials', 'Serials') }} ({{ cnSum.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }})
+                    <ng-container *ngIf="cnSum.totalSerials > 0; else noSerialsHeader">
+                      {{ cnSum.totalSerials }} {{ t('label.serials', 'Serials') }} ({{ cnSum.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }})
+                    </ng-container>
+                    <ng-template #noSerialsHeader>
+                      {{ cnSum.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }}
+                    </ng-template>
                   </span>
                 </div>
               </div>
@@ -310,10 +321,15 @@
         <div class="flex items-center gap-1.5 flex-wrap py-0.5">
           <ng-container *ngIf="getCnGhuSummary(row, selectedSegment()) as summary">
             <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold"
-                  [ngClass]="summary.totalSerials > 0 ? 'bg-blue-50 text-blue-700 border border-blue-200 cursor-pointer' : 'bg-gray-100 text-gray-500 border border-gray-200'"
-                  [pTooltip]="summary.totalSerials > 0 ? summary.summaryText : ''"
+                  [ngClass]="(summary.totalSerials > 0 || summary.totalGhuTypes > 0) ? 'bg-blue-50 text-blue-700 border border-blue-200 cursor-pointer' : 'bg-gray-100 text-gray-500 border border-gray-200'"
+                  [pTooltip]="(summary.totalSerials > 0 || summary.totalGhuTypes > 0) ? summary.summaryText : ''"
                   tooltipPosition="top">
-              {{ summary.totalSerials }} {{ t('label.serials', 'Serials') }} ({{ summary.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }})
+              <ng-container *ngIf="summary.totalSerials > 0; else noSerialsRow">
+                {{ summary.totalSerials }} {{ t('label.serials', 'Serials') }} ({{ summary.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }})
+              </ng-container>
+              <ng-template #noSerialsRow>
+                {{ summary.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }}
+              </ng-template>
             </span>
           </ng-container>
         </div>
