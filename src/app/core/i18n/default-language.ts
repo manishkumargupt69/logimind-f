@@ -225,7 +225,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "copy": "Copy",
         "regenerate": "Regenerate",
         "subItemGroupForm": "Sub Item Group Form",
-        "skills": "Manage Work Items"
+        "skills": "Manage Work Items",
+        "deleteIncident": "Delete Incident"
     },
     "dialogs": {
         "activateEmployee": "Activate Employee",
@@ -1132,6 +1133,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectReportedBy": "Select Reported By",
         "enterRefNo": "Enter Customer Ref No",
         "selectPackageNo": "Select Package Numbers",
+        "enterPackageNumbers": "Type package number & press Enter",
         "addPackageNo": "Enter Barcode/Pkg No",
         "enterSealStatus": "Enter Seal Status",
         "selectInvestigator": "Select Investigator",
@@ -2834,8 +2836,6 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "depsReason": "DEPS Reason",
         "incidentLocation": "Incident Location",
         "incidentEvent": "Incident Event",
-        "incidentDateTime": "Incident Date & Time",
-        "incidentReportingDateTime": "Reporting Date & Time",
         "customerRefNo": "Customer Ref No",
         "incidentClaimAmount": "Claim Amount (₹)",
         "incidentPkgQty": "Incident Pkg Qty",
