@@ -379,8 +379,7 @@
                 </div>
 
                 <app-file-upload [existingFiles]="currentIncidentForm.get('files')?.value || []" [config]="uploadConfig"
-                  [documentTypeOptionsConfig]="documentTypeOptionsConfig" [isDocumentNumberRequired]="false"
-                  [isReadOnly]="isReadOnly" [disabled]="isReadOnly"
+                  [isReadOnly]="isReadOnly" [disabled]="isReadOnly" [docType]="'DEPS'"
                   (filesChange)="onIncidentFilesChange($event, activeIncidentIndex)">
                 </app-file-upload>
 

@@ -6,11 +6,11 @@ import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { FileUploadComponent, UploadedFile, FileUploadConfig, DropdownOptionsConfig } from '@/shared/components/file-upload/file-upload.component';
+import { FileUploadComponent, UploadedFile, FileUploadConfig } from '@/shared/components/file-upload/file-upload.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { OrderManagementService } from '../../order-management.service';
-import { GN, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { DOCUMENT_TYPE_ENDPOINTS, GN, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
 import { DepsIncidentComponent } from './components/deps-incident/deps-incident.component';
 import { DepsInvestigationComponent } from './components/deps-investigation/deps-investigation.component';
@@ -98,13 +98,6 @@ export class DepsFormComponent implements OnInit {
     showDelete: true,
     viewMode: 'both',
     groupByDocumentType: true
-  };
-
-  readonly documentTypeOptionsConfig: DropdownOptionsConfig = {
-    apiUrl: environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL,
-    payload: { filters: { codeType: 'DocumentType' }, sortBy: 'codeValue', sortOrder: 'asc' },
-    labelField: 'codeValue',
-    valueField: 'id'
   };
 
   private navState: any = null;
@@ -804,7 +797,7 @@ export class DepsFormComponent implements OnInit {
       this.orderService.updateDeps(this.editId, formData).subscribe({
         next: (res: any) => {
           this.utilityService.showSuccess(res?.message || this.t('info.updatedSuccessfully', 'Updated successfully'));
-          this.router.navigate([this.returnUrl]);
+          this.router.navigateByUrl(this.returnUrl);
         },
         error: (err: any) => {
           this.utilityService.showError(err?.error?.message || this.t('errorMessages.operationFailed', 'Failed'));
@@ -814,7 +807,7 @@ export class DepsFormComponent implements OnInit {
       this.orderService.addDeps(formData).subscribe({
         next: (res: any) => {
           this.utilityService.showSuccess(res?.message || this.t('info.savedSuccessfully', 'Saved successfully'));
-          this.router.navigate([this.returnUrl]);
+          this.router.navigateByUrl(this.returnUrl);
         },
         error: (err: any) => {
           this.utilityService.showError(err?.error?.message || this.t('errorMessages.operationFailed', 'Failed'));
@@ -832,6 +825,6 @@ export class DepsFormComponent implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate([this.returnUrl]);
+    this.router.navigateByUrl(this.returnUrl);
   }
 }
