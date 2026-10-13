@@ -100,6 +100,7 @@ export class DepsFormComponent implements OnInit {
     groupByDocumentType: true
   };
 
+  private initialLoadedData: any = null;
   private navState: any = null;
 
   constructor() {
@@ -124,6 +125,7 @@ export class DepsFormComponent implements OnInit {
     if (this.editId) {
       this.loadDepsDetail(this.editId);
     } else if (navState?.initialValue) {
+      this.initialLoadedData = JSON.parse(JSON.stringify(navState.initialValue));
       this.patchFormValues(navState.initialValue);
     }
   }
@@ -608,6 +610,7 @@ export class DepsFormComponent implements OnInit {
       next: (res: any) => {
         const data = res?.data?.data || res?.data;
         if (data) {
+          this.initialLoadedData = JSON.parse(JSON.stringify(data));
           this.patchFormValues(data);
         }
       },
@@ -817,10 +820,21 @@ export class DepsFormComponent implements OnInit {
   }
 
   onReset(): void {
-    this.form.reset();
-    this.resetCnSelection();
-    this.form.markAsPristine();
-    this.form.markAsUntouched();
+    if (this.editId || this.initialLoadedData) {
+      if (this.initialLoadedData) {
+        this.patchFormValues(JSON.parse(JSON.stringify(this.initialLoadedData)));
+      } else if (this.editId) {
+        this.loadDepsDetail(this.editId);
+      }
+      this.form.markAsPristine();
+      this.form.markAsUntouched();
+      this.utilityService.showInfo(this.t('info.formReset', 'Form reset to loaded data.'));
+    } else {
+      this.form.reset();
+      this.resetCnSelection();
+      this.form.markAsPristine();
+      this.form.markAsUntouched();
+    }
     this.cdr.markForCheck();
   }
 

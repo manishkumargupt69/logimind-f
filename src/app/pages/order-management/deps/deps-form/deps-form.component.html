@@ -1,4 +1,4 @@
-<div class="card w-full mt-1 p-3.5 sm:p-4 mb-2 deps-page-wrapper">
+<div class="card w-full mt-1 p-3.5 sm:p-4 mb-0 deps-page-wrapper">
 
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
 
@@ -261,7 +261,7 @@
                     <span *ngIf="currentIncidentForm.get('incidentDateTime')?.value"
                       class="inline-flex items-center gap-1 text-surface-600 dark:text-surface-300">
                       <i class="pi pi-calendar text-[10px] text-primary"></i>
-                      <span><strong>{{ t('label.incidentDateTime', 'Incident') }}:</strong> {{
+                      <span><strong>{{ t('label.incident', 'Incident') }}:</strong> {{
                         currentIncidentForm.get('incidentDateTime')?.value | date:'dd-MMM-yyyy, hh:mm a' }}</span>
                     </span>
                     <span *ngIf="currentIncidentForm.get('incidentReportingDateTime')?.value"
@@ -269,7 +269,7 @@
                     <span *ngIf="currentIncidentForm.get('incidentReportingDateTime')?.value"
                       class="inline-flex items-center gap-1 text-surface-600 dark:text-surface-300">
                       <i class="pi pi-clock text-[10px] text-primary"></i>
-                      <span><strong>{{ t('label.incidentReportingDateTime', 'Reporting') }}:</strong> {{
+                      <span><strong>{{ t('label.reporting', 'Reporting') }}:</strong> {{
                         currentIncidentForm.get('incidentReportingDateTime')?.value | date:'dd-MMM-yyyy, hh:mm a'
                         }}</span>
                     </span>
@@ -288,7 +288,7 @@
             </div>
 
             <!-- Tab Navigation Bar -->
-            <div class="flex items-center gap-4 border-b border-surface-200 dark:border-surface-700 mb-2.5">
+            <div class="flex items-center gap-1 border-b border-surface-200 dark:border-surface-700 mb-1">
               <button type="button"
                 class="tab-btn px-2 py-1.5 text-xs font-semibold flex items-center gap-1.5 border-b-2 transition-all"
                 [ngClass]="activeTab === 'details' ? 'border-primary-600 text-primary-600 dark:border-primary-400 dark:text-primary-400' : 'border-transparent text-surface-500 hover:text-surface-700'"

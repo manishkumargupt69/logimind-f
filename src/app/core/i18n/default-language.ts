@@ -2785,8 +2785,6 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "depsReason": "DEPS Reason",
         "incidentLocation": "Incident Location",
         "incidentEvent": "Incident Event",
-        "incidentDateTime": "Incident Date & Time",
-        "incidentReportingDateTime": "Reporting Date & Time",
         "customerRefNo": "Customer Ref No",
         "incidentClaimAmount": "Claim Amount (₹)",
         "incidentPkgQty": "Incident Pkg Qty",
