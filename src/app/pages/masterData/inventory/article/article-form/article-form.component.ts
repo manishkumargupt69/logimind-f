@@ -7,6 +7,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   signal,
+  ViewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -147,16 +148,18 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
       .map((o: any) => ({ label: o.aliasName || o.value, value: o.value }))
       .sort((a: any, b: any) => a.label.localeCompare(b.label));
 
+  @ViewChild(SortableFilterTableComponent) sortableTable?: SortableFilterTableComponent;
+
   packingColumns: SortableFilterColumn[] = [];
   packingTableRows: any[] = [];
 
   private initPackingColumns(): void {
     this.packingColumns = [
-      { key: 'itemName', header: this.t('label.item', 'Item'), minWidth: '220px', sortable: false, filterable: false },
-      { key: 'consigneeCountryName', header: this.t('label.consigneeCountry', 'Consignee Country'), minWidth: '200px', sortable: false, filterable: false },
-      { key: 'requiredUom', header: this.t('label.itemUom', 'Item UOM'), width: '120px', sortable: false, filterable: false },
-      { key: 'requiredQty', header: this.t('label.requiredQty', 'Required Qty'), width: '130px', sortable: false, filterable: false },
-      { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '160px', sortable: false, filterable: false },
+      { key: 'itemName', header: this.t('label.item', 'Item'), minWidth: '220px', sortable: true, filterable: true },
+      { key: 'consigneeCountryName', header: this.t('label.consigneeCountry', 'Consignee Country'), minWidth: '200px', sortable: true, filterable: true },
+      { key: 'requiredUom', header: this.t('label.itemUom', 'Item UOM'), width: '120px', sortable: true, filterable: true },
+      { key: 'requiredQty', header: this.t('label.requiredQty', 'Required Qty'), width: '130px', sortable: true, filterable: true },
+      { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '160px', sortable: true, filterable: true },
     ];
   }
 
@@ -451,6 +454,7 @@ export class ArticleFormComponent implements OnInit, OnDestroy {
       this.utilityService.showWarn(this.t('errorMessages.confirmOrCancelEdit', 'Please confirm or cancel the current row edit before adding another.'));
       return;
     }
+    this.sortableTable?.clearAllFilters();
     const newGroup = this.buildPackingRowGroup({});
     this.packingMaterials.push(newGroup);
     const newIdx = this.packingMaterials.length - 1;
