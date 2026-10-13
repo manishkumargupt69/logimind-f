@@ -1,5 +1,5 @@
 <!-- View Mode Information (only shown in view mode) -->
-<div *ngIf="isReadOnly && ticketDetails" class="card w-full mt-1.5 p-8 mb-4">
+<div *ngIf="isReadOnly && ticketDetails" class="card w-full mt-1.5 p-8 mb-1">
   <h3 class="text-xl font-semibold mb-4 border-b pb-2">Ticket Information</h3>
   <div class="grid grid-cols-12 gap-4">
 
@@ -250,7 +250,7 @@
 </form>
 
 <!-- History Section (only shown in view mode) -->
-<div *ngIf="isReadOnly && ticketHistory && ticketHistory.length > 0" class="card w-full mt-4 p-8">
+<div *ngIf="isReadOnly && ticketHistory && ticketHistory.length > 0" class="card w-full mt-1 p-1">
   <h3 class="text-xl font-semibold mb-4 border-b pb-2">Support Ticket History</h3>
   <div class="overflow-x-auto">
     <table class="min-w-full bg-white border border-gray-200">
@@ -261,6 +261,7 @@
           <th class="px-4 py-3 text-left text-sm border-b">Changes</th>
           <th class="px-4 py-3 text-left text-sm border-b">Status</th>
           <th class="px-4 py-3 text-left text-sm border-b">Assigned To</th>
+          <th class="px-4 py-3 text-left text-sm border-b">Remarks</th>
         </tr>
       </thead>
       <tbody>
@@ -273,7 +274,7 @@
             {{ formatDate(historyItem.changedAt) }}
           </td>
           <td class="px-2 py-2 text-sm border-b">
-            <button pButton type="button" label="View Changes" icon="pi pi-eye" class="p-button-"
+            <button pButton type="button" label="View" icon="pi pi-eye" class="p-button-"
               (click)="openHistoryDialog(historyItem.changes)">
             </button>
           </td>
@@ -282,6 +283,9 @@
           </td>
           <td class="px-4 py-3 text-sm text-gray-900 border-b">
             {{ historyItem.assignedTo }}
+          </td>
+          <td class="px-4 py-3 text-sm text-gray-900 border-b">
+            {{ historyItem.remarks }}
           </td>
         </tr>
       </tbody>
