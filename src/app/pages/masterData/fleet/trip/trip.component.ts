@@ -147,8 +147,9 @@ export class TripComponent implements OnInit, OnDestroy {
       limit: 50,
       sortBy: 'createdAt',
       sortOrder: 'asc',
-        ...(itemId ? { filters: { itemId: { equals: itemId } }, 
-        include: {onHandInventorySerial: {select: {serialNo: true, itemId: true}}} 
+      ...(itemId ? {
+        filters: { itemId: { equals: itemId } },
+        include: { onHandInventorySerial: { select: { serialNo: true, itemId: true } } }
       } : {})
     };
   }
@@ -318,7 +319,7 @@ export class TripComponent implements OnInit, OnDestroy {
             phoneNumber: true,
           }
         },
-        vendorEquipments:{select:{serials:true, equipment:{select:{nameCode:true, id:true}}}},
+        vendorEquipments: { select: { serials: true, equipment: { select: { nameCode: true, id: true } } } },
       },
       filters: {
         associatedBranches: { some: { branchId: { equals: selectedBranchId } } },
@@ -815,11 +816,11 @@ export class TripComponent implements OnInit, OnDestroy {
             "phoneNumber": true,
           }
         },
-        vendorEquipments:{select:{serials:true, equipment:{select:{nameCode:true, id:true}}}},
+        vendorEquipments: { select: { serials: true, equipment: { select: { nameCode: true, id: true } } } },
       },
       filters: {
         associatedBranches: { some: { branchId: { equals: selectedBranchId } } },
-        vendorTypes: { some: { type: { codeValue: {in:['Contracted','Dedicated']} } } },
+        vendorTypes: { some: { type: { codeValue: { in: ['Contracted', 'Dedicated'] } } } },
         status: { codeValue: 'Approved' },
       },
     };
@@ -1147,7 +1148,7 @@ export class TripComponent implements OnInit, OnDestroy {
             phoneNumber: true,
           }
         },
-        vendorEquipments:{select:{serials:true, equipment:{select:{nameCode:true, id:true}}}},
+        vendorEquipments: { select: { serials: true, equipment: { select: { nameCode: true, id: true } } } },
       }
     };
     this.commonFunctionService.postApi(endpoint, payload).subscribe(
@@ -1743,11 +1744,11 @@ export class TripComponent implements OnInit, OnDestroy {
         vehicleInfos: { select: { driverName: true, driverCode: true, vehicleNumber: true } },
         status: { select: { codeValue: true } },
         vehicleType: { select: { vehicleType: true, capacity: true, capacityUom: true } },
-        vendor: { select: { id: true, name: true, code: true, nameCode:true} },
-        vehicle: { select: {id : true, vehicleNumber: true, vendor: {select: {id: true, nameCode: true}} } },
+        vendor: { select: { id: true, name: true, code: true, nameCode: true } },
+        vehicle: { select: { id: true, vehicleNumber: true, vendor: { select: { id: true, nameCode: true } } } },
         driver: { select: { nameCode: true } },
         tripHandlers: {
-          select:{ownershipType:true, vendor: { select: { id: true, name: true, code: true, nameCode:true } }},
+          select: { ownershipType: true, vendor: { select: { id: true, name: true, code: true, nameCode: true } } },
           include: {
             bid: {
               include: { bidSuppliers: { include: { vendor: true, bidSupplierResponses: true } } }
@@ -1769,7 +1770,7 @@ export class TripComponent implements OnInit, OnDestroy {
           }
         },
         tripEquipments: {
-          select:{ ownershipType:true, vendor: { select: { id: true, name: true, code: true, nameCode:true } }},
+          select: { ownershipType: true, vendor: { select: { id: true, name: true, code: true, nameCode: true } } },
           include: {
             bid: {
               include: {
@@ -2251,7 +2252,7 @@ export class TripComponent implements OnInit, OnDestroy {
       this.resourceAllocationForm.get('ownershipType')?.setValue(rootOption?.value);
 
       if (this.vehicleOwnershipType === 'Own' && data.tripSheet) {
-        data.tripSheet.vehicleId= data?.tripSheet?.vehicleId || data?.tripSheet?.vehicle?.id;
+        data.tripSheet.vehicleId = data?.tripSheet?.vehicleId || data?.tripSheet?.vehicle?.id;
         this.vehicleOptions = [{
           label: data.tripSheet.vehicle?.vehicleNumber || 'N/A',
           value: data?.tripSheet?.vehicleId,
@@ -2489,7 +2490,7 @@ export class TripComponent implements OnInit, OnDestroy {
                     phoneNumber: true,
                   }
                 },
-                vendorEquipments:{select:{serials:true, equipment:{select:{nameCode:true, id:true}}}},
+                vendorEquipments: { select: { serials: true, equipment: { select: { nameCode: true, id: true } } } },
               }
             };
             this.commonFunctionService.postApi(endpoint, payload).subscribe(
@@ -2810,7 +2811,7 @@ export class TripComponent implements OnInit, OnDestroy {
       include: { status: { select: { codeValue: true } }, associatedBranches: { select: { branchId: true } } },
       filters: {
         associatedBranches: { some: { branchId: { equals: selectedBranchId } } },
-        vendorTypes: { some: { type: { codeValue: {in : ['Market Vehicle','Transporter','Contracted','Dedicated']} } } },
+        vendorTypes: { some: { type: { codeValue: { in: ['Market Vehicle', 'Transporter', 'Contracted', 'Dedicated'] } } } },
         status: { codeValue: 'Approved' },
       },
     };
@@ -2893,9 +2894,9 @@ export class TripComponent implements OnInit, OnDestroy {
 
   private getExistingLastResponseDate(): any {
     return this.resourceAllocationForm?.get('lastResponseDate')?.value ||
-           this.resourceAllocationForm?.get('handlerLastResponseDate')?.value ||
-           this.resourceAllocationForm?.get('equipmentLastResponseDate')?.value ||
-           null;
+      this.resourceAllocationForm?.get('handlerLastResponseDate')?.value ||
+      this.resourceAllocationForm?.get('equipmentLastResponseDate')?.value ||
+      null;
   }
 
   onOwnershipTypeChange(event: any): void {
@@ -2981,15 +2982,15 @@ export class TripComponent implements OnInit, OnDestroy {
       page: 1, limit: 100, sortBy: 'vehicleNumber', sortOrder: 'asc',
       filters: {
         ownershipType: 'Dedicated',
-        vehicleStatus:{codeValue:"Available"},
+        vehicleStatus: { codeValue: "Available" },
       },
       select: {
         vendor: { select: { id: true, nameCode: true, name: true } },
         ownershipType: true,
         vehicleNumber: true,
         id: true,
-        drivers: {select: {id: true, nameCode: true}},
-        vehicleStatus:{ select: { codeValue: true } }
+        drivers: { select: { id: true, nameCode: true } },
+        vehicleStatus: { select: { codeValue: true } }
       },
     };
     if (searchTerm && searchTerm.length < 2) return;

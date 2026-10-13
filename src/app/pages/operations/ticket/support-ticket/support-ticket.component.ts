@@ -109,7 +109,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     quickCode: 'quick/search-generalCode'
   };
   activeStatusFilter: string | null = null;
-  statusFilterOptions: QuickFilterOption[] = [{ label: 'All', value: null }];
+  statusFilterOptions: QuickFilterOption[] = [{ label: this.t('label.all', 'All'), value: null }];
   showChatDialog = false;
   chatMessages: any[] = [];
   chatLoading = false;
@@ -164,7 +164,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   private buildFilterOptionsFromStatusSummary(byStatus: any[], totalCount: number): void {
     this.statusFilterOptions = [
-      { label: `All (${totalCount})`, value: null },
+      { label: `${this.t('label.all', 'All')} (${totalCount})`, value: null },
       ...byStatus.map(s => ({
         label: `${s.statusName} (${s.count})`,
         value: s.statusId
@@ -286,12 +286,12 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   editData(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn('You are not allowed to edit this record.');
+      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
     }
     if (selected?.id) {
@@ -445,16 +445,16 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     try {
       const parsed = typeof changes === 'string' ? JSON.parse(changes) : (changes || {});
       const labelMap: Record<string, string> = {
-        action: 'Action',
-        ticketNumber: 'Ticket No.',
-        statusId: 'Status',
-        status: 'Status',
-        assignedToId: 'Assigned To',
-        assignedTo: 'Assigned To',
+        action: this.t('label.action', 'Action'),
+        ticketNumber: this.t('label.ticketNumber', 'Ticket No.'),
+        statusId: this.t('label.status', 'Status'),
+        status: this.t('label.status', 'Status'),
+        assignedToId: this.t('label.assignedTo', 'Assigned To'),
+        assignedTo: this.t('label.assignedTo', 'Assigned To'),
         RCA: 'RCA',
-        solutionProvide: 'Solution',
-        repeat: 'Repeat',
-        typeDetails: 'Details',
+        solutionProvide: this.t('label.solution', 'Solution'),
+        repeat: this.t('label.repeat', 'Repeat'),
+        typeDetails: this.t('label.details', 'Details'),
       };
 
       return Object.entries(parsed)
@@ -484,14 +484,28 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   }
 
 
-  confirmDelete(ids: string | string[]) {
-    const idArray = Array.isArray(ids) ? ids : [ids];
+  confirmDelete(item: string | any | any[]) {
+    const idArray = Array.isArray(item)
+      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
+      : typeof item === 'string'
+        ? [item]
+        : item && typeof item === 'object' && item.id
+          ? [item.id]
+          : [];
+
     if (idArray.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
+      );
       return;
     }
+
     this.confirmationService.confirm({
-      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: idArray.length }),
+      message: this.t(
+        'dialogs.confirmDeleteRecords',
+        'Are you sure you want to delete {count} record(s)?',
+        { count: idArray.length }
+      ),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
@@ -569,7 +583,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   openUpdateStatusDialog(row: any): void {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to update status.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToUpdateStatus', 'Please select a row to update status.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -585,7 +599,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   submitAssignTo(): void {
     if (this.statusForm.invalid) {
-      this.utilityService.showWarn('Please fill all required fields.');
+      this.utilityService.showWarn(this.t('errorMessages.fillAllRequiredFields', 'Please fill all required fields.'));
       return;
     }
     const formValue = this.statusForm.value;
@@ -604,7 +618,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   submitUpdateStatus(): void {
     if (this.updateStatusForm.invalid) {
-      this.utilityService.showWarn('Please fill all required fields.');
+      this.utilityService.showWarn(this.t('errorMessages.fillAllRequiredFields', 'Please fill all required fields.'));
       return;
     }
     const formValue = this.updateStatusForm.value;
@@ -619,7 +633,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
       next: () => {
         this.closeUpdateStatusDialog();
         this.activeStatusFilter = null;
-        this.statusFilterOptions = [{ label: 'All', value: null }];
+        this.statusFilterOptions = [{ label: this.t('label.all', 'All'), value: null }];
         this.lastPayload = { ...this.lastPayload, page: 1 };
         this.getData(this.lastPayload);
       }

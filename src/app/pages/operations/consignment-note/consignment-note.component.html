@@ -6,12 +6,12 @@
     (selectionChange)="onSelectionChange($event)" [showView]="showView" [showAdd]="showAdd" [showEdit]="showEdit"
     [showDelete]="showDelete" [moduleName]="moduleName" [componentName]="componentName" (add)="addData()"
     (edit)="editData($event)" (view)="viewData($event)" (delete)="confirmDelete($event)" [button1Show]="showConfirmCn"
-    [button1Enable]="enableConfirm" [button1Label]="'Confirm CN'" [button1Icon]="'pi pi-check'"
-    [button1Tooltip]="'Confirm CN'" (button1Function)="confirmCn($event)"
+    [button1Enable]="enableConfirm" [button1Label]="t('buttons.confirmCn', 'Confirm CN')" [button1Icon]="'pi pi-check'"
+    [button1Tooltip]="t('tooltips.confirmCn', 'Confirm CN')" (button1Function)="confirmCn($event)"
     [button2Show]="showPrintGhuLabel"
-    [button2Label]="'Print GHU Label'" 
+    [button2Label]="t('buttons.printGhuLabel', 'Print GHU Label')" 
     [button2Icon]="'pi pi-print'"
-    [button2Tooltip]="'Print GHU Label'" 
+    [button2Tooltip]="t('tooltips.printGhuLabel', 'Print GHU Label')" 
     (button2Function)="printGhuLabel($event)"
     >
   </app-master-list>
@@ -24,7 +24,7 @@
                 <div style="display: flex; justify-content: flex-end; width: 100%;">
                     <p-iconfield>
                         <p-inputicon styleClass="pi pi-search" />
-                        <input pInputText type="text" placeholder="Search by GHU Name or Serial No..."
+                        <input pInputText type="text" [placeholder]="t('placeholder.searchGhuOrSerial', 'Search by GHU Name or Serial No...')"
                             (input)="dtPrintAll.filterGlobal($any($event.target).value, 'contains')" style="width: 300px;" />
                     </p-iconfield>
                 </div>
@@ -34,9 +34,9 @@
                     <th style="width: 3rem; text-align: center;">
                         <p-checkbox [binary]="true" [(ngModel)]="selectAllPrintAll" [ngModelOptions]="{standalone: true}" (onChange)="toggleAllPrintAll()"></p-checkbox>
                     </th>
-                    <th style="width: 4rem; text-align: center;">SL No</th>
-                    <th>GHU Name</th>
-                    <th>Serial No</th>
+                    <th style="width: 4rem; text-align: center;">{{ t('label.slNo', 'SL No') }}</th>
+                    <th>{{ t('label.ghuName', 'GHU Name') }}</th>
+                    <th>{{ t('label.serialNo', 'Serial No') }}</th>
                 </tr>
             </ng-template>
             <ng-template pTemplate="body" let-item let-i="rowIndex">
@@ -51,14 +51,14 @@
             </ng-template>
             <ng-template pTemplate="emptymessage">
                 <tr>
-                    <td colspan="4" style="text-align: center;">No GHU Labels available to print.</td>
+                    <td colspan="4" style="text-align: center;">{{ t('info.noGhuLabelsAvailable', 'No GHU Labels available to print.') }}</td>
                 </tr>
             </ng-template>
         </p-table>
     </div>
     <ng-template pTemplate="footer">
-        <button pButton type="button" label="Cancel" icon="pi pi-times" class="p-button-text" (click)="showPrintAllSelection = false"></button>
-        <button pButton type="button" label="Print Selected" icon="pi pi-print" class="p-button-success" (click)="confirmPrintAll()"></button>
+        <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" class="p-button-text" (click)="showPrintAllSelection = false"></button>
+        <button pButton type="button" [label]="t('buttons.printSelected', 'Print Selected')" icon="pi pi-print" class="p-button-success" (click)="confirmPrintAll()"></button>
     </ng-template>
 </p-dialog>
 

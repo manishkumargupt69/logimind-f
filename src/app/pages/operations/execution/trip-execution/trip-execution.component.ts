@@ -34,6 +34,22 @@ import { TripExecutionStatusDialogComponent } from '@/shared/components/trip-exe
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
 
+export interface TripExecutionGhuDetail {
+  ghuId?: string;
+  id?: string;
+  ghuName?: string;
+  ghuCode?: string;
+  ghuDescription?: string;
+  ghuNameCode?: string;
+  quantity?: number;
+  totalPackages?: number | null;
+  weight?: number;
+  totalWeight?: number;
+  totalVolume?: number;
+  serials?: string[];
+  labelSerials?: string[];
+}
+
 interface TripExecutionConsignmentRecord {
   cnId?: string;
   cnNumber: string;
@@ -43,10 +59,10 @@ interface TripExecutionConsignmentRecord {
   consignorName?: string;
   consigneeName?: string;
   gcStatus?: string;
-  serials?: any[];
-  serialNumbers?: any[];
-  ghus?: any[];
-  ghuList?: any[];
+  ghuName?: string;
+  ghuCode?: string;
+  ghuDetails?: TripExecutionGhuDetail[];
+  ghus?: TripExecutionGhuDetail[] | any[];
   podDocuments?: any[];
   attachments?: any[];
 }
@@ -1034,29 +1050,46 @@ export class TripExecutionComponent implements OnInit {
 
   getGhusForConsignment(consignment: TripExecutionConsignment, routeSegment?: TripRouteSegment | null): string[] {
     const cnNum = this.getConsignmentNumber(consignment);
-    let serials: any[] = [];
+    let ghuArray: any[] = [];
 
     if (typeof consignment === 'object' && consignment !== null) {
       const rec = consignment as any;
-      serials = rec.labelSerialDetails || rec.labelSerials || rec.labelSerialNumbers || rec.serials || rec.serialNumbers || rec.ghus || rec.ghuList || [];
-    }
-
-    if ((!serials || !serials.length) && routeSegment) {
-      const allCns = [
-        ...((routeSegment as any).loadCnsDetails || []),
-        ...((routeSegment as any).unloadCnsDetails || []),
-        ...((routeSegment as any).loadCns || []),
-        ...((routeSegment as any).unloadCns || [])
-      ];
-      const matched = allCns.find((d: any) => this.getConsignmentNumber(d) === cnNum);
-      if (matched) {
-        serials = matched.labelSerialDetails || matched.labelSerials || matched.labelSerialNumbers || matched.serials || matched.serialNumbers || matched.ghus || matched.ghuList || [];
+      if (Array.isArray(rec.ghuDetails) && rec.ghuDetails.length > 0) {
+        ghuArray = rec.ghuDetails;
+      } else if (Array.isArray(rec.ghus) && rec.ghus.length > 0) {
+        ghuArray = rec.ghus;
       }
     }
 
-    return (Array.isArray(serials) ? serials : []).map(s =>
-      typeof s === 'string' ? s : (s?.serialNo || s?.serialNumber || s?.labelNo || s?.serNo || s?.ghuNumber || s?.ghuSl || s?.number || String(s))
-    ).filter(n => n && n !== '-');
+    if ((!ghuArray || !ghuArray.length) && routeSegment) {
+      const allCns = [
+        ...((routeSegment as any).loadCns || []),
+        ...((routeSegment as any).unloadCns || []),
+        ...((routeSegment as any).loadCnsDetails || []),
+        ...((routeSegment as any).unloadCnsDetails || [])
+      ];
+      const matched = allCns.find((d: any) => this.getConsignmentNumber(d) === cnNum);
+      if (matched && typeof matched === 'object') {
+        ghuArray = Array.isArray(matched.ghuDetails) && matched.ghuDetails.length > 0
+          ? matched.ghuDetails
+          : (Array.isArray(matched.ghus) && matched.ghus.length > 0 ? matched.ghus : []);
+      }
+    }
+
+    const serials: string[] = [];
+    if (Array.isArray(ghuArray) && ghuArray.length > 0) {
+      for (const ghu of ghuArray) {
+        if (!ghu) continue;
+        const list: string[] = Array.isArray(ghu.labelSerials) ? ghu.labelSerials : [];
+        for (const s of list) {
+          if (typeof s === 'string' && s.trim() && s !== '-') {
+            serials.push(s.trim());
+          }
+        }
+      }
+    }
+
+    return serials;
   }
 
   getGhuButtonLabel(rowIndex: number): string {
