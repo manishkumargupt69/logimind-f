@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { TranslationService } from '@/core/i18n/translation.service';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -28,6 +29,8 @@ import { RouterModule } from '@angular/router';
   styleUrls: ['./hub-management.component.scss']
 })
 export class HubManagementComponent implements OnInit {
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   hubReceiptForm!: FormGroup;
   tripOptions = [
     { label: 'Trip 001', value: '001' },

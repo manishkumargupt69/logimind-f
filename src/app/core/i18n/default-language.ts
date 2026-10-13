@@ -108,7 +108,6 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "closeChat": "Close chat",
         "minimizeChat": "Minimize chat",
         "expandChat": "Expand chat",
-        "deleteMessage": "Delete message",
         "retryMessage": "Retry sending",
         "scrollToBottom": "Scroll to bottom",
         "cannotDeleteCompletedWorkItem": "Cannot delete completed work item",
@@ -226,7 +225,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "regenerate": "Regenerate",
         "subItemGroupForm": "Sub Item Group Form",
         "skills": "Manage Work Items",
-        "deleteIncident": "Delete Incident"
+        "deleteIncident": "Delete Incident",
+        "gridView": "Grid View",
+        "assignTask": "Assign Task",
+        "updateTaskStatus": "Update Task Status",
+        "viewTicketChat": "View Ticket Chat"
     },
     "dialogs": {
         "activateEmployee": "Activate Employee",
@@ -366,7 +369,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "updateFeedback": "Update Feedback",
         "viewCall": "Call Details",
         "enquiryEscalationAnalysis": "Enquiry Escalation Analysis",
-        "viewRating": "Call Rating"
+        "viewRating": "Call Rating",
+        "assignTo": "Assign To",
+        "updateStatus": "Update Status",
+        "ticketHistory": "Ticket History",
+        "changeDetails": "Change Details",
+        "ticketChat": "Ticket Chat"
     },
     "tabs": {
         "mechanicAssign": "Mechanic Assign",
@@ -623,7 +631,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addResponsiblePerson": "Add Responsible Person",
         "editResponsiblePerson": "Edit Responsible Person",
         "uploadDocument": "Upload Document",
-        "saveInvestigation": "Save Investigation"
+        "saveInvestigation": "Save Investigation",
+        "assignTo": "Assign To"
     },
     "group": {
         "tyres": "Tyres",
@@ -1140,7 +1149,16 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectFinding": "Select Finding",
         "selectSettlementMode": "Select Settlement Mode",
         "enterFindingRemarks": "Enter investigation finding remarks...",
-        "enterSupervisorRemarks": "Enter supervisor remarks..."
+        "enterSupervisorRemarks": "Enter supervisor remarks...",
+        "selectSubProcess": "Select Sub Process",
+        "selectProblemType": "Select Problem Type",
+        "selectApplication": "Select Application",
+        "selectEnvironment": "Select Environment",
+        "autoPopulatedFromApplication": "Auto-populated from application",
+        "enterSummary": "Enter type summary",
+        "selectTicketOwner": "Select Ticket Owner",
+        "enterReferenceNumber": "Enter reference number",
+        "selectAssignedTo": "Select Assigned To"
     },
     "label": {
         "investigationDetails": "Investigation Details",
@@ -2863,6 +2881,29 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "caseNumber": "Case No.",
         "noMatchingIncidents": "No matching incidents found",
         "selectIncidentToView": "Select an incident from the left to view details.",
+        "ticketInformation": "Ticket Information",
+        "supportTicketHistory": "Support Ticket History",
+        "ticketNumber": "Ticket Number",
+        "assignedTo": "Assigned To",
+        "resolvedBy": "Resolved By",
+        "resolvedAt": "Resolved At",
+        "supportType": "Support Type",
+        "application": "Application",
+        "appEnvironment": "App Environment",
+        "appUrl": "App URL",
+        "reportedBy": "Reported By",
+        "ticketOwner": "Ticket Owner",
+        "referenceNumber": "Reference Number",
+        "updatedBy": "Updated By",
+        "updatedAt": "Updated At",
+        "changes": "Changes",
+        "field": "Field",
+        "bug": "Bug",
+        "enhancement": "Enhancement",
+        "dataRequest": "Data Request",
+        "solution": "Solution",
+        "changedAt": "Changed At",
+        "changedBy": "Changed By"
     },
 
     "errorMessages": {
@@ -3009,12 +3050,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "subProcessAddValidation": "Please fill all fields in the current row before adding a new one.",
         "subProcessNameRequired": "Please enter a name for the subprocess.",
         "subProcessDuplicate": "Duplicate subprocess name is not allowed.",
-        "subProcessDeleted": "Sub process deleted successfully.",
         "subGroupAddValidation": "Please fill all fields in the current row before adding a new one.",
         "subGroupNameRequired": "Please enter a name for the item sub group.",
         "subGroupLedgerRequired": "Please select a ledger account.",
         "subGroupDuplicate": "Duplicate sub group name is not allowed.",
-        "subGroupDeleted": "Item sub group deleted successfully.",
         "subItemAddValidation": "Please fill all required fields in the current row before adding a new one.",
         "subItemRequired": "Please select an Item Work Sub Group.",
         "subItemDuplicate": "Duplicate sub group selection is not allowed.",
@@ -3411,7 +3450,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "errorAddingMechanic": "Error adding mechanic",
         "selectTyreFirst": "Please select a tyre first.",
         "failedToUpdate": "Failed to update stock status",
-        "failedToUpdateAlias": "Failed to update alias"
+        "failedToUpdateAlias": "Failed to update alias",
+        "assignedToRequired": "Assigned To is required",
+        "appEnvironmentRequired": "App Environment is required when Application is selected",
+        "appUrlRequired": "App URL is required when Application is selected"
     },
     "common": {
         "dataAddSuccess": "Data add successfully.",
@@ -3431,8 +3473,6 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "notAllowed": "Not Allowed",
         "productAdded": "Product added successfully.",
         "productUpdated": "Product updated successfully.",
-        "productDeleted": "Product deleted successfully.",
-        "productDeleteFailed": "Failed to delete product.",
         "productSaveFailed": "Failed to add product.",
         "productUpdateFailed": "Failed to update product.",
         "productFetchFailed": "Failed to load product details.",
@@ -3441,14 +3481,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "subServiceDeleted": "Subservice deleted successfully.",
         "subGroupAdded": "Item sub group added successfully.",
         "subGroupUpdated": "Item sub group updated successfully.",
-        "subGroupDeleted": "Item sub group deleted successfully.",
-        "subGroupDeleteFailed": "Failed to delete item sub group.",
         "subGroupSaveFailed": "Failed to add item sub group.",
         "subGroupUpdateFailed": "Failed to update item sub group.",
         "subItemAdded": "Sub item group added successfully.",
         "subItemUpdated": "Sub item group updated successfully.",
-        "subItemDeleted": "Sub item group deleted successfully.",
-        "subItemDeleteFailed": "Failed to delete sub item group.",
         "subItemSaveFailed": "Failed to add sub item group.",
         "subItemUpdateFailed": "Failed to update sub item group.",
         "serviceAdded": "Service added successfully.",
@@ -3556,7 +3592,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "taskActionsUpdated": "Task actions updated successfully.",
         "taskInstructionsUpdated": "Task instructions updated successfully.",
         "interestSubmittedSuccessfully": "Interest submitted successfully",
-        "responseSubmittedSuccessfully": "Response submitted successfully"
+        "responseSubmittedSuccessfully": "Response submitted successfully",
+        "noHistoryRecordsFound": "No history records found.",
+        "noChangesToDisplay": "No changes to display",
+        "noChatMessagesFound": "No chat messages found."
     },
     "auth": {
         "verify": "VERIFY NOW",
@@ -3725,7 +3764,6 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noWorkItemsFound": "No work items found. Click 'Add Work Item' to create one.",
         "workItemUpdatedSuccess": "Work item updated successfully",
         "workItemAddedSuccess": "Work item added successfully",
-        "workItemDeletedSuccess": "Work item deleted successfully",
         "workGroupUpdatedSuccess": "Work Group updated successfully",
         "workGroupAddedSuccess": "Work Group added successfully",
         "noSkillMatrixFound": "No skill matrix found. Click Add to create one.",
