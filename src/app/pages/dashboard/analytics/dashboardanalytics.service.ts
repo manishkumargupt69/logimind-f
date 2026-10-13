@@ -4,14 +4,13 @@ import { catchError, map } from 'rxjs/operators';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import {
-  TRIPSHEET_ENDPOINTS,
-  VEHICLE_WITHOUT_CHALLAN,
   JOB_SHEET_MANAGMENT_ENDPOINTS,
   GSRN_ENDPOINTS,
   BOOKING_ENDPOINTS,
   ORM_FLEET_MAINTENANCE,
   VEHICLE_ENDPOINTS,
-  PROCUREMENT_FLOW_ENDPOINTS
+  PROCUREMENT_FLOW_ENDPOINTS,
+  TRIP_ADVANCE_ENDPOINTS
 } from '@/apiEndPoint';
 
 export interface DashboardFilterState {
@@ -46,6 +45,7 @@ export interface MetricCardData {
   accentColor: string;
   stats: MetricCardStat[];
   routeLink?: string;
+  isLoading?: boolean;
 }
 
 export interface ExceptionRow {
@@ -80,6 +80,7 @@ export interface DashboardAnalyticsState {
   };
   workshopMaintenance?: WorkshopOrmMaintenanceData;
   procurementFlow?: ProcurementFlowStateData;
+  tripAdvanceFinance?: TripAdvanceFinancialState;
   exceptions: {
     delayedTrips: ExceptionRow[];
     vehiclesWithoutChallan: ExceptionRow[];
@@ -315,6 +316,73 @@ export interface ProcurementFlowStateData {
   total: number;
 }
 
+// Trip Advance Summary payload & response contracts
+export interface TripAdvanceOverallData {
+  totalRequests: number;
+  totalRequestedAmount: number;
+  totalApprovedAmount: number;
+  totalDisbursedAmount: number;
+  totalBalanceAmount: number;
+  totalRequestedLitre: number;
+  totalDisbursedLitre: number;
+  totalBalanceLitre: number;
+}
+
+export interface TripAdvanceTypeItem {
+  advanceTypeId?: string;
+  advanceTypeName?: string;
+  advanceTypeCode?: string;
+  totalRequests?: number;
+  totalRequestedAmount?: number;
+  totalApprovedAmount?: number;
+  totalDisbursedAmount?: number;
+  totalBalanceAmount?: number;
+  totalRequestedLitre?: number;
+  totalDisbursedLitre?: number;
+  totalBalanceLitre?: number;
+}
+
+export interface TripAdvanceSummaryPayload {
+  page?: number;
+  limit?: number;
+  fromDate?: string;
+  toDate?: string;
+  search?: string;
+  filters?: Record<string, any>;
+}
+
+export interface TripAdvanceSummaryData {
+  data: TripAdvanceOverallData;
+  byAdvanceType: TripAdvanceTypeItem[];
+}
+
+export interface TripAdvanceSummaryResponse {
+  status?: string;
+  message?: string;
+  data: TripAdvanceSummaryData;
+}
+
+export interface ProcessedAdvanceCategory {
+  typeName: string;
+  typeCode: string;
+  requests: number;
+  requestedAmount: number;
+  approvedAmount: number;
+  disbursedAmount: number;
+  balanceAmount: number;
+  requestedLitre: number;
+  disbursedLitre: number;
+  disbursedPercentage: number;
+  color: string;
+  icon: string;
+}
+
+export interface TripAdvanceFinancialState {
+  overall: TripAdvanceOverallData;
+  categories: ProcessedAdvanceCategory[];
+  chartData: any;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -450,6 +518,186 @@ export class DashboardAnalyticsService {
           categoryPercentage: 0.7
         }
       ]
+    };
+  }
+
+  /**
+   * Search Trip Advance and retrieve live summary by advance type
+   * Endpoint: tripAdvanceRequest/advance-type-summary
+   */
+  getTripAdvanceTypeSummary(payload?: Partial<TripAdvanceSummaryPayload>): Observable<TripAdvanceSummaryResponse> {
+    const defaultPayload: TripAdvanceSummaryPayload = {
+      page: 1,
+      limit: 1,
+      ...payload
+    };
+    return this.apiClient.post<TripAdvanceSummaryResponse>(TRIP_ADVANCE_ENDPOINTS.ADVANCE_TYPE_SUMMARY, defaultPayload);
+  }
+
+  /**
+   * Build grouped bar chart for Trip Advance Financial Overview (Requested vs Approved vs Disbursed)
+   */
+  buildTripAdvanceChart(categories: ProcessedAdvanceCategory[]): any {
+    return {
+      labels: categories.map((c) => c.typeName),
+      datasets: [
+        {
+          label: this.t('label.requestedAmount', 'Requested'),
+          backgroundColor: '#0c3155',
+          hoverBackgroundColor: '#08223c',
+          data: categories.map((c) => c.requestedAmount),
+          borderRadius: 6,
+          barPercentage: 0.75,
+          categoryPercentage: 0.65
+        },
+        {
+          label: this.t('label.approvedAmount', 'Approved'),
+          backgroundColor: '#0f8f8e',
+          hoverBackgroundColor: '#0c7372',
+          data: categories.map((c) => c.approvedAmount),
+          borderRadius: 6,
+          barPercentage: 0.75,
+          categoryPercentage: 0.65
+        },
+        {
+          label: this.t('label.disbursedAmount', 'Disbursed'),
+          backgroundColor: '#10b981',
+          hoverBackgroundColor: '#059669',
+          data: categories.map((c) => c.disbursedAmount),
+          borderRadius: 6,
+          barPercentage: 0.75,
+          categoryPercentage: 0.65
+        }
+      ]
+    };
+  }
+
+  /**
+   * Process and aggregate Trip Advance data by advance type
+   */
+  processTripAdvanceData(rawOverall?: any, rawTypes?: TripAdvanceTypeItem[]): TripAdvanceFinancialState {
+    const summary = rawOverall?.data ? rawOverall.data : rawOverall;
+    const overall: TripAdvanceOverallData = {
+      totalRequests: Number(summary?.totalRequests ?? 18),
+      totalRequestedAmount: Number(summary?.totalRequestedAmount ?? 83016.88),
+      totalApprovedAmount: Number(summary?.totalApprovedAmount ?? 73016.88),
+      totalDisbursedAmount: Number(summary?.totalDisbursedAmount ?? 9990.88),
+      totalBalanceAmount: Number(summary?.totalBalanceAmount ?? 14466),
+      totalRequestedLitre: Number(summary?.totalRequestedLitre ?? 408),
+      totalDisbursedLitre: Number(summary?.totalDisbursedLitre ?? 252),
+      totalBalanceLitre: Number(summary?.totalBalanceLitre ?? 3)
+    };
+
+    const extractedTypes = rawTypes?.length ? rawTypes : (rawOverall?.byAdvanceType?.length ? rawOverall.byAdvanceType : null);
+    const typeList: TripAdvanceTypeItem[] = extractedTypes || [
+          {
+            advanceTypeId: 'fuel-1',
+            advanceTypeName: 'Fuel',
+            advanceTypeCode: 'Fuel',
+            totalRequests: 8,
+            totalRequestedAmount: 9162.88,
+            totalApprovedAmount: 9162.88,
+            totalDisbursedAmount: 9150.88,
+            totalBalanceAmount: 12,
+            totalRequestedLitre: 388,
+            totalDisbursedLitre: 252,
+            totalBalanceLitre: 3
+          },
+          {
+            advanceTypeId: 'route-1',
+            advanceTypeName: 'Route Advance',
+            advanceTypeCode: 'Route Advance',
+            totalRequests: 8,
+            totalRequestedAmount: 63809,
+            totalApprovedAmount: 63809,
+            totalDisbursedAmount: 795,
+            totalBalanceAmount: 4454,
+            totalRequestedLitre: 0,
+            totalDisbursedLitre: 0,
+            totalBalanceLitre: 0
+          },
+          {
+            advanceTypeId: 'other-1',
+            advanceTypeName: 'Other',
+            advanceTypeCode: 'Other',
+            totalRequests: 2,
+            totalRequestedAmount: 10045,
+            totalApprovedAmount: 45,
+            totalDisbursedAmount: 45,
+            totalBalanceAmount: 10000,
+            totalRequestedLitre: 20,
+            totalDisbursedLitre: 0,
+            totalBalanceLitre: 0
+          }
+        ];
+
+    const categoryMap = new Map<string, ProcessedAdvanceCategory>();
+
+    const getIconAndColor = (name: string): { icon: string; color: string } => {
+      const lower = name.toLowerCase();
+      if (lower.includes('fuel') || lower.includes('diesel')) {
+        return { icon: 'pi pi-bolt', color: '#f59e0b' };
+      }
+      if (lower.includes('route') || lower.includes('toll') || lower.includes('trip')) {
+        return { icon: 'pi pi-map-marker', color: '#0f8f8e' };
+      }
+      if (lower.includes('driver') || lower.includes('bata') || lower.includes('salary')) {
+        return { icon: 'pi pi-user', color: '#6366f1' };
+      }
+      if (lower.includes('repair') || lower.includes('maint')) {
+        return { icon: 'pi pi-wrench', color: '#ef4444' };
+      }
+      return { icon: 'pi pi-tag', color: '#8b5cf6' };
+    };
+
+    for (const item of typeList) {
+      const typeName = (item?.advanceTypeName || item?.advanceTypeCode || 'Advance').trim();
+      const reqAmt = Number(item?.totalRequestedAmount) || 0;
+      const appAmt = Number(item?.totalApprovedAmount) || 0;
+      const disbAmt = Number(item?.totalDisbursedAmount) || 0;
+      const balAmt = Number(item?.totalBalanceAmount) || 0;
+      const reqLit = Number(item?.totalRequestedLitre) || 0;
+      const disbLit = Number(item?.totalDisbursedLitre) || 0;
+      const reqs = Number(item?.totalRequests) || 0;
+
+      const existing = categoryMap.get(typeName);
+      if (existing) {
+        existing.requests += reqs;
+        existing.requestedAmount += reqAmt;
+        existing.approvedAmount += appAmt;
+        existing.disbursedAmount += disbAmt;
+        existing.balanceAmount += balAmt;
+        existing.requestedLitre += reqLit;
+        existing.disbursedLitre += disbLit;
+        existing.disbursedPercentage = existing.approvedAmount > 0
+          ? Math.round((existing.disbursedAmount / existing.approvedAmount) * 100)
+          : 0;
+      } else {
+        const { icon, color } = getIconAndColor(typeName);
+        categoryMap.set(typeName, {
+          typeName,
+          typeCode: item?.advanceTypeCode || typeName,
+          requests: reqs,
+          requestedAmount: reqAmt,
+          approvedAmount: appAmt,
+          disbursedAmount: disbAmt,
+          balanceAmount: balAmt,
+          requestedLitre: reqLit,
+          disbursedLitre: disbLit,
+          disbursedPercentage: appAmt > 0 ? Math.round((disbAmt / appAmt) * 100) : 0,
+          color,
+          icon
+        });
+      }
+    }
+
+    const categories = Array.from(categoryMap.values());
+    const chartData = this.buildTripAdvanceChart(categories);
+
+    return {
+      overall,
+      categories,
+      chartData
     };
   }
 
@@ -621,10 +869,6 @@ export class DashboardAnalyticsService {
    * Fetch unified dashboard analytics state combining live APIs with graceful fallbacks
    */
   getDashboardData(filter: DashboardFilterState): Observable<DashboardAnalyticsState> {
-    const tripPayload = { page: 1, limit: 10, sortBy: 'createdAt', sortOrder: 'desc' };
-    const challanPayload = { page: 1, limit: 10 };
-    const gsrnPayload = { page: 1, limit: 10, sortBy: 'createdAt', sortOrder: 'desc' };
-
     return forkJoin({
       vehicleSummary: this.getVehicleStatusSummary().pipe(
         catchError(() =>
@@ -746,12 +990,6 @@ export class DashboardAnalyticsService {
             }
           })
         )
-      ),
-      tripsheets: this.apiClient.post<any>(TRIPSHEET_ENDPOINTS.GET_ALL, tripPayload).pipe(
-        catchError(() => of({ data: { totalRecords: 142, data: [] } }))
-      ),
-      vehiclesWithoutChallan: this.apiClient.post<any>(VEHICLE_WITHOUT_CHALLAN.LATEST_VEHICLE, challanPayload).pipe(
-        catchError(() => of({ data: { totalRecords: 4, data: [] } }))
       ),
       procurementFlow: this.getProcurementFlowCount().pipe(
         catchError(() =>
@@ -1063,56 +1301,6 @@ export class DashboardAnalyticsService {
       gsrnCount
     );
 
-    // 4. Map real exception items
-    const rawChallanList = raw?.vehiclesWithoutChallan?.data?.data || [];
-    const rawJobSheetList = raw?.jobSheetSummary?.data?.data || [];
-    const rawTripList = raw?.tripsheets?.data?.data || [];
-
-    if (rawChallanList.length > 0) {
-      state.exceptions.vehiclesWithoutChallan = rawChallanList.slice(0, 5).map((item: any, i: number) => ({
-        id: item?.id || `ch-${i}`,
-        refNo: item?.tripSheetNo || item?.vehicleNumber || `TS-${1000 + i}`,
-        entityName: item?.vehicleNumber || 'RJ-14-GC-4481',
-        secondaryInfo: `Driver: ${item?.driverName || 'Verified Driver'} (${item?.driverContact || 'N/A'})`,
-        routeOrLocation: item?.hubName || item?.sourceBranch || 'Main Logistics Hub',
-        timeOrDate: item?.departedAt ? new Date(item.departedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '2 hrs ago',
-        badgeLabel: 'Missing Challan',
-        badgeSeverity: 'danger',
-        actionLabel: 'Regularize',
-        actionRoute: '/masterData/fleet/latest-vehicle-without-challan'
-      }));
-    }
-
-    if (rawJobSheetList.length > 0) {
-      state.exceptions.breakdownJobSheets = rawJobSheetList.slice(0, 5).map((item: any, i: number) => ({
-        id: item?.id || `js-${i}`,
-        refNo: item?.jobSheetNumber || `JS-${900 + i}`,
-        entityName: item?.vehicleNumber || item?.vehicle?.vehicleNumber || 'DL-01-AB-1029',
-        secondaryInfo: item?.complaint || item?.jobSheetType || 'Brake Pressure Issue',
-        routeOrLocation: item?.hubLocation || 'Central Workshop Bay 3',
-        timeOrDate: item?.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Today',
-        badgeLabel: item?.jobSheetType || 'BREAKDOWN',
-        badgeSeverity: item?.jobSheetType === 'BREAKDOWN' ? 'danger' : 'warn',
-        actionLabel: 'View Job Card',
-        actionRoute: '/fleet-maintenance/job-sheet-managment'
-      }));
-    }
-
-    if (rawTripList.length > 0) {
-      state.exceptions.unsettledTrips = rawTripList.slice(0, 5).map((item: any, i: number) => ({
-        id: item?.id || `ts-${i}`,
-        refNo: item?.tripSheetNumber || `TS-${8420 + i}`,
-        entityName: item?.vehicle?.vehicleNumber || item?.vehicleNumber || 'HR-55-E-7890',
-        secondaryInfo: `Driver: ${item?.driver?.name || 'Assigned Driver'}`,
-        routeOrLocation: `${item?.source || 'Delhi Hub'} ➔ ${item?.destination || 'Mumbai Hub'}`,
-        timeOrDate: item?.creationDate ? new Date(item.creationDate).toLocaleDateString() : '3 Days Ago',
-        badgeLabel: item?.status?.codeValue || 'COMPLETED',
-        badgeSeverity: 'warn',
-        actionLabel: 'Settle Trip',
-        actionRoute: `/masterData/fleet/tripsheet/${item?.id || ''}`
-      }));
-    }
-
     return state;
   }
 
@@ -1120,6 +1308,7 @@ export class DashboardAnalyticsService {
     const isToday = filter.timeRange === 'today';
     const isWeek = filter.timeRange === '7days';
     const defaultWorkshopData = this.createWorkshopOrmData();
+    const defaultTripAdvance = this.processTripAdvanceData();
 
     return {
       filter,
@@ -1305,23 +1494,7 @@ export class DashboardAnalyticsService {
         },
         workshopSeverity: defaultWorkshopData.charts.combined,
         procurementVelocity: this.buildProcurementVelocityChart(14, 3, 3, 2),
-        financialVariance: {
-          labels: ['Cash Advance', 'Fuel (Happay)', 'Toll / Fastag', 'Loading / Labour', 'En-Route Workshop'],
-          datasets: [
-            {
-              label: 'Budgeted (₹ Lakhs)',
-              backgroundColor: '#cbd5e1',
-              data: [18.5, 24.0, 8.2, 3.5, 2.8],
-              borderRadius: 4
-            },
-            {
-              label: 'Actual Disbursed (₹ Lakhs)',
-              backgroundColor: '#0f8f8e',
-              data: [17.8, 25.4, 7.9, 3.8, 2.1],
-              borderRadius: 4
-            }
-          ]
-        }
+        financialVariance: defaultTripAdvance.chartData
       },
       workshopMaintenance: defaultWorkshopData,
       procurementFlow: {
@@ -1331,6 +1504,7 @@ export class DashboardAnalyticsService {
         gsrnCount: 2,
         total: 22
       },
+      tripAdvanceFinance: defaultTripAdvance,
       exceptions: {
         delayedTrips: [
           {

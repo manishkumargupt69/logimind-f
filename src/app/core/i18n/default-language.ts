@@ -2875,7 +2875,17 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "packageCount": "Package Count",
         "caseNumber": "Case No.",
         "noMatchingIncidents": "No matching incidents found",
-        "selectIncidentToView": "Select an incident from the left to view details."
+        "selectIncidentToView": "Select an incident from the left to view details.",
+        "tripAdvanceFinancialOverview": "Trip Advance Financial Overview",
+        "tripAdvanceSub": "Requested, Approved & Disbursed funds by Advance Category",
+        "totalRequested": "Total Requested",
+        "totalApproved": "Total Approved",
+        "totalDisbursed": "Total Disbursed",
+        "totalBalance": "Total Balance",
+        "fuelLitres": "Fuel Litres",
+        "requestsCount": "Requests",
+        "advanceCostHeads": "Advance Heads Breakdown",
+        "categories": "Categories"
     },
 
     "errorMessages": {

@@ -1502,3 +1502,7 @@ export const VEHICLE_TOOLS = {
 export const PROCUREMENT_FLOW_ENDPOINTS = {
     FLOW_COUNT: 'pr/procurement-flow-count'
 };
+
+export const TRIP_ADVANCE_ENDPOINTS = {
+    ADVANCE_TYPE_SUMMARY: 'tripAdvanceRequest/advance-type-summary'
+};

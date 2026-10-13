@@ -16,14 +16,11 @@ import { takeUntil } from 'rxjs/operators';
 
 // PrimeNG 19 Modules
 import { ButtonModule } from 'primeng/button';
-import { CardModule } from 'primeng/card';
 import { ChartModule } from 'primeng/chart';
-import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { SelectModule } from 'primeng/select';
 import { SkeletonModule } from 'primeng/skeleton';
-import { DividerModule } from 'primeng/divider';
 import { Popover, PopoverModule } from 'primeng/popover';
 import { DatePickerModule } from 'primeng/datepicker';
 
@@ -33,8 +30,8 @@ import {
   DashboardFilterState,
   DashboardAnalyticsState,
   MetricCardData,
-  ExceptionRow,
-  ProcurementFlowPayload
+  ProcurementFlowPayload,
+  TripAdvanceSummaryPayload
 } from './dashboardanalytics.service';
 import { DashboardKpiCardComponent } from './components/dashboard-kpi-card.component';
 
@@ -52,14 +49,11 @@ interface DropdownOption {
     FormsModule,
     RouterModule,
     ButtonModule,
-    CardModule,
     ChartModule,
-    TableModule,
     TagModule,
     TooltipModule,
     SelectModule,
     SkeletonModule,
-    DividerModule,
     PopoverModule,
     DatePickerModule,
     DashboardKpiCardComponent
@@ -78,19 +72,51 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
   readonly t = this.translationService.translate.bind(this.translationService);
 
   // Reactive State Signals
-  readonly isLoading = signal<boolean>(true);
-  readonly activeTab = signal<'delayed' | 'challan' | 'jobsheet' | 'procurement' | 'unsettled'>('delayed');
+  readonly isLoading = signal<boolean>(false);
   readonly selectedHub = signal<string>('ALL');
   readonly selectedFleetType = signal<string>('ALL');
   readonly selectedTimeRange = signal<'today' | '7days' | 'month' | 'year'>('today');
   readonly dashboardData = signal<DashboardAnalyticsState | null>(null);
   readonly activeMaintenanceView = signal<'all' | 'jobsheet' | 'orm'>('all');
 
+  // Independent Card Loading Signals (for progressive lazy rendering)
+  readonly operationsLoading = signal<boolean>(true);
+  readonly bookingsLoading = signal<boolean>(true);
+  readonly jobSheetsLoading = signal<boolean>(true);
+  readonly procurementKpiLoading = signal<boolean>(true);
+  readonly workshopLoading = signal<boolean>(true);
+  readonly procurementFlowLoading = signal<boolean>(true);
+  readonly tripAdvanceLoading = signal<boolean>(true);
+
   // Procurement Date Range Filter Signals
   readonly todayDate = new Date();
   readonly procurementFromDate = signal<Date | null>(null);
   readonly procurementToDate = signal<Date | null>(null);
   readonly isProcurementLoading = signal<boolean>(false);
+
+  // Trip Advance Date Range Filter Signals
+  readonly advanceFromDate = signal<Date | null>(null);
+  readonly advanceToDate = signal<Date | null>(null);
+  readonly isAdvanceLoading = signal<boolean>(false);
+
+  readonly hasAdvanceDateFilter = computed<boolean>(() => {
+    return !!(this.advanceFromDate() || this.advanceToDate());
+  });
+
+  readonly advanceDateRangeLabel = computed<string>(() => {
+    const from = this.advanceFromDate();
+    const to = this.advanceToDate();
+    if (from && to) {
+      return `${from.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} - ${to.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+    }
+    if (from) {
+      return `From ${from.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+    }
+    if (to) {
+      return `To ${to.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+    }
+    return '';
+  });
 
   readonly hasProcurementDateFilter = computed<boolean>(() => {
     return !!(this.procurementFromDate() || this.procurementToDate());
@@ -151,32 +177,15 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
   readonly kpiCardList = computed<MetricCardData[]>(() => {
     const data = this.dashboardData();
     if (!data?.kpiCards) return [];
-    return [
-      data.kpiCards.operations,
-      data.kpiCards.bookings,
-      data.kpiCards.jobSheets,
-      data.kpiCards.procurement
-    ].filter(Boolean);
-  });
 
-  // Active Exception List Computed
-  readonly activeExceptions = computed<ExceptionRow[]>(() => {
-    const data = this.dashboardData();
-    if (!data) return [];
-    switch (this.activeTab()) {
-      case 'delayed':
-        return data.exceptions.delayedTrips;
-      case 'challan':
-        return data.exceptions.vehiclesWithoutChallan;
-      case 'jobsheet':
-        return data.exceptions.breakdownJobSheets;
-      case 'procurement':
-        return data.exceptions.pendingProcurement;
-      case 'unsettled':
-        return data.exceptions.unsettledTrips;
-      default:
-        return [];
-    }
+    const cards: (MetricCardData | null)[] = [
+      data.kpiCards.operations ? { ...data.kpiCards.operations, isLoading: this.operationsLoading() } : null,
+      data.kpiCards.bookings ? { ...data.kpiCards.bookings, isLoading: this.bookingsLoading() } : null,
+      data.kpiCards.jobSheets ? { ...data.kpiCards.jobSheets, isLoading: this.jobSheetsLoading() } : null,
+      data.kpiCards.procurement ? { ...data.kpiCards.procurement, isLoading: this.procurementKpiLoading() } : null
+    ];
+
+    return cards.filter((c): c is MetricCardData => c !== null);
   });
 
   // Maintenance Severity Dynamic Chart Computed
@@ -225,44 +234,49 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
     this.loadData();
   }
 
-  setActiveTab(tab: 'delayed' | 'challan' | 'jobsheet' | 'procurement' | 'unsettled'): void {
-    this.activeTab.set(tab);
-  }
-
   loadData(): void {
-    this.isLoading.set(true);
-
     const filter: DashboardFilterState = {
       hub: this.selectedHub(),
       fleetType: this.selectedFleetType(),
       timeRange: this.selectedTimeRange()
     };
 
-    this.dashboardService
-      .getDashboardData(filter)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (res) => {
-          this.dashboardData.set(res);
-          this.isLoading.set(false);
-          this.cdr.markForCheck();
-        },
-        error: () => {
-          this.isLoading.set(false);
-          this.cdr.markForCheck();
-        }
-      });
+    // 1. Instantly seed default state so page shell and layout render in 0ms
+    if (!this.dashboardData()) {
+      this.dashboardData.set(this.dashboardService.buildDefaultState(filter));
+    }
+    this.isLoading.set(false);
+
+    // 2. Set individual card loading indicators
+    this.operationsLoading.set(true);
+    this.bookingsLoading.set(true);
+    this.jobSheetsLoading.set(true);
+    this.procurementKpiLoading.set(true);
+    this.workshopLoading.set(true);
+    this.procurementFlowLoading.set(true);
+    this.tripAdvanceLoading.set(true);
+
+    // 3. Trigger each card API independently so cards lazy load without blocking each other
+    this.loadVehicleStatusSummary();
+    this.loadBookingStatusSummary();
+    this.loadJobSheetStatusSummary();
+    this.loadOrmStatusSummary();
+    this.loadGsrnStatusSummary();
+    this.loadProcurementFlowCount();
+    this.loadTripAdvanceSummary();
   }
 
   /**
    * Separate API caller for vehicle status summary
    */
   loadVehicleStatusSummary(): void {
+    this.operationsLoading.set(true);
     this.dashboardService
       .getVehicleStatusSummary()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res) => {
+          this.operationsLoading.set(false);
           const current = this.dashboardData();
           if (current) {
             const vSummary = res?.data?.statusSummary;
@@ -324,6 +338,10 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
             });
             this.cdr.markForCheck();
           }
+        },
+        error: () => {
+          this.operationsLoading.set(false);
+          this.cdr.markForCheck();
         }
       });
   }
@@ -332,11 +350,13 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
    * Separate API caller for job sheet status summary
    */
   loadJobSheetStatusSummary(): void {
+    this.jobSheetsLoading.set(true);
     this.dashboardService
       .getJobSheetStatusSummary()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res) => {
+          this.jobSheetsLoading.set(false);
           const current = this.dashboardData();
           if (current) {
             const jsSummary = res?.data?.statusSummary;
@@ -405,6 +425,10 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
             });
             this.cdr.markForCheck();
           }
+        },
+        error: () => {
+          this.jobSheetsLoading.set(false);
+          this.cdr.markForCheck();
         }
       });
   }
@@ -413,11 +437,13 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
    * Separate API caller for On-Road Maintenance (ORM) status summary
    */
   loadOrmStatusSummary(): void {
+    this.workshopLoading.set(true);
     this.dashboardService
       .getOrmStatusSummary()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res) => {
+          this.workshopLoading.set(false);
           const current = this.dashboardData();
           if (current) {
             const ormTypeSummary = res?.data?.typeSummary;
@@ -435,6 +461,10 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
             });
             this.cdr.markForCheck();
           }
+        },
+        error: () => {
+          this.workshopLoading.set(false);
+          this.cdr.markForCheck();
         }
       });
   }
@@ -443,11 +473,13 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
    * Separate API caller for booking status summary
    */
   loadBookingStatusSummary(): void {
+    this.bookingsLoading.set(true);
     this.dashboardService
       .getBookingStatusSummary()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res) => {
+          this.bookingsLoading.set(false);
           const current = this.dashboardData();
           if (current) {
             const bSummary = res?.data?.statusSummary;
@@ -506,6 +538,10 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
             });
             this.cdr.markForCheck();
           }
+        },
+        error: () => {
+          this.bookingsLoading.set(false);
+          this.cdr.markForCheck();
         }
       });
   }
@@ -514,11 +550,13 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
    * Separate API caller for procurement GSRN status summary
    */
   loadGsrnStatusSummary(): void {
+    this.procurementKpiLoading.set(true);
     this.dashboardService
       .getGsrnStatusSummary()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res) => {
+          this.procurementKpiLoading.set(false);
           const current = this.dashboardData();
           if (current) {
             const gSummary = res?.data?.statusSummary;
@@ -582,6 +620,10 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
             });
             this.cdr.markForCheck();
           }
+        },
+        error: () => {
+          this.procurementKpiLoading.set(false);
+          this.cdr.markForCheck();
         }
       });
   }
@@ -590,6 +632,7 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
    * Separate API caller for procurement flow count (PR, RFQ, PO, GSRN)
    */
   loadProcurementFlowCount(popover?: Popover): void {
+    this.procurementFlowLoading.set(true);
     this.isProcurementLoading.set(true);
 
     const fromDateStr = this.formatDateToYMD(this.procurementFromDate());
@@ -607,6 +650,7 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res) => {
+          this.procurementFlowLoading.set(false);
           this.isProcurementLoading.set(false);
           const current = this.dashboardData();
           if (current) {
@@ -640,6 +684,7 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
           }
         },
         error: () => {
+          this.procurementFlowLoading.set(false);
           this.isProcurementLoading.set(false);
           this.cdr.markForCheck();
         }
@@ -650,6 +695,61 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
     this.procurementFromDate.set(null);
     this.procurementToDate.set(null);
     this.loadProcurementFlowCount(popover);
+  }
+
+  /**
+   * Separate API caller for trip advance summary by advance type
+   */
+  loadTripAdvanceSummary(popover?: Popover): void {
+    this.tripAdvanceLoading.set(true);
+    this.isAdvanceLoading.set(true);
+
+    const fromDateStr = this.formatDateToYMD(this.advanceFromDate());
+    const toDateStr = this.formatDateToYMD(this.advanceToDate());
+
+    const payload: Partial<TripAdvanceSummaryPayload> = {
+      page: 1,
+      limit: 1
+    };
+    if (fromDateStr) payload.fromDate = fromDateStr;
+    if (toDateStr) payload.toDate = toDateStr;
+
+    this.dashboardService
+      .getTripAdvanceTypeSummary(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res) => {
+          this.tripAdvanceLoading.set(false);
+          this.isAdvanceLoading.set(false);
+          const current = this.dashboardData();
+          if (current && res?.data) {
+            const processed = this.dashboardService.processTripAdvanceData(res.data);
+            this.dashboardData.set({
+              ...current,
+              tripAdvanceFinance: processed,
+              charts: {
+                ...current.charts,
+                financialVariance: processed.chartData
+              }
+            });
+            this.cdr.markForCheck();
+          }
+          if (popover) {
+            popover.hide();
+          }
+        },
+        error: () => {
+          this.tripAdvanceLoading.set(false);
+          this.isAdvanceLoading.set(false);
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  clearAdvanceDateFilter(popover?: Popover): void {
+    this.advanceFromDate.set(null);
+    this.advanceToDate.set(null);
+    this.loadTripAdvanceSummary(popover);
   }
 
   private formatDateToYMD(d: Date | null): string | undefined {
@@ -703,21 +803,45 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
       plugins: {
         legend: {
           position: 'top',
-          labels: { color: textColor, font: { size: 12 } }
+          align: 'end',
+          labels: {
+            color: textColor,
+            font: { size: 12, weight: '600' },
+            usePointStyle: true,
+            boxWidth: 8
+          }
         },
         tooltip: {
           backgroundColor: '#0c3155',
+          titleFont: { size: 12, weight: 'bold' },
+          bodyFont: { size: 12 },
           padding: 10,
-          cornerRadius: 6
+          cornerRadius: 6,
+          callbacks: {
+            label: (context: any) => {
+              const label = context.dataset.label || '';
+              const val = Number(context.raw) || 0;
+              return ` ${label}: ₹ ${val.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+            }
+          }
         }
       },
       scales: {
         x: {
-          ticks: { color: textColor, font: { size: 11 } },
+          ticks: { color: textColor, font: { size: 11, weight: '500' } },
           grid: { display: false }
         },
         y: {
-          ticks: { color: textColor, font: { size: 11 } },
+          ticks: {
+            color: textColor,
+            font: { size: 11 },
+            callback: (val: any) => {
+              const num = Number(val);
+              if (num >= 100000) return `₹ ${(num / 100000).toFixed(1)} L`;
+              if (num >= 1000) return `₹ ${(num / 1000).toFixed(0)} k`;
+              return `₹ ${num}`;
+            }
+          },
           grid: { color: gridColor }
         }
       }
