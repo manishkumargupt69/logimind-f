@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, inject, input, output } from '@angu
 import { CommonModule } from '@angular/common';
 import { Tag } from 'primeng/tag';
 import { Tooltip } from 'primeng/tooltip';
+import { Skeleton } from 'primeng/skeleton';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { MetricCardData } from '../dashboardanalytics.service';
 
 @Component({
   selector: 'app-dashboard-kpi-card',
   standalone: true,
-  imports: [CommonModule, Tag, Tooltip],
+  imports: [CommonModule, Tag, Tooltip, Skeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -34,43 +35,57 @@ import { MetricCardData } from '../dashboardanalytics.service';
 
       <!-- Main Metric Value & Status Tag -->
       <div class="flex items-center justify-between gap-1.5 mb-1.5 min-w-0">
-        <div
-          class="flex flex-col gap-0.5 min-w-0 flex-1 cursor-help"
-          [pTooltip]="card().mainTooltip"
-          tooltipPosition="top">
-          <span class="text-xl font-extrabold text-[#0c3155] leading-tight truncate">
-            {{ card().mainValue }}
-          </span>
-          <span
-            *ngIf="card().mainLabel"
-            class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">
-            {{ card().mainLabel }}
-          </span>
-        </div>
-        <p-tag
-          *ngIf="card().highlightBadge"
-          [value]="card().highlightBadge"
-          [severity]="getTagSeverity(card().badgeType)"
-          [pTooltip]="card().badgeTooltip"
-          tooltipPosition="left"
-          class="shrink-0 text-[11px] font-semibold">
-        </p-tag>
+        <ng-container *ngIf="card().isLoading; else liveMainMetric">
+          <div class="flex flex-col gap-1 py-0.5">
+            <p-skeleton width="64px" height="22px" borderRadius="4px"></p-skeleton>
+            <p-skeleton width="48px" height="12px" borderRadius="3px"></p-skeleton>
+          </div>
+          <p-skeleton width="56px" height="20px" borderRadius="12px"></p-skeleton>
+        </ng-container>
+        <ng-template #liveMainMetric>
+          <div
+            class="flex flex-col gap-0.5 min-w-0 flex-1 cursor-help"
+            [pTooltip]="card().mainTooltip"
+            tooltipPosition="top">
+            <span class="text-xl font-extrabold text-[#0c3155] leading-tight truncate">
+              {{ card().mainValue }}
+            </span>
+            <span
+              *ngIf="card().mainLabel"
+              class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">
+              {{ card().mainLabel }}
+            </span>
+          </div>
+          <p-tag
+            *ngIf="card().highlightBadge"
+            [value]="card().highlightBadge"
+            [severity]="getTagSeverity(card().badgeType)"
+            [pTooltip]="card().badgeTooltip"
+            tooltipPosition="left"
+            class="shrink-0 text-[11px] font-semibold">
+          </p-tag>
+        </ng-template>
       </div>
 
       <!-- Breakdown Stats Row -->
       <div
-        *ngIf="card().stats?.length"
         class="flex items-center gap-1.5 flex-nowrap my-1 w-full min-h-[22px] overflow-hidden">
-        <span
-          *ngFor="let s of card().stats"
-          class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium leading-tight whitespace-nowrap cursor-help shrink-0 max-w-full overflow-hidden transition-all duration-150 border hover:-translate-y-0.5 hover:shadow-sm"
-          [ngClass]="getStatChipClass(s.badgeClass)"
-          [pTooltip]="s.tooltip"
-          tooltipPosition="top">
-          <span class="w-1.5 h-1.5 rounded-full shrink-0 bg-current opacity-75"></span>
-          <span class="truncate text-slate-500 font-medium">{{ s.label }}:</span>
-          <span class="font-bold shrink-0 text-[#0c3155]">{{ s.value }}</span>
-        </span>
+        <ng-container *ngIf="card().isLoading; else liveStats">
+          <p-skeleton width="72px" height="18px" borderRadius="4px"></p-skeleton>
+          <p-skeleton width="58px" height="18px" borderRadius="4px"></p-skeleton>
+        </ng-container>
+        <ng-template #liveStats>
+          <span
+            *ngFor="let s of card().stats"
+            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium leading-tight whitespace-nowrap cursor-help shrink-0 max-w-full overflow-hidden transition-all duration-150 border hover:-translate-y-0.5 hover:shadow-sm"
+            [ngClass]="getStatChipClass(s.badgeClass)"
+            [pTooltip]="s.tooltip"
+            tooltipPosition="top">
+            <span class="w-1.5 h-1.5 rounded-full shrink-0 bg-current opacity-75"></span>
+            <span class="truncate text-slate-500 font-medium">{{ s.label }}:</span>
+            <span class="font-bold shrink-0 text-[#0c3155]">{{ s.value }}</span>
+          </span>
+        </ng-template>
       </div>
 
       <!-- Footer Trend / Note (Optional - hidden by default) -->

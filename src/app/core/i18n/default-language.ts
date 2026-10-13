@@ -1237,7 +1237,20 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tripExecutionPipeline": "Trip Execution Pipeline & Lifecycle",
         "bookingVsCapacity": "Booking Volume vs. Fleet Capacity Ratio",
         "workshopSeverity": "Workshop Job Sheets & Maintenance Severity",
-        "procurementVelocity": "Procurement Velocity (PR ➔ PO ➔ GSRN)",
+        "procurementVelocity": "Procurement & Material Flow Velocity",
+        "prRequisitions": "PR Requisitions",
+        "rfqBids": "RFQ Bids",
+        "poApproved": "PO Approved",
+        "gsrnInward": "GSRN Inward",
+        "procurementItemsCount": "Procurement Items Count",
+        "totalProcurementTooltip": "Total active items in procurement flow",
+        "stagePrTooltip": "Purchase Requisitions raised",
+        "stageRfqTooltip": "Request for Quotations bids received",
+        "stagePoTooltip": "Purchase Orders approved",
+        "stageGsrnTooltip": "Goods Store Receipt Notes inward",
+        "filterByDate": "Filter by Date Range",
+        "filterDateRange": "Filter Date Range",
+        "procurementSub": "PR Requisitions ➔ RFQ Bids ➔ PO Approved ➔ GSRN Inward",
         "tripFinancialVariance": "Trip Advance Budget vs. Disbursed Variance",
         "actionableExceptions": "Real-Time Actionable Exception Radar",
         "delayedTrips": "Delayed In-Transit Trips",
@@ -2903,7 +2916,19 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "dataRequest": "Data Request",
         "solution": "Solution",
         "changedAt": "Changed At",
-        "changedBy": "Changed By"
+        "changedBy": "Changed By",
+        "tripAdvanceFinancialOverview": "Trip Advance Financial Overview",
+        "tripAdvanceSub": "Requested, Approved & Disbursed funds by Advance Category",
+        "totalRequested": "Total Requested",
+        "totalApproved": "Total Approved",
+        "totalDisbursed": "Total Disbursed",
+        "totalBalance": "Total Balance",
+        "fuelLitres": "Fuel Litres",
+        "requestsCount": "Requests",
+        "advanceCostHeads": "Advance Heads Breakdown",
+        "categories": "Categories",
+        "deleteMessage": "Delete message",
+
     },
 
     "errorMessages": {
@@ -3772,7 +3797,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "aliasUpdatedSuccessfully": "Alias updated successfully",
         "roleMenuMappingSavedSuccess": "Role menu mapping saved successfully.",
         "formReset": "Form reset to loaded data.",
-        "formCleared": "Form cleared."
+        "formCleared": "Form cleared.",
+        "procurementSub": "PR Requisitions ➔ RFQ Bids ➔ PO Approved ➔ GSRN Inward"
     },
     "meta": {
         "lang": "en",
