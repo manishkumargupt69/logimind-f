@@ -65,7 +65,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   showConfirmCn = true;
   enableConfirm = false;
   showPrintGhuLabel = false;
-  
+
   printAllSerialsList: { ghuName: string, serial: string, selected: boolean, printData: any }[] = [];
   selectAllPrintAll = true;
   showPrintAllSelection = false;
@@ -249,7 +249,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
             "materialGroup": true,
             "dimensions": true,
             "isHazardous": true,
-            "material": {select:{id: true, materialName: true, nameCode:true}},
+            "material": { select: { id: true, materialName: true, nameCode: true } },
             "materialId": true,
             "bookingRequestId": true,
             "gcId": true,
@@ -265,11 +265,11 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       }
     };
     this.cnManagementService.getBookingById(selected.id, payload).subscribe(response => {
-      if (response &&  response?.data?.data?.shipmentDetails && response?.data?.data?.shipmentDetails?.length > 0) {
+      if (response && response?.data?.data?.shipmentDetails && response?.data?.data?.shipmentDetails?.length > 0) {
         const cnData = response.data.data;
         const shipments = cnData.shipmentDetails || [];
         this.printAllSerialsList = [];
-        
+
         const servingBranchName = cnData.servingBranch?.branchName || '';
         const deliveryBranchName = cnData.deliveryBranch?.branchName || '';
         const customerName = cnData.customer?.name || cnData.customer?.nameCode || '';
@@ -280,7 +280,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
           if (serials.length > 0) {
             const ghuName = shipment.ghuName || shipment.ghuDescription || '';
             const weight = shipment.weight;
-            
+
             const printData = {
               customerName,
               cnNo: cnData.gcNumber || "-",
@@ -308,7 +308,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
         } else {
           this.utilityService.showWarn('No GHU Labels available to print for this Consignment Note.');
         }
-      }else{
+      } else {
         this.utilityService.showWarn('No shipment details available for this Consignment Note.');
       }
     });
