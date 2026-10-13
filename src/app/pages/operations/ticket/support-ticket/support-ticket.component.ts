@@ -508,8 +508,6 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
       ),
       header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
       icon: 'pi pi-exclamation-triangle',
-      acceptLabel: this.t('buttons.yesDelete', 'Yes, Delete'),
-      rejectLabel: this.t('buttons.cancel', 'Cancel'),
       accept: () => {
         this.ticketService.deleteSupportTicket(idArray).subscribe({
           next: () => {
