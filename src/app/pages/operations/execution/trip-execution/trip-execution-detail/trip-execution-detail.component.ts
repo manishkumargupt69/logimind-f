@@ -38,6 +38,22 @@ import { DynamicMapViewerComponent, DynamicMapPoint, DynamicMapVehicleMarker } f
 
 type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
 
+export interface TripExecutionGhuDetail {
+  ghuId?: string;
+  id?: string;
+  ghuName?: string;
+  ghuCode?: string;
+  ghuDescription?: string;
+  ghuNameCode?: string;
+  quantity?: number;
+  totalPackages?: number | null;
+  weight?: number;
+  totalWeight?: number;
+  totalVolume?: number;
+  serials?: string[];
+  labelSerials?: string[];
+}
+
 interface TripExecutionConsignmentRecord {
   cnId?: string;
   cnNumber: string;
@@ -49,42 +65,15 @@ interface TripExecutionConsignmentRecord {
   gcStatus?: string;
   ghuName?: string;
   ghuCode?: string;
-  serials?: any[];
-  serialNumbers?: any[];
-  ghus?: any[];
-  ghuList?: any[];
-  labelSerialDetails?: Array<{
-    serialNo?: string;
-    serialNumber?: string;
-    ghuName?: string;
-    ghuCode?: string;
-    ghuDescription?: string;
-    ghuNameCode?: string;
-    ghuId?: string;
-  }>;
-  ghuDetails?: Array<{
-    serialNo?: string;
-    serialNumber?: string;
-    ghuName?: string;
-    ghuCode?: string;
-    ghuDescription?: string;
-    ghuNameCode?: string;
-    ghuId?: string;
-  }>;
-  serialDetails?: Array<{
-    serialNo?: string;
-    serialNumber?: string;
-    ghuName?: string;
-    ghuCode?: string;
-    ghuDescription?: string;
-    ghuNameCode?: string;
-    ghuId?: string;
-  }>;
+  ghuDetails?: TripExecutionGhuDetail[];
+  ghus?: TripExecutionGhuDetail[] | any[];
   podDocuments?: any[];
   attachments?: any[];
-  podStatusId?: string;
-  podStatus?: string;
-  podStatusValue?: string;
+  podStatusId?: string | null;
+  podStatus?: string | null;
+  podStatusValue?: string | null;
+  podStatusName?: string | null;
+  podStatusDetails?: any;
   remarks?: string;
 }
 
@@ -130,6 +119,7 @@ interface TripRouteSegment {
   lastEventAt?: string | null;
   remarks?: string | null;
   operationEvents?: any[];
+  events?: any[];
   latitude?: number;
   longitude?: number;
   lat?: number;
@@ -665,12 +655,39 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   get completedPointsCount(): number {
-    return this.routeSegments.filter(s => !!s.vehicleArrivedAt || !!s.vehicleDepartedAt || (s.operationEvents || []).some((e:any) => e.eventType === 'ARRIVAL' || e.eventType === 'DEPARTURE')).length;
+    const total = this.routeSegments.length;
+    if (total === 0) return 0;
+    return this.routeSegments.filter((seg, idx) => this.isSegmentCompleted(seg, idx, total)).length;
   }
 
   get tripProgressPercentage(): number {
     if (this.totalPointsCount === 0) return 0;
     return Math.round((this.completedPointsCount / this.totalPointsCount) * 100);
+  }
+
+  isSegmentCompleted(seg: TripRouteSegment, idx: number, total: number): boolean {
+    if (!seg) return false;
+    const isLastPoint = idx === total - 1;
+    const events: any[] = seg.operationEvents || seg.events || [];
+
+    if (isLastPoint) {
+      // For the last point, arrival marks it as complete
+      return (
+        !!seg.vehicleArrivedAt ||
+        !!seg.vehicleDepartedAt ||
+        events.some((e: any) => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL' || e.eventType === 'DEPARTURE') ||
+        seg.lastEventType === 'ARRIVE' ||
+        seg.lastEventType === 'ARRIVAL' ||
+        seg.lastEventType === 'DEPARTURE'
+      );
+    } else {
+      // For all points other than the last point, it must be marked complete (departed)
+      return (
+        !!seg.vehicleDepartedAt ||
+        events.some((e: any) => e.eventType === 'DEPARTURE') ||
+        seg.lastEventType === 'DEPARTURE'
+      );
+    }
   }
 
   get totalCnAtPoint(): number {
@@ -760,26 +777,10 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   isCompletedLocation(idx: number): boolean {
-    const seg = this.locationOptions[idx]?.segment;
+    const seg = this.locationOptions[idx]?.segment || this.routeSegments[idx];
     if (!seg) return false;
-    
-    const isLastPoint = idx === this.locationOptions.length - 1;
-    if (isLastPoint) {
-      const hasUnloadCns = Array.isArray(seg.unloadCns) && seg.unloadCns.length > 0;
-      if (hasUnloadCns) {
-        // Mark complete only after all unload CNs are unloaded
-        return (seg.unloadCns || []).every(cn => {
-          const cnNumber = this.getConsignmentNumber(cn);
-          return (seg.operationEvents || []).some((e: any) => e.eventType === 'UNLOAD' && e.cnNumber === cnNumber);
-        });
-      } else {
-        // If no unload CNs, mark complete when arrived
-        return !!seg.vehicleArrivedAt || (seg.operationEvents || []).some((e:any) => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL');
-      }
-    } else {
-      // For all other points, mark complete only after departure
-      return !!seg.vehicleDepartedAt || (seg.operationEvents || []).some((e:any) => e.eventType === 'DEPARTURE');
-    }
+    const total = this.locationOptions.length || this.routeSegments.length;
+    return this.isSegmentCompleted(seg, idx, total);
   }
 
   isPendingLocation(idx: number): boolean {
@@ -1130,8 +1131,9 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   get isTripReachedLastDestination(): boolean {
     if (!this.selectedTrip || this.routeSegments.length === 0) return false;
-    const lastSeg = this.routeSegments[this.routeSegments.length - 1];
-    return !!lastSeg.vehicleArrivedAt;
+    const total = this.routeSegments.length;
+    const lastSeg = this.routeSegments[total - 1];
+    return this.isSegmentCompleted(lastSeg, total - 1, total);
   }
 
   get routeSegments(): TripRouteSegment[] {
@@ -1467,11 +1469,11 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       ...(seg.loadCns || []),
       ...(seg.unloadCns || [])
     ];
-    // Combine unique CNs, prioritizing records that contain labelSerialDetails
+    // Combine unique CNs, prioritizing records that contain ghuDetails
     const map = new Map<string, TripExecutionConsignment>();
     allCns.forEach(cn => {
       const num = this.getConsignmentNumber(cn);
-      if (!map.has(num) || (!(map.get(num) as any)?.labelSerialDetails?.length && (cn as any)?.labelSerialDetails?.length)) {
+      if (!map.has(num) || (!(map.get(num) as any)?.ghuDetails?.length && (cn as any)?.ghuDetails?.length)) {
         if (typeof cn === 'object' && cn !== null) {
           const sum = this.getCnGhuSummary(cn, seg);
           (cn as any).ghuSummary = sum.summaryText;
@@ -1671,63 +1673,90 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  getGhuObjectsForConsignment(consignment: TripExecutionConsignment, routeSegment?: TripRouteSegment | null): Array<{ id: string; number: string; name: string; nameCode: string }> {
+  getGhuObjectsForConsignment(
+    consignment: TripExecutionConsignment,
+    routeSegment?: TripRouteSegment | null
+  ): Array<{ id: string; number: string; ghuNumber: string; name: string; nameCode: string; ghuNameCode: string; ghuName: string; ghuCode: string }> {
     const cnNum = this.getConsignmentNumber(consignment);
-    let details: any[] = [];
-    let rootGhuName = '';
-    let rootGhuCode = '';
-    let rootGhuNameCode = '';
+    let ghuArray: TripExecutionGhuDetail[] = [];
 
     if (typeof consignment === 'object' && consignment !== null) {
       const rec = consignment as any;
-      details = Array.isArray(rec.labelSerialDetails) && rec.labelSerialDetails.length > 0 ? rec.labelSerialDetails : [];
-      rootGhuName = rec.ghuName || '';
-      rootGhuCode = rec.ghuCode || '';
-      rootGhuNameCode = rec.ghuNameCode || (rootGhuName && rootGhuCode ? `${rootGhuName} (${rootGhuCode})` : rootGhuName);
+      if (Array.isArray(rec.ghuDetails) && rec.ghuDetails.length > 0) {
+        ghuArray = rec.ghuDetails;
+      } else if (Array.isArray(rec.ghus) && rec.ghus.length > 0) {
+        ghuArray = rec.ghus;
+      }
     }
 
-    if (!details.length) {
+    if (!ghuArray.length && cnNum) {
       const segsToSearch = routeSegment ? [routeSegment] : (this.routeSegments || this.selectedTrip?.routeSegment || []);
       for (const seg of segsToSearch) {
         const segCns = [
-          ...((seg as any).loadCnsDetails || []),
-          ...((seg as any).unloadCnsDetails || []),
           ...((seg as any).loadCns || []),
-          ...((seg as any).unloadCns || [])
+          ...((seg as any).unloadCns || []),
+          ...((seg as any).loadCnsDetails || []),
+          ...((seg as any).unloadCnsDetails || [])
         ];
         const matched = segCns.find((d: any) => this.getConsignmentNumber(d) === cnNum);
-        if (matched && typeof matched === 'object' && Array.isArray(matched.labelSerialDetails) && matched.labelSerialDetails.length > 0) {
-          details = matched.labelSerialDetails;
-          if (!rootGhuName) rootGhuName = matched.ghuName || '';
-          if (!rootGhuCode) rootGhuCode = matched.ghuCode || '';
-          if (!rootGhuNameCode) rootGhuNameCode = matched.ghuNameCode || (rootGhuName && rootGhuCode ? `${rootGhuName} (${rootGhuCode})` : rootGhuName);
-          break;
+        if (matched && typeof matched === 'object') {
+          const mGhus = Array.isArray(matched.ghuDetails) && matched.ghuDetails.length > 0
+            ? matched.ghuDetails
+            : (Array.isArray(matched.ghus) && matched.ghus.length > 0 ? matched.ghus : []);
+          if (mGhus.length > 0) {
+            ghuArray = mGhus;
+            break;
+          }
         }
       }
     }
 
-    if (!details.length && this.selectedTrip) {
+    if (!ghuArray.length && cnNum && this.selectedTrip) {
       const tripCns = (this.selectedTrip as any).consignments || (this.selectedTrip as any).tripConsignments || (this.selectedTrip as any).cns || [];
       const matched = tripCns.find((d: any) => this.getConsignmentNumber(d) === cnNum);
-      if (matched && typeof matched === 'object' && Array.isArray(matched.labelSerialDetails) && matched.labelSerialDetails.length > 0) {
-        details = matched.labelSerialDetails;
-        if (!rootGhuName) rootGhuName = matched.ghuName || '';
-        if (!rootGhuCode) rootGhuCode = matched.ghuCode || '';
-        if (!rootGhuNameCode) rootGhuNameCode = matched.ghuNameCode || (rootGhuName && rootGhuCode ? `${rootGhuName} (${rootGhuCode})` : rootGhuName);
+      if (matched && typeof matched === 'object') {
+        const mGhus = Array.isArray(matched.ghuDetails) && matched.ghuDetails.length > 0
+          ? matched.ghuDetails
+          : (Array.isArray(matched.ghus) && matched.ghus.length > 0 ? matched.ghus : []);
+        if (mGhus.length > 0) {
+          ghuArray = mGhus;
+        }
       }
     }
 
-    if (Array.isArray(details) && details.length > 0) {
-      return details.map(d => {
-        const num = typeof d === 'string' ? d : (d?.serialNo || d?.serialNumber || d?.labelNo || d?.serNo || d?.ghuNumber || d?.ghuSl || d?.number || '-');
-        const ghuName = typeof d === 'object' ? (d?.ghuName || rootGhuName || d?.name || d?.serialName || num) : (rootGhuName || num);
-        const ghuCode = typeof d === 'object' ? (d?.ghuCode || rootGhuCode || '') : rootGhuCode;
-        const nameCode = (typeof d === 'object' && d?.ghuNameCode) ? d.ghuNameCode : (ghuName && ghuCode ? `${ghuName} (${ghuCode})` : (rootGhuNameCode || ghuName));
-        return { id: typeof d === 'object' ? (d?.ghuId || d?.id || '') : '', number: String(num), ghuNumber: String(num), name: nameCode, nameCode, ghuNameCode: nameCode };
-      });
+    const result: Array<{ id: string; number: string; ghuNumber: string; name: string; nameCode: string; ghuNameCode: string; ghuName: string; ghuCode: string }> = [];
+
+    if (Array.isArray(ghuArray) && ghuArray.length > 0) {
+      for (const ghu of ghuArray) {
+        if (!ghu) continue;
+        const ghuId = ghu.ghuId || ghu.id || '';
+        const ghuName = ghu.ghuName || '';
+        const ghuCode = ghu.ghuCode || '';
+        const nameCode = ghu.ghuNameCode || (ghuName && ghuCode ? `${ghuName} (${ghuCode})` : (ghuName || ghuCode || 'GHU'));
+
+        const serials: any[] = Array.isArray(ghu.labelSerials) && ghu.labelSerials.length > 0
+          ? ghu.labelSerials
+          : (Array.isArray(ghu.serials) && ghu.serials.length > 0 ? ghu.serials : []);
+
+        for (const s of serials) {
+          const serialNum = typeof s === 'string' ? s : (s?.serialNo || s?.serialNumber || s?.labelNo || s?.ghuNumber || s?.ghuSl || s?.number || String(s));
+          if (serialNum && serialNum !== '-') {
+            result.push({
+              id: ghuId,
+              number: String(serialNum),
+              ghuNumber: String(serialNum),
+              name: nameCode,
+              nameCode,
+              ghuNameCode: nameCode,
+              ghuName,
+              ghuCode
+            });
+          }
+        }
+      }
     }
 
-    return [];
+    return result;
   }
 
   getGhuSerialsForConsignment(consignment: TripExecutionConsignment, routeSegment?: TripRouteSegment | null): string[] {
@@ -1747,11 +1776,11 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     const cnsList = mode === 'LOAD' ? (seg.loadCns || []) : (seg.unloadCns || []);
     const sourceList = [...detailsList, ...cnsList];
     
-    // Combine unique CNs for the selected mode, prioritizing records with labelSerialDetails
+    // Combine unique CNs for the selected mode, prioritizing records with ghuDetails
     const map = new Map<string, TripExecutionConsignment>();
     sourceList.forEach(cn => {
       const num = this.getConsignmentNumber(cn);
-      if (!map.has(num) || (!(map.get(num) as any)?.labelSerialDetails?.length && (cn as any)?.labelSerialDetails?.length)) {
+      if (!map.has(num) || (!(map.get(num) as any)?.ghuDetails?.length && (cn as any)?.ghuDetails?.length)) {
         map.set(num, cn);
       }
     });
@@ -1778,19 +1807,6 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
             consignment: cn,
             routeSegment: seg
           });
-        });
-      } else {
-        // Fallback row if no GHUs exist
-        ghuRows.push({
-          ghuId: '',
-          ghuNumber: '-',
-          ghuName: '-',
-          ghuNameCode: '-',
-          cnId,
-          cnNumber,
-          totalPackages,
-          consignment: cn,
-          routeSegment: seg
         });
       }
     });
@@ -3024,34 +3040,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   getGhusForConsignment(consignment: TripExecutionConsignment, routeSegment?: TripRouteSegment | null): string[] {
     const objs = this.getGhuObjectsForConsignment(consignment, routeSegment);
-    if (objs.length > 0) {
-      return objs.map(o => o.number).filter(n => n && n !== '-');
-    }
-
-    const cnNum = this.getConsignmentNumber(consignment);
-    let serials: any[] = [];
-
-    if (typeof consignment === 'object' && consignment !== null) {
-      const rec = consignment as any;
-      serials = rec.labelSerialDetails || rec.labelSerials || rec.labelSerialNumbers || rec.serials || rec.serialNumbers || rec.ghus || rec.ghuList || [];
-    }
-
-    if ((!serials || !serials.length) && routeSegment) {
-      const allCns = [
-        ...((routeSegment as any).loadCnsDetails || []),
-        ...((routeSegment as any).unloadCnsDetails || []),
-        ...((routeSegment as any).loadCns || []),
-        ...((routeSegment as any).unloadCns || [])
-      ];
-      const matched = allCns.find((d: any) => this.getConsignmentNumber(d) === cnNum);
-      if (matched) {
-        serials = matched.labelSerialDetails || matched.labelSerials || matched.labelSerialNumbers || matched.serials || matched.serialNumbers || matched.ghus || matched.ghuList || [];
-      }
-    }
-
-    return (Array.isArray(serials) ? serials : []).map(s =>
-      String(typeof s === 'string' ? s : (s?.serialNo || s?.serialNumber || s?.labelNo || s?.serNo || s?.ghuNumber || s?.ghuSl || s?.number || '-'))
-    ).filter(n => n && n !== '-');
+    return objs.map(o => o.number).filter(n => n && n !== '-');
   }
 
   getGhuButtonLabel(rowIndex: number): string {
@@ -4434,7 +4423,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
           const ghuObjs = cnDetails ? this.getGhuObjectsForConsignment(cnDetails, segment) : [];
           if (ghuObjs.length > 0) {
-            const eventGhuSerials: string[] = (event.ghus || event.labelSerialDetails || event.serialDetails || [])
+            const eventGhuSerials: string[] = (event.ghus || event.serialDetails || [])
               .map((g: any) => typeof g === 'string' ? g : (g?.serialNo || g?.serialNumber || g?.ghuNumber || g?.number))
               .filter(Boolean);
 
@@ -4451,25 +4440,9 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
                 }
               }
             }
-          } else if (cnDetails) {
-            const arr = cnDetails.labelSerialDetails || cnDetails.serialDetails || cnDetails.ghuDetails || cnDetails.labelSerials || [];
-            if (Array.isArray(arr)) {
-              for (const serial of arr) {
-                const serialNum = typeof serial === 'string' ? serial : (serial.serialNo || serial.serialNumber || serial.serNo || serial.ghuNumber || serial.number);
-                if (serialNum && serialNum !== '-') {
-                  const key = `${event.cnNumber}_${serialNum}`;
-                  loadedGhus.set(key, {
-                    cnNumber: event.cnNumber,
-                    ghuSl: serialNum,
-                    ghuNumber: serialNum,
-                    ghuName: serial.ghuNameCode || serial.ghuName || cnDetails.ghuNameCode || cnDetails.ghuName || serialNum
-                  });
-                }
-              }
-            }
           }
         } else if (event.eventType === 'UNLOAD' && event.cnNumber) {
-          const eventGhuSerials: string[] = (event.ghus || event.labelSerialDetails || event.serialDetails || [])
+          const eventGhuSerials: string[] = (event.ghus || event.serialDetails || [])
             .map((g: any) => typeof g === 'string' ? g : (g?.serialNo || g?.serialNumber || g?.ghuNumber || g?.number))
             .filter(Boolean);
 
