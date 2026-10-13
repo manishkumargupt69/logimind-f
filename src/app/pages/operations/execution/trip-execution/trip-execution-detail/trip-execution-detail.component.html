@@ -28,7 +28,7 @@
         <span class="text-[10px] font-semibold text-gray-500 uppercase">{{ t('label.pointSummary', 'Point Summary') }}</span>
         <span class="text-xs font-bold text-gray-700 whitespace-nowrap">
            {{ totalCnAtPoint }} {{ t('label.cns', 'CNs') }} | {{ pointGhuSummary.totalSerials }} {{ t('label.serials', 'Serials') }}
-           <span *ngIf="pointGhuSummary.totalGhuTypes > 0" class="text-gray-500 font-normal">({{ pointGhuSummary.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }})</span>
+           <span class="text-gray-500 font-normal">({{ pointGhuSummary.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }})</span>
         </span>
       </div>
     </div>
@@ -309,16 +309,12 @@
       <ng-template #cnGhuSummaryTpl let-row>
         <div class="flex items-center gap-1.5 flex-wrap py-0.5">
           <ng-container *ngIf="getCnGhuSummary(row, selectedSegment()) as summary">
-            <ng-container *ngIf="summary.items.length > 0; else noGhuTpl">
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 cursor-pointer"
-                    [pTooltip]="summary.summaryText"
-                    tooltipPosition="top">
-                {{ summary.totalSerials }} {{ t('label.serials', 'Serials') }} ({{ summary.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }})
-              </span>
-            </ng-container>
-            <ng-template #noGhuTpl>
-              <span class="text-gray-400 text-xs">-</span>
-            </ng-template>
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold"
+                  [ngClass]="summary.totalSerials > 0 ? 'bg-blue-50 text-blue-700 border border-blue-200 cursor-pointer' : 'bg-gray-100 text-gray-500 border border-gray-200'"
+                  [pTooltip]="summary.totalSerials > 0 ? summary.summaryText : ''"
+                  tooltipPosition="top">
+              {{ summary.totalSerials }} {{ t('label.serials', 'Serials') }} ({{ summary.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }})
+            </span>
           </ng-container>
         </div>
       </ng-template>
