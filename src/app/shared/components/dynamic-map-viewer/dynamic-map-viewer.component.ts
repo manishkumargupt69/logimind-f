@@ -24,6 +24,17 @@ export interface DynamicMapPoint {
   sequenceCode?: string;
 }
 
+export interface DynamicMapVehicleMarker {
+  lat: number;
+  lng: number;
+  vehicleNumber?: string;
+  address?: string;
+  time?: string;
+  driverName?: string;
+  driverMobile?: string;
+  speed?: number;
+}
+
 interface OlaRouteSummary {
   distanceKm: number;
   durationSeconds: number;
@@ -48,6 +59,7 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
   @Input() routeEta = '';
   @Input() mode: 'single' | 'route' | 'cluster' = 'route';
   @Input() points: DynamicMapPoint[] = [];
+  @Input() vehicleMarker?: DynamicMapVehicleMarker | null = null;
   @Input() showRouteList = true;
   @Input() showRouteSummary = true;
 
@@ -62,6 +74,7 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
 
   private map?: any;
   private markersLayer?: any;
+  private vehicleMarkerLayer?: L.Marker;
   private routePolyline?: L.Polyline;
   private routeArrowsLayer?: L.LayerGroup;
   private routeRequestId = 0;
@@ -80,6 +93,11 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
         if (this.visible && !changes['visible']) {
           setTimeout(() => this.renderMap(), 0);
         }
+      }
+    }
+    if (changes['vehicleMarker']) {
+      if (this.visible && !changes['visible']) {
+        setTimeout(() => this.renderMap(), 0);
       }
     }
     if (changes['visible'] && this.visible) {
@@ -240,6 +258,11 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
       this.markersLayer = undefined;
     }
 
+    if (this.vehicleMarkerLayer) {
+      this.map.removeLayer(this.vehicleMarkerLayer);
+      this.vehicleMarkerLayer = undefined;
+    }
+
     if (this.routePolyline) {
       this.map.removeLayer(this.routePolyline);
       this.routePolyline = undefined;
@@ -262,12 +285,20 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
       }
     }
 
+    const hasValidVehicle = !!(
+      this.vehicleMarker && this.isValidCoordinatePair(this.vehicleMarker.lat, this.vehicleMarker.lng)
+    );
+
     const validPoints = (this.displayPoints || []).filter((point) =>
       this.isValidCoordinatePair(point?.lat, point?.lng)
     );
 
     if (!validPoints.length) {
       this.totalRouteKm = 0;
+      if (hasValidVehicle) {
+        this.renderVehicleMarker();
+        this.map.setView([this.vehicleMarker!.lat, this.vehicleMarker!.lng], 13);
+      }
       return;
     }
 
@@ -298,8 +329,22 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
       this.totalRouteKm = 0;
     }
 
-    const bounds = L.latLngBounds(validPoints.map((point) => [point.lat, point.lng]));
-    this.map.fitBounds(bounds, { padding: [24, 24] });
+    // Render vehicle marker if available
+    if (hasValidVehicle) {
+      this.renderVehicleMarker();
+    }
+
+    const allCoords: [number, number][] = validPoints.map((point) => [point.lat, point.lng]);
+    if (hasValidVehicle) {
+      allCoords.push([this.vehicleMarker!.lat, this.vehicleMarker!.lng]);
+    }
+
+    if (allCoords.length > 1) {
+      const bounds = L.latLngBounds(allCoords);
+      this.map.fitBounds(bounds, { padding: [36, 36] });
+    } else if (allCoords.length === 1) {
+      this.map.setView(allCoords[0], 13);
+    }
   }
 
   getPointSequenceCode(index: number, total: number, point?: DynamicMapPoint): string {
@@ -820,9 +865,96 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
         canvas.remove();
       }
     }
+    if (this.vehicleMarkerLayer && this.map) {
+      this.map.removeLayer(this.vehicleMarkerLayer);
+      this.vehicleMarkerLayer = undefined;
+    }
     if (this.map) {
       this.map.remove();
       this.map = undefined;
+    }
+  }
+
+  private renderVehicleMarker(): void {
+    if (!this.map || !this.vehicleMarker || !this.isValidCoordinatePair(this.vehicleMarker.lat, this.vehicleMarker.lng)) {
+      return;
+    }
+
+    const { lat, lng } = this.vehicleMarker;
+    const vehicleIcon = this.getVehicleSvgIcon(this.vehicleMarker);
+    const marker = L.marker([lat, lng], {
+      icon: vehicleIcon,
+      zIndexOffset: 1000
+    });
+
+    marker.bindPopup(this.buildVehiclePopupText(this.vehicleMarker), {
+      maxWidth: 280,
+      autoPan: true,
+      className: 'dynamic-map-vehicle-leaflet-popup'
+    });
+
+    marker.addTo(this.map);
+    this.vehicleMarkerLayer = marker;
+  }
+
+  private getVehicleSvgIcon(vehicle: DynamicMapVehicleMarker): L.DivIcon {
+    const labelText = vehicle.vehicleNumber || 'Vehicle';
+    return L.divIcon({
+      className: 'dynamic-map-vehicle-marker-container',
+      html: `
+        <div class="dynamic-map-vehicle-marker-wrap">
+          <div class="dynamic-map-vehicle-pulse"></div>
+          <div class="dynamic-map-vehicle-marker">
+            <i class="pi pi-truck" style="font-size: 15px; color: #ffffff;"></i>
+          </div>
+          <div class="dynamic-map-vehicle-label">${labelText}</div>
+        </div>
+      `,
+      iconSize: [34, 34],
+      iconAnchor: [17, 17],
+      popupAnchor: [0, -18]
+    });
+  }
+
+  private buildVehiclePopupText(vehicle: DynamicMapVehicleMarker): string {
+    const rawAddress = vehicle.address || '';
+    const cleanAddress = rawAddress.includes('_') ? rawAddress.replace(/_/g, ' ') : rawAddress;
+    const vehicleNum = vehicle.vehicleNumber || 'Vehicle';
+    const addressHtml = cleanAddress
+      ? `<div class="dynamic-map-vehicle-popup-row"><span class="dynamic-map-vehicle-popup-label">Location:</span> <span class="dynamic-map-vehicle-popup-val">${cleanAddress}</span></div>`
+      : '';
+    const timeHtml = vehicle.time
+      ? `<div class="dynamic-map-vehicle-popup-footer">Last GPS: ${vehicle.time}</div>`
+      : '';
+    const coordsHtml = `<div class="dynamic-map-vehicle-popup-row"><span class="dynamic-map-vehicle-popup-label">Coordinates:</span> <span class="dynamic-map-vehicle-popup-val">${vehicle.lat.toFixed(6)}, ${vehicle.lng.toFixed(6)}</span></div>`;
+    const driverHtml = vehicle.driverName
+      ? `<div class="dynamic-map-vehicle-popup-row"><span class="dynamic-map-vehicle-popup-label">Driver:</span> <span class="dynamic-map-vehicle-popup-val">${vehicle.driverName}</span></div>`
+      : '';
+
+    return `
+      <div class="dynamic-map-vehicle-popup">
+        <div class="dynamic-map-vehicle-popup-header">
+          <span class="dynamic-map-vehicle-popup-title">
+            <i class="pi pi-truck" style="color: #1e40af;"></i>
+            ${vehicleNum}
+          </span>
+          <span class="dynamic-map-vehicle-popup-badge">Live Location</span>
+        </div>
+        ${driverHtml}
+        ${addressHtml}
+        ${coordsHtml}
+        ${timeHtml}
+      </div>
+    `;
+  }
+
+  focusVehicle(): void {
+    if (!this.map || !this.vehicleMarker || !this.isValidCoordinatePair(this.vehicleMarker.lat, this.vehicleMarker.lng)) {
+      return;
+    }
+    this.map.setView([this.vehicleMarker.lat, this.vehicleMarker.lng], Math.max(this.map.getZoom(), 14), { animate: true });
+    if (this.vehicleMarkerLayer) {
+      this.vehicleMarkerLayer.openPopup();
     }
   }
 }
