@@ -225,7 +225,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "regenerate": "Regenerate",
         "subItemGroupForm": "Sub Item Group Form",
         "skills": "Manage Work Items",
-        "deleteIncident": "Delete Incident"
+        "deleteIncident": "Delete Incident",
+        "gridView": "Grid View",
+        "assignTask": "Assign Task",
+        "updateTaskStatus": "Update Task Status",
+        "viewTicketChat": "View Ticket Chat"
     },
     "dialogs": {
         "activateEmployee": "Activate Employee",
@@ -365,7 +369,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "updateFeedback": "Update Feedback",
         "viewCall": "Call Details",
         "enquiryEscalationAnalysis": "Enquiry Escalation Analysis",
-        "viewRating": "Call Rating"
+        "viewRating": "Call Rating",
+        "assignTo": "Assign To",
+        "updateStatus": "Update Status",
+        "ticketHistory": "Ticket History",
+        "changeDetails": "Change Details",
+        "ticketChat": "Ticket Chat"
     },
     "tabs": {
         "mechanicAssign": "Mechanic Assign",
@@ -622,7 +631,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addResponsiblePerson": "Add Responsible Person",
         "editResponsiblePerson": "Edit Responsible Person",
         "uploadDocument": "Upload Document",
-        "saveInvestigation": "Save Investigation"
+        "saveInvestigation": "Save Investigation",
+        "assignTo": "Assign To"
     },
     "group": {
         "tyres": "Tyres",
@@ -1139,7 +1149,16 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectFinding": "Select Finding",
         "selectSettlementMode": "Select Settlement Mode",
         "enterFindingRemarks": "Enter investigation finding remarks...",
-        "enterSupervisorRemarks": "Enter supervisor remarks..."
+        "enterSupervisorRemarks": "Enter supervisor remarks...",
+        "selectSubProcess": "Select Sub Process",
+        "selectProblemType": "Select Problem Type",
+        "selectApplication": "Select Application",
+        "selectEnvironment": "Select Environment",
+        "autoPopulatedFromApplication": "Auto-populated from application",
+        "enterSummary": "Enter type summary",
+        "selectTicketOwner": "Select Ticket Owner",
+        "enterReferenceNumber": "Enter reference number",
+        "selectAssignedTo": "Select Assigned To"
     },
     "label": {
         "investigationDetails": "Investigation Details",
@@ -2811,6 +2830,29 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "caseNumber": "Case No.",
         "noMatchingIncidents": "No matching incidents found",
         "selectIncidentToView": "Select an incident from the left to view details.",
+        "ticketInformation": "Ticket Information",
+        "supportTicketHistory": "Support Ticket History",
+        "ticketNumber": "Ticket Number",
+        "assignedTo": "Assigned To",
+        "resolvedBy": "Resolved By",
+        "resolvedAt": "Resolved At",
+        "supportType": "Support Type",
+        "application": "Application",
+        "appEnvironment": "App Environment",
+        "appUrl": "App URL",
+        "reportedBy": "Reported By",
+        "ticketOwner": "Ticket Owner",
+        "referenceNumber": "Reference Number",
+        "updatedBy": "Updated By",
+        "updatedAt": "Updated At",
+        "changes": "Changes",
+        "field": "Field",
+        "bug": "Bug",
+        "enhancement": "Enhancement",
+        "dataRequest": "Data Request",
+        "solution": "Solution",
+        "changedAt": "Changed At",
+        "changedBy": "Changed By"
     },
 
     "errorMessages": {
@@ -3357,7 +3399,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "errorAddingMechanic": "Error adding mechanic",
         "selectTyreFirst": "Please select a tyre first.",
         "failedToUpdate": "Failed to update stock status",
-        "failedToUpdateAlias": "Failed to update alias"
+        "failedToUpdateAlias": "Failed to update alias",
+        "assignedToRequired": "Assigned To is required",
+        "appEnvironmentRequired": "App Environment is required when Application is selected",
+        "appUrlRequired": "App URL is required when Application is selected"
     },
     "common": {
         "dataAddSuccess": "Data add successfully.",
@@ -3496,7 +3541,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "taskActionsUpdated": "Task actions updated successfully.",
         "taskInstructionsUpdated": "Task instructions updated successfully.",
         "interestSubmittedSuccessfully": "Interest submitted successfully",
-        "responseSubmittedSuccessfully": "Response submitted successfully"
+        "responseSubmittedSuccessfully": "Response submitted successfully",
+        "noHistoryRecordsFound": "No history records found.",
+        "noChangesToDisplay": "No changes to display",
+        "noChatMessagesFound": "No chat messages found."
     },
     "auth": {
         "verify": "VERIFY NOW",

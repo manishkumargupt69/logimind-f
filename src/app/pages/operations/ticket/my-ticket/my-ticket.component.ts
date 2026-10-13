@@ -239,7 +239,7 @@ export class MyTicketComponent implements OnDestroy {
       try {
         sessionStorage.setItem('ticket_grid_selected_id_my', selected.id);
         sessionStorage.setItem('ticket_grid_selected_id_last', selected.id);
-      } catch {}
+      } catch { }
     }
     this.router.navigate(['/operations/ticket/support-ticket/support-ticket-form'], {
       state: {
