@@ -24,6 +24,8 @@ import { TooltipModule } from 'primeng/tooltip';
 import { SelectModule } from 'primeng/select';
 import { SkeletonModule } from 'primeng/skeleton';
 import { DividerModule } from 'primeng/divider';
+import { Popover, PopoverModule } from 'primeng/popover';
+import { DatePickerModule } from 'primeng/datepicker';
 
 import { TranslationService } from '@/core/i18n/translation.service';
 import {
@@ -31,7 +33,8 @@ import {
   DashboardFilterState,
   DashboardAnalyticsState,
   MetricCardData,
-  ExceptionRow
+  ExceptionRow,
+  ProcurementFlowPayload
 } from './dashboardanalytics.service';
 import { DashboardKpiCardComponent } from './components/dashboard-kpi-card.component';
 
@@ -57,6 +60,8 @@ interface DropdownOption {
     SelectModule,
     SkeletonModule,
     DividerModule,
+    PopoverModule,
+    DatePickerModule,
     DashboardKpiCardComponent
   ],
   templateUrl: './dashboardanalytics.component.html',
@@ -80,6 +85,31 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
   readonly selectedTimeRange = signal<'today' | '7days' | 'month' | 'year'>('today');
   readonly dashboardData = signal<DashboardAnalyticsState | null>(null);
   readonly activeMaintenanceView = signal<'all' | 'jobsheet' | 'orm'>('all');
+
+  // Procurement Date Range Filter Signals
+  readonly todayDate = new Date();
+  readonly procurementFromDate = signal<Date | null>(null);
+  readonly procurementToDate = signal<Date | null>(null);
+  readonly isProcurementLoading = signal<boolean>(false);
+
+  readonly hasProcurementDateFilter = computed<boolean>(() => {
+    return !!(this.procurementFromDate() || this.procurementToDate());
+  });
+
+  readonly procurementDateRangeLabel = computed<string>(() => {
+    const from = this.procurementFromDate();
+    const to = this.procurementToDate();
+    if (from && to) {
+      return `${from.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} - ${to.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+    }
+    if (from) {
+      return `From ${from.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+    }
+    if (to) {
+      return `To ${to.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+    }
+    return '';
+  });
 
   // Today formatted date
   readonly todayDisplay = new Date().toLocaleDateString(undefined, {
@@ -554,6 +584,80 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
           }
         }
       });
+  }
+
+  /**
+   * Separate API caller for procurement flow count (PR, RFQ, PO, GSRN)
+   */
+  loadProcurementFlowCount(popover?: Popover): void {
+    this.isProcurementLoading.set(true);
+
+    const fromDateStr = this.formatDateToYMD(this.procurementFromDate());
+    const toDateStr = this.formatDateToYMD(this.procurementToDate());
+
+    const payload: Partial<ProcurementFlowPayload> = {
+      page: 1,
+      limit: 1
+    };
+    if (fromDateStr) payload.fromDate = fromDateStr;
+    if (toDateStr) payload.toDate = toDateStr;
+
+    this.dashboardService
+      .getProcurementFlowCount(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res) => {
+          this.isProcurementLoading.set(false);
+          const current = this.dashboardData();
+          if (current) {
+            const pData = res?.data;
+            const pr = Number(pData?.prCount ?? 0);
+            const rfq = Number(pData?.rfqCount ?? 0);
+            const po = Number(pData?.poCount ?? 0);
+            const gsrn = Number(pData?.gsrnCount ?? 0);
+            const total = pr + rfq + po + gsrn;
+
+            const updatedChart = this.dashboardService.buildProcurementVelocityChart(pr, rfq, po, gsrn);
+
+            this.dashboardData.set({
+              ...current,
+              procurementFlow: {
+                prCount: pr,
+                rfqCount: rfq,
+                poCount: po,
+                gsrnCount: gsrn,
+                total
+              },
+              charts: {
+                ...current.charts,
+                procurementVelocity: updatedChart
+              }
+            });
+            this.cdr.markForCheck();
+          }
+          if (popover) {
+            popover.hide();
+          }
+        },
+        error: () => {
+          this.isProcurementLoading.set(false);
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  clearProcurementDateFilter(popover?: Popover): void {
+    this.procurementFromDate.set(null);
+    this.procurementToDate.set(null);
+    this.loadProcurementFlowCount(popover);
+  }
+
+  private formatDateToYMD(d: Date | null): string | undefined {
+    if (!d) return undefined;
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   navigate(route: string | undefined, queryParams?: Record<string, any>): void {

@@ -1497,4 +1497,8 @@ export const VEHICLE_TOOLS = {
     VERIFY_TOOLS: 'vehicleTool/verify-tools',
     VERIFICATION_HISTORY: 'vehicleTool/verification-history',
     TOOLS_BY_VEHICLE_NUMBER: 'vehicleTool/tools-by-vehicle-number'
-}
+};
+
+export const PROCUREMENT_FLOW_ENDPOINTS = {
+    FLOW_COUNT: 'pr/procurement-flow-count'
+};

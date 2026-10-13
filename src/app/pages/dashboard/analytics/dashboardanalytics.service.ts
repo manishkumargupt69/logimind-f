@@ -10,7 +10,8 @@ import {
   GSRN_ENDPOINTS,
   BOOKING_ENDPOINTS,
   ORM_FLEET_MAINTENANCE,
-  VEHICLE_ENDPOINTS
+  VEHICLE_ENDPOINTS,
+  PROCUREMENT_FLOW_ENDPOINTS
 } from '@/apiEndPoint';
 
 export interface DashboardFilterState {
@@ -78,6 +79,7 @@ export interface DashboardAnalyticsState {
     financialVariance: any;
   };
   workshopMaintenance?: WorkshopOrmMaintenanceData;
+  procurementFlow?: ProcurementFlowStateData;
   exceptions: {
     delayedTrips: ExceptionRow[];
     vehiclesWithoutChallan: ExceptionRow[];
@@ -283,6 +285,36 @@ export interface GsrnSearchResponse {
   };
 }
 
+// Procurement flow count payload & response contracts
+export interface ProcurementFlowPayload {
+  page?: number;
+  limit?: number;
+  fromDate?: string;
+  toDate?: string;
+  filters?: Record<string, any>;
+}
+
+export interface ProcurementFlowData {
+  prCount?: number;
+  rfqCount?: number;
+  poCount?: number;
+  gsrnCount?: number;
+}
+
+export interface ProcurementFlowResponse {
+  status?: string;
+  message?: string;
+  data: ProcurementFlowData;
+}
+
+export interface ProcurementFlowStateData {
+  prCount: number;
+  rfqCount: number;
+  poCount: number;
+  gsrnCount: number;
+  total: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -384,6 +416,44 @@ export class DashboardAnalyticsService {
   }
 
   /**
+   * Search Procurement Flow and retrieve count across stages (PR, RFQ, PO, GSRN)
+   * Endpoint: pr/procurement-flow-count
+   */
+  getProcurementFlowCount(payload?: Partial<ProcurementFlowPayload>): Observable<ProcurementFlowResponse> {
+    const defaultPayload: ProcurementFlowPayload = {
+      page: 1,
+      limit: 1,
+      ...payload
+    };
+    return this.apiClient.post<ProcurementFlowResponse>(PROCUREMENT_FLOW_ENDPOINTS.FLOW_COUNT, defaultPayload);
+  }
+
+  /**
+   * Build chart dataset for Procurement Velocity Flow
+   */
+  buildProcurementVelocityChart(pr: number, rfq: number, po: number, gsrn: number): any {
+    return {
+      labels: [
+        this.t('label.prRequisitions', 'PR Requisitions'),
+        this.t('label.rfqBids', 'RFQ Bids'),
+        this.t('label.poApproved', 'PO Approved'),
+        this.t('label.gsrnInward', 'GSRN Inward')
+      ],
+      datasets: [
+        {
+          label: this.t('label.procurementItemsCount', 'Procurement Items Count'),
+          backgroundColor: ['#0c3155', '#0f8f8e', '#10b981', '#f59e0b'],
+          hoverBackgroundColor: ['#08223c', '#0c7372', '#059669', '#d97706'],
+          data: [pr, rfq, po, gsrn],
+          borderRadius: 6,
+          barPercentage: 0.55,
+          categoryPercentage: 0.7
+        }
+      ]
+    };
+  }
+
+  /**
    * Process and aggregate JobSheet (Workshop In-Bay) and ORM (On-Road Maintenance) type summaries
    */
   createWorkshopOrmData(
@@ -393,18 +463,18 @@ export class DashboardAnalyticsService {
     const jsTypes: MaintenanceTypeItem[] = jsTypeSummary?.byType?.length
       ? jsTypeSummary.byType
       : [
-          { typeName: 'Preventive', typeCode: 'PREVENTIVE', count: 3 },
-          { typeName: 'Accident', typeCode: 'ACCIDENT', count: 26 },
-          { typeName: 'Breakdown', typeCode: 'BREAKDOWN', count: 5 }
-        ];
+        { typeName: 'Preventive', typeCode: 'PREVENTIVE', count: 3 },
+        { typeName: 'Accident', typeCode: 'ACCIDENT', count: 26 },
+        { typeName: 'Breakdown', typeCode: 'BREAKDOWN', count: 5 }
+      ];
 
     const ormTypes: MaintenanceTypeItem[] = ormTypeSummary?.byType?.length
       ? ormTypeSummary.byType
       : [
-          { typeName: 'Accident Repair', typeCode: 'ACCIDENT REPAIR', count: 10 },
-          { typeName: 'Breakdown', typeCode: 'BREAKDOWN', count: 2 },
-          { typeName: 'Emergency Repair', typeCode: 'EMERGENCY REPAIR', count: 1 }
-        ];
+        { typeName: 'Accident Repair', typeCode: 'ACCIDENT REPAIR', count: 10 },
+        { typeName: 'Breakdown', typeCode: 'BREAKDOWN', count: 2 },
+        { typeName: 'Emergency Repair', typeCode: 'EMERGENCY REPAIR', count: 1 }
+      ];
 
     let jsTotal = jsTypeSummary?.total ?? 0;
     if (!jsTotal) {
@@ -682,6 +752,20 @@ export class DashboardAnalyticsService {
       ),
       vehiclesWithoutChallan: this.apiClient.post<any>(VEHICLE_WITHOUT_CHALLAN.LATEST_VEHICLE, challanPayload).pipe(
         catchError(() => of({ data: { totalRecords: 4, data: [] } }))
+      ),
+      procurementFlow: this.getProcurementFlowCount().pipe(
+        catchError(() =>
+          of({
+            status: 'fallback',
+            message: 'Fallback loaded',
+            data: {
+              prCount: 14,
+              rfqCount: 3,
+              poCount: 3,
+              gsrnCount: 2
+            }
+          })
+        )
       )
     }).pipe(
       map((responses) => this.buildState(filter, responses)),
@@ -808,7 +892,7 @@ export class DashboardAnalyticsService {
       trendIcon: 'pi pi-clock text-amber-600',
       trendTooltip: 'Average turnaround time per repair bay in workshop',
       accentColor: '#f59e0b',
-      routeLink: '/fleet-maintenance/job-sheet-managment',
+      routeLink: '/fleet-maintenance/job-sheet',
       stats: [
         {
           label: this.t('label.operationallyClosed', 'Op. Closed'),
@@ -955,6 +1039,29 @@ export class DashboardAnalyticsService {
         }
       ]
     };
+
+    // 5. Process Procurement Flow Count (pr/procurement-flow-count)
+    const pData = raw?.procurementFlow?.data;
+    const prCount = Number(pData?.prCount ?? 14);
+    const rfqCount = Number(pData?.rfqCount ?? 3);
+    const poCount = Number(pData?.poCount ?? 3);
+    const gsrnCount = Number(pData?.gsrnCount ?? 2);
+    const totalProcurement = prCount + rfqCount + poCount + gsrnCount;
+
+    state.procurementFlow = {
+      prCount,
+      rfqCount,
+      poCount,
+      gsrnCount,
+      total: totalProcurement
+    };
+
+    state.charts.procurementVelocity = this.buildProcurementVelocityChart(
+      prCount,
+      rfqCount,
+      poCount,
+      gsrnCount
+    );
 
     // 4. Map real exception items
     const rawChallanList = raw?.vehiclesWithoutChallan?.data?.data || [];
@@ -1197,17 +1304,7 @@ export class DashboardAnalyticsService {
           ]
         },
         workshopSeverity: defaultWorkshopData.charts.combined,
-        procurementVelocity: {
-          labels: ['PR Raised', 'RFQ Quoted', 'PO Approved', 'Dispatched by Vendor', 'GSRN Received', 'Supplier Returns'],
-          datasets: [
-            {
-              label: 'Procurement Items Count',
-              backgroundColor: ['#0c3155', '#0f8f8e', '#10b981', '#38bdf8', '#ffb54c', '#ef4444'],
-              data: [48, 36, 28, 22, 14, 2],
-              borderRadius: 6
-            }
-          ]
-        },
+        procurementVelocity: this.buildProcurementVelocityChart(14, 3, 3, 2),
         financialVariance: {
           labels: ['Cash Advance', 'Fuel (Happay)', 'Toll / Fastag', 'Loading / Labour', 'En-Route Workshop'],
           datasets: [
@@ -1227,6 +1324,13 @@ export class DashboardAnalyticsService {
         }
       },
       workshopMaintenance: defaultWorkshopData,
+      procurementFlow: {
+        prCount: 14,
+        rfqCount: 3,
+        poCount: 3,
+        gsrnCount: 2,
+        total: 22
+      },
       exceptions: {
         delayedTrips: [
           {
