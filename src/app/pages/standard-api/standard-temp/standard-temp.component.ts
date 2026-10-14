@@ -160,7 +160,7 @@ export class StandardTempComponent implements OnInit, OnDestroy {
 
     this.edit.emit(selected);
 
-    this.router.navigate(['/operations/standard-temp', selected?.id], {
+    this.router.navigate(['/standard/standard-temp', selected?.id], {
       info: {
         master: 'standardTemp',
         id: selected?.id,

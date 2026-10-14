@@ -82,13 +82,7 @@ const routes: Routes = [
   },
   {
     path: 'standard-temp',
-    data: { breadcrumb: 'Standard Temp' },
-    loadComponent: () => import('./standard-temp/standard-temp.component').then(m => m.StandardTempComponent)
-  },
-  {
-    path: 'standard-temp/:id',
-    data: { breadcrumb: 'Standard Temp Form' },
-    loadComponent: () => import('./standard-temp/standard-temp-form/standard-temp-form.component').then(m => m.StandardTempFormComponent)
+    redirectTo: '/standard/standard-temp'
   }
   // { path: 'tracking', loadChildren: () => import('../tracking/tracking.module').then(m => m.TrackingModule) },
   // { path: 'invoicing', loadChildren: () => import('../invoicing/invoicing.module').then(m => m.InvoicingModule) }

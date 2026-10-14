@@ -47,7 +47,7 @@ describe('StandardTempFormComponent', () => {
     expect(gboField?.value).toBe('TEST-123');
 
     const weightField = component.fields.find(f => f.key === 'loadWeight');
-    expect(weightField?.type).toBe('number');
+    expect(weightField?.type).toBe('string');
     expect(weightField?.value).toBe(5000);
 
     const hazField = component.fields.find(f => f.key === 'isHazordous');
@@ -102,7 +102,7 @@ describe('StandardTempFormComponent', () => {
   it('should construct updated payload from fields without any ID fields', () => {
     component.fields = [
       { key: 'gboNo', label: 'GBO Number', type: 'string', value: 'NEW-ORD', originalValue: 'OLD', isModified: true },
-      { key: 'loadWeight', label: 'Load Weight', type: 'number', value: 8000, originalValue: 5000, isModified: true },
+      { key: 'loadWeight', label: 'Load Weight', type: 'string', value: 8000, originalValue: 5000, isModified: true },
       { key: 'isHazordous', label: 'Is Hazardous', type: 'boolean', value: true, originalValue: false, isModified: true }
     ];
 

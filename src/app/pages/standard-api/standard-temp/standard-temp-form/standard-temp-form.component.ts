@@ -467,7 +467,7 @@ export class StandardTempFormComponent implements OnInit, OnDestroy {
   }
 
   goBack(): void {
-    this.router.navigate(['/operations/standard-temp']);
+    this.router.navigate(['/standard/standard-temp']);
   }
 
   ngOnDestroy(): void {
