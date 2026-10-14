@@ -237,7 +237,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "gridView": "Grid View",
         "assignTask": "Assign Task",
         "updateTaskStatus": "Update Task Status",
-        "viewTicketChat": "View Ticket Chat"
+        "viewTicketChat": "View Ticket Chat",
+        "addItem": "Add Item",
+        "duplicateItem": "Duplicate Item",
+        "removeItem": "Remove Item"
     },
     "dialogs": {
         "discardChanges": "Discard Changes",
