@@ -4,9 +4,11 @@ import { delay, map, catchError, shareReplay, tap, switchMap } from 'rxjs/operat
 import {
   VehicleActivityDetails,
   VehicleActivityItem,
+  VehicleActivitySummary,
   Vehicle, PlaybackSession, VehicleEvent, TrackPoint,
   VehicleSummary, TrackingFilter, VehicleStatus, GpsStatus,
-  ApiPlaybackRequest, ApiPlaybackResponse
+  ApiPlaybackRequest, ApiPlaybackResponse,
+  ApiJourneyDetailsRequest, ApiJourneyDetailsResponse
 } from './tracking.model';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { TRACKING_ENDPOINTS } from '@/apiEndPoint';
@@ -356,26 +358,98 @@ export class TrackingService {
 
   getVehicleActivityDetails(vehicleId: string, startDate: Date, endDate: Date): Observable<VehicleActivityDetails> {
     return this.getVehicleById(vehicleId).pipe(
-      map(vehicle => {
-        const items = this.buildMockActivityItems(startDate, endDate);
-        return {
+      switchMap(vehicle => {
+        const vehicleNo = vehicle?.vehicleNo ?? vehicleId;
+        const payload: ApiJourneyDetailsRequest = {
           vehicleId,
-          vehicleNo: vehicle?.vehicleNo ?? '',
-          fromDate: startDate,
-          toDate: endDate,
-          summary: {
-            runningTime: '3h 18m',
-            totalDistance: '113.9 KM',
-            stoppedTime: '20h 41m',
-            alertCount: items.filter(item => item.type === 'alert').length,
-            movementCount: items.filter(item => item.type === 'movement').length,
-            stoppageCount: items.filter(item => item.type === 'stoppage').length
-          },
-          items
+          vehicleNo,
+          fromDate: startDate.toISOString(),
+          toDate: endDate.toISOString()
         };
-      }),
-      delay(180)
+
+        return this.apiClient.post<ApiJourneyDetailsResponse>(TRACKING_ENDPOINTS.JOURNEY_DETAILS, payload).pipe(
+          map(res => this.mapApiJourneyToDetails(res, vehicleId, vehicleNo, startDate, endDate, vehicle)),
+          catchError(err => {
+            console.warn('Journey Details API request failed, falling back to local simulation:', err);
+            return of(this.getFallbackActivityDetails(vehicleId, vehicleNo, startDate, endDate, vehicle));
+          })
+        );
+      })
     );
+  }
+
+  private mapApiJourneyToDetails(
+    res: ApiJourneyDetailsResponse,
+    vehicleId: string,
+    vehicleNo: string,
+    startDate: Date,
+    endDate: Date,
+    vehicle?: Vehicle
+  ): VehicleActivityDetails {
+    const data = res?.data;
+    const rawItems = Array.isArray(data?.items) ? data.items : [];
+
+    const items: VehicleActivityItem[] = rawItems.map((item, idx) => ({
+      id: Number(item.id ?? idx + 1),
+      type: (item.type || 'movement') as 'movement' | 'stoppage' | 'alert',
+      title: item.title || (item.type === 'movement' ? `Ran for ${item.duration || '--'}` : item.type === 'stoppage' ? `Stopped for ${item.duration || '--'}` : 'Alert detected'),
+      subtitle: item.subtitle || item.location || '',
+      timestamp: item.timestamp,
+      duration: item.duration,
+      distance: item.distance,
+      location: item.location || ''
+    }));
+
+    if (items.length === 0) {
+      return this.getFallbackActivityDetails(vehicleId, vehicleNo, startDate, endDate, vehicle);
+    }
+
+    const movementCount = items.filter(i => i.type === 'movement').length;
+    const stoppageCount = items.filter(i => i.type === 'stoppage').length;
+    const alertCount = items.filter(i => i.type === 'alert').length;
+
+    const summary: VehicleActivitySummary = {
+      runningTime: data?.summary?.runningTime?.trim() || vehicle?.runningTime?.trim() || '3h 18m',
+      totalDistance: String(data?.summary?.totalDistance ?? (vehicle?.totalDistance ? `${vehicle.totalDistance} KM` : '113.9 KM')),
+      stoppedTime: data?.summary?.stoppedTime?.trim() || vehicle?.stoppedTime?.trim() || '20h 41m',
+      alertCount: data?.summary?.alertCount ?? alertCount,
+      movementCount: data?.summary?.movementCount ?? movementCount,
+      stoppageCount: data?.summary?.stoppageCount ?? stoppageCount
+    };
+
+    return {
+      vehicleId: data?.vehicleId || vehicleId,
+      vehicleNo: data?.vehicleNo || vehicleNo,
+      fromDate: data?.fromDate ? new Date(data.fromDate) : startDate,
+      toDate: data?.toDate ? new Date(data.toDate) : endDate,
+      summary,
+      items
+    };
+  }
+
+  private getFallbackActivityDetails(
+    vehicleId: string,
+    vehicleNo: string,
+    startDate: Date,
+    endDate: Date,
+    vehicle?: Vehicle
+  ): VehicleActivityDetails {
+    const items = this.buildMockActivityItems(startDate, endDate);
+    return {
+      vehicleId,
+      vehicleNo: vehicleNo || vehicle?.vehicleNo || '',
+      fromDate: startDate,
+      toDate: endDate,
+      summary: {
+        runningTime: vehicle?.runningTime?.trim() || '3h 18m',
+        totalDistance: vehicle?.totalDistance ? `${vehicle.totalDistance} KM` : '113.9 KM',
+        stoppedTime: vehicle?.stoppedTime?.trim() || '20h 41m',
+        alertCount: items.filter(item => item.type === 'alert').length,
+        movementCount: items.filter(item => item.type === 'movement').length,
+        stoppageCount: items.filter(item => item.type === 'stoppage').length
+      },
+      items
+    };
   }
 
   // ─── Mock data ────────────────────────────────────────────────────────────

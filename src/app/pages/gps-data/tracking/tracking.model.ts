@@ -211,6 +211,50 @@ export interface VehicleActivityDetails {
   items: VehicleActivityItem[];
 }
 
+// ─── Journey Details API Request & Response Shapes ───────────────────────────
+export interface ApiJourneyDetailsRequest {
+  vehicleId?: string;
+  vehicleNo?: string;
+  fromDate: string;
+  toDate: string;
+}
+
+export interface ApiJourneyActivityItem {
+  id: number | string;
+  type: 'movement' | 'stoppage' | 'alert';
+  title: string;
+  subtitle?: string;
+  timestamp: string;
+  duration?: string;
+  distance?: string;
+  location?: string;
+  speed?: number;
+  latitude?: number;
+  longitude?: number;
+}
+
+export interface ApiJourneyDetailsSummary {
+  runningTime?: string;
+  totalDistance?: string | number;
+  stoppedTime?: string;
+  alertCount?: number;
+  movementCount?: number;
+  stoppageCount?: number;
+}
+
+export interface ApiJourneyDetailsResponse {
+  status: string | number;
+  message?: string;
+  data: {
+    vehicleId?: string;
+    vehicleNo: string;
+    fromDate?: string;
+    toDate?: string;
+    summary?: ApiJourneyDetailsSummary;
+    items: ApiJourneyActivityItem[];
+  };
+}
+
 export const STATUS_COLORS: Record<string, string> = {
   Running: '#16a34a',
   'No GPS': '#d97706',

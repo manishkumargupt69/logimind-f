@@ -97,7 +97,7 @@
           <div class="pb-stats pb-stats--compact">
             <div class="pb-stat"><span class="pb-stat-lbl">RUNNING</span><span class="pb-stat-val">{{ session.runningTime || '0h 0m' }}</span></div>
             <div class="pb-stat-sep"></div>
-            <div class="pb-stat"><span class="pb-stat-lbl">TOTAL DIST</span><span class="pb-stat-val">{{ (session.totalDistance ?? 0) | number:'1.1-2' }} KM</span></div>
+            <div class="pb-stat"><span class="pb-stat-lbl">TOTAL DIST</span><span class="pb-stat-val">{{ session.totalDistance | number:'1.1-2' }} KM</span></div>
             <div class="pb-stat-sep"></div>
             <div class="pb-stat"><span class="pb-stat-lbl">STOPPED</span><span class="pb-stat-val">{{ session.stoppedTime || '0h 0m' }}</span></div>
           </div>
