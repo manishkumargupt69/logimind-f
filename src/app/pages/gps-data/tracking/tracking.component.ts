@@ -298,11 +298,23 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!vehicle || !start || !end) return;
     this.isPlaybackLoading.set(true);
     this.playbackSession.set(null);
-    this.trackingFacade.getPlaybackData(vehicle.id, start, end)
+    this.playbackProgressData.set(null);
+    this.mapService.clearPlayback();
+    this.trackingFacade.getPlaybackData(vehicle.id, start, end, vehicle.vehicleNo)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: s => { this.playbackSession.set(s); this.isPlaybackLoading.set(false); },
-        error: () => this.isPlaybackLoading.set(false)
+        next: s => {
+          this.playbackSession.set(s);
+          this.isPlaybackLoading.set(false);
+          if (s && s.points && s.points.length > 0) {
+            this.mapService.displayPlaybackRoute(s);
+          }
+        },
+        error: (err) => {
+          console.error('Failed to load playback data from API:', err);
+          this.playbackSession.set(null);
+          this.isPlaybackLoading.set(false);
+        }
       });
   }
 
@@ -468,13 +480,14 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isPlaying.set(false);
     this.playbackSession.set(null);
     this.playbackProgressData.set(null);
-    this.mapService.stopPlayback();
+    this.mapService.clearPlayback();
     this.mapService.setPlaybackMode(false);
     this.scheduleMapRefresh();
   }
 
   onPlaybackPlay(): void {
-    const s = this.playbackSession(); if (!s) return;
+    const s = this.playbackSession();
+    if (!s || s.points.length === 0) return;
     this.isPlaying.set(true);
     this.mapService.startPlayback(s, this.playbackSpeed());
   }
@@ -484,7 +497,6 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onPlaybackStop(): void {
     this.isPlaying.set(false);
-    this.playbackProgressData.set(null);
     this.mapService.stopPlayback();
   }
 
@@ -499,8 +511,6 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onPlaybackLoad(): void {
     this.isPlaying.set(false);
-    this.playbackProgressData.set(null);
-    this.mapService.stopPlayback();
     this.loadPlaybackData();
   }
 
