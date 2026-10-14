@@ -79,6 +79,10 @@ const routes: Routes = [
     path: 'vehicle-tools',
     data: { breadcrumb: 'Vehicle Tools' },
     loadComponent: () => import('./vehicle-tools/vehicle-tools.component').then(m => m.VehicleToolsComponent)
+  },
+  {
+    path: 'standard-temp',
+    redirectTo: '/standard/standard-temp'
   }
   // { path: 'tracking', loadChildren: () => import('../tracking/tracking.module').then(m => m.TrackingModule) },
   // { path: 'invoicing', loadChildren: () => import('../invoicing/invoicing.module').then(m => m.InvoicingModule) }
