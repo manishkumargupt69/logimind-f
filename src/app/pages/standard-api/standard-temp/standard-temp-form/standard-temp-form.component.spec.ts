@@ -113,4 +113,57 @@ describe('StandardTempFormComponent', () => {
     expect(built['branchId']).toBeUndefined();
     expect(built['clientId']).toBeUndefined();
   });
+
+  it('should detect and handle nested array of objects like gsrnDetails', () => {
+    const payloadWithNestedArray = {
+      gboNo: 'TEST-ORD-001',
+      gsrnDetails: [
+        {
+          cgst: 405,
+          igst: 0,
+          make: 'Bosch',
+          sgst: 405,
+          amount: 5310,
+          gsrnQty: 10,
+          gsrnUom: 'NOS',
+          remarks: 'Fresh stock',
+          gsrnRate: 450,
+          itemName: 'Brake Pad',
+          serialNo: ['SN00199', 'SN00299'],
+          invStatus: 'New',
+          itemStatus: 'Available',
+          amountWithoutTax: 4500
+        }
+      ]
+    };
+
+    component.buildDynamicFields(payloadWithNestedArray);
+
+    expect(component.primitiveFields.length).toBe(1);
+    expect(component.primitiveFields[0].key).toBe('gboNo');
+
+    expect(component.nestedFields.length).toBe(1);
+    const gsrnField = component.nestedFields[0];
+    expect(gsrnField.key).toBe('gsrnDetails');
+    expect(gsrnField.type).toBe('nested-array');
+    expect(gsrnField.items?.length).toBe(1);
+
+    const firstRow = gsrnField.items![0];
+    const serialField = firstRow.find(f => f.key === 'serialNo');
+    expect(serialField?.type).toBe('array');
+    expect(serialField?.value).toEqual(['SN00199', 'SN00299']);
+
+    const makeField = firstRow.find(f => f.key === 'make');
+    expect(makeField?.type).toBe('string');
+    expect(makeField?.value).toBe('Bosch');
+
+    // Test building payload back
+    const reconstructed = component.buildPayloadFromFields();
+    expect(reconstructed['gsrnDetails']).toBeDefined();
+    expect(reconstructed['gsrnDetails'].length).toBe(1);
+    expect(reconstructed['gsrnDetails'][0].make).toBe('Bosch');
+    expect(reconstructed['gsrnDetails'][0].serialNo).toEqual(['SN00199', 'SN00299']);
+    expect(reconstructed['gsrnDetails'][0].amount).toBe(5310);
+  });
 });
+
