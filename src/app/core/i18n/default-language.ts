@@ -96,6 +96,14 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "copyMarkdown": "Copy raw markdown",
+        "downloadPdf": "Download documentation as PDF",
+        "downloadMd": "Download markdown file",
+        "printDocs": "Print documentation",
+        "copySectionLink": "Copy link to this section",
+        "toggleSidebar": "Toggle Table of Contents",
+        "clearSearch": "Clear search",
+        "copyCode": "Copy code snippet",
         "clickToToggleApiList": "Click to toggle API list",
         "markActive": "Mark Active",
         "markInactive": "Mark Inactive",
@@ -415,6 +423,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "completedMaterial": "Completed Material"
     },
     "buttons": {
+        "downloadPdf": "Download PDF",
+        "downloadMd": "Download .md",
+        "copyMarkdown": "Copy Markdown",
+        "copied": "Copied!",
+        "collapseSidebar": "Collapse Sidebar",
+        "expandSidebar": "Expand Sidebar",
         "email": "Email",
         "call": "Call",
         "report": "Report",
@@ -1161,6 +1175,19 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectAssignedTo": "Select Assigned To"
     },
     "label": {
+        "apiDocs": "API Docs",
+        "apiReference": "API Reference",
+        "tableOfContents": "Table of Contents",
+        "onThisPage": "On this page",
+        "readingTime": "min read",
+        "topics": "topics",
+        "topicsCount": "Topics",
+        "filterEndpoints": "Filter endpoints & topics...",
+        "noMatchingTopics": "No matching topics found",
+        "scrollToTop": "Back to top",
+        "searchDocs": "Search documentation...",
+        "rawMarkdown": "Markdown",
+        "endpoints": "Endpoints",
         "investigationDetails": "Investigation Details",
         "investigator": "Investigator",
         "investigatorName": "Investigator Name",
@@ -3798,7 +3825,17 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "roleMenuMappingSavedSuccess": "Role menu mapping saved successfully.",
         "formReset": "Form reset to loaded data.",
         "formCleared": "Form cleared.",
-        "procurementSub": "PR Requisitions ➔ RFQ Bids ➔ PO Approved ➔ GSRN Inward"
+        "procurementSub": "PR Requisitions ➔ RFQ Bids ➔ PO Approved ➔ GSRN Inward",
+        "loadingDocs": "Loading API documentation...",
+        "noDocsAvailable": "No API documentation is available right now.",
+        "docsCopied": "API documentation copied to clipboard",
+        "codeCopied": "Code snippet copied to clipboard",
+        "linkCopied": "Section link copied to clipboard",
+        "pdfSuccess": "API documentation PDF downloaded successfully",
+        "pdfError": "Failed to generate API documentation PDF",
+        "noContentToCopy": "No content is available to copy",
+        "noDocsToDownload": "No API documentation is available to download",
+        "mdDownloadSuccess": "Markdown file downloaded successfully"
     },
     "meta": {
         "lang": "en",

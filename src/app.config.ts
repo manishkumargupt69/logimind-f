@@ -11,6 +11,7 @@ import Aura from '@primeng/themes/aura';
 import { MessageService } from 'primeng/api';
 import { AuthSyncService } from './app/core/auth/auth-sync.service';
 import { TranslationService } from './app/core/i18n/translation.service';
+import { provideMarkdown } from 'ngx-markdown';
 
 const MyPreset = definePreset(Aura, {
     semantic: {
@@ -274,6 +275,7 @@ export const appConfig: ApplicationConfig = {
                 menu: 1000,
                 tooltip: 1100
             }
-        })
+        }),
+        provideMarkdown()
     ]
 };
