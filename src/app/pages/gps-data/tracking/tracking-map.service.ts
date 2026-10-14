@@ -197,12 +197,13 @@ export class TrackingMapService {
 
   // ─── Playback ─────────────────────────────────────────────────────────────
 
-  startPlayback(session: PlaybackSession, speed: PlaybackSpeed): void {
-    this.stopPlayback();
+  displayPlaybackRoute(session: PlaybackSession): void {
+    this.pausePlayback();
+    this.clearPlaybackLayers();
     this.playbackSession = session;
     this.currentPointIndex = 0;
 
-    if (!this.map || session.points.length === 0) return;
+    if (!this.map || !session.points || session.points.length === 0) return;
 
     this.cumulativeDistances = buildCumulativeDistances(session.points);
     const totalKm = this.cumulativeDistances[this.cumulativeDistances.length - 1];
@@ -224,7 +225,7 @@ export class TrackingMapService {
         if (!this.map || !this.playbackPolylineFull) return;
         this.map.invalidateSize();
         this.map.fitBounds(this.playbackPolylineFull.getBounds(), { padding: [60, 60] });
-      }, 350);
+      }, 250);
     }
 
     // Arrow markers along route
@@ -245,11 +246,31 @@ export class TrackingMapService {
       interactive: false
     }).addTo(this.map);
 
+    const nextPt = session.points[Math.min(1, session.points.length - 1)];
+    const angle = this.bearing(firstPt.lat, firstPt.lng, nextPt.lat, nextPt.lng);
+
     this.playbackMarker = L.marker([firstPt.lat, firstPt.lng], {
-      icon: this.buildPlaybackTruckIcon(firstPt.speed, firstPt.eventType, 0),
+      icon: this.buildPlaybackTruckIcon(firstPt.speed, firstPt.eventType, angle),
       zIndexOffset: 1000
     }).addTo(this.map);
 
+    this.ngZone.run(() => this.onPlaybackProgressCb?.({
+      progress: 0,
+      point: firstPt,
+      coveredKm: 0,
+      remainingKm: parseFloat(totalKm.toFixed(2)),
+      totalKm: parseFloat(totalKm.toFixed(2))
+    }));
+  }
+
+  startPlayback(session: PlaybackSession, speed: PlaybackSpeed): void {
+    if (!this.playbackSession || this.playbackSession !== session || !this.playbackMarker) {
+      this.displayPlaybackRoute(session);
+    } else if (this.currentPointIndex >= session.points.length - 1) {
+      this.stopPlayback();
+    }
+
+    const totalKm = this.cumulativeDistances[this.cumulativeDistances.length - 1] ?? 0;
     this.runPlaybackInterval(speed, totalKm);
   }
 
@@ -347,6 +368,31 @@ export class TrackingMapService {
   stopPlayback(): void {
     this.pausePlayback();
     this.currentPointIndex = 0;
+
+    if (!this.playbackSession || !this.playbackSession.points || this.playbackSession.points.length === 0) return;
+
+    const firstPt = this.playbackSession.points[0];
+    const nextPt = this.playbackSession.points[Math.min(1, this.playbackSession.points.length - 1)];
+    const angle = this.bearing(firstPt.lat, firstPt.lng, nextPt.lat, nextPt.lng);
+
+    this.playbackMarker?.setLatLng([firstPt.lat, firstPt.lng]);
+    this.playbackMarker?.setIcon(this.buildPlaybackTruckIcon(firstPt.speed, firstPt.eventType, angle));
+    this.playbackPolylineCovered?.setLatLngs([]);
+
+    const totalKm = this.cumulativeDistances[this.cumulativeDistances.length - 1] ?? 0;
+
+    this.ngZone.run(() => this.onPlaybackProgressCb?.({
+      progress: 0,
+      point: firstPt,
+      coveredKm: 0,
+      remainingKm: parseFloat(totalKm.toFixed(2)),
+      totalKm: parseFloat(totalKm.toFixed(2))
+    }));
+  }
+
+  clearPlayback(): void {
+    this.pausePlayback();
+    this.currentPointIndex = 0;
     this.clearPlaybackLayers();
     this.playbackSession = null;
     this.cumulativeDistances = [];
@@ -429,10 +475,11 @@ export class TrackingMapService {
     const color = eventType === 'running' ? '#1d4ed8'
       : eventType === 'idle' ? '#d97706'
       : '#dc2626';
+    const roundedSpeed = Math.round(Number(speed) || 0);
     return this.buildTruckMarkerIcon({
       color,
       ignition: speed > 0,
-      badgeText: `${speed} km/h`,
+      badgeText: `${roundedSpeed} km/h`,
       angleDeg,
       className: 'playback-div-icon'
     });
@@ -586,7 +633,7 @@ export class TrackingMapService {
   invalidateSize(): void { this.map?.invalidateSize(); }
 
   destroy(): void {
-    this.stopPlayback();
+    this.clearPlayback();
     this.map?.remove();
     this.map = null;
     this.clusterGroup = null;
