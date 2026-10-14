@@ -1506,3 +1506,9 @@ export const PROCUREMENT_FLOW_ENDPOINTS = {
 export const TRIP_ADVANCE_ENDPOINTS = {
     ADVANCE_TYPE_SUMMARY: 'tripAdvanceRequest/advance-type-summary'
 };
+
+export const STANDARD_API = {
+    GET_ALL: 'standardApi/search-standardApiTemp',
+    GET_DETAIL: 'standardApi/details-standardApiTemp',
+    UPDATE: 'standardApi/resubmit-standardApiTemp'
+}

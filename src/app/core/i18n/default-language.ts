@@ -240,6 +240,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "viewTicketChat": "View Ticket Chat"
     },
     "dialogs": {
+        "discardChanges": "Discard Changes",
+        "discardChangesConfirm": "Are you sure you want to discard your edits and restore the original payload?",
+        "confirmResubmit": "Confirm Resubmit",
+        "confirmResubmitMessage": "Are you sure you want to resubmit this payload for processing?",
         "activateEmployee": "Activate Employee",
         "deactivateEmployee": "Deactivate Employee",
         "verifyTool": "Verify Tool",
@@ -423,6 +427,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "completedMaterial": "Completed Material"
     },
     "buttons": {
+        "resubmit": "Resubmit",
+        "discard": "Discard",
+        "resubmitPayload": "Resubmit Payload",
         "downloadPdf": "Download PDF",
         "downloadMd": "Download .md",
         "copyMarkdown": "Copy Markdown",
@@ -1172,9 +1179,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterSummary": "Enter type summary",
         "selectTicketOwner": "Select Ticket Owner",
         "enterReferenceNumber": "Enter reference number",
-        "selectAssignedTo": "Select Assigned To"
+        "selectAssignedTo": "Select Assigned To",
+        "enterCommaSeparated": "Type items separated by comma (,)..."
     },
     "label": {
+        "standardTemp": "Standard Temp",
+        "standardTempForm": "Standard Temp Form",
         "apiDocs": "API Docs",
         "apiReference": "API Reference",
         "tableOfContents": "Table of Contents",
@@ -3835,7 +3845,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "pdfError": "Failed to generate API documentation PDF",
         "noContentToCopy": "No content is available to copy",
         "noDocsToDownload": "No API documentation is available to download",
-        "mdDownloadSuccess": "Markdown file downloaded successfully"
+        "mdDownloadSuccess": "Markdown file downloaded successfully",
+        "payloadResubmittedSuccess": "Payload resubmitted successfully",
+        "separateByComma": "Multiple items separated by comma (,)"
     },
     "meta": {
         "lang": "en",
