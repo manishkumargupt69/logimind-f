@@ -47,6 +47,6 @@ export class CollectionSummaryComponent implements OnInit {
 
   onSearch() {
     // Demo: just alert
-    alert('Search performed!');
+    alert(this.t('collectionSummary.alertSearchPerformed', 'Search performed!'));
   }
 }

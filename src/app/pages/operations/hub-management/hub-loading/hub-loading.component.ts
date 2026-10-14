@@ -1,7 +1,7 @@
 
 
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
@@ -14,6 +14,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { primeNgModules } from '@/importPrimeNg';
 import { HubManagementService } from '../hub.service';
 import { UtilityService } from '@/layout/service/utility.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
@@ -77,6 +78,9 @@ interface DamageDialogData {
   styleUrls: ['./hub-loading.component.scss']
 })
 export class HubLoadingComponent implements OnInit, OnDestroy {
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
+
   // Handles select all/deselect all from header checkbox in eligible consignment table
   onSelectAllEligible(event: any) {
     const checked = Boolean(event?.checked);
@@ -157,15 +161,19 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  damageTypeOptions = [
-    { label: 'Package', value: 'Package' },
-    { label: 'CN', value: 'CN' }
-  ];
+  get damageTypeOptions() {
+    return [
+      { label: this.t('label.package', 'Package'), value: 'Package' },
+      { label: this.t('label.cn', 'CN'), value: 'CN' }
+    ];
+  }
 
-  damageSeverityOptions = [
-    { label: 'Minor', value: 'Minor' },
-    { label: 'Major', value: 'Major' }
-  ];
+  get damageSeverityOptions() {
+    return [
+      { label: this.t('label.minor', 'Minor'), value: 'Minor' },
+      { label: this.t('label.major', 'Major'), value: 'Major' }
+    ];
+  }
 
   get totalWeight(): number {
     return (this.scannedConsignments || []).reduce((sum, c) => sum + (Number(c.weight) || 0), 0);
@@ -273,7 +281,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       .subscribe((destId: string) => {
         const branchId = this.hubLoadingForm.get('branchId')?.value;
         if (destId && branchId && destId === branchId) {
-          this.utilityService.showWarn('Destination Location cannot be same as Current Location.');
+          this.utilityService.showWarn(this.t('errorMessages.destinationCannotBeSameAsCurrent', 'Destination Location cannot be same as Current Location.'));
           this.hubLoadingForm.get('destinationBranchId')?.setValue('', { emitEvent: false });
         }
       });
@@ -348,7 +356,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       },
       error: (err: any) => {
         console.error('Branch load error:', err);
-        this.utilityService.showError(err?.error?.message || 'Failed to load branch.');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToLoadBranch', 'Failed to load branch.'));
       }
     });
   }
@@ -356,7 +364,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
   searchInventory(): void {
     const branchId = this.hubLoadingForm.get('branchId')?.value;
     if (!branchId) {
-      this.utilityService.showWarn('Please select a Location (Branch) first.');
+      this.utilityService.showWarn(this.t('errorMessages.selectLocationFirst', 'Please select a Location (Branch) first.'));
       return;
     }
 
@@ -422,7 +430,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
         },
         error: (err: any) => {
           console.error('Hub loading inventory fetch error:', err);
-          this.utilityService.showError(err?.error?.message || 'Failed to fetch inventory for selected trip.');
+          this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToFetchInventory', 'Failed to fetch inventory for selected trip.'));
           this.eligibleConsignments = [];
           this.scannedConsignments = [];
           this.filteredEligibleConsignments = [];
@@ -557,7 +565,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
     const scanTargets = [...(this.selectedConsignments || [])].filter(Boolean);
     if (scanTargets.length === 0) {
-      this.utilityService.showWarn('Please select at least one item to scan.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneItemToScan', 'Please select at least one item to scan.'));
       return;
     }
 
@@ -573,13 +581,13 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
     this.hubService.scanHubReceipt(payload).pipe(finalize(() => (this.isScanning = false))).subscribe({
       next: (res: any) => {
-        this.utilityService.showSuccess(res?.message || 'Consignment(s) scanned successfully.');
+        this.utilityService.showSuccess(res?.message || this.t('successMessages.consignmentsScannedSuccessfully', 'Consignment(s) scanned successfully.'));
         // Re-fetch inventory from API to reflect updated scan state
         this.searchInventory();
       },
       error: (err: any) => {
         console.error('Hub loading scan error:', err);
-        this.utilityService.showError(err?.error?.message || 'Failed to scan consignment(s).');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToScanConsignments', 'Failed to scan consignment(s).'));
       }
     });
   }
@@ -619,7 +627,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
     this.hubService.hubReceiptDamage(payload).pipe(finalize(() => (this.isMarkingDamage = false))).subscribe({
       next: (res: any) => {
-        this.utilityService.showSuccess(res?.message || 'Damage marked successfully.');
+        this.utilityService.showSuccess(res?.message || this.t('successMessages.damageMarkedSuccessfully', 'Damage marked successfully.'));
         this.showDamageDialog = false;
         this.selectedScannedConsignment = null;
         // Re-fetch inventory from API to reflect updated damage state
@@ -627,7 +635,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       },
       error: (err: any) => {
         console.error('Hub loading mark damage error:', err);
-        this.utilityService.showError(err?.error?.message || 'Failed to mark damage.');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToMarkDamage', 'Failed to mark damage.'));
       }
     });
   }
@@ -637,17 +645,17 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
     const branchId = (this.hubLoadingForm.get('branchId')?.value as string) || '';
     if (!branchId) {
-      this.utilityService.showWarn('Location (Branch) is required.');
+      this.utilityService.showWarn(this.t('errorMessages.locationBranchRequired', 'Location (Branch) is required.'));
       return;
     }
 
     if (this.scannedConsignments.length === 0) {
-      this.utilityService.showWarn('Please scan at least one consignment before loading.');
+      this.utilityService.showWarn(this.t('errorMessages.scanAtLeastOneBeforeLoading', 'Please scan at least one consignment before loading.'));
       return;
     }
 
     if (this.hubLoadingForm.invalid) {
-      this.utilityService.showWarn('Please fill all required fields.');
+      this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields.'));
       this.hubLoadingForm.markAllAsTouched();
       return;
     }
@@ -678,12 +686,12 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.isLoadingTrip = true;
     this.hubService.hubLoading(payload).pipe(finalize(() => (this.isLoadingTrip = false))).subscribe({
       next: (res: any) => {
-        this.utilityService.showSuccess(res?.message || 'Hub loading saved successfully.');
+        this.utilityService.showSuccess(res?.message || this.t('successMessages.hubLoadingSavedSuccessfully', 'Hub loading saved successfully.'));
         this.resetToInitialState();
       },
       error: (err: any) => {
         console.error('Hub loading error:', err);
-        this.utilityService.showError(err?.error?.message || 'Failed to load trip.');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToLoadTrip', 'Failed to load trip.'));
       }
     });
   }
