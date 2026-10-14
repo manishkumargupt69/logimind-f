@@ -252,16 +252,24 @@ export interface ApiJourneyDetailsSummary {
 }
 
 export interface ApiJourneyDetailsResponse {
-  status: string | number;
+  status?: string | number;
   message?: string;
-  data: {
+  data?: {
     vehicleId?: string;
-    vehicleNo: string;
+    vehicleNo?: string;
     fromDate?: string;
     toDate?: string;
     summary?: ApiJourneyDetailsSummary;
-    items: ApiJourneyActivityItem[];
-  };
+    runningTime?: string;
+    totalDistance?: string | number;
+    stoppedTime?: string;
+    items?: ApiJourneyActivityItem[];
+    details?: ApiJourneyActivityItem[];
+    activities?: ApiJourneyActivityItem[];
+    records?: ApiJourneyActivityItem[];
+    history?: ApiJourneyActivityItem[];
+    events?: ApiJourneyActivityItem[];
+  } | ApiJourneyActivityItem[];
 }
 
 export const STATUS_COLORS: Record<string, string> = {

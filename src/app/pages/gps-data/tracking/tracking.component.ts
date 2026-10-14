@@ -450,11 +450,16 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectedVehicle.set(vehicle);
     this.mapService.zoomToVehicle(vehicle);
   }
-  onToggleFilterPanel(): void { this.isFilterPanelOpen.update(v => !v); }
+  onToggleFilterPanel(): void {
+    this.isFilterPanelOpen.update(v => !v);
+    this.scheduleMapInvalidate();
+    setTimeout(() => this.mapService.invalidateSize(), 200);
+  }
 
   onToggleLeftPanel(): void {
     this.isLeftPanelCollapsed.update(v => !v);
-    setTimeout(() => this.mapService.invalidateSize(), 310);
+    this.scheduleMapInvalidate();
+    setTimeout(() => this.mapService.invalidateSize(), 280);
   }
 
   onMapTypeChange(type: 'map' | 'satellite'): void {
