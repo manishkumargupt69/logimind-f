@@ -577,7 +577,9 @@ export const SERVICE_JOB_MAPPING_ENDPOINTS = {
     ADD: 'serviceJobMap/add-serviceJobMap',
 };
 export const TRACKING_ENDPOINTS = {
-    GET_ALL: 'tracking/live'
+    GET_ALL: 'tracking/live',
+    PLAYBACK: 'tracking/playback',
+    JOURNEY_DETAILS: 'tracking/journey-details'
 };
 export const KILOMETER_ENDPOINTS = {
     GET_KILOMETERS: 'public/getKilometer'
