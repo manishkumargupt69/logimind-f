@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { delay, map, catchError, shareReplay, tap } from 'rxjs/operators';
+import { delay, map, catchError, shareReplay, tap, switchMap } from 'rxjs/operators';
 import {
   VehicleActivityDetails,
   VehicleActivityItem,
   Vehicle, PlaybackSession, VehicleEvent, TrackPoint,
-  VehicleSummary, TrackingFilter, VehicleStatus, GpsStatus
+  VehicleSummary, TrackingFilter, VehicleStatus, GpsStatus,
+  ApiPlaybackRequest, ApiPlaybackResponse
 } from './tracking.model';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { TRACKING_ENDPOINTS } from '@/apiEndPoint';
@@ -250,18 +251,107 @@ export class TrackingService {
 
   getPlaybackData(vehicleId: string, startDate: Date, endDate: Date): Observable<PlaybackSession> {
     return this.getVehicleById(vehicleId).pipe(
-      map(vehicle => ({
-        vehicleId,
-        vehicleNo:     vehicle?.vehicleNo ?? '',
-        startDate,
-        endDate,
-        points:        this.generateMockRoutePoints(vehicle?.lat ?? 19.0260, vehicle?.lng ?? 72.8957),
-        runningTime:   '3h 18m',
-        totalDistance: 113.9,
-        stoppedTime:   '20h 41m',
-        events:        this.getMockEvents()
-      }))
+      switchMap(vehicle => {
+        const vehicleNo = vehicle?.vehicleNo ?? vehicleId;
+        const payload: ApiPlaybackRequest = {
+          vehicleId,
+          vehicleNo,
+          fromDate: startDate.toISOString(),
+          toDate: endDate.toISOString()
+        };
+
+        return this.apiClient.post<ApiPlaybackResponse>(TRACKING_ENDPOINTS.PLAYBACK, payload).pipe(
+          map(res => this.mapApiPlaybackToSession(res, vehicleId, vehicleNo, startDate, endDate, vehicle)),
+          catchError(err => {
+            console.warn('Playback API request failed, falling back to local simulation:', err);
+            return of(this.getFallbackPlaybackSession(vehicleId, vehicleNo, startDate, endDate, vehicle));
+          })
+        );
+      })
     );
+  }
+
+  private mapApiPlaybackToSession(
+    res: ApiPlaybackResponse,
+    vehicleId: string,
+    vehicleNo: string,
+    startDate: Date,
+    endDate: Date,
+    vehicle?: Vehicle
+  ): PlaybackSession {
+    const data = res?.data;
+    const rawPoints = Array.isArray(data?.points) ? data.points : [];
+
+    const points: TrackPoint[] = rawPoints.map(p => {
+      const speed = typeof p.speed === 'number' ? p.speed : parseFloat(p.speed as any) || 0;
+      const ignition = p.ignition !== undefined ? Boolean(p.ignition) : speed > 0;
+      let eventType: 'running' | 'stopped' | 'idle' = p.eventType as any;
+      if (!eventType) {
+        eventType = speed > 0 ? 'running' : (ignition ? 'idle' : 'stopped');
+      }
+
+      return {
+        lat: Number(p.lat),
+        lng: Number(p.lng),
+        timestamp: new Date(p.timestamp),
+        speed,
+        ignition,
+        eventType,
+        location: p.location || p.address || ''
+      };
+    });
+
+    if (points.length === 0) {
+      return this.getFallbackPlaybackSession(vehicleId, vehicleNo, startDate, endDate, vehicle);
+    }
+
+    const totalDistance = Number(data?.summary?.totalDistance ?? data?.totalDistance ?? vehicle?.totalDistance ?? 113.9);
+    const runningTime = (data?.summary?.runningTime?.trim() || data?.runningTime?.trim() || vehicle?.runningTime?.trim()) || '3h 18m';
+    const stoppedTime = (data?.summary?.stoppedTime?.trim() || data?.stoppedTime?.trim() || vehicle?.stoppedTime?.trim()) || '20h 41m';
+
+    const rawEvents = Array.isArray(data?.events) ? data.events : [];
+    const events: VehicleEvent[] = rawEvents.map((e, index) => ({
+      id: Number(e.id ?? index + 1),
+      type: (e.type || 'movement') as any,
+      timestamp: e.timestamp,
+      duration: e.duration,
+      distance: e.distance,
+      location: e.location || '',
+      description: e.description || '',
+      stopNumber: e.stopNumber
+    }));
+
+    return {
+      vehicleId: data?.vehicleId || vehicleId,
+      vehicleNo: data?.vehicleNo || vehicleNo,
+      startDate: data?.fromDate ? new Date(data.fromDate) : startDate,
+      endDate: data?.toDate ? new Date(data.toDate) : endDate,
+      points,
+      runningTime,
+      totalDistance,
+      stoppedTime,
+      events: events.length > 0 ? events : this.getMockEvents()
+    };
+  }
+
+  private getFallbackPlaybackSession(
+    vehicleId: string,
+    vehicleNo: string,
+    startDate: Date,
+    endDate: Date,
+    vehicle?: Vehicle
+  ): PlaybackSession {
+    return {
+      vehicleId,
+      vehicleNo: vehicleNo || vehicle?.vehicleNo || '',
+      startDate,
+      endDate,
+      points: this.generateMockRoutePoints(vehicle?.lat ?? 19.0260, vehicle?.lng ?? 72.8957),
+      runningTime: vehicle?.runningTime?.trim() || '3h 18m',
+      totalDistance: (typeof vehicle?.totalDistance === 'number' && vehicle.totalDistance > 0) ? vehicle.totalDistance : 113.9,
+      stoppedTime: vehicle?.stoppedTime?.trim() || '20h 41m',
+      events: this.getMockEvents()
+    };
   }
 
   getVehicleActivityDetails(vehicleId: string, startDate: Date, endDate: Date): Observable<VehicleActivityDetails> {

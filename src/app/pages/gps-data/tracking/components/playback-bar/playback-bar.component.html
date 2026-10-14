@@ -56,7 +56,7 @@
           [(ngModel)]="localStartDate"
           [readonlyInput]="true"
           dateFormat="dd-M-yy"
-          placeholder="Select from date and time"
+          placeholder="From date"
           [showIcon]="true"
           [showOnFocus]="false"
           [showTime]="true"
@@ -74,7 +74,7 @@
           [(ngModel)]="localEndDate"
           [readonlyInput]="true"
           dateFormat="dd-M-yy"
-          placeholder="Select to date and time"
+          placeholder="To date"
           [showIcon]="true"
           [showOnFocus]="false"
           [showTime]="true"
@@ -95,11 +95,11 @@
       @if (session) {
         <div class="pb-stats-section">
           <div class="pb-stats pb-stats--compact">
-            <div class="pb-stat"><span class="pb-stat-lbl">RUNNING</span><span class="pb-stat-val">{{ session.runningTime }}</span></div>
+            <div class="pb-stat"><span class="pb-stat-lbl">RUNNING</span><span class="pb-stat-val">{{ session.runningTime || '0h 0m' }}</span></div>
             <div class="pb-stat-sep"></div>
-            <div class="pb-stat"><span class="pb-stat-lbl">TOTAL DIST</span><span class="pb-stat-val">{{ session.totalDistance }} KM</span></div>
+            <div class="pb-stat"><span class="pb-stat-lbl">TOTAL DIST</span><span class="pb-stat-val">{{ (session.totalDistance ?? 0) | number:'1.1-2' }} KM</span></div>
             <div class="pb-stat-sep"></div>
-            <div class="pb-stat"><span class="pb-stat-lbl">STOPPED</span><span class="pb-stat-val">{{ session.stoppedTime }}</span></div>
+            <div class="pb-stat"><span class="pb-stat-lbl">STOPPED</span><span class="pb-stat-val">{{ session.stoppedTime || '0h 0m' }}</span></div>
           </div>
         </div>
       }
