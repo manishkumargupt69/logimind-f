@@ -101,20 +101,27 @@ export interface VehicleEvent {
 
 // ─── Playback API Request & Response Shapes ──────────────────────────────────
 export interface ApiPlaybackRequest {
-  vehicleId?: string;
-  vehicleNo?: string;
+  vehicleId: string;
+  vehicleNo: string;
   fromDate: string;
   toDate: string;
 }
 
 export interface ApiPlaybackTrackPoint {
-  lat: number;
-  lng: number;
-  timestamp: string | Date;
-  speed: number;
-  ignition?: boolean;
+  lat?: number;
+  lng?: number;
+  latitude?: number;
+  longitude?: number;
+  timestamp?: string | Date;
+  gpsTime?: string | Date;
+  deviceTime?: string | Date;
+  speed?: number | string;
+  ignition?: boolean | number | string;
+  acc?: boolean | number | string;
   heading?: number;
-  eventType?: 'running' | 'stopped' | 'idle';
+  course?: number;
+  eventType?: 'running' | 'stopped' | 'idle' | string;
+  status?: string;
   location?: string;
   address?: string;
 }
@@ -146,16 +153,18 @@ export interface ApiPlaybackResponse {
   message?: string;
   data: {
     vehicleId?: string;
-    vehicleNo: string;
+    vehicleNo?: string;
     fromDate?: string;
     toDate?: string;
     summary?: ApiPlaybackSummary;
     runningTime?: string;
     totalDistance?: number;
     stoppedTime?: string;
-    points: ApiPlaybackTrackPoint[];
+    points?: ApiPlaybackTrackPoint[];
+    trackPoints?: ApiPlaybackTrackPoint[];
+    history?: ApiPlaybackTrackPoint[];
     events?: ApiPlaybackEvent[];
-  };
+  } | ApiPlaybackTrackPoint[];
 }
 
 export interface VehicleSummary {
