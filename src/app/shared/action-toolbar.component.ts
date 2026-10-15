@@ -1,5 +1,5 @@
 import { NgIf } from '@angular/common';
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject, HostListener } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { TranslationService } from '@/core/i18n/translation.service';
@@ -308,10 +308,9 @@ export class ActionToolbarComponent {
   @Output() addPo = new EventEmitter<void>();
   isMobile = window.innerWidth < 768;
 
-  constructor() {
-    window.addEventListener('resize', () => {
-      this.isMobile = window.innerWidth < 768;
-    });
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    this.isMobile = window.innerWidth < 768;
   }
   @Input() showAdd = true;
   @Input() showView = true;
