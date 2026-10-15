@@ -79,8 +79,6 @@ export class AuthService {
     this.sessionFacade.saveLoginInfo(loginInfo);
     this.sessionFacade.saveUserData(loginInfo.userData);
     this.authSync.broadcastLogin(loginInfo);
-    // Open SSE connection for server-triggered logout (authenticated users only).
-    this.authSync.initSse(loginInfo.token);
     this.syncLanguageFrameworkFromLoginInfo(loginInfo);
     this.projectNameService.updateProjectNameFromLoginInfo(loginInfo);
     const userData = loginInfo?.userData;
@@ -189,7 +187,6 @@ export class AuthService {
     void this.translationService.clearAllLanguagesOnLogout();
     // Clear user roles on logout
     this.roleManagementService.clearUserRoles();
-    this.authSync.closeSse();
     this.authSync.broadcastLogout();
   }
 

@@ -77,12 +77,9 @@ const VALID_GPS_STATUSES      = new Set<GpsStatus>(['Running', 'Stopped', 'No GP
 @Injectable({ providedIn: 'root' })
 export class TrackingService {
 
-  private apiResponse$: Observable<ApiResponse> = {} as Observable<ApiResponse>;
+  private apiResponse$: Observable<ApiResponse> | null = null;
 
-
-  constructor(private apiClient: ApiClientService) {
-    this.getTrackingData(true);
-  }
+  constructor(private apiClient: ApiClientService) {}
 
 
  getTrackingData(forceRefresh = false): Observable<ApiResponse> {
@@ -176,7 +173,7 @@ export class TrackingService {
 
   /** Returns the vehicle list derived from the shared cached API call. */
   getVehicles(): Observable<Vehicle[]> {
-    return this.apiResponse$.pipe(
+    return this.getTrackingData().pipe(
       map(res => {
         if (Array.isArray(res?.data?.vehicles)) {
           return res.data.vehicles.map(v => this.mapApiVehicle(v));
@@ -197,7 +194,7 @@ export class TrackingService {
    * in the cached response.
    */
   getVehicleSummary(): Observable<VehicleSummary> {
-    return this.apiResponse$.pipe(
+    return this.getTrackingData().pipe(
       map(res => {
         if (res?.data?.summary) {
           return this.mapApiSummary(res.data.summary);
