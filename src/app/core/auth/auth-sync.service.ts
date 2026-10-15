@@ -410,23 +410,34 @@ export class AuthSyncService {
     return PUBLIC_ROUTE_PREFIXES.some((prefix) => (path || '').startsWith(prefix));
   }
 
-  private setupIdleSync(idleTimeoutMs: number): void {
-    const bump = () => this.bumpIdleHeartbeat();
-    this.addIdleListener(window, 'mousemove', bump, { passive: true });
-    this.addIdleListener(window, 'keydown', bump);
-    this.addIdleListener(window, 'click', bump, { passive: true });
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') bump();
-    };
-    this.addIdleListener(document, 'visibilitychange', onVisibility);
+  private lastHeartbeatBumpEpoch = 0;
+  private readonly HEARTBEAT_THROTTLE_MS = 30_000;
 
-    this.resetIdleTimer(idleTimeoutMs);
-    this.bumpIdleHeartbeat();
+  private setupIdleSync(idleTimeoutMs: number): void {
+    this.configuredIdleTimeoutMs = idleTimeoutMs;
+    this.zone.runOutsideAngular(() => {
+      const bump = () => this.bumpIdleHeartbeat();
+      this.addIdleListener(window, 'mousemove', bump, { passive: true });
+      this.addIdleListener(window, 'keydown', bump);
+      this.addIdleListener(window, 'click', bump, { passive: true });
+      const onVisibility = () => {
+        if (document.visibilityState === 'visible') bump();
+      };
+      this.addIdleListener(document, 'visibilitychange', onVisibility);
+
+      this.resetIdleTimer(idleTimeoutMs);
+      this.bumpIdleHeartbeat(true);
+    });
   }
 
-  private bumpIdleHeartbeat(): void {
+  private bumpIdleHeartbeat(force = false): void {
+    const now = nowEpochMs();
+    if (!force && now - this.lastHeartbeatBumpEpoch < this.HEARTBEAT_THROTTLE_MS) {
+      return;
+    }
+    this.lastHeartbeatBumpEpoch = now;
     try {
-      localStorage.setItem(IDLE_HEARTBEAT_KEY, String(nowEpochMs()));
+      localStorage.setItem(IDLE_HEARTBEAT_KEY, String(now));
     } catch {
       // ignore
     }
@@ -439,15 +450,19 @@ export class AuthSyncService {
 
   private resetIdleTimer(timeoutMs: number): void {
     if (this.idleTimer) clearTimeout(this.idleTimer);
-    this.idleTimer = setTimeout(() => {
-      if (!this.auth.isAuthenticated()) return;
-      this.emit<AuthSyncEvent>({
-        id: randomId(),
-        type: 'auth/idle/timeout',
-        atEpochMs: nowEpochMs(),
-        sourceTabId: this.tabId
-      });
-    }, timeoutMs);
+    this.zone.runOutsideAngular(() => {
+      this.idleTimer = setTimeout(() => {
+        if (!this.auth.isAuthenticated()) return;
+        this.zone.run(() => {
+          this.emit<AuthSyncEvent>({
+            id: randomId(),
+            type: 'auth/idle/timeout',
+            atEpochMs: nowEpochMs(),
+            sourceTabId: this.tabId
+          });
+        });
+      }, timeoutMs);
+    });
   }
 
   private addIdleListener(
