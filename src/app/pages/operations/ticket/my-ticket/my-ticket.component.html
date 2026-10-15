@@ -30,19 +30,10 @@
 </app-master-list>
 } @else {
 <div class="support-ticket-grid-shell">
-  <app-ticket-grid [tickets]="rowData" (payloadChange)="onTablePayload($event)"
-    (refresh)="getData(lastPayload)"
-    [showAdd]="false"
-    [showEdit]="false"
-    [showAssign]="false"
-    [showUpdateStatus]="false"
-    [showHistory]="true"
-    [showView]="showView"
-    [statusFilterOptions]="statusFilterOptions"
-    [activeStatusFilter]="activeStatusFilter"
-    (statusFilterChange)="onStatusFilterChange($event)"
-    pageType="my"
-    (viewClick)="viewData($event)" />
+  <app-ticket-grid [tickets]="rowData" (payloadChange)="onTablePayload($event)" (refresh)="getData(lastPayload)"
+    [showAdd]="false" [showEdit]="false" [showAssign]="false" [showUpdateStatus]="false" [showHistory]="true"
+    [showView]="showView" [statusFilterOptions]="statusFilterOptions" [activeStatusFilter]="activeStatusFilter"
+    (statusFilterChange)="onStatusFilterChange($event)" pageType="my" (viewClick)="viewData($event)" />
 </div>
 }
 

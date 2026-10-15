@@ -1,0 +1,24 @@
+<app-master-list
+  [tableKey]="'STANDARD-API-TEMP'"
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions"
+  [totalItems]="totalItems"
+  [page]="lastPayload.page"
+  [limit]="lastPayload.limit"
+  [showActionToolbar]="true"
+  [showGlobalSearch]="true"
+  [showExportButtons]="true"
+  [showPagination]="true"
+  [exportFn]="exportFn"
+  (payloadChange)="onTablePayload($event)"
+  [showAdd]="false"
+  [showEdit]="showEdit"
+  [showDelete]="false"
+  [showView]="false"
+  [moduleName]="moduleName"
+  [componentName]="componentName"
+  (edit)="editData($event)">
+</app-master-list>
+<p-confirmDialog></p-confirmDialog>
