@@ -223,7 +223,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
 
   printGhuLabel(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to print GHU label.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToPrintGhuLabel', 'Please select a row to print GHU label.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -306,10 +306,10 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
           this.selectAllPrintAll = true;
           this.showPrintAllSelection = true;
         } else {
-          this.utilityService.showWarn('No GHU Labels available to print for this Consignment Note.');
+          this.utilityService.showWarn(this.t('errorMessages.noGhuLabelsAvailable', 'No GHU Labels available to print for this Consignment Note.'));
         }
       } else {
-        this.utilityService.showWarn('No shipment details available for this Consignment Note.');
+        this.utilityService.showWarn(this.t('errorMessages.noShipmentDetailsAvailable', 'No shipment details available for this Consignment Note.'));
       }
     });
   }
@@ -332,7 +332,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       this.showPrintAllSelection = false;
       this.showPrintAllPreview = true;
     } else {
-      this.utilityService.showWarn('Please select at least one label to print.');
+      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneLabelToPrint', 'Please select at least one label to print.'));
     }
   }
 
@@ -346,7 +346,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   onSelectionChange(selected: any) {
     this.selectedRow = selected;
     if (Array.isArray(selected) && selected.length > 1) {
-      return this.utilityService.showWarn('Please Select Single record only.');
+      return this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please Select Single record only.'));
     }
     this.enableConfirm = selected?.gcStatus?.codeValue === 'Submitted' ? true : false;
   }
@@ -363,14 +363,14 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   }
   async confirmCn(row: any) {
     if (!row) {
-      this.utilityService.showWarn('Please select a row to edit.');
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToConfirm', 'Please select a row to confirm.'));
       return;
     }
     // Before calling api, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     this.masterDataService.confirmCn(selected?.id).subscribe(response => {
       if (response && response['status'] === 'success') {
-        this.utilityService.showSuccess('CN confirmed successfully.');
+        this.utilityService.showSuccess(this.t('successMessages.cnConfirmedSuccess', 'CN confirmed successfully.'));
         this.getData(this.lastPayload);
       }
     });
