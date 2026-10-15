@@ -1,4 +1,4 @@
-import { Component, ElementRef, effect, inject, viewChild, ViewChild, OnInit, OnDestroy, Signal, ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, ElementRef, effect, inject, viewChild, ViewChild, OnInit, OnDestroy, Signal, ChangeDetectorRef, HostListener, NgZone } from '@angular/core';
 import { Router, RouterModule, NavigationEnd } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { StyleClassModule } from 'primeng/styleclass';
@@ -873,6 +873,8 @@ export class AppTopbar implements OnInit, OnDestroy {
     globalService = inject(GlobalService);
     private sessionCtx = inject(SessionContextService);
     private cdr = inject(ChangeDetectorRef);
+    private ngZone = inject(NgZone);
+    private profileImageSub?: Subscription;
     clientLogoUrl: string = '';
     hasClientLogo: boolean = false;
     quickCode: any[] = [];
@@ -949,9 +951,12 @@ export class AppTopbar implements OnInit, OnDestroy {
 
     ngOnInit() {
         this.updateTime();
-        this.timerId = window.setInterval(() => {
-            this.updateTime();
-        }, 1000);
+        this.ngZone.runOutsideAngular(() => {
+            this.timerId = window.setInterval(() => {
+                this.updateTime();
+                this.cdr.markForCheck();
+            }, 1000);
+        });
         this.fetchLanguage();
         this.financialYear();
         this.FetchCompany();
@@ -1038,6 +1043,7 @@ export class AppTopbar implements OnInit, OnDestroy {
         clearInterval(this.timerId);
         this.crossTabLangSub?.unsubscribe();
         this.routerSub?.unsubscribe();
+        this.profileImageSub?.unsubscribe();
     }
 
     private updateTime(): void {
@@ -1066,9 +1072,10 @@ export class AppTopbar implements OnInit, OnDestroy {
         private commonService: CommonFunctionService,
         public roleManagementService: RoleManagementService
     ) {
-        this.commonService.profileImage$.subscribe((url) => {
+        this.profileImageSub = this.commonService.profileImage$.subscribe((url) => {
             this.profileImageUrl = url;
             this.hasTriedProfileImageRefresh = false;
+            this.cdr.markForCheck();
         });
 
         effect(() => {
