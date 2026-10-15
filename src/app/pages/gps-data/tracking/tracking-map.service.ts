@@ -387,44 +387,47 @@ export class TrackingMapService {
   }
 
   private runPlaybackInterval(speed: PlaybackSpeed, totalKm: number): void {
+    this.pausePlayback();
     const intervalMs = Math.max(80, 400 / speed);
 
-    this.playbackTimer = setInterval(() => {
-      if (!this.playbackSession) { this.stopPlayback(); return; }
+    this.ngZone.runOutsideAngular(() => {
+      this.playbackTimer = setInterval(() => {
+        if (!this.playbackSession) { this.stopPlayback(); return; }
 
-      const len = this.playbackSession.points.length;
-      if (this.currentPointIndex >= len - 1) {
-        this.currentPointIndex = len - 1;
-        this.pausePlayback();
-        this.ngZone.run(() => this.onPlaybackEndCb?.());
-        return;
-      }
+        const len = this.playbackSession.points.length;
+        if (this.currentPointIndex >= len - 1) {
+          this.currentPointIndex = len - 1;
+          this.pausePlayback();
+          this.ngZone.run(() => this.onPlaybackEndCb?.());
+          return;
+        }
 
-      const pt = this.playbackSession.points[this.currentPointIndex];
-      const nextPt = this.playbackSession.points[Math.min(this.currentPointIndex + 1, len - 1)];
+        const pt = this.playbackSession.points[this.currentPointIndex];
+        const nextPt = this.playbackSession.points[Math.min(this.currentPointIndex + 1, len - 1)];
 
-      this.playbackMarker?.setLatLng([pt.lat, pt.lng]);
+        this.playbackMarker?.setLatLng([pt.lat, pt.lng]);
 
-      // heading for rotation
-      const angle = this.bearing(pt.lat, pt.lng, nextPt.lat, nextPt.lng);
-      this.playbackMarker?.setIcon(this.buildPlaybackTruckIcon(pt.speed, pt.eventType, angle));
+        // heading for rotation
+        const angle = this.bearing(pt.lat, pt.lng, nextPt.lat, nextPt.lng);
+        this.playbackMarker?.setIcon(this.buildPlaybackTruckIcon(pt.speed, pt.eventType, angle));
 
-      // Covered polyline
-      const traveled: [number, number][] = this.playbackSession.points
-        .slice(0, this.currentPointIndex + 1).map(p => [p.lat, p.lng]);
-      this.playbackPolylineCovered?.setLatLngs(traveled);
+        // Covered polyline
+        const traveled: [number, number][] = this.playbackSession.points
+          .slice(0, this.currentPointIndex + 1).map(p => [p.lat, p.lng]);
+        this.playbackPolylineCovered?.setLatLngs(traveled);
 
-      const coveredKm = parseFloat((this.cumulativeDistances[this.currentPointIndex] ?? 0).toFixed(2));
-      const remainingKm = parseFloat((totalKm - coveredKm).toFixed(2));
-      const progress = Math.round((this.currentPointIndex / (len - 1)) * 100);
+        const coveredKm = parseFloat((this.cumulativeDistances[this.currentPointIndex] ?? 0).toFixed(2));
+        const remainingKm = parseFloat((totalKm - coveredKm).toFixed(2));
+        const progress = Math.round((this.currentPointIndex / (len - 1)) * 100);
 
-      this.ngZone.run(() => this.onPlaybackProgressCb?.({
-        progress, point: pt,
-        coveredKm, remainingKm, totalKm: parseFloat(totalKm.toFixed(2))
-      }));
+        this.ngZone.run(() => this.onPlaybackProgressCb?.({
+          progress, point: pt,
+          coveredKm, remainingKm, totalKm: parseFloat(totalKm.toFixed(2))
+        }));
 
-      this.currentPointIndex++;
-    }, intervalMs);
+        this.currentPointIndex++;
+      }, intervalMs);
+    });
   }
 
   pausePlayback(): void {
