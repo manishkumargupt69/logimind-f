@@ -38,7 +38,61 @@ export class DynamicFormBuilderService {
         (options.isEditMode && field.config?.editableInEdit === false);
 
       const rawVal = initialValue[field.name];
-      const initialVal = rawVal !== undefined && rawVal !== null ? rawVal : '';
+      const fieldType = field.config?.type;
+
+      let initialVal: any;
+
+      if (rawVal !== undefined && rawVal !== null) {
+        if (fieldType === 'checkbox') {
+          initialVal = Boolean(rawVal);
+        } else if (fieldType === 'date' || fieldType === 'dateTime') {
+          if (rawVal instanceof Date) {
+            initialVal = rawVal;
+          } else if (rawVal !== '') {
+            const d = new Date(rawVal);
+            initialVal = !isNaN(d.getTime()) ? d : null;
+          } else {
+            initialVal = null;
+          }
+        } else {
+          initialVal = rawVal;
+        }
+      } else {
+        // Fallback to defaultValue if present
+        let def = field.defaultValue !== undefined ? field.defaultValue : field.config?.defaultValue;
+        if (typeof def === 'function') {
+          try {
+            def = def();
+          } catch {
+            def = undefined;
+          }
+        }
+
+        if (def !== undefined && def !== null) {
+          if (fieldType === 'checkbox') {
+            initialVal = Boolean(def);
+          } else if (fieldType === 'date' || fieldType === 'dateTime') {
+            if (def instanceof Date) {
+              initialVal = def;
+            } else if (def !== '') {
+              const d = new Date(def);
+              initialVal = !isNaN(d.getTime()) ? d : null;
+            } else {
+              initialVal = null;
+            }
+          } else {
+            initialVal = def;
+          }
+        } else {
+          if (fieldType === 'checkbox') {
+            initialVal = false;
+          } else if (fieldType === 'date' || fieldType === 'dateTime') {
+            initialVal = null;
+          } else {
+            initialVal = '';
+          }
+        }
+      }
 
       groupConfig[field.name] = new FormControl(
         { value: initialVal, disabled: isFieldDisabled },
@@ -53,7 +107,7 @@ export class DynamicFormBuilderService {
     const validators: ValidatorFn[] = [];
     const valConfig: FieldValidations = field.config?.validations || {};
 
-    if (valConfig.required) {
+    if (valConfig.required && field.config?.type !== 'checkbox') {
       validators.push(Validators.required);
     }
 
@@ -87,13 +141,41 @@ export class DynamicFormBuilderService {
   /**
    * Safely patches values into form controls without clearing missing controls.
    */
-  patchFormValues(form: FormGroup, values: Record<string, any>): void {
+  patchFormValues(
+    form: FormGroup,
+    values: Record<string, any>,
+    groupsOrFields?: (DynamicFieldGroup | DynamicField)[]
+  ): void {
     if (!form || !values || typeof values !== 'object') return;
+
+    const fieldMap = new Map<string, DynamicField>();
+    if (groupsOrFields) {
+      for (const f of this.flattenFields(groupsOrFields)) {
+        if (f.name) fieldMap.set(f.name, f);
+      }
+    }
 
     Object.keys(values).forEach(key => {
       const control = form.get(key);
       if (control) {
-        control.patchValue(values[key], { emitEvent: false });
+        const val = values[key];
+        const field = fieldMap.get(key);
+        const type = field?.config?.type;
+
+        if (type === 'checkbox') {
+          control.patchValue(val !== undefined && val !== null ? Boolean(val) : false, { emitEvent: false });
+        } else if (type === 'date' || type === 'dateTime') {
+          if (val instanceof Date) {
+            control.patchValue(val, { emitEvent: false });
+          } else if (val) {
+            const d = new Date(val);
+            control.patchValue(!isNaN(d.getTime()) ? d : null, { emitEvent: false });
+          } else {
+            control.patchValue(null, { emitEvent: false });
+          }
+        } else {
+          control.patchValue(val, { emitEvent: false });
+        }
       }
     });
   }
@@ -114,6 +196,7 @@ export class DynamicFormBuilderService {
    * Returns true if field has required validator configured.
    */
   isFieldRequired(field: DynamicField): boolean {
+    if (field.config?.type === 'checkbox') return false;
     return !!field.config?.validations?.required;
   }
 
