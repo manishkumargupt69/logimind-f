@@ -251,6 +251,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "removeItem": "Remove Item"
     },
     "dialogs": {
+        "confirmDisconnectScanner": "Do you also want to disconnect the scanner device?",
+        "disconnectScanner": "Disconnect Scanner",
+        "imagePreview": "Image Preview",
         "discardChanges": "Discard Changes",
         "discardChangesConfirm": "Are you sure you want to discard your edits and restore the original payload?",
         "confirmResubmit": "Confirm Resubmit",
@@ -458,6 +461,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tabVisibilityRules": "Tab Visibility Rules"
     },
     "buttons": {
+        "startScanning": "Start Scanning",
+        "stopScanning": "Stop Scanning",
+        "scanSelected": "Scan Selected",
+        "markDeps": "Mark DEPS",
+        "damagePilferage": "Damage / Pilferage",
         "resubmit": "Resubmit",
         "discard": "Discard",
         "resubmitPayload": "Resubmit Payload",
@@ -1233,6 +1241,17 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterCommaSeparated": "Type items separated by comma (,)..."
     },
     "label": {
+        "lastScanned": "Last Scanned:",
+        "incidentType": "Incident Type",
+        "incidentNumber": "Incident Number",
+        "locationEvent": "Location / Event",
+        "reportedDate": "Reported Date",
+        "uploadImages": "Upload Images",
+        "damagePilferage": "Damage / Pilferage",
+        "cnNo": "CN No",
+        "ghuNo": "GHU No",
+        "nextLocation": "Next Location",
+        "damageRemarks": "Damage Remarks",
         "standardTemp": "Standard Temp",
         "standardTempForm": "Standard Temp Form",
         "apiDocs": "API Docs",
@@ -3047,6 +3066,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "scannerNotConnected": "Scanner is not connected. Please connect a scanner first.",
+        "ghuAlreadyScanned": "GHU is already in the Scanned list.",
+        "ghuNotFound": "GHU not found in eligible consignments.",
+        "depsImageRequired": "Please upload at least one document.",
+        "depsMarkFailed": "Failed to mark case.",
+        "scanFailed": "Failed to scan consignment(s).",
+        "selectConsignmentForDeps": "Please select a scanned consignment to mark DEPS.",
         "saveIncidentFirst": "Please save the DEPS case first before saving investigation",
         "selectIncidentFirst": "Please select an incident first",
         "cnRequired": "Consignment Note is required",
@@ -3744,6 +3770,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterRegisteredMobile": "Please enter your registered mobile number"
     },
     "info": {
+        "scannedSuccessfully": "Successfully scanned.",
+        "depsMarkedSuccessfully": "Case marked successfully.",
         "investigationSavedSuccess": "Investigation saved successfully",
         "supportsImageMax2mb": "Supports JPG, PNG (Max 2MB)",
         "loadingBidData": "Loading bid data...",
