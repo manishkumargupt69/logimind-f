@@ -103,6 +103,6 @@ export class HubManagementComponent implements OnInit {
 
   onSubmit() {
     // Save logic here
-    alert('Hub Receipt saved!');
+    alert(this.t('common.hubReceiptSaved', 'Hub Receipt saved!'));
   }
 }
