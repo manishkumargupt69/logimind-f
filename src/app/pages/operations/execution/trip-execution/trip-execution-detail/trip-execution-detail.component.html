@@ -26,9 +26,15 @@
       <!-- Point Summary (CN & GHU count) -->
       <div class="flex flex-col ml-3 border-l pl-3 border-gray-300" *ngIf="selectedSegment()">
         <span class="text-[10px] font-semibold text-gray-500 uppercase">{{ t('label.pointSummary', 'Point Summary') }}</span>
-        <span class="text-xs font-bold text-gray-700 whitespace-nowrap">
-           {{ totalCnAtPoint }} {{ t('label.cns', 'CNs') }} | {{ pointGhuSummary.totalSerials }} {{ t('label.serials', 'Serials') }}
-           <span *ngIf="pointGhuSummary.totalGhuTypes > 0" class="text-gray-500 font-normal">({{ pointGhuSummary.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }})</span>
+        <span class="text-xs font-bold text-gray-700 whitespace-nowrap" [pTooltip]="pointGhuSummary.summaryText">
+           {{ totalCnAtPoint }} {{ t('label.cns', 'CNs') }} | 
+           <ng-container *ngIf="pointGhuSummary.totalSerials > 0; else noSerialsPoint">
+             {{ pointGhuSummary.totalSerials }} {{ t('label.serials', 'Serials') }}
+             <span class="text-gray-500 font-normal">({{ pointGhuSummary.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }})</span>
+           </ng-container>
+           <ng-template #noSerialsPoint>
+             {{ pointGhuSummary.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }}
+           </ng-template>
         </span>
       </div>
     </div>
@@ -44,12 +50,12 @@
         (onClick)="openMapView()">
       </p-button>
 
-      <!-- Dispatched History Button -->
+      <!-- Event History Button -->
       <p-button
         icon="pi pi-history"
         [label]="t('buttons.history', 'History')"
         styleClass="p-button-outlined p-button-secondary p-button-sm text-xs"
-        pTooltip="View Dispatched / Departed History"
+        [pTooltip]="t('tooltips.eventHistory', 'View Event History')"
         (onClick)="openHistoryDialog()">
       </p-button>
 
@@ -64,17 +70,6 @@
         (onClick)="openTranshipmentDialog()">
       </p-button>
 
-      <!-- View Mode Toggle (CN List vs Scan) -->
-      <div class="flex items-center gap-1 border-l pl-2">
-        <p-button
-          [label]="selectedViewMode() === 'CN' ? t('buttons.scan', 'Scan') : t('buttons.cnList', 'CN List')"
-          [icon]="selectedViewMode() === 'CN' ? 'pi pi-barcode' : 'pi pi-list'"
-          size="small"
-          styleClass="p-button-sm p-button-outlined text-xs"
-          [pTooltip]="selectedViewMode() === 'CN' ? t('tooltips.scanView', 'Switch to Scan (GHU) View') : t('tooltips.cnListView', 'Switch to CN List View')"
-          (onClick)="onViewModeChange(selectedViewMode() === 'CN' ? 'GHU' : 'CN')">
-        </p-button>
-      </div>
     </div>
   </div>
 
@@ -167,6 +162,16 @@
                [disabled]="isDepartureDisabled(currentSeg) || loadingTrip() || loading()"
                (onClick)="openTripExecutionActionDialog(currentSeg, 'DEPARTURE')">
              </p-button>
+
+             <!-- View Mode Toggle (Scan vs CN List) placed after Departure -->
+             <p-button
+               [label]="selectedViewMode() === 'CN' ? t('buttons.scan', 'Scan') : t('buttons.cnList', 'CN List')"
+               [icon]="selectedViewMode() === 'CN' ? 'pi pi-barcode' : 'pi pi-list'"
+               size="small"
+               styleClass="p-button-sm p-button-outlined text-xs"
+               [pTooltip]="selectedViewMode() === 'CN' ? t('tooltips.scanView', 'Switch to Scan (GHU) View') : t('tooltips.cnListView', 'Switch to CN List View')"
+               (onClick)="onViewModeChange(selectedViewMode() === 'CN' ? 'GHU' : 'CN')">
+             </p-button>
              <p-button
                *ngIf="isSkipVisible(currentSeg, currentSegmentRowIndex)"
                size="small"
@@ -230,7 +235,12 @@
                     <i class="pi pi-clone text-gray-400"></i> {{ getCnProperty(selectedCn, 'totalVolume') | number:'1.0-2' }} CFT
                   </span>
                   <span *ngIf="getCnGhuSummary(selectedCn, currentSeg) as cnSum" class="font-bold text-blue-700 whitespace-nowrap" [pTooltip]="cnSum.summaryText">
-                    {{ cnSum.totalSerials }} {{ t('label.serials', 'Serials') }} ({{ cnSum.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }})
+                    <ng-container *ngIf="cnSum.totalSerials > 0; else noSerialsHeader">
+                      {{ cnSum.totalSerials }} {{ t('label.serials', 'Serials') }} ({{ cnSum.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }})
+                    </ng-container>
+                    <ng-template #noSerialsHeader>
+                      {{ cnSum.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }}
+                    </ng-template>
                   </span>
                 </div>
               </div>
@@ -310,16 +320,17 @@
       <ng-template #cnGhuSummaryTpl let-row>
         <div class="flex items-center gap-1.5 flex-wrap py-0.5">
           <ng-container *ngIf="getCnGhuSummary(row, selectedSegment()) as summary">
-            <ng-container *ngIf="summary.items.length > 0; else noGhuTpl">
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 cursor-pointer"
-                    [pTooltip]="summary.summaryText"
-                    tooltipPosition="top">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold"
+                  [ngClass]="(summary.totalSerials > 0 || summary.totalGhuTypes > 0) ? 'bg-blue-50 text-blue-700 border border-blue-200 cursor-pointer' : 'bg-gray-100 text-gray-500 border border-gray-200'"
+                  [pTooltip]="(summary.totalSerials > 0 || summary.totalGhuTypes > 0) ? summary.summaryText : ''"
+                  tooltipPosition="top">
+              <ng-container *ngIf="summary.totalSerials > 0; else noSerialsRow">
                 {{ summary.totalSerials }} {{ t('label.serials', 'Serials') }} ({{ summary.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }})
-              </span>
-            </ng-container>
-            <ng-template #noGhuTpl>
-              <span class="text-gray-400 text-xs">-</span>
-            </ng-template>
+              </ng-container>
+              <ng-template #noSerialsRow>
+                {{ summary.totalGhuTypes }} {{ t('label.ghus', 'GHUs') }}
+              </ng-template>
+            </span>
           </ng-container>
         </div>
       </ng-template>
@@ -519,49 +530,64 @@
   [visible]="showMapViewDialog()"
   (visibleChange)="showMapViewDialog.set($event)"
   [points]="routeMapPoints()"
+  [vehicleMarker]="vehicleMapMarker()"
   [mode]="'route'"
   [showRouteList]="false"
   [showRouteSummary]="false"
   [title]="t('dialogs.mapView', 'Map View - Points Progress')">
 </app-dynamic-map-viewer>
 
-<!-- History Modal (Departed Locations) -->
+<!-- Event History Modal -->
 <p-dialog
   [(visible)]="showHistoryDialog"
   [modal]="true"
-  [header]="t('dialogs.history', 'Dispatched / Departed History')"
-  [style]="{ width: '80vw', maxWidth: '1000px' }"
+  [header]="t('dialogs.eventHistory', 'Event History')"
+  [style]="{ width: '85vw', maxWidth: '1100px' }"
   (onHide)="closeHistoryDialog()">
-  <p-table [value]="departedHistorySegments" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
-    <ng-template pTemplate="header">
-      <tr>
-        <th class="w-12 text-center">Seq</th>
-        <th>{{ t('label.location', 'Location') }}</th>
-        <th>{{ t('label.lastEvent', 'Last Event') }}</th>
-        <th>{{ t('label.lastEventAt', 'Last Event Date') }}</th>
-        <th>{{ t('label.departedAt', 'Departed Date') }}</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-seg>
-      <tr>
-        <td class="text-center">{{ seg.sequence || '-' }}</td>
-        <td class="font-semibold">{{ seg.location || getRouteSegmentName(seg) }}</td>
-        <td>
-          <p-tag *ngIf="seg.lastEventType" [value]="seg.lastEventType" severity="info"></p-tag>
-          <span *ngIf="!seg.lastEventType">-</span>
-        </td>
-        <td>{{ seg.lastEventAt ? (seg.lastEventAt | date:'dd-MMM-yyyy hh:mm a') : '-' }}</td>
-        <td>{{ seg.vehicleDepartedAt ? (seg.vehicleDepartedAt | date:'dd-MMM-yyyy hh:mm a') : '-' }}</td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="emptymessage">
-      <tr>
-        <td colspan="5" class="text-center p-4 text-gray-500">
-          {{ t('empty.history', 'No departed history found.') }}
-        </td>
-      </tr>
-    </ng-template>
-  </p-table>
+  <div class="h-[60vh] flex flex-col min-h-0 overflow-hidden">
+    <app-sortable-filter-table
+      class="compact-sft-table flex-1 min-h-0 flex flex-col h-full [&>div.sft-container]:flex-1 [&>div.sft-container]:flex [&>div.sft-container]:flex-col [&>div.sft-container]:h-full [&_.sft-scroll]:flex-1 [&_.sft-scroll]:overflow-auto [&_.sft-scroll]:!max-h-none [&_.sft-scroll]:!h-full"
+      styleClass="p-datatable-sm text-xs"
+      [data]="historyItems"
+      [columns]="eventHistoryColumns"
+      [cellTemplates]="{
+        'eventType': historyEventTypeTpl,
+        'cnNumber': historyCnNumberTpl,
+        'eventDateTime': historyEventDateTimeTpl
+      }"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 20, 50]"
+      [download]="true"
+      [exportFileName]="'trip-event-history-export'"
+      [emptyMessage]="t('empty.eventHistory', 'No events found.')">
+    </app-sortable-filter-table>
+  </div>
+
+  <ng-template #historyEventTypeTpl let-item>
+    <div class="flex justify-center w-full">
+      <p-tag *ngIf="item.eventType && item.eventType !== '-'" [value]="item.eventType" [severity]="getEventSeverity(item.eventType)"></p-tag>
+      <span *ngIf="!item.eventType || item.eventType === '-'">-</span>
+    </div>
+  </ng-template>
+
+  <ng-template #historyCnNumberTpl let-item>
+    <div *ngIf="item.cnNumber && item.cnNumber !== '-'">
+      <span class="font-medium text-blue-700">{{ item.cnNumber }}</span>
+      <span *ngIf="item.qty != null && item.qty !== '-'" class="text-xs text-gray-500 block">
+        Qty: {{ item.qty }}
+      </span>
+      <span *ngIf="item.ghuSummary" class="text-xs text-gray-500 block" [title]="item.ghuSummary">
+        GHU: {{ item.ghuSummary }}
+      </span>
+    </div>
+    <span *ngIf="!item.cnNumber || item.cnNumber === '-'" class="text-gray-400">-</span>
+  </ng-template>
+
+  <ng-template #historyEventDateTimeTpl let-item>
+    <span>{{ item.eventDateTime ? (item.eventDateTime | date:'dd-MMM-yyyy hh:mm a') : '-' }}</span>
+  </ng-template>
+
   <ng-template pTemplate="footer">
     <p-button [label]="t('buttons.close', 'Close')" icon="pi pi-times" styleClass="p-button-secondary" (onClick)="closeHistoryDialog()"></p-button>
   </ng-template>

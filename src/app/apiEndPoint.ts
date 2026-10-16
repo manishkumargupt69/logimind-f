@@ -577,7 +577,9 @@ export const SERVICE_JOB_MAPPING_ENDPOINTS = {
     ADD: 'serviceJobMap/add-serviceJobMap',
 };
 export const TRACKING_ENDPOINTS = {
-    GET_ALL: 'tracking/live'
+    GET_ALL: 'tracking/live',
+    PLAYBACK: 'tracking/playback',
+    JOURNEY_DETAILS: 'tracking/playback-detail'
 };
 export const KILOMETER_ENDPOINTS = {
     GET_KILOMETERS: 'public/getKilometer'
@@ -1497,4 +1499,18 @@ export const VEHICLE_TOOLS = {
     VERIFY_TOOLS: 'vehicleTool/verify-tools',
     VERIFICATION_HISTORY: 'vehicleTool/verification-history',
     TOOLS_BY_VEHICLE_NUMBER: 'vehicleTool/tools-by-vehicle-number'
+};
+
+export const PROCUREMENT_FLOW_ENDPOINTS = {
+    FLOW_COUNT: 'pr/procurement-flow-count'
+};
+
+export const TRIP_ADVANCE_ENDPOINTS = {
+    ADVANCE_TYPE_SUMMARY: 'tripAdvanceRequest/advance-type-summary'
+};
+
+export const STANDARD_API = {
+    GET_ALL: 'standardApi/search-standardApiTemp',
+    GET_DETAIL: 'standardApi/details-standardApiTemp',
+    UPDATE: 'standardApi/resubmit-standardApiTemp'
 }

@@ -72,7 +72,7 @@ export class MyTicketComponent implements OnDestroy {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.supportTicketService.getProblemType(finalPayload);
+    return this.ticketService.getMyTickets(finalPayload);
   };
 
   buildPayload(extra: any = {}) {
