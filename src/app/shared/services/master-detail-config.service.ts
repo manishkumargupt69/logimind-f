@@ -8,6 +8,7 @@ import {
   INVENTORY_STATUS_ENDPOINTS,
   LANGUAGE_ENDPOINTS,
   PAYMENT_TERMS_ENDPOINTS,
+  QUICK_CODE_ENDPOINTS,
   ROLE_ENDPOINTS,
   STATE_ENDPOINTS,
   STATIONARY_ENDPOINTS,
@@ -579,6 +580,9 @@ export class MasterDetailConfigService {
           branch: { select: { nameCode: true } }
         }
       }
+    },
+    'quickCode': {
+      endpoint: QUICK_CODE_ENDPOINTS.GET_DETAIL
     }
   };
 
