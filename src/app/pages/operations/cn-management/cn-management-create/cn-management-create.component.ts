@@ -10,6 +10,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
 import { environment } from 'src/environment/environment';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { DynamicFormComponent } from '@/shared/dynamic-form/dynamic-form.component';
@@ -81,6 +82,8 @@ interface StepItem {
   ]
 })
 export class CnManagementCreateComponent implements OnInit, OnDestroy {
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
   private masterFieldConfigService = inject(MasterFieldConfigService);
@@ -192,15 +195,17 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   tempDocumentForm!: FormGroup;
 
   // Steps configuration
-  steps: StepItem[] = [
-    { label: 'Basic Info', command: () => this.goToStep(1) },
-    { label: 'Goods Info', command: () => this.goToStep(2) },
-    { label: 'Charges', command: () => this.goToStep(3) },
-    { label: 'Article List', command: () => this.goToStep(4) },
-    { label: 'Instructions', command: () => this.goToStep(5) },
-    { label: 'Invoice', command: () => this.goToStep(6) },
-    { label: 'Documents', command: () => this.goToStep(7) },
-  ];
+  get steps(): StepItem[] {
+    return [
+      { label: this.t('label.basicInfo') || 'Basic Info', command: () => this.goToStep(1) },
+      { label: this.t('label.goodsInfo') || 'Goods Info', command: () => this.goToStep(2) },
+      { label: this.t('label.charges') || 'Charges', command: () => this.goToStep(3) },
+      { label: this.t('label.articleList') || 'Article List', command: () => this.goToStep(4) },
+      { label: this.t('label.instructions') || 'Instructions', command: () => this.goToStep(5) },
+      { label: this.t('label.invoice') || 'Invoice', command: () => this.goToStep(6) },
+      { label: this.t('label.documents') || 'Documents', command: () => this.goToStep(7) },
+    ];
+  }
 
   // Dropdown options
   gcTypeOptions: any[] = [];

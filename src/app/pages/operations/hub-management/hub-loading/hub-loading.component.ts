@@ -416,7 +416,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       .subscribe((destId: string) => {
         const branchId = this.hubLoadingForm.get('branchId')?.value;
         if (destId && branchId && destId === branchId) {
-          this.utilityService.showWarn('Destination Location cannot be same as Current Location.');
+          this.utilityService.showWarn(this.t('errorMessages.destinationCannotBeSameAsCurrent', 'Destination Location cannot be same as Current Location.'));
           this.hubLoadingForm.get('destinationBranchId')?.setValue('', { emitEvent: false });
         }
       });
@@ -485,7 +485,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       },
       error: (err: any) => {
         console.error('Branch load error:', err);
-        this.utilityService.showError(err?.error?.message || 'Failed to load branch.');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToLoadBranch', 'Failed to load branch.'));
       }
     });
   }
@@ -493,7 +493,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
   searchInventory(): void {
     const branchId = this.hubLoadingForm.get('branchId')?.value;
     if (!branchId) {
-      this.utilityService.showWarn('Please select a Location (Branch) first.');
+      this.utilityService.showWarn(this.t('errorMessages.selectLocationFirst', 'Please select a Location (Branch) first.'));
       return;
     }
 
@@ -560,7 +560,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
         },
         error: (err: any) => {
           console.error('Hub loading inventory fetch error:', err);
-          this.utilityService.showError(err?.error?.message || 'Failed to fetch inventory for selected trip.');
+          this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToFetchInventory', 'Failed to fetch inventory for selected trip.'));
           this.eligibleConsignments = [];
           this.scannedConsignments = [];
           this.filteredEligibleConsignments = [];
@@ -1071,17 +1071,17 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
     const branchId = (this.hubLoadingForm.get('branchId')?.value as string) || '';
     if (!branchId) {
-      this.utilityService.showWarn('Location (Branch) is required.');
+      this.utilityService.showWarn(this.t('errorMessages.locationBranchRequired', 'Location (Branch) is required.'));
       return;
     }
 
     if (this.scannedConsignments.length === 0) {
-      this.utilityService.showWarn('Please scan at least one consignment before loading.');
+      this.utilityService.showWarn(this.t('errorMessages.scanAtLeastOneBeforeLoading', 'Please scan at least one consignment before loading.'));
       return;
     }
 
     if (this.hubLoadingForm.invalid) {
-      this.utilityService.showWarn('Please fill all required fields.');
+      this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields.'));
       this.hubLoadingForm.markAllAsTouched();
       return;
     }
@@ -1112,12 +1112,12 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.isLoadingTrip = true;
     this.hubService.hubLoading(payload).pipe(finalize(() => (this.isLoadingTrip = false))).subscribe({
       next: (res: any) => {
-        this.utilityService.showSuccess(res?.message || 'Hub loading saved successfully.');
+        this.utilityService.showSuccess(res?.message || this.t('successMessages.hubLoadingSavedSuccessfully', 'Hub loading saved successfully.'));
         this.resetToInitialState();
       },
       error: (err: any) => {
         console.error('Hub loading error:', err);
-        this.utilityService.showError(err?.error?.message || 'Failed to load trip.');
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToLoadTrip', 'Failed to load trip.'));
       }
     });
   }

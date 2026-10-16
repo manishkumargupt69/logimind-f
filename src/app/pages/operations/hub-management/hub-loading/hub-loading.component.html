@@ -161,39 +161,39 @@
     <form [formGroup]="hubLoadingForm">
       <div class="form-grid">
         <div class="form-field">
-          <label for="branchId">Location (Branch)</label>
+          <label for="branchId">{{ t('label.locationBranch', 'Location (Branch)') }}</label>
           <p-dropdown id="branchId" formControlName="branchId" [options]="branchOptions" optionLabel="nameCode"
-            optionValue="id" placeholder="Select Location" [filter]="true" filterBy="nameCode" appendTo="body">
+            optionValue="id" [placeholder]="t('placeholder.selectLocation', 'Select Location')" [filter]="true" filterBy="nameCode" appendTo="body">
           </p-dropdown>
         </div>
         <div class="form-field">
-          <label for="destinationBranchId">Destination (Branch)</label>
+          <label for="destinationBranchId">{{ t('label.destinationBranch', 'Destination (Branch)') }}</label>
           <p-dropdown id="destinationBranchId" formControlName="destinationBranchId" [options]="branchOptions" optionLabel="nameCode"
-            optionValue="id" placeholder="Select Destination" [filter]="true" filterBy="nameCode" appendTo="body">
+            optionValue="id" [placeholder]="t('placeholder.selectDestination', 'Select Destination')" [filter]="true" filterBy="nameCode" appendTo="body">
           </p-dropdown>
         </div>
         <div class="form-field">
-          <label for="ownershipType">Ownership Type</label>
+          <label for="ownershipType">{{ t('label.ownershipType', 'Ownership Type') }}</label>
           <p-dropdown id="ownershipType" formControlName="ownershipType" [options]="ownershipOptions" optionLabel="codeValue"
-            optionValue="codeValue" placeholder="Select Ownership Type" [filter]="true" filterBy="codeValue" appendTo="body">
+            optionValue="codeValue" [placeholder]="t('placeholder.selectOwnershipType', 'Select Ownership Type')" [filter]="true" filterBy="codeValue" appendTo="body">
           </p-dropdown>
         </div>
         <div class="form-field">
-          <label for="vehicleId">Vehicle</label>
-          <app-lazy-dropdown id="vehicleId" formControlName="vehicleId" [endpoint]="VEHICLE_ENDPOINTS.GET_ALL" optionLabel="vehicleNumber" optionValue="id" placeholder="Select Vehicle" [payload]="vehiclePayload" (onSelect)="onVehicleSelected($event)"></app-lazy-dropdown>
+          <label for="vehicleId">{{ t('label.vehicle', 'Vehicle') }}</label>
+          <app-lazy-dropdown id="vehicleId" formControlName="vehicleId" [endpoint]="VEHICLE_ENDPOINTS.GET_ALL" optionLabel="vehicleNumber" optionValue="id" [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')" [payload]="vehiclePayload" (onSelect)="onVehicleSelected($event)"></app-lazy-dropdown>
         </div>
         <div class="form-field">
-          <label for="driverId">Driver</label>
-          <app-lazy-dropdown id="driverId" formControlName="driverId" [endpoint]="DRIVER_MASTER_ENDPOINTS.GET_ALL" optionLabel="nameCode" optionValue="id" placeholder="Select Driver" (onSelect)="onDriverSelected($event)"></app-lazy-dropdown>
+          <label for="driverId">{{ t('label.driver', 'Driver') }}</label>
+          <app-lazy-dropdown id="driverId" formControlName="driverId" [endpoint]="DRIVER_MASTER_ENDPOINTS.GET_ALL" optionLabel="nameCode" optionValue="id" [placeholder]="t('placeholder.selectDriver', 'Select Driver')" (onSelect)="onDriverSelected($event)"></app-lazy-dropdown>
         </div>
         <div class="form-field">
-          <label for="dateTime">Date &amp; Time</label>
+          <label for="dateTime">{{ t('label.dateTime', 'Date & Time') }}</label>
           <p-datepicker id="dateTime" appendTo="body" formControlName="dateTime" dateFormat="dd-M-yy"
-            [showTime]="true" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false" placeholder="Select date &amp; time">
+            [showTime]="true" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false" [placeholder]="t('placeholder.selectDateTime', 'Select date & time')">
           </p-datepicker>
         </div>
         <div class="form-field" *ngIf="selectedVehicleCapacity !== null">
-          <label>Vehicle Capacity</label>
+          <label>{{ t('label.vehicleCapacity', 'Vehicle Capacity') }}</label>
           <input pInputText [value]="selectedVehicleCapacity + ' kg'" [disabled]="true" />
         </div>
       </div>
@@ -406,7 +406,7 @@
       </div>
 
       <div class="p-mt-3" style="display: flex; justify-content: flex-end; width: 100%;">
-        <button pButton type="button" label="Load Trip" icon="pi pi-save" class="p-button-primary"
+        <button pButton type="button" [label]="t('buttons.loadTrip', 'Load Trip')" icon="pi pi-save" class="p-button-primary"
           (click)="onLoadTrip()" [disabled]="isLoadingTrip || scannedConsignments.length === 0 || hubLoadingForm.get('branchId')?.invalid">
         </button>
       </div>

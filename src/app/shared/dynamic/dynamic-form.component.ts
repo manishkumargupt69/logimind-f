@@ -9,6 +9,9 @@ import { DynamicFormBuilderService } from './services/dynamic-form-builder.servi
 import { DynamicFieldWrapperComponent } from './components/dynamic-field-wrapper/dynamic-field-wrapper.component';
 import { DynamicTextComponent } from './components/dynamic-text/dynamic-text.component';
 import { DynamicTextareaComponent } from './components/dynamic-textarea/dynamic-textarea.component';
+import { DynamicCheckboxComponent } from './components/dynamic-checkbox/dynamic-checkbox.component';
+import { DynamicDateComponent } from './components/dynamic-date/dynamic-date.component';
+import { DynamicSelectComponent } from './components/dynamic-select/dynamic-select.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
@@ -21,7 +24,10 @@ import { TranslationService } from '@/core/i18n/translation.service';
     DialogModule,
     DynamicFieldWrapperComponent,
     DynamicTextComponent,
-    DynamicTextareaComponent
+    DynamicTextareaComponent,
+    DynamicCheckboxComponent,
+    DynamicDateComponent,
+    DynamicSelectComponent
   ],
   templateUrl: './dynamic-form.component.html',
   styleUrls: ['./dynamic-form.component.scss'],
@@ -64,7 +70,7 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
     if (changes['fields'] && !changes['fields'].firstChange) {
       this.initForm();
     } else if (changes['initialValue'] && !changes['initialValue'].firstChange && this.form) {
-      this.builder.patchFormValues(this.form, this.initialValue || {});
+      this.builder.patchFormValues(this.form, this.initialValue || {}, this.fieldGroups);
       this.cdr.markForCheck();
     }
   }
@@ -112,11 +118,7 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
   }
 
   isFieldVisible(field: DynamicField): boolean {
-    if (field.hidden) return false;
-    if (this.isEditMode && field.config?.type === 'password' && field.config?.hideInEditMode) {
-      return false;
-    }
-    return true;
+    return !field.hidden;
   }
 
   isFormValid(): boolean {
@@ -155,8 +157,7 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
 
   onReset(): void {
     if (!this.form) return;
-    this.form.reset(this.initialValue || {});
-    this.cdr.markForCheck();
+    this.initForm();
   }
 
   onSubmitDialogOpen(): void {
