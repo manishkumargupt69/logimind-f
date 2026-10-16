@@ -77,8 +77,8 @@
                 <label for="gcDate">
                   CN management Date <span class="required" *ngIf="isFieldRequired('gcDate')">*</span>
                 </label>
-                <p-datepicker id="gcDate" [showIcon]="true" [showOnFocus]="false" appendTo="body" formControlName="gcDate" dateFormat="dd-M-yy" placeholder="System Date"
-                  class="w-full" [style]="{
+                <p-datepicker id="gcDate" [showIcon]="true" [showOnFocus]="false" appendTo="body"
+                  formControlName="gcDate" dateFormat="dd-M-yy" placeholder="System Date" class="w-full" [style]="{
                     'width': '100%'
                   }"></p-datepicker>
                 <div class="error-message" *ngIf="cnForm.get('gcDate')?.invalid && cnForm.get('gcDate')?.touched">
@@ -255,7 +255,8 @@
                   PickUp Date <span class="required" *ngIf="isFieldRequired('pickupDateTime')">*</span>
                 </label>
                 <p-datepicker id="pickupDateTime" formControlName="pickupDateTime" dateFormat="dd-M-yy"
-                  placeholder="PickUp Date" [showIcon]="true" [showOnFocus]="false" appendTo="body" class="w-full" [minDate]="isEditMode ? null : today" [style]="{
+                  placeholder="PickUp Date" [showIcon]="true" [showOnFocus]="false" appendTo="body" class="w-full"
+                  [minDate]="isEditMode ? null : today" [style]="{
                       'width': '100%'
                     }"></p-datepicker>
                 <div class="error-message"
@@ -267,8 +268,9 @@
                 <label for="edd">
                   EDD (Expected Delivery Date)<span class="required" *ngIf="isFieldRequired('edd')">*</span>
                 </label>
-                <p-datepicker id="edd" formControlName= "edd" [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy" (onSelect)="getRDDMinDate($event)"
-                  [minDate]="isEditMode ? null : today" appendTo="body" placeholder="System Calculated" class="w-full" [style]="{
+                <p-datepicker id="edd" formControlName="edd" [showIcon]="true" [showOnFocus]="false"
+                  dateFormat="dd-M-yy" (onSelect)="getRDDMinDate($event)" [minDate]="isEditMode ? null : today"
+                  appendTo="body" placeholder="System Calculated" class="w-full" [style]="{
                       'width': '100%'
                     }" readonly></p-datepicker>
               </div>
@@ -277,8 +279,8 @@
                 <label for="rdd">
                   RDD (Requested Delivery Date) <span class="required" *ngIf="isFieldRequired('rdd')">*</span>
                 </label>
-                <p-datepicker id="rdd" formControlName="rdd" appendTo="body" [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy"
-                  placeholder="Select RDD (Cannot be earlier than EDD)" class="w-full"
+                <p-datepicker id="rdd" formControlName="rdd" appendTo="body" [showIcon]="true" [showOnFocus]="false"
+                  dateFormat="dd-M-yy" placeholder="Select RDD (Cannot be earlier than EDD)" class="w-full"
                   [minDate]="isEditMode ? null : minRdd" [style]="{
                       'width': '100%'
                     }"></p-datepicker>
@@ -337,36 +339,21 @@
                 </div>
               </div>
 
-                <div class="form-field" *ngIf="isFieldVisible('gcStatusId')">
-                    <label for="gcStatusId">
-                      CN Status
-                    </label>
-                    <ng-container *ngIf="!isEditMode">
-                      <p-select
-                        id="gcStatusId"
-                        [options]="cnStatusOptions"
-                        formControlName="gcStatusId"
-                        optionLabel="label"
-                        optionValue="value"
-                        class="w-full"
-                        [disabled]="true"
-                        [readonly]="true"
-                      ></p-select>
-                    
-                    </ng-container>
-                    <ng-container *ngIf="isEditMode">
-                      <p-select 
-                        id="gcStatusId" 
-                        [options]="cnStatusOptions" 
-                        formControlName="gcStatusId"
-                        class="w-full"
-                        optionLabel="label"
-                        optionValue="value"
-                        [showClear]="true"
-                      ></p-select>
-                    
-                    </ng-container>
-                </div>
+              <div class="form-field" *ngIf="isFieldVisible('gcStatusId')">
+                <label for="gcStatusId">
+                  CN Status
+                </label>
+                <ng-container *ngIf="!isEditMode">
+                  <p-select id="gcStatusId" [options]="cnStatusOptions" formControlName="gcStatusId" optionLabel="label"
+                    optionValue="value" class="w-full" [disabled]="true" [readonly]="true"></p-select>
+
+                </ng-container>
+                <ng-container *ngIf="isEditMode">
+                  <p-select id="gcStatusId" [options]="cnStatusOptions" formControlName="gcStatusId" class="w-full"
+                    optionLabel="label" optionValue="value" [showClear]="true"></p-select>
+
+                </ng-container>
+              </div>
 
 
               <div class="form-field full-width" *ngIf="isFieldVisible('BookingService')">
@@ -1135,8 +1122,9 @@
                         Invoice Date <span class="required"
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'invoiceDate')">*</span>
                       </label>
-                      <p-datepicker formControlName="invoiceDate" [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy" placeholder="Select Invoice Date"
-                        class="w-full" appendTo="body" [minDate]="isEditMode ? null : today" [style]="{
+                      <p-datepicker formControlName="invoiceDate" [showIcon]="true" [showOnFocus]="false"
+                        dateFormat="dd-M-yy" placeholder="Select Invoice Date" class="w-full" appendTo="body"
+                        [minDate]="isEditMode ? null : today" [style]="{
                           'width': '100%'
                         }"></p-datepicker>
                       <div class="error-message"
@@ -1175,8 +1163,9 @@
                         Expiry Date <span class="required"
                           *ngIf="isTempFieldRequired(tempInvoiceForm, 'expiryDate')">*</span>
                       </label>
-                      <p-datepicker formControlName="expiryDate" [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy" placeholder="Select Expiry Date"
-                        class="w-full" appendTo="body" [minDate]="isEditMode ? null : today" [style]="{
+                      <p-datepicker formControlName="expiryDate" [showIcon]="true" [showOnFocus]="false"
+                        dateFormat="dd-M-yy" placeholder="Select Expiry Date" class="w-full" appendTo="body"
+                        [minDate]="isEditMode ? null : today" [style]="{
                           'width': '100%'
                         }"></p-datepicker>
                       <div class="error-message"
@@ -1257,7 +1246,8 @@
 
               <!-- Empty State -->
               <div *ngIf="documentsArray.length === 0 && editingDocumentIndex === null" class="empty-state">
-                <p>No documents added yet. Use the file upload component above to add documents.</p>
+                <p>{{ t('label.noDocumentsAddedYet') || 'No documents added yet. Use the file upload component above to
+                  add documents.' }}</p>
               </div>
             </div>
           </div>
@@ -1271,33 +1261,34 @@
   <div class="navigation-footer">
     <div class="footer-content">
       <div class="footer-left">
-        <button pButton type="button" label="Save as Draft" icon="pi pi-save"
+        <button pButton type="button" [label]="t('buttons.saveAsDraft') || 'Save as Draft'" icon="pi pi-save"
           class="p-button-outlined p-button-secondary" (click)="saveAsDraft()"></button>
       </div>
 
       <div class="footer-center">
-        <button pButton type="button" [label]="isEditMode ? 'Update' : 'Submit'" icon="pi pi-check"
-          [class]="!cnForm.valid ? 'p-button-warning' : 'p-button-success'" (click)="onSubmit()"></button>
+        <button pButton type="button"
+          [label]="isEditMode ? (t('buttons.update') || 'Update') : (t('buttons.submit') || 'Submit')"
+          icon="pi pi-check" [class]="!cnForm.valid ? 'p-button-warning' : 'p-button-success'"
+          (click)="onSubmit()"></button>
       </div>
 
       <div class="footer-right">
-        <button pButton type="button" label="Previous" icon="pi pi-chevron-left"
+        <button pButton type="button" [label]="t('buttons.previous') || 'Previous'" icon="pi pi-chevron-left"
           class="p-button-outlined p-button-secondary" (click)="previousStep()" [disabled]="currentStep === 1"></button>
 
-        <button pButton type="button" label="Next" icon="pi pi-chevron-right" iconPos="right" class="p-button-primary"
-          (click)="nextStep()" [disabled]="currentStep === totalSteps"></button>
-
-
+        <button pButton type="button" [label]="t('buttons.next') || 'Next'" icon="pi pi-chevron-right" iconPos="right"
+          class="p-button-primary" (click)="nextStep()" [disabled]="currentStep === totalSteps"></button>
       </div>
     </div>
   </div>
 
   <!-- Confirmation Dialog -->
-  <p-confirmDialog header="Confirm Action" icon="pi pi-exclamation-triangle" acceptLabel="Yes"
-    rejectLabel="No"></p-confirmDialog>
+  <p-confirmDialog [header]="t('dialogs.confirmAction') || 'Confirm Action'"
+    icon="pi pi-exclamation-triangle"></p-confirmDialog>
 
-  <p-dialog header="Add Consignor/Consignee" [(visible)]="showAddConsignorConsigneeDialog" [modal]="true"
-    [closable]="true" [style]="{width: '1200px', height: 'auto' }">
+  <p-dialog [header]="t('dialogs.addConsignorConsignee') || 'Add Consignor/Consignee'"
+    [(visible)]="showAddConsignorConsigneeDialog" [modal]="true" [closable]="true"
+    [style]="{width: '1200px', height: 'auto' }">
     <!-- Render your form component inside dialog -->
     <app-dynamic-form [fields]="consignorConsigneeFieldConfig" [initialValue]="initialValue" [submitLabel]="submitLabel"
       [master]="master" [isAddMode]="isAddMode" [showSubmitButton]="showSubmitButton"
@@ -1305,6 +1296,6 @@
   </p-dialog>
 
   <!-- Toast Messages -->
-  <p-toast></p-toast> 
+  <p-toast></p-toast>
 
 </div>

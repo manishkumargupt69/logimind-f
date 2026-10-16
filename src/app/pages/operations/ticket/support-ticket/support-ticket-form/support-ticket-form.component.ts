@@ -26,7 +26,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
   encapsulation: ViewEncapsulation.None
 })
 export class SupportTicketFormComponent implements OnInit {
-  private utilityService = new UtilityService();
+  private utilityService = inject(UtilityService);
   private translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 

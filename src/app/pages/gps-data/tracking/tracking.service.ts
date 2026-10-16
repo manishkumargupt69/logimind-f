@@ -77,12 +77,9 @@ const VALID_GPS_STATUSES      = new Set<GpsStatus>(['Running', 'Stopped', 'No GP
 @Injectable({ providedIn: 'root' })
 export class TrackingService {
 
-  private apiResponse$: Observable<ApiResponse> = {} as Observable<ApiResponse>;
+  private apiResponse$: Observable<ApiResponse> | null = null;
 
-
-  constructor(private apiClient: ApiClientService) {
-    this.getTrackingData(true);
-  }
+  constructor(private apiClient: ApiClientService) {}
 
 
  getTrackingData(forceRefresh = false): Observable<ApiResponse> {
@@ -176,7 +173,7 @@ export class TrackingService {
 
   /** Returns the vehicle list derived from the shared cached API call. */
   getVehicles(): Observable<Vehicle[]> {
-    return this.apiResponse$.pipe(
+    return this.getTrackingData().pipe(
       map(res => {
         if (Array.isArray(res?.data?.vehicles)) {
           return res.data.vehicles.map(v => this.mapApiVehicle(v));
@@ -197,7 +194,7 @@ export class TrackingService {
    * in the cached response.
    */
   getVehicleSummary(): Observable<VehicleSummary> {
-    return this.apiResponse$.pipe(
+    return this.getTrackingData().pipe(
       map(res => {
         if (res?.data?.summary) {
           return this.mapApiSummary(res.data.summary);
@@ -440,19 +437,34 @@ export class TrackingService {
   getVehicleActivityDetails(vehicleId: string, startDate: Date, endDate: Date): Observable<VehicleActivityDetails> {
     return this.getVehicleById(vehicleId).pipe(
       switchMap(vehicle => {
-        const vehicleNo = vehicle?.vehicleNo ?? vehicleId;
+        const resolvedVehicleNo = vehicle?.vehicleNo || vehicleId;
+        const resolvedVehicleId = vehicle?.id ? String(vehicle.id) : String(vehicleId);
         const payload: ApiJourneyDetailsRequest = {
-          vehicleId,
-          vehicleNo,
+          vehicleId: resolvedVehicleId,
+          vehicleNo: resolvedVehicleNo,
           fromDate: this.formatApiDateTime(startDate),
           toDate: this.formatApiDateTime(endDate)
         };
 
         return this.apiClient.post<ApiJourneyDetailsResponse>(TRACKING_ENDPOINTS.JOURNEY_DETAILS, payload).pipe(
-          map(res => this.mapApiJourneyToDetails(res, vehicleId, vehicleNo, startDate, endDate, vehicle)),
+          map(res => this.mapApiJourneyToDetails(res, resolvedVehicleId, resolvedVehicleNo, startDate, endDate, vehicle)),
           catchError(err => {
-            console.warn('Journey Details API request failed, falling back to local simulation:', err);
-            return of(this.getFallbackActivityDetails(vehicleId, vehicleNo, startDate, endDate, vehicle));
+            console.error('Failed to load journey details from API:', err);
+            return of({
+              vehicleId: resolvedVehicleId,
+              vehicleNo: resolvedVehicleNo,
+              fromDate: startDate,
+              toDate: endDate,
+              summary: {
+                runningTime: vehicle?.runningTime?.trim() || '0h 0m',
+                totalDistance: vehicle?.totalDistance ? `${vehicle.totalDistance} KM` : '0 KM',
+                stoppedTime: vehicle?.stoppedTime?.trim() || '0h 0m',
+                alertCount: 0,
+                movementCount: 0,
+                stoppageCount: 0
+              },
+              items: []
+            });
           })
         );
       })
@@ -467,68 +479,95 @@ export class TrackingService {
     endDate: Date,
     vehicle?: Vehicle
   ): VehicleActivityDetails {
-    const data = res?.data;
-    const rawItems = Array.isArray(data?.items) ? data.items : [];
+    const rawData: any = (res as any)?.data ?? res;
+    const rawItems: any[] = Array.isArray(rawData)
+      ? rawData
+      : Array.isArray(rawData?.items)
+        ? rawData.items
+        : Array.isArray(rawData?.details)
+          ? rawData.details
+          : Array.isArray(rawData?.activities)
+            ? rawData.activities
+            : Array.isArray(rawData?.records)
+              ? rawData.records
+              : Array.isArray(rawData?.history)
+                ? rawData.history
+                : Array.isArray(rawData?.events)
+                  ? rawData.events
+                  : [];
 
-    const items: VehicleActivityItem[] = rawItems.map((item, idx) => ({
-      id: Number(item.id ?? idx + 1),
-      type: (item.type || 'movement') as 'movement' | 'stoppage' | 'alert',
-      title: item.title || (item.type === 'movement' ? `Ran for ${item.duration || '--'}` : item.type === 'stoppage' ? `Stopped for ${item.duration || '--'}` : 'Alert detected'),
-      subtitle: item.subtitle || item.location || '',
-      timestamp: item.timestamp,
-      duration: item.duration,
-      distance: item.distance,
-      location: item.location || ''
-    }));
+    const items: VehicleActivityItem[] = rawItems.map((item, idx) => {
+      let rawType = String(item.type || '').toLowerCase();
+      let type: 'movement' | 'stoppage' | 'alert' = 'movement';
+      if (['stopped', 'stop', 'stoppage', 'parked', 'idle'].some(t => rawType.includes(t))) {
+        type = 'stoppage';
+      } else if (['alert', 'warning', 'alarm', 'overspeed', 'fence', 'sos'].some(t => rawType.includes(t)) || item.isAlert) {
+        type = 'alert';
+      } else if (['running', 'run', 'move', 'movement', 'transit'].some(t => rawType.includes(t))) {
+        type = 'movement';
+      } else if (item.speed !== undefined) {
+        type = Number(item.speed) > 0 ? 'movement' : 'stoppage';
+      }
 
-    if (items.length === 0) {
-      return this.getFallbackActivityDetails(vehicleId, vehicleNo, startDate, endDate, vehicle);
-    }
+      const duration = item.duration || item.durationText || item.timeSpent ||
+        (item.durationMinutes ? `${item.durationMinutes}m` : undefined);
+
+      const rawDist = item.distance ?? item.dist;
+      const distance = rawDist !== undefined && rawDist !== null && rawDist !== ''
+        ? (typeof rawDist === 'number' ? `${rawDist} KM` : String(rawDist).endsWith('KM') ? String(rawDist) : `${rawDist} KM`)
+        : undefined;
+
+      const location = item.location || item.address || item.poi || '';
+
+      const title = item.title || (
+        type === 'movement'
+          ? (duration ? `Ran for ${duration}` : 'Vehicle Movement')
+          : type === 'stoppage'
+            ? (duration ? `Stopped for ${duration}` : 'Vehicle Stoppage')
+            : (item.alertName || item.message || 'Alert detected')
+      );
+
+      const subtitle = item.subtitle || location || '';
+      const rawTimestamp = item.timestamp || item.dateTime || item.date || item.gpsTime || item.time;
+      const timestamp = rawTimestamp ? String(rawTimestamp) : '';
+
+      return {
+        id: Number(item.id ?? idx + 1),
+        type,
+        title,
+        subtitle,
+        timestamp,
+        duration,
+        distance,
+        location
+      };
+    });
 
     const movementCount = items.filter(i => i.type === 'movement').length;
     const stoppageCount = items.filter(i => i.type === 'stoppage').length;
     const alertCount = items.filter(i => i.type === 'alert').length;
 
+    const summaryObj = rawData?.summary ?? rawData;
+    const totalDistRaw = summaryObj?.totalDistance ?? summaryObj?.distance ?? vehicle?.totalDistance;
+    const totalDistance = totalDistRaw !== undefined && totalDistRaw !== null && totalDistRaw !== ''
+      ? (typeof totalDistRaw === 'number' ? `${totalDistRaw} KM` : String(totalDistRaw).endsWith('KM') ? String(totalDistRaw) : `${totalDistRaw} KM`)
+      : '0 KM';
+
     const summary: VehicleActivitySummary = {
-      runningTime: data?.summary?.runningTime?.trim() || vehicle?.runningTime?.trim() || '3h 18m',
-      totalDistance: String(data?.summary?.totalDistance ?? (vehicle?.totalDistance ? `${vehicle.totalDistance} KM` : '113.9 KM')),
-      stoppedTime: data?.summary?.stoppedTime?.trim() || vehicle?.stoppedTime?.trim() || '20h 41m',
-      alertCount: data?.summary?.alertCount ?? alertCount,
-      movementCount: data?.summary?.movementCount ?? movementCount,
-      stoppageCount: data?.summary?.stoppageCount ?? stoppageCount
+      runningTime: summaryObj?.runningTime?.trim() || vehicle?.runningTime?.trim() || '0h 0m',
+      totalDistance,
+      stoppedTime: summaryObj?.stoppedTime?.trim() || vehicle?.stoppedTime?.trim() || '0h 0m',
+      alertCount: Number(summaryObj?.alertCount ?? alertCount),
+      movementCount: Number(summaryObj?.movementCount ?? movementCount),
+      stoppageCount: Number(summaryObj?.stoppageCount ?? stoppageCount)
     };
 
     return {
-      vehicleId: data?.vehicleId || vehicleId,
-      vehicleNo: data?.vehicleNo || vehicleNo,
-      fromDate: data?.fromDate ? new Date(data.fromDate) : startDate,
-      toDate: data?.toDate ? new Date(data.toDate) : endDate,
+      vehicleId: rawData?.vehicleId || vehicleId,
+      vehicleNo: rawData?.vehicleNo || vehicleNo,
+      fromDate: rawData?.fromDate ? new Date(rawData.fromDate) : startDate,
+      toDate: rawData?.toDate ? new Date(rawData.toDate) : endDate,
       summary,
-      items
-    };
-  }
-
-  private getFallbackActivityDetails(
-    vehicleId: string,
-    vehicleNo: string,
-    startDate: Date,
-    endDate: Date,
-    vehicle?: Vehicle
-  ): VehicleActivityDetails {
-    const items = this.buildMockActivityItems(startDate, endDate);
-    return {
-      vehicleId,
-      vehicleNo: vehicleNo || vehicle?.vehicleNo || '',
-      fromDate: startDate,
-      toDate: endDate,
-      summary: {
-        runningTime: vehicle?.runningTime?.trim() || '3h 18m',
-        totalDistance: vehicle?.totalDistance ? `${vehicle.totalDistance} KM` : '113.9 KM',
-        stoppedTime: vehicle?.stoppedTime?.trim() || '20h 41m',
-        alertCount: items.filter(item => item.type === 'alert').length,
-        movementCount: items.filter(item => item.type === 'movement').length,
-        stoppageCount: items.filter(item => item.type === 'stoppage').length
-      },
       items
     };
   }
@@ -581,71 +620,5 @@ export class TrackingService {
       stoppedSince: '00 hrs:25 min', alertCount: 2
     }
   ];
-
-
-  private buildMockActivityItems(startDate: Date, endDate: Date): VehicleActivityItem[] {
-    const end = endDate.getTime();
-    const span = Math.max(end - startDate.getTime(), 60 * 60 * 1000);
-    const makeTime = (ratio: number) => new Date(end - span * ratio);
-
-    return [
-      {
-        id: 1,
-        type: 'movement',
-        title: 'Ran for 1 Hour 23 Mins',
-        subtitle: 'APM Chowk to Navi Mumbai route',
-        timestamp: this.formatActivityTimestamp(makeTime(0.15)),
-        duration: '1h 23m',
-        distance: '55 KM',
-        location: 'APM Chowk, Mumbai'
-      },
-      {
-        id: 2,
-        type: 'stoppage',
-        title: 'Stopped for 2 Hours 58 Mins',
-        subtitle: 'Vehicle remained inside POI',
-        timestamp: this.formatActivityTimestamp(makeTime(0.38)),
-        duration: '2h 58m',
-        location: 'Lower Parel Bridge, Mumbai'
-      },
-      {
-        id: 3,
-        type: 'alert',
-        title: 'Overspeed alert detected',
-        subtitle: 'Speed crossed 82 km/h',
-        timestamp: this.formatActivityTimestamp(makeTime(0.52)),
-        location: 'Eastern Express Highway, Mumbai'
-      },
-      {
-        id: 4,
-        type: 'movement',
-        title: 'Ran for 42 Mins',
-        subtitle: 'Short city movement',
-        timestamp: this.formatActivityTimestamp(makeTime(0.7)),
-        duration: '42m',
-        distance: '18 KM',
-        location: 'Chembur, Mumbai'
-      },
-      {
-        id: 5,
-        type: 'alert',
-        title: 'GPS offline alert',
-        subtitle: 'Device lost connectivity for 14 mins',
-        timestamp: this.formatActivityTimestamp(makeTime(0.86)),
-        location: 'Kurla West, Mumbai'
-      }
-    ];
-  }
-
-  private formatActivityTimestamp(value: Date): string {
-    return value.toLocaleString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true
-    });
-  }
-
 }
+
