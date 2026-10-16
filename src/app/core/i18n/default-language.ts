@@ -232,6 +232,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "viewTicketChat": "View Ticket Chat"
     },
     "dialogs": {
+        "confirmDisconnectScanner": "Do you also want to disconnect the scanner device?",
+        "disconnectScanner": "Disconnect Scanner",
+        "imagePreview": "Image Preview",
         "activateEmployee": "Activate Employee",
         "deactivateEmployee": "Deactivate Employee",
         "verifyTool": "Verify Tool",
@@ -415,6 +418,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "completedMaterial": "Completed Material"
     },
     "buttons": {
+        "startScanning": "Start Scanning",
+        "stopScanning": "Stop Scanning",
+        "scanSelected": "Scan Selected",
+        "markDeps": "Mark DEPS",
+        "damagePilferage": "Damage / Pilferage",
         "email": "Email",
         "call": "Call",
         "report": "Report",
@@ -1161,6 +1169,17 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectAssignedTo": "Select Assigned To"
     },
     "label": {
+        "lastScanned": "Last Scanned:",
+        "incidentType": "Incident Type",
+        "incidentNumber": "Incident Number",
+        "locationEvent": "Location / Event",
+        "reportedDate": "Reported Date",
+        "uploadImages": "Upload Images",
+        "damagePilferage": "Damage / Pilferage",
+        "cnNo": "CN No",
+        "ghuNo": "GHU No",
+        "nextLocation": "Next Location",
+        "damageRemarks": "Damage Remarks",
         "investigationDetails": "Investigation Details",
         "investigator": "Investigator",
         "investigatorName": "Investigator Name",
@@ -2932,6 +2951,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "scannerNotConnected": "Scanner is not connected. Please connect a scanner first.",
+        "ghuAlreadyScanned": "GHU is already in the Scanned list.",
+        "ghuNotFound": "GHU not found in eligible consignments.",
+        "depsImageRequired": "Please upload at least one document.",
+        "depsMarkFailed": "Failed to mark case.",
+        "scanFailed": "Failed to scan consignment(s).",
+        "selectConsignmentForDeps": "Please select a scanned consignment to mark DEPS.",
         "saveIncidentFirst": "Please save the DEPS case first before saving investigation",
         "selectIncidentFirst": "Please select an incident first",
         "cnRequired": "Consignment Note is required",
@@ -3628,6 +3654,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterRegisteredMobile": "Please enter your registered mobile number"
     },
     "info": {
+        "scannedSuccessfully": "Successfully scanned.",
+        "depsMarkedSuccessfully": "Case marked successfully.",
         "investigationSavedSuccess": "Investigation saved successfully",
         "supportsImageMax2mb": "Supports JPG, PNG (Max 2MB)",
         "loadingBidData": "Loading bid data...",
