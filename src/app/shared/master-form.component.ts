@@ -11,7 +11,9 @@ import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { MasterDetailConfigService } from './services/master-detail-config.service';
 
-export const NEW_DYNAMIC_MASTERS: string[] = ['country', 'language', 'systemLevel', 'payment-terms', 'codeType', 'HSN Code', 'role', 'financialYear', 'state', 'city'];
+export const NEW_DYNAMIC_MASTERS: string[] = ['country', 'language', 'systemLevel', 'payment-terms', 'codeType', 'HSN Code', 'role', 'financialYear', 'state', 'city',
+  'vehicleDailyKilometer', 'stock-status', 'inventory-status', 'stationary'
+];
 
 @Component({
   selector: 'app-master-form',
@@ -276,8 +278,12 @@ export class MasterFormComponent implements OnInit {
       },
       error: (err) => {
         console.error(`Error fetching master data`, err);
-        if (this.isNewDynamicMaster() && !this.initialValue) {
+        if (this.isNewDynamicMaster()) {
           this.initialValue = {};
+          const apiMessage = Array.isArray(err?.error?.message)
+            ? err.error.message.join(', ')
+            : err?.error?.message || 'Failed to fetch master details';
+          this.utilityService.showError(apiMessage);
         }
         this.showPage = true;
         this.cdr.markForCheck();

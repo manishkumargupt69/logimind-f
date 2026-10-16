@@ -157,7 +157,9 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
 
   onReset(): void {
     if (!this.form) return;
-    this.initForm();
+    this.form.reset();
+    this.builder.patchFormValues(this.form, this.initialValue || {}, this.fieldGroups);
+    this.cdr.markForCheck();
   }
 
   onSubmitDialogOpen(): void {
