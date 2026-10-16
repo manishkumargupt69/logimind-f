@@ -16,12 +16,14 @@ import { TripExecutionStatusDialogComponent } from '@/shared/components/trip-exe
 @Component({
   selector: 'app-trip-management',
   standalone: true,
-  providers: [ConfirmationService, TranslationService],
+  providers: [ConfirmationService],
   imports: [MasterListComponent, ConfirmDialogModule, CommonModule, TripExecutionStatusDialogComponent],
   templateUrl: './trip-management.component.html',
   styleUrl: './trip-management.component.scss'
 })
 export class TripManagementComponent {
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private executionService = inject(ExecutionService);
   private roleManagementService = inject(RoleManagementService);
   private destroy$ = new Subject<void>();
@@ -39,7 +41,6 @@ export class TripManagementComponent {
   showStockForm = false;
   selectedRow: any = null;
   showTripExecutionStatus = false;
-  t :any = null;
   defaultColDef = {
     resizable: true,
     editable: true,
@@ -67,13 +68,7 @@ export class TripManagementComponent {
     return this.executionService.getTrip(finalPayload);
   };
 
-  constructor(
-    private route: ActivatedRoute,
-    private translationService: TranslationService,
-    
-  ) { 
-   this.t= this.translationService.translate.bind(this.translationService);
-  }
+  constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params: any) => {

@@ -51,6 +51,6 @@ export class FreightConversionComponent implements OnInit {
 
   onConvert() {
     // Demo: just alert
-    alert('Freight conversion done!');
+    alert(this.t('freightConversion.alertDone', 'Freight conversion done!'));
   }
 }
