@@ -35,6 +35,11 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
   private _cachedPayload: any = null;
   private _lastSelectedOptionStr: string = '';
   private _cachedSelectedOption: any = null;
+  private _userSelectedOption: any = null;
+
+  onOptionSelect(option: any): void {
+    this._userSelectedOption = option;
+  }
 
   ngOnInit(): void {
     this.setupDependentWatcher();
@@ -237,8 +242,17 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       const val = this.control?.value;
       if (val !== null && val !== undefined && val !== '') {
-        if (this.initialValue && typeof this.initialValue === 'object') {
-          // 1. Direct object at field.name
+        // 1. If user selected an option from the dropdown matching current control value, use it
+        if (this._userSelectedOption) {
+          const userVal = this._userSelectedOption[this.optionValue] ?? this._userSelectedOption.id;
+          if (String(userVal) === String(val)) {
+            result = this._userSelectedOption;
+          }
+        }
+
+        // 2. Initial / prefill values from edit mode
+        if (!result && this.initialValue && typeof this.initialValue === 'object') {
+          // Direct object at field.name
           const fieldVal = this.initialValue[this.field.name];
           if (fieldVal && typeof fieldVal === 'object') {
             const objVal = fieldVal[this.optionValue] ?? fieldVal.id;
@@ -247,7 +261,7 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
             }
           }
 
-          // 2. Base name if field ends with Id (e.g. countryId -> country)
+          // Base name if field ends with Id (e.g. countryId -> country)
           if (!result && this.field.name.endsWith('Id')) {
             const baseName = this.field.name.slice(0, -2);
             const baseVal = this.initialValue[baseName];
@@ -259,7 +273,7 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
             }
           }
 
-          // 3. Option label exists on initialValue
+          // Option label exists on initialValue
           if (!result && this.initialValue[this.optionLabel] !== undefined) {
             result = {
               [this.optionValue]: val,
@@ -268,13 +282,6 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
           }
         }
 
-        // 4. Fallback: seed with current control value
-        if (!result) {
-          result = {
-            [this.optionValue]: val,
-            [this.optionLabel]: val
-          };
-        }
       }
     }
 

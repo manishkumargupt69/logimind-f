@@ -273,7 +273,7 @@ export class MasterFieldConfigService {
       case 'state': {
         return [
           {
-            group: 'Basic Information',
+            group: 'group.basicInformation',
             fields: [
               {
                 name: 'code',
@@ -350,6 +350,7 @@ export class MasterFieldConfigService {
                   endpoint: 'country/search-country',
                   optionLabel: 'nameCode',
                   optionValue: 'id',
+                  labelField: 'nameCode',
                   payload: {
                     sortBy: 'nameCode',
                     sortOrder: 'asc'
