@@ -395,7 +395,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     { key: 'createdBy', header: 'Recorded By', width: '160px', minWidth: '130px', sortable: true, filterable: true },
     { key: 'remarks', header: 'Remarks', minWidth: '140px', sortable: true, filterable: true }
   ];
-  
+
   /** Controls whether export to excel button is shown on tables in this page (default: false) */
   @Input() showTableExport = false;
 
@@ -507,17 +507,17 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   // Transhipment Modal
   @ViewChild('tripTranshipment') tripTranshipment!: TripTranshipmentComponent;
-  
+
   openTranshipmentDialog(): void {
     if (this.tripId && this.tripTranshipment) {
       this.calculateVehicleBalance();
       const balanceGhus = this.vehicleBalanceItems();
-      
+
       const segments = this.routeSegments || [];
       const lastSegment = segments.length > 0 ? segments[segments.length - 1] : null;
       const toLocation = lastSegment ? (lastSegment.location || lastSegment.segmentName || lastSegment.segmentCode || this.getRouteSegmentId(lastSegment) || '-') : null;
       const toCityId = (lastSegment as any)?.cityId || (lastSegment as any)?.locationId || this.selectedTrip?.destinationCity?.id || this.selectedTrip?.toCity?.id || null;
-      
+
       let currentTravelledDistance = 0;
       let remainingRouteSegments = [];
       let foundCurrent = false;
@@ -563,7 +563,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     const points: DynamicMapPoint[] = this.routeSegments.map((seg, idx) => {
       let lat = Number(seg.latitude ?? seg.lat ?? (seg.fromLocation as any)?.latitude ?? (seg.fromLocation as any)?.lat ?? 0);
       let lng = Number(seg.longitude ?? seg.lng ?? (seg.fromLocation as any)?.longitude ?? (seg.fromLocation as any)?.lng ?? 0);
-      
+
       return {
         id: seg.id || `seg-${idx}`,
         label: seg.location || this.getRouteSegmentName(seg),
@@ -573,13 +573,13 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         status: this.isCompletedLocation(idx) ? 'completed' : (this.isCurrentLocation(idx) ? 'current' : 'pending')
       };
     });
-    
+
     // In case no valid points were found, mock them for demo purposes so it draws something.
     if (!points.some(p => p.lat !== 0 && p.lng !== 0)) {
-       points.forEach((p, i) => {
-         p.lat = 22.0 + (Math.sin(i) * 2);
-         p.lng = 72.0 + (i * 4.0);
-       });
+      points.forEach((p, i) => {
+        p.lat = 22.0 + (Math.sin(i) * 2);
+        p.lng = 72.0 + (i * 4.0);
+      });
     }
 
     this.routeMapPoints.set(points);
@@ -773,7 +773,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
       // Group key: normalize by code or name to ensure identical GHU types merge cleanly
       const groupKey = (ghuCode || ghuName || nameCode).toLowerCase();
-      
+
       if (!map.has(groupKey)) {
         map.set(groupKey, { name: nameCode, count: 0, serials: [] });
       }
@@ -864,7 +864,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     const events: any[] = segment.operationEvents || [];
     const hasArrived = !!segment.vehicleArrivedAt || events.some((e: any) => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL');
     const hasDeparted = !!segment.vehicleDepartedAt || events.some((e: any) => e.eventType === 'DEPARTURE');
-    
+
     if (!hasArrived) {
       return this.t('label.arrive', 'Arrive');
     }
@@ -892,9 +892,9 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     }
 
     if (index < this.routeSegments.length - 1) {
-       return this.t('label.departure', 'Departure');
+      return this.t('label.departure', 'Departure');
     } else {
-       return this.t('label.completed', 'Completed');
+      return this.t('label.completed', 'Completed');
     }
   }
 
@@ -1228,7 +1228,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   private buildLocationOptions(): void {
     const segments = this.routeSegments;
-    
+
     // Find active segment index
     let activeIndex = -1;
     for (let i = 0; i < segments.length; i++) {
@@ -1265,7 +1265,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       const seg = segments[i];
       const hasDeparted = !!seg.vehicleDepartedAt || (seg.operationEvents || []).some(e => e.eventType === 'DEPARTURE');
       const hasSkipped = (seg.operationEvents || []).some(e => e.eventType === 'SKIP');
-      
+
       if (!hasDeparted && !hasSkipped) {
         // Active/In-progress location found!
         targetSegment = seg;
@@ -1296,7 +1296,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       } else if (Array.isArray(foundOpt.segment.unloadCns) && foundOpt.segment.unloadCns.length > 0) {
         this.ghuViewMode.set('UNLOAD');
       }
-      
+
       const cns = this.currentSegmentCnList;
       if (cns.length > 0) {
         this.selectedCnForRightPane.set(cns[0]);
@@ -1614,7 +1614,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   isPodButtonVisible(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
     if (!routeSegment) return false;
-    
+
     const isDelivery = this.isDeliveryLeg(routeSegment);
     const isPickupAndDelivery = this.isPickupAndDeliveryLeg(routeSegment);
 
@@ -1864,7 +1864,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     const detailsList = mode === 'LOAD' ? ((seg as any).loadCnsDetails || []) : ((seg as any).unloadCnsDetails || []);
     const cnsList = mode === 'LOAD' ? (seg.loadCns || []) : (seg.unloadCns || []);
     const sourceList = [...detailsList, ...cnsList];
-    
+
     // Combine unique CNs for the selected mode, prioritizing records with ghuDetails
     const map = new Map<string, TripExecutionConsignment>();
     sourceList.forEach(cn => {
@@ -1874,7 +1874,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       }
     });
     const cnList = Array.from(map.values());
-    
+
     const ghuRows: GhuRowItem[] = [];
 
     cnList.forEach(cn => {
@@ -1905,14 +1905,14 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   pendingGhuList = computed(() => {
     const mode = this.ghuViewMode();
-    return this.currentSegmentGhuList().filter(g => 
+    return this.currentSegmentGhuList().filter(g =>
       !this.scannedGhusSet().has(g.ghuNumber) && !this.isCnSaved(g.cnNumber, mode)
     );
   });
 
   scannedGhuList = computed(() => {
     const mode = this.ghuViewMode();
-    return this.currentSegmentGhuList().filter(g => 
+    return this.currentSegmentGhuList().filter(g =>
       this.scannedGhusSet().has(g.ghuNumber) || this.isCnSaved(g.cnNumber, mode)
     );
   });
@@ -2428,9 +2428,9 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   isBulkGhuAction(): boolean {
-    return this.selectedViewMode() === 'GHU' && 
-           (this.currentAction() === 'LOAD' || this.currentAction() === 'UNLOAD') && 
-           this.executionItems.length === 0;
+    return this.selectedViewMode() === 'GHU' &&
+      (this.currentAction() === 'LOAD' || this.currentAction() === 'UNLOAD') &&
+      this.executionItems.length === 0;
   }
 
   openBulkGhuActionDialog(actionType: 'LOAD' | 'UNLOAD'): void {
@@ -2453,7 +2453,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     this.currentGhuCnNumber.set('');
     this.availableGhusForCurrentCn.set([]);
     this.resetTripExecutionActionForm();
-    
+
     // Group scanned GHUs by cnNumber to be used during submit
     const scannedList = this.scannedGhuList().filter(g => !this.isCnSaved(g.cnNumber, actionType));
     const baseQty = scannedList.length;
@@ -2468,7 +2468,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     } else {
       this.tripExecutionActionForm.controls.bulkQty.enable();
     }
-    
+
     const cnMap = new Map<string, Set<string>>();
     scannedList.forEach(ghu => {
       if (!cnMap.has(ghu.cnNumber)) cnMap.set(ghu.cnNumber, new Set());
@@ -2607,201 +2607,201 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     this.buildTripExecutionActionForm(routeSegment, actionType, targetCnNumber);
 
     if (targetCnNumber) {
-       this.currentGhuCnNumber.set(targetCnNumber);
-       const ghus = this.availableGhusByCn.get(targetCnNumber) || [];
-       this.availableGhusForCurrentCn.set(ghus);
-       if (ghus.length > 0) {
-         this.selectedGhusByCn.set(targetCnNumber, new Set(ghus));
-       }
-       const selectedGhuSet = this.selectedGhusByCn.get(targetCnNumber) || new Set(ghus);
-       this.selectedGhuSet.set(new Set(selectedGhuSet));
+      this.currentGhuCnNumber.set(targetCnNumber);
+      const ghus = this.availableGhusByCn.get(targetCnNumber) || [];
+      this.availableGhusForCurrentCn.set(ghus);
+      if (ghus.length > 0) {
+        this.selectedGhusByCn.set(targetCnNumber, new Set(ghus));
+      }
+      const selectedGhuSet = this.selectedGhusByCn.get(targetCnNumber) || new Set(ghus);
+      this.selectedGhuSet.set(new Set(selectedGhuSet));
 
-       const cnRec = this.getConsignmentByNumber(targetCnNumber);
-       const totalPackages = cnRec ? this.getConsignmentTotalPackages(cnRec) : null;
-       const loadedQty = this.getLoadedQtyForCn(targetCnNumber);
-       const baseQty = ghus.length > 0 ? selectedGhuSet.size : (actionType === 'LOAD' ? (totalPackages || 0) : (loadedQty || 0));
-       this.currentActionBaseQty.set(baseQty);
-       this.excessGhuRows.set([]);
+      const cnRec = this.getConsignmentByNumber(targetCnNumber);
+      const totalPackages = cnRec ? this.getConsignmentTotalPackages(cnRec) : null;
+      const loadedQty = this.getLoadedQtyForCn(targetCnNumber);
+      const baseQty = ghus.length > 0 ? selectedGhuSet.size : (actionType === 'LOAD' ? (totalPackages || 0) : (loadedQty || 0));
+      this.currentActionBaseQty.set(baseQty);
+      this.excessGhuRows.set([]);
 
-       const rowIndex = this.executionItems.controls.findIndex(ctrl => ctrl.get('cnNumber')?.value === targetCnNumber);
-       if (rowIndex >= 0) {
-         const itemForm = this.executionItems.at(rowIndex);
-         if (actionType === 'LOAD') {
-           itemForm.controls.loadQty.setValue(baseQty);
-         } else if (actionType === 'UNLOAD') {
-           itemForm.controls.unloadQty.setValue(baseQty);
-         }
-       }
-     } else {
-       this.currentGhuCnNumber.set('');
-       this.availableGhusForCurrentCn.set([]);
-       this.selectedGhuSet.set(new Set());
-       this.currentActionBaseQty.set(0);
-       this.excessGhuRows.set([]);
-     }
+      const rowIndex = this.executionItems.controls.findIndex(ctrl => ctrl.get('cnNumber')?.value === targetCnNumber);
+      if (rowIndex >= 0) {
+        const itemForm = this.executionItems.at(rowIndex);
+        if (actionType === 'LOAD') {
+          itemForm.controls.loadQty.setValue(baseQty);
+        } else if (actionType === 'UNLOAD') {
+          itemForm.controls.unloadQty.setValue(baseQty);
+        }
+      }
+    } else {
+      this.currentGhuCnNumber.set('');
+      this.availableGhusForCurrentCn.set([]);
+      this.selectedGhuSet.set(new Set());
+      this.currentActionBaseQty.set(0);
+      this.excessGhuRows.set([]);
+    }
 
-     this.showTripExecutionActionDialog.set(true);
-     this.cdr.markForCheck();
-   }
+    this.showTripExecutionActionDialog.set(true);
+    this.cdr.markForCheck();
+  }
 
-   closeTripExecutionActionDialog(): void {
-     this.showTripExecutionActionDialog.set(false);
-     this.showPodUploadDialog.set(false);
-     this.currentPodUploadCnNumber.set(null);
-     this.currentGhuCnNumber.set('');
-     this.availableGhusForCurrentCn.set([]);
-     this.currentAction.set(null);
-     this.loading.set(false);
-     this.excessGhuRows.set([]);
-     this.currentActionBaseQty.set(0);
-     this.resetTripExecutionActionForm();
-     this.cdr.markForCheck();
-   }
+  closeTripExecutionActionDialog(): void {
+    this.showTripExecutionActionDialog.set(false);
+    this.showPodUploadDialog.set(false);
+    this.currentPodUploadCnNumber.set(null);
+    this.currentGhuCnNumber.set('');
+    this.availableGhusForCurrentCn.set([]);
+    this.currentAction.set(null);
+    this.loading.set(false);
+    this.excessGhuRows.set([]);
+    this.currentActionBaseQty.set(0);
+    this.resetTripExecutionActionForm();
+    this.cdr.markForCheck();
+  }
 
-   onTripExecutionActionDialogVisibleChange(visible: boolean): void {
-     if (!visible) {
-       this.closeTripExecutionActionDialog();
-       return;
-     }
-     this.showTripExecutionActionDialog.set(true);
-   }
+  onTripExecutionActionDialogVisibleChange(visible: boolean): void {
+    if (!visible) {
+      this.closeTripExecutionActionDialog();
+      return;
+    }
+    this.showTripExecutionActionDialog.set(true);
+  }
 
-   // Skip Dialog Logic
-   get upcomingLocationsForSkip(): Array<{ label: string; value: string }> {
-     const currentSeg = this.selectedSegment();
-     if (!currentSeg) return [];
-     const currentIndex = this.routeSegments.findIndex(s => this.getRouteSegmentId(s) === this.getRouteSegmentId(currentSeg));
-     if (currentIndex < 0) return [];
-     
-     // Only include locations after current, excluding the last destination
-     return this.routeSegments.slice(currentIndex + 1, -1).map((seg, idx) => {
-       const locName = seg.location || this.getRouteSegmentName(seg);
-       return {
-         label: `${currentIndex + idx + 2}. ${locName}`,
-         value: this.getRouteSegmentId(seg) || ''
-       };
-     });
-   }
+  // Skip Dialog Logic
+  get upcomingLocationsForSkip(): Array<{ label: string; value: string }> {
+    const currentSeg = this.selectedSegment();
+    if (!currentSeg) return [];
+    const currentIndex = this.routeSegments.findIndex(s => this.getRouteSegmentId(s) === this.getRouteSegmentId(currentSeg));
+    if (currentIndex < 0) return [];
 
-   openSkipDialog(routeSegment: TripRouteSegment): void {
-     this.selectedSegment.set(routeSegment);
-     this.skipForm.reset({ actionType: 'SKIP', afterLocationId: null, reason: '' });
-     this.skipForm.get('afterLocationId')?.clearValidators();
-     this.skipForm.get('afterLocationId')?.updateValueAndValidity();
-     this.showSkipDialog.set(true);
-     this.cdr.markForCheck();
-   }
+    // Only include locations after current, excluding the last destination
+    return this.routeSegments.slice(currentIndex + 1, -1).map((seg, idx) => {
+      const locName = seg.location || this.getRouteSegmentName(seg);
+      return {
+        label: `${currentIndex + idx + 2}. ${locName}`,
+        value: this.getRouteSegmentId(seg) || ''
+      };
+    });
+  }
 
-   closeSkipDialog(): void {
-     this.showSkipDialog.set(false);
-     this.cdr.markForCheck();
-   }
+  openSkipDialog(routeSegment: TripRouteSegment): void {
+    this.selectedSegment.set(routeSegment);
+    this.skipForm.reset({ actionType: 'SKIP', afterLocationId: null, reason: '' });
+    this.skipForm.get('afterLocationId')?.clearValidators();
+    this.skipForm.get('afterLocationId')?.updateValueAndValidity();
+    this.showSkipDialog.set(true);
+    this.cdr.markForCheck();
+  }
 
-   onSkipActionTypeChange(actionType: string): void {
-     if (actionType === 'RESCHEDULE') {
-       this.skipForm.get('afterLocationId')?.setValidators([Validators.required]);
-     } else {
-       this.skipForm.get('afterLocationId')?.clearValidators();
-       this.skipForm.get('afterLocationId')?.setValue(null);
-     }
-     this.skipForm.get('afterLocationId')?.updateValueAndValidity();
-   }
+  closeSkipDialog(): void {
+    this.showSkipDialog.set(false);
+    this.cdr.markForCheck();
+  }
 
-   submitSkipAction(): void {
-     if (this.skipForm.invalid) {
-       this.skipForm.markAllAsTouched();
-       return;
-     }
+  onSkipActionTypeChange(actionType: string): void {
+    if (actionType === 'RESCHEDULE') {
+      this.skipForm.get('afterLocationId')?.setValidators([Validators.required]);
+    } else {
+      this.skipForm.get('afterLocationId')?.clearValidators();
+      this.skipForm.get('afterLocationId')?.setValue(null);
+    }
+    this.skipForm.get('afterLocationId')?.updateValueAndValidity();
+  }
 
-     const val = this.skipForm.value;
-     const currentSeg = this.selectedSegment();
-     if (!currentSeg) return;
+  submitSkipAction(): void {
+    if (this.skipForm.invalid) {
+      this.skipForm.markAllAsTouched();
+      return;
+    }
 
-     const payload: any = {
-       tripId: this.selectedTrip?.id,
-       routeSegmentId: this.getRouteSegmentId(currentSeg),
-       eventType: val.actionType,
-       data: {
-         reason: val.reason
-       }
-     };
+    const val = this.skipForm.value;
+    const currentSeg = this.selectedSegment();
+    if (!currentSeg) return;
 
-     if (val.actionType === 'RESCHEDULE' && val.afterLocationId) {
-       const currentIds = this.routeSegments.map(s => this.getRouteSegmentId(s) || '');
-       const currentId = this.getRouteSegmentId(currentSeg) || '';
-       
-       const newSequence = currentIds.filter(id => id !== currentId);
-        const insertIndex = newSequence.findIndex(id => id === (val.afterLocationId as unknown as string));
-       
-       if (insertIndex >= 0) {
-         newSequence.splice(insertIndex + 1, 0, currentId);
+    const payload: any = {
+      tripId: this.selectedTrip?.id,
+      routeSegmentId: this.getRouteSegmentId(currentSeg),
+      eventType: val.actionType,
+      data: {
+        reason: val.reason
+      }
+    };
 
-         // Validate Load/Unload sequence
-         const seqMap = new Map<string, number>();
-         newSequence.forEach((id, index) => seqMap.set(id, index));
-         
-         const cnTrack = new Map<string, { loadIndex?: number, unloadIndex?: number }>();
-         for (const seg of this.routeSegments) {
-           const segId = this.getRouteSegmentId(seg);
-           if (!segId || !seqMap.has(segId)) continue;
-           
-           const index = seqMap.get(segId)!;
-           
-           if (seg.loadCns) {
-             for (const cn of seg.loadCns) {
-               const cnNum = this.getConsignmentNumber(cn);
-               if (!cnTrack.has(cnNum)) cnTrack.set(cnNum, {});
-               cnTrack.get(cnNum)!.loadIndex = index;
-             }
-           }
-           if (seg.unloadCns) {
-             for (const cn of seg.unloadCns) {
-               const cnNum = this.getConsignmentNumber(cn);
-               if (!cnTrack.has(cnNum)) cnTrack.set(cnNum, {});
-               cnTrack.get(cnNum)!.unloadIndex = index;
-             }
-           }
-         }
-         
-         for (const [cnNum, indices] of cnTrack.entries()) {
-           if (indices.loadIndex !== undefined && indices.unloadIndex !== undefined) {
-             if (indices.unloadIndex < indices.loadIndex) {
-               this.utilityService.showWarn(`Cannot reschedule: Consignment ${cnNum} would be unloaded before it is loaded.`);
-               return; // Block submission
-             }
-           }
-         }
+    if (val.actionType === 'RESCHEDULE' && val.afterLocationId) {
+      const currentIds = this.routeSegments.map(s => this.getRouteSegmentId(s) || '');
+      const currentId = this.getRouteSegmentId(currentSeg) || '';
 
-         payload.data.sequence = newSequence;
-       }
-     }
+      const newSequence = currentIds.filter(id => id !== currentId);
+      const insertIndex = newSequence.findIndex(id => id === (val.afterLocationId as unknown as string));
 
-     this.loading.set(true);
-     this.executionService.saveTripExecution(payload).pipe(
-       finalize(() => {
-         this.loading.set(false);
-         this.cdr.markForCheck();
-       })
-     ).subscribe({
-       next: () => {
-         this.closeSkipDialog();
-         // We can use refreshTripDetails directly
-         if (this.tripId) {
-           this.fetchTripDetails(this.tripId);
-         }
-       },
-       error: (err: any) => {
-         this.utilityService.showError(err?.error?.message || this.t('errorMessages.tripExecutionSaveFailed', 'Trip execution action failed'));
-       }
-     });
-   }
+      if (insertIndex >= 0) {
+        newSequence.splice(insertIndex + 1, 0, currentId);
 
-   get tripExecutionActionDialogHeader(): string {
-     const config = this.currentActionConfig;
-     let base = config ? this.t(config.titleKey, config.titleFallback) : '';
-     base = base.replace(/^Record\s+/i, '');
-     return this.currentGhuCnNumber() ? `${base} - ${this.currentGhuCnNumber()}` : base;
-   }
+        // Validate Load/Unload sequence
+        const seqMap = new Map<string, number>();
+        newSequence.forEach((id, index) => seqMap.set(id, index));
+
+        const cnTrack = new Map<string, { loadIndex?: number, unloadIndex?: number }>();
+        for (const seg of this.routeSegments) {
+          const segId = this.getRouteSegmentId(seg);
+          if (!segId || !seqMap.has(segId)) continue;
+
+          const index = seqMap.get(segId)!;
+
+          if (seg.loadCns) {
+            for (const cn of seg.loadCns) {
+              const cnNum = this.getConsignmentNumber(cn);
+              if (!cnTrack.has(cnNum)) cnTrack.set(cnNum, {});
+              cnTrack.get(cnNum)!.loadIndex = index;
+            }
+          }
+          if (seg.unloadCns) {
+            for (const cn of seg.unloadCns) {
+              const cnNum = this.getConsignmentNumber(cn);
+              if (!cnTrack.has(cnNum)) cnTrack.set(cnNum, {});
+              cnTrack.get(cnNum)!.unloadIndex = index;
+            }
+          }
+        }
+
+        for (const [cnNum, indices] of cnTrack.entries()) {
+          if (indices.loadIndex !== undefined && indices.unloadIndex !== undefined) {
+            if (indices.unloadIndex < indices.loadIndex) {
+              this.utilityService.showWarn(`Cannot reschedule: Consignment ${cnNum} would be unloaded before it is loaded.`);
+              return; // Block submission
+            }
+          }
+        }
+
+        payload.data.sequence = newSequence;
+      }
+    }
+
+    this.loading.set(true);
+    this.executionService.saveTripExecution(payload).pipe(
+      finalize(() => {
+        this.loading.set(false);
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: () => {
+        this.closeSkipDialog();
+        // We can use refreshTripDetails directly
+        if (this.tripId) {
+          this.fetchTripDetails(this.tripId);
+        }
+      },
+      error: (err: any) => {
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.tripExecutionSaveFailed', 'Trip execution action failed'));
+      }
+    });
+  }
+
+  get tripExecutionActionDialogHeader(): string {
+    const config = this.currentActionConfig;
+    let base = config ? this.t(config.titleKey, config.titleFallback) : '';
+    base = base.replace(/^Record\s+/i, '');
+    return this.currentGhuCnNumber() ? `${base} - ${this.currentGhuCnNumber()}` : base;
+  }
 
   get currentActionConfig(): TripExecutionActionConfig | null {
     const actionType = this.currentAction();
@@ -2821,7 +2821,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       const alreadySaved = !!existingEvent;
       if (existingEvent?.remarks) this.tripExecutionActionForm.controls.remarks.setValue(existingEvent.remarks);
       this.tripExecutionActionForm.controls.eventDateTime.setValidators([Validators.required]);
-      
+
       if (actionType === 'DEPARTURE') {
         const events = (routeSegment as any).operationEvents || [];
         const hasLoadOrUnload = events.some((e: any) => e.eventType === 'LOAD' || e.eventType === 'UNLOAD');
@@ -3288,7 +3288,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     this.depsRemark.set('');
     this.depsImages.set([]);
 
-    
+
     this.damageDialogData = {
       damageRemark: '',
       damageType: '',
@@ -3413,7 +3413,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     const cnNumber = this.selectedCnForDamage();
     const ghu = this.selectedGhuForDamage();
     const type = this.depsType();
-    
+
     if (!cnNumber || !ghu) return;
 
     if (!this.damageDialogData.damageRemark || !this.damageDialogData.damageType || !this.damageDialogData.damageSeverity || !this.damageDialogData.incidentDateTime) {
@@ -4023,10 +4023,10 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
           let qtyForThisCn = ghuSet.size + excessRows.length;
           if (index === cnsCount) {
-             qtyForThisCn = Math.max(0, remainingQty);
+            qtyForThisCn = Math.max(0, remainingQty);
           } else {
-             qtyForThisCn = Math.min(qtyForThisCn, Math.max(0, remainingQty));
-             remainingQty -= qtyForThisCn;
+            qtyForThisCn = Math.min(qtyForThisCn, Math.max(0, remainingQty));
+            remainingQty -= qtyForThisCn;
           }
 
           payload.push({
@@ -4129,10 +4129,10 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
         let qtyForThisCn = ghuSet.size + excessRows.length;
         if (index === cnsCount) {
-           qtyForThisCn = Math.max(0, remainingQty);
+          qtyForThisCn = Math.max(0, remainingQty);
         } else {
-           qtyForThisCn = Math.min(qtyForThisCn, Math.max(0, remainingQty));
-           remainingQty -= qtyForThisCn;
+          qtyForThisCn = Math.min(qtyForThisCn, Math.max(0, remainingQty));
+          remainingQty -= qtyForThisCn;
         }
 
         payload.push({
@@ -4266,9 +4266,9 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  onPodFilePreview(_file: UploadedFile): void {}
-  onPodFileDownload(_file: UploadedFile): void {}
-  onPodFileDelete(_fileId: string): void {}
+  onPodFilePreview(_file: UploadedFile): void { }
+  onPodFileDownload(_file: UploadedFile): void { }
+  onPodFileDelete(_fileId: string): void { }
 
   getCurrentPodFiles(): UploadedFile[] {
     const cnNumber = this.currentPodUploadCnNumber();
@@ -4401,7 +4401,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       this.isScanningActive.set(false);
       this.scannerStatus.set('Stopped');
       this.cdr.markForCheck();
-      
+
       if (this.isScannerAttached()) {
         this.confirmationService.confirm({
           message: this.t('dialogs.confirmDisconnectScanner', 'Do you also want to disconnect the scanner device?'),
@@ -4453,7 +4453,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     if (input) {
       const mode = this.ghuViewMode();
       const exists = this.currentSegmentGhuList().find(g => g.ghuNumber === input || g.ghuName === input);
-      
+
       if (exists) {
         if (this.isCnSaved(exists.cnNumber, mode)) {
           this.utilityService.showWarn(this.t('errorMessages.ghuAlreadySaved', `GHU ${input} is already saved for this action.`));
@@ -4465,7 +4465,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
           this.scannedGhusSet.set(scanned);
           this.lastScannedGhu.set(exists.ghuNumber);
           this.activeGhuTab.set('SCANNED');
-          
+
           const pending = new Set(this.selectedPendingGhus());
           if (pending.has(exists.ghuNumber)) {
             pending.delete(exists.ghuNumber);
