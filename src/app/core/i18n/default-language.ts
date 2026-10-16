@@ -251,6 +251,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "removeItem": "Remove Item"
     },
     "dialogs": {
+        "confirmDisconnectScanner": "Do you also want to disconnect the scanner device?",
+        "disconnectScanner": "Disconnect Scanner",
+        "imagePreview": "Image Preview",
         "discardChanges": "Discard Changes",
         "discardChangesConfirm": "Are you sure you want to discard your edits and restore the original payload?",
         "confirmResubmit": "Confirm Resubmit",
@@ -262,7 +265,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         'detachVehicle': 'Detach Vehicle',
         'attachVehicle': 'Attach Vehicle',
         "complaintWorkItemMaterialWarning": "If any Materials have been added to this work item. Please remove the related materials after deleting this work item.",
-        "suffixGcWarning": "Suffix GC will be created. Do you want to proceed or cancel?",
+        "suffixGcWarning": "Suffix will be created. Do you want to proceed or cancel?",
         "confirmFieldChange": "Confirm Change",
         "vehicleChangeWarning": "Changing the Vehicle will reset: Driver Details, KM Reading, Trip Sheet, Driver Complaints, Work List, Mechanics, and ORM data. This cannot be undone. Continue?",
         "vehicleInDateChangeWarning": "Changing the Vehicle-In Date will recalculate Preventive Maintenance due statuses (date-based overdue). Continue?",
@@ -458,6 +461,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tabVisibilityRules": "Tab Visibility Rules"
     },
     "buttons": {
+        "startScanning": "Start Scanning",
+        "stopScanning": "Stop Scanning",
+        "scanSelected": "Scan Selected",
+        "markDeps": "Mark DEPS",
+        "damagePilferage": "Damage / Pilferage",
         "resubmit": "Resubmit",
         "discard": "Discard",
         "resubmitPayload": "Resubmit Payload",
@@ -1230,9 +1238,21 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectOperator": "Select Operator",
         "selectValue": "Select Value",
         "select": "Select",
-        "enterCommaSeparated": "Type items separated by comma (,)..."
+        "enterCommaSeparated": "Type items separated by comma (,)...",
+        "selectTripPlannedStartDate": "Select Trip Planned Start Date"
     },
     "label": {
+        "lastScanned": "Last Scanned:",
+        "incidentType": "Incident Type",
+        "incidentNumber": "Incident Number",
+        "locationEvent": "Location / Event",
+        "reportedDate": "Reported Date",
+        "uploadImages": "Upload Images",
+        "damagePilferage": "Damage / Pilferage",
+        "cnNo": "CN No",
+        "ghuNo": "GHU No",
+        "nextLocation": "Next Location",
+        "damageRemarks": "Damage Remarks",
         "standardTemp": "Standard Temp",
         "standardTempForm": "Standard Temp Form",
         "apiDocs": "API Docs",
@@ -3047,6 +3067,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "scannerNotConnected": "Scanner is not connected. Please connect a scanner first.",
+        "ghuAlreadyScanned": "GHU is already in the Scanned list.",
+        "ghuNotFound": "GHU not found in eligible consignments.",
+        "depsImageRequired": "Please upload at least one document.",
+        "depsMarkFailed": "Failed to mark case.",
+        "scanFailed": "Failed to scan consignment(s).",
+        "selectConsignmentForDeps": "Please select a scanned consignment to mark DEPS.",
         "saveIncidentFirst": "Please save the DEPS case first before saving investigation",
         "selectIncidentFirst": "Please select an incident first",
         "cnRequired": "Consignment Note is required",
@@ -3129,6 +3156,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "reasonRequired": "Please enter a reason",
         "startDateRequired": "Please select start date",
         "endDateRequired": "Please select end date",
+        "tripPlannedStartDateRequired": "Trip Planned Start Date is required",
         "startTripFailed": "Start trip failed",
         "endTripFailed": "End trip failed",
         "cancelTripFailed": "Cancel failed",
@@ -3744,6 +3772,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterRegisteredMobile": "Please enter your registered mobile number"
     },
     "info": {
+        "scannedSuccessfully": "Successfully scanned.",
+        "depsMarkedSuccessfully": "Case marked successfully.",
         "investigationSavedSuccess": "Investigation saved successfully",
         "supportsImageMax2mb": "Supports JPG, PNG (Max 2MB)",
         "loadingBidData": "Loading bid data...",
