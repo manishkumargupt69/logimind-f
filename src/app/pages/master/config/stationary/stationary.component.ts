@@ -61,7 +61,33 @@ export class StationaryComponent implements OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.config_Service.getStationaries(payload);
+  exportFn = (payload: any) => {
+    const finalPayload = this.buildPayload(payload);
+    return this.config_Service.getStationaries(finalPayload);
+  };
+
+  buildPayload(extra: any = {}) {
+    return {
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : {}),
+      ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : {}),
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra,
+      include: {
+        bookType: { select: { codeValue: true } },
+        bookFor: { select: { codeValue: true } },
+        nature: { select: { codeValue: true } },
+        status: { select: { codeValue: true } },
+        party: true,
+        vendor: { select: { nameCode: true } },
+        customer: { select: { nameCode: true } },
+        branch: { select: { nameCode: true } },
+        ...(extra?.include || {})
+      }
+    };
+  }
   constructor(private route: ActivatedRoute) { }
 
   ngOnInit(): void {
@@ -97,25 +123,7 @@ export class StationaryComponent implements OnDestroy {
   }
 
   getData(payload: any) {
-    const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      include: {
-        bookType: { select: { codeValue: true } },
-        bookFor: { select: { codeValue: true } },
-        nature: { select: { codeValue: true } },
-        status: { select: { codeValue: true } },
-        party: true,
-        vendor: { select: { nameCode: true } },
-        customer: { select: { nameCode: true } }
-      }
-    };
-
-    this.config_Service.getStationaries(apiPayload).subscribe(response => {
+    this.config_Service.getStationaries(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
       this.totalItems = response?.data?.totalRecords || 0;
     });
@@ -144,6 +152,22 @@ export class StationaryComponent implements OnDestroy {
         master: 'stationary',
         initialValue: selected,
         returnUrl: this.router.url
+      }
+    });
+  }
+
+  viewData(row: any) {
+    if (!row) {
+      this.getData(this.lastPayload);
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/master/config/stationary/stationary-form'], {
+      info: {
+        master: 'stationary',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
       }
     });
   }

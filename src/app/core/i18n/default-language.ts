@@ -265,7 +265,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         'detachVehicle': 'Detach Vehicle',
         'attachVehicle': 'Attach Vehicle',
         "complaintWorkItemMaterialWarning": "If any Materials have been added to this work item. Please remove the related materials after deleting this work item.",
-        "suffixGcWarning": "Suffix GC will be created. Do you want to proceed or cancel?",
+        "suffixGcWarning": "Suffix will be created. Do you want to proceed or cancel?",
         "confirmFieldChange": "Confirm Change",
         "vehicleChangeWarning": "Changing the Vehicle will reset: Driver Details, KM Reading, Trip Sheet, Driver Complaints, Work List, Mechanics, and ORM data. This cannot be undone. Continue?",
         "vehicleInDateChangeWarning": "Changing the Vehicle-In Date will recalculate Preventive Maintenance due statuses (date-based overdue). Continue?",
