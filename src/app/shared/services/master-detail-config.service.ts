@@ -1,13 +1,20 @@
 import { Injectable } from '@angular/core';
 import {
+  CITY_ENDPOINTS,
   COUNTRY_ENDPOINTS,
   DRIVER_COUNSELLING_ENDPOINTS,
   FINANCIAL_YEAR,
   HSN_CODE_ENDPOINTS,
+  INVENTORY_STATUS_ENDPOINTS,
   LANGUAGE_ENDPOINTS,
   PAYMENT_TERMS_ENDPOINTS,
+  QUICK_CODE_ENDPOINTS,
   ROLE_ENDPOINTS,
+  STATE_ENDPOINTS,
+  STATIONARY_ENDPOINTS,
+  STOCK_STATUS_ENDPOINTS,
   SYSTEM_LEVEL_ENDPOINTS,
+  VEHICLE_DAILY_KILOMETER_ENDPOINTS,
 } from '@/apiEndPoint';
 
 export interface MasterDetailConfig {
@@ -23,6 +30,38 @@ export class MasterDetailConfigService {
   private readonly configMap: Record<string, MasterDetailConfig> = {
     'country': {
       endpoint: COUNTRY_ENDPOINTS.GET_DETAIL
+    },
+    'state': {
+      endpoint: STATE_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          country: {
+            select: {
+              id: true,
+              nameCode: true
+            }
+          }
+        }
+      }
+    },
+    'city': {
+      endpoint: CITY_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          country: {
+            select: {
+              id: true,
+              nameCode: true
+            }
+          },
+          state: {
+            select: {
+              id: true,
+              nameCode: true
+            }
+          }
+        }
+      }
     },
     'role': {
       endpoint: ROLE_ENDPOINTS.GET_DETAIL
@@ -517,6 +556,33 @@ export class MasterDetailConfigService {
     },
     'HSN Code': {
       endpoint: HSN_CODE_ENDPOINTS.GET_DETAIL
+    },
+    'vehicleDailyKilometer': {
+      endpoint: VEHICLE_DAILY_KILOMETER_ENDPOINTS.GET_DETAIL
+    },
+    'stock-status': {
+      endpoint: STOCK_STATUS_ENDPOINTS.GET_DETAIL
+    },
+    'inventory-status': {
+      endpoint: INVENTORY_STATUS_ENDPOINTS.GET_DETAIL
+    },
+    'stationary': {
+      endpoint: STATIONARY_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          bookType: { select: { codeValue: true } },
+          bookFor: { select: { codeValue: true } },
+          nature: { select: { codeValue: true } },
+          status: { select: { codeValue: true } },
+          party: { select: { name: true } },
+          vendor: { select: { nameCode: true } },
+          customer: { select: { nameCode: true } },
+          branch: { select: { nameCode: true } }
+        }
+      }
+    },
+    'quickCode': {
+      endpoint: QUICK_CODE_ENDPOINTS.GET_DETAIL
     }
   };
 

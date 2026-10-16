@@ -123,11 +123,15 @@
         </div>
 
         <div class="form-field">
-          <label for="tripPlanStartDate">{{ t('label.tripPlannedStartDate', 'Trip Planned Start Date') }}</label>
+          <label for="tripPlanStartDate">{{ t('label.tripPlannedStartDate', 'Trip Planned Start Date') }}<span class="required">*</span></label>
           <p-datepicker id="tripPlanStartDate" formControlName="tripPlanStartDate" [showTime]="true" [hourFormat]="'12'"
             [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy" appendTo="body" class="w-full"
             [placeholder]="t('placeholder.selectTripPlannedStartDate', 'Select Trip Planned Start Date')">
           </p-datepicker>
+          <div class="error-message"
+            *ngIf="hubLoadingForm.get('tripPlanStartDate')?.invalid && (hubLoadingForm.get('tripPlanStartDate')?.touched || hubLoadingForm.get('tripPlanStartDate')?.dirty)">
+            {{ t('errorMessages.tripPlannedStartDateRequired', 'Trip Planned Start Date is required') }}
+          </div>
         </div>
 
         <!-- Inline Toggle Button aligned to the far right on the last row -->
@@ -666,7 +670,7 @@
       <!-- Right side: Save button -->
       <div class="flex items-center justify-end w-full md:w-auto gap-2">
         <button pButton type="button"
-          [disabled]="hubLoadingForm.invalid || !plannedJobs.length || isRouteLoading || !routeSegments.length"
+          [disabled]="!plannedJobs.length || isRouteLoading || !routeSegments.length"
           (click)="onFormSubmit()"
           [label]="isEditMode ? (t('buttons.updatePlanning', 'Update planning')) : (t('buttons.savePlanning', 'Save planning'))"
           icon="pi pi-save" class="p-button-primary p-button-sm w-full md:w-auto justify-center"></button>

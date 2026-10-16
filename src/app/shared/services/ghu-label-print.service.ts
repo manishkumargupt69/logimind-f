@@ -58,7 +58,7 @@ export class GhuLabelPrintService {
     `;
 
     let companyName = 'COMPANY NAME';
-    let logoSrc = '/images/APML_Logo.jpg';
+    let logoSrc = '/images/JIVONEX_ICON.jpeg';
     try {
        const userStr = sessionStorage.getItem('userData') || localStorage.getItem('userData');
        if (userStr) {
@@ -225,7 +225,7 @@ export class GhuLabelPrintService {
     `;
 
     let companyName = 'COMPANY NAME';
-    let logoSrc = '/images/APML_Logo.jpg';
+    let logoSrc = '/images/JIVONEX_ICON.jpeg';
     try {
        const userStr = sessionStorage.getItem('userData') || localStorage.getItem('userData');
        if (userStr) {

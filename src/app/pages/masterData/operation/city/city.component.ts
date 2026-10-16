@@ -144,10 +144,10 @@ export class CityComponent implements OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       include: {
         country: {
-          select: { nameCode: true }
+          select: { nameCode: true, id: true }
         },
         state: {
-          select: { nameCode: true }
+          select: { nameCode: true, id: true }
         }
       },
       ...extra
