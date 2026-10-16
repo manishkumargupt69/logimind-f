@@ -406,15 +406,19 @@ export class TripExecutionComponent implements OnInit {
     damageSeverity: 'Minor'
   };
 
-  damageTypeOptions = [
-    { label: 'Package', value: 'Package' },
-    { label: 'CN', value: 'CN' }
-  ];
+  get damageTypeOptions() {
+    return [
+      { label: this.t('label.package', 'Package'), value: 'Package' },
+      { label: this.t('label.cn', 'CN'), value: 'CN' }
+    ];
+  }
 
-  damageSeverityOptions = [
-    { label: 'Minor', value: 'Minor' },
-    { label: 'Major', value: 'Major' }
-  ];
+  get damageSeverityOptions() {
+    return [
+      { label: this.t('label.minor', 'Minor'), value: 'Minor' },
+      { label: this.t('label.major', 'Major'), value: 'Major' }
+    ];
+  }
 
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
