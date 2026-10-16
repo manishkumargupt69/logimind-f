@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators, AbstractControl } from '@angular/forms';
 import { FORM_FIELD_LABELS } from '@/shared/constant-data';
 import { CommonModule } from '@angular/common';
@@ -11,6 +11,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { ToastModule } from 'primeng/toast';
 import { Router, ActivatedRoute } from '@angular/router';
 import { MessageService } from 'primeng/api';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
 
 // ── Tab definitions (all 9 stepper steps) ────────────────────────────────────
@@ -51,6 +52,9 @@ export const FORM_TAB_LABELS: Record<string, Record<string, string>> = {
 export class ConfigFormComponent implements OnInit {
   @Input() initialConfig: any;
 
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
+
   isEditMode = false;
   returnUrl  = '/operations/config-list';
 
@@ -72,10 +76,12 @@ export class ConfigFormComponent implements OnInit {
   ];
 
   /** Shown as a top-level dropdown — only one type at a time */
-  configTypeOptions = [
-    { label: 'Field Visibility Rule', value: 'field', icon: 'pi pi-th-large'         },
-    { label: 'Tab Visibility Rule',   value: 'tab',   icon: 'pi pi-window-maximize'  },
-  ];
+  get configTypeOptions() {
+    return [
+      { label: this.t('label.fieldVisibilityRule', 'Field Visibility Rule'), value: 'field', icon: 'pi pi-th-large' },
+      { label: this.t('label.tabVisibilityRule', 'Tab Visibility Rule'),   value: 'tab',   icon: 'pi pi-window-maximize' },
+    ];
+  }
 
   operatorOptions = [
     { label: 'AND', value: 'AND' },
@@ -288,7 +294,7 @@ export class ConfigFormComponent implements OnInit {
   saveConfig(): void {
     this.configForm.markAllAsTouched();
     if (this.configForm.invalid) {
-      this.messageService.add({ severity: 'warn', summary: 'Validation', detail: 'Please fill all required fields.' });
+      this.messageService.add({ severity: 'warn', summary: this.t('common.validation', 'Validation'), detail: this.t('errorMessages.fillRequiredFields', 'Please fill all required fields') });
       return;
     }
 
@@ -313,7 +319,7 @@ export class ConfigFormComponent implements OnInit {
     const editConfig = window.history.state?.initialConfig ?? this.initialConfig;
 
     const onSuccess = (detail: string) => {
-      this.messageService.add({ severity: 'success', summary: 'Success', detail });
+      this.messageService.add({ severity: 'success', summary: this.t('common.success', 'Success'), detail });
       this.router.navigate([this.returnUrl]);
     };
     
@@ -323,10 +329,10 @@ export class ConfigFormComponent implements OnInit {
 
     if (editConfig?.id) {
       this.masterDataService.updateConfigFormList(payload, editConfig.id)
-        .subscribe({ next: () => onSuccess('Configuration updated successfully.'), error: onError });
+        .subscribe({ next: () => onSuccess(this.t('errorMessages.configurationUpdatedSuccess', 'Configuration updated successfully.')), error: onError });
     } else {
       this.masterDataService.getDynamicFormConfig(payload)
-        .subscribe({ next: () => onSuccess('Configuration saved successfully.'), error: onError });
+        .subscribe({ next: () => onSuccess(this.t('errorMessages.configurationSavedSuccess', 'Configuration saved successfully.')), error: onError });
     }
   }
 
