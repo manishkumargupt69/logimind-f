@@ -164,6 +164,7 @@ export class GhuLabelsDialogComponent implements OnInit, OnChanges, OnDestroy {
     showPrintPreview = false;
     rawPrintHtml = '';
     
+    showLabelSelectionPopup: boolean = false;
     showPrintSelection = false;
     printSerialsList: {serial: string, selected: boolean}[] = [];
     selectAllPrint = true;
@@ -470,7 +471,11 @@ export class GhuLabelsDialogComponent implements OnInit, OnChanges, OnDestroy {
         if (serials.length > 0) {
             this.printSerialsList = serials.map(s => ({ serial: s, selected: true }));
             this.selectAllPrint = true;
-            this.showPrintSelection = true;
+            if (this.showLabelSelectionPopup) {
+                this.showPrintSelection = true;
+            } else {
+                this.confirmPrint();
+            }
         }
     }
 

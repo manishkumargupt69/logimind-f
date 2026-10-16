@@ -1328,26 +1328,37 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     row.mapped.totalPrice = row.mapped.quantity * row.mapped.unitPrice;
   }
 
+  isServiceStartDateEditable(index: number = 0): boolean {
+    return !this.isReadOnly && index === 0 && this.showStartDateEndDatepicker(index);
+  }
+
   createServiceFormGroup(obj: any): FormGroup {
     return this.fb.group({
       serviceId: [obj.serviceId, Validators.required],
       subServiceId: [obj.subServiceId, Validators.required],
       bookingServiceJob: [obj.bookingServiceJob, Validators.required],
       isReadOnly: [obj.isReadOnly, Validators.required],
-      startDate: [obj.startDate],
-      endDate: [obj.endDate]
+      startDate: [obj?.startDate ? new Date(obj.startDate) : null],
+      endDate: [obj?.endDate ? new Date(obj.endDate) : null]
     });
   }
 
   addBookingService(obj?: any): void {
+    const idx = this.bookingServiceArray ? this.bookingServiceArray.length : 0;
+    const isEditable = this.isServiceStartDateEditable(idx);
+    const pickupDate = this.bookingForm?.get('pickupDateTime')?.value;
+    const hasStartDate = obj?.startDate !== undefined && obj?.startDate !== null && obj?.startDate !== '';
+    const initialStartDate = hasStartDate
+      ? new Date(obj.startDate)
+      : (isEditable && pickupDate ? new Date(pickupDate) : null);
     let sObj = {
       serviceId: obj?.serviceId || null,
       subServiceId: obj?.subServiceId || null,
       bookingServiceJob: obj?.bookingServiceJob || [],
       isReadOnly: obj?.isReadOnly || false,
-      startDate: obj?.startDate || null,
-      endDate: obj?.endDate || null
-    }
+      startDate: initialStartDate,
+      endDate: obj?.endDate ? new Date(obj.endDate) : null
+    };
     this.bookingServiceArray.push(this.createServiceFormGroup(sObj));
   }
 
@@ -1607,23 +1618,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   showStartDateEndDatepicker(index: number): boolean {
-    if (index === 0) {
-      if (this.bookingServiceArray.value.length > 1) {
-        let hasOtherItemsWithDates = false;
-        hasOtherItemsWithDates = this.bookingServiceArray.controls
-          .filter((_, idx) => idx !== 0) // Exclude current index
-          .some(control => {
-            const startDate = control.get('startDate')?.value;
-            const endDate = control.get('endDate')?.value;
-            return (startDate && startDate !== '') || (endDate && endDate !== '') || false;
-          });
-        return hasOtherItemsWithDates ? false : true; // Disable if other items have dates
-      } else {
-        return true;
-      }
-    } else {
-      return false;
-    }
+    return index === 0;
   }
 
 
@@ -1656,6 +1651,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   };
 
   
+  showLabelSelectionPopup: boolean = false;
   showPrintAllSelection = false;
   printAllSerialsList: { ghuName: string, serial: string, selected: boolean, printData: any }[] = [];
   selectAllPrintAll = true;
@@ -1705,7 +1701,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     if (this.printAllSerialsList.length > 0) {
         this.selectAllPrintAll = true;
-        this.showPrintAllSelection = true;
+        if (this.showLabelSelectionPopup) {
+            this.showPrintAllSelection = true;
+        } else {
+            this.confirmPrintAll();
+        }
     } else {
         this.utilityService.showWarn('No labels found to print.');
     }
@@ -2735,13 +2735,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         const bookingServiceList = mockBookingData['BookingService'] || [];
         this.bookingServiceArray.clear();
         bookingServiceList.forEach((item: any) => {
+          const hasStartDate = item.startDate !== undefined && item.startDate !== null && item.startDate !== '';
           const obj = {
             ...item,
-            startDate: item.startDate ? new Date(item.startDate) : null,
+            startDate: hasStartDate ? new Date(item.startDate) : null,
             endDate: item.endDate ? new Date(item.endDate) : null,
             bookingServiceJob: item.bookingServiceJob.map((job: any) => job.jobId) || [],
             isReadOnly: item.isReadOnly || false
-          }
+          };
           this.addBookingService(obj);
         });
 
@@ -3055,6 +3056,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       this.updateBillingPartyValidator();
       this.bookingForm.get('dropByConsignor')?.valueChanges.subscribe(() => {
         this.updateBillingPartyValidator();
+      });
+      this.bookingForm.get('pickupDateTime')?.valueChanges.subscribe((pDate) => {
+        if (pDate) {
+          this.syncBookingServiceStartDateWithPickupDate(pDate);
+        }
       });
 
 
@@ -4276,7 +4282,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
-      1: ['bookingRequestId', 'customerPRRef', 'gcDate', 'gcTypeId', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'dropByConsignor', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight', 'loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'vehicleTypeId', 'bookingBranchId'],
+      1: ['bookingRequestId', 'customerPRRef', 'gcDate', 'gcTypeId', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'vehicleTypeId', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'dropByConsignor', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight', 'loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
       2: ['shipmentDetails'], // Goods info - handled through array
       3: ['Charge'], // Charges - handled through array
       4: ['instructions'], // Instructions - handled through array
@@ -5241,6 +5247,22 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   onPickupDateSelect(event: any): void {
     this.patchEDDFromPickupDateTime();
+    this.syncBookingServiceStartDateWithPickupDate(event);
+  }
+
+  syncBookingServiceStartDateWithPickupDate(pickupDate?: any): void {
+    if (this.isReadOnly) return;
+    const pDate = pickupDate || this.bookingForm?.get('pickupDateTime')?.value;
+    if (!pDate || !this.bookingServiceArray) return;
+    this.bookingServiceArray.controls.forEach((ctrl, idx) => {
+      const isEditable = this.isServiceStartDateEditable(idx);
+      if (isEditable) {
+        const currentStart = ctrl.get('startDate')?.value;
+        if (!currentStart) {
+          ctrl.get('startDate')?.setValue(new Date(pDate), { emitEvent: false });
+        }
+      }
+    });
   }
 
   patchEDDFromPickupDateTime(): void {
