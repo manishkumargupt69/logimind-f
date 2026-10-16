@@ -434,6 +434,31 @@
                 </div>
               </div>
 
+              <div class="form-field" *ngIf="isFieldVisible('vehicleTypeId')">
+                <label for="vehicleTypeId">
+                  {{ t('label.vehicleType', 'Vehicle Type') }} <span class="required" *ngIf="isFieldRequired('vehicleTypeId')">*</span>
+                </label>
+                <app-lazy-dropdown
+                  id="vehicleTypeId"
+                  formControlName="vehicleTypeId"
+                  [endpoint]="vehicleTypeLazyEndpoint"
+                  [payload]="vehicleTypeLazyPayload"
+                  [optionLabel]="'vehicleType'"
+                  [optionValue]="'id'"
+                  [labelField]="'vehicleType'"
+                  [selectedOptionData]="selectedVehicleTypeOption"
+                  [disabled]="isReadOnly"
+                  [showClear]="!isReadOnly"
+                  [placeholder]="t('placeholder.selectVehicleType', 'Select Vehicle Type')"
+                  (optionSelect)="onVehicleTypeOptionSelect($event)"
+                  class="w-full">
+                </app-lazy-dropdown>
+                <div class="error-message"
+                  *ngIf="bookingForm.get('vehicleTypeId')?.invalid && bookingForm.get('vehicleTypeId')?.touched">
+                  {{ t('errorMessages.vehicleTypeRequired', 'Vehicle Type is required') }}
+                </div>
+              </div>
+
               <div class="form-field" *ngIf="isFieldVisible('riskCoverId')">
                 <label for="riskCoverId">
                   {{ t('label.riskCover', 'Risk Cover') }} <span class="required" *ngIf="isFieldRequired('riskCoverId')">*</span>
@@ -554,31 +579,6 @@
                 <div class="error-message"
                   *ngIf="bookingForm.get('deliveryBranchId')?.invalid && bookingForm.get('deliveryBranchId')?.touched">
                   {{ t('errorMessages.deliveryBranchRequired', 'Delivery Branch is required') }}
-                </div>
-              </div>
-
-              <div class="form-field" *ngIf="isFieldVisible('vehicleTypeId')">
-                <label for="vehicleTypeId">
-                  {{ t('label.vehicleType', 'Vehicle Type') }} <span class="required" *ngIf="isFieldRequired('vehicleTypeId')">*</span>
-                </label>
-                <app-lazy-dropdown
-                  id="vehicleTypeId"
-                  formControlName="vehicleTypeId"
-                  [endpoint]="vehicleTypeLazyEndpoint"
-                  [payload]="vehicleTypeLazyPayload"
-                  [optionLabel]="'vehicleType'"
-                  [optionValue]="'id'"
-                  [labelField]="'vehicleType'"
-                  [selectedOptionData]="selectedVehicleTypeOption"
-                  [disabled]="isReadOnly"
-                  [showClear]="!isReadOnly"
-                  [placeholder]="t('placeholder.selectVehicleType', 'Select Vehicle Type')"
-                  (optionSelect)="onVehicleTypeOptionSelect($event)"
-                  class="w-full">
-                </app-lazy-dropdown>
-                <div class="error-message"
-                  *ngIf="bookingForm.get('vehicleTypeId')?.invalid && bookingForm.get('vehicleTypeId')?.touched">
-                  {{ t('errorMessages.vehicleTypeRequired', 'Vehicle Type is required') }}
                 </div>
               </div>
 
@@ -730,7 +730,7 @@
                           [disabled]="isReadOnly" [showOnFocus]="false"
                           [maxDate]="serviceForm.get('endDate')?.value" [readonlyInput]="isReadOnly" appendTo="body"
                           [showIcon]="true" class="w-full" [style]="{'width':'100%'}"></p-datepicker>
-                        <span *ngIf="isReadOnly || !(idx === 0)">
+                        <span *ngIf="isReadOnly || !(idx === 0) || !showStartDateEndDatepicker(idx)">
                           {{serviceForm.get('startDate')?.value|date:'dd-MMM-yyyy'}}
                         </span>
                       </td>
@@ -741,7 +741,7 @@
                           [minDate]="serviceForm.get('startDate')?.value" [disabled]="isReadOnly"
                           [showOnFocus]="false" [readonlyInput]="isReadOnly" appendTo="body"
                           [showIcon]="true" class="w-full" [style]="{'width':'100%'}"></p-datepicker>
-                        <span *ngIf="isReadOnly || !(idx === 0)">
+                        <span *ngIf="isReadOnly || !(idx === 0) || !showStartDateEndDatepicker(idx)">
                           {{serviceForm.get('endDate')?.value|date:'dd-MMM-yyyy'}}
                         </span>
                       </td>
