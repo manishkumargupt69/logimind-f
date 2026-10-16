@@ -1238,7 +1238,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectOperator": "Select Operator",
         "selectValue": "Select Value",
         "select": "Select",
-        "enterCommaSeparated": "Type items separated by comma (,)..."
+        "enterCommaSeparated": "Type items separated by comma (,)...",
+        "selectTripPlannedStartDate": "Select Trip Planned Start Date"
     },
     "label": {
         "lastScanned": "Last Scanned:",
@@ -3155,6 +3156,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "reasonRequired": "Please enter a reason",
         "startDateRequired": "Please select start date",
         "endDateRequired": "Please select end date",
+        "tripPlannedStartDateRequired": "Trip Planned Start Date is required",
         "startTripFailed": "Start trip failed",
         "endTripFailed": "End trip failed",
         "cancelTripFailed": "Cancel failed",
