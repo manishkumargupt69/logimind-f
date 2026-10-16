@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import {
+  CITY_ENDPOINTS,
   COUNTRY_ENDPOINTS,
   DRIVER_COUNSELLING_ENDPOINTS,
   FINANCIAL_YEAR,
@@ -7,6 +8,7 @@ import {
   LANGUAGE_ENDPOINTS,
   PAYMENT_TERMS_ENDPOINTS,
   ROLE_ENDPOINTS,
+  STATE_ENDPOINTS,
   SYSTEM_LEVEL_ENDPOINTS,
 } from '@/apiEndPoint';
 
@@ -23,6 +25,38 @@ export class MasterDetailConfigService {
   private readonly configMap: Record<string, MasterDetailConfig> = {
     'country': {
       endpoint: COUNTRY_ENDPOINTS.GET_DETAIL
+    },
+    'state': {
+      endpoint: STATE_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          country: {
+            select: {
+              id: true,
+              nameCode: true
+            }
+          }
+        }
+      }
+    },
+    'city': {
+      endpoint: CITY_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          country: {
+            select: {
+              id: true,
+              nameCode: true
+            }
+          },
+          state: {
+            select: {
+              id: true,
+              nameCode: true
+            }
+          }
+        }
+      }
     },
     'role': {
       endpoint: ROLE_ENDPOINTS.GET_DETAIL
