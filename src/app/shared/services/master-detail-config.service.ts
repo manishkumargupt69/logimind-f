@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import {
+  CITY_ENDPOINTS,
   COUNTRY_ENDPOINTS,
   DRIVER_COUNSELLING_ENDPOINTS,
   FINANCIAL_YEAR,
@@ -30,6 +31,25 @@ export class MasterDetailConfigService {
       payload: {
         include: {
           country: {
+            select: {
+              id: true,
+              nameCode: true
+            }
+          }
+        }
+      }
+    },
+    'city': {
+      endpoint: CITY_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          country: {
+            select: {
+              id: true,
+              nameCode: true
+            }
+          },
+          state: {
             select: {
               id: true,
               nameCode: true

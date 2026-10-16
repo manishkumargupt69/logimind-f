@@ -566,7 +566,7 @@ export class MasterFieldConfigService {
       case 'city': {
         return [
           {
-            group: 'Basic Information',
+            group: 'group.basicInformation',
             fields: [
               {
                 name: 'countryId',
@@ -587,11 +587,12 @@ export class MasterFieldConfigService {
                   type: 'dynamic',
                   endpoint: 'country/search-country',
                   optionLabel: 'nameCode',
+                  optionValue: 'id',
+                  labelField: 'nameCode',
                   payload: {
                     sortBy: 'nameCode',
                     sortOrder: 'asc'
-                  },
-                  optionValue: 'id'
+                  }
                 }
               },
               {
@@ -612,10 +613,11 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dependent',
                   endpoint: 'state/search-state',
-                  params: {},
+                  parentField: 'countryId',
+                  parentKey: 'countryId',
                   optionLabel: 'nameCode',
                   optionValue: 'id',
-                  parentField: 'countryId',
+                  labelField: 'nameCode',
                   payload: {
                     sortBy: 'nameCode',
                     sortOrder: 'asc'
@@ -649,12 +651,9 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     required: false,
-                    min: 0,
-                    pattern: '^\\d*(\\.\\d+)?$'
+                    pattern: '^-?\\d*(\\.\\d+)?$'
                   },
                   errorMessages: {
-                    required: 'Longitude is required',
-                    min: 'Longitude must be at least 0',
                     pattern: 'Longitude must be a valid number'
                   }
                 },
@@ -670,12 +669,9 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     required: false,
-                    min: 0,
-                    pattern: '^\\d*(\\.\\d+)?$'
+                    pattern: '^-?\\d*(\\.\\d+)?$'
                   },
                   errorMessages: {
-                    required: 'Latitude is required',
-                    min: 'Latitude must be at least 0',
                     pattern: 'Latitude must be a valid number'
                   }
                 },
@@ -683,7 +679,7 @@ export class MasterFieldConfigService {
               },
             ]
           }
-        ]
+        ];
       }
       case 'postalCode': {
         return [

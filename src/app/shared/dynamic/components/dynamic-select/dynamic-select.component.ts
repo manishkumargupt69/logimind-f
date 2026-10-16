@@ -39,6 +39,7 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
 
   onOptionSelect(option: any): void {
     this._userSelectedOption = option;
+    this.cdr.markForCheck();
   }
 
   ngOnInit(): void {
@@ -51,6 +52,11 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
       this.destroy$.next();
       this.setupDependentWatcher();
       this.loadStaticOptions();
+    }
+    if (changes['initialValue']) {
+      this._lastSelectedOptionStr = '';
+      this._cachedSelectedOption = null;
+      this.cdr.markForCheck();
     }
   }
 
@@ -71,6 +77,7 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
     const parentControl = this.form.get(parentFieldName);
     if (parentControl) {
       parentControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+        this._userSelectedOption = null;
         if (this.control && this.control.value !== null && this.control.value !== undefined) {
           this.control.setValue(null);
         }
@@ -267,8 +274,12 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
             const baseVal = this.initialValue[baseName];
             if (baseVal && typeof baseVal === 'object') {
               const objVal = baseVal[this.optionValue] ?? baseVal.id;
-              if (String(objVal) === String(val)) {
-                result = baseVal;
+              if (objVal !== undefined && objVal !== null) {
+                if (String(objVal) === String(val)) {
+                  result = baseVal;
+                }
+              } else if (baseVal[this.optionLabel]) {
+                result = { ...baseVal, [this.optionValue]: val };
               }
             }
           }
