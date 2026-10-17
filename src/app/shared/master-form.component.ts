@@ -11,7 +11,9 @@ import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { MasterDetailConfigService } from './services/master-detail-config.service';
 
-export const NEW_DYNAMIC_MASTERS: string[] = ['country', 'language', 'systemLevel', 'payment-terms', 'codeType', 'HSN Code', 'role', 'financialYear'];
+export const NEW_DYNAMIC_MASTERS: string[] = ['country', 'language', 'systemLevel', 'payment-terms', 'codeType', 'HSN Code', 'role', 'financialYear', 'state', 'city',
+  'vehicleDailyKilometer', 'stock-status', 'inventory-status', 'quickCode', 'item'
+];
 
 @Component({
   selector: 'app-master-form',
@@ -105,7 +107,7 @@ export class MasterFormComponent implements OnInit {
       const hasId = !!(incomingInitialValue && incomingInitialValue.id);
 
       if (this.isNewDynamicMaster()) {
-        this.initialValue = hasId ? { id: incomingInitialValue.id } : {};
+        this.initialValue = hasId ? { ...incomingInitialValue } : {};
       } else {
         this.initialValue = this.resolveLinkedFields(incomingInitialValue);
         (this.fields as any[]).forEach((group: any) => {
@@ -168,7 +170,7 @@ export class MasterFormComponent implements OnInit {
       this.master = this.masterType;
       this.fields = this.configService.getFields(this.master) || [];
       if (this.isNewDynamicMaster()) {
-        this.initialValue = { id: this.selectedData.id };
+        this.initialValue = { ...this.selectedData };
       } else {
         this.initialValue = this.resolveLinkedFields(this.selectedData || {});
       }
@@ -278,6 +280,10 @@ export class MasterFormComponent implements OnInit {
         console.error(`Error fetching master data`, err);
         if (this.isNewDynamicMaster()) {
           this.initialValue = {};
+          const apiMessage = Array.isArray(err?.error?.message)
+            ? err.error.message.join(', ')
+            : err?.error?.message || 'Failed to fetch master details';
+          this.utilityService.showError(apiMessage);
         }
         this.showPage = true;
         this.cdr.markForCheck();

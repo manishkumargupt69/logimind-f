@@ -1006,7 +1006,7 @@ export class TransportJobPlanningComponent implements OnInit {
       vehicleId: [null],
       driverId: [null],
       settlementId: [null],
-      tripPlanStartDate: [null]
+      tripPlanStartDate: [new Date(), [Validators.required]]
     });
     this.filterForm = this.fb.group({
       jobName: [''],
@@ -1032,6 +1032,10 @@ export class TransportJobPlanningComponent implements OnInit {
 
     if (this.isEditMode) {
       this.prefillFromTripDetails(this.editTripId);
+    } else {
+      if (!this.hubLoadingForm.get('tripPlanStartDate')?.value) {
+        this.hubLoadingForm.patchValue({ tripPlanStartDate: new Date() }, { emitEvent: false });
+      }
     }
   }
 
@@ -1164,6 +1168,9 @@ export class TransportJobPlanningComponent implements OnInit {
     const tripPlanStartDateVal = tripData?.tripPlanStartDate
       ? new Date(tripData.tripPlanStartDate)
       : (tripData?.plannedStartDate ? new Date(tripData.plannedStartDate) : null);
+    const resolvedTripPlanStartDate = tripPlanStartDateVal && !isNaN(tripPlanStartDateVal.getTime())
+      ? tripPlanStartDateVal
+      : new Date();
 
     this.hubLoadingForm.patchValue({
       mode: tripData?.transportMode || tripData?.mode || null,
@@ -1176,7 +1183,7 @@ export class TransportJobPlanningComponent implements OnInit {
       vehicleId: vehicleValue,
       driverId: driverValue,
       settlementId: tripData?.tripSheetId || null,
-      tripPlanStartDate: tripPlanStartDateVal && !isNaN(tripPlanStartDateVal.getTime()) ? tripPlanStartDateVal : null
+      tripPlanStartDate: resolvedTripPlanStartDate
     }, { emitEvent: false });
 
     this.ensurePrefillSelectionsInOptions();
@@ -1515,7 +1522,7 @@ export class TransportJobPlanningComponent implements OnInit {
       vehicleId: null,
       driverId: null,
       settlementId: null,
-      tripPlanStartDate: null
+      tripPlanStartDate: new Date()
     });
     this.filterForm.reset();
     this.searchText = '';
@@ -3491,6 +3498,36 @@ export class TransportJobPlanningComponent implements OnInit {
     if (this.isSaving) {
       return;
     }
+    const tripPlanStartDateCtrl = this.hubLoadingForm.get('tripPlanStartDate');
+    const tripPlanStartDateVal = tripPlanStartDateCtrl?.value;
+    const isTripPlanStartDateValid = !!tripPlanStartDateVal && (
+      tripPlanStartDateVal instanceof Date
+        ? !isNaN(tripPlanStartDateVal.getTime())
+        : !isNaN(new Date(tripPlanStartDateVal).getTime())
+    );
+
+    if (!isTripPlanStartDateValid || tripPlanStartDateCtrl?.invalid) {
+      tripPlanStartDateCtrl?.setErrors({ required: true });
+      tripPlanStartDateCtrl?.markAsTouched();
+      tripPlanStartDateCtrl?.markAsDirty();
+      this.planningParamsCollapsed = false;
+      this.utilityService.showWarn(
+        this.t('errorMessages.tripPlannedStartDateRequired', 'Trip Planned Start Date is required'),
+        this.t('buttons.close', 'Close')
+      );
+      return;
+    }
+
+    if (this.hubLoadingForm.invalid) {
+      this.hubLoadingForm.markAllAsTouched();
+      this.planningParamsCollapsed = false;
+      this.utilityService.showWarn(
+        this.t('errorMessages.fillRequiredFields', 'Please fill all required fields'),
+        this.t('buttons.close', 'Close')
+      );
+      return;
+    }
+
     let { mode, vehicleType, vehicleId, legBehavior, from, to, destination, settlementId, tripPlanStartDate } = this.hubLoadingForm.value;
     const driverId = this.hubLoadingForm.get('driverId')?.value;
     if (mode && mode === 'Road' && !vehicleType) {

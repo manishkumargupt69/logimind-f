@@ -164,6 +164,7 @@ export class GhuLabelsDialogComponent implements OnInit, OnChanges, OnDestroy {
     showPrintPreview = false;
     rawPrintHtml = '';
     
+    showLabelSelectionPopup: boolean = false;
     showPrintSelection = false;
     printSerialsList: {serial: string, selected: boolean}[] = [];
     selectAllPrint = true;
@@ -334,6 +335,9 @@ export class GhuLabelsDialogComponent implements OnInit, OnChanges, OnDestroy {
         this.lastScannedSerial = '';
         const arr = this.serialForm.get('entries') as FormArray;
         arr.clear();
+        if (this.initialSerials && this.initialSerials.length) {
+            this.initialSerials.forEach(s => arr.push(this.fb.group({ type: 'SINGLE', value: s })));
+        }
         this.serialError = '';
     }
 
@@ -390,6 +394,11 @@ export class GhuLabelsDialogComponent implements OnInit, OnChanges, OnDestroy {
     handleScannedSerial(serial: string) {
         const value = serial.trim();
         if (value) {
+            const currentSerials = this.generateSerials();
+            if (currentSerials.includes(value)) {
+                this.serialError = `Serial ${value} is already scanned.`;
+                return;
+            }
             if (this.getSerialCount() >= this.serialQty) {
                 this.serialError = 'Maximum serial quantity reached.';
                 return;
@@ -470,7 +479,11 @@ export class GhuLabelsDialogComponent implements OnInit, OnChanges, OnDestroy {
         if (serials.length > 0) {
             this.printSerialsList = serials.map(s => ({ serial: s, selected: true }));
             this.selectAllPrint = true;
-            this.showPrintSelection = true;
+            if (this.showLabelSelectionPopup) {
+                this.showPrintSelection = true;
+            } else {
+                this.confirmPrint();
+            }
         }
     }
 
