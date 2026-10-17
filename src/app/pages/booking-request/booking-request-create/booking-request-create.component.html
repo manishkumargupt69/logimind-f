@@ -952,7 +952,7 @@
                 <h4>{{ t('label.shipmentDetails', 'Shipment Details') }}</h4>
                 <div style="display: flex; gap: 10px; align-items: center;">
                   <button pButton type="button" [label]="t('buttons.printAllLabels', 'Print All Labels')" icon="pi pi-print"
-                    class="p-button-secondary" (click)="openPrintAllLabelsDialog()" *ngIf="hasAnyGhuLabels()"></button>
+                    class="p-button-secondary" (click)="openPrintAllLabelsDialog()" *ngIf="!prePrinted && hasAnyGhuLabels()"></button>
                   <button pButton *ngIf="!isReadOnly" type="button" [label]="t('buttons.addShipment', 'Add Shipment')" icon="pi pi-plus"
                     class="p-button-success" (click)="addShipmentDetail()"></button>
                 </div>
@@ -1049,12 +1049,16 @@
                           class="serial-trigger-field"
                           (click)="openGhuLabelsDialog()"
                           [class.serial-trigger-field--filled]="currentLabelSerials.length > 0">
-                          <span class="serial-trigger-field__text">
+                          <span class="serial-trigger-field__text" style="display: flex; align-items: center; justify-content: center; gap: 6px;">
+                            <i *ngIf="prePrinted" class="pi pi-barcode" style="font-size: 1.15rem; color: #0284c7;" [pTooltip]="t('tooltips.scanGhuLabels', 'Scan GHU Labels')" tooltipPosition="top"></i>
                             <ng-container *ngIf="currentLabelSerials.length === 0">
-                              Click to enter labels
+                              {{ prePrinted ? t('placeholder.clickToScanLabels', 'Click to scan labels') : t('placeholder.clickToEnterLabels', 'Click to enter labels') }}
                             </ng-container>
                             <ng-container *ngIf="currentLabelSerials.length > 0 && currentLabelSerials.length === serialDialogQty">
-                              {{ currentLabelSerials.length }} labels entered ✓
+                              {{ currentLabelSerials.length }} {{ prePrinted ? t('label.labelsScanned', 'labels scanned ✓') : t('label.labelsEntered', 'labels entered ✓') }}
+                            </ng-container>
+                            <ng-container *ngIf="currentLabelSerials.length > 0 && currentLabelSerials.length !== serialDialogQty">
+                              {{ currentLabelSerials.length }} / {{ serialDialogQty }} {{ t('label.labels', 'labels') }}
                             </ng-container>
                           </span>
                         </div>
@@ -1159,9 +1163,10 @@
                             tooltipPosition="top">
                             <span> Labels {{ shipment?.quantity }} </span>
                           </button>
-                          <i class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="openPrintAllLabelsDialog(shipment)" [pTooltip]="t('buttons.print', 'Print')"></i>
+                          <i *ngIf="!prePrinted" class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="openPrintAllLabelsDialog(shipment)" [pTooltip]="t('buttons.print', 'Print')"></i>
                         </ng-container>
-                        <span *ngIf="!shipment?.labelSerials?.length">—</span>
+                        <i *ngIf="prePrinted && !isReadOnly" class="pi pi-barcode" style="cursor: pointer; color: #0284c7; font-size: 1.25rem;" (click)="openScanForShipmentRow(i)" [pTooltip]="t('tooltips.scanGhuLabels', 'Scan GHU Labels')"></i>
+                        <span *ngIf="!shipment?.labelSerials?.length && (!prePrinted || isReadOnly)">—</span>
                       </td>
                       <td>{{ shipment?.material?.nameCode || containsLabelMap().get(shipment?.materialId) || shipment?.materialId }}</td>
                       <td>{{ shipment?.materialGroup }}</td>
@@ -1780,7 +1785,7 @@
                           <span>{{ shipment.get('totalVolume')?.value | number:'1.2-2' }} cft</span>
                           <span style="display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
                             <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px;">{{ shipment.get('serialNo')?.value || '-' }}</span>
-                            <i *ngIf="shipment.get('labelSerials')?.value && shipment.get('labelSerials')?.value.length > 0" class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="openPrintAllLabelsDialog(shipment.value)" [pTooltip]="t('buttons.print', 'Print')"></i>
+                            <i *ngIf="!prePrinted && shipment.get('labelSerials')?.value && shipment.get('labelSerials')?.value.length > 0" class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="openPrintAllLabelsDialog(shipment.value)" [pTooltip]="t('buttons.print', 'Print')"></i>
                           </span>
                           <span>{{ shipment.get('material')?.value?.nameCode || containsLabelMap().get(shipment.get('materialId')?.value) || shipment.get('materialId')?.value }}</span>
                           <span>{{ shipment.get('materialGroup')?.value }}</span>
@@ -2272,7 +2277,7 @@
   [initialSerials]="currentLabelSerials"
   [prePrinted]="prePrinted"
   [printData]="currentPrintData"
-  (onClose)="showGhuLabelsDialog = false"
+  (onClose)="onGhuLabelsDialogClose()"
   (onSave)="saveGhuLabels($event)">
 </app-ghu-labels-dialog>
 
