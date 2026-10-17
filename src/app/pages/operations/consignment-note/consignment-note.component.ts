@@ -66,6 +66,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   enableConfirm = false;
   showPrintGhuLabel = false;
 
+  showLabelSelectionPopup: boolean = false;
   printAllSerialsList: { ghuName: string, serial: string, selected: boolean, printData: any }[] = [];
   selectAllPrintAll = true;
   showPrintAllSelection = false;
@@ -223,7 +224,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
 
   printGhuLabel(row: any) {
     if (!row) {
-      this.utilityService.showWarn(this.t('errorMessages.selectRowToPrintGhuLabel', 'Please select a row to print GHU label.'));
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToPrintLabel', 'Please select a row to print label.'));
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
@@ -304,7 +305,11 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
 
         if (this.printAllSerialsList.length > 0) {
           this.selectAllPrintAll = true;
-          this.showPrintAllSelection = true;
+          if (this.showLabelSelectionPopup) {
+            this.showPrintAllSelection = true;
+          } else {
+            this.confirmPrintAll();
+          }
         } else {
           this.utilityService.showWarn(this.t('errorMessages.noGhuLabelsAvailable', 'No GHU Labels available to print for this Consignment Note.'));
         }
