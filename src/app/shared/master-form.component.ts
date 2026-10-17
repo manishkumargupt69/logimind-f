@@ -12,7 +12,7 @@ import { CommonModule } from '@angular/common';
 import { MasterDetailConfigService } from './services/master-detail-config.service';
 
 export const NEW_DYNAMIC_MASTERS: string[] = ['country', 'language', 'systemLevel', 'payment-terms', 'codeType', 'HSN Code', 'role', 'financialYear', 'state', 'city',
-  'vehicleDailyKilometer', 'stock-status', 'inventory-status', 'stationary', 'quickCode'
+  'vehicleDailyKilometer', 'stock-status', 'inventory-status', 'quickCode', 'item'
 ];
 
 @Component({
