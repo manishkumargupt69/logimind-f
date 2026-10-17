@@ -1,4 +1,7 @@
-import { Component, Input, Output, EventEmitter, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import {
+  Component, Input, Output, EventEmitter, OnInit, OnChanges, DoCheck, AfterViewInit,
+  inject, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef, SimpleChanges
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormArray, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
@@ -8,6 +11,7 @@ import { TextareaModule } from 'primeng/textarea';
 import { TooltipModule } from 'primeng/tooltip';
 import { DialogModule } from 'primeng/dialog';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { OrderManagementService } from '@/pages/order-management/order-management.service';
@@ -28,12 +32,13 @@ import { InvestigationPayload, ResponsiblePersonPayload } from '../../../deps.mo
     TextareaModule,
     TooltipModule,
     DialogModule,
-    LazyDropdownComponent
+    LazyDropdownComponent,
+    SortableFilterTableComponent
   ],
   templateUrl: './deps-investigation.component.html',
   styleUrl: './deps-investigation.component.scss'
 })
-export class DepsInvestigationComponent implements OnInit {
+export class DepsInvestigationComponent implements OnInit, OnChanges, DoCheck, AfterViewInit {
   private readonly fb = inject(FormBuilder);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly utilityService = inject(UtilityService);
@@ -63,8 +68,94 @@ export class DepsInvestigationComponent implements OnInit {
   responsiblePersonForm!: FormGroup;
   editingResponsiblePersonIndex: number = -1;
 
+  responsiblePersonColumns: SortableFilterColumn[] = [];
+  responsiblePersonsTableData: any[] = [];
+  cellTemplatesMap: { [key: string]: TemplateRef<any> } = {};
+
+  @ViewChild('roleTpl') roleTpl!: TemplateRef<any>;
+  @ViewChild('recPercentageTpl') recPercentageTpl!: TemplateRef<any>;
+  @ViewChild('recAmountTpl') recAmountTpl!: TemplateRef<any>;
+  @ViewChild('remarksTpl') remarksTpl!: TemplateRef<any>;
+
   ngOnInit(): void {
     this.initResponsiblePersonForm();
+    this.initColumns();
+    this.updateResponsiblePersonsTableData();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['form'] || changes['incidentIndex']) {
+      this.updateResponsiblePersonsTableData();
+    }
+  }
+
+  ngDoCheck(): void {
+    const currentControls = this.responsiblePersons?.controls || [];
+    if (currentControls.length !== this.responsiblePersonsTableData.length) {
+      this.updateResponsiblePersonsTableData();
+    }
+  }
+
+  ngAfterViewInit(): void {
+    this.cellTemplatesMap = {
+      roleName: this.roleTpl,
+      recoveryPercentage: this.recPercentageTpl,
+      recoveryAmount: this.recAmountTpl,
+      remarks: this.remarksTpl
+    };
+    this.cdr.markForCheck();
+  }
+
+  initColumns(): void {
+    this.responsiblePersonColumns = [
+      {
+        key: 'roleName',
+        header: this.t('label.role', 'Role'),
+        sortable: true,
+        filterable: true,
+        minWidth: '130px',
+        getValue: (row: any) => row.roleName || '—'
+      },
+      {
+        key: 'userName',
+        header: this.t('label.name', 'Name'),
+        sortable: true,
+        filterable: true,
+        minWidth: '150px',
+        getValue: (row: any) => row.userName || '—'
+      },
+      {
+        key: 'recoveryPercentage',
+        header: this.t('label.recPercentage', 'Rec %age'),
+        sortable: true,
+        filterable: true,
+        align: 'right',
+        minWidth: '110px',
+        getValue: (row: any) => `${row.recoveryPercentage ?? 0}%`
+      },
+      {
+        key: 'recoveryAmount',
+        header: this.t('label.recAmount', 'Rec Amount (₹)'),
+        sortable: true,
+        filterable: true,
+        align: 'right',
+        minWidth: '130px',
+        getValue: (row: any) => `₹ ${Number(row.recoveryAmount || 0).toLocaleString()}`
+      },
+      {
+        key: 'remarks',
+        header: this.t('label.remarks', 'Remarks'),
+        sortable: true,
+        filterable: true,
+        minWidth: '160px',
+        getValue: (row: any) => row.remarks || '—'
+      }
+    ];
+  }
+
+  updateResponsiblePersonsTableData(): void {
+    this.responsiblePersonsTableData = (this.responsiblePersons?.controls || []).map(ctrl => ctrl.getRawValue());
+    this.cdr.markForCheck();
   }
 
   get responsiblePersons(): FormArray {
@@ -192,6 +283,7 @@ export class DepsInvestigationComponent implements OnInit {
       array.push(this.createResponsiblePersonGroup(val));
     }
 
+    this.updateResponsiblePersonsTableData();
     this.showResponsiblePersonDialog = false;
     this.editingResponsiblePersonIndex = -1;
     this.cdr.markForCheck();
@@ -218,6 +310,7 @@ export class DepsInvestigationComponent implements OnInit {
     const array = this.responsiblePersons;
     if (array && index >= 0 && index < array.length) {
       array.removeAt(index);
+      this.updateResponsiblePersonsTableData();
       this.cdr.markForCheck();
     }
   }
