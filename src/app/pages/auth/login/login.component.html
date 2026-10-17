@@ -1,4 +1,5 @@
 <app-auth-layout>
+      <p-toast position="top-right" />
       <div class="auth-stage">
         <div class="auth-glow auth-glow-one"></div>
         <div class="auth-glow auth-glow-two"></div>
@@ -11,6 +12,8 @@
                   ? (t('newPassword.resetPassword', 'Reset Password'))
                   : authView === 'forgot'
                   ? (t('forgotPassword.title', 'Forgot Password'))
+                  : authView === 'sessions'
+                  ? (t('auth.sessionLimitReached', 'Session Limit Reached'))
                   : (t('label.welcomeBack', 'Welcome back')) }}
               </p>
               <h2 *ngIf="authView === 'login'" class="brand-wordmark">
@@ -18,7 +21,11 @@
                 <span>Jivone<b>x</b></span>
               </h2>
               <h2 *ngIf="authView !== 'login'">
-                {{ authView === 'forgot' ? forgotTitle : resetTitle }}
+                {{ authView === 'forgot'
+                  ? forgotTitle
+                  : authView === 'reset'
+                  ? resetTitle
+                  : (t('navbar.activeSessions', 'Active Sessions')) }}
               </h2>
             </div>
           </div>
@@ -245,6 +252,98 @@
               </button>
             </div>
           </form>
+
+          <!-- ACTIVE SESSIONS LIMIT REACHED VIEW -->
+          <div *ngIf="authView === 'sessions'" class="sessions-view">
+            <!-- Alert / Info Banner -->
+            <div class="session-alert" [class.session-alert-success]="activeSessions.length < maxActiveSessions">
+              <div class="session-alert-icon">
+                <i [class]="activeSessions.length < maxActiveSessions ? 'pi pi-check-circle' : 'pi pi-exclamation-triangle'"></i>
+              </div>
+              <div class="session-alert-content">
+                <span class="session-alert-title">
+                  {{ activeSessions.length < maxActiveSessions
+                    ? t('auth.slotAvailable', 'Session Slot Available')
+                    : t('auth.sessionLimitReached', 'Session Limit Reached') }}
+                </span>
+                <p class="session-alert-desc">
+                  {{ activeSessions.length < maxActiveSessions
+                    ? t('auth.sessionsFreedMessage', 'A session slot is now available. You can proceed to sign in.')
+                    : sessionLimitMessage }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Header counter -->
+            <div class="sessions-header-row">
+              <span class="sessions-count-label">
+                {{ t('auth.activeSessionsCount', 'Active Sessions') }}
+              </span>
+              <span class="sessions-count-badge">
+                {{ activeSessions.length }} / {{ maxActiveSessions }}
+              </span>
+            </div>
+
+            <!-- Sessions List -->
+            <div class="sessions-list" *ngIf="activeSessions.length > 0">
+              <div *ngFor="let session of activeSessions" class="session-card">
+                <div class="session-card-main">
+                  <div class="session-card-header">
+                    <div class="session-device-info">
+                      <i [class]="getDeviceIcon(session)" class="session-icon"></i>
+                      <span class="session-device-name">{{ session.device || 'WEB' }}</span>
+                    </div>
+                    <span class="session-platform-badge" *ngIf="session.platform">{{ session.platform }}</span>
+                  </div>
+
+                  <div class="session-details">
+                    <div class="session-detail-item" *ngIf="session.lastActivityAt">
+                      <i class="pi pi-history"></i>
+                      <span>{{ t('common.lastActivity', 'Last Activity') }}: {{ session.lastActivityAt }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="session-card-action">
+                  <button
+                    type="button"
+                    class="session-logout-btn"
+                    (click)="onLogoutSession(session)"
+                    [disabled]="loggingOutSessionId === session.id"
+                    [title]="t('dialogs.logout', 'Logout')">
+                    <i *ngIf="loggingOutSessionId === session.id" class="pi pi-spinner pi-spin"></i>
+                    <i *ngIf="loggingOutSessionId !== session.id" class="pi pi-sign-out"></i>
+                    <span>{{ t('dialogs.logout', 'Logout') }}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Empty State when all sessions are logged out -->
+            <div *ngIf="activeSessions.length === 0" class="sessions-empty-state">
+              <i class="pi pi-check-circle empty-icon"></i>
+              <p class="empty-title">{{ t('navbar.noActiveSessions', 'No active sessions found.') }}</p>
+              <span class="empty-subtitle">{{ t('auth.sessionsFreedMessage', 'All sessions have been logged out. You can now log in.') }}</span>
+            </div>
+
+            <!-- Actions -->
+            <div class="sessions-actions">
+              <button
+                class="login-btn"
+                type="button"
+                (click)="backToLoginFromSessions()">
+                <span>{{ t('buttons.proceedToLogin', 'Proceed to Sign In') }}</span>
+                <i class="pi pi-arrow-right"></i>
+              </button>
+
+              <div class="form-actions form-actions-center">
+                <a (click)="backToLoginFromSessions()" class="forgot-link">
+                  <i class="pi pi-arrow-left"></i>
+                  <span>{{ t('dialogs.goToLogin', 'Back to Login') }}</span>
+                </a>
+              </div>
+            </div>
+          </div>
 
           <form *ngIf="authView === 'forgot'" [formGroup]="forgotForm" (ngSubmit)="onForgotSubmit()">
             <div class="form-fields">

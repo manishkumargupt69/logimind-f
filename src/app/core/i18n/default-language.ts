@@ -463,6 +463,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tabVisibilityRules": "Tab Visibility Rules"
     },
     "buttons": {
+        "proceedToLogin": "Proceed to Sign In",
+        "logoutSession": "Logout",
         "startScanning": "Start Scanning",
         "stopScanning": "Stop Scanning",
         "scanSelected": "Scan Selected",
@@ -3076,6 +3078,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "failedToLogoutSession": "Failed to logout session",
         "scannerNotConnected": "Scanner is not connected. Please connect a scanner first.",
         "ghuAlreadyScanned": "GHU is already in the Scanned list.",
         "ghuNotFound": "GHU not found in eligible consignments.",
@@ -3778,7 +3781,15 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     "auth": {
         "verify": "VERIFY NOW",
         "sendCode": "Generate OTP",
-        "enterRegisteredMobile": "Please enter your registered mobile number"
+        "enterRegisteredMobile": "Please enter your registered mobile number",
+        "sessionLimitReached": "Session Limit Reached",
+        "maxSessionLimitReached": "Maximum active session limit reached. Please logout from an active session to continue.",
+        "sessionLoggedOutSuccessfully": "Session logged out successfully. You can now login.",
+        "sessionsFreedMessage": "Session slot is now available. You can proceed to sign in.",
+        "slotAvailable": "Session Slot Available",
+        "activeSessionsCount": "Active Sessions",
+        "device": "Device",
+        "source": "Source"
     },
     "info": {
         "scannedSuccessfully": "Successfully scanned.",
