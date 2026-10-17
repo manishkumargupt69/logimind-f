@@ -123,49 +123,45 @@
       </button>
     </div>
 
-    <div class="overflow-x-auto rounded-lg border border-surface-200 dark:border-surface-700">
-      <table class="w-full text-xs text-left bg-surface-0 dark:bg-surface-900">
-        <thead
-          class="bg-surface-100/70 dark:bg-surface-800 border-b border-surface-200 dark:border-surface-700 text-surface-600 dark:text-surface-300">
-          <tr>
-            <th class="py-2 px-3 font-semibold">{{ t('label.role', 'Role') }}</th>
-            <th class="py-2 px-3 font-semibold">{{ t('label.name', 'Name') }}</th>
-            <th class="py-2 px-3 font-semibold text-right">{{ t('label.recPercentage', 'Rec %age') }}</th>
-            <th class="py-2 px-3 font-semibold text-right">{{ t('label.recAmount', 'Rec Amount (₹)') }}</th>
-            <th class="py-2 px-3 font-semibold">{{ t('label.remarks', 'Remarks') }}</th>
-            <th *ngIf="!isReadOnly" class="py-2 px-3 font-semibold text-center w-24">{{ t('label.actions', 'Actions') }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let personCtrl of responsiblePersons.controls; let rIdx = index"
-            class="border-b border-surface-100 dark:border-surface-800 hover:bg-surface-50/50 dark:hover:bg-surface-800/50">
-            <td class="py-2 px-3 font-medium">{{ personCtrl.get('roleName')?.value || '—' }}</td>
-            <td class="py-2 px-3">{{ personCtrl.get('userName')?.value || '—' }}</td>
-            <td class="py-2 px-3 text-right font-semibold">{{ personCtrl.get('recoveryPercentage')?.value || 0 }}%</td>
-            <td class="py-2 px-3 text-right font-semibold text-primary">₹ {{ (personCtrl.get('recoveryAmount')?.value ||
-              0) | number }}</td>
-            <td class="py-2 px-3 text-surface-500 max-w-xs truncate">{{ personCtrl.get('remarks')?.value || '—' }}</td>
-            <td *ngIf="!isReadOnly" class="py-2 px-3 text-center">
-              <div class="flex items-center justify-center gap-1">
-                <button pButton type="button" icon="pi pi-pencil"
-                  class="p-button-text p-button-secondary p-button-sm p-button-icon-only text-xs"
-                  [pTooltip]="t('buttons.edit', 'Edit')" (click)="openEditResponsiblePersonDialog(rIdx)">
-                </button>
-                <button pButton type="button" icon="pi pi-trash"
-                  class="p-button-text p-button-danger p-button-sm p-button-icon-only text-xs"
-                  [pTooltip]="t('buttons.delete', 'Delete')" (click)="removeResponsiblePerson(rIdx)">
-                </button>
-              </div>
-            </td>
-          </tr>
-          <tr *ngIf="responsiblePersons.length === 0">
-            <td [attr.colspan]="isReadOnly ? 5 : 6" class="py-4 text-center text-xs text-surface-400">
-              {{ t('info.noResponsiblePersons', 'No responsible persons assigned yet.') }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="w-full">
+      <app-sortable-filter-table
+        [data]="responsiblePersonsTableData"
+        [columns]="responsiblePersonColumns"
+        [cellTemplates]="cellTemplatesMap"
+        [actionTemplate]="isReadOnly ? null : actionTemplate"
+        [actionHeader]="t('label.actions', 'Actions')"
+        [emptyMessage]="t('info.noResponsiblePersons', 'No responsible persons assigned yet.')"
+        [rowsVisible]="5">
+      </app-sortable-filter-table>
+
+      <ng-template #actionTemplate let-row let-rIdx="origIdx">
+        <div *ngIf="!isReadOnly" class="flex items-center justify-center gap-1">
+          <button pButton type="button" icon="pi pi-pencil"
+            class="p-button-text p-button-secondary p-button-sm p-button-icon-only text-xs"
+            [pTooltip]="t('buttons.edit', 'Edit')" (click)="openEditResponsiblePersonDialog(rIdx)">
+          </button>
+          <button pButton type="button" icon="pi pi-trash"
+            class="p-button-text p-button-danger p-button-sm p-button-icon-only text-xs"
+            [pTooltip]="t('buttons.delete', 'Delete')" (click)="removeResponsiblePerson(rIdx)">
+          </button>
+        </div>
+      </ng-template>
+
+      <ng-template #roleTpl let-row>
+        <span class="font-medium text-surface-900 dark:text-surface-0">{{ row.roleName || '—' }}</span>
+      </ng-template>
+
+      <ng-template #recPercentageTpl let-row>
+        <span class="font-semibold">{{ row.recoveryPercentage ?? 0 }}%</span>
+      </ng-template>
+
+      <ng-template #recAmountTpl let-row>
+        <span class="font-semibold text-primary">₹ {{ (row.recoveryAmount || 0) | number }}</span>
+      </ng-template>
+
+      <ng-template #remarksTpl let-row>
+        <span class="text-surface-500 truncate block max-w-xs" [pTooltip]="row.remarks || ''">{{ row.remarks || '—' }}</span>
+      </ng-template>
     </div>
   </section>
 

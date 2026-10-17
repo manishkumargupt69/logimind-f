@@ -85,7 +85,7 @@
         <label class="form-label text-[11px] font-medium text-surface-600 dark:text-surface-300 block mb-0.5">
           {{ t('label.incidentPkgQty', 'Incident Pkg Qty') }} <span class="text-red-500">*</span>
         </label>
-        <p-inputNumber formControlName="incidentPkgQty" mode="decimal" [min]="1" placeholder="1" class="w-full text-xs"
+        <p-inputNumber formControlName="incidentPkgQty" mode="decimal" [min]="0" placeholder="0" class="w-full text-xs"
           (ngModelChange)="onIncidentPkgQtyChange($event)">
         </p-inputNumber>
       </div>
@@ -97,7 +97,7 @@
             {{ t('label.packageNumbers', 'Package Numbers') }}
           </label>
           <span class="text-[10px] text-surface-400 font-mono">
-            {{ (form.get('packageNumbers')?.value || []).length }} / {{ form.get('incidentPkgQty')?.value || 0 }}
+            {{ (form.get('packageNumbers')?.value || []).length }} / {{ form.get('incidentPkgQty')?.value != null ? form.get('incidentPkgQty')?.value : 0 }}
           </span>
         </div>
 
