@@ -105,9 +105,9 @@ export class DynamicFormBuilderService {
 
   buildValidators(field: DynamicField): ValidatorFn[] {
     const validators: ValidatorFn[] = [];
-    const valConfig: FieldValidations = field.config?.validations || {};
+    const valConfig: FieldValidations = field.config?.validations || field['validations'] || {};
 
-    if (valConfig.required && field.config?.type !== 'checkbox') {
+    if (this.isFieldRequired(field)) {
       validators.push(Validators.required);
     }
 
@@ -197,35 +197,45 @@ export class DynamicFormBuilderService {
    */
   isFieldRequired(field: DynamicField): boolean {
     if (field.config?.type === 'checkbox') return false;
-    return !!field.config?.validations?.required;
+    const valConfig = field.config?.validations || field['validations'];
+    const req = valConfig?.required ?? field['required'] ?? field.config?.['required'];
+    return req === true || req === 'true';
   }
 
   toPayload(
     form: FormGroup,
-    groupsOrFields: (DynamicFieldGroup | DynamicField)[]
+    groupsOrFields: (DynamicFieldGroup | DynamicField)[],
+    options?: {
+      isAddMode?: boolean;
+      isEditMode?: boolean;
+      initialValue?: Record<string, any>;
+    }
   ): Record<string, any> {
     if (!form) return {};
     const rawValues = form.getRawValue();
     const flatFields = this.flattenFields(groupsOrFields);
-    const payload: Record<string, any> = {};
+    let payload: Record<string, any> = {};
+
+    const isEdit = options?.isEditMode ?? (options?.isAddMode !== undefined ? !options.isAddMode : Boolean(options?.initialValue?.['id'] || rawValues['id']));
+    const isAdd = !isEdit;
 
     for (const field of flatFields) {
       if (!field.name) continue;
       const value = rawValues[field.name];
       const fieldType = field.config?.type;
 
-      // 1. Number type: convert to number or null
-      if (fieldType === 'number') {
+      // 1. Checkbox: strictly boolean
+      if (fieldType === 'checkbox') {
+        payload[field.name] = value === true;
+      }
+      // 2. Number type: convert to number or null
+      else if (fieldType === 'number') {
         if (value !== null && value !== undefined && value !== '') {
           const num = Number(value);
           payload[field.name] = isNaN(num) ? null : num;
         } else {
           payload[field.name] = null;
         }
-      }
-      // 2. Checkbox: strictly boolean
-      else if (fieldType === 'checkbox') {
-        payload[field.name] = value === true;
       }
       // 3. Date / DateTime: ISO string
       else if (fieldType === 'date' || fieldType === 'dateTime') {
@@ -236,13 +246,35 @@ export class DynamicFormBuilderService {
           payload[field.name] = null;
         }
       }
-      // 4. Strings: trimmed
+      // 4. Strings: trimmed (empty string becomes null)
       else if (typeof value === 'string') {
-        payload[field.name] = value.trim();
+        const trimmed = value.trim();
+        payload[field.name] = trimmed === '' ? null : trimmed;
       }
-      // 5. Default: preserve as is
+      // 5. Default: preserve as is (empty string or undefined becomes null)
       else {
-        payload[field.name] = value;
+        payload[field.name] = (value === '' || value === undefined) ? null : value;
+      }
+    }
+
+    // In Add Mode: remove/omit all empty values (null, undefined, '', empty arrays)
+    if (isAdd) {
+      payload = Object.entries(payload).reduce((acc, [key, value]) => {
+        const isEmpty =
+          value === null ||
+          value === undefined ||
+          value === '' ||
+          (Array.isArray(value) && value.length === 0);
+
+        if (!isEmpty) {
+          acc[key] = value;
+        }
+        return acc;
+      }, {} as Record<string, any>);
+    } else {
+      // In Edit Mode: preserve original record ID if not already present
+      if (options?.initialValue?.['id'] && payload['id'] === undefined) {
+        payload['id'] = options.initialValue['id'];
       }
     }
 
