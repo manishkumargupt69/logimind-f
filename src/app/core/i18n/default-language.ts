@@ -2980,6 +2980,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "packageCount": "Package Count",
         "caseNumber": "Case No.",
         "noMatchingIncidents": "No matching incidents found",
+        "noIncidentsAdded": "No incidents added yet",
         "selectIncidentToView": "Select an incident from the left to view details.",
         "ticketInformation": "Ticket Information",
         "supportTicketHistory": "Support Ticket History",
@@ -3745,6 +3746,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "info": {
         "investigationSavedSuccess": "Investigation saved successfully",
+        "noResponsiblePersons": "No responsible persons assigned yet.",
         "supportsImageMax2mb": "Supports JPG, PNG (Max 2MB)",
         "loadingBidData": "Loading bid data...",
         "loadingAnalytics": "Loading analytics...",

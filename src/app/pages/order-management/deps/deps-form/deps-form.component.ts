@@ -51,7 +51,7 @@ export class DepsFormComponent implements OnInit {
 
   // Search & Navigation state
   searchQuery: string = '';
-  activeIncidentIndex: number = 0;
+  activeIncidentIndex: number = -1;
   activeTab: 'details' | 'investigation' | 'documents' = 'details';
   expandedIncidentMap: Record<number, boolean> = {};
 
@@ -229,19 +229,6 @@ export class DepsFormComponent implements OnInit {
             }
           });
         }
-        // 2. serials
-        if (Array.isArray(item.serials)) {
-          item.serials.forEach((s: any) => {
-            const num = typeof s === 'string' ? s : (s.serialNo != null ? String(s.serialNo) : (s.serialNumber != null ? String(s.serialNumber) : null));
-            if (num && !list.some(existing => existing.value === num)) {
-              list.push({
-                label: ghu ? `${num} (${ghu})` : num,
-                value: num,
-                ghuName: ghu
-              });
-            }
-          });
-        }
       });
     }
 
@@ -279,7 +266,7 @@ export class DepsFormComponent implements OnInit {
       : data.incidentEvent || null;
     const incEventOpt = data.incidentEventOption || (data.incidentEvent ? (typeof data.incidentEvent === 'object' ? data.incidentEvent : { codeValue: data.incidentEvent }) : null);
 
-    const initialPkgQty = data.incidentPkgQty != null ? Number(data.incidentPkgQty) : 1;
+    const initialPkgQty = data.incidentPkgQty != null ? Number(data.incidentPkgQty) : null;
     const initialPkgs = Array.isArray(data.packageNumbers) ? [...data.packageNumbers] : [];
     const invoiceQty = this.totalCnPackages || Number(data.cnInvoiceQty || this.selectedCnData?.totalPackages || 0);
 
@@ -334,7 +321,7 @@ export class DepsFormComponent implements OnInit {
       incidentReportedBy: [{ value: data.incidentReportedBy || 'Internal', disabled: this.isReadOnly }],
       customerRefNo: [{ value: data.customerRefNo || '', disabled: this.isReadOnly }],
       incidentClaimAmount: [{ value: data.incidentClaimAmount ?? 0, disabled: this.isReadOnly }],
-      incidentPkgQty: [{ value: initialPkgQty, disabled: this.isReadOnly }, [Validators.required, Validators.min(1)]],
+      incidentPkgQty: [{ value: initialPkgQty, disabled: this.isReadOnly }, [Validators.required, Validators.min(0)]],
       packageNumbers: [{ value: initialPkgs, disabled: this.isReadOnly }],
       cnInvoiceQty: [{ value: invoiceQty, disabled: true }],
       cnInvoiceValue: [{ value: data.cnInvoiceValue ?? null, disabled: this.isReadOnly }],
@@ -403,9 +390,9 @@ export class DepsFormComponent implements OnInit {
   onIncidentPkgQtyChange(qty: string | number | null | undefined, index: number): void {
     const group = this.incidents.at(index) as FormGroup;
     if (!group) return;
-    const numQty = Number(qty || 0);
+    const numQty = qty != null && qty !== '' ? Number(qty) : null;
     const pkgs = group.get('packageNumbers')?.value || [];
-    if (Array.isArray(pkgs) && pkgs.length > numQty && numQty > 0) {
+    if (Array.isArray(pkgs) && numQty != null && pkgs.length > numQty && numQty >= 0) {
       group.get('packageNumbers')?.setValue(pkgs.slice(0, numQty));
     }
     this.cdr.markForCheck();
@@ -415,11 +402,8 @@ export class DepsFormComponent implements OnInit {
     const group = this.incidents.at(index) as FormGroup;
     if (!group) return;
     const pkgs = group.get('packageNumbers')?.value || [];
-    if (Array.isArray(pkgs) && pkgs.length > 0) {
-      const currentQty = Number(group.get('incidentPkgQty')?.value || 0);
-      if (currentQty === 0 || pkgs.length > currentQty) {
-        group.get('incidentPkgQty')?.setValue(pkgs.length);
-      }
+    if (Array.isArray(pkgs)) {
+      group.get('incidentPkgQty')?.setValue(pkgs.length > 0 ? pkgs.length : null);
     }
     this.cdr.markForCheck();
   }
@@ -442,7 +426,7 @@ export class DepsFormComponent implements OnInit {
     const group = this.createIncidentGroup({
       depsType: DEPS_Type.Damage,
       packageNumbers: [],
-      incidentPkgQty: 1
+      incidentPkgQty: null
     });
     this.incidents.push(group);
     this.activeIncidentIndex = this.incidents.length - 1;
@@ -451,13 +435,11 @@ export class DepsFormComponent implements OnInit {
 
   removeIncident(index: number, event?: Event): void {
     event?.stopPropagation();
-    if (this.incidents.length <= 1) {
-      this.utilityService.showWarn(this.t('errorMessages.atLeastOneIncident', 'At least one incident is required'));
-      return;
-    }
     this.incidents.removeAt(index);
-    if (this.activeIncidentIndex >= this.incidents.length) {
-      this.activeIncidentIndex = Math.max(0, this.incidents.length - 1);
+    if (this.incidents.length === 0) {
+      this.activeIncidentIndex = -1;
+    } else if (this.activeIncidentIndex >= this.incidents.length) {
+      this.activeIncidentIndex = this.incidents.length - 1;
     }
     this.cdr.markForCheck();
   }
@@ -503,7 +485,7 @@ export class DepsFormComponent implements OnInit {
     this.depsCaseNumber = '';
     this.availableSerialNumbers = [];
     this.incidents.clear();
-    this.activeIncidentIndex = 0;
+    this.activeIncidentIndex = -1;
     this.expandedIncidentMap = {};
     this.form.patchValue({
       cnId: null,
@@ -563,10 +545,7 @@ export class DepsFormComponent implements OnInit {
     });
 
     this.incidents.clear();
-    if (!this.isReadOnly) {
-      this.addIncident();
-    }
-    this.activeIncidentIndex = 0;
+    this.activeIncidentIndex = -1;
 
     if (this.isReadOnly) {
       this.form.disable({ emitEvent: false });
@@ -677,8 +656,8 @@ export class DepsFormComponent implements OnInit {
         this.incidents.push(this.createIncidentGroup(inc));
       });
       this.activeIncidentIndex = 0;
-    } else if (!this.editId && !this.isReadOnly) {
-      this.addIncident();
+    } else {
+      this.activeIncidentIndex = -1;
     }
 
     if (this.isReadOnly) {
@@ -688,6 +667,11 @@ export class DepsFormComponent implements OnInit {
   }
 
   onSubmit(): void {
+    if (this.incidents.length === 0) {
+      this.utilityService.showWarn(this.t('errorMessages.atLeastOneIncident', 'At least one incident is required'));
+      return;
+    }
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields'));
@@ -699,8 +683,16 @@ export class DepsFormComponent implements OnInit {
 
     // 1. Validate that each incident's packageNumbers.length matches incidentPkgQty
     const mismatchIncident = incidents.find((inc: any) => {
+      const isExcess = inc.depsType === DEPS_Type.Excess || inc.depsType === 'Excess';
       const pkgs = Array.isArray(inc.packageNumbers) ? inc.packageNumbers : [];
-      return pkgs.length !== Number(inc.incidentPkgQty || 0);
+      const qty = Number(inc.incidentPkgQty || 0);
+
+      // If no serials exist in the CN to select from (and not Excess), don't enforce matching packageNumbers
+      if (!isExcess && this.availableSerialNumbers.length === 0) {
+        return false;
+      }
+
+      return pkgs.length !== qty;
     });
     if (mismatchIncident) {
       this.utilityService.showWarn(this.t('errorMessages.packageCountMismatch', 'Selected package count must match Incident Pkg Qty'));
