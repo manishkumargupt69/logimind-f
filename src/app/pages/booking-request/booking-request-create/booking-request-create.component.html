@@ -66,11 +66,11 @@
 
         <div class="flex items-center gap-6">
           <div class="flex items-center gap-1.5">
-            <span class="font-medium text-gray-600">{{ t('label.totalVolume', 'Total Volume') }}:</span>
+            <span class="font-medium text-gray-600">{{ t('label.totalVol', 'Total Vol.') }}:</span>
             <span class="font-bold text-blue-900">{{ getTotalVolumeCftSummary() }} CFT</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <span class="font-medium text-gray-600">{{ t('label.totalWeight', 'Total Weight') }}:</span>
+            <span class="font-medium text-gray-600">{{ t('label.totalWt', 'Total Wt.') }}:</span>
             <span class="font-bold text-blue-900">{{ getTotalWeightTonSummary() }} Ton</span>
           </div>
         </div>
@@ -862,7 +862,7 @@
 
                     <div class="form-field" *ngIf="isFieldVisible('quantity')">
                       <label>
-                        {{ t('label.quantity', 'Quantity') }} <span class="required"
+                        {{ t('label.totalQty', 'Total Qty') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempArticleForm, 'quantity')">*</span>
                       </label>
                       <input pInputText type="number" formControlName="quantity" [placeholder]="t('placeholder.enterQuantity', 'Enter Quantity')"
@@ -915,7 +915,7 @@
                       <th>{{ t('label.articleName', 'Article Name') }}</th>
                       <th>{{ t('label.articleLocation', 'Article Location') }}</th>
                       <th>{{ t('label.packingRequired', 'Packing Required') }}</th>
-                      <th>{{ t('label.articleQty', 'Article Qty.') }}</th>
+                      <th style="width: 80px; min-width: 80px;">{{ t('label.totalQty', 'Total Qty') }}</th>
                       <th>{{ t('label.unitPrice', 'Unit Price') }}</th>
                       <th>{{ t('label.totalPrice', 'Total Price') }}</th>
                       <th>{{ t('label.actions', 'Actions') }}</th>
@@ -928,7 +928,7 @@
                       <td>{{ article.get('articleName')?.value}}</td>
                       <td>{{ article.get('locationName')?.value}}</td>
                       <td>{{ article.get('packingRequired')?.value?"Yes":"No"}}</td>
-                      <td>{{ article.get('quantity')?.value }}</td>
+                      <td style="width: 80px; min-width: 80px;">{{ article.get('quantity')?.value }}</td>
                       <td>{{ article.get('unitPrice')?.value }}</td>
                       <td>{{ article.get('totalPrice')?.value }}</td>
                       <td>
@@ -980,7 +980,7 @@
                         <input pInputText formControlName="ghuDescription" [placeholder]="t('placeholder.enterGhuDescription', 'Enter GHU Description')"
                           class="w-full" />
                       </td>
-                      <td>
+                      <td style="width: 70px; min-width: 70px;">
                         <input pInputText type="number" formControlName="quantity" [placeholder]="t('placeholder.enterQuantity', 'Enter Quantity')"
                           class="w-full" min="1" step="1" (keypress)="preventDecimal($event)" (input)="onQtyWeightchange();" />
                       </td>
@@ -994,9 +994,9 @@
                         <input pInputText type="number" formControlName="weight" [placeholder]="t('placeholder.enterWeight', 'Enter Weight')" class="w-full"
                           step="0.001" (input)="limitDecimalPlaces($event, 3); onQtyWeightchange()" />
                       </td>
-                      <td>
+                      <td style="width: 80px; min-width: 80px;">
                         <input pInputText type="number" [readonly]="true" formControlName="totalWeight"
-                          [placeholder]="t('placeholder.totalWeight', 'Total Weight')" class="w-full" step="0.001"
+                          [placeholder]="t('placeholder.totalWt', 'Total Wt.')" class="w-full" step="0.001"
                           (input)="limitDecimalPlaces($event, 3)" />
                       </td>
                       <td>
@@ -1019,7 +1019,7 @@
                             (input)="limitDecimalPlaces($event, 3); onDimensionChange('height', $event, lengthInput, widthInput, heightInput)" />
                         </div>
                       </td>
-                      <td>
+                      <td style="width: 80px; min-width: 80px;">
                         <input pInputText type="number" formControlName="totalVolume"
                           [placeholder]="t('placeholder.autoCalculatedVolume', 'Volume is auto-calculated')" class="w-full"
                           [value]="getCalculatedVolume() > 0 ? getCalculatedVolume() : 0" readonly />
@@ -1109,13 +1109,13 @@
                     <tr>
                       <th style="min-width: 150px;">{{ t('label.ghu', 'GHU') }} <span class="required">*</span></th>
                       <th style="min-width: 150px;">{{ t('label.ghuDescription', 'GHU Description') }} <span class="required">*</span></th>
-                      <th style="min-width: 100px;">{{ t('label.qty', 'Qty') }} <span class="required">*</span></th>
+                      <th style="width: 70px; min-width: 70px;">{{ t('label.qty', 'Qty') }} <span class="required">*</span></th>
                       <th style="min-width: 120px;">{{ t('label.weightUom', 'Weight UOM') }} <span class="required">*</span></th>
                       <th style="min-width: 100px;">{{ t('label.weight', 'Weight') }}</th>
-                      <th style="min-width: 100px;">{{ t('label.totalWeight', 'Total Weight') }}</th>
+                      <th style="width: 80px; min-width: 80px;">{{ t('label.totalWt', 'Total Wt.') }}</th>
                       <th style="min-width: 120px;">{{ t('label.volumeUom', 'Volume UOM') }} <span class="required">*</span></th>
                       <th style="min-width: 150px;">{{ t('label.qxlwxh', 'QxLxWxH') }}</th>
-                      <th style="min-width: 100px;">{{ t('label.totalVolume', 'Total Volume') }}</th>
+                      <th style="width: 80px; min-width: 80px;">{{ t('label.totalVol', 'Total Vol.') }}</th>
                       <th style="min-width: 180px;">{{ t('label.ghuSerialNo', 'GHU S.No.') }}</th>
                       <th style="min-width: 180px;">{{ t('label.ghuLabelSerials', 'GHU Label Serials') }}</th>
                       <th style="min-width: 150px;">{{ t('label.contains', 'Contains') }} <span class="required">*</span></th>
@@ -1130,13 +1130,13 @@
                     <tr *ngIf="editingShipmentIndex !== i">
                       <td>{{ shipment?.ghuName }}</td>
                       <td>{{ shipment?.ghuDescription }}</td>
-                      <td>{{ shipment?.quantity }}</td>
+                      <td style="width: 70px; min-width: 70px;">{{ shipment?.quantity }}</td>
                       <td>{{ loadUomLabelMap().get(shipment?.weightUom) ?? shipment?.weightUom }}</td>
                       <td>{{ shipment?.weight | number:'1.2-2' }}</td>
-                      <td>{{ shipment?.totalWeight | number:'1.2-2' }}</td>
+                      <td style="width: 80px; min-width: 80px;">{{ shipment?.totalWeight | number:'1.2-2' }}</td>
                       <td>{{ volumeUomLabelMap().get(shipment?.volumeUom) ?? shipment?.volumeUom }}</td>
                       <td>{{ shipment?.dimensions }}</td>
-                      <td>{{ shipment?.totalVolume | number:'1.2-2' }}</td>
+                      <td style="width: 80px; min-width: 80px;">{{ shipment?.totalVolume | number:'1.2-2' }}</td>
                       <td>
                         <ng-container *ngIf="shipment?.serials?.length > 0 || (shipment?.serialNo?.length > 0)">
                           <button
@@ -1767,7 +1767,7 @@
                           <span>{{ t('label.qty', 'Qty') }}</span>
                           <span>{{ t('label.weight', 'Weight') }}</span>
                           <span>{{ t('label.qxlwxh', 'QxLxWxH') }}</span>
-                          <span>{{ t('label.totalVolume', 'Total Volume') }}</span>
+                          <span>{{ t('label.totalVol', 'Total Vol.') }}</span>
                           <span>{{ t('label.ghuSerialNo', 'GHU S.No.') }}</span>
                           <span>{{ t('label.contains', 'Contains') }}</span>
                           <span>{{ t('label.materialGroup', 'Material Group') }}</span>
