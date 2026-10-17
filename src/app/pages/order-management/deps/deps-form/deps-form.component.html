@@ -134,7 +134,12 @@
             {{ t('placeholder.selectCn', 'Select CN to view Incidents') }}
           </div>
 
-          <div *ngIf="selectedCnData && filteredIncidents.length === 0"
+          <div *ngIf="selectedCnData && totalIncidentsCount === 0" class="p-6 text-center text-surface-400 text-xs">
+            <i class="pi pi-file-edit text-2xl mb-1.5 block text-surface-300"></i>
+            {{ t('label.noIncidentsAdded', 'No incidents added yet') }}
+          </div>
+
+          <div *ngIf="selectedCnData && totalIncidentsCount > 0 && filteredIncidents.length === 0"
             class="p-6 text-center text-surface-400 text-xs">
             <i class="pi pi-search text-2xl mb-1.5 block text-surface-300"></i>
             {{ t('label.noMatchingIncidents', 'No matching incidents') }}
@@ -170,7 +175,7 @@
                       </span>
                       <span class="text-[10px] text-surface-400">•</span>
                       <span class="text-[10px] text-surface-500 font-semibold">
-                        {{ t('label.pkgQty', 'Qty') }}: {{ inc.group.get('incidentPkgQty')?.value || 0 }}
+                        {{ t('label.pkgQty', 'Qty') }}: {{ inc.group.get('incidentPkgQty')?.value != null ? inc.group.get('incidentPkgQty')?.value : '-' }}
                       </span>
                     </div>
                     <div *ngIf="inc.group.get('incidentDateTime')?.value"
@@ -211,15 +216,19 @@
           <div *ngIf="!currentIncidentForm" class="p-8 text-center text-surface-400">
             <i class="pi pi-exclamation-circle text-3xl mb-2 block text-surface-300"></i>
             <h4 class="text-surface-700 dark:text-surface-200 font-semibold mb-1 text-xs">
-              {{ t('label.noIncidentSelected', 'No Incident Selected') }}
+              {{ totalIncidentsCount === 0 ? t('label.noIncidentsAdded', 'No incidents added yet') :
+              t('label.noIncidentSelected', 'No Incident Selected') }}
             </h4>
             <p class="text-xs mb-3">
-              {{ t('label.selectIncidentToView', 'Select an incident from the left to view details.') }}
+              {{ totalIncidentsCount === 0 ? t('label.clickToAddIncident', "Click '+ Add Incident' to define an
+              incident.") : t('label.selectIncidentToView', 'Select an incident from the left to view details.') }}
             </p>
-            <button *ngIf="!isReadOnly && selectedCnData" pButton type="button" icon="pi pi-plus"
-              class="p-button-primary p-button-sm text-xs font-semibold"
-              [label]="t('buttons.addIncident', 'Add Incident')" (click)="addIncident()">
-            </button>
+            <div class="flex items-center justify-center gap-2">
+              <button *ngIf="!isReadOnly && selectedCnData" pButton type="button" icon="pi pi-plus"
+                class="p-button-primary p-button-sm text-xs font-semibold"
+                [label]="t('buttons.addIncident', 'Add Incident')" (click)="addIncident()">
+              </button>
+            </div>
           </div>
 
           <!-- Active Incident Container -->
@@ -253,7 +262,7 @@
                       currentIncidentForm.get('depsType')?.value }}</span>
                     <span class="text-surface-300 dark:text-surface-600">|</span>
                     <span>{{ t('label.pkgQty', 'Qty') }}: <strong class="text-surface-700 dark:text-surface-200">{{
-                        currentIncidentForm.get('incidentPkgQty')?.value }}</strong></span>
+                        currentIncidentForm.get('incidentPkgQty')?.value != null ? currentIncidentForm.get('incidentPkgQty')?.value : '-' }}</strong></span>
                     <span class="text-surface-300 dark:text-surface-600">|</span>
                     <span>₹ {{ (currentIncidentForm.get('incidentClaimAmount')?.value || 0) | number:'1.0-0' }}</span>
                     <span *ngIf="currentIncidentForm.get('incidentDateTime')?.value"
@@ -279,7 +288,7 @@
 
               <!-- Header Right Actions: Delete button instead of pagination -->
               <div class="flex items-center gap-2">
-                <button *ngIf="!isReadOnly && totalIncidentsCount > 1" pButton type="button" icon="pi pi-trash"
+                <button *ngIf="!isReadOnly && totalIncidentsCount > 0" pButton type="button" icon="pi pi-trash"
                   class="p-button-outlined p-button-danger p-button-sm text-xs px-2.5 py-1"
                   [label]="t('buttons.delete', 'Delete')" [pTooltip]="t('tooltips.deleteIncident', 'Delete')"
                   (click)="removeIncident(activeIncidentIndex, $event)">
