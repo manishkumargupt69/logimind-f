@@ -229,6 +229,10 @@ export class AuthService {
     return this.apiClient.post<any>(`${LOGOUT_ENDPOINTS.LOGOUT_SESSION}/${id}`, {});
   }
 
+  logoutSessionByToken(payload: { sessionId: string; sessionActionToken: string }) {
+    return this.apiClient.post<any>(LOGIN_ENDPOINTS.LOGOUT_SESSION_BY_TOKEN, payload);
+  }
+
   logoutAllSessions() {
     return this.apiClient.post<any>(LOGOUT_ENDPOINTS.LOGOUT_ALL_SESSIONS, {});
   }
