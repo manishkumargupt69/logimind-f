@@ -27,10 +27,10 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200"
-              [pTooltip]="t('label.activeBaysTooltip', '18 active workshop repair bays currently occupied')"
+            <span *ngIf="data.workshopMaintenance?.jobSheetTotal" class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200"
+              [pTooltip]="t('label.activeJobSheetsTooltip', 'Active workshop job sheets')"
               tooltipPosition="top">
-              18 Active Bays
+              {{ data.workshopMaintenance?.jobSheetTotal }} {{ t('label.workshopBays', 'Workshop') }}
             </span>
             <span class="text-xs font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200"
               [pTooltip]="t('label.totalIncidentsTooltip', 'Total combined maintenance incidents across workshop and highway')"
@@ -39,7 +39,7 @@
                 <p-skeleton width="32px" height="14px" borderRadius="3px"></p-skeleton>
               </ng-container>
               <ng-template #liveTotalIncidents>
-                {{ data.workshopMaintenance?.grandTotal || 47 }} {{ t('label.totalIncidents', 'Total') }}
+                {{ data.workshopMaintenance?.grandTotal ?? 0 }} {{ t('label.totalIncidents', 'Total') }}
               </ng-template>
             </span>
           </div>
@@ -63,9 +63,11 @@
                   <ng-container *ngIf="jobSheetsLoading(); else liveBayTotal">
                     <p-skeleton width="18px" height="14px" borderRadius="3px"></p-skeleton>
                   </ng-container>
-                  <ng-template #liveBayTotal>{{ data.workshopMaintenance?.jobSheetTotal || 34 }}</ng-template>
+                  <ng-template #liveBayTotal>{{ data.workshopMaintenance?.jobSheetTotal ?? 0 }}</ng-template>
                 </span>
-                <span class="text-[10px] text-amber-700 bg-amber-100/80 px-1 py-0.2 rounded font-semibold">72%</span>
+                <span class="text-[10px] text-amber-700 bg-amber-100/80 px-1 py-0.2 rounded font-semibold">
+                  {{ data.workshopMaintenance?.jobSheetPercentage ?? 0 }}%
+                </span>
               </button>
 
               <button
@@ -81,9 +83,11 @@
                   <ng-container *ngIf="workshopLoading(); else liveOrmTotal">
                     <p-skeleton width="18px" height="14px" borderRadius="3px"></p-skeleton>
                   </ng-container>
-                  <ng-template #liveOrmTotal>{{ data.workshopMaintenance?.ormTotal || 13 }}</ng-template>
+                  <ng-template #liveOrmTotal>{{ data.workshopMaintenance?.ormTotal ?? 0 }}</ng-template>
                 </span>
-                <span class="text-[10px] text-indigo-700 bg-indigo-100/80 px-1 py-0.2 rounded font-semibold">28%</span>
+                <span class="text-[10px] text-indigo-700 bg-indigo-100/80 px-1 py-0.2 rounded font-semibold">
+                  {{ data.workshopMaintenance?.ormPercentage ?? 0 }}%
+                </span>
               </button>
             </div>
 
@@ -96,7 +100,7 @@
                 [ngClass]="activeMaintenanceView() === 'all'
                 ? 'bg-white text-slate-900 shadow-xs font-bold'
                 : 'text-slate-600 hover:text-slate-900'">
-                {{ t('label.allCombined', 'All') }} ({{ data.workshopMaintenance?.grandTotal || 47 }})
+                {{ t('label.allCombined', 'All') }} ({{ data.workshopMaintenance?.grandTotal ?? 0 }})
               </button>
               <button
                 type="button"
@@ -105,7 +109,7 @@
                 [ngClass]="activeMaintenanceView() === 'jobsheet'
                 ? 'bg-white text-slate-900 shadow-xs font-bold'
                 : 'text-slate-600 hover:text-slate-900'">
-                {{ t('label.workshopBays', 'Workshop') }} ({{ data.workshopMaintenance?.jobSheetTotal || 34 }})
+                {{ t('label.workshopBays', 'Workshop') }} ({{ data.workshopMaintenance?.jobSheetTotal ?? 0 }})
               </button>
               <button
                 type="button"
@@ -114,7 +118,7 @@
                 [ngClass]="activeMaintenanceView() === 'orm'
                 ? 'bg-white text-slate-900 shadow-xs font-bold'
                 : 'text-slate-600 hover:text-slate-900'">
-                {{ t('label.roadsideOrm', 'ORM') }} ({{ data.workshopMaintenance?.ormTotal || 13 }})
+                {{ t('label.roadsideOrm', 'ORM') }} ({{ data.workshopMaintenance?.ormTotal ?? 0 }})
               </button>
             </div>
           </div>
