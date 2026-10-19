@@ -202,6 +202,89 @@ export class DynamicFormBuilderService {
     return req === true || req === 'true';
   }
 
+  /**
+   * Evaluates conditional visibility (showWhen) rule against current form values.
+   * Simple and direct field-to-value matching without compound overhead.
+   */
+  evaluateShowWhen(
+    condition: any,
+    formValue: Record<string, any>,
+    optionsResolver?: (fieldName: string) => {
+      options?: any[];
+      selectedOption?: any;
+      optionLabelKey?: string;
+      optionValueKey?: string;
+    } | null
+  ): boolean {
+    if (!condition || typeof condition !== 'object') {
+      return true;
+    }
+
+    if (!condition.field || typeof condition.field !== 'string') {
+      return true;
+    }
+
+    if (!formValue || typeof formValue !== 'object') {
+      return true;
+    }
+
+    const fieldValue = formValue[condition.field];
+    let expectedValue = condition.value;
+
+    // 1. Handle matchByLabel (for dropdowns where form control has ID, but condition specifies label like 'Goods')
+    if (condition.matchByLabel && optionsResolver) {
+      const info = optionsResolver(condition.field);
+      if (info) {
+        // A. From selected option object (when user clicked or preloaded in edit mode)
+        if (info.selectedOption && typeof info.selectedOption === 'object') {
+          const labelKey = info.optionLabelKey || 'label';
+          const selectedLabel = info.selectedOption[labelKey] ??
+            info.selectedOption['nameCode'] ??
+            info.selectedOption['codeValue'] ??
+            info.selectedOption['name'] ??
+            info.selectedOption['label'];
+
+          if (selectedLabel !== undefined && selectedLabel !== null) {
+            return Array.isArray(expectedValue)
+              ? expectedValue.some(ev => String(ev).trim().toLowerCase() === String(selectedLabel).trim().toLowerCase())
+              : String(selectedLabel).trim().toLowerCase() === String(expectedValue).trim().toLowerCase();
+          }
+        }
+
+        // B. From static options array if available
+        if (Array.isArray(info.options) && info.options.length > 0) {
+          const labelKey = info.optionLabelKey || 'label';
+          const valKey = info.optionValueKey || 'value';
+          const matched = info.options.find(opt => {
+            const lbl = opt[labelKey] ?? opt['nameCode'] ?? opt['codeValue'] ?? opt['label'];
+            return String(lbl).trim().toLowerCase() === String(expectedValue).trim().toLowerCase();
+          });
+          if (matched) {
+            expectedValue = matched[valKey] ?? matched['id'] ?? matched['value'];
+          }
+        }
+      }
+    }
+
+    // 2. If watched field has no value (null, undefined, '')
+    if (fieldValue === undefined || fieldValue === null || fieldValue === '') {
+      return false;
+    }
+
+    // 3. Boolean matching (e.g. isFixedAsset: true, autoCodeGenerated: false)
+    if (typeof expectedValue === 'boolean') {
+      return Boolean(fieldValue) === expectedValue;
+    }
+
+    // 4. Array matching (e.g. value: ['A', 'B'])
+    if (Array.isArray(expectedValue)) {
+      return expectedValue.some(ev => String(ev).trim().toLowerCase() === String(fieldValue).trim().toLowerCase());
+    }
+
+    // 5. String / Number comparison (case-insensitive & trimmed)
+    return String(fieldValue).trim().toLowerCase() === String(expectedValue).trim().toLowerCase();
+  }
+
   toPayload(
     form: FormGroup,
     groupsOrFields: (DynamicFieldGroup | DynamicField)[],
