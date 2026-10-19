@@ -14,7 +14,8 @@ export const LOGIN_ENDPOINTS = {
     CHANGE_LANGUAGE: 'auth/change-language',
     UI_LABEL: 'auth/ui-labels',
     CHANGE_MPIN: 'user/change-mpin',
-    SET_MPIN: 'user/set-mpin'
+    SET_MPIN: 'user/set-mpin',
+    LOGOUT_SESSION_BY_TOKEN: 'auth/logout-session-by-token'// POST
 }
 
 export const LOGOUT_ENDPOINTS = {

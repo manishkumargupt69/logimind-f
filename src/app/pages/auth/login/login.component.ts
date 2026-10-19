@@ -12,9 +12,22 @@ import { AuthFacade } from '../auth.facade';
 import { FcmMessagingService } from '@/core/push-notification/fcm-messaging.service';
 import { AuthLayoutComponent } from '../auth-layout/auth-layout.component';
 
+import { ToastModule } from 'primeng/toast';
+
+export interface ActiveSessionItem {
+  id: string;
+  device?: string;
+  platform?: string;
+  loginSource?: string;
+  ipAddress?: string;
+  timestamp?: string;
+  lastActivityAt?: string;
+  expiresAt?: string;
+}
+
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterModule, ReactiveFormsModule, NgIf, NgClass, NgFor, AuthLayoutComponent],
+  imports: [FormsModule, RouterModule, ReactiveFormsModule, NgIf, NgClass, NgFor, AuthLayoutComponent, ToastModule],
   providers: [ConfirmationService, MessageService],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
@@ -41,10 +54,18 @@ export class Login implements OnInit, OnDestroy {
   mpinForm!: FormGroup;
 
   // UI States
-  authView: 'login' | 'forgot' | 'reset' = 'login';
+  authView: 'login' | 'forgot' | 'reset' | 'sessions' = 'login';
   loginMethod: 'password' | 'otp' | 'mpin' = 'password';
   forgotType: 'password' | 'mpin' = 'password';
   resetType: 'password' | 'mpin' = 'password';
+
+  // Active Sessions limit state
+  sessionActionToken = '';
+  activeSessions: ActiveSessionItem[] = [];
+  maxActiveSessions = 0;
+  totalActiveSessions = 0;
+  sessionLimitMessage = '';
+  loggingOutSessionId: string | null = null;
   hasMpin: boolean = false;
   show = false;
   showMpin = false;
@@ -192,6 +213,17 @@ export class Login implements OnInit, OnDestroy {
     this.resetOtpBoxes();
     this.resetMpinBoxes();
     this.resetOldPassword = '';
+    this.sessionActionToken = '';
+    this.activeSessions = [];
+    this.maxActiveSessions = 0;
+    this.totalActiveSessions = 0;
+    this.sessionLimitMessage = '';
+    this.loggingOutSessionId = null;
+  }
+
+  backToLoginFromSessions() {
+    this.authView = 'login';
+    this.isLoading = false;
   }
 
   openForgotView(type: 'password' | 'mpin' = 'password') {
@@ -505,6 +537,8 @@ export class Login implements OnInit, OnDestroy {
         this.isLoading = false;
         if (res.status === "error") {
           this.authService.removeToken();
+        } else if (this.isMaxSessionsReached(res)) {
+          this.handleMaxSessionsReached(res);
         } else {
           await this.handleLoginSuccess(res);
         }
@@ -514,6 +548,93 @@ export class Login implements OnInit, OnDestroy {
         console.error('HTTP Error', err);
       }
     });
+  }
+
+  isMaxSessionsReached(res: any): boolean {
+    return !!(
+      res?.data?.maxSessionsReached ||
+      res?.data?.sessionLimitExceeded ||
+      (Array.isArray(res?.data?.activeSessions) && res?.data?.sessionActionToken)
+    );
+  }
+
+  handleMaxSessionsReached(res: any) {
+    const data = res?.data || {};
+    this.sessionActionToken = data.sessionActionToken || '';
+    this.activeSessions = Array.isArray(data.activeSessions) ? [...data.activeSessions] : [];
+    this.maxActiveSessions = data.maxActiveSessions ?? this.activeSessions.length;
+    this.totalActiveSessions = data.totalActiveSessions ?? this.activeSessions.length;
+    this.sessionLimitMessage =
+      res?.message ||
+      this.t(
+        'auth.maxSessionLimitReached',
+        'Maximum active session limit reached. Please logout from an active session to continue.'
+      );
+    this.authView = 'sessions';
+    this.messageService.add({
+      severity: 'warn',
+      summary: this.t('auth.sessionLimitReached', 'Session Limit Reached'),
+      detail: this.sessionLimitMessage,
+      life: 5000,
+    });
+  }
+
+  onLogoutSession(session: ActiveSessionItem) {
+    if (!session?.id || !this.sessionActionToken || this.loggingOutSessionId) {
+      return;
+    }
+
+    this.loggingOutSessionId = session.id;
+
+    const payload = {
+      sessionId: session.id,
+      sessionActionToken: this.sessionActionToken
+    };
+
+    this.authFacade.logoutSessionByToken(payload).subscribe({
+      next: (res: any) => {
+        this.loggingOutSessionId = null;
+        if (res?.status === 'error') {
+          this.messageService.add({
+            severity: 'error',
+            summary: this.t('errorMessages.operationFailed', 'Failed'),
+            detail: res?.message || this.t('errorMessages.failedToLogoutSession', 'Failed to logout session'),
+            life: 3000,
+          });
+          return;
+        }
+
+        this.activeSessions = this.activeSessions.filter(s => s.id !== session.id);
+        this.totalActiveSessions = Math.max(0, this.totalActiveSessions - 1);
+
+        this.messageService.add({
+          severity: 'success',
+          summary: this.t('common.success', 'Success'),
+          detail: res?.message || this.t('auth.sessionLoggedOutSuccessfully', 'Session logged out successfully. You can now login.'),
+          life: 4000,
+        });
+      },
+      error: (err: any) => {
+        this.loggingOutSessionId = null;
+        this.messageService.add({
+          severity: 'error',
+          summary: this.t('errorMessages.operationFailed', 'Failed'),
+          detail: err?.error?.message || err?.message || this.t('errorMessages.failedToLogoutSession', 'Failed to logout session'),
+          life: 3000,
+        });
+      }
+    });
+  }
+
+  getDeviceIcon(session: ActiveSessionItem): string {
+    const dev = (session.device || session.platform || session.loginSource || '').toLowerCase();
+    if (dev.includes('android') || dev.includes('ios') || dev.includes('mobile') || dev.includes('phone')) {
+      return 'pi pi-mobile';
+    }
+    if (dev.includes('tablet') || dev.includes('ipad')) {
+      return 'pi pi-tablet';
+    }
+    return 'pi pi-desktop';
   }
 
   onForgotSubmit() {
@@ -815,8 +936,11 @@ export class Login implements OnInit, OnDestroy {
         next: async (res) => {
           this.isLoading = false;
           if (res.status === "success") {
-            await this.handleLoginSuccess(res);
-
+            if (this.isMaxSessionsReached(res)) {
+              this.handleMaxSessionsReached(res);
+            } else {
+              await this.handleLoginSuccess(res);
+            }
           }
         },
         error: (err) => {
@@ -854,6 +978,8 @@ export class Login implements OnInit, OnDestroy {
         this.isLoading = false;
         if (res.status === "error") {
           this.authService.removeToken();
+        } else if (this.isMaxSessionsReached(res)) {
+          this.handleMaxSessionsReached(res);
         } else {
           await this.handleLoginSuccess(res);
           this.router.navigate(['/dashboards/analytics']);

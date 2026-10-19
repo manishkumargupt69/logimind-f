@@ -38,6 +38,9 @@ export interface DynamicField {
   hidden?: boolean;
   disabled?: boolean;
   readonly?: boolean;
+  required?: boolean | string;
+  validations?: FieldValidations;
+  showWhen?: any;
   [key: string]: any;
 }
 

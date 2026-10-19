@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnChanges, OnDestroy, SimpleChanges, inject, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, inject, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule, FormControl } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
@@ -23,6 +23,8 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
   @Input() readonly: boolean = false;
   @Input() disabled: boolean = false;
 
+  @Output() optionSelect = new EventEmitter<any>();
+
   options: any[] = [];
   loading: boolean = false;
 
@@ -39,6 +41,18 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
 
   onOptionSelect(option: any): void {
     this._userSelectedOption = option;
+    this.optionSelect.emit(option);
+    this.cdr.markForCheck();
+  }
+
+  onStaticChange(event: any): void {
+    const val = event?.value;
+    const matched = this.options.find(opt => {
+      const optVal = opt[this.optionValue] ?? opt['id'] ?? opt['value'];
+      return String(optVal) === String(val);
+    });
+    this._userSelectedOption = matched || null;
+    this.optionSelect.emit(matched || null);
     this.cdr.markForCheck();
   }
 

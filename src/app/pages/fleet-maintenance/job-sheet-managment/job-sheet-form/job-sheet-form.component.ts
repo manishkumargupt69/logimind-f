@@ -99,7 +99,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   @Input() jobSheetId: string | null = null;
   @Input() viewOnly = false;
-  @Input() returnUrl = '/fleet-maintenance/job-sheet-managment';
+  @Input() returnUrl = '/fleet-maintenance/job-sheet';
   @Input() showActions = true;
 
   @Output() cancelClicked = new EventEmitter<void>();

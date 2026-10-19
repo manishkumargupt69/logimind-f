@@ -105,9 +105,9 @@ export class DynamicFormBuilderService {
 
   buildValidators(field: DynamicField): ValidatorFn[] {
     const validators: ValidatorFn[] = [];
-    const valConfig: FieldValidations = field.config?.validations || {};
+    const valConfig: FieldValidations = field.config?.validations || field['validations'] || {};
 
-    if (valConfig.required && field.config?.type !== 'checkbox') {
+    if (this.isFieldRequired(field)) {
       validators.push(Validators.required);
     }
 
@@ -197,35 +197,128 @@ export class DynamicFormBuilderService {
    */
   isFieldRequired(field: DynamicField): boolean {
     if (field.config?.type === 'checkbox') return false;
-    return !!field.config?.validations?.required;
+    const valConfig = field.config?.validations || field['validations'];
+    const req = valConfig?.required ?? field['required'] ?? field.config?.['required'];
+    return req === true || req === 'true';
+  }
+
+  /**
+   * Evaluates conditional visibility (showWhen) rule against current form values.
+   * Simple and direct field-to-value matching without compound overhead.
+   */
+  evaluateShowWhen(
+    condition: any,
+    formValue: Record<string, any>,
+    optionsResolver?: (fieldName: string) => {
+      options?: any[];
+      selectedOption?: any;
+      optionLabelKey?: string;
+      optionValueKey?: string;
+    } | null
+  ): boolean {
+    if (!condition || typeof condition !== 'object') {
+      return true;
+    }
+
+    if (!condition.field || typeof condition.field !== 'string') {
+      return true;
+    }
+
+    if (!formValue || typeof formValue !== 'object') {
+      return true;
+    }
+
+    const fieldValue = formValue[condition.field];
+    let expectedValue = condition.value;
+
+    // 1. Handle matchByLabel (for dropdowns where form control has ID, but condition specifies label like 'Goods')
+    if (condition.matchByLabel && optionsResolver) {
+      const info = optionsResolver(condition.field);
+      if (info) {
+        // A. From selected option object (when user clicked or preloaded in edit mode)
+        if (info.selectedOption && typeof info.selectedOption === 'object') {
+          const labelKey = info.optionLabelKey || 'label';
+          const selectedLabel = info.selectedOption[labelKey] ??
+            info.selectedOption['nameCode'] ??
+            info.selectedOption['codeValue'] ??
+            info.selectedOption['name'] ??
+            info.selectedOption['label'];
+
+          if (selectedLabel !== undefined && selectedLabel !== null) {
+            return Array.isArray(expectedValue)
+              ? expectedValue.some(ev => String(ev).trim().toLowerCase() === String(selectedLabel).trim().toLowerCase())
+              : String(selectedLabel).trim().toLowerCase() === String(expectedValue).trim().toLowerCase();
+          }
+        }
+
+        // B. From static options array if available
+        if (Array.isArray(info.options) && info.options.length > 0) {
+          const labelKey = info.optionLabelKey || 'label';
+          const valKey = info.optionValueKey || 'value';
+          const matched = info.options.find(opt => {
+            const lbl = opt[labelKey] ?? opt['nameCode'] ?? opt['codeValue'] ?? opt['label'];
+            return String(lbl).trim().toLowerCase() === String(expectedValue).trim().toLowerCase();
+          });
+          if (matched) {
+            expectedValue = matched[valKey] ?? matched['id'] ?? matched['value'];
+          }
+        }
+      }
+    }
+
+    // 2. If watched field has no value (null, undefined, '')
+    if (fieldValue === undefined || fieldValue === null || fieldValue === '') {
+      return false;
+    }
+
+    // 3. Boolean matching (e.g. isFixedAsset: true, autoCodeGenerated: false)
+    if (typeof expectedValue === 'boolean') {
+      return Boolean(fieldValue) === expectedValue;
+    }
+
+    // 4. Array matching (e.g. value: ['A', 'B'])
+    if (Array.isArray(expectedValue)) {
+      return expectedValue.some(ev => String(ev).trim().toLowerCase() === String(fieldValue).trim().toLowerCase());
+    }
+
+    // 5. String / Number comparison (case-insensitive & trimmed)
+    return String(fieldValue).trim().toLowerCase() === String(expectedValue).trim().toLowerCase();
   }
 
   toPayload(
     form: FormGroup,
-    groupsOrFields: (DynamicFieldGroup | DynamicField)[]
+    groupsOrFields: (DynamicFieldGroup | DynamicField)[],
+    options?: {
+      isAddMode?: boolean;
+      isEditMode?: boolean;
+      initialValue?: Record<string, any>;
+    }
   ): Record<string, any> {
     if (!form) return {};
     const rawValues = form.getRawValue();
     const flatFields = this.flattenFields(groupsOrFields);
-    const payload: Record<string, any> = {};
+    let payload: Record<string, any> = {};
+
+    const isEdit = options?.isEditMode ?? (options?.isAddMode !== undefined ? !options.isAddMode : Boolean(options?.initialValue?.['id'] || rawValues['id']));
+    const isAdd = !isEdit;
 
     for (const field of flatFields) {
       if (!field.name) continue;
       const value = rawValues[field.name];
       const fieldType = field.config?.type;
 
-      // 1. Number type: convert to number or null
-      if (fieldType === 'number') {
+      // 1. Checkbox: strictly boolean
+      if (fieldType === 'checkbox') {
+        payload[field.name] = value === true;
+      }
+      // 2. Number type: convert to number or null
+      else if (fieldType === 'number') {
         if (value !== null && value !== undefined && value !== '') {
           const num = Number(value);
           payload[field.name] = isNaN(num) ? null : num;
         } else {
           payload[field.name] = null;
         }
-      }
-      // 2. Checkbox: strictly boolean
-      else if (fieldType === 'checkbox') {
-        payload[field.name] = value === true;
       }
       // 3. Date / DateTime: ISO string
       else if (fieldType === 'date' || fieldType === 'dateTime') {
@@ -236,13 +329,35 @@ export class DynamicFormBuilderService {
           payload[field.name] = null;
         }
       }
-      // 4. Strings: trimmed
+      // 4. Strings: trimmed (empty string becomes null)
       else if (typeof value === 'string') {
-        payload[field.name] = value.trim();
+        const trimmed = value.trim();
+        payload[field.name] = trimmed === '' ? null : trimmed;
       }
-      // 5. Default: preserve as is
+      // 5. Default: preserve as is (empty string or undefined becomes null)
       else {
-        payload[field.name] = value;
+        payload[field.name] = (value === '' || value === undefined) ? null : value;
+      }
+    }
+
+    // In Add Mode: remove/omit all empty values (null, undefined, '', empty arrays)
+    if (isAdd) {
+      payload = Object.entries(payload).reduce((acc, [key, value]) => {
+        const isEmpty =
+          value === null ||
+          value === undefined ||
+          value === '' ||
+          (Array.isArray(value) && value.length === 0);
+
+        if (!isEmpty) {
+          acc[key] = value;
+        }
+        return acc;
+      }, {} as Record<string, any>);
+    } else {
+      // In Edit Mode: preserve original record ID if not already present
+      if (options?.initialValue?.['id'] && payload['id'] === undefined) {
+        payload['id'] = options.initialValue['id'];
       }
     }
 
