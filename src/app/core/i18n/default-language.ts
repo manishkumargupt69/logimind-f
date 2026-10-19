@@ -1349,6 +1349,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "preventiveMaintenanceType": "Preventive",
         "totalIncidents": "Total",
         "activeBaysTooltip": "18 active workshop repair bays currently occupied",
+        "activeJobSheetsTooltip": "Active workshop job sheets",
         "totalIncidentsTooltip": "Total combined maintenance incidents across workshop and highway",
         "tripExecutionPipeline": "Trip Execution Pipeline & Lifecycle",
         "bookingVsCapacity": "Booking Volume vs. Fleet Capacity Ratio",
