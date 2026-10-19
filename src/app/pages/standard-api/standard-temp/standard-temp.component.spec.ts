@@ -36,4 +36,21 @@ describe('StandardTempComponent', () => {
     expect(component.showDelete).toBeFalse();
     expect(component.showView).toBeFalse();
   });
+
+  it('should update selectedRows on selectionChange', () => {
+    const mockRow = { id: 'rec-1', payload: { test: true } };
+    component.onSelectionChange([mockRow]);
+    expect(component.selectedRows.length).toBe(1);
+    expect(component.selectedRows[0].id).toBe('rec-1');
+  });
+
+  it('should warn if resubmit is clicked with no row selected', () => {
+    const utilityService = TestBed.inject((component as any).utilityService.constructor);
+    spyOn(utilityService, 'showWarn');
+
+    component.selectedRows = [];
+    component.onResubmitSelected();
+
+    expect(utilityService.showWarn).toHaveBeenCalled();
+  });
 });

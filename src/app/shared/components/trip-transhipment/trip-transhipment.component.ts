@@ -16,8 +16,8 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { ScannerService } from '@/core/services/scanner.service';
 import { OlaMapsService } from '@/core/ola-maps/ola-maps.service';
-import { VEHICLE_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS, CITY_ENDPOINTS } from '@/apiEndPoint';
-import { TripTranshipmentService } from './trip-transhipment.service';
+import { TRIP_ENDPOINTS, VEHICLE_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS, CITY_ENDPOINTS } from '@/apiEndPoint';
+import { TripTranshipmentService, TripTranshipmentPayload } from './trip-transhipment.service';
 import { ChangeDetectorRef, signal, WritableSignal, computed, OnDestroy } from '@angular/core';
 import { ConfirmationService } from 'primeng/api';
 
@@ -109,7 +109,7 @@ export class TripTranshipmentComponent implements OnDestroy {
 
   cityPayload = {
     filters: {},
-    select: { id: 1, name: 1 },
+    select: { id: 1, name: 1, latitude: 1, longitude: 1 },
     sortBy: 'name',
     sortOrder: 'asc'
   };
@@ -214,7 +214,13 @@ export class TripTranshipmentComponent implements OnDestroy {
     this.originalRemainingSegments = remainingRouteSegments ? JSON.parse(JSON.stringify(remainingRouteSegments)) : [];
     this.displayRouteSegments = [];
     this.selectedFromCityName = null;
-    this.remainingDistance = this.originalRemainingSegments.reduce((sum, seg) => sum + Number(seg.distance || 0), 0);
+    const totalRemaining = this.originalRemainingSegments.reduce((sum, seg) => sum + Number(seg.distance || 0), 0);
+    this.remainingDistance = totalRemaining > 0 ? (totalRemaining > 1000 ? Math.round((totalRemaining / 1000) * 100) / 100 : Math.round(totalRemaining * 100) / 100) : 0;
+
+    if ((!this.toLocation || this.toLocation === '-') && this.originalRemainingSegments.length > 0) {
+      const lastSeg = this.originalRemainingSegments[this.originalRemainingSegments.length - 1];
+      this.toLocation = lastSeg?.location || lastSeg?.segmentName || (typeof lastSeg?.toLocation === 'object' ? lastSeg.toLocation?.name : lastSeg?.toLocation) || null;
+    }
 
     this.form.reset({
       ownershipType: null,
@@ -273,9 +279,9 @@ export class TripTranshipmentComponent implements OnDestroy {
 
   onFromCitySelect(event: any) {
     const selectedCity = event?.data || event;
-    this.selectedFromCityName = selectedCity?.name || null;
-    this.selectedFromCityLat = selectedCity?.latitude || selectedCity?.lat || null;
-    this.selectedFromCityLng = selectedCity?.longitude || selectedCity?.lng || null;
+    this.selectedFromCityName = selectedCity?.name || selectedCity?.cityName || selectedCity?.label || null;
+    this.selectedFromCityLat = Number(selectedCity?.latitude ?? selectedCity?.lat ?? 0) || null;
+    this.selectedFromCityLng = Number(selectedCity?.longitude ?? selectedCity?.lng ?? 0) || null;
     this.updateDisplayRouteSegments();
   }
 
@@ -706,6 +712,14 @@ export class TripTranshipmentComponent implements OnDestroy {
     return this.selectedShiftedGhus.some(g => g && (g.ghuSl || g.ghuNumber) === rowId);
   }
 
+  private formatDateTime(value: Date | string | null): string {
+    if (!value) return '';
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return typeof value === 'string' ? value : '';
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
   onSubmit() {
     this.form.get('transhipmentDateTime')?.updateValueAndValidity();
     
@@ -719,23 +733,38 @@ export class TripTranshipmentComponent implements OnDestroy {
       return;
     }
 
+    if (!this.selectedFromCityName) {
+      this.utilityService.showError(this.t('errorMessages.fromCityRequired', 'From City is required.'));
+      return;
+    }
+
+    const toCity = this.toLocation && this.toLocation !== '-' ? this.toLocation : '';
+    if (!toCity) {
+      this.utilityService.showError(this.t('errorMessages.toCityRequired', 'To City is required.'));
+      return;
+    }
+
+    if (this.balanceGhus.length > 0 && this.shiftedGhus.length === 0) {
+      this.utilityService.showWarn(this.t('errorMessages.noShiftedGhus', 'Please move at least one GHU to Shifted GHUs.'));
+      return;
+    }
+
     const formValue = this.form.getRawValue();
-    const payload = {
+    const payload: TripTranshipmentPayload = {
       tripId: this.tripId,
       fromCity: this.selectedFromCityName,
-      toCity: this.toLocation,
-      km: formValue.km,
+      toCity: toCity,
+      km: Number(formValue.km),
       vehicleId: formValue.vehicleId,
       driverId: formValue.driverId,
       reason: formValue.reason,
-      transhipmentDateTime: formValue.transhipmentDateTime,
-      remarks: formValue.remarks,
-      remainingKm: this.remainingDistance,
-      remainingRouteSegments: this.displayRouteSegments.length > 0 ? this.displayRouteSegments : this.originalRemainingSegments,
+      transhipmentDateTime: this.formatDateTime(formValue.transhipmentDateTime),
+      remarks: formValue.remarks?.trim() || '',
+      remainingKm: this.remainingDistance != null ? Math.round(Number(this.remainingDistance) * 100) / 100 : 0,
       shiftedGhus: this.shiftedGhus.map(g => ({
-        cnNumber: g.cnNumber,
-        ghuSl: g.ghuSl,
-        ghuName: g.ghuName
+        cnNumber: String(g.cnNumber || ''),
+        ghuSl: String(g.ghuSl || g.ghuNumber || ''),
+        ghuName: String(g.ghuName || '')
       }))
     };
 
@@ -743,13 +772,14 @@ export class TripTranshipmentComponent implements OnDestroy {
     this.transhipmentService.submitTranshipment(payload).subscribe({
       next: (res: any) => {
         this.loading = false;
-        this.utilityService.showSuccess(this.t('successMessages.transhipmentSuccess', 'Trip transhipment submitted successfully.'));
+        this.utilityService.showSuccess(this.t('common.transhipmentSuccess', 'Trip transhipment submitted successfully.'));
         this.onTranshipmentComplete.emit(res);
         this.close();
       },
       error: (err) => {
         this.loading = false;
-        this.utilityService.showError(this.t('errorMessages.transhipmentError', 'Error submitting trip transhipment.'));
+        const msg = err?.error?.message || err?.message || this.t('errorMessages.transhipmentError', 'Error submitting trip transhipment.');
+        this.utilityService.showError(msg);
       }
     });
   }
