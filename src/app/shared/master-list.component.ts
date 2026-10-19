@@ -1734,15 +1734,8 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
                     this.lastLoadedCount = incoming.length;
                     this.isLoadingMore = false;
                 } else {
-                    this.lastLoadedCount = incoming.length;
-                    const existingIds = new Set(this.accumulatedRowData.map((r: any) => r?.id ?? r?._id).filter((id: any) => id !== undefined && id !== null && id !== ''));
-                    const toAdd =
-                        existingIds.size > 0
-                            ? incoming.filter((r: any) => {
-                                  const id = r?.id ?? r?._id;
-                                  return id === undefined || id === null || id === '' || !existingIds.has(id);
-                              })
-                            : incoming;
+                    const toAdd = incoming;
+                    this.lastLoadedCount = toAdd.length;
 
                     const viewport = this.getViewportElement();
                     const currentScroll = viewport ? viewport.scrollTop : null;
