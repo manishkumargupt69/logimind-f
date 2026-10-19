@@ -280,6 +280,7 @@ export class HtmlTooltipComponent {
                                 tableKey === 'AI-DOCUMENT-TYPE' ||
                                 tableKey === 'WORK-ITEM-SKILL-MAPPING' ||
                                 tableKey === 'ORM' ||
+                                tableKey === 'STANDARD-API-TEMP' ||
                                 tableKey === 'EMPLOYEE') &&
                             button1Show
                         "

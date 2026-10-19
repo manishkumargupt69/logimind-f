@@ -96,6 +96,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "previousRecord": "Go to previous record",
+        "skipNextRecord": "Skip to next record without resubmitting",
+        "resubmitAndNext": "Resubmit current payload and proceed to next record",
+        "resubmitRecord": "Resubmit selected record with existing payload",
         "copyMarkdown": "Copy raw markdown",
         "downloadPdf": "Download documentation as PDF",
         "downloadMd": "Download markdown file",
@@ -258,8 +262,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "imagePreview": "Image Preview",
         "discardChanges": "Discard Changes",
         "discardChangesConfirm": "Are you sure you want to discard your edits and restore the original payload?",
+        "unsavedChanges": "Unsaved Changes",
+        "unsavedChangesConfirmNav": "You have unsaved changes. Discard changes and go to previous record?",
+        "unsavedChangesConfirmNavNext": "You have unsaved changes. Discard changes and skip to next record?",
         "confirmResubmit": "Confirm Resubmit",
         "confirmResubmitMessage": "Are you sure you want to resubmit this payload for processing?",
+        "confirmResubmitSingle": "Are you sure you want to resubmit the selected record directly with its existing payload?",
+        "confirmResubmitMultiple": "Are you sure you want to resubmit the {count} selected records directly with their existing payloads?",
         "activateEmployee": "Activate Employee",
         "deactivateEmployee": "Deactivate Employee",
         "verifyTool": "Verify Tool",
@@ -709,7 +718,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "showFilters": "Show filters",
         "changeStatus": "Change Status",
         "activity": "Activity / History",
-        "editTicket": "Edit Ticket"
+        "editTicket": "Edit Ticket",
+        "skipNext": "Skip",
+        "backToList": "Back to List",
+        "resubmitAndNext": "Resubmit & Next"
     },
     "group": {
         "tyres": "Tyres",
@@ -3087,6 +3099,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "selectRowToResubmit": "Please select a row to resubmit.",
+        "failedToLoadNextPage": "Failed to load next page records.",
         "failedToLogoutSession": "Failed to logout session",
         "scannerNotConnected": "Scanner is not connected. Please connect a scanner first.",
         "ghuAlreadyScanned": "GHU is already in the Scanned list.",
@@ -4026,7 +4040,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noDocsToDownload": "No API documentation is available to download",
         "mdDownloadSuccess": "Markdown file downloaded successfully",
         "payloadResubmittedSuccess": "Payload resubmitted successfully",
-        "separateByComma": "Multiple items separated by comma (,)"
+        "separateByComma": "Multiple items separated by comma (,)",
+        "loadingNextPage": "Loading next page...",
+        "allRecordsProcessed": "All staging records have been processed.",
+        "noMoreRecords": "No more records available.",
+        "batchResubmittedSuccess": "All {count} records resubmitted successfully",
+        "batchResubmittedPartial": "{successCount} records resubmitted successfully, {failCount} failed."
     },
     "meta": {
         "lang": "en",

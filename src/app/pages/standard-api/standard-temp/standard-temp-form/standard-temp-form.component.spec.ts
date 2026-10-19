@@ -4,6 +4,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { StandardTempFormComponent } from './standard-temp-form.component';
+import { StandardTempService } from '../standard-temp.service';
 
 describe('StandardTempFormComponent', () => {
   let component: StandardTempFormComponent;
@@ -164,6 +165,70 @@ describe('StandardTempFormComponent', () => {
     expect(reconstructed['gsrnDetails'][0].make).toBe('Bosch');
     expect(reconstructed['gsrnDetails'][0].serialNo).toEqual(['SN00199', 'SN00299']);
     expect(reconstructed['gsrnDetails'][0].amount).toBe(5310);
+  });
+
+  describe('Next and Previous Navigation', () => {
+    beforeEach(() => {
+      component.recordList = [
+        { id: 'rec-1', apiName: 'API 1', endpoint: '/test1', payload: { name: 'Item 1' }, status: 'FAILED', errorMessage: 'Err 1' },
+        { id: 'rec-2', apiName: 'API 2', endpoint: '/test2', payload: { name: 'Item 2' }, status: 'FAILED', errorMessage: 'Err 2' }
+      ];
+      component.currentIndex = 0;
+      component.currentPage = 1;
+      component.totalRecords = 3;
+      component.recordId = 'rec-1';
+    });
+
+    it('should correctly determine canGoPrevious and hasNextRecord', () => {
+      expect(component.canGoPrevious).toBe(false);
+      expect(component.hasNextRecord).toBe(true);
+
+      component.currentIndex = 1;
+      expect(component.canGoPrevious).toBe(true);
+    });
+
+    it('should navigate to previous record when onPrevious is called', () => {
+      component.currentIndex = 1;
+      component.recordId = 'rec-2';
+      spyOn(component, 'loadRecordAtIndex').and.callThrough();
+
+      component.onPrevious();
+
+      expect(component.currentIndex).toBe(0);
+      expect(component.recordId).toBe('rec-1');
+    });
+
+    it('should advance to next record within current list on advanceToNextRecord', () => {
+      spyOn(component, 'loadRecordAtIndex').and.callThrough();
+
+      component.advanceToNextRecord();
+
+      expect(component.currentIndex).toBe(1);
+      expect(component.recordId).toBe('rec-2');
+    });
+
+    it('should call getStandardTempList for next page when response length is reached', () => {
+      component.currentIndex = 1; // at end of 2 records
+      const service = TestBed.inject(StandardTempService);
+      spyOn(service, 'getStandardTempList').and.returnValue({
+        subscribe: (callbacks: any) => {
+          callbacks.next({
+            data: {
+              data: [{ id: 'rec-3', apiName: 'API 3', endpoint: '/test3', payload: { name: 'Item 3' }, status: 'FAILED', errorMessage: null }],
+              totalRecords: 3
+            }
+          });
+          return { unsubscribe() {} };
+        }
+      } as any);
+
+      component.advanceToNextRecord();
+
+      expect(service.getStandardTempList).toHaveBeenCalledWith(jasmine.objectContaining({ page: 2 }));
+      expect(component.recordList.length).toBe(3);
+      expect(component.currentIndex).toBe(2);
+      expect(component.recordId).toBe('rec-3');
+    });
   });
 });
 

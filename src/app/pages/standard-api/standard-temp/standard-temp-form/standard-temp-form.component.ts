@@ -19,7 +19,7 @@ import { TagModule } from 'primeng/tag';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 
-import { StandardTempService, StandardTempRecord } from '../standard-temp.service';
+import { StandardTempService, StandardTempRecord, StandardTempSearchPayload } from '../standard-temp.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 
@@ -76,11 +76,37 @@ export class StandardTempFormComponent implements OnInit, OnDestroy {
   isLoading = false;
   isSubmitting = false;
 
+  // Navigation & Pagination Queue State
+  recordList: StandardTempRecord[] = [];
+  currentIndex: number = 0;
+  currentPage: number = 1;
+  totalRecords: number = 0;
+  searchPayload: StandardTempSearchPayload = { page: 1, limit: 25, sortBy: 'createdAt', sortOrder: 'desc' };
+  isNavigatingNext = false;
+  isFetchingNextPage = false;
+
   fields: DynamicPayloadField[] = [];
   isJsonMode = false;
   rawJsonString = '';
   jsonParseError: string | null = null;
   copiedId = false;
+
+  get canGoPrevious(): boolean {
+    return this.currentIndex > 0;
+  }
+
+  get hasNextRecord(): boolean {
+    if (this.currentIndex + 1 < this.recordList.length) return true;
+    if (this.totalRecords > 0 && this.recordList.length < this.totalRecords) return true;
+    const limit = this.searchPayload?.limit || 25;
+    return this.recordList.length > 0 && this.recordList.length % limit === 0;
+  }
+
+  get queuePositionText(): string {
+    const current = this.currentIndex + 1;
+    const total = this.totalRecords > 0 ? this.totalRecords : this.recordList.length;
+    return total > 0 ? `${current} / ${total}` : `${current}`;
+  }
 
   get filteredFields(): DynamicPayloadField[] {
     return this.fields;
@@ -125,11 +151,14 @@ export class StandardTempFormComponent implements OnInit, OnDestroy {
     const navState = this.router.getCurrentNavigation()?.extras?.state || history.state;
     const initialRecord = navState?.['recordData'] || null;
 
+    this.initNavigationContext(navState);
+
     // Listen to paramMap for /operations/standard-temp/:id
     this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe(params => {
       const id = params.get('id') || this.route.snapshot.queryParams['id'] || initialRecord?.id || '';
       if (id) {
         this.recordId = id;
+        this.syncCurrentIndex(id);
         if (initialRecord && initialRecord.id === id) {
           // Pre-populate overview immediately to avoid flicker while API finishes
           this.initializeRecord(initialRecord);
@@ -144,9 +173,79 @@ export class StandardTempFormComponent implements OnInit, OnDestroy {
       const queryId = params['id'];
       if (queryId && queryId !== this.recordId) {
         this.recordId = queryId;
+        this.syncCurrentIndex(queryId);
         this.loadRecordDetail(queryId);
       }
     });
+  }
+
+  private syncCurrentIndex(id: string): void {
+    if (this.recordList.length > 0) {
+      const idx = this.recordList.findIndex(r => r.id === id);
+      if (idx >= 0 && idx !== this.currentIndex) {
+        this.currentIndex = idx;
+        this.standardTempService.updateCurrentIndex(idx);
+        this.cdr.markForCheck();
+      }
+    }
+  }
+
+  initNavigationContext(navState: any): void {
+    const serviceCtx = this.standardTempService.getNavigationContext();
+
+    if (navState?.['recordList'] && Array.isArray(navState['recordList'])) {
+      this.recordList = [...navState['recordList']];
+      this.currentIndex = typeof navState['currentIndex'] === 'number' ? navState['currentIndex'] : 0;
+      this.searchPayload = navState['searchPayload'] || { page: 1, limit: 25, sortBy: 'createdAt', sortOrder: 'desc' };
+      this.totalRecords = navState['totalRecords'] || this.recordList.length;
+      this.currentPage = navState['currentPage'] || (this.searchPayload?.page || 1);
+      this.standardTempService.setNavigationContext(
+        this.recordList,
+        this.currentIndex,
+        this.searchPayload,
+        this.totalRecords,
+        this.currentPage
+      );
+    } else if (serviceCtx && serviceCtx.records && serviceCtx.records.length > 0) {
+      this.recordList = [...serviceCtx.records];
+      this.currentIndex = serviceCtx.currentIndex;
+      this.searchPayload = { ...serviceCtx.searchPayload };
+      this.totalRecords = serviceCtx.totalRecords;
+      this.currentPage = serviceCtx.currentPage;
+    } else {
+      this.loadInitialListContext();
+    }
+  }
+
+  loadInitialListContext(): void {
+    const saved = this.standardTempService.getSavedSearchPayload();
+    this.searchPayload = saved || { page: 1, limit: 25, sortBy: 'createdAt', sortOrder: 'desc' };
+    this.standardTempService
+      .getStandardTempList(this.searchPayload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          const records: StandardTempRecord[] = res?.data?.data || res?.data || [];
+          if (records.length > 0) {
+            this.recordList = [...records];
+            this.totalRecords = res?.data?.totalRecords || res?.data?.count || records.length;
+            this.currentPage = this.searchPayload?.page || 1;
+            const idx = this.recordList.findIndex(r => r.id === this.recordId);
+            this.currentIndex = idx >= 0 ? idx : 0;
+            this.standardTempService.setNavigationContext(
+              this.recordList,
+              this.currentIndex,
+              this.searchPayload,
+              this.totalRecords,
+              this.currentPage
+            );
+            this.cdr.markForCheck();
+          }
+        },
+        error: () => {
+          // Graceful fallback
+        }
+      });
   }
 
   loadRecordDetail(id: string): void {
@@ -609,6 +708,207 @@ export class StandardTempFormComponent implements OnInit, OnDestroy {
     return field.value !== null && field.value !== undefined ? field.value : '';
   }
 
+  onNext(): void {
+    if (!this.recordId) {
+      this.utilityService.showError(this.t('errorMessages.missingRecordId', 'Missing Record ID for resubmission.'));
+      return;
+    }
+
+    let finalPayload: any;
+    if (this.isJsonMode) {
+      try {
+        finalPayload = JSON.parse(this.rawJsonString);
+      } catch (err: any) {
+        this.utilityService.showError(this.t('errorMessages.invalidJson', `Invalid JSON: ${err.message}`));
+        return;
+      }
+    } else {
+      finalPayload = this.buildPayloadFromFields();
+    }
+
+    const cleanPayload = this.filterPayloadExclusions(finalPayload);
+    this.isNavigatingNext = true;
+    this.cdr.markForCheck();
+
+    this.standardTempService
+      .resubmitStandardTemp(this.recordId, cleanPayload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          this.isNavigatingNext = false;
+          this.utilityService.showSuccess(res?.message || this.t('info.payloadResubmittedSuccess', 'Payload resubmitted successfully'));
+
+          // Mark current record as SUCCESS locally and in queue
+          if (this.record) {
+            this.record.status = 'SUCCESS';
+            this.record.errorMessage = null;
+          }
+          if (this.recordList[this.currentIndex]) {
+            this.recordList[this.currentIndex].status = 'SUCCESS';
+            this.recordList[this.currentIndex].errorMessage = null;
+          }
+          this.standardTempService.updateRecordStatus(this.recordId, 'SUCCESS', null);
+
+          // Advance to next record seamlessly
+          this.advanceToNextRecord();
+        },
+        error: (err: any) => {
+          this.isNavigatingNext = false;
+          const msg = err?.error?.message || err?.message || 'Failed to resubmit payload';
+          this.utilityService.showError(msg);
+
+          if (this.record) {
+            this.record.status = 'FAILED';
+            this.record.errorMessage = msg;
+          }
+          if (this.recordList[this.currentIndex]) {
+            this.recordList[this.currentIndex].status = 'FAILED';
+            this.recordList[this.currentIndex].errorMessage = msg;
+          }
+          this.standardTempService.updateRecordStatus(this.recordId, 'FAILED', msg);
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  advanceToNextRecord(): void {
+    const nextIndex = this.currentIndex + 1;
+
+    // 1. Next record exists within currently loaded recordList
+    if (nextIndex < this.recordList.length) {
+      this.currentIndex = nextIndex;
+      this.loadRecordAtIndex(this.currentIndex);
+      return;
+    }
+
+    // 2. Search API response length reached! Auto-call next page API for seamless experience
+    const hasMore = this.totalRecords === 0 || this.recordList.length < this.totalRecords;
+    if (hasMore) {
+      this.fetchNextPageAndAdvance(nextIndex);
+    } else {
+      this.utilityService.showInfo(this.t('info.allRecordsProcessed', 'All staging records have been processed.'));
+      this.cdr.markForCheck();
+    }
+  }
+
+  fetchNextPageAndAdvance(targetIndex: number): void {
+    this.isFetchingNextPage = true;
+    this.cdr.markForCheck();
+
+    const nextPage = this.currentPage + 1;
+    const nextPayload: StandardTempSearchPayload = {
+      ...this.searchPayload,
+      page: nextPage,
+      limit: this.searchPayload?.limit || 25
+    };
+
+    this.standardTempService
+      .getStandardTempList(nextPayload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          this.isFetchingNextPage = false;
+          const newRecords: StandardTempRecord[] = res?.data?.data || res?.data || [];
+          const total = res?.data?.totalRecords || res?.data?.count || this.totalRecords;
+          if (total) {
+            this.totalRecords = total;
+          }
+
+          if (newRecords && newRecords.length > 0) {
+            this.currentPage = nextPage;
+            this.recordList = [...this.recordList, ...newRecords];
+            this.standardTempService.appendRecords(newRecords, nextPage, this.totalRecords);
+            this.currentIndex = targetIndex;
+            this.loadRecordAtIndex(this.currentIndex);
+          } else {
+            this.utilityService.showInfo(this.t('info.noMoreRecords', 'No more records available.'));
+            this.cdr.markForCheck();
+          }
+        },
+        error: (err: any) => {
+          this.isFetchingNextPage = false;
+          this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToLoadNextPage', 'Failed to load next page records.'));
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  loadRecordAtIndex(index: number): void {
+    if (index < 0 || index >= this.recordList.length) return;
+    const targetRecord = this.recordList[index];
+    if (!targetRecord?.id) return;
+
+    this.recordId = targetRecord.id;
+    this.standardTempService.updateCurrentIndex(index);
+
+    this.router.navigate(['/standard/standard-temp', targetRecord.id], {
+      replaceUrl: true,
+      state: {
+        recordData: targetRecord,
+        recordList: this.recordList,
+        currentIndex: index,
+        searchPayload: this.searchPayload,
+        totalRecords: this.totalRecords,
+        currentPage: this.currentPage
+      }
+    });
+
+    this.initializeRecord(targetRecord);
+    this.loadRecordDetail(targetRecord.id);
+
+    try {
+      const shell = document.querySelector('.standard-temp-form-shell');
+      if (shell) {
+        shell.scrollTop = 0;
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    } catch {
+      // Ignore scroll error
+    }
+  }
+
+  onPrevious(): void {
+    if (!this.canGoPrevious) return;
+
+    if (this.modifiedFieldsCount > 0) {
+      this.confirmationService.confirm({
+        header: this.t('dialogs.unsavedChanges', 'Unsaved Changes'),
+        message: this.t('dialogs.unsavedChangesConfirmNav', 'You have unsaved changes. Discard changes and go to previous record?'),
+        icon: 'pi pi-exclamation-triangle',
+        accept: () => {
+          this.executePrevious();
+        }
+      });
+    } else {
+      this.executePrevious();
+    }
+  }
+
+  private executePrevious(): void {
+    if (this.currentIndex > 0) {
+      this.currentIndex = this.currentIndex - 1;
+      this.loadRecordAtIndex(this.currentIndex);
+    }
+  }
+
+  onSkipNext(): void {
+    if (!this.hasNextRecord) return;
+
+    if (this.modifiedFieldsCount > 0) {
+      this.confirmationService.confirm({
+        header: this.t('dialogs.unsavedChanges', 'Unsaved Changes'),
+        message: this.t('dialogs.unsavedChangesConfirmNavNext', 'You have unsaved changes. Discard changes and skip to next record?'),
+        icon: 'pi pi-exclamation-triangle',
+        accept: () => {
+          this.advanceToNextRecord();
+        }
+      });
+    } else {
+      this.advanceToNextRecord();
+    }
+  }
+
   onResubmit(): void {
     if (!this.recordId) {
       this.utilityService.showError(this.t('errorMessages.missingRecordId', 'Missing Record ID for resubmission.'));
@@ -628,14 +928,7 @@ export class StandardTempFormComponent implements OnInit, OnDestroy {
       finalPayload = this.buildPayloadFromFields();
     }
 
-    this.confirmationService.confirm({
-      header: this.t('dialogs.confirmResubmit', 'Confirm Resubmit'),
-      message: this.t('dialogs.confirmResubmitMessage', 'Are you sure you want to resubmit this payload for processing?'),
-      icon: 'pi pi-question-circle',
-      accept: () => {
-        this.executeResubmit(finalPayload);
-      }
-    });
+    this.executeResubmit(finalPayload);
   }
 
   private executeResubmit(payload: any): void {
@@ -651,8 +944,16 @@ export class StandardTempFormComponent implements OnInit, OnDestroy {
           this.isSubmitting = false;
           this.utilityService.showSuccess(res?.message || this.t('info.payloadResubmittedSuccess', 'Payload resubmitted successfully'));
 
-          // Once resubmitted, navigate back to the list page
-          this.goBack();
+          if (this.record) {
+            this.record.status = 'SUCCESS';
+            this.record.errorMessage = null;
+          }
+          if (this.recordList[this.currentIndex]) {
+            this.recordList[this.currentIndex].status = 'SUCCESS';
+            this.recordList[this.currentIndex].errorMessage = null;
+          }
+          this.standardTempService.updateRecordStatus(this.recordId, 'SUCCESS', null);
+          this.cdr.markForCheck();
         },
         error: (err: any) => {
           this.isSubmitting = false;
@@ -663,6 +964,11 @@ export class StandardTempFormComponent implements OnInit, OnDestroy {
             this.record.status = 'FAILED';
             this.record.errorMessage = msg;
           }
+          if (this.recordList[this.currentIndex]) {
+            this.recordList[this.currentIndex].status = 'FAILED';
+            this.recordList[this.currentIndex].errorMessage = msg;
+          }
+          this.standardTempService.updateRecordStatus(this.recordId, 'FAILED', msg);
           this.cdr.markForCheck();
         }
       });
