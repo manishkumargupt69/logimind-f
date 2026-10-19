@@ -1214,7 +1214,7 @@
 </p-dialog>
 
 <!-- Trip Transhipment Dialog -->
-<app-trip-transhipment #tripTranshipment></app-trip-transhipment>
+<app-trip-transhipment #tripTranshipment (onTranshipmentComplete)="onTranshipmentComplete($event)"></app-trip-transhipment>
 
 <!-- Vehicle Balance Dialog -->
 <p-dialog [visible]="showVehicleBalanceDialog()" (visibleChange)="showVehicleBalanceDialog.set($event)"

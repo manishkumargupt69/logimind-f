@@ -253,6 +253,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "removeItem": "Remove Item"
     },
     "dialogs": {
+        "transhipment": "Trip Transhipment",
         "confirmDisconnectScanner": "Do you also want to disconnect the scanner device?",
         "disconnectScanner": "Disconnect Scanner",
         "imagePreview": "Image Preview",
@@ -463,6 +464,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tabVisibilityRules": "Tab Visibility Rules"
     },
     "buttons": {
+        "transhipment": "Transhipment",
         "proceedToLogin": "Proceed to Sign In",
         "logoutSession": "Logout",
         "startScanning": "Start Scanning",
@@ -3087,6 +3089,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "transhipmentError": "Error submitting trip transhipment.",
+        "tripIdMissing": "Trip ID is missing.",
+        "fromCityRequired": "From City is required.",
+        "toCityRequired": "To City is required.",
+        "noShiftedGhus": "Please move at least one GHU to Shifted GHUs.",
         "failedToLogoutSession": "Failed to logout session",
         "scannerNotConnected": "Scanner is not connected. Please connect a scanner first.",
         "ghuAlreadyScanned": "GHU is already in the Scanned list.",
@@ -3647,6 +3654,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "failedToLoadDashboard": "Failed to load ticket dashboard."
     },
     "common": {
+        "transhipmentSuccess": "Trip transhipment submitted successfully.",
         "dataAddSuccess": "Data add successfully.",
         "dataUpdateSuccess": "Data update successfully.",
         "success": "Record saved successfully.",
