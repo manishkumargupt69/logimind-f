@@ -2896,26 +2896,19 @@ export class MasterFieldConfigService {
                   type: 'dynamic',
                   endpoint: 'hsnCode/search-hsnCode',
                   payload: {
-                    sortBy: 'description',
-                    sortOrder: 'asc',
-                    limit: 25,
-                    page: 1,
-                    "select": {
-                      "id": true,
-                      "hsnSacCode": true,
-                      "description": true
-                    }
+                    sortBy: 'hsnSacCode',
+                    sortOrder: 'asc'
                   },
-                  optionLabel: 'label',
-                  optionValue: 'value',
+                  optionLabel: 'hsnSacCode',
+                  optionValue: 'id',
                   searchPayloadKey: 'hsnSacCode',
-                  responseTransform: (response: any) => {
-                    const options = response.data?.data?.flatMap((item: any) => item || {}) || [];
-                    return options.map((option: any) => ({
-                      label: `${option.hsnSacCode} (${option.description})`,
-                      value: option.id
-                    }));
-                  }
+                  // responseTransform: (response: any) => {
+                  //   const options = response.data?.data?.flatMap((item: any) => item || {}) || [];
+                  //   return options.map((option: any) => ({
+                  //     label: `${option.hsnSacCode} (${option.description})`,
+                  //     value: option.id
+                  //   }));
+                  // }
                 }
               },
               {

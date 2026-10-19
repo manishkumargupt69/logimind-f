@@ -3,7 +3,7 @@
 
     <!-- Field Groups -->
     <ng-container *ngFor="let group of fieldGroups; let last = last">
-      <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-1 mb-0.1rem">
+      <div *ngIf="isGroupVisible(group)" class="bg-white rounded-lg border border-gray-200 shadow-sm p-1 mb-0.1rem">
         <!-- Group Header -->
         <div *ngIf="getGroupTitle(group)" class="flex items-center mb-0.5">
           <h3 class="underline font-semibold text-grey-800">
@@ -41,7 +41,8 @@
                   <!-- Select / Dropdown -->
                   <app-dynamic-select *ngSwitchCase="'select'" [field]="field" [form]="form"
                     [initialValue]="initialValue"
-                    [readonly]="viewOnly || isViewMode" [disabled]="viewOnly || isViewMode">
+                    [readonly]="viewOnly || isViewMode" [disabled]="viewOnly || isViewMode"
+                    (optionSelect)="onFieldOptionSelect(field.name, $event)">
                   </app-dynamic-select>
 
                   <!-- Default: Text / Number / Email / Password Input -->
@@ -54,7 +55,7 @@
           </ng-container>
         </div>
       </div>
-      <div *ngIf="!last" class="my-4 border-gray-300"></div>
+      <div *ngIf="!last && isGroupVisible(group)" class="my-4 border-gray-300"></div>
     </ng-container>
 
   </div>
