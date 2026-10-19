@@ -36,6 +36,7 @@
         panelStyleClass="df-select-panel"
         class="w-full dynamic-dropdown"
         styleClass="w-full"
+        (onChange)="onStaticChange($event)"
         [ngClass]="{ 'p-invalid': isInvalid }"
       ></p-dropdown>
     </ng-container>

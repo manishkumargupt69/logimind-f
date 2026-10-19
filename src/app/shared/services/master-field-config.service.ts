@@ -2468,6 +2468,7 @@ export class MasterFieldConfigService {
                 name: 'serialNumber',
                 label: 'label.serialNo',
                 colClass: 'col-span-1',
+                showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -2896,26 +2897,19 @@ export class MasterFieldConfigService {
                   type: 'dynamic',
                   endpoint: 'hsnCode/search-hsnCode',
                   payload: {
-                    sortBy: 'description',
-                    sortOrder: 'asc',
-                    limit: 25,
-                    page: 1,
-                    "select": {
-                      "id": true,
-                      "hsnSacCode": true,
-                      "description": true
-                    }
+                    sortBy: 'hsnSacCode',
+                    sortOrder: 'asc'
                   },
-                  optionLabel: 'label',
-                  optionValue: 'value',
+                  optionLabel: 'hsnSacCode',
+                  optionValue: 'id',
                   searchPayloadKey: 'hsnSacCode',
-                  responseTransform: (response: any) => {
-                    const options = response.data?.data?.flatMap((item: any) => item || {}) || [];
-                    return options.map((option: any) => ({
-                      label: `${option.hsnSacCode} (${option.description})`,
-                      value: option.id
-                    }));
-                  }
+                  // responseTransform: (response: any) => {
+                  //   const options = response.data?.data?.flatMap((item: any) => item || {}) || [];
+                  //   return options.map((option: any) => ({
+                  //     label: `${option.hsnSacCode} (${option.description})`,
+                  //     value: option.id
+                  //   }));
+                  // }
                 }
               },
               {
@@ -5165,8 +5159,8 @@ export class MasterFieldConfigService {
                 }
               },
               {
-                name: 'isRateChartLocked',
-                label: 'label.isRateChartLocked',
+                name: 'contractRequired',
+                label: 'label.contractRequired',
                 colClass: 'col-span-1',
                 config: {
                   type: 'checkbox',
@@ -12918,7 +12912,7 @@ export class MasterFieldConfigService {
                 name: 'serialNumber',
                 label: 'label.serialNo',
                 colClass: 'col-span-1',
-                defaultValue: true,
+                showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
                 config: {
                   type: 'checkbox',
                   editable: false,

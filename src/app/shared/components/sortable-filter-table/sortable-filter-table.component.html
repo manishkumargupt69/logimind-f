@@ -127,7 +127,9 @@
             [class.sft-td--center]="column.align === 'center'"
             [class.sft-td--right]="column.align === 'right'"
             [class.sft-td--nowrap]="column.wrap === false">
-            <div class="sft-cell-content" [class.sft-cell-content--checkbox]="column.type === 'checkbox'">
+            <div class="sft-cell-content"
+              [class.sft-cell-content--checkbox]="column.type === 'checkbox'"
+              [style.max-width]="getCellContentMaxWidth(column)">
               <ng-container *ngIf="cellTemplates && cellTemplates[column.key]; else defaultCell">
                 <ng-container
                   *ngTemplateOutlet="cellTemplates[column.key]; context: { $implicit: processedRow.row, origIdx: processedRow.originalIndex, displayValue: processedRow.displayValues[columnIndex], col: column, key: column.key, isLast: isLast, isFirst: isFirst, rowIndex: rowIndex }">
