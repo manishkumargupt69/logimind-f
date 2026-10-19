@@ -5165,8 +5165,8 @@ export class MasterFieldConfigService {
                 }
               },
               {
-                name: 'isRateChartLocked',
-                label: 'label.isRateChartLocked',
+                name: 'contractRequired',
+                label: 'label.contractRequired',
                 colClass: 'col-span-1',
                 config: {
                   type: 'checkbox',

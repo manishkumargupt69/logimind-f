@@ -1918,7 +1918,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "pickupBranch": "Pickup Branch",
         "alias": "Alias",
         "supplementaryBillWithoutMainBill": "Supplementary Bill Without Main Bill",
-        "isRateChartLocked": "Is Rate Chart Locked",
+        "contractRequired": "Contract Required",
         "showCNSAddInBR": "Show Consignor-Consignee Add in BR",
         "contactDetails": "Contact Details",
         "designation": "Designation",
