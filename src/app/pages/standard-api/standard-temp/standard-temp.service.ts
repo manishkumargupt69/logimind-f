@@ -61,7 +61,12 @@ export class StandardTempService {
     private readonly SEARCH_PAYLOAD_STORAGE_KEY = 'STANDARD_TEMP_LAST_SEARCH';
 
     getStandardTempList(payload: StandardTempSearchPayload): Observable<StandardTempApiResponse> {
-        return this.apiClient.post<StandardTempApiResponse>(STANDARD_API.GET_ALL, payload);
+        const finalPayload: StandardTempSearchPayload = {
+            ...payload,
+            sortBy: 'status',
+            sortOrder: 'asc'
+        };
+        return this.apiClient.post<StandardTempApiResponse>(STANDARD_API.GET_ALL, finalPayload);
     }
 
     getStandardTempDetail(idOrPayload: string | Record<string, any>): Observable<any> {

@@ -40,7 +40,7 @@ export class StandardTempComponent implements OnInit, OnDestroy {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: 'status', sortOrder: 'asc' };
 
   // Explicit configuration: only allow edit, no add/delete/view
   showAdd = false;
@@ -114,8 +114,8 @@ export class StandardTempComponent implements OnInit, OnDestroy {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
       ...(searchParam ? { search: searchParam } : {}),
-      sortBy: this.lastPayload.sortBy || 'createdAt',
-      sortOrder: this.lastPayload.sortOrder || 'desc',
+      sortBy: this.lastPayload.sortBy || 'status',
+      sortOrder: this.lastPayload.sortOrder || 'asc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra
     };

@@ -81,7 +81,7 @@ export class StandardTempFormComponent implements OnInit, OnDestroy {
   currentIndex: number = 0;
   currentPage: number = 1;
   totalRecords: number = 0;
-  searchPayload: StandardTempSearchPayload = { page: 1, limit: 25, sortBy: 'createdAt', sortOrder: 'desc' };
+  searchPayload: StandardTempSearchPayload = { page: 1, limit: 25, sortBy: 'status', sortOrder: 'asc' };
   isNavigatingNext = false;
   isFetchingNextPage = false;
 
@@ -196,7 +196,7 @@ export class StandardTempFormComponent implements OnInit, OnDestroy {
     if (navState?.['recordList'] && Array.isArray(navState['recordList'])) {
       this.recordList = [...navState['recordList']];
       this.currentIndex = typeof navState['currentIndex'] === 'number' ? navState['currentIndex'] : 0;
-      this.searchPayload = navState['searchPayload'] || { page: 1, limit: 25, sortBy: 'createdAt', sortOrder: 'desc' };
+      this.searchPayload = navState['searchPayload'] || { page: 1, limit: 25, sortBy: 'status', sortOrder: 'asc' };
       this.totalRecords = navState['totalRecords'] || this.recordList.length;
       this.currentPage = navState['currentPage'] || (this.searchPayload?.page || 1);
       this.standardTempService.setNavigationContext(
@@ -219,7 +219,7 @@ export class StandardTempFormComponent implements OnInit, OnDestroy {
 
   loadInitialListContext(): void {
     const saved = this.standardTempService.getSavedSearchPayload();
-    this.searchPayload = saved || { page: 1, limit: 25, sortBy: 'createdAt', sortOrder: 'desc' };
+    this.searchPayload = saved || { page: 1, limit: 25, sortBy: 'status', sortOrder: 'asc' };
     this.standardTempService
       .getStandardTempList(this.searchPayload)
       .pipe(takeUntil(this.destroy$))
