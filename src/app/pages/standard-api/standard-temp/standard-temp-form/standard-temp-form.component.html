@@ -8,6 +8,8 @@
 
   <ng-container *ngIf="!isLoading">
 
+    <!-- Sequence Queue Navigation Bar -->
+
     <!-- 1. Common Header Information Card -->
     <div class="card bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-gray-700 mb-4">
       <div class="flex items-center justify-between mb-3 border-b border-gray-100 dark:border-gray-700 pb-2">
@@ -27,20 +29,7 @@
             {{ record?.status }}
           </span>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="text-xs text-gray-400">ID:</span>
-          <code class="text-xs bg-gray-100 dark:bg-gray-900 px-2 py-0.5 rounded text-gray-700 dark:text-gray-300 font-mono">
-            {{ recordId || '-' }}
-          </code>
-          <button
-            pButton
-            type="button"
-            [icon]="copiedId ? 'pi pi-check text-green-500' : 'pi pi-copy'"
-            class="p-button-text p-button-sm p-0 w-6 h-6"
-            [pTooltip]="copiedId ? 'Copied!' : 'Copy ID'"
-            (click)="copyRecordId()">
-          </button>
-        </div>
+
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
@@ -519,20 +508,48 @@
         [label]="t('buttons.discard', 'Discard')"
         icon="pi pi-refresh"
         class="p-button-primary p-button-outlined"
-        [disabled]="isSubmitting || modifiedFieldsCount === 0"
+        [disabled]="isSubmitting || isNavigatingNext || isFetchingNextPage || modifiedFieldsCount === 0"
         (click)="resetChanges()">
       </button>
     </div>
 
-    <div class="sticky-actions-right flex gap-2">
+    <div class="sticky-actions-right flex items-center gap-2">
+      <!-- Previous -->
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.previous', 'Previous')"
+        icon="pi pi-chevron-left"
+        class="p-button-primary"
+        [disabled]="!canGoPrevious || isSubmitting || isNavigatingNext || isFetchingNextPage"
+        (click)="onPrevious()">
+      </button>
+
+      <!-- Standalone Resubmit -->
       <button
         pButton
         type="button"
         [label]="t('buttons.resubmit', 'Resubmit')"
         icon="pi pi-send"
         class="p-button-primary"
-        [loading]="isSubmitting"
+        [loading]="isSubmitting && !isNavigatingNext"
+        [disabled]="isNavigatingNext || isFetchingNextPage"
         (click)="onResubmit()">
+      </button>
+
+      <!-- Next (Resubmit & Advance) -->
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.next', 'Next')"
+        icon="pi pi-chevron-right"
+        iconPos="right"
+        class="p-button-primary"
+        [loading]="isNavigatingNext || isFetchingNextPage"
+        [disabled]="isSubmitting"
+        [pTooltip]="t('tooltips.resubmitAndNext', 'Resubmit current payload and proceed to next record')"
+        tooltipPosition="top"
+        (click)="onNext()">
       </button>
     </div>
   </div>
