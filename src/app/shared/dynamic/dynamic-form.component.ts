@@ -134,7 +134,11 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
       return;
     }
 
-    const payload = this.builder.toPayload(this.form, this.fieldGroups);
+    const payload = this.builder.toPayload(this.form, this.fieldGroups, {
+      isAddMode: this.isAddMode,
+      isEditMode: this.isEditMode,
+      initialValue: this.initialValue
+    });
     this.formSubmit.emit(payload);
   }
 
@@ -147,7 +151,11 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
       return;
     }
 
-    const payload = this.builder.toPayload(this.form, this.fieldGroups);
+    const payload = this.builder.toPayload(this.form, this.fieldGroups, {
+      isAddMode: this.isAddMode,
+      isEditMode: this.isEditMode,
+      initialValue: this.initialValue
+    });
     this.formSaveAndStay.emit(payload);
   }
 
@@ -157,9 +165,7 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
 
   onReset(): void {
     if (!this.form) return;
-    this.form.reset();
-    this.builder.patchFormValues(this.form, this.initialValue || {}, this.fieldGroups);
-    this.cdr.markForCheck();
+    this.initForm();
   }
 
   onSubmitDialogOpen(): void {
@@ -175,7 +181,11 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
 
   onSubmitDialogYes(): void {
     this.isSubmitDialogVisible = false;
-    const payload = this.builder.toPayload(this.form, this.fieldGroups);
+    const payload = this.builder.toPayload(this.form, this.fieldGroups, {
+      isAddMode: this.isAddMode,
+      isEditMode: this.isEditMode,
+      initialValue: this.initialValue
+    });
     this.submitConfirmed.emit(payload);
     this.cdr.markForCheck();
   }
