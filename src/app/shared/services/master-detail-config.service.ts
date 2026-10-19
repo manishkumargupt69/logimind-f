@@ -76,78 +76,20 @@ export class MasterDetailConfigService {
       endpoint: 'item/details-item',
       payload: {
         include: {
-          oem: {
-            select: {
-              nameCode: true
-            }
-          },
-          goodsService: {
-            select: {
-              codeValue: true
-            }
-          },
-          itemType: {
-            select: {
-              codeValue: true
-            }
-          },
-          purpose: {
-            select: {
-              codeValue: true
-            }
-          },
-          workGroup: {
-            select: {
-              id: true,
-              itemWorkGroup: {
-                select: {
-                  id: true,
-                  codeValue: true
-                }
-              }
-            }
-          },
+          oem: { select: { nameCode: true } },
+          goodsService: { select: { codeValue: true } },
+          itemType: { select: { codeValue: true } },
+          purpose: { select: { codeValue: true } },
+          workGroup: { select: { id: true, itemWorkGroup: { select: { id: true, codeValue: true } } } },
           workSubGroup: { select: { itemWorkSubGroup: { select: { codeValue: true } } } },
-          itemGroup: {
-            select: {
-              nameCode: true
-            }
-          },
-          itemSubGroup: {
-            select: {
-              nameCode: true
-            }
-          },
-          invTrackingMethod: {
-            select: {
-              codeValue: true
-            }
-          },
-          assetType: {
-            select: {
-              codeValue: true
-            }
-          },
-          fsnCategory: {
-            select: {
-              codeValue: true
-            }
-          },
-          depreciationMethod: {
-            select: {
-              codeValue: true
-            }
-          },
-          hsnSacCode: {
-            "select": {
-              "hsnSacCode": true
-            }
-          },
-          "usedInItemCode": {
-            "select": {
-              "nameCode": true
-            }
-          }
+          itemGroup: { select: { nameCode: true } },
+          itemSubGroup: { select: { nameCode: true } },
+          invTrackingMethod: { select: { codeValue: true } },
+          assetType: { select: { codeValue: true } },
+          fsnCategory: { select: { codeValue: true } },
+          depreciationMethod: { select: { codeValue: true } },
+          hsnSacCode: { select: { hsnSacCode: true, description: true } },
+          usedInItemCode: { select: { nameCode: true } }
         }
       }
     },
