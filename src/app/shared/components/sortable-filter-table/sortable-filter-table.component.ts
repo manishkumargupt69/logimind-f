@@ -607,6 +607,28 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   private resizeStartX = 0;
   private resizeStartWidth = 0;
 
+  getCellContentMaxWidth(column: SortableFilterColumn): string | null {
+    if (column.type === 'checkbox') {
+      return null;
+    }
+    const targetWidth = column.width || column.maxWidth;
+    if (targetWidth) {
+      const trimmed = String(targetWidth).trim();
+      if (/^\d+(\.\d+)?$/.test(trimmed)) {
+        return `calc(${trimmed}px - 0.9rem)`;
+      }
+      return `calc(${trimmed} - 0.9rem)`;
+    }
+    if (column.minWidth) {
+      const trimmedMin = String(column.minWidth).trim();
+      const numMatch = trimmedMin.match(/^(\d+(?:\.\d+)?)/);
+      if (numMatch && parseFloat(numMatch[1]) > 150) {
+        return `calc(${trimmedMin} - 0.9rem)`;
+      }
+    }
+    return null;
+  }
+
   onColResizeStart(column: SortableFilterColumn, event: MouseEvent): void {
     event.preventDefault();
     event.stopPropagation();
@@ -615,18 +637,24 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
     const thElement = (event.target as HTMLElement).closest('th');
     this.resizeStartWidth = thElement ? thElement.getBoundingClientRect().width : 80;
 
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+
     const onMouseMove = (e: MouseEvent) => {
       if (!this.resizingColumn) return;
       const delta = e.clientX - this.resizeStartX;
       const newWidth = Math.max(30, Math.round(this.resizeStartWidth + delta));
       this.resizingColumn.width = `${newWidth}px`;
       this.resizingColumn.minWidth = `${newWidth}px`;
+      this.resizingColumn.maxWidth = `${newWidth}px`;
       this._columns.set([...this.columns]);
       this.cdr.markForCheck();
     };
 
     const onMouseUp = () => {
       this.resizingColumn = null;
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
     };
@@ -640,6 +668,7 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
     event.stopPropagation();
     delete column.width;
     delete column.minWidth;
+    delete column.maxWidth;
     this._columns.set([...this.columns]);
     this.cdr.markForCheck();
   }
