@@ -6495,34 +6495,6 @@ export class MasterFieldConfigService {
                 }
               },
               {
-                name: 'vendorId',
-                label: 'label.vendor',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Vendor selection is required'
-                  }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'vendor/search-vendor',
-                  payload: {
-                    sortBy: 'nameCode', sortOrder: 'asc',
-                    include: { status: { select: { codeValue: true } } },
-                    filters: { 'status': { 'codeValue': 'Approved' } }
-                  },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                },
-                placeholder: 'Select Vendor',
-                showWhen: { field: 'bookForId', value: 'Vendor', matchByLabel: true }
-              },
-              {
                 name: 'customerId',
                 label: 'label.customer',
                 colClass: 'col-span-3',
@@ -6593,6 +6565,11 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Select Branch',
+                showWhen: {
+                  field: 'bookForId',
+                  value: 'Branch',
+                  matchByLabel: true
+                },
                 options: {
                   type: 'dynamic',
                   endpoint: 'location/search-location',
@@ -6623,29 +6600,6 @@ export class MasterFieldConfigService {
                   type: 'dynamic',
                   endpoint: 'quick/search-generalCode',
                   payload: { filters: { codeType: 'BookNature' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'statusId',
-                label: 'label.status',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Status is required'
-                  }
-                },
-                placeholder: 'Select status',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'BookStatus' }, sortBy: 'codeValue', sortOrder: 'asc' },
                   optionLabel: 'codeValue',
                   optionValue: 'id'
                 }
