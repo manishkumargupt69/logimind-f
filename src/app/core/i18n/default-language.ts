@@ -260,6 +260,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "dialogs": {
         "blockStationary": "Block Stationary",
+        "submitConfirmation": "Are you sure you want to submit data?",
         "confirmBlockStationary": "Are you sure you want to block the selected stationary?",
         "extendValidity": "Extend Stationary Validity",
         "extendValidityDescription": "Select or enter the new end date to extend validity for the selected stationary.",
