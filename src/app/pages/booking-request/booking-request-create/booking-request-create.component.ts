@@ -1316,7 +1316,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     });
     this.articleExcelDialogVisible = false;
     this.articleExcelRows = [];
-    this.messageService.add({ severity: 'success', summary: 'Imported', detail: `${validRows.length} articles added.` });
   }
 
   // UI Helpers for Dialog
@@ -2999,11 +2998,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   saveDocumentDetails() {
     if (this.tempDocumentForm.valid) {
       this.currentDocumentDetails = { ...this.tempDocumentForm.value };
-      this.messageService.add({
-        severity: 'success',
-        summary: 'Success',
-        detail: 'Document details saved. Now upload files.'
-      });
     }
   }
 
@@ -3034,12 +3028,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       // Clear everything
       this.clearDocumentForm();
       this.currentDocumentDetails = null;
-
-      this.messageService.add({
-        severity: 'success',
-        summary: 'Success',
-        detail: 'Complete document saved successfully'
-      });
     }
   }
 
@@ -7696,8 +7684,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
       // Reset the appropriate editing index
       (this as any)[editingIndexProperty] = null;
-
-      this.showSuccessMessage(`${itemName} saved successfully!`);
     } else {
       this.showErrorMessage('Please fill all required fields');
     }
