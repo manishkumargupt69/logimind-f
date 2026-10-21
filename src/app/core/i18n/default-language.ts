@@ -96,6 +96,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "previousRecord": "Go to previous record",
+        "skipNextRecord": "Skip to next record without resubmitting",
+        "resubmitAndNext": "Resubmit current payload and proceed to next record",
+        "resubmitRecord": "Resubmit selected record with existing payload",
         "copyMarkdown": "Copy raw markdown",
         "downloadPdf": "Download documentation as PDF",
         "downloadMd": "Download markdown file",
@@ -253,13 +257,19 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "removeItem": "Remove Item"
     },
     "dialogs": {
+        "transhipment": "Trip Transhipment",
         "confirmDisconnectScanner": "Do you also want to disconnect the scanner device?",
         "disconnectScanner": "Disconnect Scanner",
         "imagePreview": "Image Preview",
         "discardChanges": "Discard Changes",
         "discardChangesConfirm": "Are you sure you want to discard your edits and restore the original payload?",
+        "unsavedChanges": "Unsaved Changes",
+        "unsavedChangesConfirmNav": "You have unsaved changes. Discard changes and go to previous record?",
+        "unsavedChangesConfirmNavNext": "You have unsaved changes. Discard changes and skip to next record?",
         "confirmResubmit": "Confirm Resubmit",
         "confirmResubmitMessage": "Are you sure you want to resubmit this payload for processing?",
+        "confirmResubmitSingle": "Are you sure you want to resubmit the selected record directly with its existing payload?",
+        "confirmResubmitMultiple": "Are you sure you want to resubmit the {count} selected records directly with their existing payloads?",
         "activateEmployee": "Activate Employee",
         "deactivateEmployee": "Deactivate Employee",
         "verifyTool": "Verify Tool",
@@ -463,6 +473,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tabVisibilityRules": "Tab Visibility Rules"
     },
     "buttons": {
+        "transhipment": "Transhipment",
         "proceedToLogin": "Proceed to Sign In",
         "logoutSession": "Logout",
         "startScanning": "Start Scanning",
@@ -709,7 +720,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "showFilters": "Show filters",
         "changeStatus": "Change Status",
         "activity": "Activity / History",
-        "editTicket": "Edit Ticket"
+        "editTicket": "Edit Ticket",
+        "skipNext": "Skip",
+        "backToList": "Back to List",
+        "resubmitAndNext": "Resubmit & Next"
     },
     "group": {
         "tyres": "Tyres",
@@ -1060,6 +1074,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterName": "Enter name",
         "enterPassword": "Enter password",
         "selectUserType": "Select user type",
+        "selectAllowedLogin": "Select allowed login",
         "selectEmployee": "Select employee",
         "selectState": "Select state",
         "selectCity": "Select city",
@@ -1918,7 +1933,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "pickupBranch": "Pickup Branch",
         "alias": "Alias",
         "supplementaryBillWithoutMainBill": "Supplementary Bill Without Main Bill",
-        "isRateChartLocked": "Is Rate Chart Locked",
+        "contractRequired": "Contract Required",
         "showCNSAddInBR": "Show Consignor-Consignee Add in BR",
         "contactDetails": "Contact Details",
         "designation": "Designation",
@@ -2131,6 +2146,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "user": "User Type",
         "dob": "Date of Birth",
         "password": "Password",
+        "allowedLogin": "Allowed Login",
         "department": "Department",
         "companyDetails": "Company Details",
         "company": "Company",
@@ -3085,6 +3101,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "selectRowToResubmit": "Please select a row to resubmit.",
+        "failedToLoadNextPage": "Failed to load next page records.",
+        "transhipmentError": "Error submitting trip transhipment.",
+        "tripIdMissing": "Trip ID is missing.",
+        "fromCityRequired": "From City is required.",
+        "toCityRequired": "To City is required.",
+        "noShiftedGhus": "Please move at least one GHU to Shifted GHUs.",
         "failedToLogoutSession": "Failed to logout session",
         "scannerNotConnected": "Scanner is not connected. Please connect a scanner first.",
         "ghuAlreadyScanned": "GHU is already in the Scanned list.",
@@ -3408,6 +3431,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "userIdTaken": "This user ID already exists. Please choose another one.",
         "userNameRequired": "User name is required and must contain only letters and spaces.",
         "userTypeRequired": "Please select a user type.",
+        "allowedLoginRequired": "Please select whether login is allowed.",
         "vendorRequired": "Please select a vendor.",
         "enterCompleteOtp": "Please enter complete OTP",
         "failedToResetMpin": "Failed to reset MPIN",
@@ -3644,6 +3668,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "failedToLoadDashboard": "Failed to load ticket dashboard."
     },
     "common": {
+        "transhipmentSuccess": "Trip transhipment submitted successfully.",
         "dataAddSuccess": "Data add successfully.",
         "dataUpdateSuccess": "Data update successfully.",
         "success": "Record saved successfully.",
@@ -4023,7 +4048,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noDocsToDownload": "No API documentation is available to download",
         "mdDownloadSuccess": "Markdown file downloaded successfully",
         "payloadResubmittedSuccess": "Payload resubmitted successfully",
-        "separateByComma": "Multiple items separated by comma (,)"
+        "separateByComma": "Multiple items separated by comma (,)",
+        "loadingNextPage": "Loading next page...",
+        "allRecordsProcessed": "All staging records have been processed.",
+        "noMoreRecords": "No more records available.",
+        "batchResubmittedSuccess": "All {count} records resubmitted successfully",
+        "batchResubmittedPartial": "{successCount} records resubmitted successfully, {failCount} failed."
     },
     "meta": {
         "lang": "en",
