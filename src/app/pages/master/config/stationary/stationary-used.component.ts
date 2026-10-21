@@ -47,7 +47,7 @@ export class StationaryUsedComponent implements OnInit, OnDestroy {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.config_Service.getStationaries(finalPayload);
+    return this.config_Service.getUnusedStationaries(finalPayload);
   };
 
   buildPayload(extra: any = {}) {
@@ -63,14 +63,8 @@ export class StationaryUsedComponent implements OnInit, OnDestroy {
         status: { codeValue: 'Used' }
       },
       include: {
-        bookType: { select: { codeValue: true } },
-        bookFor: { select: { codeValue: true } },
-        nature: { select: { codeValue: true } },
         status: { select: { codeValue: true } },
-        party: true,
-        vendor: { select: { nameCode: true } },
-        customer: { select: { nameCode: true } },
-        branch: { select: { nameCode: true } },
+        stationaryBook: { select: { bookName: true } },
         ...(extra?.include || {})
       }
     };
@@ -98,7 +92,7 @@ export class StationaryUsedComponent implements OnInit, OnDestroy {
 
   getData(payload: any) {
     this.config_Service
-      .getStationaries(this.buildPayload())
+      .getUnusedStationaries(this.buildPayload())
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
