@@ -40,14 +40,13 @@
 
                   <!-- Select / Dropdown -->
                   <app-dynamic-select *ngSwitchCase="'select'" [field]="field" [form]="form"
-                    [initialValue]="initialValue"
-                    [readonly]="viewOnly || isViewMode" [disabled]="viewOnly || isViewMode"
-                    (optionSelect)="onFieldOptionSelect(field.name, $event)">
+                    [initialValue]="initialValue" [readonly]="viewOnly || isViewMode"
+                    [disabled]="viewOnly || isViewMode" (optionSelect)="onFieldOptionSelect(field.name, $event)">
                   </app-dynamic-select>
 
                   <!-- Default: Text / Number / Email / Password Input -->
-                  <app-dynamic-text *ngSwitchDefault [field]="field" [form]="form"
-                    [readonly]="viewOnly || isViewMode" [disabled]="viewOnly || isViewMode">
+                  <app-dynamic-text *ngSwitchDefault [field]="field" [form]="form" [readonly]="viewOnly || isViewMode"
+                    [disabled]="viewOnly || isViewMode">
                   </app-dynamic-text>
                 </ng-container>
               </app-dynamic-field-wrapper>
@@ -64,7 +63,7 @@
   <p-dialog [header]="translateText('dialogs.confirmation', 'Confirmation')" [(visible)]="isSubmitDialogVisible"
     [modal]="true" [closable]="false" [style]="{width: '400px'}">
     <div class="pi pi-exclamation-triangle">
-      {{ translateText('dialogs.submitWorkflowConfirmation', 'Are you sure you want to create data? After submit this workflow will be created.') }}
+      {{ translateText('dialogs.submitConfirmation', 'Are you sure you want to submit data?') }}
     </div>
     <div class="flex justify-end gap-4 mt-6">
       <button pButton type="button" [label]="translateText('buttons.no', 'No')" class="p-button-primary"

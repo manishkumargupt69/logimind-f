@@ -160,7 +160,16 @@ export class StationaryComponent implements OnInit, OnDestroy {
       info: {
         master: 'stationary',
         initialValue: {},
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        options: { showSubmitButton: true }
+      },
+      state: {
+        info: {
+          master: 'stationary',
+          initialValue: {},
+          returnUrl: this.router.url,
+          options: { showSubmitButton: true }
+        }
       }
     });
   }
@@ -173,11 +182,27 @@ export class StationaryComponent implements OnInit, OnDestroy {
 
     const selected = Array.isArray(row) ? row[0] : row;
 
+    if (selected?.status?.codeValue === 'Submitted') {
+      this.utilityService.showWarn(
+        this.t('errorMessages.cannotEditSubmittedStationary', 'Cannot edit stationary that is submitted.')
+      );
+      return;
+    }
+
     this.router.navigate(['/master/config/stationary/stationary-form'], {
       info: {
         master: 'stationary',
         initialValue: selected,
-        returnUrl: this.router.url
+        returnUrl: this.router.url,
+        options: { showSubmitButton: true }
+      },
+      state: {
+        info: {
+          master: 'stationary',
+          initialValue: selected,
+          returnUrl: this.router.url,
+          options: { showSubmitButton: true }
+        }
       }
     });
   }
@@ -251,6 +276,13 @@ export class StationaryComponent implements OnInit, OnDestroy {
     if (!target) {
       this.utilityService.showWarn(
         this.t('errorMessages.selectRowToExtend', 'Please select a stationary to extend validity.')
+      );
+      return;
+    }
+
+    if (target?.status?.codeValue !== 'Submitted') {
+      this.utilityService.showWarn(
+        this.t('errorMessages.extendValidityOnlyForSubmit', 'Extend validity is only available when status is Submit.')
       );
       return;
     }
@@ -347,7 +379,7 @@ export class StationaryComponent implements OnInit, OnDestroy {
           this.isExtending = false;
           this.utilityService.showError(
             err?.error?.message ||
-              this.t('errorMessages.failedToExtendValidity', 'Failed to extend stationary validity.')
+            this.t('errorMessages.failedToExtendValidity', 'Failed to extend stationary validity.')
           );
           this.cdr.markForCheck();
         }
