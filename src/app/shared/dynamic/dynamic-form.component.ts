@@ -140,6 +140,8 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
         const baseVal = this.initialValue[baseName];
         if (baseVal && typeof baseVal === 'object') {
           this.selectedOptionsMap[field.name] = baseVal;
+        } else if (typeof baseVal === 'string' && baseVal) {
+          this.selectedOptionsMap[field.name] = { label: baseVal, codeValue: baseVal, nameCode: baseVal, name: baseVal };
         }
       }
     }
