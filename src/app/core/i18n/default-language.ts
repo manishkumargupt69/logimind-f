@@ -96,6 +96,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "blockStationary": "Block Selected Stationary",
+        "extendValidity": "Extend Validity",
         "previousRecord": "Go to previous record",
         "skipNextRecord": "Skip to next record without resubmitting",
         "resubmitAndNext": "Resubmit current payload and proceed to next record",
@@ -257,6 +259,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "removeItem": "Remove Item"
     },
     "dialogs": {
+        "blockStationary": "Block Stationary",
+        "confirmBlockStationary": "Are you sure you want to block the selected stationary?",
+        "extendValidity": "Extend Stationary Validity",
+        "extendValidityDescription": "Select or enter the new end date to extend validity for the selected stationary.",
         "transhipment": "Trip Transhipment",
         "confirmDisconnectScanner": "Do you also want to disconnect the scanner device?",
         "disconnectScanner": "Disconnect Scanner",
@@ -548,6 +554,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addPart": "Add Part",
         "updatePart": "Update Part",
         "proceed": "Proceed",
+        "block": "Block",
+        "extendValidity": "Extend Validity",
         "cancel": "Cancel",
         "clear": "Clear",
         "download": "Download",
@@ -1940,6 +1948,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addressType": "Address Type",
         "contractStartDate": "Contract Start Date",
         "contractEndDate": "Contract End Date",
+        "newEndDate": "New End Date",
+        "currentEndDate": "Current End Date",
         "rateCharts": "Rate Charts",
         "freightRate": "Freight Rate",
         "liabilities": "Liabilities",
@@ -3195,6 +3205,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "detailsRequired": "Details required",
         "mustBe10DigitNumber": "Must be a 10-digit number",
         "actionNotAllowedOnCancelledTrip": "Action not allowed on a cancelled trip.",
+        "selectRowToBlock": "Please select a stationary to block.",
+        "selectRowToExtend": "Please select a stationary to extend validity.",
         "reasonRequired": "Please enter a reason",
         "startDateRequired": "Please select start date",
         "endDateRequired": "Please select end date",
@@ -3824,6 +3836,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "source": "Source"
     },
     "info": {
+        "stationaryBlockedSuccess": "Stationary blocked successfully.",
+        "validityExtendedSuccess": "Stationary validity extended successfully.",
         "scannedSuccessfully": "Successfully scanned.",
         "depsMarkedSuccessfully": "Case marked successfully.",
         "investigationSavedSuccess": "Investigation saved successfully",
