@@ -132,7 +132,7 @@ export const CONFIG_ROUTES: Routes = [
     },
     {
         path: 'stationary/stationary-form',
-        data: { breadcrumb: 'stationary Form' },
+        data: { breadcrumb: 'Stationary Form' },
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
         canActivate: [FormAccessGuard]
     },
@@ -254,7 +254,8 @@ export const CONFIG_ROUTES: Routes = [
         path: 'auto-mail-config/auto-mail-config-form',
         data: { breadcrumb: 'Auto Mail Configuration Form' },
         loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
-        canActivate: [FormAccessGuard]},
+        canActivate: [FormAccessGuard]
+    },
     {
         path: 'sla-master',
         data: { breadcrumb: 'SLA Master' },
