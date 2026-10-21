@@ -474,6 +474,10 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
           : res?.data?.data || [];
         this.totalRecords = res?.data?.totalRecords !== undefined ? res.data.totalRecords : data.length;
 
+        if (this.page === 1) {
+          this.allLoadedOptions = this.selectedOption ? [this.selectedOption] : [];
+        }
+
         // Merge new backend results into the full cache (de-duped)
         this.mergeIntoAll(data);
         this.currentSearchFetchedCount += data.length;
