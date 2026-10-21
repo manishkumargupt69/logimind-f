@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { FormAccessGuard } from '@/shared/guards/form-access.guard';
+import { CanDeactivateGuard } from '@/shared/guards/can-deactivate.guard';
 
 // Routes
 const routes: Routes = [
@@ -42,7 +43,8 @@ const routes: Routes = [
   },
   {
     path: 'edit/:id',
-    loadComponent: () => import('./index').then(m => m.BookingRequestEditComponent)
+    loadComponent: () => import('./index').then(m => m.BookingRequestEditComponent),
+    canDeactivate: [CanDeactivateGuard]
   },
   {
     path: 'status',

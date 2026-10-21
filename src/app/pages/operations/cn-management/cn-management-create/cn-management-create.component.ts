@@ -1120,11 +1120,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
   saveDocumentDetails() {
     if (this.tempDocumentForm.valid) {
       this.currentDocumentDetails = { ...this.tempDocumentForm.value };
-      this.messageService.add({
-        severity: 'success',
-        summary: 'Success',
-        detail: 'Document details saved. Now upload files.'
-      });
     }
   }
 
@@ -1155,12 +1150,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       // Clear everything
       this.clearDocumentForm();
       this.currentDocumentDetails = null;
-
-      this.messageService.add({
-        severity: 'success',
-        summary: 'Success',
-        detail: 'Complete document saved successfully'
-      });
     }
   }
 
@@ -3963,8 +3952,6 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
 
       // Reset the appropriate editing index
       (this as any)[editingIndexProperty] = null;
-
-      this.showSuccessMessage(`${itemName} saved successfully!`);
     } else {
       this.showErrorMessage('Please fill all required fields');
     }

@@ -39,7 +39,7 @@ export class StationaryUnusedComponent implements OnInit, OnDestroy {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 50, search: '', sortBy: 'leafNumber', sortOrder: 'asc' };
+  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
   showAdd = false;
   showEdit = false;
   showDelete = false;
@@ -76,36 +76,26 @@ export class StationaryUnusedComponent implements OnInit, OnDestroy {
   };
 
   buildPayload(extra: any = {}) {
-    const payload: any = {
+    return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
-      sortBy: this.lastPayload.sortBy || 'leafNumber',
-      sortOrder: this.lastPayload.sortOrder || 'asc',
-      ...extra
+      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : {}),
+      ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : {}),
+      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
+      ...extra,
+      include: {
+        bookType: { select: { codeValue: true } },
+        bookFor: { select: { codeValue: true } },
+        nature: { select: { codeValue: true } },
+        status: { select: { codeValue: true } },
+        party: true,
+        vendor: { select: { nameCode: true } },
+        customer: { select: { nameCode: true } },
+        branch: { select: { nameCode: true } },
+        ...(extra?.include || {})
+      }
     };
-
-    if (this.lastPayload.search) {
-      payload.search =
-        typeof this.lastPayload.search === 'string'
-          ? { leafNumber: this.lastPayload.search }
-          : this.lastPayload.search;
-    }
-    if (extra?.search) {
-      payload.search =
-        typeof extra.search === 'string'
-          ? { leafNumber: extra.search }
-          : extra.search;
-    }
-
-    const filters = {
-      ...(this.lastPayload.filters || {}),
-      ...(extra?.filters || {})
-    };
-    if (Object.keys(filters).length > 0) {
-      payload.filters = filters;
-    }
-
-    return payload;
   }
 
   ngOnInit(): void {
@@ -225,7 +215,7 @@ export class StationaryUnusedComponent implements OnInit, OnDestroy {
           this.isBlocking = false;
           this.utilityService.showError(
             err?.error?.message ||
-              this.t('errorMessages.failedToBlockStationary', 'Failed to block stationary.')
+            this.t('errorMessages.failedToBlockStationary', 'Failed to block stationary.')
           );
           this.cdr.markForCheck();
         }
