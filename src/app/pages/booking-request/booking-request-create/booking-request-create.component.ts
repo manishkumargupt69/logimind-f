@@ -4730,7 +4730,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             setTimeout(() => {
               if (this.fromPage === 'CN') {
                 if (step) {
-                  this.router.navigate(['operations/booking-request/create'], {
+                  this.router.navigate(['operations/booking_request/create'], {
                     info: {
                       master: 'CN',
                       initialValue: response?.data,
@@ -4748,7 +4748,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 }
               } else {
                 if (step) {
-                  this.router.navigate(['operations/booking-request/create'], {
+                  this.router.navigate(['operations/booking_request/create'], {
                     info: {
                       master: 'BR',
                       initialValue: response?.data,
@@ -4762,7 +4762,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                     }
                   });
                 } else {
-                  this.router.navigate(['/operations/booking-request/list']);
+                  this.router.navigate(['/operations/booking_request']);
                 }
               }
             }, 10);
@@ -4804,7 +4804,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             setTimeout(() => {
               if (this.fromPage === 'CN') {
                 if (step) {
-                  this.router.navigate(['operations/booking-request/create'], {
+                  this.router.navigate(['operations/booking_request/create'], {
                     info: {
                       master: 'CN',
                       initialValue: response?.data,
@@ -4822,7 +4822,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                 }
               } else {
                 if (step) {
-                  this.router.navigate(['operations/booking-request/create'], {
+                  this.router.navigate(['operations/booking_request/create'], {
                     info: {
                       master: 'BR',
                       initialValue: response?.data,
@@ -4836,7 +4836,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                     }
                   });
                 } else {
-                  this.router.navigate(['/operations/booking-request/list']);
+                  this.router.navigate(['/operations/booking_request']);
                 }
               }
             }, 10);
