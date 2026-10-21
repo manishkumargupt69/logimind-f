@@ -443,7 +443,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
 
     this.isLoading = true;
     this.cdr.markForCheck();
-    
+
     const activeRequestVersion = this.requestVersion;
     // Use explicit labelField first; fall back to payload.sortBy (the primary display field)
     // so the typed search value is always forwarded to the API even when labelField is not set.
@@ -473,6 +473,10 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
           ? this.responseTransform(res)
           : res?.data?.data || [];
         this.totalRecords = res?.data?.totalRecords !== undefined ? res.data.totalRecords : data.length;
+
+        if (this.page === 1) {
+          this.allLoadedOptions = this.selectedOption ? [this.selectedOption] : [];
+        }
 
         // Merge new backend results into the full cache (de-duped)
         this.mergeIntoAll(data);
@@ -514,12 +518,11 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     this.selectedOption = option;
     this.value = this.getValueByPath(option, this.optionValue);
 
-    // Notify Angular Form and parent hooks
+    this.optionSelect.emit(option);
+    this.onChange.emit(option);
     this.valueChange.emit(this.value);
     this.onChangeCallback(this.value);
     this.onTouchedCallback();
-    this.optionSelect.emit(option);
-    this.onChange.emit(option);
 
     this.isOpen = false;
     this.searchText = '';
@@ -537,11 +540,11 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     this.selectedOption = null;
     this.value = null;
 
+    this.optionSelect.emit(null);
+    this.onChange.emit(null);
     this.valueChange.emit(null);
     this.onChangeCallback(null);
     this.onTouchedCallback();
-    this.optionSelect.emit(null);
-    this.onChange.emit(null);
     this.cdr.markForCheck();
   }
 

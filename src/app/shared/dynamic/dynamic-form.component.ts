@@ -140,6 +140,8 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
         const baseVal = this.initialValue[baseName];
         if (baseVal && typeof baseVal === 'object') {
           this.selectedOptionsMap[field.name] = baseVal;
+        } else if (typeof baseVal === 'string' && baseVal) {
+          this.selectedOptionsMap[field.name] = { label: baseVal, codeValue: baseVal, nameCode: baseVal, name: baseVal };
         }
       }
     }
@@ -344,11 +346,14 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
 
   onSubmitDialogYes(): void {
     this.isSubmitDialogVisible = false;
-    const payload = this.builder.toPayload(this.form, this.fieldGroups, {
-      isAddMode: this.isAddMode,
-      isEditMode: this.isEditMode,
-      initialValue: this.initialValue
-    });
+    const payload = {
+      ...this.builder.toPayload(this.form, this.fieldGroups, {
+        isAddMode: this.isAddMode,
+        isEditMode: this.isEditMode,
+        initialValue: this.initialValue
+      }),
+      submit: true
+    };
     this.submitConfirmed.emit(payload);
     this.cdr.markForCheck();
   }

@@ -18,6 +18,15 @@ import { OrderManagementService } from '@/pages/order-management/order-managemen
 import { QUICK_CODE_ENDPOINTS, ROLE_ENDPOINTS, USER_ENDPOINTS } from '@/apiEndPoint';
 import { InvestigationPayload, ResponsiblePersonPayload } from '../../../deps.model';
 
+type UserDropdownPayload = {
+  filters: {
+    isActive: boolean;
+    'userCompany.userRole.roleId'?: { in: string[] };
+  };
+  sortBy: string;
+  sortOrder: string;
+};
+
 @Component({
   selector: 'app-deps-investigation',
   standalone: true,
@@ -55,7 +64,7 @@ export class DepsInvestigationComponent implements OnInit, OnChanges, DoCheck, A
 
   // Endpoints & Payloads
   readonly userEndpoint = USER_ENDPOINTS.GET_ALL;
-  readonly userPayload = { filters: { isActive: true }, sortBy: 'nameCode', sortOrder: 'asc' };
+  userPayload: UserDropdownPayload = this.createUserPayload(null);
   readonly roleEndpoint = ROLE_ENDPOINTS.GET_ALL;
   readonly rolePayload = { sortBy: 'roleName', sortOrder: 'asc' };
   readonly quickCodeEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;
@@ -163,6 +172,7 @@ export class DepsInvestigationComponent implements OnInit, OnChanges, DoCheck, A
   }
 
   initResponsiblePersonForm(data: any = {}): void {
+    this.userPayload = this.createUserPayload(data.roleId || null);
     this.responsiblePersonForm = this.fb.group({
       id: [data.id || null],
       depsIncidentId: [data.depsIncidentId || this.form.get('id')?.value || null],
@@ -200,9 +210,12 @@ export class DepsInvestigationComponent implements OnInit, OnChanges, DoCheck, A
   }
 
   onRoleSelect(role: any): void {
+    const roleId = role?.id || null;
+    const roleChanged = this.responsiblePersonForm.get('roleId')?.value !== roleId;
+
     if (role) {
       this.responsiblePersonForm.patchValue({
-        roleId: role.id,
+        roleId,
         roleName: role.roleName || role.name || '',
         roleOption: role
       });
@@ -213,7 +226,28 @@ export class DepsInvestigationComponent implements OnInit, OnChanges, DoCheck, A
         roleOption: null
       });
     }
+
+    if (roleChanged) {
+      this.responsiblePersonForm.patchValue({
+        userId: null,
+        userName: '',
+        userOption: null
+      });
+    }
+
+    this.userPayload = this.createUserPayload(roleId);
     this.cdr.markForCheck();
+  }
+
+  private createUserPayload(roleId: string | null): UserDropdownPayload {
+    return {
+      filters: {
+        isActive: true,
+        ...(roleId ? { 'userCompany.userRole.roleId': { in: [roleId] } } : {})
+      },
+      sortBy: 'nameCode',
+      sortOrder: 'asc'
+    };
   }
 
   onUserSelect(user: any): void {

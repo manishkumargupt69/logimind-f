@@ -224,7 +224,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   }
 
   async addData() {
-    this.router.navigate(['operations/booking-request/create'], {
+    this.router.navigate(['operations/booking_request/create'], {
       info: {
         master: 'BR',
         initialValue: {},
@@ -255,7 +255,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (true) {
-      this.router.navigate(['operations/booking-request/create'], {
+      this.router.navigate(['operations/booking_request/create'], {
         info: {
           master: 'BR',
           initialValue: selected,
@@ -277,7 +277,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     if (true) {
-      this.router.navigate(['operations/booking-request/create'], {
+      this.router.navigate(['operations/booking_request/create'], {
         info: {
           master: 'BR',
           initialValue: selected,
