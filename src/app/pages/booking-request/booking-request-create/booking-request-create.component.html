@@ -66,11 +66,11 @@
 
         <div class="flex items-center gap-6">
           <div class="flex items-center gap-1.5">
-            <span class="font-medium text-gray-600">{{ t('label.totalVolume', 'Total Volume') }}:</span>
+            <span class="font-medium text-gray-600">{{ t('label.totalVol', 'Total Vol.') }}:</span>
             <span class="font-bold text-blue-900">{{ getTotalVolumeCftSummary() }} CFT</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <span class="font-medium text-gray-600">{{ t('label.totalWeight', 'Total Weight') }}:</span>
+            <span class="font-medium text-gray-600">{{ t('label.totalWt', 'Total Wt.') }}:</span>
             <span class="font-bold text-blue-900">{{ getTotalWeightTonSummary() }} Ton</span>
           </div>
         </div>
@@ -434,6 +434,31 @@
                 </div>
               </div>
 
+              <div class="form-field" *ngIf="isFieldVisible('vehicleTypeId')">
+                <label for="vehicleTypeId">
+                  {{ t('label.vehicleType', 'Vehicle Type') }} <span class="required" *ngIf="isFieldRequired('vehicleTypeId')">*</span>
+                </label>
+                <app-lazy-dropdown
+                  id="vehicleTypeId"
+                  formControlName="vehicleTypeId"
+                  [endpoint]="vehicleTypeLazyEndpoint"
+                  [payload]="vehicleTypeLazyPayload"
+                  [optionLabel]="'vehicleType'"
+                  [optionValue]="'id'"
+                  [labelField]="'vehicleType'"
+                  [selectedOptionData]="selectedVehicleTypeOption"
+                  [disabled]="isReadOnly"
+                  [showClear]="!isReadOnly"
+                  [placeholder]="t('placeholder.selectVehicleType', 'Select Vehicle Type')"
+                  (optionSelect)="onVehicleTypeOptionSelect($event)"
+                  class="w-full">
+                </app-lazy-dropdown>
+                <div class="error-message"
+                  *ngIf="bookingForm.get('vehicleTypeId')?.invalid && bookingForm.get('vehicleTypeId')?.touched">
+                  {{ t('errorMessages.vehicleTypeRequired', 'Vehicle Type is required') }}
+                </div>
+              </div>
+
               <div class="form-field" *ngIf="isFieldVisible('riskCoverId')">
                 <label for="riskCoverId">
                   {{ t('label.riskCover', 'Risk Cover') }} <span class="required" *ngIf="isFieldRequired('riskCoverId')">*</span>
@@ -554,31 +579,6 @@
                 <div class="error-message"
                   *ngIf="bookingForm.get('deliveryBranchId')?.invalid && bookingForm.get('deliveryBranchId')?.touched">
                   {{ t('errorMessages.deliveryBranchRequired', 'Delivery Branch is required') }}
-                </div>
-              </div>
-
-              <div class="form-field" *ngIf="isFieldVisible('vehicleTypeId')">
-                <label for="vehicleTypeId">
-                  {{ t('label.vehicleType', 'Vehicle Type') }} <span class="required" *ngIf="isFieldRequired('vehicleTypeId')">*</span>
-                </label>
-                <app-lazy-dropdown
-                  id="vehicleTypeId"
-                  formControlName="vehicleTypeId"
-                  [endpoint]="vehicleTypeLazyEndpoint"
-                  [payload]="vehicleTypeLazyPayload"
-                  [optionLabel]="'vehicleType'"
-                  [optionValue]="'id'"
-                  [labelField]="'vehicleType'"
-                  [selectedOptionData]="selectedVehicleTypeOption"
-                  [disabled]="isReadOnly"
-                  [showClear]="!isReadOnly"
-                  [placeholder]="t('placeholder.selectVehicleType', 'Select Vehicle Type')"
-                  (optionSelect)="onVehicleTypeOptionSelect($event)"
-                  class="w-full">
-                </app-lazy-dropdown>
-                <div class="error-message"
-                  *ngIf="bookingForm.get('vehicleTypeId')?.invalid && bookingForm.get('vehicleTypeId')?.touched">
-                  {{ t('errorMessages.vehicleTypeRequired', 'Vehicle Type is required') }}
                 </div>
               </div>
 
@@ -730,7 +730,7 @@
                           [disabled]="isReadOnly" [showOnFocus]="false"
                           [maxDate]="serviceForm.get('endDate')?.value" [readonlyInput]="isReadOnly" appendTo="body"
                           [showIcon]="true" class="w-full" [style]="{'width':'100%'}"></p-datepicker>
-                        <span *ngIf="isReadOnly || !(idx === 0)">
+                        <span *ngIf="isReadOnly || !(idx === 0) || !showStartDateEndDatepicker(idx)">
                           {{serviceForm.get('startDate')?.value|date:'dd-MMM-yyyy'}}
                         </span>
                       </td>
@@ -741,7 +741,7 @@
                           [minDate]="serviceForm.get('startDate')?.value" [disabled]="isReadOnly"
                           [showOnFocus]="false" [readonlyInput]="isReadOnly" appendTo="body"
                           [showIcon]="true" class="w-full" [style]="{'width':'100%'}"></p-datepicker>
-                        <span *ngIf="isReadOnly || !(idx === 0)">
+                        <span *ngIf="isReadOnly || !(idx === 0) || !showStartDateEndDatepicker(idx)">
                           {{serviceForm.get('endDate')?.value|date:'dd-MMM-yyyy'}}
                         </span>
                       </td>
@@ -862,7 +862,7 @@
 
                     <div class="form-field" *ngIf="isFieldVisible('quantity')">
                       <label>
-                        {{ t('label.quantity', 'Quantity') }} <span class="required"
+                        {{ t('label.totalQty', 'Total Qty') }} <span class="required"
                           *ngIf="isTempFieldRequired(tempArticleForm, 'quantity')">*</span>
                       </label>
                       <input pInputText type="number" formControlName="quantity" [placeholder]="t('placeholder.enterQuantity', 'Enter Quantity')"
@@ -915,7 +915,7 @@
                       <th>{{ t('label.articleName', 'Article Name') }}</th>
                       <th>{{ t('label.articleLocation', 'Article Location') }}</th>
                       <th>{{ t('label.packingRequired', 'Packing Required') }}</th>
-                      <th>{{ t('label.articleQty', 'Article Qty.') }}</th>
+                      <th style="width: 80px; min-width: 80px;">{{ t('label.totalQty', 'Total Qty') }}</th>
                       <th>{{ t('label.unitPrice', 'Unit Price') }}</th>
                       <th>{{ t('label.totalPrice', 'Total Price') }}</th>
                       <th>{{ t('label.actions', 'Actions') }}</th>
@@ -928,7 +928,7 @@
                       <td>{{ article.get('articleName')?.value}}</td>
                       <td>{{ article.get('locationName')?.value}}</td>
                       <td>{{ article.get('packingRequired')?.value?"Yes":"No"}}</td>
-                      <td>{{ article.get('quantity')?.value }}</td>
+                      <td style="width: 80px; min-width: 80px;">{{ article.get('quantity')?.value }}</td>
                       <td>{{ article.get('unitPrice')?.value }}</td>
                       <td>{{ article.get('totalPrice')?.value }}</td>
                       <td>
@@ -952,7 +952,7 @@
                 <h4>{{ t('label.shipmentDetails', 'Shipment Details') }}</h4>
                 <div style="display: flex; gap: 10px; align-items: center;">
                   <button pButton type="button" [label]="t('buttons.printAllLabels', 'Print All Labels')" icon="pi pi-print"
-                    class="p-button-secondary" (click)="openPrintAllLabelsDialog()" *ngIf="hasAnyGhuLabels()"></button>
+                    class="p-button-secondary" (click)="openPrintAllLabelsDialog()" *ngIf="!prePrinted && hasAnyGhuLabels()"></button>
                   <button pButton *ngIf="!isReadOnly" type="button" [label]="t('buttons.addShipment', 'Add Shipment')" icon="pi pi-plus"
                     class="p-button-success" (click)="addShipmentDetail()"></button>
                 </div>
@@ -980,7 +980,7 @@
                         <input pInputText formControlName="ghuDescription" [placeholder]="t('placeholder.enterGhuDescription', 'Enter GHU Description')"
                           class="w-full" />
                       </td>
-                      <td>
+                      <td style="width: 70px; min-width: 70px;">
                         <input pInputText type="number" formControlName="quantity" [placeholder]="t('placeholder.enterQuantity', 'Enter Quantity')"
                           class="w-full" min="1" step="1" (keypress)="preventDecimal($event)" (input)="onQtyWeightchange();" />
                       </td>
@@ -994,9 +994,9 @@
                         <input pInputText type="number" formControlName="weight" [placeholder]="t('placeholder.enterWeight', 'Enter Weight')" class="w-full"
                           step="0.001" (input)="limitDecimalPlaces($event, 3); onQtyWeightchange()" />
                       </td>
-                      <td>
+                      <td style="width: 80px; min-width: 80px;">
                         <input pInputText type="number" [readonly]="true" formControlName="totalWeight"
-                          [placeholder]="t('placeholder.totalWeight', 'Total Weight')" class="w-full" step="0.001"
+                          [placeholder]="t('placeholder.totalWt', 'Total Wt.')" class="w-full" step="0.001"
                           (input)="limitDecimalPlaces($event, 3)" />
                       </td>
                       <td>
@@ -1019,7 +1019,7 @@
                             (input)="limitDecimalPlaces($event, 3); onDimensionChange('height', $event, lengthInput, widthInput, heightInput)" />
                         </div>
                       </td>
-                      <td>
+                      <td style="width: 80px; min-width: 80px;">
                         <input pInputText type="number" formControlName="totalVolume"
                           [placeholder]="t('placeholder.autoCalculatedVolume', 'Volume is auto-calculated')" class="w-full"
                           [value]="getCalculatedVolume() > 0 ? getCalculatedVolume() : 0" readonly />
@@ -1049,12 +1049,16 @@
                           class="serial-trigger-field"
                           (click)="openGhuLabelsDialog()"
                           [class.serial-trigger-field--filled]="currentLabelSerials.length > 0">
-                          <span class="serial-trigger-field__text">
+                          <span class="serial-trigger-field__text" style="display: flex; align-items: center; justify-content: center; gap: 6px;">
+                            <i *ngIf="prePrinted" class="pi pi-barcode" style="font-size: 1.15rem; color: #0284c7;" [pTooltip]="t('tooltips.scanGhuLabels', 'Scan GHU Labels')" tooltipPosition="top"></i>
                             <ng-container *ngIf="currentLabelSerials.length === 0">
-                              Click to enter labels
+                              {{ prePrinted ? t('placeholder.clickToScanLabels', 'Click to scan labels') : t('placeholder.clickToEnterLabels', 'Click to enter labels') }}
                             </ng-container>
                             <ng-container *ngIf="currentLabelSerials.length > 0 && currentLabelSerials.length === serialDialogQty">
-                              {{ currentLabelSerials.length }} labels entered ✓
+                              {{ currentLabelSerials.length }} {{ prePrinted ? t('label.labelsScanned', 'labels scanned ✓') : t('label.labelsEntered', 'labels entered ✓') }}
+                            </ng-container>
+                            <ng-container *ngIf="currentLabelSerials.length > 0 && currentLabelSerials.length !== serialDialogQty">
+                              {{ currentLabelSerials.length }} / {{ serialDialogQty }} {{ t('label.labels', 'labels') }}
                             </ng-container>
                           </span>
                         </div>
@@ -1105,13 +1109,13 @@
                     <tr>
                       <th style="min-width: 150px;">{{ t('label.ghu', 'GHU') }} <span class="required">*</span></th>
                       <th style="min-width: 150px;">{{ t('label.ghuDescription', 'GHU Description') }} <span class="required">*</span></th>
-                      <th style="min-width: 100px;">{{ t('label.qty', 'Qty') }} <span class="required">*</span></th>
+                      <th style="width: 70px; min-width: 70px;">{{ t('label.qty', 'Qty') }} <span class="required">*</span></th>
                       <th style="min-width: 120px;">{{ t('label.weightUom', 'Weight UOM') }} <span class="required">*</span></th>
                       <th style="min-width: 100px;">{{ t('label.weight', 'Weight') }}</th>
-                      <th style="min-width: 100px;">{{ t('label.totalWeight', 'Total Weight') }}</th>
+                      <th style="width: 80px; min-width: 80px;">{{ t('label.totalWt', 'Total Wt.') }}</th>
                       <th style="min-width: 120px;">{{ t('label.volumeUom', 'Volume UOM') }} <span class="required">*</span></th>
                       <th style="min-width: 150px;">{{ t('label.qxlwxh', 'QxLxWxH') }}</th>
-                      <th style="min-width: 100px;">{{ t('label.totalVolume', 'Total Volume') }}</th>
+                      <th style="width: 80px; min-width: 80px;">{{ t('label.totalVol', 'Total Vol.') }}</th>
                       <th style="min-width: 180px;">{{ t('label.ghuSerialNo', 'GHU S.No.') }}</th>
                       <th style="min-width: 180px;">{{ t('label.ghuLabelSerials', 'GHU Label Serials') }}</th>
                       <th style="min-width: 150px;">{{ t('label.contains', 'Contains') }} <span class="required">*</span></th>
@@ -1126,13 +1130,13 @@
                     <tr *ngIf="editingShipmentIndex !== i">
                       <td>{{ shipment?.ghuName }}</td>
                       <td>{{ shipment?.ghuDescription }}</td>
-                      <td>{{ shipment?.quantity }}</td>
+                      <td style="width: 70px; min-width: 70px;">{{ shipment?.quantity }}</td>
                       <td>{{ loadUomLabelMap().get(shipment?.weightUom) ?? shipment?.weightUom }}</td>
                       <td>{{ shipment?.weight | number:'1.2-2' }}</td>
-                      <td>{{ shipment?.totalWeight | number:'1.2-2' }}</td>
+                      <td style="width: 80px; min-width: 80px;">{{ shipment?.totalWeight | number:'1.2-2' }}</td>
                       <td>{{ volumeUomLabelMap().get(shipment?.volumeUom) ?? shipment?.volumeUom }}</td>
                       <td>{{ shipment?.dimensions }}</td>
-                      <td>{{ shipment?.totalVolume | number:'1.2-2' }}</td>
+                      <td style="width: 80px; min-width: 80px;">{{ shipment?.totalVolume | number:'1.2-2' }}</td>
                       <td>
                         <ng-container *ngIf="shipment?.serials?.length > 0 || (shipment?.serialNo?.length > 0)">
                           <button
@@ -1159,9 +1163,10 @@
                             tooltipPosition="top">
                             <span> Labels {{ shipment?.quantity }} </span>
                           </button>
-                          <i class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="openPrintAllLabelsDialog(shipment)" [pTooltip]="t('buttons.print', 'Print')"></i>
+                          <i *ngIf="!prePrinted" class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="openPrintAllLabelsDialog(shipment)" [pTooltip]="t('buttons.print', 'Print')"></i>
                         </ng-container>
-                        <span *ngIf="!shipment?.labelSerials?.length">—</span>
+                        <i *ngIf="prePrinted && !isReadOnly" class="pi pi-barcode" style="cursor: pointer; color: #0284c7; font-size: 1.25rem;" (click)="openScanForShipmentRow(i)" [pTooltip]="t('tooltips.scanGhuLabels', 'Scan GHU Labels')"></i>
+                        <span *ngIf="!shipment?.labelSerials?.length && (!prePrinted || isReadOnly)">—</span>
                       </td>
                       <td>{{ shipment?.material?.nameCode || containsLabelMap().get(shipment?.materialId) || shipment?.materialId }}</td>
                       <td>{{ shipment?.materialGroup }}</td>
@@ -1762,7 +1767,7 @@
                           <span>{{ t('label.qty', 'Qty') }}</span>
                           <span>{{ t('label.weight', 'Weight') }}</span>
                           <span>{{ t('label.qxlwxh', 'QxLxWxH') }}</span>
-                          <span>{{ t('label.totalVolume', 'Total Volume') }}</span>
+                          <span>{{ t('label.totalVol', 'Total Vol.') }}</span>
                           <span>{{ t('label.ghuSerialNo', 'GHU S.No.') }}</span>
                           <span>{{ t('label.contains', 'Contains') }}</span>
                           <span>{{ t('label.materialGroup', 'Material Group') }}</span>
@@ -1780,7 +1785,7 @@
                           <span>{{ shipment.get('totalVolume')?.value | number:'1.2-2' }} cft</span>
                           <span style="display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
                             <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px;">{{ shipment.get('serialNo')?.value || '-' }}</span>
-                            <i *ngIf="shipment.get('labelSerials')?.value && shipment.get('labelSerials')?.value.length > 0" class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="openPrintAllLabelsDialog(shipment.value)" [pTooltip]="t('buttons.print', 'Print')"></i>
+                            <i *ngIf="!prePrinted && shipment.get('labelSerials')?.value && shipment.get('labelSerials')?.value.length > 0" class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="openPrintAllLabelsDialog(shipment.value)" [pTooltip]="t('buttons.print', 'Print')"></i>
                           </span>
                           <span>{{ shipment.get('material')?.value?.nameCode || containsLabelMap().get(shipment.get('materialId')?.value) || shipment.get('materialId')?.value }}</span>
                           <span>{{ shipment.get('materialGroup')?.value }}</span>
@@ -2272,7 +2277,7 @@
   [initialSerials]="currentLabelSerials"
   [prePrinted]="prePrinted"
   [printData]="currentPrintData"
-  (onClose)="showGhuLabelsDialog = false"
+  (onClose)="onGhuLabelsDialogClose()"
   (onSave)="saveGhuLabels($event)">
 </app-ghu-labels-dialog>
 

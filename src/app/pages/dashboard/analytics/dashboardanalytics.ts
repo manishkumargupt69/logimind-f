@@ -280,7 +280,7 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
           const current = this.dashboardData();
           if (current) {
             const vSummary = res?.data?.statusSummary;
-            const vTotal = vSummary?.total ?? res?.data?.totalRecords ?? 3838;
+            const vTotal = vSummary?.total ?? res?.data?.totalRecords ?? 0;
             const vStatusList = vSummary?.byStatus || [];
             let dnd = 0;
             let trip = 0;
@@ -316,7 +316,7 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
                   badgeType: 'info',
                   badgeTooltip: `${trip.toLocaleString()} ${this.t('label.inTripVehiclesTooltip', 'Vehicles currently on road in trip')}`,
                   iconBoxClass: 'bg-teal-50 text-teal-700',
-                  trendText: '+4.2% Fleet utilization vs last week',
+                  trendText: trip > 0 ? `${trip} In Trip • ${avail} Available` : '',
                   trendIcon: 'pi pi-arrow-up-right text-emerald-600',
                   trendTooltip: 'Weekly active fleet utilization and dispatch momentum',
                   stats: [
@@ -360,7 +360,7 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
           const current = this.dashboardData();
           if (current) {
             const jsSummary = res?.data?.statusSummary;
-            const jsTotal = jsSummary?.total ?? res?.data?.totalRecords ?? 34;
+            const jsTotal = jsSummary?.total ?? res?.data?.totalRecords ?? 0;
             const jsStatusList = jsSummary?.byStatus || [];
             let closed = 0;
             let progress = 0;
@@ -401,6 +401,7 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
                 ...current.kpiCards,
                 jobSheets: {
                   ...current.kpiCards.jobSheets,
+                  routeLink: '/fleet-maintenance/job-sheet',
                   titleKey: 'label.fleetMaintenanceJobSheets',
                   mainValue: jsTotal.toLocaleString(),
                   mainLabel: this.t('label.totalJobSheets', 'Total Job Sheets'),
@@ -409,7 +410,7 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
                   badgeType: 'warning',
                   badgeTooltip: `${progress.toLocaleString()} ${this.t('label.inProgressJobSheetTooltip', 'Active job sheets currently undergoing repair')}`,
                   iconBoxClass: 'bg-amber-50 text-amber-700',
-                  trendText: 'Avg Bay TAT: 18.4 hrs • 18 active bays',
+                  trendText: '',
                   trendIcon: 'pi pi-clock text-amber-600',
                   trendTooltip: 'Average turnaround time per repair bay in workshop',
                   stats: [
@@ -483,7 +484,7 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
           const current = this.dashboardData();
           if (current) {
             const bSummary = res?.data?.statusSummary;
-            const bTotal = bSummary?.total ?? res?.data?.totalRecords ?? 94;
+            const bTotal = bSummary?.total ?? res?.data?.totalRecords ?? 0;
             const bStatusList = bSummary?.byStatus || [];
             let confirmed = 0;
             let submitted = 0;
@@ -516,7 +517,7 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
                   badgeType: 'success',
                   badgeTooltip: `${confirmed.toLocaleString()} ${this.t('label.confirmedBookingsTooltip', 'Confirmed bookings ready for trip execution')}`,
                   iconBoxClass: 'bg-blue-50 text-blue-900',
-                  trendText: `${confirmed} Confirmed • ${submitted} Submitted`,
+                  trendText: confirmed > 0 || submitted > 0 ? `${confirmed} Confirmed • ${submitted} Submitted` : '',
                   trendIcon: 'pi pi-chart-bar text-blue-700',
                   trendTooltip: 'Active booking lifecycle status breakdown',
                   stats: [
@@ -560,7 +561,7 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
           const current = this.dashboardData();
           if (current) {
             const gSummary = res?.data?.statusSummary;
-            const gTotal = gSummary?.total ?? res?.data?.totalRecords ?? 56;
+            const gTotal = gSummary?.total ?? res?.data?.totalRecords ?? 0;
             const gStatusList = gSummary?.byStatus || [];
             let approved = 0;
             let submitted = 0;
@@ -598,7 +599,7 @@ export class DashboardAnalytics implements OnInit, OnDestroy {
                   iconBoxClass: 'bg-indigo-50 text-indigo-700',
                   trendText: rejected > 0
                     ? `${approved} Approved • ${submitted} Submitted • ${rejected} Rejected`
-                    : `${approved} Approved • ${submitted} Submitted`,
+                    : (approved > 0 || submitted > 0 ? `${approved} Approved • ${submitted} Submitted` : ''),
                   trendIcon: 'pi pi-check-circle text-indigo-600',
                   trendTooltip: 'Inward goods store receipt verification progress',
                   stats: [

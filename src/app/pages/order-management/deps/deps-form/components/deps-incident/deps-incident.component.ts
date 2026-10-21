@@ -128,22 +128,19 @@ export class DepsIncidentComponent {
   }
 
   onIncidentPkgQtyChange(qty: string | number | null | undefined): void {
-    const numQty = Number(qty || 0);
+    const numQty = qty != null && qty !== '' ? Number(qty) : null;
     const pkgs = this.form.get('packageNumbers')?.value || [];
-    if (Array.isArray(pkgs) && pkgs.length > numQty && numQty > 0) {
+    if (Array.isArray(pkgs) && numQty != null && pkgs.length > numQty && numQty >= 0) {
       this.form.get('packageNumbers')?.setValue(pkgs.slice(0, numQty));
     }
-    this.pkgQtyChange.emit(numQty);
+    this.pkgQtyChange.emit(numQty ?? 0);
     this.cdr.markForCheck();
   }
 
   onPackageNumbersChange(): void {
     const pkgs = this.form.get('packageNumbers')?.value || [];
-    if (Array.isArray(pkgs) && pkgs.length > 0) {
-      const currentQty = Number(this.form.get('incidentPkgQty')?.value || 0);
-      if (currentQty === 0 || pkgs.length > currentQty) {
-        this.form.get('incidentPkgQty')?.setValue(pkgs.length);
-      }
+    if (Array.isArray(pkgs)) {
+      this.form.get('incidentPkgQty')?.setValue(pkgs.length > 0 ? pkgs.length : null);
     }
     this.packageNumbersChange.emit();
     this.cdr.markForCheck();
