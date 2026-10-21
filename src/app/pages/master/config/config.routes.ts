@@ -137,6 +137,16 @@ export const CONFIG_ROUTES: Routes = [
         canActivate: [FormAccessGuard]
     },
     {
+        path: 'stationary-used',
+        data: { breadcrumb: 'Stationary Used' },
+        loadComponent: () => import('./stationary/stationary-used.component').then((m) => m.StationaryUsedComponent)
+    },
+    {
+        path: 'stationary-unused',
+        data: { breadcrumb: 'Stationary Unused' },
+        loadComponent: () => import('./stationary/stationary-unused.component').then((m) => m.StationaryUnusedComponent)
+    },
+    {
         path: 'material',
         data: { breadcrumb: 'Customer Material' },
         loadComponent: () => import('./material/material.component').then((m) => m.MaterialComponent)
