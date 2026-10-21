@@ -85,14 +85,8 @@ export class StationaryUnusedComponent implements OnInit, OnDestroy {
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
       include: {
-        bookType: { select: { codeValue: true } },
-        bookFor: { select: { codeValue: true } },
-        nature: { select: { codeValue: true } },
         status: { select: { codeValue: true } },
-        party: true,
-        vendor: { select: { nameCode: true } },
-        customer: { select: { nameCode: true } },
-        branch: { select: { nameCode: true } },
+        stationaryBook: { select: { bookName: true } },
         ...(extra?.include || {})
       }
     };
