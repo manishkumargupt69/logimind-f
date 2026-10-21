@@ -2019,6 +2019,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         }
         if (params['mode'] === 'edit' && params['id']) {
           this.isEditMode = true;
+          this.isViewMode = false;
+          this.bookingId = params['id'];
+        }
+        if (params['mode'] === 'view' && params['id']) {
+          this.isViewMode = true;
+          this.isEditMode = true;
           this.bookingId = params['id'];
         }
       });
@@ -2192,6 +2198,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         }
         if (params['mode'] === 'edit' && params['id']) {
           this.isEditMode = true;
+          this.isViewMode = false;
           this.bookingId = params['id'];
         }
         if (params['mode'] === 'view' && params['id']) {
@@ -2932,6 +2939,18 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
           this.bookingForm.disable({ emitEvent: false });
         } else {
           this.bookingForm.enable({ emitEvent: false });
+          const nonEditableControls = [
+            'customerContractId',
+            'edd',
+            'bookingBranchId',
+            'servingBranchId',
+            'deliveryBranchId',
+            'brStatusId',
+            'gcStatusId'
+          ];
+          nonEditableControls.forEach(ctrl => {
+            this.bookingForm.get(ctrl)?.disable({ emitEvent: false });
+          });
         }
       },
       error: (error) => {
@@ -5872,6 +5891,66 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       return this.gcStatus === 'Confirmed' || this.brStatus === 'Confirmed';
     }
     return this.brStatus === 'Confirmed';
+  }
+
+  switchToEditMode(): void {
+    if (this.isBookingConfirmed) {
+      return;
+    }
+    this.isViewMode = false;
+    this.isEditMode = true;
+    this.isReadOnly = false;
+
+    if (this.bookingForm) {
+      this.bookingForm.enable({ emitEvent: false });
+      const nonEditableControls = [
+        'customerContractId',
+        'edd',
+        'bookingBranchId',
+        'servingBranchId',
+        'deliveryBranchId',
+        'brStatusId',
+        'gcStatusId'
+      ];
+      nonEditableControls.forEach(ctrl => {
+        this.bookingForm.get(ctrl)?.disable({ emitEvent: false });
+      });
+      this.updateBookingRequestValidators();
+      this.bookingForm.updateValueAndValidity();
+    }
+
+    if (this.tempArticleForm) {
+      this.tempArticleForm.enable({ emitEvent: false });
+    }
+    if (this.tempShipmentForm) {
+      this.tempShipmentForm.enable({ emitEvent: false });
+      this.tempShipmentForm.get('totalVolume')?.disable({ emitEvent: false });
+      this.tempShipmentForm.get('materialGroup')?.disable({ emitEvent: false });
+    }
+    if (this.tempChargeForm) {
+      this.tempChargeForm.enable({ emitEvent: false });
+    }
+    if (this.tempInstructionForm) {
+      this.tempInstructionForm.enable({ emitEvent: false });
+    }
+    if (this.tempInvoiceForm) {
+      this.tempInvoiceForm.enable({ emitEvent: false });
+    }
+    if (this.tempDocumentForm) {
+      this.tempDocumentForm.enable({ emitEvent: false });
+    }
+
+    if (!this.embeddedMode) {
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { mode: 'edit' },
+        queryParamsHandling: 'merge'
+      });
+    }
+
+    this.rebuildSteps();
+    this.loadBookingForEdit();
+    this.cdr.detectChanges();
   }
 
   get currentTargetBookingId(): string | null {

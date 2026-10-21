@@ -73,6 +73,10 @@
             <span class="font-medium text-gray-600">{{ t('label.totalWt', 'Total Wt.') }}:</span>
             <span class="font-bold text-blue-900">{{ getTotalWeightTonSummary() }} Ton</span>
           </div>
+          <button *ngIf="isViewMode && !isBookingConfirmed" pButton type="button"
+            [label]="t('buttons.edit', 'Edit')" icon="pi pi-pencil"
+            class="p-button-sm p-button-outlined p-button-primary"
+            (click)="switchToEditMode()"></button>
         </div>
       </div>
 
@@ -1999,6 +2003,11 @@
       <button pButton type="button" [label]="t('buttons.submit', 'Submit')" [disabled]="bookingForm.invalid" icon="pi pi-check"
         [class]="!bookingForm.valid ? 'p-button p-button-warning' : 'p-button p-button-success'"
         (click)="onSubmit()"></button>
+    </div>
+
+    <div *ngIf="isViewMode && !isBookingConfirmed" class="flex gap-2 justify-center flex-grow">
+      <button pButton type="button" [label]="t('buttons.edit', 'Edit')" icon="pi pi-pencil"
+        class="p-button p-button-primary" (click)="switchToEditMode()"></button>
     </div>
 
     <div class="flex gap-2 justify-end flex-grow" style="align-items: center;">
