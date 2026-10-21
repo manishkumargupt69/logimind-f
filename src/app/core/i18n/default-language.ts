@@ -270,6 +270,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "discardChanges": "Discard Changes",
         "discardChangesConfirm": "Are you sure you want to discard your edits and restore the original payload?",
         "unsavedChanges": "Unsaved Changes",
+        "unsavedRowDataNavigateAway": "Row data is not saved. Do you want to navigate away?",
+        "unsavedChangesNavigateAway": "You have unsaved changes. Do you want to navigate away?",
         "unsavedChangesConfirmNav": "You have unsaved changes. Discard changes and go to previous record?",
         "unsavedChangesConfirmNavNext": "You have unsaved changes. Discard changes and skip to next record?",
         "confirmResubmit": "Confirm Resubmit",

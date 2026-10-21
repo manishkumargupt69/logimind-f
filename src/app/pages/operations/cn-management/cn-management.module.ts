@@ -23,6 +23,8 @@ import { DialogModule } from 'primeng/dialog';
 // Services
 // Removed redundant services - using existing MasterDataService and BookingService
 
+import { CanDeactivateGuard } from '@/shared/guards/can-deactivate.guard';
+
 const routes = [
   {
     path: '',
@@ -36,7 +38,8 @@ const routes = [
   {
     path: 'create',
     data: { breadcrumb: 'CN Management Form' },
-    loadComponent: () => import('@/pages/booking-request').then(m => m.BookingRequestCreateComponent)
+    loadComponent: () => import('@/pages/booking-request').then(m => m.BookingRequestCreateComponent),
+    canDeactivate: [CanDeactivateGuard]
   },
   {
     path: 'edit',

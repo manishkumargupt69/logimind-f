@@ -1,7 +1,7 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 
 
-import { Component, OnInit, OnDestroy, inject, Input, Output, EventEmitter, ChangeDetectorRef, signal, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, inject, Input, Output, EventEmitter, ChangeDetectorRef, signal, computed } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators, FormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -20,6 +20,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { MasterApiService } from '@/shared/services/master-api.service';
 import { UomService } from '@/shared/services/uom.service';
 import { MaskValuePipe } from '@/shared/pipe/mask-value.pipe';
+import { CanComponentDeactivate } from '@/shared/guards/can-deactivate.guard';
 import * as ExcelJS from 'exceljs';
 
 // PrimeNG Modules
@@ -149,7 +150,7 @@ import { GhuLabelsDialogComponent } from '@/shared/components/ghu-labels-dialog/
     MessageService
   ]
 })
-export class BookingRequestCreateComponent implements OnInit, OnDestroy {
+export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   showPrintPreview = false;
   rawPrintHtml = '';
   
@@ -4010,6 +4011,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.cancelArrayEditGeneric(this.tempShipmentForm, 'editingShipmentIndex', 'Shipment');
     this.currentLabelSerials = [];
     this.editingShipmentRowForScan = null;
+    this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
   }
 
   removeShipmentDetail(index: number): void {
@@ -4269,8 +4271,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       next++;
     }
     if (next <= this.totalSteps) {
-      this.currentStep = next;
-      this.scrollToTop();
+      this.goToStep(next);
     }
   }
 
@@ -4283,35 +4284,31 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         targetStep--;
       }
       if (targetStep < 1) targetStep = 1;
-      if (!(this.currentStep === targetStep) && !this.isBookingSubmitted && !this.isViewMode && this.hasUnsavedChanges()) {
-        this.confirmationService.confirm({
-          message: 'Do you want to Save Changes?',
-          header: `Save ${this.fromPage}`,
-          icon: 'pi pi-exclamation-triangle',
-          accept: () => {
-            this.submitBookingRequest(true, targetStep);
-          }
-        });
-      }
-      this.currentStep = targetStep;
-      this.scrollToTop();
+      this.goToStep(targetStep);
     }
   }
 
   onStepChange(event: any): void {
     const targetStep = event.index + 1;
-    if (!(this.currentStep === targetStep) && !this.isBookingSubmitted && !this.isViewMode && this.hasUnsavedChanges()) {
-      this.confirmationService.confirm({
-        message: 'Do you want to Save Changes?',
-        header: `Save ${this.fromPage}`,
-        icon: 'pi pi-exclamation-triangle',
-        accept: () => {
-          this.submitBookingRequest(true, targetStep);
-        }
-      });
-    }
-    this.currentStep = targetStep;
-    this.scrollToTop();
+    this.goToStep(targetStep);
+  }
+
+  hasUnsavedRowEdit(): boolean {
+    return this.editingShipmentIndex !== null ||
+           this.editingArticleIndex !== null ||
+           this.editingChargeIndex !== null ||
+           this.editingInstructionIndex !== null ||
+           this.editingInvoiceIndex !== null ||
+           this.editingDocumentIndex !== null;
+  }
+
+  cancelAllActiveRowEdits(): void {
+    if (this.editingShipmentIndex !== null) this.cancelShipmentEdit();
+    if (this.editingArticleIndex !== null) this.cancelArticleEdit();
+    if (this.editingChargeIndex !== null) this.cancelChargeEdit();
+    if (this.editingInstructionIndex !== null) this.cancelInstructionEdit();
+    if (this.editingInvoiceIndex !== null) this.cancelInvoiceEdit();
+    if (this.editingDocumentIndex !== null) this.cancelDocumentEdit();
   }
 
   private hasUnsavedChanges(): boolean {
@@ -4334,20 +4331,128 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   goToStep(step: number): void {
-    if (step >= 1 && step <= this.totalSteps) {
-      // Only show save confirmation if there are unsaved changes
-      if (!(this.currentStep === step) && !this.isBookingSubmitted && !this.isViewMode && this.hasUnsavedChanges()) {
-        this.confirmationService.confirm({
-          message: 'Do you want to Save Changes?',
-          header: `Save ${this.fromPage}`,
-          icon: 'pi pi-exclamation-triangle',
-          accept: () => {
-            this.submitBookingRequest(true, step);
-          }
-        });
-      }
-      this.currentStep = step;
-      this.scrollToTop();
+    if (step < 1 || step > this.totalSteps || step === this.currentStep) {
+      return;
+    }
+
+    if (this.hasUnsavedRowEdit()) {
+      this.confirmationService.confirm({
+        message: this.t('dialogs.unsavedRowDataNavigateAway', 'Row data is not saved. Do you want to navigate away?'),
+        header: this.t('dialogs.unsavedChanges', 'Unsaved Changes'),
+        icon: 'pi pi-exclamation-triangle',
+        acceptLabel: this.t('buttons.yes', 'Yes'),
+        rejectLabel: this.t('buttons.no', 'No'),
+        accept: () => {
+          this.cancelAllActiveRowEdits();
+          this.currentStep = step;
+          this.scrollToTop();
+        },
+        reject: () => {
+          // Keep user on the current step with editable row
+        }
+      });
+      this.cdr.detectChanges();
+      return;
+    }
+
+    this.currentStep = step;
+    this.scrollToTop();
+  }
+
+  allowNavigation = false;
+  private isShowingUnsavedDialog = false;
+  private pendingNavigationResolver: ((allow: boolean) => void) | null = null;
+
+  private showUnsavedChangesConfirmation(): Promise<boolean> {
+    if (this.allowNavigation || this.isBookingSubmitted || this.isViewMode) {
+      return Promise.resolve(true);
+    }
+
+    if (!this.hasUnsavedRowEdit() && !this.hasUnsavedChanges()) {
+      return Promise.resolve(true);
+    }
+
+    if (this.isShowingUnsavedDialog) {
+      return new Promise<boolean>((resolve) => {
+        const prev = this.pendingNavigationResolver;
+        this.pendingNavigationResolver = (allow: boolean) => {
+          if (prev) prev(allow);
+          resolve(allow);
+        };
+      });
+    }
+
+    this.isShowingUnsavedDialog = true;
+
+    return new Promise<boolean>((resolve) => {
+      this.pendingNavigationResolver = resolve;
+
+      const message = this.hasUnsavedRowEdit()
+        ? this.t('dialogs.unsavedRowDataNavigateAway', 'Row data is not saved. Do you want to navigate away?')
+        : this.t('dialogs.unsavedChangesNavigateAway', 'You have unsaved changes. Do you want to navigate away?');
+
+      this.confirmationService.confirm({
+        message,
+        header: this.t('dialogs.unsavedChanges', 'Unsaved Changes'),
+        icon: 'pi pi-exclamation-triangle',
+        acceptLabel: this.t('buttons.yes', 'Yes'),
+        rejectLabel: this.t('buttons.no', 'No'),
+        accept: () => {
+          this.isShowingUnsavedDialog = false;
+          this.allowNavigation = true;
+          this.cancelAllActiveRowEdits();
+          const resolver = this.pendingNavigationResolver;
+          this.pendingNavigationResolver = null;
+          if (resolver) resolver(true);
+        },
+        reject: () => {
+          this.isShowingUnsavedDialog = false;
+          this.allowNavigation = false;
+          const resolver = this.pendingNavigationResolver;
+          this.pendingNavigationResolver = null;
+          if (resolver) resolver(false);
+        }
+      });
+
+      this.cdr.detectChanges();
+    });
+  }
+
+  canDeactivate(): Promise<boolean> | boolean {
+    if (this.allowNavigation || this.isBookingSubmitted || this.isViewMode) {
+      return true;
+    }
+
+    if (!this.hasUnsavedRowEdit() && !this.hasUnsavedChanges()) {
+      return true;
+    }
+
+    return this.showUnsavedChangesConfirmation();
+  }
+
+  @HostListener('window:popstate', ['$event'])
+  onPopState(event: PopStateEvent): void {
+    if (this.allowNavigation || this.isBookingSubmitted || this.isViewMode) {
+      return;
+    }
+
+    if (this.hasUnsavedRowEdit() || this.hasUnsavedChanges()) {
+      // Restore URL immediately so browser doesn't leave before confirmation
+      window.history.pushState(null, '', window.location.href);
+
+      this.showUnsavedChangesConfirmation().then((allowed) => {
+        if (allowed) {
+          window.history.back();
+        }
+      });
+    }
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (!this.allowNavigation && !this.isBookingSubmitted && !this.isViewMode && (this.hasUnsavedRowEdit() || this.hasUnsavedChanges())) {
+      event.preventDefault();
+      event.returnValue = '';
     }
   }
 
@@ -4650,6 +4755,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       bookingObservable.subscribe({
         next: (response: any) => {
           if (response) {
+            this.isBookingSubmitted = true;
             this.messageService.add({
               severity: 'success',
               summary: 'Success',
@@ -4724,6 +4830,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       bookingObservable.subscribe({
         next: (response: any) => {
           if (response) {
+            this.isBookingSubmitted = true;
             this.messageService.add({
               severity: 'success',
               summary: 'Success',
