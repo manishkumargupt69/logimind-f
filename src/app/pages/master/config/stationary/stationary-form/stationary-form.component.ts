@@ -413,7 +413,7 @@ export class StationaryFormComponent implements OnInit, OnDestroy {
       .getStationaryDetail(id, payload)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (res) => {
+        next: (res: any) => {
           const rawData = res?.data;
           const row = Array.isArray(rawData)
             ? rawData[0]
@@ -423,7 +423,7 @@ export class StationaryFormComponent implements OnInit, OnDestroy {
           }
           this.cdr.markForCheck();
         },
-        error: (err) =>
+        error: (err: any) =>
           this.utilityService.showError(
             err?.error?.message ??
             this.t('errorMessages.failedToLoadDetail', 'Failed to load record.')
