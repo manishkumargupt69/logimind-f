@@ -274,13 +274,13 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
         const servingBranchName = cnData.servingBranch?.branchName || '';
         const deliveryBranchName = cnData.deliveryBranch?.branchName || '';
         const customerName = cnData.customer?.name || cnData.customer?.nameCode || '';
-        const weightUom = cnData.loadWeightUom || '-';
 
         shipments.forEach((shipment: any) => {
           const serials = shipment.labelSerials || [];
           if (serials.length > 0) {
             const ghuName = shipment.ghuName || shipment.ghuDescription || '';
             const weight = shipment.weight;
+            const weightUom = shipment.weightUom || '-';
 
             const printData = {
               customerName,
