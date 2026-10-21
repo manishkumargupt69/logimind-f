@@ -638,6 +638,36 @@ p-progressBar {
     letter-spacing: 0.5px;
   }
 
+  &.goods-info-table {
+    .p-datatable-thead > tr > th {
+      text-transform: capitalize !important;
+      font-weight: 500 !important;
+      letter-spacing: normal !important;
+    }
+
+    .action-column {
+      position: sticky !important;
+      right: 0 !important;
+      z-index: 2;
+    }
+
+    .p-datatable-thead > tr > th.action-column {
+      background-color: var(--topbar-bg) !important;
+      color: var(--topbar-item-text-color) !important;
+      z-index: 3;
+    }
+
+    .p-datatable-tbody > tr > td.action-column,
+    .p-datatable-tfoot > tr > td.action-column {
+      background-color: var(--surface-card, #ffffff) !important;
+      box-shadow: -3px 0 6px -2px rgba(0, 0, 0, 0.12);
+    }
+
+    .p-datatable-tbody > tr:hover > td.action-column {
+      background-color: #f8f9fa !important;
+    }
+  }
+
   .p-datatable-tbody > tr {
     transition: background-color 0.2s ease;
 
