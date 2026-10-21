@@ -59,6 +59,9 @@ export class StationaryUsedComponent implements OnInit, OnDestroy {
       ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : {}),
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
+      filters: {
+        status: { codeValue: 'Used' }
+      },
       include: {
         bookType: { select: { codeValue: true } },
         bookFor: { select: { codeValue: true } },
