@@ -96,6 +96,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "blockStationary": "Block Selected Stationary",
         "previousRecord": "Go to previous record",
         "skipNextRecord": "Skip to next record without resubmitting",
         "resubmitAndNext": "Resubmit current payload and proceed to next record",
@@ -257,6 +258,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "removeItem": "Remove Item"
     },
     "dialogs": {
+        "blockStationary": "Block Stationary",
+        "confirmBlockStationary": "Are you sure you want to block the selected stationary?",
         "transhipment": "Trip Transhipment",
         "confirmDisconnectScanner": "Do you also want to disconnect the scanner device?",
         "disconnectScanner": "Disconnect Scanner",
@@ -548,6 +551,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addPart": "Add Part",
         "updatePart": "Update Part",
         "proceed": "Proceed",
+        "block": "Block",
         "cancel": "Cancel",
         "clear": "Clear",
         "download": "Download",
@@ -3195,6 +3199,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "detailsRequired": "Details required",
         "mustBe10DigitNumber": "Must be a 10-digit number",
         "actionNotAllowedOnCancelledTrip": "Action not allowed on a cancelled trip.",
+        "selectRowToBlock": "Please select a stationary to block.",
         "reasonRequired": "Please enter a reason",
         "startDateRequired": "Please select start date",
         "endDateRequired": "Please select end date",
@@ -3824,6 +3829,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "source": "Source"
     },
     "info": {
+        "stationaryBlockedSuccess": "Stationary blocked successfully.",
         "scannedSuccessfully": "Successfully scanned.",
         "depsMarkedSuccessfully": "Case marked successfully.",
         "investigationSavedSuccess": "Investigation saved successfully",

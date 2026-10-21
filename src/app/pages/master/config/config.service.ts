@@ -321,6 +321,13 @@ export class ConfigService {
     );
   }
 
+  blockUnusedStationary(id: string, reason: string): Observable<{ status: string; data: any; message?: string }> {
+    return this.http.put<{ status: string; data: any; message?: string }>(
+      `${environment.baseUrls.api}${STATIONARY_ENDPOINTS['BLOCK_UNUSED']}/${id}`,
+      { reason }
+    );
+  }
+
   addStationary(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}${STATIONARY_ENDPOINTS['ADD']}`, data

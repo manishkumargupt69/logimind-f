@@ -518,7 +518,8 @@ export const STATIONARY_ENDPOINTS = {
     UPDATE: 'stationary/update-stationary',
     DELETE: 'stationary/delete-stationary',
     GET_DETAIL: 'stationary/details-stationary',
-    SEARCH_UNUSED: 'stationary/search-unused'
+    SEARCH_UNUSED: 'stationary/search-unused',
+    BLOCK_UNUSED: 'stationary/block-unused'
 };
 export const PAYMENT_TERMS_ENDPOINTS = {
     ADD: 'paymentTerm/add-paymentTerm',
