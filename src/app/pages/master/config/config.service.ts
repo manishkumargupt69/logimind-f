@@ -309,6 +309,18 @@ export class ConfigService {
     );
   }
 
+  getUnusedStationaries(payload: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${STATIONARY_ENDPOINTS['SEARCH_UNUSED']}`, payload
+    );
+  }
+
+  getStationaryDetail(id: string, payload?: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${STATIONARY_ENDPOINTS['GET_DETAIL']}/${id}`, payload || {}
+    );
+  }
+
   addStationary(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}${STATIONARY_ENDPOINTS['ADD']}`, data

@@ -21,7 +21,7 @@ export class StationaryUnusedComponent implements OnInit, OnDestroy {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = { page: 1, limit: 50, search: '', sortBy: 'leafNumber', sortOrder: 'asc' };
   showAdd = false;
   showEdit = false;
   showDelete = false;
@@ -47,30 +47,40 @@ export class StationaryUnusedComponent implements OnInit, OnDestroy {
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
-    return this.config_Service.getStationaries(finalPayload);
+    return this.config_Service.getUnusedStationaries(finalPayload);
   };
 
   buildPayload(extra: any = {}) {
-    return {
+    const payload: any = {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
-      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
-      ...(this.lastPayload.sortBy ? { sortBy: this.lastPayload.sortBy } : {}),
-      ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : {}),
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
-      ...extra,
-      include: {
-        bookType: { select: { codeValue: true } },
-        bookFor: { select: { codeValue: true } },
-        nature: { select: { codeValue: true } },
-        status: { select: { codeValue: true } },
-        party: true,
-        vendor: { select: { nameCode: true } },
-        customer: { select: { nameCode: true } },
-        branch: { select: { nameCode: true } },
-        ...(extra?.include || {})
-      }
+      sortBy: this.lastPayload.sortBy || 'leafNumber',
+      sortOrder: this.lastPayload.sortOrder || 'asc',
+      ...extra
     };
+
+    if (this.lastPayload.search) {
+      payload.search =
+        typeof this.lastPayload.search === 'string'
+          ? { leafNumber: this.lastPayload.search }
+          : this.lastPayload.search;
+    }
+    if (extra?.search) {
+      payload.search =
+        typeof extra.search === 'string'
+          ? { leafNumber: extra.search }
+          : extra.search;
+    }
+
+    const filters = {
+      ...(this.lastPayload.filters || {}),
+      ...(extra?.filters || {})
+    };
+    if (Object.keys(filters).length > 0) {
+      payload.filters = filters;
+    }
+
+    return payload;
   }
 
   ngOnInit(): void {
@@ -84,6 +94,13 @@ export class StationaryUnusedComponent implements OnInit, OnDestroy {
         this.moduleName = sessionStorage.getItem('currentModule') || '';
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
+
+      if (params['stationaryBookId']) {
+        this.lastPayload.filters = {
+          ...(this.lastPayload.filters || {}),
+          stationaryBookId: params['stationaryBookId']
+        };
+      }
     });
     this.getData(this.lastPayload);
   }
@@ -95,12 +112,16 @@ export class StationaryUnusedComponent implements OnInit, OnDestroy {
 
   getData(payload: any) {
     this.config_Service
-      .getStationaries(this.buildPayload())
+      .getUnusedStationaries(this.buildPayload())
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          this.rowData = response?.data?.data || [];
-          this.totalItems = response?.data?.totalRecords || 0;
+          this.rowData = Array.isArray(response?.data?.data)
+            ? response.data.data
+            : Array.isArray(response?.data)
+              ? response.data
+              : [];
+          this.totalItems = response?.data?.totalRecords ?? this.rowData.length;
           this.cdr.markForCheck();
         },
         error: () => {
