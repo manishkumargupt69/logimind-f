@@ -2,27 +2,102 @@
 
 <app-master-list
   [tableKey]="'STATIONARY'"
-
-[rowData]="rowData"
-[columnDefs]="columnDefs"
-[defaultColDef]="defaultColDef"
-[gridOptions]="gridOptions"
-[totalItems]="totalItems"
-[page]="lastPayload.page"
-[limit]="lastPayload.limit"
-(add)="addData()"
-(edit)="editData($event)"
-(delete)="confirmDelete($event)"
-[showActionToolbar]="true"
-[exportFn]="exportFn"
-[showGlobalSearch]="true"
-[showExportButtons]="true"
-[showPagination]="true"
-(payloadChange)="onTablePayload($event)"
-[showAdd]="showAdd"
-[showEdit]="showEdit"
-[showDelete]="showDelete"
-[showView]="showView"
-[moduleName]="moduleName"
-[componentName]="componentName">
+  [rowData]="rowData"
+  [columnDefs]="columnDefs"
+  [defaultColDef]="defaultColDef"
+  [gridOptions]="gridOptions"
+  [totalItems]="totalItems"
+  [page]="lastPayload.page"
+  [limit]="lastPayload.limit"
+  (add)="addData()"
+  (edit)="editData($event)"
+  (delete)="confirmDelete($event)"
+  (view)="viewData($event)"
+  [showActionToolbar]="true"
+  [exportFn]="exportFn"
+  [showGlobalSearch]="true"
+  [showExportButtons]="true"
+  [showPagination]="true"
+  (payloadChange)="onTablePayload($event)"
+  [showAdd]="showAdd"
+  [showEdit]="showEdit"
+  [showDelete]="showDelete"
+  [showView]="showView"
+  [button1Show]="true"
+  [button1Label]="t('buttons.extendValidity', 'Extend Validity')"
+  button1Icon="pi pi-calendar-plus"
+  [button1Tooltip]="t('tooltips.extendValidity', 'Extend Validity')"
+  (button1Function)="onExtendValidityClicked($event)"
+  [moduleName]="moduleName"
+  [componentName]="componentName">
 </app-master-list>
+
+<!-- PrimeNG Modal Dialog for Extending Validity Date -->
+<p-dialog
+  [(visible)]="showExtendValidityDialog"
+  [header]="t('dialogs.extendValidity', 'Extend Stationary Validity')"
+  [modal]="true"
+  [closable]="true"
+  [style]="{ width: '440px' }"
+  (onHide)="closeExtendValidityDialog()">
+  <div class="flex flex-col gap-3 pt-1">
+    <p class="text-xs text-slate-600 font-medium">
+      {{ t('dialogs.extendValidityDescription', 'Select or enter the new end date to extend validity for the selected stationary.') }}
+    </p>
+
+    <div *ngIf="selectedStationary" class="text-xs text-slate-700 bg-slate-50 p-2.5 rounded border border-slate-200 flex flex-col gap-1">
+      <div *ngIf="selectedStationary?.bookType?.codeValue || selectedStationary?.startNumber" class="flex justify-between">
+        <span class="font-bold text-slate-700">{{ t('label.book', 'Book') }}:</span>
+        <span class="font-semibold text-slate-900">{{ selectedStationary?.bookType?.codeValue || '' }} ({{ selectedStationary?.startNumber }} - {{ selectedStationary?.endNumber }})</span>
+      </div>
+      <div *ngIf="selectedStationary?.endDate" class="flex justify-between">
+        <span class="font-bold text-slate-700">{{ t('label.currentEndDate', 'Current End Date') }}:</span>
+        <span class="font-semibold text-slate-900">{{ selectedStationary.endDate }}</span>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label class="block text-xs font-bold text-slate-700">
+        {{ t('label.newEndDate', 'New End Date') }} <span class="text-red-500">*</span>
+      </label>
+      <p-datepicker
+        [(ngModel)]="extendEndDate"
+        [showTime]="true"
+        [showSeconds]="true"
+        [hourFormat]="'24'"
+        dateFormat="yy-mm-dd"
+        appendTo="body"
+        [showIcon]="true"
+        class="w-full"
+        [inputStyle]="{ width: '100%' }"
+        [placeholder]="'YYYY-MM-DD HH:mm:ss'">
+      </p-datepicker>
+      <small class="text-red-500 text-[11px]" *ngIf="extendEndDateSubmitted && !getFormattedEndDate()">
+        {{ t('errorMessages.endDateRequired', 'Please select end date') }}
+      </small>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.cancel', 'Cancel')"
+        icon="pi pi-times"
+        class="p-button-text p-button-sm"
+        [disabled]="isExtending"
+        (click)="closeExtendValidityDialog()">
+      </button>
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.submit', 'Submit')"
+        icon="pi pi-check"
+        class="p-button-primary p-button-sm font-bold"
+        [loading]="isExtending"
+        (click)="submitExtendValidity()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
