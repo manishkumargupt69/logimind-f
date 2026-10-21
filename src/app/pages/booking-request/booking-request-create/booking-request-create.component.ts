@@ -2946,18 +2946,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
           this.bookingForm.disable({ emitEvent: false });
         } else {
           this.bookingForm.enable({ emitEvent: false });
-          const nonEditableControls = [
-            'customerContractId',
-            'edd',
-            'bookingBranchId',
-            'servingBranchId',
-            'deliveryBranchId',
-            'brStatusId',
-            'gcStatusId'
-          ];
-          nonEditableControls.forEach(ctrl => {
-            this.bookingForm.get(ctrl)?.disable({ emitEvent: false });
-          });
         }
       },
       error: (error) => {
@@ -4593,7 +4581,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
     // const jobTablePayload = this.serviceJobsEmbeddedComponentRef.getJobTablePayload();
 
-    const formValue = this.bookingForm.value;
+    const formValue = this.bookingForm.getRawValue();
     // Recursively convert all Date objects in formValue to ISO strings before cleaning
     function convertDates(obj: any): any {
       // If it's a File or Blob, return as-is (do not copy/clone)
@@ -4663,6 +4651,25 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     // Remove keys with empty string, null, undefined, or empty array, and only include visible fields
     const payload = this.cleanDeep(payloadRest, this.isFieldVisible.bind(this));
 
+    const rawForm = this.bookingForm.getRawValue();
+    const fieldsToEnsure = [
+      'customerContractId',
+      'edd',
+      'bookingBranchId',
+      'servingBranchId',
+      'deliveryBranchId',
+      'brStatusId',
+      'gcStatusId'
+    ];
+    fieldsToEnsure.forEach(field => {
+      const val = formValueWithDates[field] ?? rawForm[field];
+      if (val !== null && val !== undefined && val !== '') {
+        if (field === 'brStatusId' && this.fromPage === 'CN') return;
+        if (field === 'gcStatusId' && this.fromPage === 'BR') return;
+        payload[field] = val;
+      }
+    });
+
     // Shipment rows are saved as-is (no per-row unit conversion).
     // Conversion to MT/CFT is done only for root-level totals and bookingJobs.
     const hasShipments = Array.isArray(payload.shipmentDetails) && payload.shipmentDetails.length > 0;
@@ -4707,13 +4714,20 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       payload.submit = true;
     }
 
-    delete payload.brStatusId;
     if (this.fromPage === 'CN') {
+      delete payload.brStatusId;
       delete payload.customerPRRef;
       delete payload.brDateTime;
+      if (!this.isEditMode) {
+        delete payload.gcStatusId;
+      }
     } else {
+      delete payload.gcStatusId;
       delete payload.gcType;
       delete payload.gcDate;
+      if (!this.isEditMode) {
+        delete payload.brStatusId;
+      }
     }
 
     let startDate: any = null;
@@ -5910,18 +5924,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
     if (this.bookingForm) {
       this.bookingForm.enable({ emitEvent: false });
-      const nonEditableControls = [
-        'customerContractId',
-        'edd',
-        'bookingBranchId',
-        'servingBranchId',
-        'deliveryBranchId',
-        'brStatusId',
-        'gcStatusId'
-      ];
-      nonEditableControls.forEach(ctrl => {
-        this.bookingForm.get(ctrl)?.disable({ emitEvent: false });
-      });
       this.updateBookingRequestValidators();
       this.bookingForm.updateValueAndValidity();
     }
