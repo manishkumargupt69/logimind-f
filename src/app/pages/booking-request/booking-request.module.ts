@@ -9,10 +9,11 @@ const routes: Routes = [
     redirectTo: 'list',
     pathMatch: 'full'
   },
-  {
-    path: 'list',
-    loadComponent: () => import('./index').then(m => m.BookingRequestListComponent)
-  },
+  // {
+  //   path: 'list',
+  //   loadComponent: () => import('./index').then(m => m.BookingRequestListComponent),
+  //   data: { breadcrumb: "Booking Request" }
+  // },
   {
     path: 'execution-plan/transport',
     loadComponent: () => import('./index').then(m => m.TransportComponent)
@@ -25,11 +26,11 @@ const routes: Routes = [
     path: 'execution-plan/job-list',
     loadComponent: () => import('./br-execution-plan/job-list/job-list.component').then(m => m.JobListComponent)
   },
-  {
-    path: 'create',
-    data: { breadcrumb: 'Booking Request Form' },
-    loadComponent: () => import('./index').then(m => m.BookingRequestCreateComponent)
-  },
+  // {
+  //   path: 'create',
+  //   data: { breadcrumb: 'Booking Request Form' },
+  //   loadComponent: () => import('./index').then(m => m.BookingRequestCreateComponent)
+  // },
   {
     path: 'consignor-consignee/consignor-consignee-form',
     loadComponent: () => import('@/shared/master-form.component').then(m => m.MasterFormComponent),

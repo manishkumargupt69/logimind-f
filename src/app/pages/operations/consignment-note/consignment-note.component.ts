@@ -357,7 +357,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   }
 
   async addData() {
-    this.router.navigate(['operations/cn-management/create'], {
+    this.router.navigate(['operations/consignment/form'], {
       info: {
         master: 'CN',
         initialValue: {},
@@ -386,7 +386,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['operations/cn-management/create'], {
+    this.router.navigate(['operations/consignment/form'], {
       info: {
         master: 'CN',
         initialValue: selected,
@@ -406,7 +406,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['operations/cn-management/create'], {
+    this.router.navigate(['operations/consignment/form'], {
       info: {
         master: 'CN',
         initialValue: selected,

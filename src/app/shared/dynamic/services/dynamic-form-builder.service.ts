@@ -229,41 +229,11 @@ export class DynamicFormBuilderService {
     }
 
     const fieldValue = formValue[condition.field];
-    let expectedValue = condition.value;
+    const expectedValue = condition.value;
 
-    // 1. Handle matchByLabel (for dropdowns where form control has ID, but condition specifies label like 'Goods')
-    if (condition.matchByLabel && optionsResolver) {
-      const info = optionsResolver(condition.field);
-      if (info) {
-        // A. From selected option object (when user clicked or preloaded in edit mode)
-        if (info.selectedOption && typeof info.selectedOption === 'object') {
-          const labelKey = info.optionLabelKey || 'label';
-          const selectedLabel = info.selectedOption[labelKey] ??
-            info.selectedOption['nameCode'] ??
-            info.selectedOption['codeValue'] ??
-            info.selectedOption['name'] ??
-            info.selectedOption['label'];
-
-          if (selectedLabel !== undefined && selectedLabel !== null) {
-            return Array.isArray(expectedValue)
-              ? expectedValue.some(ev => String(ev).trim().toLowerCase() === String(selectedLabel).trim().toLowerCase())
-              : String(selectedLabel).trim().toLowerCase() === String(expectedValue).trim().toLowerCase();
-          }
-        }
-
-        // B. From static options array if available
-        if (Array.isArray(info.options) && info.options.length > 0) {
-          const labelKey = info.optionLabelKey || 'label';
-          const valKey = info.optionValueKey || 'value';
-          const matched = info.options.find(opt => {
-            const lbl = opt[labelKey] ?? opt['nameCode'] ?? opt['codeValue'] ?? opt['label'];
-            return String(lbl).trim().toLowerCase() === String(expectedValue).trim().toLowerCase();
-          });
-          if (matched) {
-            expectedValue = matched[valKey] ?? matched['id'] ?? matched['value'];
-          }
-        }
-      }
+    // 1. Boolean matching (e.g. isFixedAsset: true, autoCodeGenerated: false)
+    if (typeof expectedValue === 'boolean') {
+      return Boolean(fieldValue) === expectedValue;
     }
 
     // 2. If watched field has no value (null, undefined, '')
@@ -271,9 +241,54 @@ export class DynamicFormBuilderService {
       return false;
     }
 
-    // 3. Boolean matching (e.g. isFixedAsset: true, autoCodeGenerated: false)
-    if (typeof expectedValue === 'boolean') {
-      return Boolean(fieldValue) === expectedValue;
+    // 3. Handle matchByLabel (for dropdowns where form control has ID, but condition specifies label like 'Goods')
+    if (condition.matchByLabel && optionsResolver) {
+      const info = optionsResolver(condition.field);
+      if (info) {
+        // A. From selected option object (when user clicked or preloaded in edit mode)
+        if (info.selectedOption && typeof info.selectedOption === 'object') {
+          const valKey = info.optionValueKey || 'id';
+          const optVal = info.selectedOption[valKey] ?? info.selectedOption['id'] ?? info.selectedOption['value'];
+          // Only trust info.selectedOption if it matches current fieldValue, or if optVal is omitted (e.g. relation include with codeValue only)
+          const isMatchingOption = optVal === undefined || optVal === null || String(optVal) === String(fieldValue);
+          if (isMatchingOption) {
+            const labelKey = info.optionLabelKey || 'label';
+            const selectedLabel = info.selectedOption[labelKey] ??
+              info.selectedOption['nameCode'] ??
+              info.selectedOption['codeValue'] ??
+              info.selectedOption['name'] ??
+              info.selectedOption['label'];
+
+            if (selectedLabel !== undefined && selectedLabel !== null) {
+              return Array.isArray(expectedValue)
+                ? expectedValue.some(ev => String(ev).trim().toLowerCase() === String(selectedLabel).trim().toLowerCase())
+                : String(selectedLabel).trim().toLowerCase() === String(expectedValue).trim().toLowerCase();
+            }
+          }
+        }
+
+        // B. From static options array if available
+        if (Array.isArray(info.options) && info.options.length > 0) {
+          const labelKey = info.optionLabelKey || 'label';
+          const valKey = info.optionValueKey || 'value';
+          const labelMatches = (lbl: any) => {
+            if (lbl === undefined || lbl === null) return false;
+            const strLbl = String(lbl).trim().toLowerCase();
+            return Array.isArray(expectedValue)
+              ? expectedValue.some(ev => String(ev).trim().toLowerCase() === strLbl)
+              : String(expectedValue).trim().toLowerCase() === strLbl;
+          };
+
+          const matched = info.options.filter(opt => {
+            const lbl = opt[labelKey] ?? opt['nameCode'] ?? opt['codeValue'] ?? opt['label'];
+            return labelMatches(lbl);
+          });
+          if (matched.length > 0) {
+            const matchedValues = matched.map(opt => opt[valKey] ?? opt['id'] ?? opt['value']);
+            return matchedValues.some(mv => String(mv).trim().toLowerCase() === String(fieldValue).trim().toLowerCase());
+          }
+        }
+      }
     }
 
     // 4. Array matching (e.g. value: ['A', 'B'])
