@@ -282,7 +282,8 @@ export class HtmlTooltipComponent {
                                 tableKey === 'ORM' ||
                                 tableKey === 'STANDARD-API-TEMP' ||
                                 tableKey === 'EMPLOYEE' ||
-                                tableKey === 'STATIONARY-UNUSED') &&
+                                tableKey === 'STATIONARY-UNUSED' ||
+                                tableKey === 'STATIONARY') &&
                             button1Show
                         "
                         [button1Label]="button1Label"
