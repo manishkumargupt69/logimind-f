@@ -1,7 +1,7 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 
 
-import { Component, OnInit, OnDestroy, inject, Input, Output, EventEmitter, ChangeDetectorRef, signal, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, inject, Input, Output, EventEmitter, ChangeDetectorRef, signal, computed } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators, FormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -20,6 +20,7 @@ import { MasterFieldConfigService } from '@/shared/services/master-field-config.
 import { MasterApiService } from '@/shared/services/master-api.service';
 import { UomService } from '@/shared/services/uom.service';
 import { MaskValuePipe } from '@/shared/pipe/mask-value.pipe';
+import { CanComponentDeactivate } from '@/shared/guards/can-deactivate.guard';
 import * as ExcelJS from 'exceljs';
 
 // PrimeNG Modules
@@ -149,10 +150,10 @@ import { GhuLabelsDialogComponent } from '@/shared/components/ghu-labels-dialog/
     MessageService
   ]
 })
-export class BookingRequestCreateComponent implements OnInit, OnDestroy {
+export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   showPrintPreview = false;
   rawPrintHtml = '';
-  
+
   private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
   private masterFieldConfigService = inject(MasterFieldConfigService);
@@ -189,7 +190,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   selectedSubServiceId: any[] = [];
   bookingJobs: any[] = [];
   loadUomOptions = signal<any[]>([]);
-  volumeUomOptions = signal<Array<{ label: string; value: string }>>([]); 
+  volumeUomOptions = signal<Array<{ label: string; value: string }>>([]);
   isBookingSubmitted: boolean = false;
   isReadOnly: boolean = false;
   consignorId: string | null = null;
@@ -271,9 +272,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
   loadFormConfig(): void {
     const endpoint = environment.baseUrls.api + this.endpoints.fetchFormConfig;
-    let formName:any = 'BookingForm';
-    if(this.fromPage === 'CN') {
-      formName = { in: ['CN_Form','BookingForm'] };
+    let formName: any = 'BookingForm';
+    if (this.fromPage === 'CN') {
+      formName = { in: ['CN_Form', 'BookingForm'] };
     }
     const payload = {
       filters: { formName: formName },
@@ -286,8 +287,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         const brFormConfigs = configs.filter((config: any) => config.formName === 'BookingForm');
         const cnFormConfigs = configs.filter((config: any) => config.formName === 'CN_Form');
         this.formConfigs = brFormConfigs;
-        if(this.fromPage === 'CN' && cnFormConfigs.length > 0) {
-          this.formConfigs= cnFormConfigs;
+        if (this.fromPage === 'CN' && cnFormConfigs.length > 0) {
+          this.formConfigs = cnFormConfigs;
         }
         this.updateVehicleTypeIdValidator();
       },
@@ -340,7 +341,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     if (this.formControlOptionMap[fieldKey]) {
       formValue = this.getDisplayValue(fieldKey) || this.bookingForm?.get(fieldKey)?.value;
     } else {
-      formValue = this.bookingForm?.get(fieldKey)?.value+'';
+      formValue = this.bookingForm?.get(fieldKey)?.value + '';
     }
 
     const op = (condition.operator || 'EQUALS').toUpperCase();
@@ -662,65 +663,65 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   selectedCategoryId: any = '';
 
   readonly servicePayload = {
-      page: 1,
-      limit: 50,
-      sortBy: 'nameCode',
-      sortOrder: 'asc',
-      select: {
-        id: true,
-        serviceCode: true,
-        nameCode: true,
-        description: true,
-        serviceName: {
-          select: {
-            nameCode: true,
-            id: true
-          }
-        },
-        SubService: {
-          select: {
-            id: true,
-            name: true,
-            description: true,
+    page: 1,
+    limit: 50,
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: {
+      id: true,
+      serviceCode: true,
+      nameCode: true,
+      description: true,
+      serviceName: {
+        select: {
+          nameCode: true,
+          id: true
+        }
+      },
+      SubService: {
+        select: {
+          id: true,
+          name: true,
+          description: true,
 
-            JobMaster: {
-              select: {
-                instructions: true,
-                descriptions: true,
-                jobLocation: true,
-                jobType: true,
-                mandatory: true,
-                sequence: true,
-                id: true,
-                TaskMaster: {
-                  select: {
-                    id: true,
-                    name: true,
-                    sequence: true,
-                    mandatory: true,
-                    repeat: true,
-                    multiUser: true,
-                    taskActions: true,
-                    taskInstructions: true
-                  },
-                  orderBy: { name: 'asc' }
+          JobMaster: {
+            select: {
+              instructions: true,
+              descriptions: true,
+              jobLocation: true,
+              jobType: true,
+              mandatory: true,
+              sequence: true,
+              id: true,
+              TaskMaster: {
+                select: {
+                  id: true,
+                  name: true,
+                  sequence: true,
+                  mandatory: true,
+                  repeat: true,
+                  multiUser: true,
+                  taskActions: true,
+                  taskInstructions: true
                 },
-                jobName: {
-                  select: {
-                    id: true,
-                    jobCode: true,
-                    sequence: true,
-                    jobLocation: true,
-                    nameCode: true
-                  }
+                orderBy: { name: 'asc' }
+              },
+              jobName: {
+                select: {
+                  id: true,
+                  jobCode: true,
+                  sequence: true,
+                  jobLocation: true,
+                  nameCode: true
                 }
               }
             }
-          },
-          orderBy: { name: 'asc' }
-        }
+          }
+        },
+        orderBy: { name: 'asc' }
       }
-    };
+    }
+  };
 
   // Computed label lookup maps (O(1) Map lookups for fast template display)
   chargeTypeLabelMap = computed(() => new Map<string, string>(this.chargeTypeOptions().map((o: any) => [String(o.value), o.label as string])));
@@ -763,7 +764,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   selectedInstructionNameOptions: any[] = [];
 
   // ── Lazy-dropdown: computed endpoint getters ──
-  get customerLazyEndpoint(): any {return this.endpoints.customer; }
+  get customerLazyEndpoint(): any { return this.endpoints.customer; }
   get gcTypeLazyEndpoint(): any { return this.endpoints.quickCode; }
   get consignorConigneeLazyEndpoint(): any { return this.endpoints.getShippoints; }
   get billingPartyLazyEndpoint(): any { return this.endpoints.billingParty; }
@@ -782,41 +783,48 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   // ── Lazy-dropdown: static payload objects ──
   readonly gcTypeLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'CNType' } };
   readonly riskCoverLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'RiskCover' } };
-  readonly instructionTypeLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'InstructionType' }, select: { id: true, codeValue: true, description:true } };
+  readonly instructionTypeLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'InstructionType' }, select: { id: true, codeValue: true, description: true } };
   readonly articleCategoryLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'ArticleCategory' } };
   readonly articleLocationLazyPayload = { sortBy: 'codeValue', sortOrder: 'asc', filters: { codeType: 'ArticleLocation' } };
-  readonly customerLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', select: { 
-    country: { select: { id: true, name: true, code: true } }, 
-    "id": true,
-    "orderBreakAllowed": true,
-    "multiCNAllowed": true,
-    "CNBreakAllowed": true,
-    "isCNSAddAllowed": true,
-    "prePrinted": true,
-    "name": true,
-    "code": true,
-    "nameCode": true, } };
+  readonly customerLazyPayload = {
+    page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', select: {
+      country: { select: { id: true, name: true, code: true } },
+      "id": true,
+      "orderBreakAllowed": true,
+      "multiCNAllowed": true,
+      "CNBreakAllowed": true,
+      "isCNSAddAllowed": true,
+      "prePrinted": true,
+      "name": true,
+      "code": true,
+      "nameCode": true,
+    }
+  };
   readonly vehicleTypeLazyPayload = { page: 1, limit: 50, sortBy: 'vehicleType', sortOrder: 'asc' };
-  readonly ghuLazyPayload = { page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc', select: { 
-    ghuCode: { select: { itemName: true, serialNumber: true } },
-    id:true,
-    code: true,
-    description: true,
-    externalUom :true,
-    nameCode: true,
-    uom:true
-  }};
-  readonly chargeTypeLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc', filters: { goodsService: { codeValue: 'Services' }, itemType: { codeValue: 'Service' } }, select: { 
-    hsnSacCode: { select: { gstRate: true, hsnSacCode: true } },
-    itemId:true,
-    itemName: true,
-    nameCode: true,
-    id:true,
-    uom:true,
-   } };
+  readonly ghuLazyPayload = {
+    page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc', select: {
+      ghuCode: { select: { itemName: true, serialNumber: true } },
+      id: true,
+      code: true,
+      description: true,
+      externalUom: true,
+      nameCode: true,
+      uom: true
+    }
+  };
+  readonly chargeTypeLazyPayload = {
+    sortBy: 'nameCode', sortOrder: 'asc', filters: { goodsService: { codeValue: 'Services' }, itemType: { codeValue: 'Service' } }, select: {
+      hsnSacCode: { select: { gstRate: true, hsnSacCode: true } },
+      itemId: true,
+      itemName: true,
+      nameCode: true,
+      id: true,
+      uom: true,
+    }
+  };
   readonly articleLazyPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
-  readonly transportServiceLazyPayload = {...this.servicePayload };
-  readonly materialLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', select: { materialCode: true, materialGroup:{select:{codeValue:true}}, materialName: true, nameCode: true, id: true, hsnCode: true, remarks: true, Instruction: { select: { instruction: { select: { name: true, code: true, description: true, instructionType: { select: { codeValue: true } } } } } } } };
+  readonly transportServiceLazyPayload = { ...this.servicePayload };
+  readonly materialLazyPayload = { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc', select: { materialCode: true, materialGroup: { select: { codeValue: true } }, materialName: true, nameCode: true, id: true, hsnCode: true, remarks: true, Instruction: { select: { instruction: { select: { name: true, code: true, description: true, instructionType: { select: { codeValue: true } } } } } } } };
 
   // ── Lazy-dropdown: dynamic payload getters (depend on form values) ──
   get articleLazyDynamicPayload(): any {
@@ -832,7 +840,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       sortBy: 'name',
       sortOrder: 'asc',
       filters: { instructionType: { codeValue: name ?? 'none' } },
-      select:{id:true, name:true, description:true}
+      select: { id: true, name: true, description: true }
     };
   }
   get consignorLazyPayload(): any {
@@ -878,7 +886,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   serviceJobsData: any[] = [];
 
   prePrinted: boolean = false;
-  
+
   showGhuLabelsDialog = false;
   currentLabelSerials: string[] = [];
   currentShipmentQty: number = 0;
@@ -932,7 +940,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   private jobCache: Map<string, JobOption[]> = new Map();
 
 
-  
+
   async openAddConsignorConsigneePopup(type: string): Promise<void> {
     this.loadShipPointType('', type);
   }
@@ -1315,7 +1323,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     });
     this.articleExcelDialogVisible = false;
     this.articleExcelRows = [];
-    this.messageService.add({ severity: 'success', summary: 'Imported', detail: `${validRows.length} articles added.` });
   }
 
   // UI Helpers for Dialog
@@ -1651,7 +1658,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     );
   };
 
-  
+
   showLabelSelectionPopup: boolean = false;
   showPrintAllSelection = false;
   printAllSerialsList: { ghuName: string, serial: string, selected: boolean, printData: any }[] = [];
@@ -1667,7 +1674,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   openPrintAllLabelsDialog(singleShipment?: any) {
     this.printAllSerialsList = [];
     const shipments = singleShipment ? [singleShipment] : (this.shipmentDetailsArray.value || []);
-    
+
     const servingBranchName = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
     const deliveryBranchName = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
     const articleNames = this.ArticleArray.value.map((a: any) => a.articleName || a.articleNameCode || a.name || '').filter(Boolean).join(', ');
@@ -1675,40 +1682,40 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const weightUom = this.bookingForm.get('loadWeightUom')?.value || 'KG';
 
     shipments.forEach((shipment: any) => {
-        const serials = shipment.labelSerials || [];
-        const ghuName = shipment.ghuName || shipment.ghuDescription || '';
-        const weight = shipment.weight;
+      const serials = shipment.labelSerials || [];
+      const ghuName = shipment.ghuName || shipment.ghuDescription || '';
+      const weight = shipment.weight;
 
-        const printData = {
-          customerName,
-          cnNo: this.displayCnNo,
-          originBranch: servingBranchName,
-          deliveryBranch: deliveryBranchName,
-          articleNames,
-          weight,
-          weightUom,
-          ghuName
-        };
+      const printData = {
+        customerName,
+        cnNo: this.displayCnNo,
+        originBranch: servingBranchName,
+        deliveryBranch: deliveryBranchName,
+        articleNames,
+        weight,
+        weightUom,
+        ghuName
+      };
 
-        serials.forEach((serial: string) => {
-           this.printAllSerialsList.push({
-               ghuName,
-               serial,
-               selected: true,
-               printData
-           });
+      serials.forEach((serial: string) => {
+        this.printAllSerialsList.push({
+          ghuName,
+          serial,
+          selected: true,
+          printData
         });
+      });
     });
 
     if (this.printAllSerialsList.length > 0) {
-        this.selectAllPrintAll = true;
-        if (this.showLabelSelectionPopup) {
-            this.showPrintAllSelection = true;
-        } else {
-            this.confirmPrintAll();
-        }
+      this.selectAllPrintAll = true;
+      if (this.showLabelSelectionPopup) {
+        this.showPrintAllSelection = true;
+      } else {
+        this.confirmPrintAll();
+      }
     } else {
-        this.utilityService.showWarn('No labels found to print.');
+      this.utilityService.showWarn('No labels found to print.');
     }
   }
 
@@ -1721,15 +1728,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   confirmPrintAll() {
-      const selectedItems = this.printAllSerialsList.filter(item => item.selected).map(item => ({
-          serial: item.serial,
-          data: item.printData
-      }));
-      if (selectedItems.length > 0) {
-          this.rawPrintAllHtml = this.ghuLabelPrintService.generateHtmlForMultiple(selectedItems);
-          this.showPrintAllSelection = false;
-          this.showPrintAllPreview = true;
-      }
+    const selectedItems = this.printAllSerialsList.filter(item => item.selected).map(item => ({
+      serial: item.serial,
+      data: item.printData
+    }));
+    if (selectedItems.length > 0) {
+      this.rawPrintAllHtml = this.ghuLabelPrintService.generateHtmlForMultiple(selectedItems);
+      this.showPrintAllSelection = false;
+      this.showPrintAllPreview = true;
+    }
   }
 
   openGhuLabelsDialog() {
@@ -1744,7 +1751,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     // When prePrinted is false, label serials are not auto-generated on frontend and manual add is disallowed.
 
     this.currentLabelSerials = this.tempShipmentForm.get('labelSerials')?.value || this.currentLabelSerials || [];
-    
+
     const servingBranchName = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
     const deliveryBranchName = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
     const articleNames = this.ArticleArray.value.map((a: any) => a.articleName || a.articleNameCode || a.name || '').filter(Boolean).join(', ');
@@ -1763,11 +1770,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       weightUom,
       ghuName
     };
-    
+
     this.showGhuLabelsDialog = true;
   }
 
-  saveGhuLabels(event: {serials: string[], prePrinted: boolean}) {
+  saveGhuLabels(event: { serials: string[], prePrinted: boolean }) {
     if (!this.prePrinted) {
       this.showGhuLabelsDialog = false;
       return;
@@ -1780,7 +1787,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       }
       this.editingShipmentRowForScan = null;
     } else {
-      this.tempShipmentForm.patchValue({ 
+      this.tempShipmentForm.patchValue({
         labelSerials: event.serials
       });
     }
@@ -2019,6 +2026,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         }
         if (params['mode'] === 'edit' && params['id']) {
           this.isEditMode = true;
+          this.isViewMode = false;
+          this.bookingId = params['id'];
+        }
+        if (params['mode'] === 'view' && params['id']) {
+          this.isViewMode = true;
+          this.isEditMode = true;
           this.bookingId = params['id'];
         }
       });
@@ -2192,6 +2205,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         }
         if (params['mode'] === 'edit' && params['id']) {
           this.isEditMode = true;
+          this.isViewMode = false;
           this.bookingId = params['id'];
         }
         if (params['mode'] === 'view' && params['id']) {
@@ -2350,7 +2364,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             "materialGroup": true,
             "dimensions": true,
             "isHazardous": true,
-            "material": {select:{id: true, materialName: true, nameCode:true}},
+            "material": { select: { id: true, materialName: true, nameCode: true } },
             "materialId": true,
             "bookingRequestId": true,
             "gcId": true,
@@ -2380,10 +2394,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             },
           }
         },
-        riskCover: { select: {clientWiseGeneralCode:true, codeValue: true, id: true } },
+        riskCover: { select: { clientWiseGeneralCode: true, codeValue: true, id: true } },
         customerContract: { include: { rateCharts: true, ntRateCharts: true } },
-        transportServiceType:{
-          select:{
+        transportServiceType: {
+          select: {
             id: true,
             serviceCode: true,
             description: true,
@@ -2396,7 +2410,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             }
           }
         },
-        billingParty: { select: { id: true, name: true , nameCode:true, customerCode:true} },
+        billingParty: { select: { id: true, name: true, nameCode: true, customerCode: true } },
         consignor: {
           include: {
             city: {
@@ -2770,13 +2784,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
             includingChargeList: [item?.includingCharge || []],
             materialGroup: [item.materialGroup],
             includingChargeLabel: [
-                item?.includingCharge?.length
-                  ? item.includingCharge
-                      .map((c: any) => c?.chargeType?.nameCode || c?.chargeType?.codeValue || c?.chargeTypeId)
-                      .filter(Boolean)
-                      .join(', ') || null
-                  : null
-              ],
+              item?.includingCharge?.length
+                ? item.includingCharge
+                  .map((c: any) => c?.chargeType?.nameCode || c?.chargeType?.codeValue || c?.chargeTypeId)
+                  .filter(Boolean)
+                  .join(', ') || null
+                : null
+            ],
             chargeValue: [item.chargeValue],
             taxRate: [item.taxRate],
             taxValue: [item.taxValue],
@@ -2932,6 +2946,18 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           this.bookingForm.disable({ emitEvent: false });
         } else {
           this.bookingForm.enable({ emitEvent: false });
+          const nonEditableControls = [
+            'customerContractId',
+            'edd',
+            'bookingBranchId',
+            'servingBranchId',
+            'deliveryBranchId',
+            'brStatusId',
+            'gcStatusId'
+          ];
+          nonEditableControls.forEach(ctrl => {
+            this.bookingForm.get(ctrl)?.disable({ emitEvent: false });
+          });
         }
       },
       error: (error) => {
@@ -2998,11 +3024,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   saveDocumentDetails() {
     if (this.tempDocumentForm.valid) {
       this.currentDocumentDetails = { ...this.tempDocumentForm.value };
-      this.messageService.add({
-        severity: 'success',
-        summary: 'Success',
-        detail: 'Document details saved. Now upload files.'
-      });
     }
   }
 
@@ -3033,12 +3054,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       // Clear everything
       this.clearDocumentForm();
       this.currentDocumentDetails = null;
-
-      this.messageService.add({
-        severity: 'success',
-        summary: 'Success',
-        detail: 'Complete document saved successfully'
-      });
     }
   }
 
@@ -3409,7 +3424,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   shipPointType: any = null;
-  loadShipPointType(searchTerm: string = '', type:string=''): void {
+  loadShipPointType(searchTerm: string = '', type: string = ''): void {
     const endpoint = environment.baseUrls.api + this.endpoints.quickCode; // Set this in your endpoints
     const payload: any = {
       sortBy: 'codeValue',
@@ -3433,7 +3448,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.shipPointType = null;
       });
 
-    
+
   }
 
   private openAddConsignorConsigneeDialog(type: string): void {
@@ -4010,6 +4025,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     this.cancelArrayEditGeneric(this.tempShipmentForm, 'editingShipmentIndex', 'Shipment');
     this.currentLabelSerials = [];
     this.editingShipmentRowForScan = null;
+    this.displayShipmentDetailsArray = this.shipmentDetailsArray.value;
   }
 
   removeShipmentDetail(index: number): void {
@@ -4269,8 +4285,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       next++;
     }
     if (next <= this.totalSteps) {
-      this.currentStep = next;
-      this.scrollToTop();
+      this.goToStep(next);
     }
   }
 
@@ -4283,35 +4298,31 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         targetStep--;
       }
       if (targetStep < 1) targetStep = 1;
-      if (!(this.currentStep === targetStep) && !this.isBookingSubmitted && !this.isViewMode && this.hasUnsavedChanges()) {
-        this.confirmationService.confirm({
-          message: 'Do you want to Save Changes?',
-          header: `Save ${this.fromPage}`,
-          icon: 'pi pi-exclamation-triangle',
-          accept: () => {
-            this.submitBookingRequest(true, targetStep);
-          }
-        });
-      }
-      this.currentStep = targetStep;
-      this.scrollToTop();
+      this.goToStep(targetStep);
     }
   }
 
   onStepChange(event: any): void {
     const targetStep = event.index + 1;
-    if (!(this.currentStep === targetStep) && !this.isBookingSubmitted && !this.isViewMode && this.hasUnsavedChanges()) {
-      this.confirmationService.confirm({
-        message: 'Do you want to Save Changes?',
-        header: `Save ${this.fromPage}`,
-        icon: 'pi pi-exclamation-triangle',
-        accept: () => {
-          this.submitBookingRequest(true, targetStep);
-        }
-      });
-    }
-    this.currentStep = targetStep;
-    this.scrollToTop();
+    this.goToStep(targetStep);
+  }
+
+  hasUnsavedRowEdit(): boolean {
+    return this.editingShipmentIndex !== null ||
+           this.editingArticleIndex !== null ||
+           this.editingChargeIndex !== null ||
+           this.editingInstructionIndex !== null ||
+           this.editingInvoiceIndex !== null ||
+           this.editingDocumentIndex !== null;
+  }
+
+  cancelAllActiveRowEdits(): void {
+    if (this.editingShipmentIndex !== null) this.cancelShipmentEdit();
+    if (this.editingArticleIndex !== null) this.cancelArticleEdit();
+    if (this.editingChargeIndex !== null) this.cancelChargeEdit();
+    if (this.editingInstructionIndex !== null) this.cancelInstructionEdit();
+    if (this.editingInvoiceIndex !== null) this.cancelInvoiceEdit();
+    if (this.editingDocumentIndex !== null) this.cancelDocumentEdit();
   }
 
   private hasUnsavedChanges(): boolean {
@@ -4334,20 +4345,128 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   goToStep(step: number): void {
-    if (step >= 1 && step <= this.totalSteps) {
-      // Only show save confirmation if there are unsaved changes
-      if (!(this.currentStep === step) && !this.isBookingSubmitted && !this.isViewMode && this.hasUnsavedChanges()) {
-        this.confirmationService.confirm({
-          message: 'Do you want to Save Changes?',
-          header: `Save ${this.fromPage}`,
-          icon: 'pi pi-exclamation-triangle',
-          accept: () => {
-            this.submitBookingRequest(true, step);
-          }
-        });
-      }
-      this.currentStep = step;
-      this.scrollToTop();
+    if (step < 1 || step > this.totalSteps || step === this.currentStep) {
+      return;
+    }
+
+    if (this.hasUnsavedRowEdit()) {
+      this.confirmationService.confirm({
+        message: this.t('dialogs.unsavedRowDataNavigateAway', 'Row data is not saved. Do you want to navigate away?'),
+        header: this.t('dialogs.unsavedChanges', 'Unsaved Changes'),
+        icon: 'pi pi-exclamation-triangle',
+        acceptLabel: this.t('buttons.yes', 'Yes'),
+        rejectLabel: this.t('buttons.no', 'No'),
+        accept: () => {
+          this.cancelAllActiveRowEdits();
+          this.currentStep = step;
+          this.scrollToTop();
+        },
+        reject: () => {
+          // Keep user on the current step with editable row
+        }
+      });
+      this.cdr.detectChanges();
+      return;
+    }
+
+    this.currentStep = step;
+    this.scrollToTop();
+  }
+
+  allowNavigation = false;
+  private isShowingUnsavedDialog = false;
+  private pendingNavigationResolver: ((allow: boolean) => void) | null = null;
+
+  private showUnsavedChangesConfirmation(): Promise<boolean> {
+    if (this.allowNavigation || this.isBookingSubmitted || this.isViewMode) {
+      return Promise.resolve(true);
+    }
+
+    if (!this.hasUnsavedRowEdit() && !this.hasUnsavedChanges()) {
+      return Promise.resolve(true);
+    }
+
+    if (this.isShowingUnsavedDialog) {
+      return new Promise<boolean>((resolve) => {
+        const prev = this.pendingNavigationResolver;
+        this.pendingNavigationResolver = (allow: boolean) => {
+          if (prev) prev(allow);
+          resolve(allow);
+        };
+      });
+    }
+
+    this.isShowingUnsavedDialog = true;
+
+    return new Promise<boolean>((resolve) => {
+      this.pendingNavigationResolver = resolve;
+
+      const message = this.hasUnsavedRowEdit()
+        ? this.t('dialogs.unsavedRowDataNavigateAway', 'Row data is not saved. Do you want to navigate away?')
+        : this.t('dialogs.unsavedChangesNavigateAway', 'You have unsaved changes. Do you want to navigate away?');
+
+      this.confirmationService.confirm({
+        message,
+        header: this.t('dialogs.unsavedChanges', 'Unsaved Changes'),
+        icon: 'pi pi-exclamation-triangle',
+        acceptLabel: this.t('buttons.yes', 'Yes'),
+        rejectLabel: this.t('buttons.no', 'No'),
+        accept: () => {
+          this.isShowingUnsavedDialog = false;
+          this.allowNavigation = true;
+          this.cancelAllActiveRowEdits();
+          const resolver = this.pendingNavigationResolver;
+          this.pendingNavigationResolver = null;
+          if (resolver) resolver(true);
+        },
+        reject: () => {
+          this.isShowingUnsavedDialog = false;
+          this.allowNavigation = false;
+          const resolver = this.pendingNavigationResolver;
+          this.pendingNavigationResolver = null;
+          if (resolver) resolver(false);
+        }
+      });
+
+      this.cdr.detectChanges();
+    });
+  }
+
+  canDeactivate(): Promise<boolean> | boolean {
+    if (this.allowNavigation || this.isBookingSubmitted || this.isViewMode) {
+      return true;
+    }
+
+    if (!this.hasUnsavedRowEdit() && !this.hasUnsavedChanges()) {
+      return true;
+    }
+
+    return this.showUnsavedChangesConfirmation();
+  }
+
+  @HostListener('window:popstate', ['$event'])
+  onPopState(event: PopStateEvent): void {
+    if (this.allowNavigation || this.isBookingSubmitted || this.isViewMode) {
+      return;
+    }
+
+    if (this.hasUnsavedRowEdit() || this.hasUnsavedChanges()) {
+      // Restore URL immediately so browser doesn't leave before confirmation
+      window.history.pushState(null, '', window.location.href);
+
+      this.showUnsavedChangesConfirmation().then((allowed) => {
+        if (allowed) {
+          window.history.back();
+        }
+      });
+    }
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (!this.allowNavigation && !this.isBookingSubmitted && !this.isViewMode && (this.hasUnsavedRowEdit() || this.hasUnsavedChanges())) {
+      event.preventDefault();
+      event.returnValue = '';
     }
   }
 
@@ -4531,7 +4650,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     // Remove documents from payload since files/filesMeta already carry the info
     const { documents, ...payloadRest } = formValueWithDates;
-    
+
     // Remove prePrinted from shipmentDetails as per requirements
     if (payloadRest.shipmentDetails && Array.isArray(payloadRest.shipmentDetails)) {
       payloadRest.shipmentDetails.forEach((detail: any) => {
@@ -4552,8 +4671,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
     let convertedTotalWeight = hasShipments
       ? this.roundToDecimals(
-          payload.shipmentDetails.reduce((sum: number, s: any) =>
-            sum + this.convertWeightToMt(Number(s.totalWeight) || 0, s.weightUom), 0), 3)
+        payload.shipmentDetails.reduce((sum: number, s: any) =>
+          sum + this.convertWeightToMt(Number(s.totalWeight) || 0, s.weightUom), 0), 3)
       : 0;
 
     if ((!convertedTotalWeight || !hasShipments) && loadWeightVal && loadWeightUomVal) {
@@ -4561,8 +4680,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     }
     const convertedTotalVolume = Array.isArray(payload.shipmentDetails)
       ? this.roundToDecimals(
-          payload.shipmentDetails.reduce((sum: number, s: any) =>
-            sum + this.convertVolumeToCft(Number(s.totalVolume) || 0, s.volumeUom), 0), 3)
+        payload.shipmentDetails.reduce((sum: number, s: any) =>
+          sum + this.convertVolumeToCft(Number(s.totalVolume) || 0, s.volumeUom), 0), 3)
       : 0;
 
     payload.bookingJobs = this.bookingJobs.length ? this.bookingJobs : [];
@@ -4597,15 +4716,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       delete payload.gcDate;
     }
 
-    let startDate:any=null;
-    let endDate:any=null;
+    let startDate: any = null;
+    let endDate: any = null;
     payload.BookingService?.length && payload.BookingService.forEach((service: any) => {
-     if(service.startDate) {
-      startDate = service.startDate;
-     }
-     if(service.endDate) {
-      endDate = service.endDate;
-     }
+      if (service.startDate) {
+        startDate = service.startDate;
+      }
+      if (service.endDate) {
+        endDate = service.endDate;
+      }
     });
 
     payload.bookingJobs && payload.bookingJobs.length && payload.bookingJobs.forEach((job: any) => {
@@ -4650,6 +4769,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       bookingObservable.subscribe({
         next: (response: any) => {
           if (response) {
+            this.isBookingSubmitted = true;
             this.messageService.add({
               severity: 'success',
               summary: 'Success',
@@ -4676,7 +4796,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                     }
                   });
                 } else {
-                  this.router.navigate(['/operations/cn-management/list']);
+                  this.router.navigate(['/operations/consignment']);
                 }
               } else {
                 if (step) {
@@ -4724,6 +4844,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       bookingObservable.subscribe({
         next: (response: any) => {
           if (response) {
+            this.isBookingSubmitted = true;
             this.messageService.add({
               severity: 'success',
               summary: 'Success',
@@ -4750,7 +4871,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
                     }
                   });
                 } else {
-                  this.router.navigate(['/operations/cn-management/list']);
+                  this.router.navigate(['/operations/consignment']);
                 }
               } else {
                 if (step) {
@@ -5779,6 +5900,66 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     return this.brStatus === 'Confirmed';
   }
 
+  switchToEditMode(): void {
+    if (this.isBookingConfirmed) {
+      return;
+    }
+    this.isViewMode = false;
+    this.isEditMode = true;
+    this.isReadOnly = false;
+
+    if (this.bookingForm) {
+      this.bookingForm.enable({ emitEvent: false });
+      const nonEditableControls = [
+        'customerContractId',
+        'edd',
+        'bookingBranchId',
+        'servingBranchId',
+        'deliveryBranchId',
+        'brStatusId',
+        'gcStatusId'
+      ];
+      nonEditableControls.forEach(ctrl => {
+        this.bookingForm.get(ctrl)?.disable({ emitEvent: false });
+      });
+      this.updateBookingRequestValidators();
+      this.bookingForm.updateValueAndValidity();
+    }
+
+    if (this.tempArticleForm) {
+      this.tempArticleForm.enable({ emitEvent: false });
+    }
+    if (this.tempShipmentForm) {
+      this.tempShipmentForm.enable({ emitEvent: false });
+      this.tempShipmentForm.get('totalVolume')?.disable({ emitEvent: false });
+      this.tempShipmentForm.get('materialGroup')?.disable({ emitEvent: false });
+    }
+    if (this.tempChargeForm) {
+      this.tempChargeForm.enable({ emitEvent: false });
+    }
+    if (this.tempInstructionForm) {
+      this.tempInstructionForm.enable({ emitEvent: false });
+    }
+    if (this.tempInvoiceForm) {
+      this.tempInvoiceForm.enable({ emitEvent: false });
+    }
+    if (this.tempDocumentForm) {
+      this.tempDocumentForm.enable({ emitEvent: false });
+    }
+
+    if (!this.embeddedMode) {
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { mode: 'edit' },
+        queryParamsHandling: 'merge'
+      });
+    }
+
+    this.rebuildSteps();
+    this.loadBookingForEdit();
+    this.cdr.detectChanges();
+  }
+
   get currentTargetBookingId(): string | null {
     if (this.fromPage === 'BR') {
       return (this.bookingId || this.selectedData?.id) || null;
@@ -5811,7 +5992,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const payload:any = { sequences: this.bookingJobs || [] };
+    const payload: any = { sequences: this.bookingJobs || [] };
     this.bookingService.updateBookingJobs(targetId, payload).subscribe({
       next: (res: any) => {
         this.messageService.add({
@@ -5852,7 +6033,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
   }
 
   onLoadWeightUomChange(event: any): void {
-    if(!this.shipmentDetailsArray?.length ) this.addChargetable();
+    if (!this.shipmentDetailsArray?.length) this.addChargetable();
   }
 
   async addChargetable() {
@@ -5885,10 +6066,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const materialGroupsMap = shipmentRows.reduce((acc: any, row: any) => {
       const groupName = row?.materialGroup;
       if (!groupName) return acc;
-      
+
       const weight = this.convertWeightToMt(Number(row?.totalWeight ?? 0), row?.weightUom);
       const volume = this.convertVolumeToCft(Number(row?.totalVolume ?? 0), row?.volumeUom);
-      
+
       if (acc[groupName]) {
         acc[groupName].weight += weight;
         acc[groupName].volume += volume;
@@ -5911,11 +6092,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const loadWeight = this.bookingForm.get('loadWeight')?.value;
     const LoadweightUom = this.bookingForm.get('loadWeightUom')?.value;
 
-    if (!totalWeightMt && loadWeight && LoadweightUom && this.shipmentDetailsArray?.length === 0) { 
+    if (!totalWeightMt && loadWeight && LoadweightUom && this.shipmentDetailsArray?.length === 0) {
       totalWeightMt = this.convertWeightToMt(loadWeight, LoadweightUom);
     }
 
-    if(!totalWeightMt && !loadWeight) {
+    if (!totalWeightMt && !loadWeight) {
       // this.showErrorMessage('Total weight or Volume is required to fetch rates.');
       return;
     }
@@ -5939,10 +6120,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       distanceUom
     };
 
-    if(materialGroups?.length) {
+    if (materialGroups?.length) {
       payload.materialGroups = materialGroups;
     }
-    if(vehicleTypeId) {
+    if (vehicleTypeId) {
       payload.vehicleTypeId = vehicleTypeId;
     }
     await this.commonFunctionService.postApi(endpoint, payload)
@@ -5976,7 +6157,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         this.editingChargeIndex = -1;
 
         const chargeName = charge.chargeName || charge.chargeType?.codeValue || '';
-        this.selectedChargeTypeOption={id:chargeTypeId,nameCode:chargeName};
+        this.selectedChargeTypeOption = { id: chargeTypeId, nameCode: chargeName };
 
         this.tempChargeForm.patchValue({
           chargeTypeId,
@@ -5987,14 +6168,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
           rateBasisName: charge.rateBasisUom || charge.rateBasisCode || '',
           includingCharge,
           includingChargeDetails,
-          includingChargeLabel:[
-                charge?.includingChargeDetails?.length
-                  ? charge.includingChargeDetails
-                      .map((c: any) => c?.chargeTypeName || c?.chargeType?.codeValue || c?.chargeTypeId)
-                      .filter(Boolean)
-                      .join(', ') || null
-                  : null
-              ],
+          includingChargeLabel: [
+            charge?.includingChargeDetails?.length
+              ? charge.includingChargeDetails
+                .map((c: any) => c?.chargeTypeName || c?.chargeType?.codeValue || c?.chargeTypeId)
+                .filter(Boolean)
+                .join(', ') || null
+              : null
+          ],
           chargeValue,
           isAutoPopulated: true,
           taxRate,
@@ -6037,7 +6218,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
       return;
     }
     // Check for duplicate by all required fields
-    const requiredFields = ['chargeTypeId','materialGroup'];
+    const requiredFields = ['chargeTypeId', 'materialGroup'];
     if (this.isDuplicateEntry(this.ChargeArray, requiredFields, this.tempChargeForm.value, this.editingChargeIndex)) {
       this.tempChargeForm.reset();
       this.editingChargeIndex = null;
@@ -6339,7 +6520,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         "itemName": true,
         "nameCode": true,
         "description": true,
-        id:true,
+        id: true,
       }
     };
     if (searchTerm) {
@@ -6616,7 +6797,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const customerName = this.bookingForm.get('customerName')?.value;
     const weightUom = this.bookingForm.get('loadWeightUom')?.value || 'KG';
     const ghuName = shipment?.ghuName || shipment?.ghuDescription || '';
-    
+
     this.currentPrintData = {
       customerName,
       cnNo: this.displayCnNo,
@@ -6862,8 +7043,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     const optObj = { label: item.codeValue || item.name || '', value: item.id };
     const idx = this.articleCategoryOptions.findIndex(o => o.value === item.id);
     if (idx === -1) this.articleCategoryOptions.push(optObj); else this.articleCategoryOptions[idx] = optObj;
-    this.articleTypeOptions=[];
-    this.selectedArticleCategoryOption={};
+    this.articleTypeOptions = [];
+    this.selectedArticleCategoryOption = {};
     this.tempArticleForm.controls['articleId'].reset();
     this.onArticleCategorySelect({ value: item.id });
   }
@@ -7044,7 +7225,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
         "contractName": true,
         contractCode: true,
         "nameCode": true,
-      }      
+      }
     };
 
     if (customerId) {
@@ -7589,8 +7770,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
 
       // Reset the appropriate editing index
       (this as any)[editingIndexProperty] = null;
-
-      this.showSuccessMessage(`${itemName} saved successfully!`);
     } else {
       this.showErrorMessage('Please fill all required fields');
     }
@@ -7706,7 +7885,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy {
     } else if (typeof serialNoData === 'string') {
       serials = serialNoData.split(',').map(s => s.trim()).filter(Boolean);
     }
-    
+
     if (serials.length > 0) {
       this.rawPrintHtml = this.ghuLabelPrintService.generateHtml(serials);
       this.showPrintPreview = true;
