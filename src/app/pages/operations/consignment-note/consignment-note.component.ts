@@ -261,7 +261,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
         },
         bookingBranch: { select: { branchName: true } },
         servingBranch: { select: { branchName: true } },
-        deliveryBranch: { select: { branchName: true } },
+        deliveryBranch: { select: { branchName: true, branchCode: true, nameCode: true } },
         customer: { select: { nameCode: true, name: true } },
       }
     };
@@ -274,6 +274,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
         const servingBranchName = cnData.servingBranch?.branchName || '';
         const deliveryBranchName = cnData.deliveryBranch?.branchName || '';
         const customerName = cnData.customer?.name || cnData.customer?.nameCode || '';
+        const deliveryBranchCode = cnData.deliveryBranch?.branchCode || cnData.deliveryBranch?.nameCode || '';
 
         shipments.forEach((shipment: any) => {
           const serials = shipment.labelSerials || [];
@@ -287,6 +288,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
               cnNo: cnData.gcNumber || "-",
               originBranch: servingBranchName,
               deliveryBranch: deliveryBranchName,
+              deliveryBranchCode,
               weight,
               weightUom,
               ghuName

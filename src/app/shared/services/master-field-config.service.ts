@@ -93,7 +93,7 @@ export class MasterFieldConfigService {
               },
               {
                 name: 'categoryId',
-                label: 'label.Category',
+                label: 'label.category',
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
@@ -2499,21 +2499,18 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkGroup/search-itemWorkGroup',
-                  searchPayloadKey: 'description',
+                  searchPayloadKey: 'itemWorkGroup.codeValue',
                   payload: {
-                    sortBy: 'description',
                     sortOrder: 'asc',
                     select: {
                       id: true,
-                      description: true,
                       itemWorkGroup: {
                         select: { id: true, codeValue: true }
                       }
                     }
                   },
                   responseTransform: (res: any) => {
-                    const data = res?.data?.data || res?.data || res || [];
-
+                    const data = res?.data?.data || [];
                     if (Array.isArray(data)) {
                       data.forEach((item: any) => {
                         item.displayLabel =
@@ -2521,7 +2518,6 @@ export class MasterFieldConfigService {
                           item.description ||
                           '';
                       });
-
                       data.sort((a: any, b: any) =>
                         a.displayLabel.localeCompare(b.displayLabel, undefined, {
                           sensitivity: 'base',
@@ -2529,7 +2525,6 @@ export class MasterFieldConfigService {
                         })
                       );
                     }
-
                     return data;
                   },
                   optionLabel: 'displayLabel',
@@ -7296,7 +7291,7 @@ export class MasterFieldConfigService {
                   },
                 },
                 placeholder: 'Name',
-                transformType: 'firstLetterUpper',
+                transformType: 'allUppercase',
               },
               {
                 name: 'padding',
@@ -7328,7 +7323,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'Enter Suffix',
-                transformType: 'firstLetterUpper',
+                transformType: 'allUppercase',
               },
               {
                 name: 'day',
@@ -7847,7 +7842,7 @@ export class MasterFieldConfigService {
                     required: 'Prefix name is required',
                   }
                 },
-                transformType: 'firstLetterUpper',
+                transformType: 'allUppercase',
                 placeholder: 'Enter Prefix'
               },
               {
@@ -7980,6 +7975,7 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: {
+                    required: true
                   },
                   errorMessages: {
                     required: 'Please select an account group'
@@ -9247,10 +9243,12 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     min: 0,
+                    required: true,
                     pattern: '^\\d*(\\.\\d+)?$'
                   },
                   errorMessages: {
                     min: 'Rate per litre must be at least 0',
+                    required: 'Rate per litre is required',
                     pattern: 'Rate per litre must be a valid number'
                   }
                 },
@@ -10722,6 +10720,7 @@ export class MasterFieldConfigService {
           }
         ]
       }
+      // transaction configuration in config master
       case 'transaction': {
         return [
           {
@@ -12064,6 +12063,7 @@ export class MasterFieldConfigService {
                   type: 'select',
                   editable: true,
                   validations: {
+                    required: true
                   },
                   errorMessages: {
                     required: 'Please select an account group'
@@ -12895,11 +12895,10 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkGroup/search-itemWorkGroup',
-                  searchPayloadKey: 'description',
+                  searchPayloadKey: 'itemWorkGroup.codeValue',
                   payload: {
                     select: {
                       id: true,
-                      description: true,
                       itemWorkGroup: {
                         select: { id: true, codeValue: true }
                       }

@@ -66,5 +66,6 @@
   *ngIf="showPrintAllPreview"
   [(visible)]="showPrintAllPreview"
   [rawHtml]="rawPrintAllHtml"
-  [config]="{ print: true, dialogHeader: t('buttons.print', 'Print') + ' All GHU Labels', endPoint: '' }">
+  [autoPrint]="true"
+  [config]="{ print: true, autoPrint: true, dialogHeader: t('buttons.print', 'Print') + ' All GHU Labels', endPoint: '' }">
 </app-print-preview-modal>
