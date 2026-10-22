@@ -117,7 +117,8 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
             *ngIf="showPrintPreview"
             [(visible)]="showPrintPreview"
             [rawHtml]="rawPrintHtml"
-            [config]="{ print: true, dialogHeader: t('buttons.print', 'Print') + ' GHU Labels', endPoint: '' }">
+            [autoPrint]="true"
+            [config]="{ print: true, autoPrint: true, dialogHeader: t('buttons.print', 'Print') + ' GHU Labels', endPoint: '' }">
         </app-print-preview-modal>
 
         <p-dialog *ngIf="showPrintSelection" [(visible)]="showPrintSelection" [header]="t('dialogs.selectLabelsToPrint', 'Select Labels to Print')" [modal]="true" appendTo="body" [style]="{width: '500px', zIndex: 99999}" [baseZIndex]="99999">
