@@ -779,9 +779,9 @@
               </div> -->
 
               <div class="tabular-section-header mb-4">
-                <div class="tabular-section-header__toggle">
-                  <i class="pi pi-box mr-2"></i>
-                  <h4 class="m-0">{{ t('label.articleDetails', 'Article Details') }}</h4>
+                <div class="table-section-title">
+                  <i class="pi pi-box"></i>
+                  <h4 class="m-0">{{ t('label.article', 'Article') }}</h4>
                 </div>
                 <div *ngIf="!isReadOnly" class="tabular-section-header__actions">
                   <span *ngIf="ArticleArray.length > 0" class="excel-upload-bar__count mr-2">
@@ -934,7 +934,10 @@
           <div *ngIf="currentStep === 3 && isTabVisible('tab_goods_info')" class="step-panel">
             <div class="charges-section">
               <div class="charges-header">
-                <h4>{{ t('label.shipmentDetails', 'Shipment Details') }}</h4>
+                <div class="table-section-title">
+                  <i class="pi pi-truck"></i>
+                  <h4 class="m-0">{{ t('label.shipment', 'Shipment') }}</h4>
+                </div>
                 <div style="display: flex; gap: 10px; align-items: center;">
                   <button pButton type="button" [label]="t('buttons.printAllLabels', 'Print All Labels')" icon="pi pi-print"
                     class="p-button-secondary" (click)="openPrintAllLabelsDialog()" *ngIf="hasAnyGhuLabels()"></button>
@@ -1189,7 +1192,10 @@
             <!-- Special Handling Instructions (merged into Goods Info) -->
             <div class="charges-section mt-4">
               <div class="charges-header">
-                <h4>{{ t('label.specialHandlingInstructions', 'Special Handling Instructions') }}</h4>
+                <div class="table-section-title">
+                  <i class="pi pi-info-circle"></i>
+                  <h4 class="m-0">{{ t('label.instructions', 'Instructions') }}</h4>
+                </div>
                 <button pButton type="button" [label]="t('buttons.addInstruction', 'Add Instruction')" *ngIf="!isReadOnly" icon="pi pi-plus"
                   class="p-button-success" (click)="addInstruction()"></button>
               </div>
@@ -1305,11 +1311,16 @@
           <div *ngIf="currentStep === 4 && isTabVisible('tab_charges')" class="step-panel">
             <div class="charges-section">
               <div class="charges-header">
-                <h4>{{ t('label.chargeDetails', 'Charge Details') }}</h4>
-                <button pButton type="button" *ngIf="!isReadOnly" [label]="t('buttons.refresh', 'Refresh Charge')" icon="pi pi-refresh"
-                  class="p-button-success" (click)="addChargetable()"></button>
-                <button pButton type="button" *ngIf="!isReadOnly" [label]="t('buttons.addCharge', 'Add Charge')" icon="pi pi-plus"
-                  class="p-button-success" (click)="addCharge()"></button>
+                <div class="table-section-title">
+                  <i class="pi pi-money-bill"></i>
+                  <h4 class="m-0">{{ t('label.charge', 'Charge') }}</h4>
+                </div>
+                <div class="header-action-buttons">
+                  <button pButton type="button" *ngIf="!isReadOnly" [label]="t('buttons.refresh', 'Refresh Charge')" icon="pi pi-refresh"
+                    class="p-button-success" (click)="addChargetable()"></button>
+                  <button pButton type="button" *ngIf="!isReadOnly" [label]="t('buttons.addCharge', 'Add Charge')" icon="pi pi-plus"
+                    class="p-button-success" (click)="addCharge()"></button>
+                </div>
               </div>
 
               <!-- Inline Template -->
@@ -1496,7 +1507,10 @@
             <!-- Invoice Details (merged into Charges) -->
             <div class="invoice-section mt-4">
               <div class="invoice-header">
-                <h4>{{ t('label.invoiceDetails', 'Invoice Details') }}</h4>
+                <div class="table-section-title">
+                  <i class="pi pi-receipt"></i>
+                  <h4 class="m-0">{{ t('label.invoice', 'Invoice') }}</h4>
+                </div>
                 <button pButton type="button" [label]="t('buttons.addInvoice', 'Add Invoice')" *ngIf="!isReadOnly" icon="pi pi-plus"
                   class="p-button-success" (click)="addInvoice()"></button>
               </div>
@@ -1592,7 +1606,10 @@
             <!-- Supporting Documents (merged into Charges) -->
             <div class="documents-section mt-4">
               <div class="documents-header">
-                <h4>{{ t('label.uploadSupportingDocuments', 'Upload Supporting Documents') }}</h4>
+                <div class="table-section-title">
+                  <i class="pi pi-paperclip"></i>
+                  <h4 class="m-0">{{ t('tabs.documents', 'Documents') }}</h4>
+                </div>
               </div>
 
               <app-file-upload [config]="fileUploadConfig" [docType]="fromPage || 'BR'"
@@ -1811,7 +1828,7 @@
               </div>
               <div class="table-preview">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                  <h6 style="margin: 0;">{{ t('label.shipmentDetails', 'Shipment Details') }} ({{ shipmentDetailsArray.length }} {{ t('label.items', 'items') }})</h6>
+                  <h6 style="margin: 0;">{{ t('label.shipment', 'Shipment') }} ({{ shipmentDetailsArray.length }} {{ t('label.items', 'items') }})</h6>
                   <button pButton type="button" [label]="t('buttons.printAllLabels', 'Print All Labels')" icon="pi pi-print"
                     class="p-button-secondary p-button-sm" (click)="openPrintAllLabelsDialog()" *ngIf="hasAnyGhuLabels()"></button>
                 </div>
@@ -1876,7 +1893,7 @@
                 </div>
               </div>
               <div class="table-preview">
-                <h6>{{ t('label.chargeDetails', 'Charge Details') }}</h6>
+                <h6>{{ t('label.charge', 'Charge') }}</h6>
                 <div class="preview-table">
                   <div class="preview-header">
                     <span>{{ t('label.chargeType', 'Charge Type') }}</span>
@@ -1905,7 +1922,7 @@
                 </div>
               </div>
               <div class="table-preview">
-                <h6>{{ t('label.articleDetails', 'Article Details') }}</h6>
+                <h6>{{ t('label.article', 'Article') }}</h6>
                 <div class="preview-table">
                   <div class="preview-header">
                     <span>{{ t('label.articleCategory', 'Article Category') }}</span>
@@ -1942,7 +1959,7 @@
                 </div>
               </div>
               <div class="table-preview">
-                <h6>{{ t('label.instructionDetails', 'Instruction Details') }}</h6>
+                <h6>{{ t('label.instructions', 'Instructions') }}</h6>
                 <div class="preview-table">
                   <div class="preview-header">
                     <span>{{ t('label.type', 'Type') }}</span>
@@ -1975,7 +1992,7 @@
                 </div>
               </div>
               <div class="table-preview">
-                <h6>{{ t('label.invoiceDetails', 'Invoice Details') }}</h6>
+                <h6>{{ t('label.invoice', 'Invoice') }}</h6>
                 <div class="preview-table">
                   <div class="preview-header">
                     <span>{{ t('label.invoiceNumberShort', 'Invoice #') }}</span>
