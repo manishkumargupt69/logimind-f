@@ -111,6 +111,7 @@ export interface ArticleExcelRow {
 import { GhuLabelPrintService } from '@/shared/services/ghu-label-print.service';
 import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-preview-modal.component';
 import { GhuLabelsDialogComponent } from '@/shared/components/ghu-labels-dialog/ghu-labels-dialog.component';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 
 @Component({
   selector: 'app-booking-request-create',
@@ -144,6 +145,7 @@ import { GhuLabelsDialogComponent } from '@/shared/components/ghu-labels-dialog/
     SerialNoDialogComponent,
     PrintPreviewModalComponent,
     LazyDropdownComponent,
+    SortableFilterTableComponent,
     primeNgModules],
   providers: [
     ConfirmationService,
@@ -215,6 +217,64 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   gcStatus: string | null = null;
   showValidationErrorsDialog = false;
   hoursToAdd: number | null = null;
+
+  articleTableColumns: SortableFilterColumn[] = [];
+  goodsInfoTableColumns: SortableFilterColumn[] = [];
+  chargeTableColumns: SortableFilterColumn[] = [];
+  instructionTableColumns: SortableFilterColumn[] = [];
+  invoiceTableColumns: SortableFilterColumn[] = [];
+
+  getChargeRowClass = (row: any): string => {
+    return (row?.get ? row.get('isAutoPopulated')?.value : row?.isAutoPopulated) ? 'auto-populated' : '';
+  };
+
+  getInstructionRowClass = (row: any): string => {
+    return (row?.get ? row.get('isAutoPopulated')?.value : row?.isAutoPopulated) ? 'auto-populated' : '';
+  };
+
+  hasArticleRowAction = (): boolean => !this.isReadOnly;
+  hasGoodsRowAction = (): boolean => !this.isReadOnly;
+  hasChargeRowAction = (charge: any): boolean => {
+    if (this.isReadOnly) return false;
+    const isAuto = charge?.get ? charge.get('isAutoPopulated')?.value : charge?.isAutoPopulated;
+    return !isAuto;
+  };
+  hasInstructionRowAction = (instruction: any): boolean => {
+    if (this.isReadOnly) return false;
+    const isAuto = instruction?.get ? instruction.get('isAutoPopulated')?.value : instruction?.isAutoPopulated;
+    return !isAuto;
+  };
+  hasInvoiceRowAction = (): boolean => !this.isReadOnly;
+
+  hasAnyArticleActions(): boolean {
+    if (this.editingArticleIndex !== null && this.editingArticleIndex !== undefined) return true;
+    if (this.isReadOnly) return false;
+    return this.ArticleArray.length > 0;
+  }
+
+  hasAnyGoodsActions(): boolean {
+    if (this.editingShipmentIndex !== null && this.editingShipmentIndex !== undefined) return true;
+    if (this.isReadOnly) return false;
+    return this.displayShipmentDetailsArray.length > 0;
+  }
+
+  hasAnyChargeActions(): boolean {
+    if (this.editingChargeIndex !== null && this.editingChargeIndex !== undefined) return true;
+    if (this.isReadOnly) return false;
+    return this.ChargeArray.controls.some(ctrl => !(ctrl.get('isAutoPopulated')?.value));
+  }
+
+  hasAnyInstructionActions(): boolean {
+    if (this.editingInstructionIndex !== null && this.editingInstructionIndex !== undefined) return true;
+    if (this.isReadOnly) return false;
+    return this.instructionsArray.controls.some(ctrl => !(ctrl.get('isAutoPopulated')?.value));
+  }
+
+  hasAnyInvoiceActions(): boolean {
+    if (this.editingInvoiceIndex !== null && this.editingInvoiceIndex !== undefined) return true;
+    if (this.isReadOnly) return false;
+    return this.invoiceArray.length > 0;
+  }
 
   formControlOptionMap: Record<string, string> = {
     // --- Step 1: Basic Information & Services ---
@@ -2194,7 +2254,408 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     }
   }
 
+  formatTableDate(date: any): string {
+    if (!date) return '';
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return String(date);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = d.toLocaleString('en-US', { month: 'short' });
+    const year = d.getFullYear();
+    return `${day}-${month}-${year}`;
+  }
+
+  initSortableTableColumns(): void {
+    // 1. Article Columns
+    this.articleTableColumns = [
+      { key: 'slNo', header: 'Sl. No.', minWidth: '60px', width: '60px', align: 'center', sortable: false, filterable: false },
+      {
+        key: 'categoryName',
+        header: this.t('label.articleCategory', 'Article Category') + ' *',
+        minWidth: '160px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => (row?.get ? row.get('categoryName')?.value : row?.categoryName) || ''
+      },
+      {
+        key: 'articleName',
+        header: this.t('label.articleName', 'Article Name') + ' *',
+        minWidth: '160px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => (row?.get ? row.get('articleName')?.value : row?.articleName) || ''
+      },
+      {
+        key: 'locationName',
+        header: this.t('label.articleLocation', 'Article Location') + ' *',
+        minWidth: '160px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => (row?.get ? row.get('locationName')?.value : row?.locationName) || ''
+      },
+      {
+        key: 'packingRequired',
+        header: this.t('label.packingRequired', 'Packing Required'),
+        width: '110px',
+        minWidth: '110px',
+        align: 'center',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => ((row?.get ? row.get('packingRequired')?.value : row?.packingRequired) ? 'Yes' : 'No')
+      },
+      {
+        key: 'quantity',
+        header: this.t('label.totalQty', 'Total Qty') + ' *',
+        width: '90px',
+        minWidth: '90px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => String((row?.get ? row.get('quantity')?.value : row?.quantity) ?? '')
+      },
+      {
+        key: 'unitPrice',
+        header: this.t('label.unitPrice', 'Unit Price'),
+        minWidth: '110px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => {
+          const v = row?.get ? row.get('unitPrice')?.value : row?.unitPrice;
+          return v != null && v !== '' ? Number(v).toFixed(2) : '';
+        }
+      },
+      {
+        key: 'totalPrice',
+        header: this.t('label.totalPrice', 'Total Price'),
+        minWidth: '110px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => {
+          const v = row?.get ? row.get('totalPrice')?.value : row?.totalPrice;
+          return v != null && v !== '' ? Number(v).toFixed(2) : '';
+        }
+      }
+    ];
+
+    // 2. Goods Info (Shipment Details) Columns
+    this.goodsInfoTableColumns = [
+      {
+        key: 'ghuName',
+        header: this.t('label.ghuTitle', 'Ghu') + ' *',
+        minWidth: '150px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => row?.ghuName || ''
+      },
+      {
+        key: 'quantity',
+        header: this.t('label.qty', 'Qty') + ' *',
+        width: '70px',
+        minWidth: '70px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => String(row?.quantity ?? '')
+      },
+      {
+        key: 'weightUom',
+        header: this.t('label.weightUomTitle', 'Weight Uom') + ' *',
+        minWidth: '120px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => this.loadUomLabelMap().get(row?.weightUom) ?? row?.weightUom ?? ''
+      },
+      {
+        key: 'weight',
+        header: this.t('label.weight', 'Weight'),
+        minWidth: '100px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => (row?.weight != null && row?.weight !== '' ? Number(row.weight).toFixed(2) : '')
+      },
+      {
+        key: 'volumeUom',
+        header: this.t('label.volumeUomTitle', 'Volume Uom') + ' *',
+        minWidth: '120px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => this.volumeUomLabelMap().get(row?.volumeUom) ?? row?.volumeUom ?? ''
+      },
+      {
+        key: 'dimensions',
+        header: this.t('label.qxlwxhTitle', 'Q x L x W x H'),
+        minWidth: '150px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => row?.dimensions || ''
+      },
+      {
+        key: 'serial',
+        header: this.t('label.serial', 'Serial'),
+        minWidth: '180px',
+        sortable: false,
+        filterable: false
+      },
+      {
+        key: 'labelSerial',
+        header: this.t('label.labelSerial', 'Label Serial'),
+        minWidth: '180px',
+        sortable: false,
+        filterable: false
+      },
+      {
+        key: 'materialId',
+        header: this.t('label.contains', 'Contains') + ' *',
+        minWidth: '150px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => row?.material?.nameCode || this.containsLabelMap().get(row?.materialId) || row?.materialId || ''
+      },
+      {
+        key: 'goodsValue',
+        header: this.t('label.goodsValue', 'Goods Value'),
+        minWidth: '100px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => (row?.goodsValue != null && row?.goodsValue !== '' ? Number(row.goodsValue).toFixed(2) : '')
+      },
+      {
+        key: 'totalWeight',
+        header: this.t('label.totalWt', 'Total Wt.'),
+        width: '80px',
+        minWidth: '80px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => (row?.totalWeight != null && row?.totalWeight !== '' ? Number(row.totalWeight).toFixed(2) : '')
+      },
+      {
+        key: 'totalVolume',
+        header: this.t('label.totalVol', 'Total Vol.'),
+        width: '80px',
+        minWidth: '80px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => (row?.totalVolume != null && row?.totalVolume !== '' ? Number(row.totalVolume).toFixed(2) : '')
+      },
+      {
+        key: 'ghuDescription',
+        header: this.t('label.ghuDescTitle', 'Ghu Description') + ' *',
+        minWidth: '150px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => row?.ghuDescription || ''
+      },
+      {
+        key: 'materialGroup',
+        header: this.t('label.materialGroup', 'Material Group'),
+        minWidth: '120px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => row?.materialGroup || ''
+      },
+      {
+        key: 'hsnCode',
+        header: this.t('label.hsnCodeTitle', 'Hsn Code'),
+        minWidth: '100px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => row?.hsnCode || ''
+      },
+      {
+        key: 'isHazardous',
+        header: this.t('label.hazardous', 'Hazardous') + ' *',
+        minWidth: '100px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => this.hazardousLabelMap().get(row?.isHazardous) ?? '-'
+      }
+    ];
+
+    // 3. Charges Columns
+    this.chargeTableColumns = [
+      {
+        key: 'chargeName',
+        header: this.t('label.chargeType', 'Charge Type') + ' *',
+        minWidth: '150px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => (row?.get ? row.get('chargeName')?.value : row?.chargeName) || ''
+      },
+      {
+        key: 'materialGroup',
+        header: this.t('label.materialGroup', 'Material Group'),
+        minWidth: '120px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => (row?.get ? row.get('materialGroup')?.value : row?.materialGroup) || ''
+      },
+      {
+        key: 'chargeRate',
+        header: this.t('label.chargeRate', 'Charge Rate') + ' *',
+        minWidth: '110px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => {
+          if (!this.canViewData.chargeRate) return '***';
+          const v = row?.get ? row.get('chargeRate')?.value : row?.chargeRate;
+          return v != null && v !== '' ? Number(v).toFixed(2) : '';
+        }
+      },
+      {
+        key: 'chargeable',
+        header: this.t('label.chargeable', 'Chargeable') + ' *',
+        minWidth: '100px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => ((row?.get ? row.get('chargeable')?.value : row?.chargeable) ? 'Yes' : 'No')
+      },
+      {
+        key: 'rateBasisCode',
+        header: this.t('label.rateBasis', 'Rate Basis') + ' *',
+        minWidth: '130px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => {
+          const code = row?.get ? row.get('rateBasisCode')?.value : row?.rateBasisCode;
+          return this.rateBasisLabelMap().get(code) ?? code ?? '';
+        }
+      },
+      {
+        key: 'includingCharge',
+        header: this.t('label.includingChargeType', 'Services Included'),
+        minWidth: '160px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => (row?.get ? row.get('includingChargeLabel')?.value : row?.includingChargeLabel) || this.getIncludingChargeTypeLabel(row?.get ? row.get('includingCharge')?.value : row?.includingCharge) || ''
+      },
+      {
+        key: 'chargeValue',
+        header: this.t('label.chargeValue', 'Charge Value') + ' *',
+        minWidth: '110px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => {
+          if (!this.canViewData.chargeValue) return '***';
+          const v = row?.get ? row.get('chargeValue')?.value : row?.chargeValue;
+          return v != null && v !== '' ? Number(v).toFixed(2) : '';
+        }
+      },
+      {
+        key: 'taxRate',
+        header: this.t('label.taxRate', 'Tax Rate') + ' *',
+        minWidth: '100px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => {
+          const v = row?.get ? row.get('taxRate')?.value : row?.taxRate;
+          return v != null && v !== '' ? `${Number(v).toFixed(2)}%` : '';
+        }
+      },
+      {
+        key: 'taxValue',
+        header: this.t('label.taxValue', 'Tax Value') + ' *',
+        minWidth: '100px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => {
+          const v = row?.get ? row.get('taxValue')?.value : row?.taxValue;
+          return v != null && v !== '' ? Number(v).toFixed(2) : '';
+        }
+      },
+      {
+        key: 'totalAmount',
+        header: this.t('label.totalAmount', 'Total Amount') + ' *',
+        minWidth: '110px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => {
+          const v = row?.get ? row.get('totalAmount')?.value : row?.totalAmount;
+          return v != null && v !== '' ? Number(v).toFixed(3) : '';
+        }
+      }
+    ];
+
+    // 4. Instructions Columns
+    this.instructionTableColumns = [
+      {
+        key: 'instructionType',
+        header: this.t('label.instructionType', 'Instruction Type') + ' *',
+        minWidth: '180px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => this.getInstructionTypeLabel(row?.get ? row.get('instructionType')?.value : row?.instructionType) || ''
+      },
+      {
+        key: 'instructionName',
+        header: this.t('label.name', 'Name') + ' *',
+        minWidth: '200px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => (row?.get ? row.get('instructionName')?.value : row?.instructionName) || ''
+      },
+      {
+        key: 'description',
+        header: this.t('label.description', 'Description'),
+        minWidth: '250px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => (row?.get ? row.get('description')?.value : row?.description) || ''
+      }
+    ];
+
+    // 5. Invoice Columns
+    this.invoiceTableColumns = [
+      {
+        key: 'invoiceNumber',
+        header: this.t('label.invoiceNumber', 'Invoice Number') + ' *',
+        minWidth: '180px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => (row?.get ? row.get('invoiceNumber')?.value : row?.invoiceNumber) || ''
+      },
+      {
+        key: 'invoiceDate',
+        header: this.t('label.invoiceDate', 'Invoice Date') + ' *',
+        minWidth: '160px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => {
+          const d = row?.get ? row.get('invoiceDate')?.value : row?.invoiceDate;
+          return d ? this.formatTableDate(d) : '';
+        }
+      },
+      {
+        key: 'value',
+        header: this.t('label.value', 'Value') + ' *',
+        minWidth: '150px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => {
+          const v = row?.get ? row.get('value')?.value : row?.value;
+          return v != null && v !== '' ? Number(v).toFixed(2) : '';
+        }
+      },
+      {
+        key: 'eWaybill',
+        header: this.t('label.eWaybill', 'e-Waybill'),
+        minWidth: '160px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => (row?.get ? row.get('eWaybill')?.value : row?.eWaybill) || ''
+      },
+      {
+        key: 'expiryDate',
+        header: this.t('label.expiryDate', 'Expiry Date'),
+        minWidth: '160px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => {
+          const d = row?.get ? row.get('expiryDate')?.value : row?.expiryDate;
+          return d ? this.formatTableDate(d) : '';
+        }
+      }
+    ];
+  }
+
   ngOnInit(): void {
+    this.initSortableTableColumns();
     // Check for edit mode from query parameters
     this.loadRoleBasedSecuTypeOptions();
     // this.loadInstructionTypeOptions();
@@ -7728,6 +8189,20 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     }
   }
 
+  private insertDisplayArrayAtTop(array: FormArray, values: any): void {
+    if (array === this.shipmentDetailsArray) {
+      this.displayShipmentDetailsArray = [{ ...values }, ...this.displayShipmentDetailsArray];
+    } else if (array === this.ChargeArray) {
+      this.displayChargeArray = [{ ...values }, ...this.displayChargeArray];
+    } else if (array === this.ArticleArray) {
+      this.displayArticleArray = [{ ...values }, ...this.displayArticleArray];
+    } else if (array === this.instructionsArray) {
+      this.displayInstructionsArray = [{ ...values }, ...this.displayInstructionsArray];
+    } else if (array === this.invoiceArray) {
+      this.displayInvoiceArray = [{ ...values }, ...this.displayInvoiceArray];
+    }
+  }
+
   /**
    * Generic method to save items to form arrays
    * @param array - The form array
@@ -7754,12 +8229,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         // Update display array
         this.updateDisplayArray(array, editingIndex, formGroup.value);
       } else {
-        // Add new item
+        // Add new item on top
         const newGroup = this.createFormGroup(formGroup?.value, validators);
-        array.push(newGroup);
+        array.insert(0, newGroup);
 
-        // Update display array
-        this.updateDisplayArray(array, array?.length - 1, formGroup?.value);
+        // Update display array on top
+        this.insertDisplayArrayAtTop(array, formGroup?.value);
 
         // Update instructions display array if this is an instruction
         if (array === this.instructionsArray) {
