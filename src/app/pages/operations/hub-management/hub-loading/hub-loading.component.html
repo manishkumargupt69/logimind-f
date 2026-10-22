@@ -233,8 +233,8 @@
             styleClass="shrink-0">
           </p-tag>
 
-          <span *ngIf="lastScannedGhu()" class="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded whitespace-nowrap shrink-0">
-            {{ t('label.lastScanned', 'Last Scanned:') }} <span class="font-bold text-gray-800">{{ lastScannedGhu() }}</span>
+          <span *ngIf="scannerBuffer() || lastScannedGhu()" class="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded whitespace-nowrap shrink-0">
+            {{ scannerBuffer() ? t('label.typing', 'Typing:') : t('label.lastScanned', 'Last Scanned:') }} <span class="font-bold text-gray-800">{{ scannerBuffer() || lastScannedGhu() }}</span>
           </span>
 
           <!-- Batch scan selected rows -->
