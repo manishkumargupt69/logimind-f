@@ -910,7 +910,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       filters: { type: { codeValue: 'Consignor-Consignee' }, ...(customerId ? { customerId } : {}) },
       select: {
         state: { select: { name: true } },
-        city: { select: { name: true, clientWiseCity: { select: { pickupBranch: { select: { nameCode: true, id: true } }, deliveryBranch: { select: { nameCode: true, id: true } } } } } },
+        city: { select: { name: true, clientWiseCity: { select: { pickupBranch: { select: { nameCode: true, id: true } }, deliveryBranch: { select: { nameCode: true, id: true, branchCode: true } } } } } },
         postalCode: { select: { code: true } },
         type: { select: { codeValue: true } },
         "address1": true,
@@ -1728,7 +1728,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
   hasAnyGhuLabels(): boolean {
     const shipments = this.shipmentDetailsArray.value || [];
-    return shipments.some((s: any) => s.labelSerials && s.labelSerials.length > 0);
+    const hasInValue = shipments.some((s: any) => s.labelSerials && s.labelSerials.length > 0);
+    if (hasInValue) return true;
+    const controls = this.shipmentDetailsArray.controls || [];
+    const hasInControls = controls.some((c: any) => {
+      const val = c?.get ? c.get('labelSerials')?.value : c?.labelSerials;
+      return val && val.length > 0;
+    });
+    if (hasInControls) return true;
+    const displayList = this.displayShipmentDetailsArray || [];
+    return displayList.some((s: any) => {
+      const val = s?.labelSerials || (s?.get ? s.get('labelSerials')?.value : null);
+      return val && val.length > 0;
+    });
   }
 
   openPrintAllLabelsDialog(singleShipment?: any) {
@@ -1736,7 +1748,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     const shipments = singleShipment ? [singleShipment] : (this.shipmentDetailsArray.value || []);
 
     const servingBranchName = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
-    const deliveryBranchName = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
+    const deliveryBranchOpt = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value);
+    const deliveryBranchName = deliveryBranchOpt?.label || '';
+    const deliveryBranchCode = deliveryBranchOpt?.branchCode || deliveryBranchOpt?.code || deliveryBranchOpt?.label || '';
     const articleNames = this.ArticleArray.value.map((a: any) => a.articleName || a.articleNameCode || a.name || '').filter(Boolean).join(', ');
     const customerName = this.bookingForm.get('customerName')?.value;
     const weightUom = this.bookingForm.get('loadWeightUom')?.value || 'KG';
@@ -1751,6 +1765,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         cnNo: this.displayCnNo,
         originBranch: servingBranchName,
         deliveryBranch: deliveryBranchName,
+        deliveryBranchCode,
         articleNames,
         weight,
         weightUom,
@@ -1813,7 +1828,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     this.currentLabelSerials = this.tempShipmentForm.get('labelSerials')?.value || this.currentLabelSerials || [];
 
     const servingBranchName = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
-    const deliveryBranchName = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
+    const deliveryBranchOpt = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value);
+    const deliveryBranchName = deliveryBranchOpt?.label || '';
+    const deliveryBranchCode = deliveryBranchOpt?.branchCode || deliveryBranchOpt?.code || deliveryBranchOpt?.label || '';
     const articleNames = this.ArticleArray.value.map((a: any) => a.articleName || a.articleNameCode || a.name || '').filter(Boolean).join(', ');
     const customerName = this.bookingForm.get('customerName')?.value;
     const weight = this.tempShipmentForm.get('weight')?.value;
@@ -1825,6 +1842,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       cnNo: this.displayCnNo,
       originBranch: servingBranchName,
       deliveryBranch: deliveryBranchName,
+      deliveryBranchCode,
       articleNames,
       weight,
       weightUom,
@@ -1876,7 +1894,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       : (typeof (values.labelSerials || values.labels) === 'string' ? (values.labelSerials || values.labels).split(',').map((s: string) => s.trim()).filter(Boolean) : []);
 
     const servingBranchName = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
-    const deliveryBranchName = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
+    const deliveryBranchOpt = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value);
+    const deliveryBranchName = deliveryBranchOpt?.label || '';
+    const deliveryBranchCode = deliveryBranchOpt?.branchCode || deliveryBranchOpt?.code || deliveryBranchOpt?.label || '';
     const articleNames = this.ArticleArray.value.map((a: any) => a.articleName || a.articleNameCode || a.name || '').filter(Boolean).join(', ');
     const customerName = this.bookingForm.get('customerName')?.value;
     const weight = values.weight;
@@ -1888,6 +1908,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       cnNo: this.displayCnNo,
       originBranch: servingBranchName,
       deliveryBranch: deliveryBranchName,
+      deliveryBranchCode,
       articleNames,
       weight,
       weightUom,
@@ -2838,7 +2859,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         invoice: true,
         bookingBranch: { select: { nameCode: true, id: true, city: { select: { name: true } } } },
         servingBranch: { select: { nameCode: true, id: true } },
-        deliveryBranch: { select: { name: true, nameCode: true, id: true } },
+        deliveryBranch: { select: { name: true, nameCode: true, id: true, branchCode: true } },
         customer: {
           select: {
             nameCode: true,
@@ -2883,7 +2904,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
                       "select": { "nameCode": true, id: true }
                     },
                     "deliveryBranch": {
-                      "select": { "nameCode": true, id: true }
+                      "select": { "nameCode": true, id: true, "branchCode": true }
                     }
                   }
                 }
@@ -2902,7 +2923,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
                       "select": { "nameCode": true, id: true }
                     },
                     "deliveryBranch": {
-                      "select": { "nameCode": true, id: true }
+                      "select": { "nameCode": true, id: true, "branchCode": true }
                     }
                   }
                 }
@@ -3114,8 +3135,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
           this.loadServingBranchOptions();
         }
 
-        if (consigneeId) {
-          this.deliveryBranchOptions = [{ label: mockBookingData.deliveryBranch.nameCode, value: mockBookingData.deliveryBranch.id }];
+        if (consigneeId && mockBookingData.deliveryBranch) {
+          this.deliveryBranchOptions = [{
+            label: mockBookingData.deliveryBranch.nameCode || mockBookingData.deliveryBranch.branchName,
+            value: mockBookingData.deliveryBranch.id,
+            branchCode: mockBookingData.deliveryBranch.branchCode || mockBookingData.deliveryBranch.nameCode || ''
+          }];
           this.loadDeliveryBranchOptions();
         }
 
@@ -7098,8 +7123,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   loadDeliveryBranchOptions(): void {
     const selectedConsigneeId = this.bookingForm.get('consigneeId')?.value;
     const selectedConsignee = this.consigneeOptions.find(option => option.value === selectedConsigneeId);
-    this.deliveryBranchOptions = selectedConsignee?.data?.city?.clientWiseCity[0]?.deliveryBranch?.id ? [{ label: selectedConsignee?.data?.city?.clientWiseCity[0]?.deliveryBranch?.nameCode || 'Select Consignee First', value: selectedConsignee?.data?.city?.clientWiseCity[0]?.deliveryBranch?.id || '' }] : [];
-    this.bookingForm.patchValue({ deliveryBranchId: selectedConsignee?.data?.city?.clientWiseCity[0]?.deliveryBranch?.id || '' });
+    const delivBranch = selectedConsignee?.data?.city?.clientWiseCity[0]?.deliveryBranch;
+    this.deliveryBranchOptions = delivBranch?.id ? [{
+      label: delivBranch?.nameCode || delivBranch?.branchName || 'Select Consignee First',
+      value: delivBranch?.id || '',
+      branchCode: delivBranch?.branchCode || delivBranch?.nameCode || ''
+    }] : [];
+    this.bookingForm.patchValue({ deliveryBranchId: delivBranch?.id || '' });
   }
 
   loadServingBranchOptions(): void {
@@ -7255,7 +7285,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     this.viewGhuLabelsQty = this.viewGhuLabelsData.length;
 
     const servingBranchName = this.servingBranchOptions.find(opt => opt.value === this.bookingForm.get('servingBranchId')?.value)?.label || '';
-    const deliveryBranchName = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value)?.label || '';
+    const deliveryBranchOpt = this.deliveryBranchOptions.find(opt => opt.value === this.bookingForm.get('deliveryBranchId')?.value);
+    const deliveryBranchName = deliveryBranchOpt?.label || '';
+    const deliveryBranchCode = deliveryBranchOpt?.branchCode || deliveryBranchOpt?.code || deliveryBranchOpt?.label || '';
     const articleNames = this.ArticleArray.value.map((a: any) => a.articleName || a.articleNameCode || a.name || '').filter(Boolean).join(', ');
     const customerName = this.bookingForm.get('customerName')?.value;
     const weightUom = this.bookingForm.get('loadWeightUom')?.value || 'KG';
@@ -7266,6 +7298,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       cnNo: this.displayCnNo,
       originBranch: servingBranchName,
       deliveryBranch: deliveryBranchName,
+      deliveryBranchCode,
       articleNames,
       weight: shipment?.weight,
       weightUom,

@@ -94,7 +94,8 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
             *ngIf="showPrintPreview"
             [(visible)]="showPrintPreview"
             [rawHtml]="rawPrintHtml"
-            [config]="{ print: true, dialogHeader: t('buttons.print', 'Print') + ' GHU Labels', endPoint: '' }">
+            [autoPrint]="true"
+            [config]="{ print: true, autoPrint: true, dialogHeader: t('buttons.print', 'Print') + ' GHU Labels', endPoint: '' }">
         </app-print-preview-modal>
 `,
     styleUrls: ['./serialNo-dialog.component.scss']
