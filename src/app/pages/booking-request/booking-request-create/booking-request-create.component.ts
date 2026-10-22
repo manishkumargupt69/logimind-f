@@ -2425,6 +2425,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         getValue: (row: any) => row?.ghuName || ''
       },
       {
+        key: 'materialId',
+        header: this.t('label.contains', 'Contains') + ' *',
+        minWidth: '150px',
+        sortable: true,
+        filterable: true,
+        getValue: (row: any) => row?.material?.nameCode || this.containsLabelMap().get(row?.materialId) || row?.materialId || ''
+      },
+      {
         key: 'quantity',
         header: this.t('label.qty', 'Qty') + ' *',
         width: '70px',
@@ -2435,8 +2443,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       },
       {
         key: 'weightUom',
-        header: this.t('label.weightUomTitle', 'Weight Uom') + ' *',
-        minWidth: '120px',
+        header: this.t('label.weightUomTitle', 'Wt. Uom') + ' *',
+        width: '95px',
+        minWidth: '95px',
         sortable: true,
         filterable: true,
         getValue: (row: any) => this.loadUomLabelMap().get(row?.weightUom) ?? row?.weightUom ?? ''
@@ -2451,8 +2460,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       },
       {
         key: 'volumeUom',
-        header: this.t('label.volumeUomTitle', 'Volume Uom') + ' *',
-        minWidth: '120px',
+        header: this.t('label.volumeUomTitle', 'Vol. Uom') + ' *',
+        width: '95px',
+        minWidth: '95px',
         sortable: true,
         filterable: true,
         getValue: (row: any) => this.volumeUomLabelMap().get(row?.volumeUom) ?? row?.volumeUom ?? ''
@@ -2466,34 +2476,28 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         getValue: (row: any) => row?.dimensions || ''
       },
       {
-        key: 'serial',
-        header: this.t('label.serial', 'Serial'),
-        minWidth: '180px',
-        sortable: false,
-        filterable: false
-      },
-      {
-        key: 'labelSerial',
-        header: this.t('label.labelSerial', 'Label Serial'),
-        minWidth: '180px',
-        sortable: false,
-        filterable: false
-      },
-      {
-        key: 'materialId',
-        header: this.t('label.contains', 'Contains') + ' *',
-        minWidth: '150px',
-        sortable: true,
-        filterable: true,
-        getValue: (row: any) => row?.material?.nameCode || this.containsLabelMap().get(row?.materialId) || row?.materialId || ''
-      },
-      {
         key: 'goodsValue',
         header: this.t('label.goodsValue', 'Goods Value'),
         minWidth: '100px',
         sortable: true,
         filterable: true,
         getValue: (row: any) => (row?.goodsValue != null && row?.goodsValue !== '' ? Number(row.goodsValue).toFixed(2) : '')
+      },
+      {
+        key: 'labelSerial',
+        header: this.t('label.labelSerial', 'Label Serial'),
+        width: '130px',
+        minWidth: '120px',
+        sortable: false,
+        filterable: false
+      },
+      {
+        key: 'serial',
+        header: this.t('label.serial', 'Serial'),
+        width: '105px',
+        minWidth: '100px',
+        sortable: false,
+        filterable: false
       },
       {
         key: 'totalWeight',
