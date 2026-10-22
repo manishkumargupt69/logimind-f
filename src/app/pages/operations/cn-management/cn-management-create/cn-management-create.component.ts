@@ -200,7 +200,7 @@ export class CnManagementCreateComponent implements OnInit, OnDestroy {
       { label: this.t('label.basicInfo') || 'Basic Info', command: () => this.goToStep(1) },
       { label: this.t('label.goodsInfo') || 'Goods Info', command: () => this.goToStep(2) },
       { label: this.t('label.charges') || 'Charges', command: () => this.goToStep(3) },
-      { label: this.t('label.articleList') || 'Article List', command: () => this.goToStep(4) },
+      { label: this.t('tabs.articleList', 'Articles'), command: () => this.goToStep(4) },
       { label: this.t('label.instructions') || 'Instructions', command: () => this.goToStep(5) },
       { label: this.t('label.invoice') || 'Invoice', command: () => this.goToStep(6) },
       { label: this.t('label.documents') || 'Documents', command: () => this.goToStep(7) },

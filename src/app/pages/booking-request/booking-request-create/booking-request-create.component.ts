@@ -721,7 +721,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   private rebuildSteps(): void {
     const steps: StepItem[] = [
       { label: this.t('tabs.basicInfo', 'Basic Info'), command: () => this.goToStep(1), tabKey: 'tab_basic_info' },
-      { label: this.t('tabs.articleList', 'Article List'), command: () => this.goToStep(2), tabKey: 'tab_article_list' },
+      { label: this.t('tabs.articleList', 'Articles'), command: () => this.goToStep(2), tabKey: 'tab_article_list' },
       { label: this.t('tabs.goodsInfo', 'Goods Info'), command: () => this.goToStep(3), tabKey: 'tab_goods_info' },
       { label: this.t('tabs.charges', 'Charges'), command: () => this.goToStep(4), tabKey: 'tab_charges' }
     ];
