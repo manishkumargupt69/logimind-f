@@ -46,7 +46,7 @@ export class GhuLabelPrintService {
                 .logo-img { width: 100%; object-fit: contain; }
                 .company-container { flex: 1; padding: 0 10px; text-align: center; overflow: hidden; }
                 .company-name { font-size: 13px; font-weight: 800; color: #b91c1c; word-break: break-word; line-height: 1.2; text-align: center; }
-                .delivery-branch-code { position: absolute; top: 0; right: 105px; font-size: 24px; font-weight: 900; -webkit-text-stroke: 0.8px #b91c1c; color: #b91c1c; letter-spacing: 1.5px; line-height: 1.1; text-align: right; text-decoration: underline; text-decoration-thickness: 2.5px; text-underline-offset: 4px; white-space: nowrap; }
+                .delivery-branch-code { position: absolute; top: 0; right: 105px; font-size: 17px; font-weight: 800; -webkit-text-stroke: 0.6px #b91c1c; color: #b91c1c; letter-spacing: 1.5px; line-height: 1.1; text-align: right; text-decoration: underline; text-decoration-thickness: 2.5px; text-underline-offset: 4px; white-space: nowrap; }
                 .qr-container { width: 100px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; }
                 .qr-code { width: 80px; height: 80px; border: 2px solid #000; padding: 2px; display: block; }
                 .ghu-number { font-weight: bold; font-size: 16px; margin-top: 5px; letter-spacing: 1px; }
@@ -95,7 +95,7 @@ export class GhuLabelPrintService {
                     <div class="company-container" style="flex: 1; padding: 0 10px; text-align: center; overflow: hidden;">
                         <div class="company-name" style="font-size: 13px; word-break: break-word; white-space: normal; line-height: 1.2; font-weight: 800; color: #b91c1c;">${companyName}</div>
                     </div>
-                    ${d.deliveryBranchCode ? `<div class="delivery-branch-code" style="position: absolute; top: 0; right: 105px; font-size: 24px; font-weight: 900; -webkit-text-stroke: 0.8px #b91c1c; color: #b91c1c; letter-spacing: 1.5px; line-height: 1.1; text-decoration: underline; text-decoration-thickness: 2.5px; text-underline-offset: 4px; white-space: nowrap;">${d.deliveryBranchCode}</div>` : ''}
+                    ${d.deliveryBranchCode ? `<div class="delivery-branch-code" style="position: absolute; top: 0; right: 105px; font-size: 17px; font-weight: 800; -webkit-text-stroke: 0.6px #b91c1c; color: #b91c1c; letter-spacing: 1.5px; line-height: 1.1; text-decoration: underline; text-decoration-thickness: 2.5px; text-underline-offset: 4px; white-space: nowrap;">${d.deliveryBranchCode}</div>` : ''}
                     <div class="qr-container" style="width: 100px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center;">
                         <img class="qr-code" style="width: 80px; height: 80px; border: 2px solid #000; padding: 2px; display: block; object-fit: contain;" src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${item.serial}" alt="QR Code" />
                         <div class="ghu-number" style="font-weight: bold; font-size: 16px; margin-top: 5px; letter-spacing: 1px;">${item.serial}</div>
@@ -193,9 +193,9 @@ export class GhuLabelPrintService {
                     position: absolute;
                     top: 0;
                     right: 105px;
-                    font-size: 24px;
-                    font-weight: 900;
-                    -webkit-text-stroke: 0.8px #b91c1c;
+                    font-size: 17px;
+                    font-weight: 800;
+                    -webkit-text-stroke: 0.6px #b91c1c;
                     color: #b91c1c;
                     letter-spacing: 1.5px;
                     line-height: 1.1;
@@ -288,7 +288,7 @@ export class GhuLabelPrintService {
                     <div class="company-container" style="flex: 1; padding: 0 10px; text-align: center; overflow: hidden;">
                         <div class="company-name" style="font-size: 13px; word-break: break-word; white-space: normal; line-height: 1.2; font-weight: 800; color: #b91c1c;">${companyName}</div>
                     </div>
-                    ${d.deliveryBranchCode ? `<div class="delivery-branch-code" style="position: absolute; top: 0; right: 105px; font-size: 24px; font-weight: 900; -webkit-text-stroke: 0.8px #b91c1c; color: #b91c1c; letter-spacing: 1.5px; line-height: 1.1; text-decoration: underline; text-decoration-thickness: 2.5px; text-underline-offset: 4px; white-space: nowrap;">${d.deliveryBranchCode}</div>` : ''}
+                    ${d.deliveryBranchCode ? `<div class="delivery-branch-code" style="position: absolute; top: 0; right: 105px; font-size: 17px; font-weight: 800; -webkit-text-stroke: 0.6px #b91c1c; color: #b91c1c; letter-spacing: 1.5px; line-height: 1.1; text-decoration: underline; text-decoration-thickness: 2.5px; text-underline-offset: 4px; white-space: nowrap;">${d.deliveryBranchCode}</div>` : ''}
                     <div class="qr-container" style="width: 100px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center;">
                         <img class="qr-code" style="width: 80px; height: 80px; border: 2px solid #000; padding: 2px; display: block; object-fit: contain;" src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${serial}" alt="QR Code" />
                         <div class="ghu-number" style="font-weight: bold; font-size: 16px; margin-top: 5px; letter-spacing: 1px;">${serial}</div>
