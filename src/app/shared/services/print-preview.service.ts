@@ -48,6 +48,11 @@ export interface PrintConfig {
   download?: boolean;
 
   /**
+   * Automatically open the system print dialog when the preview loads.
+   */
+  autoPrint?: boolean;
+
+  /**
    * Set to `false` to use `endPoint` as the complete URL — no ID segment will
    * be appended. Useful when the endpoint already encodes all required params.
    * Defaults to `true`.
@@ -160,11 +165,10 @@ export class PrintPreviewService {
 
     const doc = iframe.contentWindow?.document;
     if (doc) {
-      doc.open();
-      doc.write(htmlContent);
-      doc.close();
-
-      iframe.onload = () => {
+      let printed = false;
+      const triggerPrint = () => {
+        if (printed) return;
+        printed = true;
         const win = iframe.contentWindow;
         if (win) {
           fromEvent(win, 'afterprint').pipe(take(1)).subscribe(() => {
@@ -174,6 +178,13 @@ export class PrintPreviewService {
           win.print();
         }
       };
+
+      iframe.onload = () => triggerPrint();
+      doc.open();
+      doc.write(htmlContent);
+      doc.close();
+
+      setTimeout(() => triggerPrint(), 150);
     } else {
       this.cleanup();
     }

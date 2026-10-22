@@ -312,10 +312,17 @@ export class PrintPreviewModalComponent implements OnChanges {
   @Input() visible = false;
   @Output() visibleChange = new EventEmitter<boolean>();
 
+  /**
+   * If true (or if config.autoPrint is true), automatically opens the system
+   * print dialog once the preview content is loaded.
+   */
+  @Input() autoPrint = false;
+
   // ── Internal state ───────────────────────────────────────────────────────
 
   loading = false;
   htmlContent = '';
+  private hasAutoPrinted = false;
 
   @ViewChild('previewFrame') private previewFrame?: ElementRef<HTMLIFrameElement>;
 
@@ -326,6 +333,10 @@ export class PrintPreviewModalComponent implements OnChanges {
       changes['visible'] &&
       changes['visible'].currentValue === true &&
       changes['visible'].previousValue !== true;
+
+    if (visibleOpened) {
+      this.hasAutoPrinted = false;
+    }
 
     const configChanged = changes['config'] && !changes['config'].firstChange &&
       JSON.stringify(changes['config'].currentValue) !== JSON.stringify(changes['config'].previousValue);
@@ -368,6 +379,7 @@ export class PrintPreviewModalComponent implements OnChanges {
     if (!isOpen) {
       this.htmlContent = '';
       this.loading = false;
+      this.hasAutoPrinted = false;
     }
   }
 
@@ -427,5 +439,10 @@ export class PrintPreviewModalComponent implements OnChanges {
     doc.write(this.htmlContent);
     doc.close();
     this.cdr.markForCheck();
+
+    if ((this.autoPrint || this.config?.autoPrint) && !this.hasAutoPrinted) {
+      this.hasAutoPrinted = true;
+      setTimeout(() => this.doPrint(), 250);
+    }
   }
 }
