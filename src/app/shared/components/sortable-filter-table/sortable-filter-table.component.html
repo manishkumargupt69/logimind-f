@@ -118,6 +118,11 @@
       </thead>
 
       <tbody>
+        <!-- Add row template at TOP when editingRowIndex === -1 -->
+        <ng-container *ngIf="(addRowTemplate || footerTemplate) && addRowPosition === 'top' && editingRowIndex === -1">
+          <ng-container *ngTemplateOutlet="addRowTemplate || footerTemplate"></ng-container>
+        </ng-container>
+
         <!-- Data rows (paginated/filtered/sorted) -->
         <ng-container *ngFor="let processedRow of displayedRows; let rowIndex = index; let isLast = last; let isFirst = first; trackBy: trackByOriginalIndex">
           <ng-container *ngIf="rowEditTemplate && editingRowIndex === processedRow.originalIndex; else defaultRowTpl">
@@ -169,8 +174,8 @@
         </tr>
       </tbody>
 
-      <!-- Footer template (e.g. for inline adding row or summary) -->
-      <tfoot *ngIf="footerTemplate">
+      <!-- Footer template (at bottom if addRowPosition === 'bottom' or when not adding a new row) -->
+      <tfoot *ngIf="footerTemplate && (addRowPosition === 'bottom' || editingRowIndex !== -1)">
         <ng-container *ngTemplateOutlet="footerTemplate"></ng-container>
       </tfoot>
 

@@ -8189,6 +8189,20 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     }
   }
 
+  private insertDisplayArrayAtTop(array: FormArray, values: any): void {
+    if (array === this.shipmentDetailsArray) {
+      this.displayShipmentDetailsArray = [{ ...values }, ...this.displayShipmentDetailsArray];
+    } else if (array === this.ChargeArray) {
+      this.displayChargeArray = [{ ...values }, ...this.displayChargeArray];
+    } else if (array === this.ArticleArray) {
+      this.displayArticleArray = [{ ...values }, ...this.displayArticleArray];
+    } else if (array === this.instructionsArray) {
+      this.displayInstructionsArray = [{ ...values }, ...this.displayInstructionsArray];
+    } else if (array === this.invoiceArray) {
+      this.displayInvoiceArray = [{ ...values }, ...this.displayInvoiceArray];
+    }
+  }
+
   /**
    * Generic method to save items to form arrays
    * @param array - The form array
@@ -8215,12 +8229,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         // Update display array
         this.updateDisplayArray(array, editingIndex, formGroup.value);
       } else {
-        // Add new item
+        // Add new item on top
         const newGroup = this.createFormGroup(formGroup?.value, validators);
-        array.push(newGroup);
+        array.insert(0, newGroup);
 
-        // Update display array
-        this.updateDisplayArray(array, array?.length - 1, formGroup?.value);
+        // Update display array on top
+        this.insertDisplayArrayAtTop(array, formGroup?.value);
 
         // Update instructions display array if this is an instruction
         if (array === this.instructionsArray) {

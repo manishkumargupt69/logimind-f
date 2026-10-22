@@ -142,6 +142,8 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   }
 
   @Input() footerTemplate: TemplateRef<any> | null = null;
+  @Input() addRowTemplate: TemplateRef<any> | null = null;
+  @Input() addRowPosition: 'top' | 'bottom' = 'top';
   @Input() rowEditTemplate: TemplateRef<{ $implicit: any; origIdx: number; rowIndex: number; isLast?: boolean; isFirst?: boolean }> | null = null;
   @Input() editingRowIndex: number | null = null;
   @Input() rowClass?: (row: any, origIdx: number) => string | { [key: string]: boolean } | null;
