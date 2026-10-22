@@ -29,19 +29,9 @@ $spacing-xl: 2rem;
   padding-bottom: 0;
 
   // Global date picker width fix
-  :host ::ng-deep .p-datepicker {
+  :host ::ng-deep p-datepicker {
     width: 100% !important;
-    
-    input,
-    .p-inputtext {
-      width: 100% !important;
-    }
-    
-    .p-datepicker-trigger {
-      position: absolute;
-      right: 0;
-      top: 0;
-    }
+    display: inline-flex !important;
   }
 }
 
@@ -526,49 +516,156 @@ p-progressBar {
 ::ng-deep {
   .form-field {
     .p-inputtext {
-      height: 28px !important;
-      padding: 0.2rem 0.5rem !important;
+      height: 32px !important;
+      padding: 0.25rem 0.5rem !important;
       font-size: 12px !important;
       line-height: 1.25 !important;
     }
 
-    .p-dropdown {
-      height: 28px !important;
-      min-height: 28px !important;
+    .p-dropdown,
+    .p-select {
+      height: 32px !important;
+      min-height: 32px !important;
 
-      .p-dropdown-label {
-        padding: 0.2rem 0.5rem !important;
+      .p-dropdown-label,
+      .p-select-label {
+        padding: 0.25rem 0.5rem !important;
         font-size: 12px !important;
         line-height: 1.5 !important;
       }
 
-      .p-dropdown-trigger {
-        width: 22px !important;
+      .p-dropdown-trigger,
+      .p-select-trigger {
+        width: 24px !important;
 
         .pi {
-          font-size: 10px !important;
+          font-size: 11px !important;
         }
       }
 
-      .p-dropdown-clear-icon {
-        right: 22px !important;
+      .p-dropdown-clear-icon,
+      .p-select-clear-icon {
+        right: 24px !important;
         font-size: 10px !important;
       }
     }
 
+    p-datepicker,
     .p-datepicker {
-      height: 28px !important;
+      display: inline-flex !important;
+      align-items: stretch !important;
+      position: relative !important;
+      width: 100% !important;
+      height: 32px !important;
+      min-height: 32px !important;
+      max-height: 32px !important;
+      border: 1px solid var(--app-border-soft) !important;
+      border-radius: var(--app-radius-sm) !important;
+      background: var(--app-surface-elevated, #fff) !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+      transition: border-color 0.15s ease !important;
 
       input,
-      .p-inputtext {
-        height: 28px !important;
-        padding: 0.2rem 0.5rem !important;
+      .p-inputtext,
+      .p-datepicker-input {
+        flex: 1 1 auto !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        max-height: 100% !important;
+        padding: 0.25rem 0.6rem !important;
         font-size: 12px !important;
+        line-height: 1.25 !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        outline: none !important;
       }
 
       .p-datepicker-trigger {
+        flex: 0 0 28px !important;
+        width: 28px !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        max-height: 100% !important;
+        position: relative !important;
+        top: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border: none !important;
+        border-left: 1px solid var(--app-border-soft) !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        cursor: pointer !important;
+
+        .pi,
+        .p-icon {
+          font-size: 11px !important;
+          width: 12px !important;
+          height: 12px !important;
+          color: #64748b !important;
+        }
+      }
+
+      &:hover {
+        border-color: var(--app-border-strong) !important;
+
+        .p-datepicker-trigger {
+          border-left-color: var(--app-border-strong) !important;
+        }
+      }
+
+      &:focus-within {
+        border-color: var(--app-border-strong) !important;
+
+        .p-datepicker-trigger {
+          border-left-color: var(--app-border-strong) !important;
+        }
+      }
+
+      &.p-disabled,
+      &:has(input:disabled) {
+        background-color: #f8fafc !important;
+        opacity: 0.9 !important;
+        cursor: not-allowed !important;
+
+        input,
+        .p-inputtext,
+        .p-datepicker-input {
+          background: transparent !important;
+          cursor: not-allowed !important;
+        }
+
+        .p-datepicker-trigger {
+          background: transparent !important;
+          cursor: not-allowed !important;
+        }
+      }
+    }
+
+    .p-multiselect {
+      height: 32px !important;
+      min-height: 32px !important;
+
+      .p-multiselect-label {
+        padding: 0.25rem 0.5rem !important;
+        font-size: 12px !important;
+      }
+
+      .p-multiselect-trigger {
         width: 24px !important;
-        height: 28px !important;
 
         .pi {
           font-size: 11px !important;
@@ -576,29 +673,11 @@ p-progressBar {
       }
     }
 
-    .p-multiselect {
-      height: 28px !important;
-      min-height: 28px !important;
-
-      .p-multiselect-label {
-        padding: 0.2rem 0.5rem !important;
-        font-size: 12px !important;
-      }
-
-      .p-multiselect-trigger {
-        width: 22px !important;
-
-        .pi {
-          font-size: 10px !important;
-        }
-      }
-    }
-
     .lazy-dropdown-wrapper {
       .lazy-dropdown-trigger {
-        padding: 0.2rem 0.5rem !important;
-        min-height: 28px !important;
-        height: 28px !important;
+        padding: 0.25rem 0.5rem !important;
+        min-height: 32px !important;
+        height: 32px !important;
 
         .lazy-dropdown-value {
           font-size: 12px !important;
@@ -606,7 +685,7 @@ p-progressBar {
         }
 
         .lazy-dropdown-icons .pi {
-          font-size: 10px !important;
+          font-size: 11px !important;
         }
       }
     }
