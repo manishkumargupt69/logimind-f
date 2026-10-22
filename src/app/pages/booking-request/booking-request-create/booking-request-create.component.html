@@ -1744,8 +1744,8 @@
     [modal]="true"
     [closable]="true"
     [header]="reviewDialogAction === 'save' ? t('dialogs.reviewAndSave', 'Review & Save') : t('dialogs.reviewAndSubmit', 'Review & Submit')"
-    [style]="{width: '85vw', maxWidth: '1200px'}"
-    [contentStyle]="{'max-height': '75vh', 'overflow-y': 'auto'}"
+    [style]="{width: '96vw', maxWidth: '98vw'}"
+    [contentStyle]="{'max-height': '80vh', 'overflow-y': 'auto'}"
     [draggable]="true"
     [resizable]="true"
     [maximizable]="true"
@@ -1755,17 +1755,6 @@
       <div *ngIf="!bookingForm.valid" class="warning-message">
         <i class="pi pi-exclamation-triangle"></i>
         <span>{{ t('errorMessages.reviewIncompleteWarning', "Warning: Some required fields are incomplete. You can still submit the form, but it's recommended to complete all fields.") }}</span>
-      </div>
-
-      <!-- Form completion status -->
-      <div class="completion-status">
-        <div class="completion-bar">
-          <div class="completion-fill" [style.width.%]="getFormCompletionStatus().percentage"></div>
-        </div>
-        <div class="completion-text">
-          {{ t('label.formCompletion', 'Form Completion') }}: {{ getFormCompletionStatus().completed }}/{{ getFormCompletionStatus().total }} {{ t('label.fields', 'fields') }}
-          ({{ getFormCompletionStatus().percentage }}%)
-        </div>
       </div>
 
       <div class="review-section">
