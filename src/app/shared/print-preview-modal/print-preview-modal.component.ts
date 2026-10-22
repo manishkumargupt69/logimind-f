@@ -146,7 +146,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
           *ngIf="!loading && htmlContent"
           #previewFrame
           class="print-preview-iframe"
-          sandbox="allow-same-origin allow-scripts"
+          sandbox="allow-same-origin allow-scripts allow-modals"
           title="Document preview"
         ></iframe>
 
@@ -356,7 +356,41 @@ export class PrintPreviewModalComponent implements OnChanges {
   // ── Public helpers (can be called imperatively if needed) ─────────────────
 
   doPrint(): void {
-    if (this.htmlContent) {
+    const frame = this.previewFrame?.nativeElement;
+    const frameWin = frame?.contentWindow;
+    const frameDoc = frame?.contentDocument || frameWin?.document;
+
+    if (frameWin && frameDoc && this.htmlContent) {
+      const images = Array.from(frameDoc.images || []);
+      const allLoaded = images.length === 0 || images.every((img) => img.complete && img.naturalWidth > 0);
+
+      const triggerDirectPrint = () => {
+        try {
+          frameWin.focus();
+          frameWin.print();
+        } catch (e) {
+          this.printService.printHtml(this.htmlContent);
+        }
+      };
+
+      if (allLoaded) {
+        triggerDirectPrint();
+      } else {
+        const promises = images.map((img) => {
+          if (img.complete && img.naturalWidth > 0) {
+            return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+          }
+          return new Promise<void>((resolve) => {
+            img.addEventListener('load', () => resolve(), { once: true });
+            img.addEventListener('error', () => resolve(), { once: true });
+          });
+        });
+        const timeoutPromise = new Promise<void>((resolve) => setTimeout(resolve, 3000));
+        Promise.race([Promise.all(promises), timeoutPromise]).then(() => {
+          setTimeout(() => triggerDirectPrint(), 150);
+        });
+      }
+    } else if (this.htmlContent) {
       this.printService.printHtml(this.htmlContent);
     }
   }
@@ -432,7 +466,10 @@ export class PrintPreviewModalComponent implements OnChanges {
 
   private writeToIframe(): void {
     const iframe = this.previewFrame?.nativeElement;
-    if (!iframe) return;
+    if (!iframe) {
+      setTimeout(() => this.writeToIframe(), 50);
+      return;
+    }
     const doc = iframe.contentDocument || iframe.contentWindow?.document;
     if (!doc) return;
     doc.open();
@@ -442,7 +479,24 @@ export class PrintPreviewModalComponent implements OnChanges {
 
     if ((this.autoPrint || this.config?.autoPrint) && !this.hasAutoPrinted) {
       this.hasAutoPrinted = true;
-      setTimeout(() => this.doPrint(), 250);
+      const images = Array.from(doc.images || []);
+      if (images.length === 0) {
+        setTimeout(() => this.doPrint(), 250);
+      } else {
+        const promises = images.map((img) => {
+          if (img.complete && img.naturalWidth > 0) {
+            return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+          }
+          return new Promise<void>((resolve) => {
+            img.addEventListener('load', () => resolve(), { once: true });
+            img.addEventListener('error', () => resolve(), { once: true });
+          });
+        });
+        const timeoutPromise = new Promise<void>((resolve) => setTimeout(resolve, 3000));
+        Promise.race([Promise.all(promises), timeoutPromise]).then(() => {
+          setTimeout(() => this.doPrint(), 200);
+        });
+      }
     }
   }
 }

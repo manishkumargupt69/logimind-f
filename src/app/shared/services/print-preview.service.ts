@@ -179,12 +179,45 @@ export class PrintPreviewService {
         }
       };
 
-      iframe.onload = () => triggerPrint();
       doc.open();
       doc.write(htmlContent);
       doc.close();
 
-      setTimeout(() => triggerPrint(), 150);
+      const images = Array.from(doc.images || []);
+      if (images.length === 0) {
+        setTimeout(() => triggerPrint(), 150);
+      } else {
+        const imagePromises = images.map((img) => {
+          if (img.complete && img.naturalWidth > 0) {
+            return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+          }
+          return new Promise<void>((resolve) => {
+            let done = false;
+            const onDone = () => {
+              if (done) return;
+              done = true;
+              if (img.decode) {
+                img.decode().catch(() => {}).then(() => resolve());
+              } else {
+                resolve();
+              }
+            };
+            img.addEventListener('load', onDone, { once: true });
+            img.addEventListener('error', () => {
+              if (done) return;
+              done = true;
+              resolve();
+            }, { once: true });
+          });
+        });
+
+        // Safety timeout so print dialog is never blocked indefinitely
+        const timeoutPromise = new Promise<void>((resolve) => setTimeout(resolve, 3000));
+
+        Promise.race([Promise.all(imagePromises), timeoutPromise]).then(() => {
+          setTimeout(() => triggerPrint(), 150);
+        });
+      }
     } else {
       this.cleanup();
     }
