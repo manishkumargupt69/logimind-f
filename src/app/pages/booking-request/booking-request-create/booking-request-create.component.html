@@ -805,7 +805,7 @@
               <!-- Inline Template -->
               <ng-template #inlineArticleRowTemplate>
                 <tr [formGroup]="tempArticleForm" class="inline-edit-row">
-                  <td style="width: 60px; min-width: 60px; text-align: center;">{{ editingArticleIndex === -1 ? ArticleArray.length + 1 : ((editingArticleIndex ?? 0) + 1) }}</td>
+                  <td style="width: 60px; min-width: 60px; text-align: center;">{{ editingArticleIndex === -1 ? 1 : ((editingArticleIndex ?? 0) + 1) }}</td>
                   <td>
                     <app-lazy-dropdown
                       formControlName="articleCategoryId"
