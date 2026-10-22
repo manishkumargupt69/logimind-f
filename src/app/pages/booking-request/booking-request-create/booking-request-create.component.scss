@@ -526,49 +526,53 @@ p-progressBar {
 ::ng-deep {
   .form-field {
     .p-inputtext {
-      height: 28px !important;
-      padding: 0.2rem 0.5rem !important;
+      height: 32px !important;
+      padding: 0.25rem 0.5rem !important;
       font-size: 12px !important;
       line-height: 1.25 !important;
     }
 
-    .p-dropdown {
-      height: 28px !important;
-      min-height: 28px !important;
+    .p-dropdown,
+    .p-select {
+      height: 32px !important;
+      min-height: 32px !important;
 
-      .p-dropdown-label {
-        padding: 0.2rem 0.5rem !important;
+      .p-dropdown-label,
+      .p-select-label {
+        padding: 0.25rem 0.5rem !important;
         font-size: 12px !important;
         line-height: 1.5 !important;
       }
 
-      .p-dropdown-trigger {
-        width: 22px !important;
+      .p-dropdown-trigger,
+      .p-select-trigger {
+        width: 24px !important;
 
         .pi {
-          font-size: 10px !important;
+          font-size: 11px !important;
         }
       }
 
-      .p-dropdown-clear-icon {
-        right: 22px !important;
+      .p-dropdown-clear-icon,
+      .p-select-clear-icon {
+        right: 24px !important;
         font-size: 10px !important;
       }
     }
 
     .p-datepicker {
-      height: 28px !important;
+      height: 32px !important;
 
       input,
       .p-inputtext {
-        height: 28px !important;
-        padding: 0.2rem 0.5rem !important;
+        height: 32px !important;
+        padding: 0.25rem 0.5rem !important;
         font-size: 12px !important;
       }
 
       .p-datepicker-trigger {
         width: 24px !important;
-        height: 28px !important;
+        height: 32px !important;
 
         .pi {
           font-size: 11px !important;
@@ -577,28 +581,28 @@ p-progressBar {
     }
 
     .p-multiselect {
-      height: 28px !important;
-      min-height: 28px !important;
+      height: 32px !important;
+      min-height: 32px !important;
 
       .p-multiselect-label {
-        padding: 0.2rem 0.5rem !important;
+        padding: 0.25rem 0.5rem !important;
         font-size: 12px !important;
       }
 
       .p-multiselect-trigger {
-        width: 22px !important;
+        width: 24px !important;
 
         .pi {
-          font-size: 10px !important;
+          font-size: 11px !important;
         }
       }
     }
 
     .lazy-dropdown-wrapper {
       .lazy-dropdown-trigger {
-        padding: 0.2rem 0.5rem !important;
-        min-height: 28px !important;
-        height: 28px !important;
+        padding: 0.25rem 0.5rem !important;
+        min-height: 32px !important;
+        height: 32px !important;
 
         .lazy-dropdown-value {
           font-size: 12px !important;
@@ -606,7 +610,7 @@ p-progressBar {
         }
 
         .lazy-dropdown-icons .pi {
-          font-size: 10px !important;
+          font-size: 11px !important;
         }
       }
     }
