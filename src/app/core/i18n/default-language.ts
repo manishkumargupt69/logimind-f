@@ -272,6 +272,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "confirmDisconnectScanner": "Do you also want to disconnect the scanner device?",
         "disconnectScanner": "Disconnect Scanner",
         "imagePreview": "Image Preview",
+        "reviewAndSave": "Review & Save",
+        "reviewAndSubmit": "Review & Submit",
         "discardChanges": "Discard Changes",
         "discardChangesConfirm": "Are you sure you want to discard your edits and restore the original payload?",
         "unsavedChanges": "Unsaved Changes",
