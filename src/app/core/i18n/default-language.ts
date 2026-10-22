@@ -455,7 +455,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "workEngine": "Work Engine",
         "changeLogConfiguration": "Change Log Configuration",
         "basicInfo": "Basic Info",
-        "articleList": "Article List",
+        "articleList": "Articles",
         "goodsInfo": "Goods Info",
         "charges": "Charges",
         "instructions": "Instructions",
