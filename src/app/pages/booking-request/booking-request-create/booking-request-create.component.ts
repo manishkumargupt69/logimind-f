@@ -3605,11 +3605,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
   // File Upload Event Handlers
   onFilesChange(files: UploadedFile[]) {
-    const newFiles = files.filter(f => f && f.originalFile);
-    if (newFiles && newFiles.length) {
-      this.uploadedFiles = newFiles;
-      this.updateDocumentsArray();
-    }
+    const newFiles = (files || []).filter(f => f && f.originalFile);
+    this.uploadedFiles = newFiles;
+    this.updateDocumentsArray();
   }
 
   onFilePreview(file: UploadedFile) {
@@ -3621,21 +3619,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   }
 
   onFileDelete(fileId: string) {
-    // // Find the file in displayDocumentArray or uploadedFiles
-    // const doc = this.displayDocumentArray.find(d => d.id === fileId) || this.uploadedFiles.find(f => f.id === fileId);
-    // if (this.isEditMode && doc && doc.id) {
-    //   if (!this.documentsToDelete.includes(doc.id)) {
-    //     this.documentsToDelete.push(doc.id);
-    //   }
-    // }
-    // // Remove from displayDocumentArray if present
-    // this.displayDocumentArray = this.displayDocumentArray.filter(d => d.id !== fileId);
-    // // Remove from uploadedFiles if present
-    // this.uploadedFiles = this.uploadedFiles.filter(f => f.id !== fileId);
-    // // Update form array
-    // this.bookingForm.patchValue({ documents: [...this.displayDocumentArray] });
-    // // Only use this handler for deletion
-    // // Remove legacy/unused deletion logic
+    if (this.isEditMode) {
+      const doc = this.displayDocumentArray.find(d => d.id === fileId);
+      if (doc && doc.id) {
+        if (!this.documentsToDelete.includes(doc.id)) {
+          this.documentsToDelete.push(doc.id);
+        }
+      }
+      this.displayDocumentArray = this.displayDocumentArray.filter(d => d.id !== fileId);
+    }
+    this.uploadedFiles = this.uploadedFiles.filter(f => f.id !== fileId);
+    this.updateDocumentsArray();
   }
 
   private updateDocumentsArray() {

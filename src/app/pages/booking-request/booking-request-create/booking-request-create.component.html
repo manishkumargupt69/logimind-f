@@ -1605,13 +1605,6 @@
 
             <!-- Supporting Documents (merged into Charges) -->
             <div class="documents-section">
-              <div class="documents-header">
-                <div class="table-section-title">
-                  <i class="pi pi-paperclip"></i>
-                  <h4 class="m-0">{{ t('tabs.documents', 'Documents') }}</h4>
-                </div>
-              </div>
-
               <app-file-upload [config]="fileUploadConfig" [docType]="fromPage || 'BR'"
                 [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles"
                 (filesChange)="onFilesChange($event)" (filePreview)="onFilePreview($event)"
