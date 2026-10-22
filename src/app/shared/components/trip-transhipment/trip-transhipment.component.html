@@ -204,8 +204,8 @@
           <div class="font-bold text-lg p-2 bg-gray-50 border-b border-gray-200 text-gray-800 flex justify-between items-center">
             <span>Balance GHUs</span>
             <div class="flex items-center gap-3">
-              <span *ngIf="lastScannedGhu()" class="text-sm font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded">
-                {{ t('label.lastScanned', 'Last Scanned:') }} <span class="font-bold text-gray-800">{{ lastScannedGhu() }}</span>
+              <span *ngIf="scannerBuffer() || lastScannedGhu()" class="text-sm font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded">
+                {{ scannerBuffer() ? t('label.typing', 'Typing:') : t('label.lastScanned', 'Last Scanned:') }} <span class="font-bold text-gray-800">{{ scannerBuffer() || lastScannedGhu() }}</span>
               </span>
               <p-tag 
                 *ngIf="isScanningActive() || scannerStatus() !== 'Stopped'"
