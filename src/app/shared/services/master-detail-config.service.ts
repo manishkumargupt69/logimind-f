@@ -13,6 +13,10 @@ import {
   LANGUAGE_ENDPOINTS,
   PAYMENT_TERMS_ENDPOINTS,
   PREFIX_ENDPOINTS,
+  CUSTOMER_GROUP_ENDPOINTS,
+  HAPPAY_MASTER_ENDPOINTS,
+  CARRIER_ENDPOINTS,
+  ITEM_ENDPOINTS,
   APPLICATION_ENDPOINTS,
   QUICK_CODE_ENDPOINTS,
   ROLE_ENDPOINTS,
@@ -32,7 +36,8 @@ import {
   DAILY_FUEL_RATE_ENDPOINTS,
   TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS,
   PROBLEM_TYPE_ENDPOINTS,
-  LEDGER_CONFIG_ENDPOINTS
+  LEDGER_CONFIG_ENDPOINTS,
+  SLA_MASTER_ENDPOINTS
 } from '@/apiEndPoint';
 
 export interface MasterDetailConfig {
@@ -94,7 +99,7 @@ export class MasterDetailConfigService {
       }
     },
     'item': {
-      endpoint: 'item/details-item',
+      endpoint: ITEM_ENDPOINTS.GET_DETAIL,
       payload: {
         include: {
           oem: { select: { nameCode: true } },
@@ -672,6 +677,31 @@ export class MasterDetailConfigService {
           accountSubGroup: { select: { subGroupName: true } },
           documentType: { select: { codeValue: true } }
         },
+      }
+    },
+    'customerGroup': {
+      endpoint: CUSTOMER_GROUP_ENDPOINTS.GET_DETAIL,
+    },
+    'happay-master': {
+      endpoint: HAPPAY_MASTER_ENDPOINTS.DETAILS,
+    },
+    'slaMaster': {
+      endpoint: SLA_MASTER_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          KPI: { select: { codeValue: true } },
+          serviceLevel: { select: { codeValue: true } },
+          slaCategory: { select: { codeValue: true } }
+        }
+      }
+    },
+    'carrier': {
+      endpoint: CARRIER_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          carrierType: { select: { codeValue: true } },
+          vehicleType: { select: { vehicleType: true } }
+        }
       }
     }
   };
