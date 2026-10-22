@@ -96,12 +96,12 @@
       </div>
 
       <!-- Progress Bar -->
-      <div class="progress-section flex items-center justify-between gap-3">
+      <div class="progress-section flex items-center justify-between gap-2">
         <div class="flex-grow">
           <p-progressBar [value]="((currentStep - 1) / (totalSteps - 1) * 100 | number:'1.0-0')" [showValue]="false"
-            [style]="{ height: '6px' }"></p-progressBar>
+            [style]="{ height: '3px' }"></p-progressBar>
         </div>
-        <span class="text-xs font-bold text-blue-600 select-none">
+        <span class="text-xs font-bold text-blue-600 select-none" style="font-size: 11px;">
           {{ ((currentStep - 1) / (totalSteps - 1) * 100 | number:'1.0-0') }}%
         </span>
       </div>
@@ -778,10 +778,10 @@
                   class="p-button-outlined p-button-success" (click)="addArticle()"></button>
               </div> -->
 
-              <div class="tabular-section-header mb-4">
-                <div class="tabular-section-header__toggle">
-                  <i class="pi pi-box mr-2"></i>
-                  <h4 class="m-0">{{ t('label.articleDetails', 'Article Details') }}</h4>
+              <div class="tabular-section-header mb-2">
+                <div class="table-section-title">
+                  <i class="pi pi-box"></i>
+                  <h4 class="m-0">{{ t('label.article', 'Article') }}</h4>
                 </div>
                 <div *ngIf="!isReadOnly" class="tabular-section-header__actions">
                   <span *ngIf="ArticleArray.length > 0" class="excel-upload-bar__count mr-2">
@@ -934,7 +934,10 @@
           <div *ngIf="currentStep === 3 && isTabVisible('tab_goods_info')" class="step-panel">
             <div class="charges-section">
               <div class="charges-header">
-                <h4>{{ t('label.shipmentDetails', 'Shipment Details') }}</h4>
+                <div class="table-section-title">
+                  <i class="pi pi-truck"></i>
+                  <h4 class="m-0">{{ t('label.shipment', 'Shipment') }}</h4>
+                </div>
                 <div style="display: flex; gap: 10px; align-items: center;">
                   <button pButton type="button" [label]="t('buttons.printAllLabels', 'Print All Labels')" icon="pi pi-print"
                     class="p-button-secondary" (click)="openPrintAllLabelsDialog()" *ngIf="hasAnyGhuLabels()"></button>
@@ -1182,6 +1185,125 @@
                 </ng-template>
               </div>
             </div>
+
+            <!-- Separation Line between Shipment Details and Special Handling Instructions -->
+            <hr class="section-divider" />
+
+            <!-- Special Handling Instructions (merged into Goods Info) -->
+            <div class="charges-section">
+              <div class="charges-header">
+                <div class="table-section-title">
+                  <i class="pi pi-info-circle"></i>
+                  <h4 class="m-0">{{ t('label.instructions', 'Instructions') }}</h4>
+                </div>
+                <button pButton type="button" [label]="t('buttons.addInstruction', 'Add Instruction')" *ngIf="!isReadOnly" icon="pi pi-plus"
+                  class="p-button-success" (click)="addInstruction()"></button>
+              </div>
+
+              <!-- Inline Template -->
+              <ng-template #inlineInstructionRowTemplate>
+                <tr [formGroup]="tempInstructionForm" class="inline-edit-row">
+                  <td>
+                    <app-lazy-dropdown
+                      formControlName="instructionType"
+                      [endpoint]="instructionTypeLazyEndpoint"
+                      [payload]="instructionTypeLazyPayload"
+                      [optionLabel]="'codeValue'"
+                      [optionValue]="'codeValue'"
+                      [labelField]="'codeValue'"
+                      [selectedOptionData]="selectedInstructionTypeOption"
+                      [showClear]="!isReadOnly"
+                      [placeholder]="t('placeholder.selectInstructionType', 'Select Instruction Type')"
+                      (optionSelect)="onInstructionTypeOptionSelect($event)"
+                      class="w-full">
+                    </app-lazy-dropdown>
+                  </td>
+                  <td>
+                    <app-lazy-dropdown
+                      formControlName="instructionName"
+                      [endpoint]="instructionNameLazyEndpoint"
+                      [payload]="instructionNameLazyPayload"
+                      [optionLabel]="'name'"
+                      [optionValue]="'name'"
+                      [labelField]="'name'"
+                      [selectedOptionData]="selectedInstructionNameOption"
+                      [disabled]="isReadOnly"
+                      [showClear]="!isReadOnly"
+                      (onResponse)="onInstructionNameResponse($event)"
+                      [placeholder]="t('placeholder.selectInstructions', 'Select Instructions')"
+                      (optionSelect)="onInstructionNameOptionSelect($event)"
+                      class="w-full">
+                    </app-lazy-dropdown>
+                  </td>
+                  <td>
+                    <input pInputText formControlName="description" [placeholder]="t('placeholder.enterInstructionDescription', 'Enter Instruction Description')"
+                      class="w-full" />
+                  </td>
+                  <td alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column sft-td--action sft-td--frozen-right" style="position: sticky; right: 0; text-align: center; background-color: #ffffff; z-index: 10;">
+                    <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
+                      <button pButton type="button" icon="pi pi-check" class="p-button-rounded p-button-success p-button-text"
+                        (click)="saveInstruction()"></button>
+                      <button pButton type="button" icon="pi pi-times" class="p-button-rounded p-button-danger p-button-text"
+                        (click)="cancelInstructionEdit()"></button>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+
+              <!-- Instructions Table -->
+              <div *ngIf="instructionsArray.length > 0 || editingInstructionIndex !== null" class="charge-table">
+                <app-sortable-filter-table
+                  [data]="instructionsArray.controls"
+                  [columns]="instructionTableColumns"
+                  [cellTemplates]="{
+                    instructionType: instructionTypeTpl,
+                    instructionName: instructionNameTpl,
+                    description: instructionDescTpl
+                  }"
+                  [actionTemplate]="instructionActionTemplate"
+                  [actionHeader]="t('label.actions', 'Actions')"
+                  [frozenActionColumn]="true"
+                  [hasRowAction]="hasInstructionRowAction"
+                  [showActionColumn]="hasAnyInstructionActions()"
+                  [rowClass]="getInstructionRowClass"
+                  [rowEditTemplate]="inlineInstructionRowTemplate"
+                  [footerTemplate]="instructionFooterTemplate"
+                  [editingRowIndex]="editingInstructionIndex">
+                </app-sortable-filter-table>
+
+                <ng-template #instructionTypeTpl let-instruction>
+                  <span>{{ getInstructionTypeLabel(instruction?.get ? instruction.get('instructionType')?.value : instruction?.instructionType) }}</span>
+                </ng-template>
+
+                <ng-template #instructionNameTpl let-instruction>
+                  <span>{{ instruction?.get ? instruction.get('instructionName')?.value : instruction?.instructionName }}</span>
+                </ng-template>
+
+                <ng-template #instructionDescTpl let-instruction>
+                  <span>{{ instruction?.get ? instruction.get('description')?.value : instruction?.description }}</span>
+                </ng-template>
+
+                <ng-template #instructionActionTemplate let-instruction let-origIdx="origIdx">
+                  <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
+                    <button *ngIf="!(instruction?.get ? instruction.get('isAutoPopulated')?.value : instruction?.isAutoPopulated) && !isReadOnly" pButton type="button"
+                      icon="pi pi-pencil" class="p-button-rounded p-button-info p-button-text"
+                      (click)="editInstruction(origIdx)"></button>
+                    <button *ngIf="!(instruction?.get ? instruction.get('isAutoPopulated')?.value : instruction?.isAutoPopulated) && !isReadOnly && instructionsArray.length > 1" pButton type="button"
+                      icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text"
+                      (click)="removeInstruction(origIdx)"></button>
+                    <span *ngIf="instruction?.get ? instruction.get('isAutoPopulated')?.value : instruction?.isAutoPopulated" class="readonly-text">
+                      <i class="pi pi-lock"></i> {{ t('label.readOnly', 'Read-only') }}
+                    </span>
+                  </div>
+                </ng-template>
+
+                <ng-template #instructionFooterTemplate>
+                  <ng-container *ngIf="editingInstructionIndex === -1">
+                    <ng-container *ngTemplateOutlet="inlineInstructionRowTemplate"></ng-container>
+                  </ng-container>
+                </ng-template>
+              </div>
+            </div>
           </div>
 
           <!-- Step 4: Charges -->
@@ -1189,11 +1311,16 @@
           <div *ngIf="currentStep === 4 && isTabVisible('tab_charges')" class="step-panel">
             <div class="charges-section">
               <div class="charges-header">
-                <h4>{{ t('label.chargeDetails', 'Charge Details') }}</h4>
-                <button pButton type="button" *ngIf="!isReadOnly" [label]="t('buttons.refresh', 'Refresh Charge')" icon="pi pi-refresh"
-                  class="p-button-success" (click)="addChargetable()"></button>
-                <button pButton type="button" *ngIf="!isReadOnly" [label]="t('buttons.addCharge', 'Add Charge')" icon="pi pi-plus"
-                  class="p-button-success" (click)="addCharge()"></button>
+                <div class="table-section-title">
+                  <i class="pi pi-money-bill"></i>
+                  <h4 class="m-0">{{ t('label.charge', 'Charge') }}</h4>
+                </div>
+                <div class="header-action-buttons">
+                  <button pButton type="button" *ngIf="!isReadOnly" [label]="t('buttons.refresh', 'Refresh Charge')" icon="pi pi-refresh"
+                    class="p-button-success" (click)="addChargetable()"></button>
+                  <button pButton type="button" *ngIf="!isReadOnly" [label]="t('buttons.addCharge', 'Add Charge')" icon="pi pi-plus"
+                    class="p-button-success" (click)="addCharge()"></button>
+                </div>
               </div>
 
               <!-- Inline Template -->
@@ -1344,159 +1471,49 @@
 
               <!-- Charge Summary Section -->
               <div *ngIf="ChargeArray.length > 0" class="charge-summary-section">
-                <h5 class="summary-title">{{ t('label.chargeSummary', 'Charge Summary') }}</h5>
+                <h5 class="summary-title">
+                  <i class="pi pi-calculator text-xs text-blue-600"></i>
+                  {{ t('label.chargeSummary', 'Charge Summary') }}
+                </h5>
                 <div class="summary-grid">
                   <div class="summary-item">
-                    <span class="summary-label">{{ t('label.totalWeightTon', 'Total Weight (Ton):') }}</span>
+                    <span class="summary-label">{{ t('label.weightTon', 'Weight (Ton)') }}:</span>
                     <span class="summary-value">{{ getTotalWeightTonSummary() | number:'1.3-3' }}</span>
                   </div>
                   <div class="summary-item">
-                    <span class="summary-label">{{ t('label.totalDistanceKm', 'Total Distance (KM):') }}</span>
+                    <span class="summary-label">{{ t('label.distanceKm', 'Distance (KM)') }}:</span>
                     <span class="summary-value">{{ getTotalDistanceKmSummary() | number:'1.3-3' }}</span>
                   </div>
                   <div class="summary-item">
-                    <span class="summary-label">{{ t('label.totalVolumeCft', 'Total Volume (CFT):') }}</span>
+                    <span class="summary-label">{{ t('label.volumeCft', 'Volume (CFT)') }}:</span>
                     <span class="summary-value">{{ getTotalVolumeCftSummary() | number:'1.3-3' }}</span>
                   </div>
                   <div class="summary-item">
-                    <span class="summary-label">{{ t('label.totalChargeValue', 'Total Charge Value:') }}</span>
+                    <span class="summary-label">{{ t('label.chargeValue', 'Charge Value') }}:</span>
                     <span class="summary-value">{{ getTotalchargeValue() | number:'1.2-2' }}</span>
                   </div>
                   <div class="summary-item">
-                    <span class="summary-label">{{ t('label.totalTaxValue', 'Total Tax Value:') }}</span>
+                    <span class="summary-label">{{ t('label.taxValue', 'Tax Value') }}:</span>
                     <span class="summary-value">{{ getTotalTaxValue() | number:'1.2-2' }}</span>
                   </div>
                   <div class="summary-item total-item">
-                    <span class="summary-label">{{ t('label.totalAmountLabel', 'Total Amount:') }}</span>
+                    <span class="summary-label">{{ t('label.amount', 'Amount') }}:</span>
                     <span class="summary-value">{{ getTotalChargeAmount() | number:'1.3-3' }}</span>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- Step 5: Instructions -->
-          <!-- UPDATED: Added Tab Visibility Check -->
-          <div *ngIf="currentStep === 5 && isTabVisible('tab_instructions')" class="step-panel">
-            <div class="charges-section">
-              <div class="charges-header">
-                <h4>{{ t('label.specialHandlingInstructions', 'Special Handling Instructions') }}</h4>
-                <button pButton type="button" [label]="t('buttons.addInstruction', 'Add Instruction')" *ngIf="!isReadOnly" icon="pi pi-plus"
-                  class="p-button-success" (click)="addInstruction()"></button>
-              </div>
+            <!-- Separation Line between Charges and Invoice Details -->
+            <hr class="section-divider" />
 
-              <!-- Inline Template -->
-              <ng-template #inlineInstructionRowTemplate>
-                <tr [formGroup]="tempInstructionForm" class="inline-edit-row">
-                  <td>
-                    <app-lazy-dropdown
-                      formControlName="instructionType"
-                      [endpoint]="instructionTypeLazyEndpoint"
-                      [payload]="instructionTypeLazyPayload"
-                      [optionLabel]="'codeValue'"
-                      [optionValue]="'codeValue'"
-                      [labelField]="'codeValue'"
-                      [selectedOptionData]="selectedInstructionTypeOption"
-                      [showClear]="!isReadOnly"
-                      [placeholder]="t('placeholder.selectInstructionType', 'Select Instruction Type')"
-                      (optionSelect)="onInstructionTypeOptionSelect($event)"
-                      class="w-full">
-                    </app-lazy-dropdown>
-                  </td>
-                  <td>
-                    <app-lazy-dropdown
-                      formControlName="instructionName"
-                      [endpoint]="instructionNameLazyEndpoint"
-                      [payload]="instructionNameLazyPayload"
-                      [optionLabel]="'name'"
-                      [optionValue]="'name'"
-                      [labelField]="'name'"
-                      [selectedOptionData]="selectedInstructionNameOption"
-                      [disabled]="isReadOnly"
-                      [showClear]="!isReadOnly"
-                      (onResponse)="onInstructionNameResponse($event)"
-                      [placeholder]="t('placeholder.selectInstructions', 'Select Instructions')"
-                      (optionSelect)="onInstructionNameOptionSelect($event)"
-                      class="w-full">
-                    </app-lazy-dropdown>
-                  </td>
-                  <td>
-                    <input pInputText formControlName="description" [placeholder]="t('placeholder.enterInstructionDescription', 'Enter Instruction Description')"
-                      class="w-full" />
-                  </td>
-                  <td alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column sft-td--action sft-td--frozen-right" style="position: sticky; right: 0; text-align: center; background-color: #ffffff; z-index: 10;">
-                    <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
-                      <button pButton type="button" icon="pi pi-check" class="p-button-rounded p-button-success p-button-text"
-                        (click)="saveInstruction()"></button>
-                      <button pButton type="button" icon="pi pi-times" class="p-button-rounded p-button-danger p-button-text"
-                        (click)="cancelInstructionEdit()"></button>
-                    </div>
-                  </td>
-                </tr>
-              </ng-template>
-
-              <!-- Instructions Table -->
-              <div *ngIf="instructionsArray.length > 0 || editingInstructionIndex !== null" class="charge-table">
-                <app-sortable-filter-table
-                  [data]="instructionsArray.controls"
-                  [columns]="instructionTableColumns"
-                  [cellTemplates]="{
-                    instructionType: instructionTypeTpl,
-                    instructionName: instructionNameTpl,
-                    description: instructionDescTpl
-                  }"
-                  [actionTemplate]="instructionActionTemplate"
-                  [actionHeader]="t('label.actions', 'Actions')"
-                  [frozenActionColumn]="true"
-                  [hasRowAction]="hasInstructionRowAction"
-                  [showActionColumn]="hasAnyInstructionActions()"
-                  [rowClass]="getInstructionRowClass"
-                  [rowEditTemplate]="inlineInstructionRowTemplate"
-                  [footerTemplate]="instructionFooterTemplate"
-                  [editingRowIndex]="editingInstructionIndex">
-                </app-sortable-filter-table>
-
-                <ng-template #instructionTypeTpl let-instruction>
-                  <span>{{ getInstructionTypeLabel(instruction?.get ? instruction.get('instructionType')?.value : instruction?.instructionType) }}</span>
-                </ng-template>
-
-                <ng-template #instructionNameTpl let-instruction>
-                  <span>{{ instruction?.get ? instruction.get('instructionName')?.value : instruction?.instructionName }}</span>
-                </ng-template>
-
-                <ng-template #instructionDescTpl let-instruction>
-                  <span>{{ instruction?.get ? instruction.get('description')?.value : instruction?.description }}</span>
-                </ng-template>
-
-                <ng-template #instructionActionTemplate let-instruction let-origIdx="origIdx">
-                  <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
-                    <button *ngIf="!(instruction?.get ? instruction.get('isAutoPopulated')?.value : instruction?.isAutoPopulated) && !isReadOnly" pButton type="button"
-                      icon="pi pi-pencil" class="p-button-rounded p-button-info p-button-text"
-                      (click)="editInstruction(origIdx)"></button>
-                    <button *ngIf="!(instruction?.get ? instruction.get('isAutoPopulated')?.value : instruction?.isAutoPopulated) && !isReadOnly && instructionsArray.length > 1" pButton type="button"
-                      icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text"
-                      (click)="removeInstruction(origIdx)"></button>
-                    <span *ngIf="instruction?.get ? instruction.get('isAutoPopulated')?.value : instruction?.isAutoPopulated" class="readonly-text">
-                      <i class="pi pi-lock"></i> {{ t('label.readOnly', 'Read-only') }}
-                    </span>
-                  </div>
-                </ng-template>
-
-                <ng-template #instructionFooterTemplate>
-                  <ng-container *ngIf="editingInstructionIndex === -1">
-                    <ng-container *ngTemplateOutlet="inlineInstructionRowTemplate"></ng-container>
-                  </ng-container>
-                </ng-template>
-              </div>
-            </div>
-          </div>
-
-          <!-- Step 6: Invoice -->
-          <!-- UPDATED: Added Tab Visibility Check -->
-          <div *ngIf="currentStep === 6 && isTabVisible('tab_invoice')" class="step-panel">
+            <!-- Invoice Details (merged into Charges) -->
             <div class="invoice-section">
               <div class="invoice-header">
-                <h4>{{ t('label.invoiceDetails', 'Invoice Details') }}</h4>
+                <div class="table-section-title">
+                  <i class="pi pi-receipt"></i>
+                  <h4 class="m-0">{{ t('label.invoice', 'Invoice') }}</h4>
+                </div>
                 <button pButton type="button" [label]="t('buttons.addInvoice', 'Add Invoice')" *ngIf="!isReadOnly" icon="pi pi-plus"
                   class="p-button-success" (click)="addInvoice()"></button>
               </div>
@@ -1585,16 +1602,12 @@
                 </ng-template>
               </div>
             </div>
-          </div>
 
-          <!-- Step 7: Documents -->
-          <!-- UPDATED: Added Tab Visibility Check -->
-          <div *ngIf="currentStep === 7 && isTabVisible('tab_documents')" class="step-panel">
+            <!-- Separation Line between Invoice Details and Supporting Documents -->
+            <hr class="section-divider" />
+
+            <!-- Supporting Documents (merged into Charges) -->
             <div class="documents-section">
-              <div class="documents-header">
-                <h4>{{ t('label.uploadSupportingDocuments', 'Upload Supporting Documents') }}</h4>
-              </div>
-
               <app-file-upload [config]="fileUploadConfig" [docType]="fromPage || 'BR'"
                 [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles"
                 (filesChange)="onFilesChange($event)" (filePreview)="onFilePreview($event)"
@@ -1603,8 +1616,26 @@
             </div>
           </div>
 
-          <!-- Step 8: BR/CN -->
-          <div *ngIf="currentStep === brCnStepNumber && isTabVisible('tab_br_cn')" class="step-panel">
+          <!-- Step 5: Booking Execution Plan -->
+          <!-- Hidden when fromPage === 'CN' -->
+          <div *ngIf="showBookingExecutionPlanTab && currentStep === bookingExecutionPlanStepNumber && isTabVisible('tab_booking_execution')" class="step-panel">
+            <div class="service-jobs-section">
+              <p class="step-description">{{ t('tabs.bookingExecutionPlan', 'Booking Execution Plan') }}</p>
+              
+              <app-service-jobs-embedded
+                [bookingJobs]="bookingJobs"
+                [isConfirmed]="isBookingConfirmed"
+                [targetBookingId]="currentTargetBookingId"
+                (bookingJobsChange)="onBookingJobsUpdated($event)"
+                (navigateToStep)="goToStep($event)"
+                (refreshJobDetails)="onRefreshJobDetails()">
+              </app-service-jobs-embedded>
+            </div>
+          </div>
+
+          <!-- Step 6: BR/CN -->
+          <!-- Hidden when fromPage === 'CN' -->
+          <div *ngIf="showBrCnTab && currentStep === brCnStepNumber && isTabVisible('tab_br_cn')" class="step-panel">
             <div class="br-cn-section">
               <div class="br-cn-header">
                 <div>
@@ -1641,319 +1672,6 @@
             </div>
           </div>
 
-          <!-- Step 9: Booking Execution Plan -->
-          <!-- UPDATED: Hidden when fromPage === 'CN' -->
-          <div *ngIf="showBookingExecutionPlanTab && currentStep === bookingExecutionPlanStepNumber && isTabVisible('tab_booking_execution')" class="step-panel">
-            <div class="service-jobs-section">
-              <p class="step-description">{{ t('tabs.bookingExecutionPlan', 'Booking Execution Plan') }}</p>
-              
-              <app-service-jobs-embedded
-                [bookingJobs]="bookingJobs"
-                [isConfirmed]="isBookingConfirmed"
-                [targetBookingId]="currentTargetBookingId"
-                (bookingJobsChange)="onBookingJobsUpdated($event)"
-                (navigateToStep)="goToStep($event)"
-                (refreshJobDetails)="onRefreshJobDetails()">
-              </app-service-jobs-embedded>
-            </div>
-          </div>
-
-          <!-- Review & Submit -->
-          <div *ngIf="currentStep === reviewStepNumber" class="step-panel">
-            <!-- <h5 class="step-title">Review & Submit</h5> -->
-
-            <!-- Warning about incomplete form -->
-            <div *ngIf="!bookingForm.valid" class="warning-message">
-              <i class="pi pi-exclamation-triangle"></i>
-              <span>{{ t('errorMessages.reviewIncompleteWarning', "Warning: Some required fields are incomplete. You can still submit the form, but it's recommended to complete all fields.") }}</span>
-            </div>
-
-            <!-- Form completion status -->
-            <div class="completion-status">
-              <div class="completion-bar">
-                <div class="completion-fill" [style.width.%]="getFormCompletionStatus().percentage"></div>
-              </div>
-              <div class="completion-text">
-                {{ t('label.formCompletion', 'Form Completion') }}: {{ getFormCompletionStatus().completed }}/{{ getFormCompletionStatus().total }} {{ t('label.fields', 'fields') }}
-                ({{ getFormCompletionStatus().percentage }}%)
-              </div>
-            </div>
-
-            <div class="review-section">
-              <div class="review-summary">
-                <h4>{{ t('label.bookingRequestSummary', 'Booking Request Summary') }}</h4>
-
-                <!-- Basic Information Summary -->
-                <div class="summary-section">
-                  <h5 class="section-title">{{ t('group.basicInformation', 'Basic Information') }}</h5>
-                  <div class="summary-grid">
-                    <div class="summary-item">
-                      <span class="label">{{ t('label.customer', 'Customer') }}:</span>
-                      <span class="value">{{ bookingForm.get('customerName')?.value }}</span>
-                    </div>
-                    <div class="summary-item">
-                      <span class="label">{{ t('label.transportServiceType', 'Transport Service Type') }}:</span>
-                      <span class="value">{{ bookingServiceLabelMap().get(bookingForm.get('transportServiceTypeId')?.value) ?? getTransportServiceTypeLabel(bookingForm.get('transportServiceTypeId')?.value) }}</span>
-                    </div>
-                    <div class="summary-item">
-                      <span class="label">{{ t('label.origin', 'Origin') }}:</span>
-                      <span class="value">{{ bookingForm.get('consignorAddress')?.value }}</span>
-                    </div>
-                    <div class="summary-item">
-                      <span class="label">{{ t('label.pickupDate', 'Pickup Date') }}:</span>
-                      <span class="value">{{ bookingForm.get('pickupDateTime')?.value | date:'dd-M-yyyy' }}</span>
-                    </div>
-                    <div class="summary-item">
-                      <span class="label">{{ t('label.rdd', 'RDD') }}:</span>
-                      <span class="value">{{ bookingForm.get('rdd')?.value | date:'dd-M-yyyy' }}</span>
-                    </div>
-                    <div class="summary-item">
-                      <span class="label">{{ t('label.edd', 'EDD') }}:</span>
-                      <span class="value">{{ bookingForm.get('edd')?.value | date:'dd-M-yyyy' }}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Goods Information Summary -->
-                <div class="summary-section" *ngIf="shipmentDetailsArray.length > 0">
-                  <h5 class="section-title">{{ t('tabs.goodsInfo', 'Goods Info') }}</h5>
-                  <div class="table-summary">
-                    <div class="summary-stats">
-                      <div class="stat-item">
-                        <span class="stat-label">{{ t('label.totalWeightTon', 'Total Weight (Ton)') }}:</span>
-                        <span class="stat-value">{{ getTotalWeightTonSummary() | number:'1.3-3' }}</span>
-                      </div>
-                      <div class="stat-item">
-                        <span class="stat-label">{{ t('label.totalVolumeCft', 'Total Volume (CFT)') }}:</span>
-                        <span class="stat-value">{{ getTotalVolumeCftSummary() | number:'1.3-3' }}</span>
-                      </div>
-                      <div class="stat-item">
-                        <span class="stat-label">{{ t('label.totalValue', 'Total Value') }}:</span>
-                        <span class="stat-value">{{ getTotalGoodsValue() | currency:'INR' }}</span>
-                      </div>
-                    </div>
-                    <div class="table-preview">
-                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                        <h6 style="margin: 0;">{{ t('label.shipmentDetails', 'Shipment Details') }} ({{ shipmentDetailsArray.length }} {{ t('label.items', 'items') }})</h6>
-                        <button pButton type="button" [label]="t('buttons.printAllLabels', 'Print All Labels')" icon="pi pi-print"
-                          class="p-button-secondary p-button-sm" (click)="openPrintAllLabelsDialog()" *ngIf="hasAnyGhuLabels()"></button>
-                      </div>
-                      <div class="preview-table">
-                        <div class="preview-header">
-                          <span>{{ t('label.ghuTitle', 'Ghu') }}</span>
-                          <span>{{ t('label.qty', 'Qty') }}</span>
-                          <span>{{ t('label.weight', 'Weight') }}</span>
-                          <span>{{ t('label.qxlwxhTitle', 'Q x L x W x H') }}</span>
-                          <span>{{ t('label.serial', 'Serial') }}</span>
-                          <span>{{ t('label.contains', 'Contains') }}</span>
-                          <span>{{ t('label.goodsValue', 'Goods Value') }}</span>
-                          <span>{{ t('label.totalVol', 'Total Vol.') }}</span>
-                          <span>{{ t('label.ghuDescTitle', 'Ghu Description') }}</span>
-                          <span>{{ t('label.materialGroup', 'Material Group') }}</span>
-                          <span>{{ t('label.hsnCodeTitle', 'Hsn Code') }}</span>
-                          <span>{{ t('label.hazardous', 'Hazardous') }}</span>
-                        </div>
-                        <div class="preview-row" *ngFor="let shipment of shipmentDetailsArray.controls; let i = index"
-                          [class.even]="i % 2 === 0">
-                          <span>{{ shipment.get('ghuName')?.value || ghuLabelMap().get(shipment.get('ghuid')?.value) }}</span>
-                          <span>{{ shipment.get('quantity')?.value }}</span>
-                          <span>{{ shipment.get('weight')?.value }} kg</span>
-                          <span>{{ shipment.get('dimensions')?.value }}</span>
-                          <span style="display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
-                            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px;">{{ shipment.get('serialNo')?.value || '-' }}</span>
-                            <i *ngIf="shipment.get('labelSerials')?.value && shipment.get('labelSerials')?.value.length > 0" class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="openPrintAllLabelsDialog(shipment.value)" [pTooltip]="t('buttons.print', 'Print')"></i>
-                          </span>
-                          <span>{{ shipment.get('material')?.value?.nameCode || containsLabelMap().get(shipment.get('materialId')?.value) || shipment.get('materialId')?.value }}</span>
-                          <span>{{ shipment.get('goodsValue')?.value | currency:'INR' }}</span>
-                          <span>{{ shipment.get('totalVolume')?.value | number:'1.2-2' }} cft</span>
-                          <span>{{ shipment.get('ghuDescription')?.value }}</span>
-                          <span>{{ shipment.get('materialGroup')?.value }}</span>
-                          <span>{{ shipment.get('hsnCode')?.value }}</span>
-                          <span>{{ hazardousLabelMap().get(shipment.get('isHazardous')?.value) ?? '-' }}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Charges Summary -->
-                <div class="summary-section" *ngIf="ChargeArray.length > 0">
-                  <h5 class="section-title">{{ t('label.chargesAndAmounts', 'Charges & Amounts') }}</h5>
-                  <div class="table-summary">
-                    <div class="summary-stats">
-                      <div class="stat-item">
-                        <span class="stat-label">{{ t('label.totalCharges', 'Total Charges') }}:</span>
-                        <span class="stat-value">{{ ChargeArray.length }} items</span>
-                      </div>
-                      <div class="stat-item">
-                        <span class="stat-label">{{ t('label.totalChargeValue', 'Total Charge Value') }}:</span>
-                        <span class="stat-value">{{ getTotalchargeValue() | currency:'INR' }}</span>
-                      </div>
-                      <div class="stat-item">
-                        <span class="stat-label">{{ t('label.totalTaxValue', 'Total Tax Value') }}:</span>
-                        <span class="stat-value">{{ getTotalTaxValue() | currency:'INR' }}</span>
-                      </div>
-                      <div class="stat-item total-amount">
-                        <span class="stat-label">{{ t('label.totalAmount', 'Total Amount') }}:</span>
-                        <span class="stat-value">{{ getTotalChargeAmount() | currency:'INR' }}</span>
-                      </div>
-                    </div>
-                    <div class="table-preview">
-                      <h6>{{ t('label.chargeDetails', 'Charge Details') }}</h6>
-                      <div class="preview-table">
-                        <div class="preview-header">
-                          <span>{{ t('label.chargeType', 'Charge Type') }}</span>
-                          <span>{{ t('label.rate', 'Rate') }}</span>
-                          <span>{{ t('label.value', 'Value') }}</span>
-                        </div>
-                        <div class="preview-row" *ngFor="let charge of ChargeArray.controls; let i = index"
-                          [class.even]="i % 2 === 0">
-                          <span>{{ chargeTypeLabelMap().get(charge.get('chargeTypeId')?.value) ?? getChargeTypeLabel(charge.get('chargeTypeId')?.value) }}</span>
-                          <span>{{ charge.get('chargeRate')?.value }}</span>
-                          <span>{{ charge.get('chargeValue')?.value | currency:'INR' }}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Article Summary -->
-                <div class="summary-section" *ngIf="ArticleArray.length > 0">
-                  <h5 class="section-title">{{ t('label.articles', 'Articles') }}</h5>
-                  <div class="table-summary">
-                    <div class="summary-stats">
-                      <div class="stat-item">
-                        <span class="stat-label">{{ t('label.totalArticles', 'Total Articles') }}:</span>
-                        <span class="stat-value">{{ ArticleArray.length }} items</span>
-                      </div>
-                    </div>
-                    <div class="table-preview">
-                      <h6>{{ t('label.articleDetails', 'Article Details') }}</h6>
-                      <div class="preview-table">
-                        <div class="preview-header">
-                          <span>{{ t('label.articleCategory', 'Article Category') }}</span>
-                          <span>{{ t('label.articleName', 'Article Name') }}</span>
-                          <span>{{ t('label.articleLocation', 'Article Location') }}</span>
-                          <span>{{ t('label.packingRequired', 'Packing Required') }}</span>
-                          <span>{{ t('label.articleQty', 'Article Qty.') }}</span>
-                          <span>{{ t('label.unitPrice', 'Unit Price') }}</span>
-                          <span>{{ t('label.totalPrice', 'Total Price') }}</span>
-                        </div>
-                        <div class="preview-row" *ngFor="let article of ArticleArray.controls; let i = index"
-                          [class.even]="i % 2 === 0">
-                          <span>{{ article.get('categoryName')?.value }}</span>
-                          <span>{{ article.get('articleName')?.value }}</span>
-                          <span>{{ article.get('locationName')?.value }}</span>
-                          <span>{{ article.get('packingRequired')?.value?"Yes":"No"}}</span>
-                          <span>{{ article.get('quantity')?.value }}</span>
-                          <span>{{ article.get('unitPrice')?.value }}</span>
-                          <span>{{ article.get('totalPrice')?.value }}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Instructions Summary -->
-                <div class="summary-section" *ngIf="instructionsArray.length > 0">
-                  <h5 class="section-title">{{ t('label.specialInstructions', 'Special Instructions') }}</h5>
-                  <div class="table-summary">
-                    <div class="summary-stats">
-                      <div class="stat-item">
-                        <span class="stat-label">{{ t('label.totalInstructions', 'Total Instructions') }}:</span>
-                        <span class="stat-value">{{ instructionsArray.length }} items</span>
-                      </div>
-                    </div>
-                    <div class="table-preview">
-                      <h6>{{ t('label.instructionDetails', 'Instruction Details') }}</h6>
-                      <div class="preview-table">
-                        <div class="preview-header">
-                          <span>{{ t('label.type', 'Type') }}</span>
-                          <span>{{ t('label.name', 'Name') }}</span>
-                          <span>{{ t('label.description', 'Description') }}</span>
-                        </div>
-                        <div class="preview-row" *ngFor="let instruction of instructionsArray.controls; let i = index"
-                          [class.even]="i % 2 === 0">
-                          <span>{{ getInstructionTypeLabel(instruction.get('instructionType')?.value) }}</span>
-                          <span>{{ instruction.get('instructionName')?.value }}</span>
-                          <span>{{ instruction.get('description')?.value }}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Invoice Summary -->
-                <div class="summary-section" *ngIf="invoiceArray.length > 0">
-                  <h5 class="section-title">{{ t('label.invoices', 'Invoices') }}</h5>
-                  <div class="table-summary">
-                    <div class="summary-stats">
-                      <div class="stat-item">
-                        <span class="stat-label">{{ t('label.totalInvoices', 'Total Invoices') }}:</span>
-                        <span class="stat-value">{{ invoiceArray.length }} items</span>
-                      </div>
-                      <div class="stat-item">
-                        <span class="stat-label">{{ t('label.totalInvoiceValue', 'Total Invoice Value') }}:</span>
-                        <span class="stat-value">{{ getTotalInvoiceValue() | currency:'INR' }}</span>
-                      </div>
-                    </div>
-                    <div class="table-preview">
-                      <h6>{{ t('label.invoiceDetails', 'Invoice Details') }}</h6>
-                      <div class="preview-table">
-                        <div class="preview-header">
-                          <span>{{ t('label.invoiceNumberShort', 'Invoice #') }}</span>
-                          <span>{{ t('label.date', 'Date') }}</span>
-                          <span>{{ t('label.value', 'Value') }}</span>
-                          <span>{{ t('label.eWaybill', 'e-Waybill') }}</span>
-                        </div>
-                        <div class="preview-row" *ngFor="let invoice of invoiceArray.controls; let i = index"
-                          [class.even]="i % 2 === 0">
-                          <span>{{ invoice.get('invoiceNumber')?.value }}</span>
-                          <span>{{ invoice.get('invoiceDate')?.value | date:'dd-M-yyyy' }}</span>
-                          <span>{{ invoice.get('value')?.value | currency:'INR' }}</span>
-                          <span>{{ invoice.get('eWaybill')?.value }}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Documents Summary -->
-                <div class="summary-section" *ngIf="documentsArray.length > 0">
-                  <h5 class="section-title">{{ t('tabs.documents', 'Documents') }}</h5>
-                  <div class="table-summary">
-                    <div class="summary-stats">
-                      <div class="stat-item">
-                        <span class="stat-label">{{ t('label.totalDocuments', 'Total Documents') }}:</span>
-                        <span class="stat-value">{{ documentsArray.length }} items</span>
-                      </div>
-                    </div>
-                    <div class="table-preview">
-                      <h6>{{ t('label.documentDetails', 'Document Details') }}</h6>
-                      <div class="preview-table">
-                        <div class="preview-header">
-                          <span>{{ t('label.documentNumber', 'Document Number') }}</span>
-                          <span>{{ t('label.documentType', 'Document Type') }}</span>
-                          <span>{{ t('label.fileName', 'File Name') }}</span>
-                          <span>{{ t('label.description', 'Description') }}</span>
-                          <span>{{ t('label.uploadDate', 'Upload Date') }}</span>
-                        </div>
-                        <div class="preview-row" *ngFor="let document of documentsArray.controls; let i = index"
-                          [class.even]="i % 2 === 0">
-                          <span>{{ document.get('documentNumber')?.value }}</span>
-                          <span>{{ document.get('documentType')?.value }}</span>
-                          <span>{{ document.get('fileUpload')?.value?.name || (t('label.notAvailable', 'N/A')) }}</span>
-                          <span>{{ document.get('description')?.value || (t('label.notAvailable', 'N/A')) }}</span>
-                          <span>{{ document.get('createdAt')?.value | date:'dd-M-yyyy' }}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
         </form>
       </div>
     </p-card>
@@ -1963,13 +1681,13 @@
 <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions mt-8 flex justify-end gap-2">
     <div class="flex gap-2 flex-grow justify-start">
       <button pButton *ngIf="!isBookingSubmitted && !isReadOnly" type="button" [disabled]="bookingForm.invalid"
-        [label]="t('buttons.save', 'Save')" icon="pi pi-save" class="p-button p-button-primary" (click)="saveAsDraft()"></button>
+        [label]="t('buttons.save', 'Save')" icon="pi pi-save" class="p-button p-button-primary" (click)="openReviewForSave()"></button>
     </div>
 
     <div *ngIf="!isReadOnly" class="flex gap-2 justify-center flex-grow">
       <button pButton type="button" [label]="t('buttons.submit', 'Submit')" [disabled]="bookingForm.invalid" icon="pi pi-check"
         [class]="!bookingForm.valid ? 'p-button p-button-warning' : 'p-button p-button-success'"
-        (click)="onSubmit()"></button>
+        (click)="openReviewForSubmit()"></button>
     </div>
 
     <div *ngIf="isViewMode && !isBookingConfirmed" class="flex gap-2 justify-center flex-grow">
@@ -2018,6 +1736,332 @@
     <ng-template pTemplate="footer">
       <button pButton type="button" [label]="t('buttons.close', 'Close')" icon="pi pi-times"
         class="p-button p-button-secondary" (click)="showValidationErrorsDialog = false"></button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- Review & Submit Dialog -->
+  <p-dialog
+    [(visible)]="showReviewDialog"
+    [modal]="true"
+    [closable]="true"
+    [header]="reviewDialogAction === 'save' ? t('dialogs.reviewAndSave', 'Review & Save') : t('dialogs.reviewAndSubmit', 'Review & Submit')"
+    [style]="{width: '85vw', maxWidth: '1200px'}"
+    [contentStyle]="{'max-height': '75vh', 'overflow-y': 'auto'}"
+    [draggable]="true"
+    [resizable]="true"
+    [maximizable]="true"
+    styleClass="booking-review-dialog">
+    <div class="step-panel" style="padding: 0;">
+      <!-- Warning about incomplete form -->
+      <div *ngIf="!bookingForm.valid" class="warning-message">
+        <i class="pi pi-exclamation-triangle"></i>
+        <span>{{ t('errorMessages.reviewIncompleteWarning', "Warning: Some required fields are incomplete. You can still submit the form, but it's recommended to complete all fields.") }}</span>
+      </div>
+
+      <!-- Form completion status -->
+      <div class="completion-status">
+        <div class="completion-bar">
+          <div class="completion-fill" [style.width.%]="getFormCompletionStatus().percentage"></div>
+        </div>
+        <div class="completion-text">
+          {{ t('label.formCompletion', 'Form Completion') }}: {{ getFormCompletionStatus().completed }}/{{ getFormCompletionStatus().total }} {{ t('label.fields', 'fields') }}
+          ({{ getFormCompletionStatus().percentage }}%)
+        </div>
+      </div>
+
+      <div class="review-section">
+        <div class="review-summary">
+          <h4>{{ t('label.bookingRequestSummary', 'Booking Request Summary') }}</h4>
+
+          <!-- Basic Information Summary -->
+          <div class="summary-section">
+            <h5 class="section-title">{{ t('group.basicInformation', 'Basic Information') }}</h5>
+            <div class="summary-grid">
+              <div class="summary-item">
+                <span class="label">{{ t('label.customer', 'Customer') }}:</span>
+                <span class="value">{{ bookingForm.get('customerName')?.value }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="label">{{ t('label.transportServiceType', 'Transport Service Type') }}:</span>
+                <span class="value">{{ bookingServiceLabelMap().get(bookingForm.get('transportServiceTypeId')?.value) ?? getTransportServiceTypeLabel(bookingForm.get('transportServiceTypeId')?.value) }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="label">{{ t('label.origin', 'Origin') }}:</span>
+                <span class="value">{{ bookingForm.get('consignorAddress')?.value }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="label">{{ t('label.pickupDate', 'Pickup Date') }}:</span>
+                <span class="value">{{ bookingForm.get('pickupDateTime')?.value | date:'dd-M-yyyy' }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="label">{{ t('label.rdd', 'RDD') }}:</span>
+                <span class="value">{{ bookingForm.get('rdd')?.value | date:'dd-M-yyyy' }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="label">{{ t('label.edd', 'EDD') }}:</span>
+                <span class="value">{{ bookingForm.get('edd')?.value | date:'dd-M-yyyy' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Goods Information Summary -->
+          <div class="summary-section" *ngIf="shipmentDetailsArray.length > 0">
+            <h5 class="section-title">{{ t('tabs.goodsInfo', 'Goods Info') }}</h5>
+            <div class="table-summary">
+              <div class="summary-stats">
+                <div class="stat-item">
+                  <span class="stat-label">{{ t('label.totalWeightTon', 'Total Weight (Ton)') }}:</span>
+                  <span class="stat-value">{{ getTotalWeightTonSummary() | number:'1.3-3' }}</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">{{ t('label.totalVolumeCft', 'Total Volume (CFT)') }}:</span>
+                  <span class="stat-value">{{ getTotalVolumeCftSummary() | number:'1.3-3' }}</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">{{ t('label.totalValue', 'Total Value') }}:</span>
+                  <span class="stat-value">{{ getTotalGoodsValue() | currency:'INR' }}</span>
+                </div>
+              </div>
+              <div class="table-preview">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                  <h6 style="margin: 0;">{{ t('label.shipment', 'Shipment') }} ({{ shipmentDetailsArray.length }} {{ t('label.items', 'items') }})</h6>
+                  <button pButton type="button" [label]="t('buttons.printAllLabels', 'Print All Labels')" icon="pi pi-print"
+                    class="p-button-secondary p-button-sm" (click)="openPrintAllLabelsDialog()" *ngIf="hasAnyGhuLabels()"></button>
+                </div>
+                <div class="preview-table">
+                  <div class="preview-header">
+                    <span>{{ t('label.ghuTitle', 'Ghu') }}</span>
+                    <span>{{ t('label.qty', 'Qty') }}</span>
+                    <span>{{ t('label.weight', 'Weight') }}</span>
+                    <span>{{ t('label.qxlwxhTitle', 'Q x L x W x H') }}</span>
+                    <span>{{ t('label.serial', 'Serial') }}</span>
+                    <span>{{ t('label.contains', 'Contains') }}</span>
+                    <span>{{ t('label.goodsValue', 'Goods Value') }}</span>
+                    <span>{{ t('label.totalVol', 'Total Vol.') }}</span>
+                    <span>{{ t('label.ghuDescTitle', 'Ghu Description') }}</span>
+                    <span>{{ t('label.materialGroup', 'Material Group') }}</span>
+                    <span>{{ t('label.hsnCodeTitle', 'Hsn Code') }}</span>
+                    <span>{{ t('label.hazardous', 'Hazardous') }}</span>
+                  </div>
+                  <div class="preview-row" *ngFor="let shipment of shipmentDetailsArray.controls; let i = index"
+                    [class.even]="i % 2 === 0">
+                    <span>{{ shipment.get('ghuName')?.value || ghuLabelMap().get(shipment.get('ghuid')?.value) }}</span>
+                    <span>{{ shipment.get('quantity')?.value }}</span>
+                    <span>{{ shipment.get('weight')?.value }} kg</span>
+                    <span>{{ shipment.get('dimensions')?.value }}</span>
+                    <span style="display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
+                      <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px;">{{ shipment.get('serialNo')?.value || '-' }}</span>
+                      <i *ngIf="shipment.get('labelSerials')?.value && shipment.get('labelSerials')?.value.length > 0" class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="openPrintAllLabelsDialog(shipment.value)" [pTooltip]="t('buttons.print', 'Print')"></i>
+                    </span>
+                    <span>{{ shipment.get('material')?.value?.nameCode || containsLabelMap().get(shipment.get('materialId')?.value) || shipment.get('materialId')?.value }}</span>
+                    <span>{{ shipment.get('goodsValue')?.value | currency:'INR' }}</span>
+                    <span>{{ shipment.get('totalVolume')?.value | number:'1.2-2' }} cft</span>
+                    <span>{{ shipment.get('ghuDescription')?.value }}</span>
+                    <span>{{ shipment.get('materialGroup')?.value }}</span>
+                    <span>{{ shipment.get('hsnCode')?.value }}</span>
+                    <span>{{ hazardousLabelMap().get(shipment.get('isHazardous')?.value) ?? '-' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charges Summary -->
+          <div class="summary-section" *ngIf="ChargeArray.length > 0">
+            <h5 class="section-title">{{ t('label.chargesAndAmounts', 'Charges & Amounts') }}</h5>
+            <div class="table-summary">
+              <div class="summary-stats">
+                <div class="stat-item">
+                  <span class="stat-label">{{ t('label.totalCharges', 'Total Charges') }}:</span>
+                  <span class="stat-value">{{ ChargeArray.length }} items</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">{{ t('label.totalChargeValue', 'Total Charge Value') }}:</span>
+                  <span class="stat-value">{{ getTotalchargeValue() | currency:'INR' }}</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">{{ t('label.totalTaxValue', 'Total Tax Value') }}:</span>
+                  <span class="stat-value">{{ getTotalTaxValue() | currency:'INR' }}</span>
+                </div>
+                <div class="stat-item total-amount">
+                  <span class="stat-label">{{ t('label.totalAmount', 'Total Amount') }}:</span>
+                  <span class="stat-value">{{ getTotalChargeAmount() | currency:'INR' }}</span>
+                </div>
+              </div>
+              <div class="table-preview">
+                <h6>{{ t('label.charge', 'Charge') }}</h6>
+                <div class="preview-table">
+                  <div class="preview-header">
+                    <span>{{ t('label.chargeType', 'Charge Type') }}</span>
+                    <span>{{ t('label.rate', 'Rate') }}</span>
+                    <span>{{ t('label.value', 'Value') }}</span>
+                  </div>
+                  <div class="preview-row" *ngFor="let charge of ChargeArray.controls; let i = index"
+                    [class.even]="i % 2 === 0">
+                    <span>{{ chargeTypeLabelMap().get(charge.get('chargeTypeId')?.value) ?? getChargeTypeLabel(charge.get('chargeTypeId')?.value) }}</span>
+                    <span>{{ charge.get('chargeRate')?.value }}</span>
+                    <span>{{ charge.get('chargeValue')?.value | currency:'INR' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Article Summary -->
+          <div class="summary-section" *ngIf="ArticleArray.length > 0">
+            <h5 class="section-title">{{ t('label.articles', 'Articles') }}</h5>
+            <div class="table-summary">
+              <div class="summary-stats">
+                <div class="stat-item">
+                  <span class="stat-label">{{ t('label.totalArticles', 'Total Articles') }}:</span>
+                  <span class="stat-value">{{ ArticleArray.length }} items</span>
+                </div>
+              </div>
+              <div class="table-preview">
+                <h6>{{ t('label.article', 'Article') }}</h6>
+                <div class="preview-table">
+                  <div class="preview-header">
+                    <span>{{ t('label.articleCategory', 'Article Category') }}</span>
+                    <span>{{ t('label.articleName', 'Article Name') }}</span>
+                    <span>{{ t('label.articleLocation', 'Article Location') }}</span>
+                    <span>{{ t('label.packingRequired', 'Packing Required') }}</span>
+                    <span>{{ t('label.articleQty', 'Article Qty.') }}</span>
+                    <span>{{ t('label.unitPrice', 'Unit Price') }}</span>
+                    <span>{{ t('label.totalPrice', 'Total Price') }}</span>
+                  </div>
+                  <div class="preview-row" *ngFor="let article of ArticleArray.controls; let i = index"
+                    [class.even]="i % 2 === 0">
+                    <span>{{ article.get('categoryName')?.value }}</span>
+                    <span>{{ article.get('articleName')?.value }}</span>
+                    <span>{{ article.get('locationName')?.value }}</span>
+                    <span>{{ article.get('packingRequired')?.value?"Yes":"No"}}</span>
+                    <span>{{ article.get('quantity')?.value }}</span>
+                    <span>{{ article.get('unitPrice')?.value }}</span>
+                    <span>{{ article.get('totalPrice')?.value }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instructions Summary -->
+          <div class="summary-section" *ngIf="instructionsArray.length > 0">
+            <h5 class="section-title">{{ t('label.specialInstructions', 'Special Instructions') }}</h5>
+            <div class="table-summary">
+              <div class="summary-stats">
+                <div class="stat-item">
+                  <span class="stat-label">{{ t('label.totalInstructions', 'Total Instructions') }}:</span>
+                  <span class="stat-value">{{ instructionsArray.length }} items</span>
+                </div>
+              </div>
+              <div class="table-preview">
+                <h6>{{ t('label.instructions', 'Instructions') }}</h6>
+                <div class="preview-table">
+                  <div class="preview-header">
+                    <span>{{ t('label.type', 'Type') }}</span>
+                    <span>{{ t('label.name', 'Name') }}</span>
+                    <span>{{ t('label.description', 'Description') }}</span>
+                  </div>
+                  <div class="preview-row" *ngFor="let instruction of instructionsArray.controls; let i = index"
+                    [class.even]="i % 2 === 0">
+                    <span>{{ getInstructionTypeLabel(instruction.get('instructionType')?.value) }}</span>
+                    <span>{{ instruction.get('instructionName')?.value }}</span>
+                    <span>{{ instruction.get('description')?.value }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Invoice Summary -->
+          <div class="summary-section" *ngIf="invoiceArray.length > 0">
+            <h5 class="section-title">{{ t('label.invoices', 'Invoices') }}</h5>
+            <div class="table-summary">
+              <div class="summary-stats">
+                <div class="stat-item">
+                  <span class="stat-label">{{ t('label.totalInvoices', 'Total Invoices') }}:</span>
+                  <span class="stat-value">{{ invoiceArray.length }} items</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-label">{{ t('label.totalInvoiceValue', 'Total Invoice Value') }}:</span>
+                  <span class="stat-value">{{ getTotalInvoiceValue() | currency:'INR' }}</span>
+                </div>
+              </div>
+              <div class="table-preview">
+                <h6>{{ t('label.invoice', 'Invoice') }}</h6>
+                <div class="preview-table">
+                  <div class="preview-header">
+                    <span>{{ t('label.invoiceNumberShort', 'Invoice #') }}</span>
+                    <span>{{ t('label.date', 'Date') }}</span>
+                    <span>{{ t('label.value', 'Value') }}</span>
+                    <span>{{ t('label.eWaybill', 'e-Waybill') }}</span>
+                  </div>
+                  <div class="preview-row" *ngFor="let invoice of invoiceArray.controls; let i = index"
+                    [class.even]="i % 2 === 0">
+                    <span>{{ invoice.get('invoiceNumber')?.value }}</span>
+                    <span>{{ invoice.get('invoiceDate')?.value | date:'dd-M-yyyy' }}</span>
+                    <span>{{ invoice.get('value')?.value | currency:'INR' }}</span>
+                    <span>{{ invoice.get('eWaybill')?.value }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Documents Summary -->
+          <div class="summary-section" *ngIf="documentsArray.length > 0">
+            <h5 class="section-title">{{ t('tabs.documents', 'Documents') }}</h5>
+            <div class="table-summary">
+              <div class="summary-stats">
+                <div class="stat-item">
+                  <span class="stat-label">{{ t('label.totalDocuments', 'Total Documents') }}:</span>
+                  <span class="stat-value">{{ documentsArray.length }} items</span>
+                </div>
+              </div>
+              <div class="table-preview">
+                <h6>{{ t('label.documentDetails', 'Document Details') }}</h6>
+                <div class="preview-table">
+                  <div class="preview-header">
+                    <span>{{ t('label.documentNumber', 'Document Number') }}</span>
+                    <span>{{ t('label.documentType', 'Document Type') }}</span>
+                    <span>{{ t('label.fileName', 'File Name') }}</span>
+                    <span>{{ t('label.description', 'Description') }}</span>
+                    <span>{{ t('label.uploadDate', 'Upload Date') }}</span>
+                  </div>
+                  <div class="preview-row" *ngFor="let document of documentsArray.controls; let i = index"
+                    [class.even]="i % 2 === 0">
+                    <span>{{ document.get('documentNumber')?.value }}</span>
+                    <span>{{ document.get('documentType')?.value }}</span>
+                    <span>{{ document.get('fileUpload')?.value?.name || (t('label.notAvailable', 'N/A')) }}</span>
+                    <span>{{ document.get('description')?.value || (t('label.notAvailable', 'N/A')) }}</span>
+                    <span>{{ document.get('createdAt')?.value | date:'dd-M-yyyy' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <div class="flex justify-between items-center w-full">
+        <button pButton type="button" [label]="t('buttons.close', 'Close')" icon="pi pi-times"
+          class="p-button-secondary" (click)="showReviewDialog = false"></button>
+
+        <div class="flex gap-2">
+          <button *ngIf="reviewDialogAction === 'save'" pButton type="button"
+            [label]="t('buttons.save', 'Save')" icon="pi pi-save"
+            class="p-button-primary" [disabled]="bookingForm.invalid"
+            (click)="confirmSaveFromReview()"></button>
+
+          <button *ngIf="reviewDialogAction === 'submit'" pButton type="button"
+            [label]="t('buttons.submit', 'Submit')" icon="pi pi-check"
+            [class]="!bookingForm.valid ? 'p-button-warning' : 'p-button-success'"
+            [disabled]="bookingForm.invalid"
+            (click)="confirmSubmitFromReview()"></button>
+        </div>
+      </div>
     </ng-template>
   </p-dialog>
 
