@@ -11,8 +11,12 @@ import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { MasterDetailConfigService } from './services/master-detail-config.service';
 
-export const NEW_DYNAMIC_MASTERS: string[] = ['country', 'language', 'systemLevel', 'payment-terms', 'codeType', 'HSN Code', 'role', 'financialYear', 'state', 'city',
-  'vehicleDailyKilometer', 'stock-status', 'inventory-status', 'quickCode', 'item', 'stationary',
+export const NEW_DYNAMIC_MASTERS: string[] = ['country', 'language', 'systemLevel', 'payment-terms', 'codeType',
+  'HSN Code', 'role', 'financialYear', 'state', 'city', 'defaultComponent', 'department',
+  'vehicleDailyKilometer', 'stock-status', 'inventory-status', 'prefix', 'instruction',
+  'quickCode', 'item', 'stationary', 'ai-document-type', 'item', 'vehicle-type',
+  'account-head', 'account-group', 'account-sub-group', 'store', 'oda','fleetTraffic',
+  'dailyFuelRate','tripAdvanceBudgetMatrix','application','problem-type','ledgerConfig'
 ];
 
 @Component({
