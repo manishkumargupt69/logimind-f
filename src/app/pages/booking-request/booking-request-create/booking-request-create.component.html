@@ -1471,30 +1471,33 @@
 
               <!-- Charge Summary Section -->
               <div *ngIf="ChargeArray.length > 0" class="charge-summary-section">
-                <h5 class="summary-title">{{ t('label.chargeSummary', 'Charge Summary') }}</h5>
+                <h5 class="summary-title">
+                  <i class="pi pi-calculator text-xs text-blue-600"></i>
+                  {{ t('label.chargeSummary', 'Charge Summary') }}
+                </h5>
                 <div class="summary-grid">
                   <div class="summary-item">
-                    <span class="summary-label">{{ t('label.totalWeightTon', 'Total Weight (Ton):') }}</span>
+                    <span class="summary-label">{{ t('label.weightTon', 'Weight (Ton)') }}:</span>
                     <span class="summary-value">{{ getTotalWeightTonSummary() | number:'1.3-3' }}</span>
                   </div>
                   <div class="summary-item">
-                    <span class="summary-label">{{ t('label.totalDistanceKm', 'Total Distance (KM):') }}</span>
+                    <span class="summary-label">{{ t('label.distanceKm', 'Distance (KM)') }}:</span>
                     <span class="summary-value">{{ getTotalDistanceKmSummary() | number:'1.3-3' }}</span>
                   </div>
                   <div class="summary-item">
-                    <span class="summary-label">{{ t('label.totalVolumeCft', 'Total Volume (CFT):') }}</span>
+                    <span class="summary-label">{{ t('label.volumeCft', 'Volume (CFT)') }}:</span>
                     <span class="summary-value">{{ getTotalVolumeCftSummary() | number:'1.3-3' }}</span>
                   </div>
                   <div class="summary-item">
-                    <span class="summary-label">{{ t('label.totalChargeValue', 'Total Charge Value:') }}</span>
+                    <span class="summary-label">{{ t('label.chargeValue', 'Charge Value') }}:</span>
                     <span class="summary-value">{{ getTotalchargeValue() | number:'1.2-2' }}</span>
                   </div>
                   <div class="summary-item">
-                    <span class="summary-label">{{ t('label.totalTaxValue', 'Total Tax Value:') }}</span>
+                    <span class="summary-label">{{ t('label.taxValue', 'Tax Value') }}:</span>
                     <span class="summary-value">{{ getTotalTaxValue() | number:'1.2-2' }}</span>
                   </div>
                   <div class="summary-item total-item">
-                    <span class="summary-label">{{ t('label.totalAmountLabel', 'Total Amount:') }}</span>
+                    <span class="summary-label">{{ t('label.amount', 'Amount') }}:</span>
                     <span class="summary-value">{{ getTotalChargeAmount() | number:'1.3-3' }}</span>
                   </div>
                 </div>
