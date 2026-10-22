@@ -14,22 +14,26 @@ import { MessageService } from 'primeng/api';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
 
-// ── Tab definitions (all 9 stepper steps) ────────────────────────────────────
+// ── Tab definitions (synced with real tabs in booking page) ─────────────────
 export const BOOKING_FORM_TABS = [
-  { key: 'tab_basic_info',     label: 'Basic Info',             step: 1 },
-  { key: 'tab_article_list',   label: 'Article List',           step: 2 },
-  { key: 'tab_goods_info',     label: 'Goods Info',             step: 3 },
-  { key: 'tab_charges',        label: 'Charges',                step: 4 },
-  { key: 'tab_instructions',   label: 'Instructions',           step: 5 },
-  { key: 'tab_invoice',        label: 'Invoice',                step: 6 },
-  { key: 'tab_documents',      label: 'Documents',              step: 7 },
-  { key: 'tab_execution_plan', label: 'Booking Execution Plan', step: 8 },
-  { key: 'tab_review',         label: 'Review',                 step: 9 },
+  { key: 'tab_basic_info',        label: 'Basic Info',             step: 1 },
+  { key: 'tab_article_list',      label: 'Articles',               step: 2 },
+  { key: 'tab_goods_info',        label: 'Goods Info',             step: 3 },
+  { key: 'tab_charges',           label: 'Charges',                step: 4 },
+  { key: 'tab_booking_execution', label: 'Booking Execution Plan', step: 5 },
+  { key: 'tab_br_cn',             label: 'BR/CN',                  step: 6 },
 ];
+
+const TAB_LABEL_MAP: Record<string, string> = {
+  ...BOOKING_FORM_TABS.reduce((acc, t) => ({ ...acc, [t.key]: t.label }), {}),
+  tab_execution_plan: 'Booking Execution Plan', // legacy alias support
+};
 
 // ── Per-form tab label maps ────────────────────────────────────────────────────
 export const FORM_TAB_LABELS: Record<string, Record<string, string>> = {
-  BookingForm: BOOKING_FORM_TABS.reduce((acc, t) => ({ ...acc, [t.key]: t.label }), {}),
+  BookingForm: TAB_LABEL_MAP,
+  CN_Form:     TAB_LABEL_MAP,
+  GHUForm:     TAB_LABEL_MAP,
 };
 
 @Component({
@@ -119,9 +123,7 @@ export class ConfigFormComponent implements OnInit {
    * so the dropdown is never empty when the Tab Rules panel is open.
    */
   get targetTabOptions(): { label: string; value: string }[] {
-    const formName = this.configForm?.get('formName')?.value || 'BookingForm';
-    const tabs     = FORM_TAB_LABELS[formName] ?? FORM_TAB_LABELS['BookingForm'] ?? {};
-    return Object.keys(tabs).map(k => ({ label: tabs[k], value: k }));
+    return BOOKING_FORM_TABS.map(t => ({ label: t.label, value: t.key }));
   }
 
   // ── FormArray getters ─────────────────────────────────────────────────────
@@ -152,7 +154,7 @@ export class ConfigFormComponent implements OnInit {
     // Keep label maps in sync when formName changes
     this.configForm.get('formName')!.valueChanges.subscribe((name: string) => {
       this.fieldLabels = FORM_FIELD_LABELS[name] ?? {};
-      this.tabLabels   = FORM_TAB_LABELS[name]   ?? {};
+      this.tabLabels   = FORM_TAB_LABELS[name]   ?? FORM_TAB_LABELS['BookingForm'] ?? {};
     });
 
     // Keep activeConfigTab in sync with configType control

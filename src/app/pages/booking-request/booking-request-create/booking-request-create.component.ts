@@ -216,6 +216,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   brStatus: string | null = null;
   gcStatus: string | null = null;
   showValidationErrorsDialog = false;
+  showReviewDialog = false;
+  reviewDialogAction: 'save' | 'submit' = 'submit';
   hoursToAdd: number | null = null;
 
   articleTableColumns: SortableFilterColumn[] = [];
@@ -455,9 +457,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
 
   isTabVisible(tabKey: string): boolean {
-    // fromPage-driven visibility overrides
-    // if (tabKey === 'tab_goods_info' && this.fromPage === 'BR') return false;
-    // if (tabKey === 'tab_article_list' && this.fromPage === 'CN') return false;
+    if (tabKey === 'tab_br_cn' && this.fromPage?.toUpperCase() === 'CN') return false;
+    if (tabKey === 'tab_instructions') return false;
+    if (tabKey === 'tab_invoice') return false;
+    if (tabKey === 'tab_documents') return false;
+    if (tabKey === 'tab_review') return false;
 
     const tabConfigs = this.formConfigs.filter(
       c => c.configType === 'tab' && (c.tabKey === tabKey || c.key === tabKey)
@@ -615,19 +619,75 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   steps: StepItem[] = [];
 
   get showBookingExecutionPlanTab(): boolean {
-    return this.fromPage !== 'CN';
+    return this.fromPage?.toUpperCase() !== 'CN';
   }
 
-  get brCnStepNumber(): number {
-    return this.showBookingExecutionPlanTab ? this.bookingExecutionPlanStepNumber + 1 : 8;
+  get showBrCnTab(): boolean {
+    return this.fromPage?.toUpperCase() !== 'CN';
   }
 
   get bookingExecutionPlanStepNumber(): number {
-    return 8;
+    return 5;
+  }
+
+  get brCnStepNumber(): number {
+    return this.showBookingExecutionPlanTab ? 6 : 5;
   }
 
   get reviewStepNumber(): number {
     return this.brCnStepNumber + 1;
+  }
+
+  openReviewForSave(): void {
+    if (this.hasUnsavedRowEdit()) {
+      this.confirmationService.confirm({
+        message: this.t('dialogs.unsavedRowDataNavigateAway', 'Row data is not saved. Do you want to navigate away?'),
+        header: this.t('dialogs.unsavedChanges', 'Unsaved Changes'),
+        icon: 'pi pi-exclamation-triangle',
+        acceptLabel: this.t('buttons.yes', 'Yes'),
+        rejectLabel: this.t('buttons.no', 'No'),
+        accept: () => {
+          this.cancelAllActiveRowEdits();
+          this.reviewDialogAction = 'save';
+          this.showReviewDialog = true;
+          this.cdr.detectChanges();
+        }
+      });
+      return;
+    }
+    this.reviewDialogAction = 'save';
+    this.showReviewDialog = true;
+  }
+
+  openReviewForSubmit(): void {
+    if (this.hasUnsavedRowEdit()) {
+      this.confirmationService.confirm({
+        message: this.t('dialogs.unsavedRowDataNavigateAway', 'Row data is not saved. Do you want to navigate away?'),
+        header: this.t('dialogs.unsavedChanges', 'Unsaved Changes'),
+        icon: 'pi pi-exclamation-triangle',
+        acceptLabel: this.t('buttons.yes', 'Yes'),
+        rejectLabel: this.t('buttons.no', 'No'),
+        accept: () => {
+          this.cancelAllActiveRowEdits();
+          this.reviewDialogAction = 'submit';
+          this.showReviewDialog = true;
+          this.cdr.detectChanges();
+        }
+      });
+      return;
+    }
+    this.reviewDialogAction = 'submit';
+    this.showReviewDialog = true;
+  }
+
+  confirmSaveFromReview(): void {
+    this.showReviewDialog = false;
+    this.saveAsDraft();
+  }
+
+  confirmSubmitFromReview(): void {
+    this.showReviewDialog = false;
+    this.onSubmit();
   }
 
   get relatedBrCnListTitle(): string {
@@ -661,20 +721,18 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   private rebuildSteps(): void {
     const steps: StepItem[] = [
       { label: this.t('tabs.basicInfo', 'Basic Info'), command: () => this.goToStep(1), tabKey: 'tab_basic_info' },
-      { label: this.t('tabs.articleList', 'Article List'), command: () => this.goToStep(2), tabKey: 'tab_article_list' },
+      { label: this.t('tabs.articleList', 'Articles'), command: () => this.goToStep(2), tabKey: 'tab_article_list' },
       { label: this.t('tabs.goodsInfo', 'Goods Info'), command: () => this.goToStep(3), tabKey: 'tab_goods_info' },
-      { label: this.t('tabs.charges', 'Charges'), command: () => this.goToStep(4), tabKey: 'tab_charges' },
-      { label: this.t('tabs.instructions', 'Instructions'), command: () => this.goToStep(5), tabKey: 'tab_instructions' },
-      { label: this.t('tabs.invoice', 'Invoice'), command: () => this.goToStep(6), tabKey: 'tab_invoice' },
-      { label: this.t('tabs.documents', 'Documents'), command: () => this.goToStep(7), tabKey: 'tab_documents' }
+      { label: this.t('tabs.charges', 'Charges'), command: () => this.goToStep(4), tabKey: 'tab_charges' }
     ];
 
     if (this.showBookingExecutionPlanTab) {
       steps.push({ label: this.t('tabs.bookingExecutionPlan', 'Booking Execution Plan'), command: () => this.goToStep(this.bookingExecutionPlanStepNumber), tabKey: 'tab_booking_execution' });
     }
 
-    steps.push({ label: this.t('tabs.brCn', 'BR/CN'), command: () => this.goToStep(this.brCnStepNumber), tabKey: 'tab_br_cn' });
-    steps.push({ label: this.t('tabs.review', 'Review'), command: () => this.goToStep(this.reviewStepNumber), tabKey: 'tab_review' });
+    if (this.showBrCnTab) {
+      steps.push({ label: this.t('tabs.brCn', 'BR/CN'), command: () => this.goToStep(this.brCnStepNumber), tabKey: 'tab_br_cn' });
+    }
 
     this.steps = steps;
     this.totalSteps = steps.length;
@@ -3547,11 +3605,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
   // File Upload Event Handlers
   onFilesChange(files: UploadedFile[]) {
-    const newFiles = files.filter(f => f && f.originalFile);
-    if (newFiles && newFiles.length) {
-      this.uploadedFiles = newFiles;
-      this.updateDocumentsArray();
-    }
+    const newFiles = (files || []).filter(f => f && f.originalFile);
+    this.uploadedFiles = newFiles;
+    this.updateDocumentsArray();
   }
 
   onFilePreview(file: UploadedFile) {
@@ -3563,21 +3619,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   }
 
   onFileDelete(fileId: string) {
-    // // Find the file in displayDocumentArray or uploadedFiles
-    // const doc = this.displayDocumentArray.find(d => d.id === fileId) || this.uploadedFiles.find(f => f.id === fileId);
-    // if (this.isEditMode && doc && doc.id) {
-    //   if (!this.documentsToDelete.includes(doc.id)) {
-    //     this.documentsToDelete.push(doc.id);
-    //   }
-    // }
-    // // Remove from displayDocumentArray if present
-    // this.displayDocumentArray = this.displayDocumentArray.filter(d => d.id !== fileId);
-    // // Remove from uploadedFiles if present
-    // this.uploadedFiles = this.uploadedFiles.filter(f => f.id !== fileId);
-    // // Update form array
-    // this.bookingForm.patchValue({ documents: [...this.displayDocumentArray] });
-    // // Only use this handler for deletion
-    // // Remove legacy/unused deletion logic
+    if (this.isEditMode) {
+      const doc = this.displayDocumentArray.find(d => d.id === fileId);
+      if (doc && doc.id) {
+        if (!this.documentsToDelete.includes(doc.id)) {
+          this.documentsToDelete.push(doc.id);
+        }
+      }
+      this.displayDocumentArray = this.displayDocumentArray.filter(d => d.id !== fileId);
+    }
+    this.uploadedFiles = this.uploadedFiles.filter(f => f.id !== fileId);
+    this.updateDocumentsArray();
   }
 
   private updateDocumentsArray() {
@@ -4994,13 +5046,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   private getStepFields(step: number): string[] {
     const stepFields: { [key: number]: string[] } = {
       1: ['bookingRequestId', 'customerPRRef', 'gcDate', 'gcTypeId', 'brDateTime', 'customerName', 'customerCode', 'customerId', 'transportServiceTypeId', 'transportSubService', 'vehicleTypeId', 'BookingService', 'consignorId', 'consignorCode', 'consignorName', 'consignorAddress', 'consigneeId', 'consigneeName', 'consigneeCode', 'consigneeEmail', 'consigneeMobile', 'consigneeAddress', 'customerContractId', 'edd', 'dropByConsignor', 'pickupByConsignee', 'rdd', 'riskCoverId', 'pickupDateTime', 'isHazardous', 'isContracted', 'isWalkinCustomer', 'riskCoverAmount', 'loadWeight', 'loadWeightUom', 'remarks', 'BookingService', 'servingBranchId', 'deliveryBranchId', 'bookingBranchId'],
-      2: ['shipmentDetails'], // Goods info - handled through array
-      3: ['Charge'], // Charges - handled through array
-      4: ['instructions'], // Instructions - handled through array
-      5: ['invoice'], // Invoice - handled through array
-      6: ['documents'], // Documents - handled through array
-      7: [], // Service Jobs - no form validation needed
-      8: [] // Review step
+      2: [], // Article List
+      3: ['shipmentDetails', 'instructions'], // Goods info and instructions
+      4: ['Charge', 'invoice', 'documents'], // Charges, invoice, documents
+      5: [], // Booking Execution Plan
+      6: [] // BR/CN
     };
     return stepFields[step] || [];
   }
