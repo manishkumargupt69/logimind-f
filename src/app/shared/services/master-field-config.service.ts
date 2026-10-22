@@ -13816,13 +13816,11 @@ export class MasterFieldConfigService {
                   validations: {
                     required: false,
                     min: 0,
-                    max: 100,
                     pattern: '^\\d*(\\.\\d+)?$'
                   },
                   errorMessages: {
                     required: 'Target is required',
                     min: 'Target must be at least 0',
-                    max: 'Target cannot exceed 100',
                     pattern: 'Target must be a valid number'
                   }
                 },

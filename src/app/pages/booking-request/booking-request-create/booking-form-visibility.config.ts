@@ -117,10 +117,6 @@ export const BOOKING_FORM_TAB_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'tab_article_list',   configType: 'tab', visible: true },
   { key: 'tab_goods_info',     configType: 'tab', visible: true },
   { key: 'tab_charges',        configType: 'tab', visible: true },
-  { key: 'tab_instructions',   configType: 'tab', visible: true },
-  { key: 'tab_invoice',        configType: 'tab', visible: true },
-  { key: 'tab_documents',      configType: 'tab', visible: true },
-  { key: 'tab_br_cn',          configType: 'tab', visible: true },
   { key: 'tab_booking_execution', configType: 'tab', visible: true },
-  { key: 'tab_review',         configType: 'tab', visible: true },
+  { key: 'tab_br_cn',          configType: 'tab', visible: true },
 ];

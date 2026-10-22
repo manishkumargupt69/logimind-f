@@ -270,7 +270,7 @@ export const appConfig: ApplicationConfig = {
         provideAnimationsAsync(),
         providePrimeNG({
             ripple: true,
-            inputStyle: 'outlined',
+            inputStyle: 'filled',
             theme: { preset: MyPreset, options: { darkModeSelector: '.app-dark' } },
             zIndex: {
                 modal: 1100,
