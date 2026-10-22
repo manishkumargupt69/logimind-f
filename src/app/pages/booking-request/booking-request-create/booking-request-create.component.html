@@ -964,11 +964,25 @@
                           class="w-full">
                         </app-lazy-dropdown>
                       </td>
+                      <td>
+                        <app-lazy-dropdown
+                          formControlName="materialId"
+                          [endpoint]="materialLazyEndpoint"
+                          [payload]="materialLazyPayload"
+                          [optionLabel]="'nameCode'"
+                          [optionValue]="'id'"
+                          [labelField]="'nameCode'"
+                          [selectedOptionData]="selectedMaterialOption"
+                          [placeholder]="t('placeholder.selectContains', 'Select Contains')"
+                          (optionSelect)="onMaterialOptionSelect($event)"
+                          class="w-full">
+                        </app-lazy-dropdown>
+                      </td>
                       <td style="width: 70px; min-width: 70px;">
                         <input pInputText type="number" formControlName="quantity" [placeholder]="t('placeholder.enterQuantity', 'Enter Quantity')"
                           class="w-full" min="1" step="1" (keypress)="preventDecimal($event)" (input)="onQtyWeightchange();" />
                       </td>
-                      <td>
+                      <td style="width: 95px; min-width: 95px;">
                         <app-lazy-dropdown [endpoint]="uomLazyEndpoint" [payload]="uomWeightLazyPayload" formControlName="weightUom"
                           [placeholder]="t('placeholder.selectWeightUom', 'Select Weight UOM')" class="w-full"
                           optionLabel="label" optionValue="value" [responseTransform]="uomResponseTransform">
@@ -978,7 +992,7 @@
                         <input pInputText type="number" formControlName="weight" [placeholder]="t('placeholder.enterWeight', 'Enter Weight')" class="w-full"
                           step="0.001" (input)="limitDecimalPlaces($event, 3); onQtyWeightchange()" />
                       </td>
-                      <td>
+                      <td style="width: 95px; min-width: 95px;">
                         <app-lazy-dropdown [endpoint]="uomLazyEndpoint" [payload]="uomVolumeLazyPayload" formControlName="volumeUom"
                           [placeholder]="t('placeholder.selectVolumeUom', 'Select Volume UOM')" class="w-full"
                           optionLabel="label" optionValue="value" [responseTransform]="uomResponseTransform">
@@ -999,26 +1013,10 @@
                         </div>
                       </td>
                       <td>
-                        <div
-                          class="serial-trigger-field"
-                          (click)="openSerialDialog()"
-                          [class.serial-trigger-field--filled]="currentGhuSerials.length > 0"
-                          [class.serial-trigger-field--error]="
-                            tempShipmentForm.get('serialNo')?.invalid &&
-                            tempShipmentForm.get('serialNo')?.touched
-                          ">
-                          <span class="serial-trigger-field__text">
-                            <ng-container *ngIf="currentGhuSerials.length === 0">
-                              Click to enter serials
-                            </ng-container>
-                            <ng-container *ngIf="currentGhuSerials.length > 0 && currentGhuSerials.length === serialDialogQty">
-                              {{ currentGhuSerials.length }} serials entered ✓
-                            </ng-container>
-                          </span>
-                        </div>
-
+                        <input pInputText type="number" formControlName="goodsValue" [placeholder]="t('placeholder.enterValue', 'Enter Value')"
+                          class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3)" />
                       </td>
-                      <td>
+                      <td style="width: 130px; min-width: 120px;">
                         <div
                           class="serial-trigger-field"
                           (click)="openGhuLabelsDialog()"
@@ -1037,23 +1035,24 @@
                           </span>
                         </div>
                       </td>
-                      <td>
-                        <app-lazy-dropdown
-                          formControlName="materialId"
-                          [endpoint]="materialLazyEndpoint"
-                          [payload]="materialLazyPayload"
-                          [optionLabel]="'nameCode'"
-                          [optionValue]="'id'"
-                          [labelField]="'nameCode'"
-                          [selectedOptionData]="selectedMaterialOption"
-                          [placeholder]="t('placeholder.selectContains', 'Select Contains')"
-                          (optionSelect)="onMaterialOptionSelect($event)"
-                          class="w-full">
-                        </app-lazy-dropdown>
-                      </td>
-                      <td>
-                        <input pInputText type="number" formControlName="goodsValue" [placeholder]="t('placeholder.enterValue', 'Enter Value')"
-                          class="w-full" step="0.001" (input)="limitDecimalPlaces($event, 3)" />
+                      <td style="width: 105px; min-width: 100px;">
+                        <div
+                          class="serial-trigger-field"
+                          (click)="openSerialDialog()"
+                          [class.serial-trigger-field--filled]="currentGhuSerials.length > 0"
+                          [class.serial-trigger-field--error]="
+                            tempShipmentForm.get('serialNo')?.invalid &&
+                            tempShipmentForm.get('serialNo')?.touched
+                          ">
+                          <span class="serial-trigger-field__text">
+                            <ng-container *ngIf="currentGhuSerials.length === 0">
+                              Click to enter serials
+                            </ng-container>
+                            <ng-container *ngIf="currentGhuSerials.length > 0 && currentGhuSerials.length === serialDialogQty">
+                              {{ currentGhuSerials.length }} serials entered ✓
+                            </ng-container>
+                          </span>
+                        </div>
                       </td>
                       <td style="width: 80px; min-width: 80px;">
                         <input pInputText type="number" [readonly]="true" formControlName="totalWeight"
