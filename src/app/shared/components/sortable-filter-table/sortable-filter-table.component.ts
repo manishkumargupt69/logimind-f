@@ -1,6 +1,6 @@
 import {
   Component, Input, Output, EventEmitter, TemplateRef, inject, OnChanges, OnInit, AfterViewInit,
-  SimpleChanges, ChangeDetectionStrategy, ViewChild,
+  DoCheck, SimpleChanges, ChangeDetectionStrategy, ViewChild,
   ElementRef, DestroyRef, NgZone, signal, computed, ChangeDetectorRef
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -68,7 +68,7 @@ export interface ProcessedRow {
   templateUrl: './sortable-filter-table.component.html',
   styleUrl: './sortable-filter-table.component.scss'
 })
-export class SortableFilterTableComponent implements OnChanges, OnInit, AfterViewInit {
+export class SortableFilterTableComponent implements OnChanges, OnInit, AfterViewInit, DoCheck {
   private readonly translationService = inject(TranslationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly ngZone = inject(NgZone);
@@ -118,6 +118,33 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
    * Has no effect when `actionTemplate` is null.
    */
   @Input() frozenActionColumn = false;
+  @Input() actionColumnWidth: string = 'auto';
+  @Input() showActionColumn: boolean = true;
+  @Input() hasRowAction?: (row: any, origIdx: number) => boolean;
+
+  get isActionColumnVisible(): boolean {
+    if (!this.actionTemplate || !this.showActionColumn) {
+      return false;
+    }
+    // If inline add or edit is active, action buttons (Save / Cancel) are present
+    if (this.editingRowIndex !== null && this.editingRowIndex !== undefined) {
+      return true;
+    }
+    // If row-level predicate is provided, check if at least one row has an action
+    if (this.hasRowAction) {
+      const rows = this.data;
+      if (!rows || rows.length === 0) {
+        return false;
+      }
+      return rows.some((row, idx) => this.hasRowAction!(row, idx));
+    }
+    return true;
+  }
+
+  @Input() footerTemplate: TemplateRef<any> | null = null;
+  @Input() rowEditTemplate: TemplateRef<{ $implicit: any; origIdx: number; rowIndex: number; isLast?: boolean; isFirst?: boolean }> | null = null;
+  @Input() editingRowIndex: number | null = null;
+  @Input() rowClass?: (row: any, origIdx: number) => string | { [key: string]: boolean } | null;
 
   @Input() headerCheckboxState: boolean = false;
   @Input() headerCheckboxDisabled: boolean = false;
@@ -269,28 +296,58 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
     });
   }
 
+  recomputeData(): void {
+    const sourceData = Array.isArray(this.data) ? this.data : [];
+    const columnDefinitions = Array.isArray(this.columns) ? this.columns : [];
+    const keyToIndexMap = new Map<string, number>(columnDefinitions.map((col, index) => [col.key, index]));
+    const precomputedMatrix = sourceData.map(rowData =>
+      columnDefinitions.map(column => this.rawDisplayValue(column, rowData))
+    );
+
+    this._columnKeyToIndexMap.set(keyToIndexMap);
+    this._displayValueMatrix.set(precomputedMatrix);
+    this._data.set(sourceData);
+    this._columns.set(columnDefinitions);
+
+    // Re-apply scroll height after Angular renders the new rows
+    this.ngZone.runOutsideAngular(() =>
+      requestAnimationFrame(() => this.applyScrollHeight())
+    );
+  }
+
+  refresh(): void {
+    this.recomputeData();
+  }
+
+  getRowClass(row: any, origIdx: number): any {
+    const classes: any = {};
+    if (this.rowClickable) {
+      classes['cursor-pointer hover:bg-gray-50 transition-colors'] = true;
+    }
+    if (this.rowClass) {
+      const custom = this.rowClass(row, origIdx);
+      if (typeof custom === 'string') {
+        classes[custom] = true;
+      } else if (custom && typeof custom === 'object') {
+        Object.assign(classes, custom);
+      }
+    }
+    return classes;
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['rows'] && changes['rows'].currentValue) {
       this._pageSize.set(changes['rows'].currentValue);
     }
-    if (changes['data'] || changes['columns']) {
+    if (changes['data'] || changes['columns'] || changes['editingRowIndex']) {
       this._firstRowIndex.set(0);
-      const sourceData = Array.isArray(this.data) ? this.data : [];
-      const columnDefinitions = Array.isArray(this.columns) ? this.columns : [];
-      const keyToIndexMap = new Map<string, number>(columnDefinitions.map((col, index) => [col.key, index]));
-      const precomputedMatrix = sourceData.map(rowData =>
-        columnDefinitions.map(column => this.rawDisplayValue(column, rowData))
-      );
+      this.recomputeData();
+    }
+  }
 
-      this._columnKeyToIndexMap.set(keyToIndexMap);
-      this._displayValueMatrix.set(precomputedMatrix);
-      this._data.set(sourceData);
-      this._columns.set(columnDefinitions);
-
-      // Re-apply scroll height after Angular renders the new rows
-      this.ngZone.runOutsideAngular(() =>
-        requestAnimationFrame(() => this.applyScrollHeight())
-      );
+  ngDoCheck(): void {
+    if (Array.isArray(this.data) && this.data.length !== this._data().length) {
+      this.recomputeData();
     }
   }
 
@@ -543,7 +600,7 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   }
 
   getEmptyColspan(): number {
-    return (this.columns?.length ?? 0) + (this.actionTemplate ? 1 : 0);
+    return (this.columns?.length ?? 0) + (this.isActionColumnVisible ? 1 : 0);
   }
 
   async exportToExcel(): Promise<void> {

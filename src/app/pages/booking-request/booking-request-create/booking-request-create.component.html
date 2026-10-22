@@ -863,7 +863,7 @@
                     <input pInputText type="number" formControlName="totalPrice" [placeholder]="t('placeholder.totalPrice', 'Total Price')"
                       class="w-full readonly-field" readonly step="0.001" />
                   </td>
-                  <td alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column" style="min-width: 120px; width: 120px; text-align: center;">
+                  <td alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column sft-td--action sft-td--frozen-right" style="position: sticky; right: 0; text-align: center; background-color: #ffffff; z-index: 10;">
                     <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
                       <button pButton type="button" icon="pi pi-check" class="p-button-rounded p-button-success p-button-text"
                         (click)="saveArticle()"></button>
@@ -876,50 +876,55 @@
 
               <!-- Article Table -->
               <div *ngIf="ArticleArray.length > 0 || editingArticleIndex !== null" class="charge-table">
-                <p-table [value]="ArticleArray.controls" [scrollable]="true" scrollHeight="400px" styleClass="p-datatable-sm p-datatable-gridlines goods-info-table">
-                  <ng-template pTemplate="header">
-                    <tr>
-                      <th style="width: 60px; min-width: 60px; text-align: center;">Sl. No.</th>
-                      <th style="min-width: 160px;">{{ t('label.articleCategory', 'Article Category') }} <span class="required">*</span></th>
-                      <th style="min-width: 160px;">{{ t('label.articleName', 'Article Name') }} <span class="required">*</span></th>
-                      <th style="min-width: 160px;">{{ t('label.articleLocation', 'Article Location') }} <span class="required">*</span></th>
-                      <th style="width: 110px; min-width: 110px; text-align: center;">{{ t('label.packingRequired', 'Packing Required') }}</th>
-                      <th style="width: 90px; min-width: 90px;">{{ t('label.totalQty', 'Total Qty') }} <span class="required">*</span></th>
-                      <th style="min-width: 110px;">{{ t('label.unitPrice', 'Unit Price') }}</th>
-                      <th style="min-width: 110px;">{{ t('label.totalPrice', 'Total Price') }}</th>
-                      <th alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column" style="min-width: 120px; width: 120px; text-align: center;">{{ t('label.actions', 'Actions') }}</th>
-                    </tr>
-                  </ng-template>
-                  <ng-template pTemplate="body" let-article let-i="rowIndex">
-                    <tr *ngIf="editingArticleIndex !== i">
-                      <td style="width: 60px; min-width: 60px; text-align: center;">{{ i + 1 }}</td>
-                      <td>{{ article.get('categoryName')?.value}}</td>
-                      <td>{{ article.get('articleName')?.value}}</td>
-                      <td>{{ article.get('locationName')?.value}}</td>
-                      <td style="width: 110px; min-width: 110px; text-align: center;">{{ article.get('packingRequired')?.value ? "Yes" : "No" }}</td>
-                      <td style="width: 90px; min-width: 90px;">{{ article.get('quantity')?.value }}</td>
-                      <td>{{ article.get('unitPrice')?.value | number:'1.2-2' }}</td>
-                      <td>{{ article.get('totalPrice')?.value | number:'1.2-2' }}</td>
-                      <td alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column" style="min-width: 120px; width: 120px; text-align: center;">
-                        <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
-                          <button pButton type="button" icon="pi pi-pencil" *ngIf="!isReadOnly"
-                            class="p-button-rounded p-button-info p-button-text" (click)="editArticle(i)"></button>
-                          <button pButton type="button" *ngIf="!isReadOnly && ArticleArray.length > 1" icon="pi pi-trash"
-                            class="p-button-rounded p-button-danger p-button-text" (click)="removeArticle(i)"></button>
-                        </div>
-                      </td>
-                    </tr>
-                    <ng-container *ngIf="editingArticleIndex === i">
-                      <ng-container *ngTemplateOutlet="inlineArticleRowTemplate"></ng-container>
-                    </ng-container>
-                  </ng-template>
-                  <ng-template pTemplate="footer">
-                    <!-- Inline Edit/Add Row -->
-                    <ng-container *ngIf="editingArticleIndex === -1">
-                      <ng-container *ngTemplateOutlet="inlineArticleRowTemplate"></ng-container>
-                    </ng-container>
-                  </ng-template>
-                </p-table>
+                <app-sortable-filter-table
+                  [data]="ArticleArray.controls"
+                  [columns]="articleTableColumns"
+                  [cellTemplates]="{
+                    slNo: articleSlNoTpl,
+                    packingRequired: articlePackingRequiredTpl,
+                    unitPrice: articleUnitPriceTpl,
+                    totalPrice: articleTotalPriceTpl
+                  }"
+                  [actionTemplate]="articleActionTemplate"
+                  [actionHeader]="t('label.actions', 'Actions')"
+                  [frozenActionColumn]="true"
+                  [hasRowAction]="hasArticleRowAction"
+                  [showActionColumn]="hasAnyArticleActions()"
+                  [rowEditTemplate]="inlineArticleRowTemplate"
+                  [footerTemplate]="articleFooterTemplate"
+                  [editingRowIndex]="editingArticleIndex">
+                </app-sortable-filter-table>
+
+                <ng-template #articleSlNoTpl let-article let-origIdx="origIdx" let-rowIndex="rowIndex">
+                  <span>{{ (origIdx !== undefined ? origIdx : rowIndex) + 1 }}</span>
+                </ng-template>
+
+                <ng-template #articlePackingRequiredTpl let-article>
+                  <span>{{ (article?.get ? article.get('packingRequired')?.value : article?.packingRequired) ? 'Yes' : 'No' }}</span>
+                </ng-template>
+
+                <ng-template #articleUnitPriceTpl let-article>
+                  <span>{{ (article?.get ? article.get('unitPrice')?.value : article?.unitPrice) | number:'1.2-2' }}</span>
+                </ng-template>
+
+                <ng-template #articleTotalPriceTpl let-article>
+                  <span>{{ (article?.get ? article.get('totalPrice')?.value : article?.totalPrice) | number:'1.2-2' }}</span>
+                </ng-template>
+
+                <ng-template #articleActionTemplate let-article let-origIdx="origIdx">
+                  <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
+                    <button pButton type="button" icon="pi pi-pencil" *ngIf="!isReadOnly"
+                      class="p-button-rounded p-button-info p-button-text" (click)="editArticle(origIdx)"></button>
+                    <button pButton type="button" *ngIf="!isReadOnly && ArticleArray.length > 1" icon="pi pi-trash"
+                      class="p-button-rounded p-button-danger p-button-text" (click)="removeArticle(origIdx)"></button>
+                  </div>
+                </ng-template>
+
+                <ng-template #articleFooterTemplate>
+                  <ng-container *ngIf="editingArticleIndex === -1">
+                    <ng-container *ngTemplateOutlet="inlineArticleRowTemplate"></ng-container>
+                  </ng-container>
+                </ng-template>
               </div>
             </div>
           </div>
@@ -1074,7 +1079,7 @@
                           [placeholder]="t('placeholder.selectYesNo', 'Select Y/N')" class="w-full" optionLabel="label" optionValue="value"
                           [showClear]="!isReadOnly"></p-dropdown>
                       </td>
-                      <td alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column" style="min-width: 120px; width: 120px; text-align: center;">
+                      <td alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column sft-td--action sft-td--frozen-right" style="position: sticky; right: 0; text-align: center; background-color: #ffffff; z-index: 10;">
                         <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
                           <button pButton type="button" icon="pi pi-check" class="p-button-rounded p-button-success p-button-text"
                             (click)="saveShipmentDetail()"></button>
@@ -1086,101 +1091,95 @@
 </ng-template>
               <!-- Shipment Table -->
               <div *ngIf="displayShipmentDetailsArray.length > 0 || editingShipmentIndex !== null" class="charge-table">
-                <p-table [value]="displayShipmentDetailsArray" [scrollable]="true" scrollHeight="400px" styleClass="p-datatable-sm p-datatable-gridlines goods-info-table">
-                  <ng-template pTemplate="header">
-                    <tr>
-                      <th style="min-width: 150px;">{{ t('label.ghuTitle', 'Ghu') }} <span class="required">*</span></th>
-                      <th style="width: 70px; min-width: 70px;">{{ t('label.qty', 'Qty') }} <span class="required">*</span></th>
-                      <th style="min-width: 120px;">{{ t('label.weightUomTitle', 'Weight Uom') }} <span class="required">*</span></th>
-                      <th style="min-width: 100px;">{{ t('label.weight', 'Weight') }}</th>
-                      <th style="min-width: 120px;">{{ t('label.volumeUomTitle', 'Volume Uom') }} <span class="required">*</span></th>
-                      <th style="min-width: 150px;">{{ t('label.qxlwxhTitle', 'Q x L x W x H') }}</th>
-                      <th style="min-width: 180px;">{{ t('label.serial', 'Serial') }}</th>
-                      <th style="min-width: 180px;">{{ t('label.labelSerial', 'Label Serial') }}</th>
-                      <th style="min-width: 150px;">{{ t('label.contains', 'Contains') }} <span class="required">*</span></th>
-                      <th style="min-width: 100px;">{{ t('label.goodsValue', 'Goods Value') }}</th>
-                      <th style="width: 80px; min-width: 80px;">{{ t('label.totalWt', 'Total Wt.') }}</th>
-                      <th style="width: 80px; min-width: 80px;">{{ t('label.totalVol', 'Total Vol.') }}</th>
-                      <th style="min-width: 150px;">{{ t('label.ghuDescTitle', 'Ghu Description') }} <span class="required">*</span></th>
-                      <th style="min-width: 120px;">{{ t('label.materialGroup', 'Material Group') }}</th>
-                      <th style="min-width: 100px;">{{ t('label.hsnCodeTitle', 'Hsn Code') }}</th>
-                      <th style="min-width: 100px;">{{ t('label.hazardous', 'Hazardous') }} <span class="required">*</span></th>
-                      <th alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column" style="min-width: 120px; width: 120px; text-align: center;">{{ t('label.actions', 'Actions') }}</th>
-                    </tr>
-                  </ng-template>
-                  <ng-template pTemplate="body" let-shipment let-i="rowIndex">
-                    <tr *ngIf="editingShipmentIndex !== i">
-                      <td>{{ shipment?.ghuName }}</td>
-                      <td style="width: 70px; min-width: 70px;">{{ shipment?.quantity }}</td>
-                      <td>{{ loadUomLabelMap().get(shipment?.weightUom) ?? shipment?.weightUom }}</td>
-                      <td>{{ shipment?.weight | number:'1.2-2' }}</td>
-                      <td>{{ volumeUomLabelMap().get(shipment?.volumeUom) ?? shipment?.volumeUom }}</td>
-                      <td>{{ shipment?.dimensions }}</td>
-                      <td>
-                        <ng-container *ngIf="shipment?.serials?.length > 0 || (shipment?.serialNo?.length > 0)">
-                          <button
-                            pButton
-                            type="button"
-                            class="p-button-sm p-button-outlined p-button-secondary serial-view-btn"
-                            (click)="openViewSerialsDialog(shipment)"
-                            [pTooltip]="'View Serial Numbers'"
-                            tooltipPosition="top">
-                            <span> Sr No. {{shipment?.quantity}} </span>
-                          </button>
-                        </ng-container>
-                        <span *ngIf="!shipment?.serials?.length && !shipment?.serialNo?.length">—</span>
+                <app-sortable-filter-table
+                  [data]="displayShipmentDetailsArray"
+                  [columns]="goodsInfoTableColumns"
+                  [cellTemplates]="{
+                    weight: goodsWeightTpl,
+                    serial: goodsSerialTpl,
+                    labelSerial: goodsLabelSerialTpl,
+                    goodsValue: goodsValueTpl,
+                    totalWeight: goodsTotalWeightTpl,
+                    totalVolume: goodsTotalVolumeTpl
+                  }"
+                  [actionTemplate]="goodsActionTemplate"
+                  [actionHeader]="t('label.actions', 'Actions')"
+                  [frozenActionColumn]="true"
+                  [hasRowAction]="hasGoodsRowAction"
+                  [showActionColumn]="hasAnyGoodsActions()"
+                  [rowEditTemplate]="inlineEditRowTemplate"
+                  [footerTemplate]="goodsFooterTemplate"
+                  [editingRowIndex]="editingShipmentIndex">
+                </app-sortable-filter-table>
 
-                      </td>
-                      <td>
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                          <ng-container *ngIf="shipment?.labelSerials?.length > 0">
-                            <button
-                              pButton
-                              type="button"
-                              class="p-button-sm p-button-outlined p-button-info serial-view-btn"
-                              (click)="openViewGhuLabelsDialog(shipment)"
-                              [pTooltip]="'View GHU Labels'"
-                              tooltipPosition="top">
-                              <span> Labels {{ shipment?.quantity }} </span>
-                            </button>
-                            <i *ngIf="!prePrinted" class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="openPrintAllLabelsDialog(shipment)" [pTooltip]="t('buttons.print', 'Print')"></i>
-                          </ng-container>
-                          <i *ngIf="prePrinted && !isReadOnly" class="pi pi-barcode" style="cursor: pointer; color: #0284c7; font-size: 1.25rem;" (click)="openScanForShipmentRow(i)" [pTooltip]="t('tooltips.scanGhuLabels', 'Scan GHU Labels')"></i>
-                          <span *ngIf="!shipment?.labelSerials?.length && (!prePrinted || isReadOnly)">
-                            <span *ngIf="!prePrinted" style="color: #64748b; font-size: 12px; font-style: italic; cursor: pointer;" (click)="openViewGhuLabelsDialog(shipment)" [pTooltip]="'View Status'" tooltipPosition="top">{{ t('label.generatedOnSubmit', 'Generated on Submit') }}</span>
-                            <span *ngIf="prePrinted">—</span>
-                          </span>
-                        </div>
-                      </td>
-                      <td>{{ shipment?.material?.nameCode || containsLabelMap().get(shipment?.materialId) || shipment?.materialId }}</td>
-                      <td>{{ shipment?.goodsValue | number:'1.2-2' }}</td>
-                      <td style="width: 80px; min-width: 80px;">{{ shipment?.totalWeight | number:'1.2-2' }}</td>
-                      <td style="width: 80px; min-width: 80px;">{{ shipment?.totalVolume | number:'1.2-2' }}</td>
-                      <td>{{ shipment?.ghuDescription }}</td>
-                      <td>{{ shipment?.materialGroup }}</td>
-                      <td>{{ shipment?.hsnCode }}</td>
-                      <td>{{ hazardousLabelMap().get(shipment?.isHazardous) ?? '-' }}</td>
-                      <td alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column" style="min-width: 120px; width: 120px; text-align: center;">
-                        <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
-                          <button pButton *ngIf="!isReadOnly" type="button" icon="pi pi-pencil"
-                            class="p-button-rounded p-button-info p-button-text" (click)="editShipmentDetail(i)"></button>
-                          <button pButton type="button" *ngIf="!isReadOnly && displayShipmentDetailsArray.length > 1" icon="pi pi-trash"
-                            class="p-button-rounded p-button-danger p-button-text"
-                            (click)="removeShipmentDetail(i)"></button>
-                        </div>
-                      </td>
-                    </tr>
-                    <ng-container *ngIf="editingShipmentIndex === i">
-                      <ng-container *ngTemplateOutlet="inlineEditRowTemplate"></ng-container>
+                <ng-template #goodsWeightTpl let-shipment>
+                  <span>{{ shipment?.weight | number:'1.2-2' }}</span>
+                </ng-template>
+
+                <ng-template #goodsSerialTpl let-shipment>
+                  <ng-container *ngIf="shipment?.serials?.length > 0 || (shipment?.serialNo?.length > 0)">
+                    <button
+                      pButton
+                      type="button"
+                      class="p-button-sm p-button-outlined p-button-secondary serial-view-btn"
+                      (click)="openViewSerialsDialog(shipment)"
+                      [pTooltip]="'View Serial Numbers'"
+                      tooltipPosition="top">
+                      <span> Sr No. {{shipment?.quantity}} </span>
+                    </button>
+                  </ng-container>
+                  <span *ngIf="!shipment?.serials?.length && !shipment?.serialNo?.length">—</span>
+                </ng-template>
+
+                <ng-template #goodsLabelSerialTpl let-shipment let-origIdx="origIdx">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <ng-container *ngIf="shipment?.labelSerials?.length > 0">
+                      <button
+                        pButton
+                        type="button"
+                        class="p-button-sm p-button-outlined p-button-info serial-view-btn"
+                        (click)="openViewGhuLabelsDialog(shipment)"
+                        [pTooltip]="'View GHU Labels'"
+                        tooltipPosition="top">
+                        <span> Labels {{ shipment?.quantity }} </span>
+                      </button>
+                      <i *ngIf="!prePrinted" class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="openPrintAllLabelsDialog(shipment)" [pTooltip]="t('buttons.print', 'Print')"></i>
                     </ng-container>
-                  </ng-template>
-                  <ng-template pTemplate="footer">
-                    <!-- Inline Edit/Add Row -->
-                    <ng-container *ngIf="editingShipmentIndex === -1">
-                      <ng-container *ngTemplateOutlet="inlineEditRowTemplate"></ng-container>
-                    </ng-container>
-                  </ng-template>
-                </p-table>
+                    <i *ngIf="prePrinted && !isReadOnly" class="pi pi-barcode" style="cursor: pointer; color: #0284c7; font-size: 1.25rem;" (click)="openScanForShipmentRow(origIdx)" [pTooltip]="t('tooltips.scanGhuLabels', 'Scan GHU Labels')"></i>
+                    <span *ngIf="!shipment?.labelSerials?.length && (!prePrinted || isReadOnly)">
+                      <span *ngIf="!prePrinted" style="color: #64748b; font-size: 12px; font-style: italic; cursor: pointer;" (click)="openViewGhuLabelsDialog(shipment)" [pTooltip]="'View Status'" tooltipPosition="top">{{ t('label.generatedOnSubmit', 'Generated on Submit') }}</span>
+                      <span *ngIf="prePrinted">—</span>
+                    </span>
+                  </div>
+                </ng-template>
+
+                <ng-template #goodsValueTpl let-shipment>
+                  <span>{{ shipment?.goodsValue | number:'1.2-2' }}</span>
+                </ng-template>
+
+                <ng-template #goodsTotalWeightTpl let-shipment>
+                  <span>{{ shipment?.totalWeight | number:'1.2-2' }}</span>
+                </ng-template>
+
+                <ng-template #goodsTotalVolumeTpl let-shipment>
+                  <span>{{ shipment?.totalVolume | number:'1.2-2' }}</span>
+                </ng-template>
+
+                <ng-template #goodsActionTemplate let-shipment let-origIdx="origIdx">
+                  <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
+                    <button pButton *ngIf="!isReadOnly" type="button" icon="pi pi-pencil"
+                      class="p-button-rounded p-button-info p-button-text" (click)="editShipmentDetail(origIdx)"></button>
+                    <button pButton type="button" *ngIf="!isReadOnly && displayShipmentDetailsArray.length > 1" icon="pi pi-trash"
+                      class="p-button-rounded p-button-danger p-button-text"
+                      (click)="removeShipmentDetail(origIdx)"></button>
+                  </div>
+                </ng-template>
+
+                <ng-template #goodsFooterTemplate>
+                  <ng-container *ngIf="editingShipmentIndex === -1">
+                    <ng-container *ngTemplateOutlet="inlineEditRowTemplate"></ng-container>
+                  </ng-container>
+                </ng-template>
               </div>
             </div>
           </div>
@@ -1253,7 +1252,7 @@
                     <input pInputText type="number" formControlName="totalAmount" [placeholder]="t('placeholder.totalAmount', 'Total Amount')"
                       class="w-full readonly-field" readonly step="0.001" />
                   </td>
-                  <td alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column" style="min-width: 120px; width: 120px; text-align: center;">
+                  <td alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column sft-td--action sft-td--frozen-right" style="position: sticky; right: 0; text-align: center; background-color: #ffffff; z-index: 10;">
                     <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
                       <button pButton type="button" icon="pi pi-check" class="p-button-rounded p-button-success p-button-text"
                         (click)="saveCharge()"></button>
@@ -1266,59 +1265,81 @@
 
               <!-- Charge Table -->
               <div *ngIf="ChargeArray.length > 0 || editingChargeIndex !== null" class="charge-table">
-                <p-table [value]="ChargeArray.controls" [scrollable]="true" scrollHeight="400px" styleClass="p-datatable-sm p-datatable-gridlines goods-info-table">
-                  <ng-template pTemplate="header">
-                    <tr>
-                      <th style="min-width: 150px;">{{ t('label.chargeType', 'Charge Type') }} <span class="required">*</span></th>
-                      <th style="min-width: 120px;">{{ t('label.materialGroup', 'Material Group') }}</th>
-                      <th style="min-width: 110px;">{{ t('label.chargeRate', 'Charge Rate') }} <span class="required">*</span></th>
-                      <th style="min-width: 100px;">{{ t('label.chargeable', 'Chargeable') }} <span class="required">*</span></th>
-                      <th style="min-width: 130px;">{{ t('label.rateBasis', 'Rate Basis') }} <span class="required">*</span></th>
-                      <th style="min-width: 160px;">{{ t('label.includingChargeType', 'Services Included') }}</th>
-                      <th style="min-width: 110px;">{{ t('label.chargeValue', 'Charge Value') }} <span class="required">*</span></th>
-                      <th style="min-width: 100px;">{{ t('label.taxRate', 'Tax Rate') }} <span class="required">*</span></th>
-                      <th style="min-width: 100px;">{{ t('label.taxValue', 'Tax Value') }} <span class="required">*</span></th>
-                      <th style="min-width: 110px;">{{ t('label.totalAmount', 'Total Amount') }} <span class="required">*</span></th>
-                      <th alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column" style="min-width: 120px; width: 120px; text-align: center;">{{ t('label.actions', 'Actions') }}</th>
-                    </tr>
-                  </ng-template>
-                  <ng-template pTemplate="body" let-charge let-i="rowIndex">
-                    <tr *ngIf="editingChargeIndex !== i" [class.auto-populated]="charge.get('isAutoPopulated')?.value">
-                      <td>{{ charge.get('chargeName')?.value }}</td>
-                      <td>{{ charge.get('materialGroup')?.value }}</td>
-                      <td>{{ charge.get('chargeRate')?.value | number:'1.2-2' | maskValue:!canViewData.chargeRate }}</td>
-                      <td>{{ charge.get('chargeable')?.value ? "Yes":"No" }}</td>
-                      <td>{{ rateBasisLabelMap().get(charge.get('rateBasisCode')?.value) ?? charge.get('rateBasisCode')?.value }}</td>
-                      <td>{{ charge.get('includingChargeLabel')?.value || getIncludingChargeTypeLabel(charge.get('includingCharge')?.value) }}</td>
-                      <td>{{ charge.get('chargeValue')?.value | number:'1.2-2' | maskValue:!canViewData.chargeValue }}</td>
-                      <td>{{ charge.get('taxRate')?.value | number:'1.2-2' }}%</td>
-                      <td>{{ charge.get('taxValue')?.value | number:'1.2-2' }}</td>
-                      <td>{{ charge.get('totalAmount')?.value | number:'1.3-3' }}</td>
-                      <td alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column" style="min-width: 120px; width: 120px; text-align: center;">
-                        <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
-                          <button pButton *ngIf="!charge.get('isAutoPopulated')?.value && !isReadOnly" type="button"
-                            icon="pi pi-pencil" class="p-button-rounded p-button-info p-button-text"
-                            (click)="editCharge(i)"></button>
-                          <button pButton *ngIf="!charge.get('isAutoPopulated')?.value && !isReadOnly && ChargeArray.length > 1" type="button"
-                            icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text"
-                            (click)="removeCharge(i)"></button>
-                          <span *ngIf="charge.get('isAutoPopulated')?.value" class="readonly-text">
-                            <i class="pi pi-lock"></i> {{ t('label.readOnly', 'Read-only') }}
-                          </span>
-                        </div>
-                      </td>
-                    </tr>
-                    <ng-container *ngIf="editingChargeIndex === i">
-                      <ng-container *ngTemplateOutlet="inlineChargeRowTemplate"></ng-container>
-                    </ng-container>
-                  </ng-template>
-                  <ng-template pTemplate="footer">
-                    <!-- Inline Edit/Add Row -->
-                    <ng-container *ngIf="editingChargeIndex === -1">
-                      <ng-container *ngTemplateOutlet="inlineChargeRowTemplate"></ng-container>
-                    </ng-container>
-                  </ng-template>
-                </p-table>
+                <app-sortable-filter-table
+                  [data]="ChargeArray.controls"
+                  [columns]="chargeTableColumns"
+                  [cellTemplates]="{
+                    chargeRate: chargeRateTpl,
+                    chargeable: chargeableTpl,
+                    rateBasisCode: chargeRateBasisTpl,
+                    includingCharge: chargeIncludingChargeTpl,
+                    chargeValue: chargeValueTpl,
+                    taxRate: chargeTaxRateTpl,
+                    taxValue: chargeTaxValueTpl,
+                    totalAmount: chargeTotalAmountTpl
+                  }"
+                  [actionTemplate]="chargeActionTemplate"
+                  [actionHeader]="t('label.actions', 'Actions')"
+                  [frozenActionColumn]="true"
+                  [hasRowAction]="hasChargeRowAction"
+                  [showActionColumn]="hasAnyChargeActions()"
+                  [rowClass]="getChargeRowClass"
+                  [rowEditTemplate]="inlineChargeRowTemplate"
+                  [footerTemplate]="chargeFooterTemplate"
+                  [editingRowIndex]="editingChargeIndex">
+                </app-sortable-filter-table>
+
+                <ng-template #chargeRateTpl let-charge>
+                  <span>{{ charge?.get ? (charge.get('chargeRate')?.value | number:'1.2-2' | maskValue:!canViewData.chargeRate) : (charge?.chargeRate | number:'1.2-2' | maskValue:!canViewData.chargeRate) }}</span>
+                </ng-template>
+
+                <ng-template #chargeableTpl let-charge>
+                  <span>{{ (charge?.get ? charge.get('chargeable')?.value : charge?.chargeable) ? "Yes":"No" }}</span>
+                </ng-template>
+
+                <ng-template #chargeRateBasisTpl let-charge>
+                  <span>{{ rateBasisLabelMap().get(charge?.get ? charge.get('rateBasisCode')?.value : charge?.rateBasisCode) ?? (charge?.get ? charge.get('rateBasisCode')?.value : charge?.rateBasisCode) }}</span>
+                </ng-template>
+
+                <ng-template #chargeIncludingChargeTpl let-charge>
+                  <span>{{ (charge?.get ? charge.get('includingChargeLabel')?.value : charge?.includingChargeLabel) || getIncludingChargeTypeLabel(charge?.get ? charge.get('includingCharge')?.value : charge?.includingCharge) }}</span>
+                </ng-template>
+
+                <ng-template #chargeValueTpl let-charge>
+                  <span>{{ charge?.get ? (charge.get('chargeValue')?.value | number:'1.2-2' | maskValue:!canViewData.chargeValue) : (charge?.chargeValue | number:'1.2-2' | maskValue:!canViewData.chargeValue) }}</span>
+                </ng-template>
+
+                <ng-template #chargeTaxRateTpl let-charge>
+                  <span>{{ charge?.get ? (charge.get('taxRate')?.value | number:'1.2-2') : (charge?.taxRate | number:'1.2-2') }}%</span>
+                </ng-template>
+
+                <ng-template #chargeTaxValueTpl let-charge>
+                  <span>{{ charge?.get ? (charge.get('taxValue')?.value | number:'1.2-2') : (charge?.taxValue | number:'1.2-2') }}</span>
+                </ng-template>
+
+                <ng-template #chargeTotalAmountTpl let-charge>
+                  <span>{{ charge?.get ? (charge.get('totalAmount')?.value | number:'1.3-3') : (charge?.totalAmount | number:'1.3-3') }}</span>
+                </ng-template>
+
+                <ng-template #chargeActionTemplate let-charge let-origIdx="origIdx">
+                  <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
+                    <button pButton *ngIf="!(charge?.get ? charge.get('isAutoPopulated')?.value : charge?.isAutoPopulated) && !isReadOnly" type="button"
+                      icon="pi pi-pencil" class="p-button-rounded p-button-info p-button-text"
+                      (click)="editCharge(origIdx)"></button>
+                    <button pButton *ngIf="!(charge?.get ? charge.get('isAutoPopulated')?.value : charge?.isAutoPopulated) && !isReadOnly && ChargeArray.length > 1" type="button"
+                      icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text"
+                      (click)="removeCharge(origIdx)"></button>
+                    <span *ngIf="charge?.get ? charge.get('isAutoPopulated')?.value : charge?.isAutoPopulated" class="readonly-text">
+                      <i class="pi pi-lock"></i> {{ t('label.readOnly', 'Read-only') }}
+                    </span>
+                  </div>
+                </ng-template>
+
+                <ng-template #chargeFooterTemplate>
+                  <ng-container *ngIf="editingChargeIndex === -1">
+                    <ng-container *ngTemplateOutlet="inlineChargeRowTemplate"></ng-container>
+                  </ng-container>
+                </ng-template>
               </div>
 
               <!-- Charge Summary Section -->
@@ -1403,7 +1424,7 @@
                     <input pInputText formControlName="description" [placeholder]="t('placeholder.enterInstructionDescription', 'Enter Instruction Description')"
                       class="w-full" />
                   </td>
-                  <td alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column" style="min-width: 120px; width: 120px; text-align: center;">
+                  <td alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column sft-td--action sft-td--frozen-right" style="position: sticky; right: 0; text-align: center; background-color: #ffffff; z-index: 10;">
                     <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
                       <button pButton type="button" icon="pi pi-check" class="p-button-rounded p-button-success p-button-text"
                         (click)="saveInstruction()"></button>
@@ -1416,45 +1437,56 @@
 
               <!-- Instructions Table -->
               <div *ngIf="instructionsArray.length > 0 || editingInstructionIndex !== null" class="charge-table">
-                <p-table [value]="instructionsArray.controls" [scrollable]="true" scrollHeight="400px" styleClass="p-datatable-sm p-datatable-gridlines goods-info-table">
-                  <ng-template pTemplate="header">
-                    <tr>
-                      <th style="min-width: 180px;">{{ t('label.instructionType', 'Instruction Type') }} <span class="required">*</span></th>
-                      <th style="min-width: 200px;">{{ t('label.name', 'Name') }} <span class="required">*</span></th>
-                      <th style="min-width: 250px;">{{ t('label.description', 'Description') }}</th>
-                      <th alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column" style="min-width: 120px; width: 120px; text-align: center;">{{ t('label.actions', 'Actions') }}</th>
-                    </tr>
-                  </ng-template>
-                  <ng-template pTemplate="body" let-instruction let-i="rowIndex">
-                    <tr *ngIf="editingInstructionIndex !== i" [class.auto-populated]="instruction.get('isAutoPopulated')?.value">
-                      <td>{{ getInstructionTypeLabel(instruction.get('instructionType')?.value) }}</td>
-                      <td>{{ instruction.get('instructionName')?.value }}</td>
-                      <td>{{ instruction.get('description')?.value }}</td>
-                      <td alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column" style="min-width: 120px; width: 120px; text-align: center;">
-                        <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
-                          <button *ngIf="!instruction.get('isAutoPopulated')?.value && !isReadOnly" pButton type="button"
-                            icon="pi pi-pencil" class="p-button-rounded p-button-info p-button-text"
-                            (click)="editInstruction(i)"></button>
-                          <button *ngIf="!instruction.get('isAutoPopulated')?.value && !isReadOnly && instructionsArray.length > 1" pButton type="button"
-                            icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text"
-                            (click)="removeInstruction(i)"></button>
-                          <span *ngIf="instruction.get('isAutoPopulated')?.value" class="readonly-text">
-                            <i class="pi pi-lock"></i> {{ t('label.readOnly', 'Read-only') }}
-                          </span>
-                        </div>
-                      </td>
-                    </tr>
-                    <ng-container *ngIf="editingInstructionIndex === i">
-                      <ng-container *ngTemplateOutlet="inlineInstructionRowTemplate"></ng-container>
-                    </ng-container>
-                  </ng-template>
-                  <ng-template pTemplate="footer">
-                    <!-- Inline Edit/Add Row -->
-                    <ng-container *ngIf="editingInstructionIndex === -1">
-                      <ng-container *ngTemplateOutlet="inlineInstructionRowTemplate"></ng-container>
-                    </ng-container>
-                  </ng-template>
-                </p-table>
+                <app-sortable-filter-table
+                  [data]="instructionsArray.controls"
+                  [columns]="instructionTableColumns"
+                  [cellTemplates]="{
+                    instructionType: instructionTypeTpl,
+                    instructionName: instructionNameTpl,
+                    description: instructionDescTpl
+                  }"
+                  [actionTemplate]="instructionActionTemplate"
+                  [actionHeader]="t('label.actions', 'Actions')"
+                  [frozenActionColumn]="true"
+                  [hasRowAction]="hasInstructionRowAction"
+                  [showActionColumn]="hasAnyInstructionActions()"
+                  [rowClass]="getInstructionRowClass"
+                  [rowEditTemplate]="inlineInstructionRowTemplate"
+                  [footerTemplate]="instructionFooterTemplate"
+                  [editingRowIndex]="editingInstructionIndex">
+                </app-sortable-filter-table>
+
+                <ng-template #instructionTypeTpl let-instruction>
+                  <span>{{ getInstructionTypeLabel(instruction?.get ? instruction.get('instructionType')?.value : instruction?.instructionType) }}</span>
+                </ng-template>
+
+                <ng-template #instructionNameTpl let-instruction>
+                  <span>{{ instruction?.get ? instruction.get('instructionName')?.value : instruction?.instructionName }}</span>
+                </ng-template>
+
+                <ng-template #instructionDescTpl let-instruction>
+                  <span>{{ instruction?.get ? instruction.get('description')?.value : instruction?.description }}</span>
+                </ng-template>
+
+                <ng-template #instructionActionTemplate let-instruction let-origIdx="origIdx">
+                  <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
+                    <button *ngIf="!(instruction?.get ? instruction.get('isAutoPopulated')?.value : instruction?.isAutoPopulated) && !isReadOnly" pButton type="button"
+                      icon="pi pi-pencil" class="p-button-rounded p-button-info p-button-text"
+                      (click)="editInstruction(origIdx)"></button>
+                    <button *ngIf="!(instruction?.get ? instruction.get('isAutoPopulated')?.value : instruction?.isAutoPopulated) && !isReadOnly && instructionsArray.length > 1" pButton type="button"
+                      icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text"
+                      (click)="removeInstruction(origIdx)"></button>
+                    <span *ngIf="instruction?.get ? instruction.get('isAutoPopulated')?.value : instruction?.isAutoPopulated" class="readonly-text">
+                      <i class="pi pi-lock"></i> {{ t('label.readOnly', 'Read-only') }}
+                    </span>
+                  </div>
+                </ng-template>
+
+                <ng-template #instructionFooterTemplate>
+                  <ng-container *ngIf="editingInstructionIndex === -1">
+                    <ng-container *ngTemplateOutlet="inlineInstructionRowTemplate"></ng-container>
+                  </ng-container>
+                </ng-template>
               </div>
             </div>
           </div>
@@ -1494,7 +1526,7 @@
                       class="w-full" appendTo="body" [minDate]="isEditMode ? null : today" [showIcon]="true" [showOnFocus]="false"
                       [style]="{'width':'100%'}"></p-datepicker>
                   </td>
-                  <td alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column" style="min-width: 120px; width: 120px; text-align: center;">
+                  <td alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column sft-td--action sft-td--frozen-right" style="position: sticky; right: 0; text-align: center; background-color: #ffffff; z-index: 10;">
                     <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
                       <button pButton type="button" icon="pi pi-check" class="p-button-rounded p-button-success p-button-text"
                         (click)="saveInvoice()"></button>
@@ -1507,44 +1539,50 @@
 
               <!-- Invoice Table -->
               <div *ngIf="invoiceArray.length > 0 || editingInvoiceIndex !== null" class="charge-table">
-                <p-table [value]="invoiceArray.controls" [scrollable]="true" scrollHeight="400px" styleClass="p-datatable-sm p-datatable-gridlines goods-info-table">
-                  <ng-template pTemplate="header">
-                    <tr>
-                      <th style="min-width: 180px;">{{ t('label.invoiceNumber', 'Invoice Number') }} <span class="required">*</span></th>
-                      <th style="min-width: 160px;">{{ t('label.invoiceDate', 'Invoice Date') }} <span class="required">*</span></th>
-                      <th style="min-width: 150px;">{{ t('label.value', 'Value') }} <span class="required">*</span></th>
-                      <th style="min-width: 160px;">{{ t('label.eWaybill', 'e-Waybill') }}</th>
-                      <th style="min-width: 160px;">{{ t('label.expiryDate', 'Expiry Date') }}</th>
-                      <th alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column" style="min-width: 120px; width: 120px; text-align: center;">{{ t('label.actions', 'Actions') }}</th>
-                    </tr>
-                  </ng-template>
-                  <ng-template pTemplate="body" let-invoice let-i="rowIndex">
-                    <tr *ngIf="editingInvoiceIndex !== i">
-                      <td>{{ invoice.get('invoiceNumber')?.value }}</td>
-                      <td>{{ invoice.get('invoiceDate')?.value | date:'dd-M-yyyy' }}</td>
-                      <td>{{ invoice.get('value')?.value | number:'1.2-2' }}</td>
-                      <td>{{ invoice.get('eWaybill')?.value }}</td>
-                      <td>{{ invoice.get('expiryDate')?.value | date:'dd-M-yyyy' }}</td>
-                      <td alignFrozen="right" pFrozenColumn [frozen]="true" class="action-column" style="min-width: 120px; width: 120px; text-align: center;">
-                        <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
-                          <button pButton type="button" icon="pi pi-pencil" *ngIf="!isReadOnly"
-                            class="p-button-rounded p-button-info p-button-text" (click)="editInvoice(i)"></button>
-                          <button pButton type="button" *ngIf="!isReadOnly && invoiceArray.length > 1" icon="pi pi-trash"
-                            class="p-button-rounded p-button-danger p-button-text" (click)="removeInvoice(i)"></button>
-                        </div>
-                      </td>
-                    </tr>
-                    <ng-container *ngIf="editingInvoiceIndex === i">
-                      <ng-container *ngTemplateOutlet="inlineInvoiceRowTemplate"></ng-container>
-                    </ng-container>
-                  </ng-template>
-                  <ng-template pTemplate="footer">
-                    <!-- Inline Edit/Add Row -->
-                    <ng-container *ngIf="editingInvoiceIndex === -1">
-                      <ng-container *ngTemplateOutlet="inlineInvoiceRowTemplate"></ng-container>
-                    </ng-container>
-                  </ng-template>
-                </p-table>
+                <app-sortable-filter-table
+                  [data]="invoiceArray.controls"
+                  [columns]="invoiceTableColumns"
+                  [cellTemplates]="{
+                    invoiceDate: invoiceDateTpl,
+                    value: invoiceValueTpl,
+                    expiryDate: invoiceExpiryDateTpl
+                  }"
+                  [actionTemplate]="invoiceActionTemplate"
+                  [actionHeader]="t('label.actions', 'Actions')"
+                  [frozenActionColumn]="true"
+                  [hasRowAction]="hasInvoiceRowAction"
+                  [showActionColumn]="hasAnyInvoiceActions()"
+                  [rowEditTemplate]="inlineInvoiceRowTemplate"
+                  [footerTemplate]="invoiceFooterTemplate"
+                  [editingRowIndex]="editingInvoiceIndex">
+                </app-sortable-filter-table>
+
+                <ng-template #invoiceDateTpl let-invoice>
+                  <span>{{ (invoice?.get ? invoice.get('invoiceDate')?.value : invoice?.invoiceDate) | date:'dd-M-yyyy' }}</span>
+                </ng-template>
+
+                <ng-template #invoiceValueTpl let-invoice>
+                  <span>{{ (invoice?.get ? invoice.get('value')?.value : invoice?.value) | number:'1.2-2' }}</span>
+                </ng-template>
+
+                <ng-template #invoiceExpiryDateTpl let-invoice>
+                  <span>{{ (invoice?.get ? invoice.get('expiryDate')?.value : invoice?.expiryDate) | date:'dd-M-yyyy' }}</span>
+                </ng-template>
+
+                <ng-template #invoiceActionTemplate let-invoice let-origIdx="origIdx">
+                  <div style="display: flex; gap: 4px; align-items: center; justify-content: center;">
+                    <button pButton type="button" icon="pi pi-pencil" *ngIf="!isReadOnly"
+                      class="p-button-rounded p-button-info p-button-text" (click)="editInvoice(origIdx)"></button>
+                    <button pButton type="button" *ngIf="!isReadOnly && invoiceArray.length > 1" icon="pi pi-trash"
+                      class="p-button-rounded p-button-danger p-button-text" (click)="removeInvoice(origIdx)"></button>
+                  </div>
+                </ng-template>
+
+                <ng-template #invoiceFooterTemplate>
+                  <ng-container *ngIf="editingInvoiceIndex === -1">
+                    <ng-container *ngTemplateOutlet="inlineInvoiceRowTemplate"></ng-container>
+                  </ng-container>
+                </ng-template>
               </div>
             </div>
           </div>
