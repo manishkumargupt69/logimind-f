@@ -15,8 +15,9 @@ export const NEW_DYNAMIC_MASTERS: string[] = ['country', 'language', 'systemLeve
   'HSN Code', 'role', 'financialYear', 'state', 'city', 'defaultComponent', 'department',
   'vehicleDailyKilometer', 'stock-status', 'inventory-status', 'prefix', 'instruction',
   'quickCode', 'item', 'stationary', 'ai-document-type', 'item', 'vehicle-type',
-  'account-head', 'account-group', 'account-sub-group', 'store', 'oda','fleetTraffic',
-  'dailyFuelRate','tripAdvanceBudgetMatrix','application','problem-type','ledgerConfig'
+  'account-head', 'account-group', 'account-sub-group', 'store', 'oda', 'fleetTraffic',
+  'dailyFuelRate', 'tripAdvanceBudgetMatrix', 'application', 'problem-type', 'ledgerConfig',
+  'customerGroup', 'happay-master', 'slaMaster', 'carrier'
 ];
 
 @Component({
