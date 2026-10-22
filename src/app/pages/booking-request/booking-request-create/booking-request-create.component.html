@@ -937,7 +937,7 @@
                 <h4>{{ t('label.shipmentDetails', 'Shipment Details') }}</h4>
                 <div style="display: flex; gap: 10px; align-items: center;">
                   <button pButton type="button" [label]="t('buttons.printAllLabels', 'Print All Labels')" icon="pi pi-print"
-                    class="p-button-secondary" (click)="openPrintAllLabelsDialog()" *ngIf="!prePrinted && hasAnyGhuLabels()"></button>
+                    class="p-button-secondary" (click)="openPrintAllLabelsDialog()" *ngIf="hasAnyGhuLabels()"></button>
                   <button pButton *ngIf="!isReadOnly" type="button" [label]="t('buttons.addShipment', 'Add Shipment')" icon="pi pi-plus"
                     class="p-button-success" (click)="addShipmentDetail()"></button>
                 </div>
@@ -1133,7 +1133,7 @@
 
                 <ng-template #goodsLabelSerialTpl let-shipment let-origIdx="origIdx">
                   <div style="display: flex; align-items: center; gap: 8px;">
-                    <ng-container *ngIf="shipment?.labelSerials?.length > 0">
+                    <ng-container *ngIf="(shipment?.labelSerials?.length > 0) || (shipment?.get && shipment.get('labelSerials')?.value?.length > 0)">
                       <button
                         pButton
                         type="button"
@@ -1141,12 +1141,12 @@
                         (click)="openViewGhuLabelsDialog(shipment)"
                         [pTooltip]="'View GHU Labels'"
                         tooltipPosition="top">
-                        <span> Labels {{ shipment?.quantity }} </span>
+                        <span> Labels {{ shipment?.quantity || (shipment?.get ? shipment.get('quantity')?.value : 0) }} </span>
                       </button>
-                      <i *ngIf="!prePrinted" class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="openPrintAllLabelsDialog(shipment)" [pTooltip]="t('buttons.print', 'Print')"></i>
+                      <i class="pi pi-print" style="cursor: pointer; color: #3b82f6; font-size: 1.15rem;" (click)="openPrintAllLabelsDialog(shipment?.get ? shipment.value : shipment)" [pTooltip]="t('buttons.print', 'Print')"></i>
                     </ng-container>
                     <i *ngIf="prePrinted && !isReadOnly" class="pi pi-barcode" style="cursor: pointer; color: #0284c7; font-size: 1.25rem;" (click)="openScanForShipmentRow(origIdx)" [pTooltip]="t('tooltips.scanGhuLabels', 'Scan GHU Labels')"></i>
-                    <span *ngIf="!shipment?.labelSerials?.length && (!prePrinted || isReadOnly)">
+                    <span *ngIf="!(shipment?.labelSerials?.length > 0) && !(shipment?.get && shipment.get('labelSerials')?.value?.length > 0) && (!prePrinted || isReadOnly)">
                       <span *ngIf="!prePrinted" style="color: #64748b; font-size: 12px; font-style: italic; cursor: pointer;" (click)="openViewGhuLabelsDialog(shipment)" [pTooltip]="'View Status'" tooltipPosition="top">{{ t('label.generatedOnSubmit', 'Generated on Submit') }}</span>
                       <span *ngIf="prePrinted">—</span>
                     </span>
@@ -1761,7 +1761,7 @@
                           <span>{{ shipment.get('dimensions')?.value }}</span>
                           <span style="display: flex; align-items: center; justify-content: flex-start; gap: 8px;">
                             <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px;">{{ shipment.get('serialNo')?.value || '-' }}</span>
-                            <i *ngIf="!prePrinted && shipment.get('labelSerials')?.value && shipment.get('labelSerials')?.value.length > 0" class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="openPrintAllLabelsDialog(shipment.value)" [pTooltip]="t('buttons.print', 'Print')"></i>
+                            <i *ngIf="shipment.get('labelSerials')?.value && shipment.get('labelSerials')?.value.length > 0" class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="openPrintAllLabelsDialog(shipment.value)" [pTooltip]="t('buttons.print', 'Print')"></i>
                           </span>
                           <span>{{ shipment.get('material')?.value?.nameCode || containsLabelMap().get(shipment.get('materialId')?.value) || shipment.get('materialId')?.value }}</span>
                           <span>{{ shipment.get('goodsValue')?.value | currency:'INR' }}</span>

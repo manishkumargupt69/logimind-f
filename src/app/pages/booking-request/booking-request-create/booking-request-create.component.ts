@@ -1728,7 +1728,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
   hasAnyGhuLabels(): boolean {
     const shipments = this.shipmentDetailsArray.value || [];
-    return shipments.some((s: any) => s.labelSerials && s.labelSerials.length > 0);
+    const hasInValue = shipments.some((s: any) => s.labelSerials && s.labelSerials.length > 0);
+    if (hasInValue) return true;
+    const controls = this.shipmentDetailsArray.controls || [];
+    const hasInControls = controls.some((c: any) => {
+      const val = c?.get ? c.get('labelSerials')?.value : c?.labelSerials;
+      return val && val.length > 0;
+    });
+    if (hasInControls) return true;
+    const displayList = this.displayShipmentDetailsArray || [];
+    return displayList.some((s: any) => {
+      const val = s?.labelSerials || (s?.get ? s.get('labelSerials')?.value : null);
+      return val && val.length > 0;
+    });
   }
 
   openPrintAllLabelsDialog(singleShipment?: any) {
