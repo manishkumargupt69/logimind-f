@@ -61,10 +61,12 @@ export class TripTranshipmentComponent implements OnDestroy {
   isScanningActive = signal<boolean>(false);
   scannerStatus = signal<string>('Stopped');
   lastScannedGhu = signal<string | null>(null);
+  scannerBuffer = signal<string>('');
   
   private scanQueue: string[] = [];
   private isProcessingScan = false;
   private scannerSubscription: any;
+  private bufferSubscription: any;
   private deviceAttachedSubscription: any;
   
   isScannerAttached = signal<boolean>(false);
@@ -250,6 +252,13 @@ export class TripTranshipmentComponent implements OnDestroy {
       });
     }
 
+    if (!this.bufferSubscription) {
+      this.bufferSubscription = this.scannerService.getBufferObservable().subscribe(buf => {
+        this.scannerBuffer.set(buf);
+        this.cdr.markForCheck();
+      });
+    }
+
     if (!this.deviceAttachedSubscription) {
       this.deviceAttachedSubscription = this.scannerService.getDeviceAttachedObservable().subscribe(attached => {
         this.isScannerAttached.set(attached);
@@ -267,6 +276,9 @@ export class TripTranshipmentComponent implements OnDestroy {
   ngOnDestroy(): void {
     if (this.scannerSubscription) {
       this.scannerSubscription.unsubscribe();
+    }
+    if (this.bufferSubscription) {
+      this.bufferSubscription.unsubscribe();
     }
     if (this.deviceAttachedSubscription) {
       this.deviceAttachedSubscription.unsubscribe();

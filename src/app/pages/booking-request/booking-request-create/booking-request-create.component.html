@@ -1131,24 +1131,26 @@
                         <span *ngIf="!shipment?.serials?.length && !shipment?.serialNo?.length">—</span>
 
                       </td>
-                      <td style="display: flex; align-items: center; gap: 8px;">
-                        <ng-container *ngIf="shipment?.labelSerials?.length > 0">
-                          <button
-                            pButton
-                            type="button"
-                            class="p-button-sm p-button-outlined p-button-info serial-view-btn"
-                            (click)="openViewGhuLabelsDialog(shipment)"
-                            [pTooltip]="'View GHU Labels'"
-                            tooltipPosition="top">
-                            <span> Labels {{ shipment?.quantity }} </span>
-                          </button>
-                          <i *ngIf="!prePrinted" class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="openPrintAllLabelsDialog(shipment)" [pTooltip]="t('buttons.print', 'Print')"></i>
-                        </ng-container>
-                        <i *ngIf="prePrinted && !isReadOnly" class="pi pi-barcode" style="cursor: pointer; color: #0284c7; font-size: 1.25rem;" (click)="openScanForShipmentRow(i)" [pTooltip]="t('tooltips.scanGhuLabels', 'Scan GHU Labels')"></i>
-                        <span *ngIf="!shipment?.labelSerials?.length && (!prePrinted || isReadOnly)">
-                          <span *ngIf="!prePrinted" style="color: #64748b; font-size: 12px; font-style: italic; cursor: pointer;" (click)="openViewGhuLabelsDialog(shipment)" [pTooltip]="'View Status'" tooltipPosition="top">{{ t('label.generatedOnSubmit', 'Generated on Submit') }}</span>
-                          <span *ngIf="prePrinted">—</span>
-                        </span>
+                      <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                          <ng-container *ngIf="shipment?.labelSerials?.length > 0">
+                            <button
+                              pButton
+                              type="button"
+                              class="p-button-sm p-button-outlined p-button-info serial-view-btn"
+                              (click)="openViewGhuLabelsDialog(shipment)"
+                              [pTooltip]="'View GHU Labels'"
+                              tooltipPosition="top">
+                              <span> Labels {{ shipment?.quantity }} </span>
+                            </button>
+                            <i *ngIf="!prePrinted" class="pi pi-print" style="cursor: pointer; color: #3b82f6;" (click)="openPrintAllLabelsDialog(shipment)" [pTooltip]="t('buttons.print', 'Print')"></i>
+                          </ng-container>
+                          <i *ngIf="prePrinted && !isReadOnly" class="pi pi-barcode" style="cursor: pointer; color: #0284c7; font-size: 1.25rem;" (click)="openScanForShipmentRow(i)" [pTooltip]="t('tooltips.scanGhuLabels', 'Scan GHU Labels')"></i>
+                          <span *ngIf="!shipment?.labelSerials?.length && (!prePrinted || isReadOnly)">
+                            <span *ngIf="!prePrinted" style="color: #64748b; font-size: 12px; font-style: italic; cursor: pointer;" (click)="openViewGhuLabelsDialog(shipment)" [pTooltip]="'View Status'" tooltipPosition="top">{{ t('label.generatedOnSubmit', 'Generated on Submit') }}</span>
+                            <span *ngIf="prePrinted">—</span>
+                          </span>
+                        </div>
                       </td>
                       <td>{{ shipment?.material?.nameCode || containsLabelMap().get(shipment?.materialId) || shipment?.materialId }}</td>
                       <td>{{ shipment?.goodsValue | number:'1.2-2' }}</td>
