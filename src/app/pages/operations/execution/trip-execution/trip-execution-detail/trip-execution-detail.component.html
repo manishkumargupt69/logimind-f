@@ -394,8 +394,8 @@
             [rounded]="true">
           </p-tag>
 
-          <span *ngIf="lastScannedGhu()" class="text-sm font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded">
-            {{ t('label.lastScanned', 'Last Scanned:') }} <span class="font-bold text-gray-800">{{ lastScannedGhu() }}</span>
+          <span *ngIf="scannerBuffer() || lastScannedGhu()" class="text-sm font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded">
+            {{ scannerBuffer() ? t('label.typing', 'Typing:') : t('label.lastScanned', 'Last Scanned:') }} <span class="font-bold text-gray-800">{{ scannerBuffer() || lastScannedGhu() }}</span>
           </span>
         </div>
 
