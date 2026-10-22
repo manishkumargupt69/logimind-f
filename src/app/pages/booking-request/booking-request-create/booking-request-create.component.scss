@@ -822,6 +822,48 @@ p-progressBar {
   .documents-table,
   .charge-table {
     margin-top: $spacing-xs;
+
+    .action-column,
+    .sft-td--frozen-right {
+      position: sticky !important;
+      right: 0 !important;
+      z-index: 10 !important;
+      background-color: #ffffff !important;
+    }
+
+    // Explicit row borders in add / edit mode for sortable tables
+    tr.inline-edit-row,
+    .inline-edit-row,
+    tfoot tr {
+      background-color: #f8fafc;
+
+      > td {
+        border-top: 1px solid #e5e7eb !important;
+        border-right: 1px solid #e5e7eb !important;
+        border-bottom: 1px solid #e5e7eb !important;
+        border-left: none !important;
+        padding: 0.3rem 0.45rem;
+        vertical-align: middle;
+        font-size: 0.8rem;
+        box-sizing: border-box;
+
+        &:first-child {
+          border-left: 1px solid #e5e7eb !important;
+        }
+
+        &.action-column,
+        &.sft-td--action,
+        &.sft-td--frozen-right {
+          position: sticky !important;
+          right: 0 !important;
+          z-index: 10 !important;
+          background-color: #ffffff !important;
+          border-top: 1px solid #e5e7eb !important;
+          border-right: 1px solid #e5e7eb !important;
+          border-bottom: 1px solid #e5e7eb !important;
+        }
+      }
+    }
   }
 
   .empty-state {
