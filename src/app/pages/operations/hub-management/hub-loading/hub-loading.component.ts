@@ -146,9 +146,11 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
   scannerStatus = signal<'Stopped' | 'Ready' | 'Processing'>('Stopped');
   isScannerAttached = signal<boolean>(false);
   lastScannedGhu = signal<string>('');
+  scannerBuffer = signal<string>('');
   private scanQueue: string[] = [];
   private isProcessingScan = false;
   private scannerSubscription: Subscription | null = null;
+  private bufferSubscription: Subscription | null = null;
   private deviceAttachedSubscription: Subscription | null = null;
 
   // DEPS Dialog State
@@ -236,6 +238,11 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       this.handleScan(serial);
     });
 
+    this.bufferSubscription = this.scannerService.getBufferObservable().subscribe(buf => {
+      this.scannerBuffer.set(buf);
+      this.cdr.markForCheck();
+    });
+
     this.deviceAttachedSubscription = this.scannerService.getDeviceAttachedObservable().subscribe(attached => {
       this.isScannerAttached.set(attached);
       this.cdr.markForCheck();
@@ -304,6 +311,9 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.scannerSubscription) {
       this.scannerSubscription.unsubscribe();
+    }
+    if (this.bufferSubscription) {
+      this.bufferSubscription.unsubscribe();
     }
     if (this.deviceAttachedSubscription) {
       this.deviceAttachedSubscription.unsubscribe();

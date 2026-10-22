@@ -256,7 +256,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "viewHistory": "View History",
         "addItem": "Add Item",
         "duplicateItem": "Duplicate Item",
-        "removeItem": "Remove Item"
+        "removeItem": "Remove Item",
+        "single": "Single",
+        "range": "Range",
+        "random": "Random",
+        "scanner": "Scanner"
     },
     "dialogs": {
         "blockStationary": "Block Stationary",
@@ -1279,6 +1283,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "label": {
         "lastScanned": "Last Scanned:",
+        "typing": "Typing:",
         "incidentType": "Incident Type",
         "incidentNumber": "Incident Number",
         "locationEvent": "Location / Event",
