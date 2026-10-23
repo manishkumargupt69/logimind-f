@@ -375,3 +375,24 @@
     <button pButton type="button" [label]="t('buttons.close', 'Close')" icon="pi pi-times" class="p-button-text" (click)="activeHistoryImage = null"></button>
   </ng-template>
 </p-dialog>
+
+<!-- Trip Planning Popup Dialog -->
+<p-dialog
+  *ngIf="showTripPlanningPopup"
+  [(visible)]="showTripPlanningPopup"
+  [modal]="true"
+  appendTo="body"
+  [header]="t('dialogs.tripPlanning', 'Trip Planning')"
+  [style]="{ width: '95vw', maxWidth: '1680px', maxHeight: '94vh' }"
+  [draggable]="false"
+  [resizable]="true"
+  [maximizable]="true"
+  (onHide)="closeTripPlanningDialog()">
+  <app-transport-job-planning
+    [isDialog]="true"
+    [initialJobs]="tripPlanningJobs"
+    [initialFilters]="tripPlanningFilters"
+    (saveSuccess)="onTripPlanningSaved($event)"
+    (cancel)="closeTripPlanningDialog()">
+  </app-transport-job-planning>
+</p-dialog>

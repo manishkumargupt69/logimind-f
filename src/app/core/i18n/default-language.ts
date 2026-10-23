@@ -4112,7 +4112,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "allRecordsProcessed": "All staging records have been processed.",
         "noMoreRecords": "No more records available.",
         "batchResubmittedSuccess": "All {count} records resubmitted successfully",
-        "batchResubmittedPartial": "{successCount} records resubmitted successfully, {failCount} failed."
+        "batchResubmittedPartial": "{successCount} records resubmitted successfully, {failCount} failed.",
+        "noJobsFoundForSelectedCns": "No jobs found for the selected Consignment Note(s)."
     },
     "meta": {
         "lang": "en",
