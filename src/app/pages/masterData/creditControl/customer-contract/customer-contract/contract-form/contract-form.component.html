@@ -241,13 +241,11 @@
             <label class="form-label">{{ t('label.progressiveSlab', 'Progressive Slab') }}</label>
             <p-checkbox id="progressiveSlab" [disabled]="isReadOnly" [readonly]="isReadOnly" formControlName="progressiveSlab" binary="true" (onChange)="$event.checked && contractForm.get('flatSlab')?.setValue(false)"></p-checkbox>
         </div>
-    </div>
 
-    <!-- ============================================ -->
-    <!-- TAB/LIST VIEW TOGGLE BUTTON -->
-    <!-- ============================================ -->
-    <div class="flex justify-end mb-6 border-t border-gray-100 pt-6">
-        <button pButton type="button" [icon]="viewMode === 'list' ? 'pi pi-table' : 'pi pi-list'" [label]="viewMode === 'list' ? 'Tab' : 'List'" class="p-button-outlined p-button-secondary" (click)="toggleViewMode()"></button>
+        <!-- Tab/List View Toggle Button -->
+        <div class="col-span-12 sm:col-span-12 md:col-span-4 md:col-start-9 lg:col-span-3 lg:col-start-10 flex justify-end items-end">
+            <button pButton type="button" [icon]="viewMode === 'list' ? 'pi pi-table' : 'pi pi-list'" [label]="viewMode === 'list' ? t('buttons.tab', 'Tab') : t('buttons.list', 'List')" class="p-button-outlined p-button-secondary" (click)="toggleViewMode()"></button>
+        </div>
     </div>
 
     <!-- ============================================ -->
