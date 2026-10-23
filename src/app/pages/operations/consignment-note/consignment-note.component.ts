@@ -27,6 +27,8 @@ import { FileUploadConfig, UploadedFile } from '@/shared/components/file-upload'
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 import { finalize } from 'rxjs';
+import { OperationsService } from '../operations.service';
+import { TransportJobPlanningComponent } from '../transport-job-planning/transport-job-planning.component';
 @Component({
   selector: 'app-consignment-note',
   templateUrl: './consignment-note.component.html',
@@ -42,7 +44,8 @@ import { finalize } from 'rxjs';
     primeNgModules,
     LazyDropdownComponent,
     SimpleDocumentUploadComponent,
-    SortableFilterTableComponent
+    SortableFilterTableComponent,
+    TransportJobPlanningComponent
   ],
   providers: [ConfirmationService],
 
@@ -58,6 +61,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   private cnManagementService = inject(cnManagementService);
   private ghuLabelPrintService = inject(GhuLabelPrintService);
   private hubManagementService = inject(HubManagementService);
+  private operationsService = inject(OperationsService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
   printConfig = {
@@ -78,6 +82,12 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   showPrintGhuLabel = false;
   showDepsButton = false;
   showAddTrip = true;
+
+  // Trip planning popup state
+  showTripPlanningPopup = false;
+  tripPlanningJobs: any[] = [];
+  tripPlanningFilters: any = null;
+  isFetchingTripJobs = false;
 
   // CN DEPS popup state (GHU serial list + CN-wise DEPS history)
   showCnDepsPopup = false;
@@ -762,7 +772,61 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       return;
     }
 
-    console.log('Selected CN IDs for Trip:', selectedIds);
+    const payload = {
+      cnIds: selectedIds,
+      mode: 'Road',
+      source: 'Gurgaon',
+      destination: 'Gurgaon',
+      legBehavior: ['Pickup', 'Linehaul', 'Delivery', 'Pickup and Delivery']
+    };
+
+    this.isFetchingTripJobs = true;
+    this.operationsService.fetchTripJobs(payload)
+      .pipe(
+        finalize(() => {
+          this.isFetchingTripJobs = false;
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: (response: any) => {
+          const rawJobs = response?.data?.data || response?.data || response?.jobs || [];
+          const jobs = Array.isArray(rawJobs) ? rawJobs : [];
+
+          if (jobs.length > 0) {
+            this.tripPlanningJobs = jobs;
+            this.tripPlanningFilters = {
+              cnIds: selectedIds,
+              mode: payload.mode,
+              source: payload.source,
+              destination: payload.destination,
+              legBehavior: payload.legBehavior
+            };
+            this.showTripPlanningPopup = true;
+          } else {
+            this.utilityService.showWarn(
+              this.t('errorMessages.noJobsFoundForSelectedCns', 'No jobs found for the selected Consignment Note(s).')
+            );
+          }
+        },
+        error: (err: any) => {
+          this.utilityService.showError(
+            err?.error?.message || err?.message || this.t('errorMessages.serverError', 'Server Error')
+          );
+        }
+      });
+  }
+
+  onTripPlanningSaved(_result: any): void {
+    this.showTripPlanningPopup = false;
+    this.tripPlanningJobs = [];
+    this.tripPlanningFilters = null;
+  }
+
+  closeTripPlanningDialog(): void {
+    this.showTripPlanningPopup = false;
+    this.tripPlanningJobs = [];
+    this.tripPlanningFilters = null;
   }
 
   async addData() {

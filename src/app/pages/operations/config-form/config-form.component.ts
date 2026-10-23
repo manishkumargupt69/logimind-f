@@ -16,9 +16,9 @@ import { MasterDataService } from '@/pages/booking-request/services/master-data.
 
 // ── Tab definitions (synced with real tabs in booking page) ─────────────────
 export const BOOKING_FORM_TABS = [
-  { key: 'tab_basic_info',        label: 'Basic Info',             step: 1 },
+  { key: 'tab_basic_info',        label: 'Basic Information',      step: 1 },
   { key: 'tab_article_list',      label: 'Articles',               step: 2 },
-  { key: 'tab_goods_info',        label: 'Goods Info',             step: 3 },
+  { key: 'tab_goods_info',        label: 'Goods Information',      step: 3 },
   { key: 'tab_charges',           label: 'Charges',                step: 4 },
   { key: 'tab_booking_execution', label: 'Booking Execution Plan', step: 5 },
   { key: 'tab_br_cn',             label: 'BR/CN',                  step: 6 },

@@ -24,7 +24,7 @@ export interface FieldVisibilityConfig {
 }
 
 export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
-  // Step 1: Basic Info
+  // Step 1: Basic Information
   { key: 'customerPRRef', visible: true },
   {key:'gcTypeId', visible: true},
   {key:'gcDate', visible: true},
@@ -67,7 +67,7 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   { key: 'totalPrice', visible: true, computable: true },
   { key: 'packingRequired', visible: true },
 
-  // Step 3: Goods (Shipment Details, tempShipmentForm)
+  // Step 3: Goods Information (Shipment Details, tempShipmentForm)
   { key: 'ghuid', visible: true },
   { key: 'ghuDescription', visible: true },
   { key: 'weightUom', visible: true },

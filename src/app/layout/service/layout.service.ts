@@ -113,10 +113,13 @@ export class LayoutService {
     private initialized = false;
 
     constructor() {
+        this.updateBodyTopbarTheme(this.layoutConfig());
+
         effect(() => {
             const config = this.layoutConfig();
             if (config) {
                 this.onConfigUpdate();
+                this.updateBodyTopbarTheme(config);
             }
         });
 
@@ -134,6 +137,18 @@ export class LayoutService {
         effect(() => {
             this.isSidebarStateChanged() && this.reset();
         });
+    }
+
+    updateBodyTopbarTheme(config?: layoutConfig): void {
+        const _config = config || this.layoutConfig();
+        const topbarTheme = _config?.topbarTheme;
+        if (typeof document !== 'undefined' && document?.body) {
+            const classesToRemove = Array.from(document.body.classList).filter((c) => c.startsWith('layout-topbar-'));
+            classesToRemove.forEach((c) => document.body.classList.remove(c));
+            if (topbarTheme) {
+                document.body.classList.add(`layout-topbar-${topbarTheme}`);
+            }
+        }
     }
 
     private handleDarkModeTransition(config: layoutConfig): void {

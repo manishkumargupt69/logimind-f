@@ -4,7 +4,7 @@ import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { CardModule } from 'primeng/card';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, Input, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, FormArray, Validators, FormControl } from '@angular/forms';
 import { BookingRequestCreateComponent } from '../../booking-request/booking-request-create/booking-request-create.component';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -226,6 +226,12 @@ export class TransportJobPlanningComponent implements OnInit {
   private http = inject(HttpClient);
   private olaMapsService = inject(OlaMapsService);
   private confirmationService = inject(ConfirmationService);
+  @Input() isDialog: boolean = false;
+  @Input() initialJobs: any[] = [];
+  @Input() initialFilters: any = null;
+  @Output() saveSuccess = new EventEmitter<any>();
+  @Output() cancel = new EventEmitter<void>();
+
   activeTab: string = '0';
   layoutMode: 'tabs' | 'list' = 'tabs';
 
@@ -1019,7 +1025,88 @@ export class TransportJobPlanningComponent implements OnInit {
     this.filteredEligibleJobs = [...this.eligibleJobs];
     this.selectedJobs = [];
     this.initializeNavigationContext();
+    this.initializeInitialJobsAndFilters();
     this.initializeOptions();
+  }
+
+  private initializeInitialJobsAndFilters(): void {
+    if (this.initialFilters) {
+      const modeVal = this.initialFilters.mode || this.hubLoadingForm.get('mode')?.value || 'Road';
+      const sourceVal = this.normalizeToLabelString(this.initialFilters.source || this.initialFilters.from || '');
+      const destVal = this.normalizeToLabelString(this.initialFilters.destination || '');
+      const legBehaviorVal = Array.isArray(this.initialFilters.legBehavior)
+        ? this.initialFilters.legBehavior
+        : (this.initialFilters.legBehavior ? [this.initialFilters.legBehavior] : ['Pickup', 'Linehaul', 'Delivery', 'Pickup and Delivery']);
+
+      this.hubLoadingForm.patchValue({
+        mode: modeVal,
+        from: sourceVal || null,
+        destination: destVal || null,
+        legBehavior: legBehaviorVal
+      }, { emitEvent: false });
+
+      if (sourceVal) {
+        this.selectedFrom = sourceVal;
+        this.locationOptions = this.ensureOption(this.locationOptions, sourceVal, sourceVal);
+        this.selectedSourceObject = {
+          branchName: sourceVal,
+          label: sourceVal,
+          latitude: this.source.lat,
+          longitude: this.source.lng
+        };
+      }
+      if (destVal) {
+        this.selectedTo = destVal;
+        this.destinationOptions = this.ensureOption(this.destinationOptions, destVal, destVal);
+        this.selectedDestinationObject = {
+          branchName: destVal,
+          label: destVal,
+          latitude: this.destination.lat,
+          longitude: this.destination.lng
+        };
+      }
+      if (modeVal) {
+        this.selectedMode = modeVal;
+        this.selectedTransportModeOption = { codeValue: modeVal };
+      }
+
+      this.prefillSelectionMeta = {
+        ...this.prefillSelectionMeta,
+        sourceLabel: sourceVal,
+        destinationLabel: destVal
+      };
+    }
+
+    if (Array.isArray(this.initialJobs) && this.initialJobs.length > 0) {
+      this.plannedJobs = this.initialJobs.map((job: any) => this.normalizeJobToTon({
+        ...job,
+        id: job?.id || job?.bookingJobId || job?.jobId,
+        selected: false,
+        jobName: job?.jobName || job?.bookingJob?.jobName || job?.bookingRequest?.jobName || '-',
+        mode: job?.mode || this.selectedMode || 'Road',
+        to: job?.to || job?.destination || this.selectedTo || '-',
+        legBehavior: job?.legBehavior || []
+      }));
+      this.selectedPlannedJobs = [];
+      this.focusedTable = 'planned';
+      this.tableViewMode = 'focus';
+
+      // If source and destination coordinates weren't set yet, attempt to infer from planned jobs
+      if (!this.source.lat && !this.source.lng && this.plannedJobs.length > 0) {
+        const firstJob: any = this.plannedJobs[0];
+        const lat = Number(firstJob?.pickupLatitude ?? firstJob?.sourceLat ?? firstJob?.sourceLatitude ?? firstJob?.lat ?? 0);
+        const lng = Number(firstJob?.pickupLongitude ?? firstJob?.sourceLng ?? firstJob?.sourceLongitude ?? firstJob?.lng ?? 0);
+        if (lat && lng) {
+          this.source = { lat, lng };
+          if (this.selectedSourceObject) {
+            this.selectedSourceObject.latitude = lat;
+            this.selectedSourceObject.longitude = lng;
+          }
+        }
+      }
+
+      this.rebuildRoutePlan();
+    }
   }
 
   private initializeNavigationContext(): void {
@@ -3627,7 +3714,10 @@ export class TransportJobPlanningComponent implements OnInit {
       .subscribe((response: any) => {
         this.isSaving = false;
         this.utilityService.showSuccess(response?.message || this.t('info.tripUpdatedSuccess', 'Trip updated successfully'), this.t('buttons.close', 'Close'));
-        this.route.navigate(['/masterData/fleet/trip']);
+        this.saveSuccess.emit(response);
+        if (!this.isDialog) {
+          this.route.navigate(['/masterData/fleet/trip']);
+        }
       }, () => {
         this.isSaving = false;
       });
@@ -3640,7 +3730,10 @@ export class TransportJobPlanningComponent implements OnInit {
       .subscribe((response: any) => {
         this.isSaving = false;
         this.utilityService.showSuccess(response?.message || this.t('info.tripAllocatedSuccess', 'Trip allocated successfully'), this.t('buttons.close', 'Close'));
-        this.route.navigate(['/masterData/fleet/trip']);
+        this.saveSuccess.emit(response);
+        if (!this.isDialog) {
+          this.route.navigate(['/masterData/fleet/trip']);
+        }
       }, (error: any) => {
         this.isSaving = false;
         // this.utilityService.showError(error.message||'Error allocating booking jobs',error.status || 'Unknown error');

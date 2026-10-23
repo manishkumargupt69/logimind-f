@@ -73,6 +73,7 @@ This file contains optimized instructions and guidelines for the Antigravity age
   - Mark all form controls as touched on failed submit to trigger validation messages.
   - UI and validation text must be entirely localization-key based.
 - **Form Layout**: Prefer one shared form structure with mode toggling (create/edit/view) for standard flows.
+- **Form Field Spacing**: All form layouts globally must match the booking request create component (basic information tab) standard: responsive grid (`row-gap: 0.6rem`, `column-gap: 0.9rem`), 32px compact control height, 3.5px gap between label and control, zero label margin, and compact validation error spacing.
 - **Sticky Actions**: Provide sticky action bars on long forms.
 
 ### Dynamic Form Engine
