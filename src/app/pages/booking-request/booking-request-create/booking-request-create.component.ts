@@ -720,9 +720,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
   private rebuildSteps(): void {
     const steps: StepItem[] = [
-      { label: this.t('tabs.basicInfo', 'Basic Info'), command: () => this.goToStep(1), tabKey: 'tab_basic_info' },
+      { label: this.t('tabs.basicInformation', 'Basic Information'), command: () => this.goToStep(1), tabKey: 'tab_basic_info' },
       { label: this.t('tabs.articleList', 'Articles'), command: () => this.goToStep(2), tabKey: 'tab_article_list' },
-      { label: this.t('tabs.goodsInfo', 'Goods Info'), command: () => this.goToStep(3), tabKey: 'tab_goods_info' },
+      { label: this.t('tabs.goodsInformation', 'Goods Information'), command: () => this.goToStep(3), tabKey: 'tab_goods_info' },
       { label: this.t('tabs.charges', 'Charges'), command: () => this.goToStep(4), tabKey: 'tab_charges' }
     ];
 
@@ -2349,7 +2349,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       { key: 'slNo', header: 'Sl. No.', minWidth: '60px', width: '60px', align: 'center', sortable: false, filterable: false },
       {
         key: 'categoryName',
-        header: this.t('label.articleCategory', 'Article Category') + ' *',
+        header: this.t('label.category', 'Category') + ' *',
         minWidth: '160px',
         sortable: true,
         filterable: true,
@@ -2357,7 +2357,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       },
       {
         key: 'articleName',
-        header: this.t('label.articleName', 'Article Name') + ' *',
+        header: this.t('label.name', 'Name') + ' *',
         minWidth: '160px',
         sortable: true,
         filterable: true,
@@ -2365,7 +2365,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       },
       {
         key: 'locationName',
-        header: this.t('label.articleLocation', 'Article Location') + ' *',
+        header: this.t('label.location', 'Location') + ' *',
         minWidth: '160px',
         sortable: true,
         filterable: true,
@@ -2373,7 +2373,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       },
       {
         key: 'packingRequired',
-        header: this.t('label.packingRequired', 'Packing Required'),
+        header: this.t('label.packing', 'Packing'),
         width: '110px',
         minWidth: '110px',
         align: 'center',
