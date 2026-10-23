@@ -135,10 +135,6 @@ export class InventoryService {
     return this.apiClient.post(ON_HAND_INVENTORY_ENDPOINTS.GET_ALL, payload);
   }
 
-  deleteOnHandInventory(ids: string[]): Observable<any> {
-    return this.apiClient.delete(ON_HAND_INVENTORY_ENDPOINTS.DELETE, 'api', { body: { ids } });
-  }
-
   // on hand inventory day wise
   getInventoryDayWise(payload: any): Observable<any> {
     return this.apiClient.post(ON_HAND_INVENTORY_DAY_WISE_ENDPOINTS.GET_ALL, payload);
