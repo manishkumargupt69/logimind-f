@@ -78,6 +78,7 @@ Before finalizing any task:
 - Use `FormArray` for nested collections.
 - Mark controls touched on failed submit.
 - Keep create/edit/view in one shared form structure with mode toggling where existing pattern uses it.
+- Form field spacing: all form layouts globally must match the booking request create component (basic information tab) standard: responsive grid (`row-gap: 0.6rem`, `column-gap: 0.9rem`), compact 32px control height, 3.5px gap between label and control, zero label margin, and compact validation error spacing.
 
 ### Dynamic Form Specific
 
