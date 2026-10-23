@@ -458,8 +458,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "workEngine": "Work Engine",
         "changeLogConfiguration": "Change Log Configuration",
         "basicInfo": "Basic Info",
+        "basicInformation": "Basic Information",
         "articleList": "Articles",
         "goodsInfo": "Goods Info",
+        "goodsInformation": "Goods Information",
         "charges": "Charges",
         "instructions": "Instructions",
         "invoice": "Invoice",
@@ -2502,6 +2504,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "articleName": "Article Name",
         "articleLocation": "Article Location",
         "packingRequired": "Packing Required",
+        "packing": "Packing",
         "articleQty": "Total Qty",
         "unitPrice": "Unit Price",
         "totalPrice": "Total Price",
@@ -4109,7 +4112,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "allRecordsProcessed": "All staging records have been processed.",
         "noMoreRecords": "No more records available.",
         "batchResubmittedSuccess": "All {count} records resubmitted successfully",
-        "batchResubmittedPartial": "{successCount} records resubmitted successfully, {failCount} failed."
+        "batchResubmittedPartial": "{successCount} records resubmitted successfully, {failCount} failed.",
+        "noJobsFoundForSelectedCns": "No jobs found for the selected Consignment Note(s)."
     },
     "meta": {
         "lang": "en",
