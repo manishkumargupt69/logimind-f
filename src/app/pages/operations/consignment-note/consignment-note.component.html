@@ -18,6 +18,11 @@
     [button3Icon]="'pi pi-exclamation-triangle'"
     [button3Tooltip]="t('tooltips.deps', 'DEPS')"
     (button3Function)="openCnDeps($event)"
+    [button4Show]="showAddTrip"
+    [button4Label]="t('buttons.addTrip', 'Add Trip')"
+    [button4Icon]="'pi pi-plus'"
+    [button4Tooltip]="t('tooltips.addTrip', 'Add Trip')"
+    (button4Function)="addTrip($event)"
     >
   </app-master-list>
 </div>
