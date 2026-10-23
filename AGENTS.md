@@ -71,6 +71,7 @@ RxJS 7, Reactive Forms, Dynamic JSON forms, Tailwind (where present).
 - Mark all controls touched on failed submit
 - Sticky action bars on long forms
 - Create/edit/view: one shared form structure with mode toggling
+- Form field spacing: all form layouts globally must match the booking request create component (basic information tab) standard: responsive grid (`row-gap: 0.6rem`, `column-gap: 0.9rem`), 32px compact control height, 3.5px gap between label and control, zero label margin, and compact validation error spacing.
 - Form UI and validation copy must be multilingual-key based only; avoid hardcoded strings in templates, validators, toast messages, and confirm dialogs.
 
 ## Dynamic Form Rules
