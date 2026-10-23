@@ -18,6 +18,7 @@ import { FormsModule, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/f
 import { ApiClientService } from '@/core/api/api-client.service';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import { ClickOutsideDirective } from '../directives/click-outside.directive';
+import { getEffectiveBoundaries } from '@/core/services/dropdown-auto-position.service';
 
 @Component({
   selector: 'app-lazy-multiselect-dropdown',
@@ -344,30 +345,35 @@ export class LazyMultiselectDropdownComponent
       if (this.appendToBody && this.triggerRef) {
         const rect = this.triggerRef.nativeElement.getBoundingClientRect();
         const PANEL_HEIGHT = 300;
-        const spaceBelow = window.innerHeight - rect.bottom;
-        this.openAbove = spaceBelow < PANEL_HEIGHT && rect.top > spaceBelow;
+        const boundaries = getEffectiveBoundaries(rect.top);
+        const spaceBelow = boundaries.bottom - rect.bottom;
+        const spaceAbove = rect.top - boundaries.top;
+        this.openAbove = (spaceBelow < PANEL_HEIGHT || spaceBelow < 220) && spaceAbove > spaceBelow;
 
         if (this.openAbove) {
           this.panelPosition = {
             position: 'fixed',
-            bottom: window.innerHeight - rect.top + 2 + 'px',
+            bottom: window.innerHeight - rect.top + 4 + 'px',
             left: rect.left + 'px',
             width: rect.width + 'px',
-            'z-index': '9999',
+            'z-index': '10000',
           };
         } else {
           this.panelPosition = {
             position: 'fixed',
-            top: rect.bottom + 2 + 'px',
+            top: rect.bottom + 4 + 'px',
             left: rect.left + 'px',
             width: rect.width + 'px',
-            'z-index': '9999',
+            'z-index': '10000',
           };
         }
       } else if (this.triggerRef) {
         const rect = this.triggerRef.nativeElement.getBoundingClientRect();
-        this.openAbove =
-          window.innerHeight - rect.bottom < 300 && rect.top > window.innerHeight - rect.bottom;
+        const PANEL_HEIGHT = 300;
+        const boundaries = getEffectiveBoundaries(rect.top);
+        const spaceBelow = boundaries.bottom - rect.bottom;
+        const spaceAbove = rect.top - boundaries.top;
+        this.openAbove = (spaceBelow < PANEL_HEIGHT || spaceBelow < 220) && spaceAbove > spaceBelow;
       }
 
       if (!this.allLoadedOptions.length || this.page === 1) {

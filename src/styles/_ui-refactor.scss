@@ -1167,3 +1167,25 @@ body .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-inf
     height: 100vh !important;
   }
 }
+
+// Global Dropdown & Overlay positioning safety:
+// Ensures all dropdown panels (PrimeNG p-select, p-dropdown, p-multiselect, p-autoComplete,
+// and custom lazy dropdowns) always stack above sticky action bars (z-index: 50) and footers.
+.p-overlay,
+.p-select-overlay,
+.p-dropdown-panel,
+.p-multiselect-overlay,
+.p-autocomplete-panel,
+.lazy-dropdown-panel,
+.lazy-multiselect-panel {
+  z-index: 10000 !important;
+}
+
+// When dropdown overlays open above the input, ensure shadow looks natural
+.p-overlay.p-overlay-flipped,
+.p-select-overlay[data-p-flipped="true"],
+.p-dropdown-panel.p-dropdown-panel-flipped,
+.lazy-dropdown-panel.open-above,
+.lazy-multiselect-panel.open-above {
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12) !important;
+}
