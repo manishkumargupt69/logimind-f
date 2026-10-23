@@ -11,6 +11,7 @@ import Aura from '@primeng/themes/aura';
 import { MessageService } from 'primeng/api';
 import { AuthSyncService } from './app/core/auth/auth-sync.service';
 import { TranslationService } from './app/core/i18n/translation.service';
+import { DropdownAutoPositionService } from './app/core/services/dropdown-auto-position.service';
 import { provideMarkdown } from 'ngx-markdown';
 
 const MyPreset = definePreset(Aura, {
@@ -250,6 +251,9 @@ export const appConfig: ApplicationConfig = {
             inject(AuthSyncService).init();
         }),
         provideAppInitializer(() => inject(TranslationService).initializeLanguage()),
+        provideAppInitializer(() => {
+            inject(DropdownAutoPositionService).init();
+        }),
         provideRouter(
             appRoutes,
             withInMemoryScrolling({
@@ -274,9 +278,12 @@ export const appConfig: ApplicationConfig = {
             theme: { preset: MyPreset, options: { darkModeSelector: '.app-dark' } },
             zIndex: {
                 modal: 1100,
-                overlay: 1000,
-                menu: 1000,
-                tooltip: 1100
+                overlay: 10000,
+                menu: 10000,
+                tooltip: 11000
+            },
+            overlayOptions: {
+                appendTo: 'body'
             }
         }),
         provideMarkdown()

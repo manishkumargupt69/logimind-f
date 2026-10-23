@@ -4,6 +4,7 @@ import { FormsModule, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/f
 import { ApiClientService } from '@/core/api/api-client.service';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import { ClickOutsideDirective } from '../directives/click-outside.directive';
+import { getEffectiveBoundaries } from '@/core/services/dropdown-auto-position.service';
 
 @Component({
   selector: 'app-lazy-dropdown',
@@ -355,25 +356,26 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
         const rect = this.triggerRef.nativeElement.getBoundingClientRect();
         // Estimated max panel height: list (200px) + search box (~50px) + chrome (~16px)
         const PANEL_HEIGHT = 266;
-        const spaceBelow = window.innerHeight - rect.bottom;
-        const spaceAbove = rect.top;
-        this.openAbove = spaceBelow < PANEL_HEIGHT && spaceAbove > spaceBelow;
+        const boundaries = getEffectiveBoundaries(rect.top);
+        const spaceBelow = boundaries.bottom - rect.bottom;
+        const spaceAbove = rect.top - boundaries.top;
+        this.openAbove = (spaceBelow < PANEL_HEIGHT || spaceBelow < 220) && spaceAbove > spaceBelow;
 
         if (this.openAbove) {
           this.panelPosition = {
             position: 'fixed',
-            bottom: (window.innerHeight - rect.top + 2) + 'px',
+            bottom: (window.innerHeight - rect.top + 4) + 'px',
             left: rect.left + 'px',
             width: rect.width + 'px',
-            'z-index': '9999'
+            'z-index': '10000'
           };
         } else {
           this.panelPosition = {
             position: 'fixed',
-            top: (rect.bottom + 2) + 'px',
+            top: (rect.bottom + 4) + 'px',
             left: rect.left + 'px',
             width: rect.width + 'px',
-            'z-index': '9999'
+            'z-index': '10000'
           };
         }
       } else {
@@ -381,8 +383,10 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
         if (this.triggerRef) {
           const rect = this.triggerRef.nativeElement.getBoundingClientRect();
           const PANEL_HEIGHT = 266;
-          this.openAbove = (window.innerHeight - rect.bottom) < PANEL_HEIGHT &&
-            rect.top > (window.innerHeight - rect.bottom);
+          const boundaries = getEffectiveBoundaries(rect.top);
+          const spaceBelow = boundaries.bottom - rect.bottom;
+          const spaceAbove = rect.top - boundaries.top;
+          this.openAbove = (spaceBelow < PANEL_HEIGHT || spaceBelow < 220) && spaceAbove > spaceBelow;
         }
       }
       if (!this.allLoadedOptions.length || this.page === 1) {
