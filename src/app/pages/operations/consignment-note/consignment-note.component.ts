@@ -312,11 +312,16 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
 
 
   printGhuLabel(row: any) {
-    if (!row) {
+    const target = row !== undefined && row !== null ? row : this.selectedRow;
+    if (!target || (Array.isArray(target) && target.length === 0)) {
       this.utilityService.showWarn(this.t('errorMessages.selectRowToPrintLabel', 'Please select a row to print label.'));
       return;
     }
-    const selected = Array.isArray(row) ? row[0] : row;
+    if (Array.isArray(target) && target.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please Select Single record only.'));
+      return;
+    }
+    const selected = Array.isArray(target) ? target[0] : target;
     const payload = {
       include: {
         shipmentDetails: {
@@ -433,11 +438,16 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   }
 
   openCnDeps(row: any): void {
-    if (!row) {
+    const target = row !== undefined && row !== null ? row : this.selectedRow;
+    if (!target || (Array.isArray(target) && target.length === 0)) {
       this.utilityService.showWarn(this.t('errorMessages.selectRowToMarkDeps', 'Please select a row to view DEPS.'));
       return;
     }
-    const selected = Array.isArray(row) ? row[0] : row;
+    if (Array.isArray(target) && target.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please Select Single record only.'));
+      return;
+    }
+    const selected = Array.isArray(target) ? target[0] : target;
     this.selectedCnForDeps = selected;
     this.selectedCnNumber = selected.gcNumber || selected.docNumber || '';
     this.selectedCnId = selected.id || '';
@@ -784,11 +794,16 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     });
   }
   async editData(row: any) {
-    if (!row) {
+    const target = row !== undefined && row !== null ? row : this.selectedRow;
+    if (!target || (Array.isArray(target) && target.length === 0)) {
       this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
-    const selected = Array.isArray(row) ? row[0] : row;
+    if (Array.isArray(target) && target.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please Select Single record only.'));
+      return;
+    }
+    const selected = Array.isArray(target) ? target[0] : target;
     this.router.navigate(['operations/consignment/form'], {
       info: {
         master: 'CN',
@@ -804,11 +819,16 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   }
 
   async viewData(row: any) {
-    if (!row) {
+    const target = row !== undefined && row !== null ? row : this.selectedRow;
+    if (!target || (Array.isArray(target) && target.length === 0)) {
       this.utilityService.showWarn(this.t('errorMessages.selectRowToView', 'Please select a row to view.'));
       return;
     }
-    const selected = Array.isArray(row) ? row[0] : row;
+    if (Array.isArray(target) && target.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please Select Single record only.'));
+      return;
+    }
+    const selected = Array.isArray(target) ? target[0] : target;
     this.router.navigate(['operations/consignment/form'], {
       info: {
         master: 'CN',
