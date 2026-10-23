@@ -8356,210 +8356,6 @@ export class MasterFieldConfigService {
           }
         ]
       }
-      case 'onHand': {
-        return [
-          {
-            group: 'group.basicInformation',
-            fields: [
-              {
-                name: 'itemId',
-                label: 'label.item',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                },
-                placeholder: 'Auto-filled from item code',
-                linkedTo: 'itemCode',        // 🔗 Link to itemCode via linkKey
-                linkedField: 'id', // The key from the selected object to use
-                hide: true, // Hide this field from UI
-
-              },
-              {
-                name: 'itemCode',
-                label: 'label.itemCode',
-                colClass: 'col-span-3',
-
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: {
-                    required: 'Item code is required'
-                  }
-                },
-                linkKey: 'itemCode',
-                placeholder: 'Select item code',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'item/search-item',
-                  payload: {
-                    select: {
-                      id: true, nameCode: true, itemCode: true, itemName: true, uom: true,
-                      itemGroup: { select: { id: true, itemGroupName: true } },
-                      itemSubGroup: { select: { id: true, itemSubGroupName: true } }
-                    }
-                  },
-                  optionLabel: 'nameCode',
-                  optionValue: 'itemCode'
-                }
-              },
-              {
-                name: 'itemGroupName',
-                label: 'label.itemGroup',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: false,
-                  validations: { required: true },
-                  errorMessages: {
-                    required: 'Item group is required'
-                  }
-                },
-                placeholder: 'Auto-fill from Item',
-                linkedTo: 'itemCode',
-                linkedField: 'itemGroup.itemGroupName',
-
-              },
-              {
-                name: 'itemSubGroupName',
-                label: 'label.itemSubGroup',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: false,
-                  validations: { required: true },
-                  errorMessages: {
-                    required: 'Item sub group is required'
-                  }
-                },
-                placeholder: 'Auto-fill from Item',
-                linkedTo: 'itemCode',
-                linkedField: 'itemSubGroup.itemSubGroupName',
-
-              },
-
-              {
-                name: 'uom',
-                label: 'label.uom',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: false,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'UOM is required'
-                  }
-                },
-                placeholder: 'Auto-fill from Item',
-                linkedTo: 'itemCode',
-                linkedField: 'uom',
-
-              },
-              {
-                name: 'locationId',
-                label: 'label.location',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Location is required'
-                },
-                placeholder: 'Select Location',
-                options: {
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc'
-                  },
-                  type: 'dynamic',
-                  endpoint: 'location/search-location',
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'stockQty',
-                label: 'label.stockQuantity',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  editable: true
-                },
-                placeholder: 'Enter Stock Quantity',
-                validations: {
-                  required: true,
-                  min: 0,
-                  pattern: '^[0-9]+(\\.[0-9]{1,2})?$'
-                },
-                errorMessages: {
-                  required: 'Stock quantity is required',
-                  min: 'Stock quantity cannot be negative',
-                  pattern: 'Stock quantity must be a valid number with up to two decimal places'
-                }
-              },
-
-              {
-                name: 'inventoryStatusId',
-                label: 'label.inventoryStatus',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Inventory status is required'
-                },
-                placeholder: 'Select Inventory Status',
-                options: {
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc'
-                  },
-                  type: 'dynamic',
-                  endpoint: INVENTORY_STATUS_ENDPOINTS.GET_ALL,
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'stockStatusId',
-                label: 'label.stockStatus',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Stock status is required'
-                },
-                placeholder: 'Select Stock Status',
-                options: {
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc'
-                  },
-                  type: 'dynamic',
-                  endpoint: STOCK_STATUS_ENDPOINTS.GET_ALL,
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                }
-              }
-            ]
-          }
-        ]
-      }
       case 'oda': {
         return [
           {
@@ -11910,7 +11706,7 @@ export class MasterFieldConfigService {
                   type: 'number',
                   editable: true,
                   validations: {
-                    required: true,
+                    required: false,
                     min: 0,
                   },
                   errorMessages: {
@@ -11928,7 +11724,7 @@ export class MasterFieldConfigService {
                   type: 'number',
                   editable: true,
                   validations: {
-                    required: true,
+                    required: false,
                     min: 0,
                   },
                   errorMessages: {
@@ -11964,7 +11760,7 @@ export class MasterFieldConfigService {
                   step: 'any',
                   editable: true,
                   validations: {
-                    required: true,
+                    required: false,
                     min: 0,
                     pattern: '^\\d*(\\.\\d+)?$'
                   },
@@ -11983,7 +11779,7 @@ export class MasterFieldConfigService {
                 config: {
                   type: 'text',
                   editable: true,
-                  validations: { required: true },
+                  validations: { required: false },
                   errorMessages: {
                     required: 'Size is required',
                   }
