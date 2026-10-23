@@ -11706,7 +11706,7 @@ export class MasterFieldConfigService {
                   type: 'number',
                   editable: true,
                   validations: {
-                    required: true,
+                    required: false,
                     min: 0,
                   },
                   errorMessages: {
@@ -11724,7 +11724,7 @@ export class MasterFieldConfigService {
                   type: 'number',
                   editable: true,
                   validations: {
-                    required: true,
+                    required: false,
                     min: 0,
                   },
                   errorMessages: {
@@ -11760,7 +11760,7 @@ export class MasterFieldConfigService {
                   step: 'any',
                   editable: true,
                   validations: {
-                    required: true,
+                    required: false,
                     min: 0,
                     pattern: '^\\d*(\\.\\d+)?$'
                   },
@@ -11779,7 +11779,7 @@ export class MasterFieldConfigService {
                 config: {
                   type: 'text',
                   editable: true,
-                  validations: { required: true },
+                  validations: { required: false },
                   errorMessages: {
                     required: 'Size is required',
                   }
