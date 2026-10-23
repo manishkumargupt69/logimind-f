@@ -77,6 +77,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   enableConfirm = false;
   showPrintGhuLabel = false;
   showDepsButton = false;
+  showAddTrip = true;
 
   // CN DEPS popup state (GHU serial list + CN-wise DEPS history)
   showCnDepsPopup = false;
@@ -306,6 +307,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     this.showConfirmCn = permissions.includes('write');
     this.showPrintGhuLabel = permissions.includes('write');
     this.showDepsButton = permissions.includes('write');
+    this.showAddTrip = permissions.includes('write');
   }
 
 
@@ -726,10 +728,31 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
 
   onSelectionChange(selected: any) {
     this.selectedRow = selected;
-    if (Array.isArray(selected) && selected.length > 1) {
-      return this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please Select Single record only.'));
+    if (Array.isArray(selected)) {
+      this.enableConfirm = selected.length === 1 && selected[0]?.gcStatus?.codeValue === 'Submitted';
+    } else {
+      this.enableConfirm = selected?.gcStatus?.codeValue === 'Submitted';
     }
-    this.enableConfirm = selected?.gcStatus?.codeValue === 'Submitted' ? true : false;
+  }
+
+  addTrip(rows?: any): void {
+    const selected = rows !== undefined && rows !== null ? rows : this.selectedRow;
+    const selectedList: any[] = Array.isArray(selected)
+      ? selected
+      : (selected ? [selected] : []);
+
+    const selectedIds: string[] = selectedList
+      .map((item: any) => item?.id)
+      .filter((id: any) => id !== undefined && id !== null && id !== '');
+
+    if (selectedIds.length === 0) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneCn', 'Please select at least one Consignment Note.')
+      );
+      return;
+    }
+
+    console.log('Selected CN IDs for Trip:', selectedIds);
   }
 
   async addData() {
@@ -745,6 +768,10 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   async confirmCn(row: any) {
     if (!row) {
       this.utilityService.showWarn(this.t('errorMessages.selectRowToConfirm', 'Please select a row to confirm.'));
+      return;
+    }
+    if (Array.isArray(row) && row.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please Select Single record only.'));
       return;
     }
     // Before calling api, resolve your options:
