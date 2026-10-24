@@ -19,22 +19,25 @@ export function getEffectiveBoundaries(targetTop: number = 0): EffectiveBoundari
   const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
   let bottomBoundary = viewportHeight;
 
-    // Detect bottom obstacles (sticky form actions, app footer, dialog footer, etc.)
-    const bottomObstacles = document.querySelectorAll(
-      '.dynamic-form-sticky-actions, .transport-route-form-sticky-actions, .sticky-form-actions, .form-sticky-actions, .booking-request-create-container .dynamic-form-sticky-actions, .p-dialog-footer, .modal-footer, app-footer, [app-footer], .app-footer, .layout-footer, footer'
-    );
-    for (let i = 0; i < bottomObstacles.length; i++) {
-      const el = bottomObstacles[i] as HTMLElement;
-      if (el) {
-        const rect = el.getBoundingClientRect();
-        const style = window.getComputedStyle(el);
-        if (rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden') {
-          if (rect.top > targetTop && rect.top < bottomBoundary) {
+  // Detect bottom obstacles (sticky form actions, app footer, dialog footer, etc.)
+  const bottomObstacles = document.querySelectorAll(
+    '.dynamic-form-sticky-actions, .transport-route-form-sticky-actions, .sticky-form-actions, .form-sticky-actions, .booking-request-create-container .dynamic-form-sticky-actions, .p-dialog-footer, .modal-footer, [app-footer], .layout-footer-full'
+  );
+  for (let i = 0; i < bottomObstacles.length; i++) {
+    const el = bottomObstacles[i] as HTMLElement;
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      const style = window.getComputedStyle(el);
+      if (rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden') {
+        const pos = style.position;
+        if (rect.top > targetTop && rect.top < bottomBoundary) {
+          if (pos === 'sticky' || pos === 'fixed' || rect.bottom >= viewportHeight - 20) {
             bottomBoundary = rect.top;
           }
         }
       }
     }
+  }
 
     // Detect top obstacles (topbar, fixed headers, dialog header)
     let topBoundary = 0;
@@ -149,18 +152,11 @@ export class DropdownAutoPositionService {
       const spaceBelow = boundaries.bottom - (targetOffset.top + targetOuterHeight);
       const spaceAbove = targetOffset.top - boundaries.top;
 
-      // Dropdown options list typically needs ~240px to display comfortably
-      const minComfortableHeight = 240;
-      const requiredHeight = Math.max(measuredHeight, 90);
+      // Dropdown panel needs ~240px to comfortably display at least 5 items
+      const FIVE_ITEMS_PANEL_HEIGHT = 240;
 
-      let shouldOpenAbove = false;
-      if (spaceBelow < requiredHeight) {
-        // Does not fit below; open above if spaceAbove has more room or fits above
-        shouldOpenAbove = spaceAbove > spaceBelow || spaceAbove >= requiredHeight;
-      } else if (spaceBelow < minComfortableHeight && spaceAbove > spaceBelow) {
-        // Space below is tight/cramped and space above has more room
-        shouldOpenAbove = true;
-      }
+      // Open above only if space below cannot comfortably fit at least 5 items AND space above has more room
+      const shouldOpenAbove = spaceBelow < FIVE_ITEMS_PANEL_HEIGHT && spaceAbove > spaceBelow;
 
       // Ensure overlay has high z-index to appear above sticky bars
       const currentZ = parseInt(overlay.style.zIndex || '0', 10);
@@ -175,32 +171,11 @@ export class DropdownAutoPositionService {
 
         if (shouldOpenAbove) {
           origin = 'bottom';
-          const heightToUse = measuredHeight > 40 ? measuredHeight : minComfortableHeight;
+          const heightToUse = measuredHeight > 40 ? measuredHeight : FIVE_ITEMS_PANEL_HEIGHT;
           top = targetOffset.top + windowScrollTop - heightToUse - 4;
-
-          if (top < windowScrollTop + boundaries.top) {
-            top = windowScrollTop + boundaries.top;
-            const maxAvailable = targetOffset.top - boundaries.top - 12;
-            const listContainer = overlay.querySelector(
-              '.p-select-list-container, .p-dropdown-items-wrapper, .p-multiselect-items-wrapper, .p-autocomplete-items-wrapper'
-            ) as HTMLElement;
-            if (listContainer && maxAvailable > 60) {
-              listContainer.style.maxHeight = `${maxAvailable - 46}px`;
-            }
-          }
         } else {
           origin = 'top';
           top = targetOffset.top + targetOuterHeight + windowScrollTop + 2;
-
-          if (targetOffset.top + targetOuterHeight + requiredHeight > boundaries.bottom) {
-            const maxAvailable = boundaries.bottom - (targetOffset.top + targetOuterHeight) - 12;
-            const listContainer = overlay.querySelector(
-              '.p-select-list-container, .p-dropdown-items-wrapper, .p-multiselect-items-wrapper, .p-autocomplete-items-wrapper'
-            ) as HTMLElement;
-            if (listContainer && maxAvailable > 60) {
-              listContainer.style.maxHeight = `${maxAvailable - 46}px`;
-            }
-          }
         }
 
         let left: number;
@@ -236,7 +211,7 @@ export class DropdownAutoPositionService {
 
         if (shouldOpenAbove) {
           origin = 'bottom';
-          const heightToUse = measuredHeight > 40 ? measuredHeight : minComfortableHeight;
+          const heightToUse = measuredHeight > 40 ? measuredHeight : FIVE_ITEMS_PANEL_HEIGHT;
           top = targetOffset.top - relativeElementOffset.top - heightToUse - 4;
         } else {
           origin = 'top';
