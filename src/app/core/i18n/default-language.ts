@@ -498,6 +498,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "damagePilferage": "Damage / Pilferage",
         "resubmit": "Resubmit",
         "discard": "Discard",
+        "track": "Track",
+        "newSearch": "New Search",
+        "expandSearch": "Modify Search",
+        "collapseSearch": "Collapse",
         "resubmitPayload": "Resubmit Payload",
         "downloadPdf": "Download PDF",
         "downloadMd": "Download .md",
@@ -808,6 +812,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "remarksAndComments": "Remarks & Comments"
     },
     "placeholder": {
+        "noCnFound": "No CN found",
+        "searchBooking": "Search Booking…",
         "statusReasonExample": "e.g. Account suspended, Compliance issue…",
         "additionalNotes": "Additional notes…",
         "allApis": "All APIs",
@@ -1285,6 +1291,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectTripPlannedStartDate": "Select Trip Planned Start Date"
     },
     "label": {
+        "fromBooking": "from booking",
+        "cnGcNumber": "CN / GC Number",
+        "orderTracking": "Order Tracking",
+        "orderTrackingPrompt": "Select a customer, booking, or enter a CN number to begin tracking.",
         "lastScanned": "Last Scanned:",
         "typing": "Typing:",
         "incidentType": "Incident Type",
@@ -1412,6 +1422,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "unsettledTrips": "Unsettled Trips (>48h)",
         "searchConsignmentPrompt": "Select a customer and booking, or enter a CN number to track shipment.",
         "noArticlesFound": "No articles found",
+        "noGhuFound": "No GHU manifest items found for this consignment.",
+        "noDocumentsAvailable": "No documents attached to this shipment.",
+        "noTrackingFound": "No tracking record found for",
+        "verifyCnOrFilter": "Please verify the consignment number or try searching by Customer and Booking.",
         "noJourneyEvents": "No journey events recorded yet.",
         "noJourneyEventsDesc": "No journey events have been recorded for this consignment yet.",
         "customerSupport": "Customer Support",
