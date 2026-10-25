@@ -20,6 +20,15 @@ import { FormsModule } from '@angular/forms';
 import { GhuLabelPrintService } from '@/shared/services/ghu-label-print.service';
 import { cnManagementService } from '../cn-management/services/cn-managementService';
 import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-preview-modal.component';
+import { HubManagementService } from '../hub-management/hub.service';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { SimpleDocumentUploadComponent } from '@/shared/components/simple-document-upload/simple-document-upload.component';
+import { FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { finalize } from 'rxjs';
+import { OperationsService } from '../operations.service';
+import { TransportJobPlanningComponent } from '../transport-job-planning/transport-job-planning.component';
 @Component({
   selector: 'app-consignment-note',
   templateUrl: './consignment-note.component.html',
@@ -32,7 +41,11 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
     ConfirmDialogModule,
     TooltipModule,
     PrintPreviewModalComponent,
-    primeNgModules
+    primeNgModules,
+    LazyDropdownComponent,
+    SimpleDocumentUploadComponent,
+    SortableFilterTableComponent,
+    TransportJobPlanningComponent
   ],
   providers: [ConfirmationService],
 
@@ -47,6 +60,8 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   private translationService = inject(TranslationService);
   private cnManagementService = inject(cnManagementService);
   private ghuLabelPrintService = inject(GhuLabelPrintService);
+  private hubManagementService = inject(HubManagementService);
+  private operationsService = inject(OperationsService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
   printConfig = {
@@ -65,6 +80,65 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   showConfirmCn = true;
   enableConfirm = false;
   showPrintGhuLabel = false;
+  showDepsButton = false;
+  showAddTrip = true;
+
+  // Trip planning popup state
+  showTripPlanningPopup = false;
+  tripPlanningJobs: any[] = [];
+  tripPlanningFilters: any = null;
+  isFetchingTripJobs = false;
+
+  // CN DEPS popup state (GHU serial list + CN-wise DEPS history)
+  showCnDepsPopup = false;
+  selectedCnForDeps: any = null;
+  selectedCnNumber = '';
+  selectedCnId = '';
+  cnGhuSerialList: Array<{ ghuName: string; serialNo: string; shipmentId?: string; ghuId?: string }> = [];
+  cnDepsHistoryList: any[] = [];
+  loadingCnDeps = false;
+  activeHistoryImage: string | null = null;
+
+  // DEPS Marking dialog state (Incident creation matching trip execution / hub loading)
+  showDepsDialog = false;
+  selectedGhuForDamage = '';
+  selectedCnForDamage = '';
+  selectedCnIdForDamage = '';
+  depsType: 'Damage' | 'Pilferage' = 'Damage';
+  depsImages: UploadedFile[] = [];
+  maxDate = new Date();
+  isMarkingDamage = false;
+  loadingGhuHistory = false;
+  ghuHistoryList: any[] = [];
+
+  damageDialogData: {
+    damageRemark: string;
+    damageType: string;
+    damageSeverity: string;
+    incidentDateTime: Date | null;
+  } = {
+    damageRemark: '',
+    damageType: '',
+    damageSeverity: '',
+    incidentDateTime: new Date()
+  };
+
+  quickCodeUrl = QUICK_CODE_ENDPOINTS.GET_ALL;
+  depsSeverityPayload = { filters: { codeType: 'DEPSDamageSeverity' } };
+  depsTypePayload = { filters: { codeType: 'DEPSDamageType' } };
+
+  imageUploadConfig: FileUploadConfig = {
+    maxFileSize: 5,
+    allowedFileTypes: ['.jpg', '.jpeg', '.png'],
+    multipleFiles: true,
+    showPreview: true,
+    showDownload: false,
+    showDelete: true,
+    viewMode: 'grid'
+  };
+
+  ghuTableColumns: SortableFilterColumn[] = [];
+  historyTableColumns: SortableFilterColumn[] = [];
 
   showLabelSelectionPopup: boolean = false;
   printAllSerialsList: { ghuName: string, serial: string, selected: boolean, printData: any }[] = [];
@@ -204,7 +278,30 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     });
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
+    this.initTableColumns();
+  }
 
+  initTableColumns(): void {
+    this.ghuTableColumns = [
+      { key: 'seq', header: this.t('label.slNo', 'SL No'), width: '60px', align: 'center', sortable: false, filterable: false },
+      { key: 'ghuName', header: this.t('label.ghuName', 'GHU Name'), minWidth: '180px', sortable: true, filterable: true },
+      { key: 'serialNo', header: this.t('label.serialNo', 'Serial No'), minWidth: '160px', sortable: true, filterable: true }
+    ];
+
+    this.historyTableColumns = [
+      { key: 'seq', header: this.t('label.seq', 'Seq'), width: '55px', align: 'center', sortable: false, filterable: false },
+      { key: 'depsCaseNumber', header: this.t('label.caseNumber', 'Case No.'), minWidth: '110px', sortable: true, filterable: true },
+      { key: 'depsIncidentNumber', header: this.t('label.incidentNumber', 'Incident No.'), minWidth: '110px', sortable: true, filterable: true },
+      { key: 'packageNumbers', header: this.t('label.ghuNumber', 'GHU / Serial'), minWidth: '120px', sortable: true, filterable: true, getValue: (r: any) => r.packageNumbers?.join(', ') || r.ghuSerialNo || '-' },
+      { key: 'locationEvent', header: this.t('label.locationEvent', 'Location / Event'), minWidth: '140px', sortable: true, filterable: true, getValue: (r: any) => `${r.incidentEvent || ''} ${r.incidentLocation ? '@ ' + r.incidentLocation : ''}`.trim() || '-' },
+      { key: 'incidentDateTime', header: this.t('label.incidentDate', 'Incident Date'), minWidth: '140px', sortable: true, filterable: true, getValue: (r: any) => r.incidentDateTime ? new Date(r.incidentDateTime).toLocaleDateString() : '-' },
+      { key: 'incidentReportingDateTime', header: this.t('label.reportedDate', 'Reported Date'), minWidth: '140px', sortable: true, filterable: true, getValue: (r: any) => r.incidentReportingDateTime ? new Date(r.incidentReportingDateTime).toLocaleDateString() : '-' },
+      { key: 'depsType', header: this.t('label.type', 'Type'), width: '90px', align: 'center', sortable: true, filterable: true },
+      { key: 'damageType', header: this.t('label.damageType', 'Damage Type'), minWidth: '110px', sortable: true, filterable: true },
+      { key: 'damageSeverity', header: this.t('label.severity', 'Severity'), width: '95px', align: 'center', sortable: true, filterable: true },
+      { key: 'damageRemark', header: this.t('label.remarks', 'Remarks'), minWidth: '130px', sortable: true, filterable: true },
+      { key: 'images', header: this.t('label.images', 'Images'), width: '90px', align: 'center', sortable: false, filterable: false }
+    ];
   }
 
   onTablePayload(payload: any) {
@@ -219,15 +316,22 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     this.showDelete = permissions.includes('delete');
     this.showConfirmCn = permissions.includes('write');
     this.showPrintGhuLabel = permissions.includes('write');
+    this.showDepsButton = permissions.includes('write');
+    this.showAddTrip = permissions.includes('write');
   }
 
 
   printGhuLabel(row: any) {
-    if (!row) {
+    const target = row !== undefined && row !== null ? row : this.selectedRow;
+    if (!target || (Array.isArray(target) && target.length === 0)) {
       this.utilityService.showWarn(this.t('errorMessages.selectRowToPrintLabel', 'Please select a row to print label.'));
       return;
     }
-    const selected = Array.isArray(row) ? row[0] : row;
+    if (Array.isArray(target) && target.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please Select Single record only.'));
+      return;
+    }
+    const selected = Array.isArray(target) ? target[0] : target;
     const payload = {
       include: {
         shipmentDetails: {
@@ -343,6 +447,298 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     }
   }
 
+  openCnDeps(row: any): void {
+    const target = row !== undefined && row !== null ? row : this.selectedRow;
+    if (!target || (Array.isArray(target) && target.length === 0)) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToMarkDeps', 'Please select a row to view DEPS.'));
+      return;
+    }
+    if (Array.isArray(target) && target.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please Select Single record only.'));
+      return;
+    }
+    const selected = Array.isArray(target) ? target[0] : target;
+    this.selectedCnForDeps = selected;
+    this.selectedCnNumber = selected.gcNumber || selected.docNumber || '';
+    this.selectedCnId = selected.id || '';
+    this.fetchCnDepsDetail(selected);
+  }
+
+  fetchCnDepsDetail(selected: any): void {
+    if (!selected?.id) return;
+    this.loadingCnDeps = true;
+    const payload = {
+      include: {
+        shipmentDetails: {
+          select: {
+            "id": true,
+            "ghuid": true,
+            "ghuName": true,
+            "ghuCode": true,
+            "ghuDescription": true,
+            "quantity": true,
+            "weight": true,
+            "totalWeight": true,
+            "totalVolume": true,
+            "totalDistance": true,
+            "totalPackages": true,
+            "weightUom": true,
+            "volumeUom": true,
+            "goodsValue": true,
+            "hsnCode": true,
+            "materialGroup": true,
+            "dimensions": true,
+            "isHazardous": true,
+            "material": { select: { id: true, materialName: true, nameCode: true } },
+            "materialId": true,
+            "bookingRequestId": true,
+            "gcId": true,
+            "articleMasterId": true,
+            "serials": true,
+            "labelSerials": true
+          }
+        },
+        bookingBranch: { select: { branchName: true } },
+        servingBranch: { select: { branchName: true } },
+        deliveryBranch: { select: { branchName: true, branchCode: true, nameCode: true } },
+        customer: { select: { nameCode: true, name: true } },
+      }
+    };
+
+    this.cnManagementService.getBookingById(selected.id, payload).pipe(
+      finalize(() => {
+        this.loadingCnDeps = false;
+      })
+    ).subscribe({
+      next: (response: any) => {
+        const cnData = response?.data?.data || response?.data || response;
+        const shipments = cnData?.shipmentDetails || [];
+        this.selectedCnNumber = cnData?.gcNumber || this.selectedCnNumber;
+        this.selectedCnId = cnData?.id || this.selectedCnId;
+
+        this.cnGhuSerialList = [];
+        shipments.forEach((shipment: any) => {
+          const serials = shipment.labelSerials || shipment.serials || [];
+          const ghuName = shipment.ghuName || shipment.ghuDescription || shipment.ghuCode || '-';
+          if (Array.isArray(serials) && serials.length > 0) {
+            serials.forEach((s: any) => {
+              const serialNo = s.serialNo || s.serial || (typeof s === 'string' ? s : '');
+              if (serialNo) {
+                this.cnGhuSerialList.push({
+                  ghuName,
+                  serialNo,
+                  shipmentId: shipment.id,
+                  ghuId: shipment.ghuid || shipment.id
+                });
+              }
+            });
+          }
+        });
+
+        // Parse deps history if present in the detail response
+        const directDeps = cnData?.deps || cnData?.depsHistory || cnData?.depsCases;
+        if (directDeps && (Array.isArray(directDeps) ? directDeps.length > 0 : true)) {
+          this.cnDepsHistoryList = this.flattenDepsHistory(directDeps);
+        }
+
+        // Also fetch from dedicated DEPS endpoint to ensure complete CN history
+        this.hubManagementService.getGhuDepsHistory(selected.id, {}).subscribe({
+          next: (res: any) => {
+            const data = res?.data?.data || res?.data || res || [];
+            const history = this.flattenDepsHistory(data);
+            if (history.length > 0 || !this.cnDepsHistoryList.length) {
+              this.cnDepsHistoryList = history;
+            }
+          },
+          error: (err) => {
+            console.error('Error fetching CN DEPS history:', err);
+          }
+        });
+
+        if (this.cnGhuSerialList.length > 0) {
+          this.showCnDepsPopup = true;
+        } else {
+          this.utilityService.showWarn(
+            this.t('errorMessages.noGhuLabelsAvailableForDeps', 'No GHU labels available for this Consignment Note.')
+          );
+        }
+      },
+      error: (err: any) => {
+        console.error('Error fetching CN detail for DEPS:', err);
+        this.utilityService.showError(err?.error?.message || this.t('errorMessages.somethingWentWrong', 'Something went wrong.'));
+      }
+    });
+  }
+
+  private flattenDepsHistory(data: any): any[] {
+    const rawList = Array.isArray(data) ? data : (data && typeof data === 'object' ? [data] : []);
+    const flattenedList: any[] = [];
+    rawList.forEach((item: any) => {
+      if (!item) return;
+      const incidents = Array.isArray(item.incidents) ? item.incidents : (item.depsType ? [item] : []);
+      incidents.forEach((inc: any) => {
+        if (!inc) return;
+        flattenedList.push({
+          caseId: item.id || inc.depsCaseId,
+          depsCaseNumber: item.depsCaseNumber || inc.depsCaseNumber || '-',
+          createdAt: item.createdAt || inc.createdAt || inc.incidentDateTime,
+          totalClaimAmount: item.totalClaimAmount,
+          incidentId: inc.id,
+          depsIncidentNumber: inc.depsIncidentNumber || '-',
+          incidentLocation: inc.incidentLocation || '',
+          incidentEvent: inc.incidentEvent || '',
+          incidentDateTime: inc.incidentDateTime,
+          incidentReportingDateTime: inc.incidentReportingDateTime,
+          damageType: inc.damageType || '-',
+          damageSeverity: inc.damageSeverity || '-',
+          damageRemark: inc.damageRemark || '',
+          depsType: inc.depsType || item.depsType || 'Damage',
+          packageNumbers: inc.packageNumbers || (item.packageNumber ? [item.packageNumber] : []),
+          images: Array.isArray(inc.photosVideos)
+            ? inc.photosVideos.map((img: any) => img.signedUrl || img.url || img.attachmentUrl)
+            : (Array.isArray(inc.images) ? inc.images : [])
+        });
+      });
+    });
+    return flattenedList;
+  }
+
+  openMarkDepsDialog(item: { ghuName: string; serialNo: string }): void {
+    this.maxDate = new Date();
+    this.selectedGhuForDamage = item.serialNo;
+    this.selectedCnForDamage = this.selectedCnNumber;
+    this.selectedCnIdForDamage = this.selectedCnId;
+    this.depsType = 'Damage';
+    this.depsTypePayload = { filters: { codeType: 'DEPSDamageType' } };
+    this.damageDialogData = {
+      damageRemark: '',
+      damageType: '',
+      damageSeverity: '',
+      incidentDateTime: new Date()
+    };
+    this.depsImages = [];
+    this.showDepsDialog = true;
+    this.fetchGhuDepsHistory(item.serialNo, this.selectedCnId);
+  }
+
+  fetchGhuDepsHistory(ghu: string, cnId: string): void {
+    if (!cnId) return;
+    this.loadingGhuHistory = true;
+    this.ghuHistoryList = [];
+    const payload = ghu ? { ghuSerialNo: ghu } : {};
+
+    this.hubManagementService.getGhuDepsHistory(cnId, payload).pipe(
+      finalize(() => {
+        this.loadingGhuHistory = false;
+      })
+    ).subscribe({
+      next: (res: any) => {
+        const data = res?.data?.data || res?.data || res || [];
+        this.ghuHistoryList = this.flattenDepsHistory(data);
+      },
+      error: (err: any) => {
+        console.error('Fetch GHU DEPS history error:', err);
+      }
+    });
+  }
+
+  onDepsTypeChange(newType: 'Damage' | 'Pilferage'): void {
+    this.depsType = newType;
+    this.depsTypePayload = { filters: { codeType: newType === 'Damage' ? 'DEPSDamageType' : 'DEPSPilferageType' } };
+    this.damageDialogData.damageType = '';
+    this.damageDialogData.damageSeverity = '';
+  }
+
+  onDepsImagesChange(files: UploadedFile[]): void {
+    this.depsImages = [...files];
+  }
+
+  updateMaxDate(): void {
+    this.maxDate = new Date();
+  }
+
+  closeDamageDialog(): void {
+    this.showDepsDialog = false;
+    this.selectedGhuForDamage = '';
+    this.depsImages = [];
+  }
+
+  confirmDepsSubmit(): void {
+    const cnNumber = this.selectedCnForDamage;
+    const ghu = this.selectedGhuForDamage;
+    const type = this.depsType;
+
+    if (!cnNumber || !ghu) return;
+
+    if (
+      !this.damageDialogData.damageRemark ||
+      !this.damageDialogData.damageType ||
+      !this.damageDialogData.damageSeverity ||
+      !this.damageDialogData.incidentDateTime
+    ) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
+      );
+      return;
+    }
+
+    if (this.depsImages.length === 0) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.depsImageRequired', 'Please upload at least one document.')
+      );
+      return;
+    }
+
+    const payloadData = {
+      cnId: this.selectedCnIdForDamage || '',
+      damagePurpose: 'loading',
+      docNumber: cnNumber,
+      packageNumber: ghu,
+      damageRemark: this.damageDialogData.damageRemark,
+      damageType: this.damageDialogData.damageType,
+      damageSeverity: this.damageDialogData.damageSeverity,
+      incidentDateTime: this.damageDialogData.incidentDateTime
+        ? new Date(this.damageDialogData.incidentDateTime).toISOString()
+        : null,
+      depsType: type
+    };
+
+    this.isMarkingDamage = true;
+
+    const formData = new FormData();
+    formData.append('data', JSON.stringify(payloadData));
+
+    this.depsImages.forEach(file => {
+      if (file.originalFile instanceof File) {
+        formData.append('files', file.originalFile, file.name);
+      }
+    });
+
+    this.hubManagementService.markGhuDeps(formData).pipe(
+      finalize(() => {
+        this.isMarkingDamage = false;
+      })
+    ).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(
+          res?.message || this.t('info.depsMarkedSuccessfully', 'Case marked successfully.')
+        );
+        this.closeDamageDialog();
+
+        // Refresh CN detail and CN-wise DEPS history
+        if (this.selectedCnForDeps) {
+          this.fetchCnDepsDetail(this.selectedCnForDeps);
+        }
+      },
+      error: (err: any) => {
+        console.error('Mark DEPS error:', err);
+        this.utilityService.showError(
+          err?.error?.message || this.t('errorMessages.depsMarkFailed', 'Failed to mark case.')
+        );
+      }
+    });
+  }
+
   getData(payload: any) {
     this.masterDataService.getAllConsignmentNotes(this.buildPayload()).subscribe(response => {
       this.rowData = response?.data?.data || [];
@@ -352,10 +748,85 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
 
   onSelectionChange(selected: any) {
     this.selectedRow = selected;
-    if (Array.isArray(selected) && selected.length > 1) {
-      return this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please Select Single record only.'));
+    if (Array.isArray(selected)) {
+      this.enableConfirm = selected.length === 1 && selected[0]?.gcStatus?.codeValue === 'Submitted';
+    } else {
+      this.enableConfirm = selected?.gcStatus?.codeValue === 'Submitted';
     }
-    this.enableConfirm = selected?.gcStatus?.codeValue === 'Submitted' ? true : false;
+  }
+
+  addTrip(rows?: any): void {
+    const selected = rows !== undefined && rows !== null ? rows : this.selectedRow;
+    const selectedList: any[] = Array.isArray(selected)
+      ? selected
+      : (selected ? [selected] : []);
+
+    const selectedIds: string[] = selectedList
+      .map((item: any) => item?.id)
+      .filter((id: any) => id !== undefined && id !== null && id !== '');
+
+    if (selectedIds.length === 0) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneCn', 'Please select at least one Consignment Note.')
+      );
+      return;
+    }
+
+    const payload = {
+      cnIds: selectedIds,
+      mode: 'Road',
+      source: 'Gurgaon',
+      destination: 'Gurgaon',
+      legBehavior: ['Pickup', 'Linehaul', 'Delivery', 'Pickup and Delivery']
+    };
+
+    this.isFetchingTripJobs = true;
+    this.operationsService.fetchTripJobs(payload)
+      .pipe(
+        finalize(() => {
+          this.isFetchingTripJobs = false;
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: (response: any) => {
+          const rawJobs = response?.data?.data || response?.data || response?.jobs || [];
+          const jobs = Array.isArray(rawJobs) ? rawJobs : [];
+
+          if (jobs.length > 0) {
+            this.tripPlanningJobs = jobs;
+            this.tripPlanningFilters = {
+              cnIds: selectedIds,
+              mode: payload.mode,
+              source: payload.source,
+              destination: payload.destination,
+              legBehavior: payload.legBehavior
+            };
+            this.showTripPlanningPopup = true;
+          } else {
+            this.utilityService.showWarn(
+              this.t('errorMessages.noJobsFoundForSelectedCns', 'No jobs found for the selected Consignment Note(s).')
+            );
+          }
+        },
+        error: (err: any) => {
+          this.utilityService.showError(
+            err?.error?.message || err?.message || this.t('errorMessages.serverError', 'Server Error')
+          );
+        }
+      });
+  }
+
+  onTripPlanningSaved(_result: any): void {
+    this.showTripPlanningPopup = false;
+    this.tripPlanningJobs = [];
+    this.tripPlanningFilters = null;
+  }
+
+  closeTripPlanningDialog(): void {
+    this.showTripPlanningPopup = false;
+    this.tripPlanningJobs = [];
+    this.tripPlanningFilters = null;
   }
 
   async addData() {
@@ -373,6 +844,10 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       this.utilityService.showWarn(this.t('errorMessages.selectRowToConfirm', 'Please select a row to confirm.'));
       return;
     }
+    if (Array.isArray(row) && row.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please Select Single record only.'));
+      return;
+    }
     // Before calling api, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
     this.masterDataService.confirmCn(selected?.id).subscribe(response => {
@@ -383,11 +858,16 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     });
   }
   async editData(row: any) {
-    if (!row) {
+    const target = row !== undefined && row !== null ? row : this.selectedRow;
+    if (!target || (Array.isArray(target) && target.length === 0)) {
       this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
       return;
     }
-    const selected = Array.isArray(row) ? row[0] : row;
+    if (Array.isArray(target) && target.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please Select Single record only.'));
+      return;
+    }
+    const selected = Array.isArray(target) ? target[0] : target;
     this.router.navigate(['operations/consignment/form'], {
       info: {
         master: 'CN',
@@ -403,11 +883,16 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   }
 
   async viewData(row: any) {
-    if (!row) {
+    const target = row !== undefined && row !== null ? row : this.selectedRow;
+    if (!target || (Array.isArray(target) && target.length === 0)) {
       this.utilityService.showWarn(this.t('errorMessages.selectRowToView', 'Please select a row to view.'));
       return;
     }
-    const selected = Array.isArray(row) ? row[0] : row;
+    if (Array.isArray(target) && target.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please Select Single record only.'));
+      return;
+    }
+    const selected = Array.isArray(target) ? target[0] : target;
     this.router.navigate(['operations/consignment/form'], {
       info: {
         master: 'CN',

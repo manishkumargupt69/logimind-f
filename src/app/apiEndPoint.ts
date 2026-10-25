@@ -777,9 +777,6 @@ export const STOCK_STATUS_ENDPOINTS = {
 }
 export const ON_HAND_INVENTORY_ENDPOINTS = {
     GET_ALL: 'onHandInventory/search-OnHandInventory',
-    ADD: 'onHandInventory/add-OnHandInventory',
-    UPDATE: 'onHandInventory/update-OnHandInventory',
-    DELETE: 'onHandInventory/delete-OnHandInventory',
     GET_DETAIL: 'onHandInventory/details-OnHandInventory',
     GET_CO_ITEM: 'onHandInventory/item-inventory-by-company',
     DOWN_REPORT: 'onHandInventory/qty-match-report'

@@ -52,24 +52,50 @@
 }
 
 .dynamic-form-grid {
-  row-gap: 0.85rem !important;
-  column-gap: 1rem !important;
+  row-gap: 0.6rem !important;
+  column-gap: 0.9rem !important;
   align-items: start;
+
+  @media (min-width: 1440px) {
+    row-gap: 0.7rem !important;
+    column-gap: 1.05rem !important;
+  }
+
+  @media (max-width: 991px) {
+    row-gap: 0.55rem !important;
+    column-gap: 0.8rem !important;
+  }
+
+  @media (max-width: 640px) {
+    row-gap: 0.5rem !important;
+    column-gap: 0.7rem !important;
+  }
+
+  @media (max-width: 440px) {
+    gap: 0.45rem !important;
+  }
 }
 
 .dynamic-form-field {
   display: flex;
   flex-direction: column;
+  gap: 3.5px !important;
   min-width: 0;
   height: 100%;
 }
 
 .dynamic-form-label {
-  display: flex;
-  align-items: flex-end;
-  min-height: 1.65rem;
-  margin-bottom: 0.28rem !important;
-  line-height: 1.25;
+  display: block;
+  font-weight: 600 !important;
+  color: #374151 !important;
+  font-size: 11.5px !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+  margin-bottom: 0 !important;
+  padding: 0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dynamic-form-control {

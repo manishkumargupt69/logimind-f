@@ -326,6 +326,7 @@ export class HtmlTooltipComponent {
                                 tableKey === 'CLIENT' ||
                                 tableKey === 'TRIP-ADVANCE-DISBURSE' ||
                                 tableKey === 'MECHANIC-WORK' ||
+                                tableKey === 'CONSIGNMENT-NOTE' ||
                                 tableKey === 'TRIPSHEET' ||
                                 tableKey === 'JOB-SHEET') &&
                             button3Show
@@ -335,7 +336,7 @@ export class HtmlTooltipComponent {
                         [button3Tooltip]="button3Tooltip"
                         [button3Enable]="button3Enable"
                         (button3Function)="button3Function.emit(selectedRow)"
-                        [button4Show]="(tableKey === 'SUPPORT-TICKET' || tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'CLIENT' || tableKey === 'TRIPSHEET') && button4Show"
+                        [button4Show]="(tableKey === 'SUPPORT-TICKET' || tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'CLIENT' || tableKey === 'TRIPSHEET' || tableKey === 'CONSIGNMENT-NOTE') && button4Show"
                         [button4Label]="button4Label"
                         [button4Icon]="button4Icon"
                         [button4Tooltip]="button4Tooltip"
