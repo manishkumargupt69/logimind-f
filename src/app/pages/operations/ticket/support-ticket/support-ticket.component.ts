@@ -22,6 +22,8 @@ import { ListStateService } from '@/shared/services/list-state.service';
 import { TicketService } from '../ticket.service';
 import { ConfigurationService } from '@/pages/masterData/configuration/configuration.service';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { STATUS_MANAGEMENT_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-support-ticket',
@@ -38,7 +40,8 @@ import { TranslationService } from '@/core/i18n/translation.service';
     ReactiveFormsModule,
     QuickFilterComponent,
     primeNgModules,
-    TicketGridComponent
+    TicketGridComponent,
+    LazyDropdownComponent
   ],
   templateUrl: './support-ticket.component.html',
   styleUrl: './support-ticket.component.scss',
@@ -101,12 +104,15 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   showUpdateStatusDialog = false;
   userOptions: any[] = [];
   statusOptions: any[] = [];
+  statusEndpoint = STATUS_MANAGEMENT_ENDPOINTS.GET_ALL;
+  selectedStatusOption: any = null;
+  statusPayload: any = {};
   statusForm: FormGroup;
   updateStatusForm: FormGroup;
   selectedTicket: any = null;
   endpoints = {
     user: 'user/search-user',
-    quickCode: 'quick/search-generalCode'
+    status: STATUS_MANAGEMENT_ENDPOINTS.GET_ALL
   };
   activeStatusFilter: string | null = null;
   statusFilterOptions: QuickFilterOption[] = [{ label: this.t('label.all', 'All'), value: null }];
@@ -536,8 +542,33 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     });
   }
 
+  transformStatusResponse = (res: any): any[] => {
+    let allStatusOptions = (res?.data?.data || []).flatMap((item: any) =>
+      Array.isArray(item.nextStatusIds)
+        ? item.nextStatusIds.map((statusObj: any) => ({
+            label: statusObj.nextStatus?.codeValue,
+            value: statusObj.nextStatusId
+          }))
+        : []
+    );
+    const currentStatusObj = (res?.data?.data || []).find((item: any) => item.currentStatus);
+    if (currentStatusObj && currentStatusObj.currentStatus) {
+      const currentStatusOption = {
+        label: currentStatusObj.currentStatus.codeValue,
+        value: currentStatusObj.currentStatus.id
+      };
+      if (!allStatusOptions.some((opt: any) => opt.value === currentStatusOption.value)) {
+        allStatusOptions = [currentStatusOption, ...allStatusOptions];
+      }
+    }
+    if (this.selectedStatusOption && !allStatusOptions.some((opt: any) => opt.value === this.selectedStatusOption.value)) {
+      allStatusOptions = [this.selectedStatusOption, ...allStatusOptions];
+    }
+    return allStatusOptions;
+  };
+
   loadStatusOptions(currentStatusId?: any): void {
-    this.configurationService.getStatus({
+    this.statusPayload = {
       include: {
         nextStatusIds: {
           include: { nextStatus: { select: { codeValue: true, id: true } } }
@@ -547,26 +578,17 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
       filters: {
         ...(currentStatusId ? { currentStatusId } : {})
       }
-    }).subscribe((res: any) => {
-      let allStatusOptions = (res?.data?.data || []).flatMap((item: any) =>
-        Array.isArray(item.nextStatusIds)
-          ? item.nextStatusIds.map((statusObj: any) => ({
-            label: statusObj.nextStatus?.codeValue,
-            value: statusObj.nextStatusId
-          }))
-          : []
-      );
-      const currentStatusObj = (res?.data?.data || []).find((item: any) => item.currentStatus);
-      if (currentStatusObj && currentStatusObj.currentStatus) {
-        const currentStatusOption = {
-          label: currentStatusObj.currentStatus.codeValue,
-          value: currentStatusObj.currentStatus.id
-        };
-        if (!allStatusOptions.some((opt: any) => opt.value === currentStatusOption.value)) {
-          allStatusOptions = [currentStatusOption, ...allStatusOptions];
+    };
+
+    this.configurationService.getStatus(this.statusPayload).subscribe((res: any) => {
+      const allStatusOptions = this.transformStatusResponse(res);
+      this.statusOptions = allStatusOptions;
+      if (this.selectedTicket?.statusId) {
+        const found = allStatusOptions.find((opt: any) => opt.value === this.selectedTicket.statusId);
+        if (found) {
+          this.selectedStatusOption = found;
         }
       }
-      this.statusOptions = allStatusOptions;
     });
   }
 
@@ -588,6 +610,10 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.selectedTicket = selected;
+    const currentStatusName = selected.status?.codeValue || selected.statusName || selected.status || '';
+    this.selectedStatusOption = selected?.statusId
+      ? { label: currentStatusName, value: selected.statusId }
+      : null;
     this.loadStatusOptions(selected.statusId);
     this.loadUserOptions();
     this.updateStatusForm.patchValue({
@@ -650,6 +676,8 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     this.showUpdateStatusDialog = false;
     this.updateStatusForm.reset();
     this.selectedTicket = null;
+    this.selectedStatusOption = null;
+    this.statusOptions = [];
   }
 
   onUserDropdownTypeahead(event: any): void {
@@ -666,18 +694,26 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
 
   onStatusDropdownTypeahead(event: any): void {
     const searchTerm = event?.filter ?? '';
-    const endpoint = `${environment.baseUrls.api}${this.endpoints.quickCode}`;
-    this.commonfunctionservice.typeaheadDropdown(
-      endpoint,
-      searchTerm,
-      'codeValue',
-      { filters: { codeType: 'Status' }, sortBy: 'codeValue', sortOrder: 'asc' }
-    ).subscribe((res: any) => {
-      const arr = res?.data?.data || [];
-      this.statusOptions = arr.map((s: any) => ({
-        value: s.id,
-        label: s.codeValue,
-      }));
+    const currentStatusId = this.selectedTicket?.statusId;
+    this.configurationService.getStatus({
+      include: {
+        nextStatusIds: {
+          include: { nextStatus: { select: { codeValue: true, id: true } } }
+        },
+        currentStatus: { select: { codeValue: true, id: true } }
+      },
+      filters: {
+        ...(currentStatusId ? { currentStatusId } : {})
+      }
+    }).subscribe((res: any) => {
+      let allStatusOptions = this.transformStatusResponse(res);
+      if (searchTerm) {
+        const lower = searchTerm.toLowerCase();
+        allStatusOptions = allStatusOptions.filter((opt: any) =>
+          opt.label?.toLowerCase().includes(lower)
+        );
+      }
+      this.statusOptions = allStatusOptions;
     });
   }
 
