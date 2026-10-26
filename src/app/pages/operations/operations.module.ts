@@ -35,12 +35,6 @@ const routes: Routes = [
     path: 'fleet-operations',
     loadChildren: () => import('./Fleet-operations/fleet-operations.routes').then(m => m.FLEET_OPERATIONS_ROUTES)
   },
-  // Future operations can be added here:
-  {
-    path: 'transport-job-planning',
-    data: { breadcrumb: 'Transport Job Planning' },
-    loadComponent: () => import('./transport-job-planning/transport-job-planning.component').then(m => m.TransportJobPlanningComponent)
-  },
 
   {
     path: 'non-transport-job-planning/add',
