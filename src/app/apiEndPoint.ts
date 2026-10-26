@@ -886,7 +886,8 @@ export const TRIP_ENDPOINTS = {
     START_TRIP: `trip/start-date`,
     END_TRIP: `trip/end-date`,
     FETCH_TRIP_JOBS: `trip/fetch-jobs`,
-    TRANSHIPMENT: 'trip/transhipment'
+    TRANSHIPMENT: 'trip/transhipment',
+    ADD_CNS_TO_TRIP: 'trip/add-cns'
 }
 export const TRIP_EXECUTION_ENDPOINTS = {
     ADD: 'trip/route-segment',
