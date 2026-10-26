@@ -1851,6 +1851,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tripDetails": "Trip Details",
         "tripInformation": "Trip Information",
         "tripNumber": "Trip Number",
+        "tripNo": "Trip No.",
         "routeKm": "Route KM",
         "totalCapacity": "Total Capacity",
         "legBehaviour": "Leg Behaviour",
