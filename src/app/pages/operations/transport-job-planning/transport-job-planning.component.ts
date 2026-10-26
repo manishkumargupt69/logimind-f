@@ -1029,14 +1029,19 @@ export class TransportJobPlanningComponent implements OnInit {
     this.initializeOptions();
   }
 
+  private getUniqueLegBehaviors(data: any[]): string[] {
+    return [...new Set(data.map(item => item.legBehavior).filter(Boolean))];
+  }
+
   private initializeInitialJobsAndFilters(): void {
     if (this.initialFilters) {
       const modeVal = this.initialFilters.mode || this.hubLoadingForm.get('mode')?.value || 'Road';
       const sourceVal = this.normalizeToLabelString(this.initialFilters.source || this.initialFilters.from || '');
       const destVal = this.normalizeToLabelString(this.initialFilters.destination || '');
+      const legBehaviour = this.getUniqueLegBehaviors(this.initialJobs || []);
       const legBehaviorVal = Array.isArray(this.initialFilters.legBehavior)
         ? this.initialFilters.legBehavior
-        : (this.initialFilters.legBehavior ? [this.initialFilters.legBehavior] : ['Pickup', 'Linehaul', 'Delivery', 'Pickup and Delivery']);
+        : (this.initialFilters.legBehavior ? [this.initialFilters.legBehavior] : legBehaviour);
 
       this.hubLoadingForm.patchValue({
         mode: modeVal,

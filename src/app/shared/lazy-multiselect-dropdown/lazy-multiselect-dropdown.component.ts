@@ -348,7 +348,7 @@ export class LazyMultiselectDropdownComponent
         const boundaries = getEffectiveBoundaries(rect.top);
         const spaceBelow = boundaries.bottom - rect.bottom;
         const spaceAbove = rect.top - boundaries.top;
-        this.openAbove = (spaceBelow < PANEL_HEIGHT || spaceBelow < 220) && spaceAbove > spaceBelow;
+        this.openAbove = spaceBelow < PANEL_HEIGHT && spaceAbove > spaceBelow;
 
         if (this.openAbove) {
           this.panelPosition = {
@@ -373,7 +373,7 @@ export class LazyMultiselectDropdownComponent
         const boundaries = getEffectiveBoundaries(rect.top);
         const spaceBelow = boundaries.bottom - rect.bottom;
         const spaceAbove = rect.top - boundaries.top;
-        this.openAbove = (spaceBelow < PANEL_HEIGHT || spaceBelow < 220) && spaceAbove > spaceBelow;
+        this.openAbove = spaceBelow < PANEL_HEIGHT && spaceAbove > spaceBelow;
       }
 
       if (!this.allLoadedOptions.length || this.page === 1) {

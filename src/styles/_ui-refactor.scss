@@ -1181,6 +1181,16 @@ body .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-inf
   z-index: 10000 !important;
 }
 
+// Visible options height: ensure option list has room for at least 5-6 items before scrolling
+.p-select-overlay .p-select-list-container,
+.p-dropdown-panel .p-dropdown-items-wrapper,
+.p-multiselect-overlay .p-multiselect-items-wrapper,
+.p-autocomplete-panel .p-autocomplete-items-wrapper,
+.lazy-dropdown-panel .lazy-dropdown-list,
+.lazy-multiselect-panel .lms-list {
+  max-height: 220px !important;
+}
+
 // When dropdown overlays open above the input, ensure shadow looks natural
 .p-overlay.p-overlay-flipped,
 .p-select-overlay[data-p-flipped="true"],
@@ -1188,4 +1198,5 @@ body .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-inf
 .lazy-dropdown-panel.open-above,
 .lazy-multiselect-panel.open-above {
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12) !important;
-}
+}
+
