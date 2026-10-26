@@ -354,12 +354,12 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     if (this.isOpen) {
       if (this.appendToBody && this.triggerRef) {
         const rect = this.triggerRef.nativeElement.getBoundingClientRect();
-        // Estimated max panel height: list (200px) + search box (~50px) + chrome (~16px)
-        const PANEL_HEIGHT = 266;
+        // Comfortable panel height to display at least 5 items: list (220px) + search (~46px) + chrome (~14px)
+        const PANEL_HEIGHT = 280;
         const boundaries = getEffectiveBoundaries(rect.top);
         const spaceBelow = boundaries.bottom - rect.bottom;
         const spaceAbove = rect.top - boundaries.top;
-        this.openAbove = (spaceBelow < PANEL_HEIGHT || spaceBelow < 220) && spaceAbove > spaceBelow;
+        this.openAbove = spaceBelow < PANEL_HEIGHT && spaceAbove > spaceBelow;
 
         if (this.openAbove) {
           this.panelPosition = {
@@ -382,11 +382,11 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
         // Non-teleported: CSS handles placement; just record direction for class binding
         if (this.triggerRef) {
           const rect = this.triggerRef.nativeElement.getBoundingClientRect();
-          const PANEL_HEIGHT = 266;
+          const PANEL_HEIGHT = 280;
           const boundaries = getEffectiveBoundaries(rect.top);
           const spaceBelow = boundaries.bottom - rect.bottom;
           const spaceAbove = rect.top - boundaries.top;
-          this.openAbove = (spaceBelow < PANEL_HEIGHT || spaceBelow < 220) && spaceAbove > spaceBelow;
+          this.openAbove = spaceBelow < PANEL_HEIGHT && spaceAbove > spaceBelow;
         }
       }
       if (!this.allLoadedOptions.length || this.page === 1) {

@@ -209,10 +209,12 @@
         <label for="statusId" class="form-label">
           {{ t('label.status', 'Status') }} <span class="text-red-500">*</span>
         </label>
-        <p-dropdown id="statusId" formControlName="statusId" [appendTo]="'body'" [options]="statusOptions"
-          optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectStatus', 'Select Status')"
-          class="w-full" [showClear]="true" [filter]="true" (onFilter)="onStatusDropdownTypeahead($event)">
-        </p-dropdown>
+        <app-lazy-dropdown id="statusId" formControlName="statusId" [endpoint]="statusEndpoint"
+          [payload]="statusPayload" [optionLabel]="'label'" [optionValue]="'value'"
+          [placeholder]="t('placeholder.selectStatus', 'Select Status')"
+          [selectedOptionData]="selectedStatusOption" [responseTransform]="transformStatusResponse"
+          [appendToBody]="true" class="w-full">
+        </app-lazy-dropdown>
         <small class="text-red-500"
           *ngIf="updateStatusForm.get('statusId')?.invalid && updateStatusForm.get('statusId')?.touched">
           {{ t('errorMessages.statusRequired', 'Status is required') }}
