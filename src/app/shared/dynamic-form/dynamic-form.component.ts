@@ -3744,17 +3744,15 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
  * }
  */
   getResponsiveColClass(field: any): string {
-    const base = field?.colClass || 'col-span-12';
-
-    // If field already has custom responsive classes, return as-is
-    if (/sm:|md:|lg:|xl:/.test(base)) {
-      return base;
+    // Keep field's own colClass defined in MasterFieldConfigService
+    if (field?.colClass) {
+      return field.colClass;
     }
 
     // Check for custom responsive configuration on field
     if (field?.responsiveConfig) {
       const config = field.responsiveConfig;
-      const classes = ['col-span-12']; // Default mobile to full width
+      const classes = ['col-span-12'];
 
       if (config.sm) classes.push(`sm:col-span-${config.sm}`);
       if (config.md) classes.push(`md:col-span-${config.md}`);
@@ -3764,51 +3762,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, OnDestroy {
       return classes.join(' ');
     }
 
-    // Extract base column number
-    const colMatch = base.match(/col-span-(\d+)/);
-    if (!colMatch) {
-      return 'col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3';
-    }
-
-    const colNum = parseInt(colMatch[1], 10);
-
-    // Define responsive breakpoints based on column count
-    const getResponsiveBreakpoints = (cols: number): string => {
-      // Full width (12)
-      if (cols === 12) {
-        return 'col-span-12';
-      }
-
-      // Very large fields (9-11)
-      if (cols >= 9) {
-        return `col-span-12 sm:col-span-12 md:col-span-${cols} lg:col-span-${cols} xl:col-span-${cols}`;
-      }
-
-      // Large fields (7-8)
-      if (cols >= 7) {
-        return 'col-span-12 sm:col-span-12 md:col-span-8 lg:col-span-8 xl:col-span-8';
-      }
-
-      // Half width (6)
-      if (cols === 6) {
-        return 'col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-6 xl:col-span-6';
-      }
-
-      // Medium fields (5)
-      if (cols === 5) {
-        return 'col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4 xl:col-span-4';
-      }
-
-      // Standard fields (3-4)
-      if (cols >= 3) {
-        return `col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-${cols} xl:col-span-${Math.min(cols, 3)}`;
-      }
-
-      // Small fields (1-2)
-      return 'col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3 xl:col-span-2';
-    };
-
-    return getResponsiveBreakpoints(colNum);
+    return 'col-span-12';
   }
 
 

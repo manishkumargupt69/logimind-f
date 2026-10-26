@@ -82,6 +82,8 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   showPrintGhuLabel = false;
   showDepsButton = false;
   showAddTrip = true;
+  showTrackButton = true;
+  enableTrack = false;
   showAddToExistingTrip = true;
   enableAddToExistingTrip = false;
   showAddToExistingTripPopup = false;
@@ -156,11 +158,11 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     damageSeverity: string;
     incidentDateTime: Date | null;
   } = {
-    damageRemark: '',
-    damageType: '',
-    damageSeverity: '',
-    incidentDateTime: new Date()
-  };
+      damageRemark: '',
+      damageType: '',
+      damageSeverity: '',
+      incidentDateTime: new Date()
+    };
 
   quickCodeUrl = QUICK_CODE_ENDPOINTS.GET_ALL;
   depsSeverityPayload = { filters: { codeType: 'DEPSDamageSeverity' } };
@@ -357,6 +359,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     this.showPrintGhuLabel = permissions.includes('write');
     this.showDepsButton = permissions.includes('write');
     this.showAddTrip = permissions.includes('write');
+    this.showTrackButton = permissions.includes('read') || permissions.includes('write');
     this.showAddToExistingTrip = permissions.includes('write');
   }
 
@@ -792,8 +795,10 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     this.enableAddToExistingTrip = count > 0;
     if (Array.isArray(selected)) {
       this.enableConfirm = selected.length === 1 && selected[0]?.gcStatus?.codeValue === 'Submitted';
+      this.enableTrack = selected.length === 1;
     } else {
       this.enableConfirm = selected?.gcStatus?.codeValue === 'Submitted';
+      this.enableTrack = !!selected;
     }
   }
 
@@ -1066,6 +1071,42 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     // Implement actual delete logic here
 
     // You can call a service method to delete the records
+  }
+
+  trackCn(row?: any): void {
+    const isEvent = row && (row instanceof Event || 'target' in row || 'stopPropagation' in row);
+    const target = (!isEvent && row !== undefined && row !== null) ? row : this.selectedRow;
+    if (!target || (Array.isArray(target) && target.length === 0)) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToTrack', 'Please select a row to track.'));
+      return;
+    }
+    if (Array.isArray(target) && target.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please Select Single record only.'));
+      return;
+    }
+    const selected = Array.isArray(target) ? target[0] : (target?.data ? target.data : target);
+    const cnNumber =
+      selected?.gcNumber ||
+      selected?.gcNo ||
+      selected?.cnNumber ||
+      selected?.cnNo ||
+      selected?.docNumber ||
+      selected?.consignmentNo ||
+      selected?.booking?.gcNumber ||
+      selected?.number ||
+      '';
+    if (!cnNumber) {
+      this.utilityService.showWarn(this.t('errorMessages.noCnNumberFound', 'No Consignment Number found for selected record.'));
+      return;
+    }
+
+    this.router.navigate(['/visibility/cn-tracking'], {
+      queryParams: {
+        cnNumber: cnNumber,
+        gcNumber: cnNumber,
+        ...(selected?.id ? { id: selected.id } : {})
+      }
+    });
   }
 
   ngOnDestroy(): void {

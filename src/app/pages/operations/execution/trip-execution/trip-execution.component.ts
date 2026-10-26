@@ -770,7 +770,7 @@ export class TripExecutionComponent implements OnInit {
       return consignments.every(cn => {
         const cnNum = typeof cn === 'string' ? cn : cn.cnNumber;
         return events.some(e => e.eventType === 'LOAD' && (e.cnNumber === cnNum || e.cnNumber === null));
-      }) || events.some(e => e.eventType === 'LOAD');
+      }) || events.some(e => e.eventType === 'LOAD' && (e.cnNumber === null || !e.cnNumber));
     }
 
     if (actionType === 'UNLOAD') {
@@ -780,7 +780,7 @@ export class TripExecutionComponent implements OnInit {
       return consignments.every(cn => {
         const cnNum = typeof cn === 'string' ? cn : cn.cnNumber;
         return events.some(e => e.eventType === 'UNLOAD' && (e.cnNumber === cnNum || e.cnNumber === null));
-      }) || events.some(e => e.eventType === 'UNLOAD');
+      }) || events.some(e => e.eventType === 'UNLOAD' && (e.cnNumber === null || !e.cnNumber));
     }
 
     return false;
