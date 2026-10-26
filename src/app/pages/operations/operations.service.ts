@@ -21,4 +21,8 @@ export class OperationsService {
     fetchTripJobs(payload: any): Observable<any> {
         return this.apiClient.post(TRIP_ENDPOINTS.FETCH_TRIP_JOBS, payload);
     }
+
+    addCnsToTrip(payload: { tripId: string; cnIds: string[] }): Observable<any> {
+        return this.apiClient.post(TRIP_ENDPOINTS.ADD_CNS_TO_TRIP, payload);
+    }
 }
