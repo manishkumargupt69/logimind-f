@@ -390,17 +390,22 @@ small.p-error,
 }
 
 .dynamic-form-host .card,
+app-dynamic-form .card,
+app-dynamic-form-v2 .card,
 .booking-request-create-container .form-card .p-card {
-  padding: clamp(0.6rem, 1vw, 0.9rem);
+  padding: clamp(0.5rem, 0.8vw, 0.75rem);
 }
 
 .dynamic-form-host .grid.grid-cols-12,
+app-dynamic-form .dynamic-form-grid,
+app-dynamic-form-v2 .dynamic-form-grid,
 .booking-request-create-container .form-grid {
-  row-gap: var(--app-form-grid-gap);
+  row-gap: 0.45rem;
 }
 
-.dynamic-form-host .tabular-input-form .grid.grid-cols-12 {
-  row-gap: 0.75rem;
+.dynamic-form-host .tabular-input-form .grid.grid-cols-12,
+app-dynamic-form .tabular-input-form .grid.grid-cols-12 {
+  row-gap: 0.45rem;
 }
 
 .dynamic-form-host .p-datepicker,
