@@ -96,6 +96,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "trackBooking": "Track Booking",
+        "trackCn": "Track Consignment",
         "openFullCnTelemetry": "Open live truck stepper, GPS telemetry & stop details for this CN",
         "blockStationary": "Block Selected Stationary",
         "extendValidity": "Extend Validity",
@@ -3198,6 +3200,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "selectRowToTrack": "Please select a row to track.",
+        "noBookingNumberFound": "No Booking Number found for selected record.",
+        "noCnNumberFound": "No Consignment Number found for selected record.",
         "selectRowToResubmit": "Please select a row to resubmit.",
         "failedToLoadNextPage": "Failed to load next page records.",
         "transhipmentError": "Error submitting trip transhipment.",

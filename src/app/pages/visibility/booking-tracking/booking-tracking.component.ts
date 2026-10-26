@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DropdownModule } from 'primeng/dropdown';
@@ -7,13 +7,12 @@ import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { DialogModule } from 'primeng/dialog';
 import { ProgressBarModule } from 'primeng/progressbar';
-import { of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { of, Subject } from 'rxjs';
+import { catchError, takeUntil } from 'rxjs/operators';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { VisibilityService } from '@/pages/visibility/cn-tracking.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { BOOKING_ENDPOINTS, CUSTOMER_ENDPOINTS } from '@/apiEndPoint';
-import { environment } from 'src/environment/environment';
 import { BOOKING_DETAILS_PAYLOAD } from './booking-tracking.payload';
 import {
   BookingTrackingDetails,
@@ -43,17 +42,18 @@ import {
   templateUrl: './booking-tracking.component.html',
   styleUrl: './booking-tracking.component.scss'
 })
-export class BookingTrackingComponent implements OnInit {
+export class BookingTrackingComponent implements OnInit, OnDestroy {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private readonly visibilityService = inject(VisibilityService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroy$ = new Subject<void>();
 
   // ── Endpoints ─────────────────────────────────────────────────────────────
-  readonly customerEndpoint = `${environment.baseUrls.api}${CUSTOMER_ENDPOINTS.GET_ALL}`;
-  readonly bookingEndpoint = `${environment.baseUrls.api}${BOOKING_ENDPOINTS.GET_ALL}`;
+  readonly customerEndpoint = CUSTOMER_ENDPOINTS.GET_ALL;
+  readonly bookingEndpoint = BOOKING_ENDPOINTS.GET_ALL;
 
   // ── Customer ───────────────────────────────────────────────────────────────
   customerPayload: any = { sortBy: 'nameCode', sortOrder: 'asc' };
@@ -102,15 +102,36 @@ export class BookingTrackingComponent implements OnInit {
 
   // ── Lifecycle ──────────────────────────────────────────────────────────────
   ngOnInit(): void {
-    const queryBooking =
-      this.route.snapshot.queryParamMap.get('bookingNo') ||
-      this.route.snapshot.queryParamMap.get('id') ||
-      this.route.snapshot.queryParamMap.get('bookingId');
+    this.route.queryParamMap.pipe(takeUntil(this.destroy$)).subscribe(params => {
+      const qId = params.get('id') || params.get('bookingId');
+      const qNo = params.get('bookingNo') || params.get('bookingNumber') || params.get('number');
+      const isUuid = !!(qId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(qId.trim()));
 
-    if (queryBooking) {
-      this.bookingNumber = queryBooking.trim();
-      this.onSearch();
-    }
+      if (qNo || qId) {
+        if (qNo) {
+          this.bookingNumber = qNo.trim();
+          this.searchedBooking = this.bookingNumber;
+        }
+        if (isUuid && qId) {
+          this.selectedBookingId = qId.trim();
+          this.loading = true;
+          this.noDataFound = false;
+          this.bookingDetails = null;
+          this.cdr.markForCheck();
+          this.fetchBookingDetails(this.selectedBookingId);
+        } else if (this.bookingNumber || qId) {
+          if (!this.bookingNumber && qId) {
+            this.bookingNumber = qId.trim();
+          }
+          this.onSearch();
+        }
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   // ── Date Formatter ─────────────────────────────────────────────────────────
@@ -407,6 +428,32 @@ export class BookingTrackingComponent implements OnInit {
 
   // ── Process Booking & CN Progress (REAL & DYNAMIC) ─────────────────────────
   private processBookingData(raw: any): void {
+    if (raw.bookingNo) {
+      this.bookingNumber = raw.bookingNo;
+      this.searchedBooking = raw.bookingNo;
+    }
+    if (raw.id) {
+      this.selectedBookingId = raw.id;
+      this.selectedBookingData = {
+        id: raw.id,
+        bookingNo: raw.bookingNo,
+        rawBookingNo: raw.bookingNo,
+        customerId: raw.customerId
+      };
+    }
+    if (raw.customerId) {
+      this.selectedCustomerId = raw.customerId;
+    }
+    if (raw.customer) {
+      this.selectedCustomerData = {
+        id: raw.customer.id || raw.customerId,
+        nameCode: raw.customer.nameCode || `${raw.customer.name} (${raw.customer.code})`,
+        name: raw.customer.name,
+        code: raw.customer.code
+      };
+      this.searchedCustomerLabel = this.selectedCustomerData.nameCode;
+    }
+
     const rawJobs: any[] = Array.isArray(raw.bookingJobs) ? raw.bookingJobs : [];
     const rawShipments: any[] = Array.isArray(raw.shipmentDetails) ? raw.shipmentDetails : [];
     const rawArticles: any[] = Array.isArray(raw.articles) ? raw.articles : [];

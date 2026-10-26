@@ -23,6 +23,12 @@
     [button4Icon]="'pi pi-plus'"
     [button4Tooltip]="t('tooltips.addTrip', 'Add Trip')"
     (button4Function)="addTrip($event)"
+    [button5Show]="showTrackButton"
+    [button5Enable]="enableTrack"
+    [button5Label]="t('buttons.track', 'Track')"
+    [button5Icon]="'pi pi-map-marker'"
+    [button5Tooltip]="t('tooltips.trackCn', 'Track Consignment')"
+    (button5Function)="trackCn()"
     >
   </app-master-list>
 </div>

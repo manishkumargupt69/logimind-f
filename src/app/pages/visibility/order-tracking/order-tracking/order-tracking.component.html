@@ -76,34 +76,18 @@
             </span>
           </div>
 
-          @if (selectedBookingId) {
-            <p-dropdown id="ot-booking-cn-dd"
-              [options]="bookingCnOptions"
+          <div class="cn-wrap">
+            <i class="pi pi-search cn-ico"></i>
+            <input id="ot-cn-input" type="text" class="cn-input"
               [(ngModel)]="cnNumber"
-              [placeholder]="bookingCnOptions.length ? t('placeholder.selectCn','Select CN from booking') : t('placeholder.noCnFound','No CN found')"
-              [editable]="true"
-              [showClear]="true"
-              [appendTo]="'body'"
-              styleClass="ot-p-dropdown ot-cn-dd"
-              (onChange)="onBookingCnSelect($event.value)"
-              (keydown.enter)="onSearch()">
-            </p-dropdown>
-          }
-
-          @if (!selectedBookingId) {
-            <div class="cn-wrap">
-              <i class="pi pi-search cn-ico"></i>
-              <input id="ot-cn-input" type="text" class="cn-input"
-                [(ngModel)]="cnNumber"
-                (input)="onCnInput()"
-                (keydown)="onCnKeydown($event)"
-                [placeholder]="t('placeholder.enterCnNumber','Paste or type CN / GC number…')"
-                autocomplete="off" />
-              @if (cnNumber) {
-                <button type="button" class="cn-clear" (click)="clearCn()"><i class="pi pi-times"></i></button>
-              }
-            </div>
-          }
+              (input)="onCnInput()"
+              (keydown)="onCnKeydown($event)"
+              [placeholder]="t('placeholder.enterCnNumber','Paste or type CN / GC number…')"
+              autocomplete="off" />
+            @if (cnNumber) {
+              <button type="button" class="cn-clear" (click)="clearCn()"><i class="pi pi-times"></i></button>
+            }
+          </div>
         </div>
 
         <!-- Track & Reset Action Buttons -->
