@@ -699,7 +699,7 @@
 <p-confirmDialog [style]="{width: '450px'}" appendTo="body"></p-confirmDialog>
 
 <p-dialog [header]="t('dialogs.advancedFilters', 'Advanced Filters')" [(visible)]="isAdvancedFilterVisible"
-  [modal]="true" [style]="{width: '72vw'}" [draggable]="false" [resizable]="false" styleClass="trip-filter-dialog">
+  [modal]="true" appendTo="body" [style]="{width: '72vw'}" [draggable]="false" [resizable]="false" styleClass="trip-filter-dialog">
   <form [formGroup]="filterForm">
     <div class="form-grid">
       <div class="form-field">
@@ -750,8 +750,8 @@
 
 <p-dialog *ngIf="openBookingDialog"
   [header]="fromPage + (t('label.details', ' Details')) + ' - ' + (fromPage==='CN' ? (selectedBookingRequest?.cnNumber || selectedBookingRequest?.gcNumber) : selectedBookingRequest?.bookingNo)"
-  [(visible)]="openBookingDialog" [modal]="true" [style]="{width: '100vw', height: '100vh'}" [draggable]="true"
-  [resizable]="true" [maximizable]="true" styleClass="booking-dialog">
+  [(visible)]="openBookingDialog" [modal]="true" appendTo="body" [style]="{width: '100vw', height: '100vh'}" [draggable]="true"
+  [keepInViewport]="false" [resizable]="true" [maximizable]="true" styleClass="booking-dialog">
   <div class="dialog-body" *ngIf="selectedBookingRequest">
     <app-booking-request-create [selectedData]="selectedBookingRequest" [fromPage]="fromPage" [isViewMode]="true">
     </app-booking-request-create>
