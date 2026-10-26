@@ -14,6 +14,10 @@ export class VisibilityService {
         return this.http.post(`${environment.baseUrls.api}${BOOKING_ENDPOINTS['GET_ALL']}`, payload);
     }
 
+    getBookingDetails(id: string, payload: any): Observable<any> {
+        return this.http.post(`${environment.baseUrls.api}${BOOKING_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+    }
+
     getGcDetails(id: string, payload: any): Observable<any> {
         return this.http.post(`${environment.baseUrls.api}${GN['GET_DETAIL']}/${id}`, payload);
     }
