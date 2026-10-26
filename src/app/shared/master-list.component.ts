@@ -1,6 +1,6 @@
 import { CustomDropdownFilterComponent } from './filters/custom-dropdown-filter.component';
 import { TmsDatePipe } from '@/shared/pipe/tms-date.pipe';
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, effect, inject, OnDestroy, ViewChild, TemplateRef, ElementRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, effect, inject, OnDestroy, ViewChild, TemplateRef, ElementRef, AfterViewInit, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -188,8 +188,24 @@ export class HtmlTooltipComponent {
         <div class="master-list-shell">
             <!-- Toolbar -->
             <div class="master-list-toolbar">
-                <div class="master-list-actions-bar" *ngIf="showActionToolbar || approvalHistoryConfig || printConfig">
-                    <app-action-toolbar
+                <div #actionsWrapper class="master-list-actions-wrapper" *ngIf="showActionToolbar || approvalHistoryConfig || printConfig">
+                    <button
+                        *ngIf="canScrollActionsLeft"
+                        type="button"
+                        class="master-list-scroll-arrow master-list-scroll-arrow--left"
+                        (click)="scrollActionsLeft()"
+                        [pTooltip]="t('tooltips.scrollLeft', 'Scroll left')"
+                        tooltipPosition="top"
+                        aria-label="Scroll left"
+                    >
+                        <i class="pi pi-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <div
+                        #actionsBar
+                        class="master-list-actions-bar"
+                        (scroll)="onActionsScroll()"
+                    >
+                        <app-action-toolbar
                         *ngIf="showActionToolbar"
                         [showAdd]="showAdd"
                         [showEdit]="showEdit"
@@ -349,11 +365,11 @@ export class HtmlTooltipComponent {
                         [button5Tooltip]="button5Tooltip"
                         [button5Enable]="button5Enable || !!selectedRow"
                         (button5Function)="button5Function.emit(selectedRow)"
-                        [button6Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE') && button6Show"
+                        [button6Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'CONSIGNMENT-NOTE') && button6Show"
                         [button6Label]="button6Label"
                         [button6Icon]="button6Icon"
                         [button6Tooltip]="button6Tooltip"
-                        [button6Enable]="button6Enable || !!selectedRow"
+                        [button6Enable]="tableKey === 'CONSIGNMENT-NOTE' ? button6Enable : (button6Enable || !!selectedRow)"
                         (button6Function)="button6Function.emit(selectedRow)"
                         [button7Show]="tableKey === 'TRIP' && button7Show"
                         [button7Label]="button7Label"
@@ -427,6 +443,18 @@ export class HtmlTooltipComponent {
                             aria-label="Open print preview"
                         ></button>
                     }
+                    </div>
+                    <button
+                        *ngIf="canScrollActionsRight"
+                        type="button"
+                        class="master-list-scroll-arrow master-list-scroll-arrow--right"
+                        (click)="scrollActionsRight()"
+                        [pTooltip]="t('tooltips.scrollRight', 'Scroll right')"
+                        tooltipPosition="top"
+                        aria-label="Scroll right"
+                    >
+                        <i class="pi pi-chevron-right" aria-hidden="true"></i>
+                    </button>
                 </div>
 
                 <div class="master-list-search-filter">
@@ -605,6 +633,52 @@ export class HtmlTooltipComponent {
                 padding-top: 0;
                 width: 100%;
                 box-sizing: border-box;
+                gap: 0.45rem;
+            }
+
+            .master-list-actions-wrapper {
+                display: flex;
+                align-items: flex-start;
+                gap: 0.25rem;
+                flex: 1 1 auto;
+                min-width: 0;
+                position: relative;
+            }
+
+            .master-list-scroll-arrow {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 2rem;
+                height: 2rem;
+                min-width: 2rem;
+                padding: 1px 5px;
+                border-radius: 6px;
+                background: transparent;
+                border: 1px solid transparent;
+                color: var(--text-color, #334155);
+                font-size: 13px;
+                flex-shrink: 0;
+                cursor: pointer;
+                transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+                z-index: 2;
+                box-sizing: border-box;
+                margin: 0;
+            }
+
+            .master-list-scroll-arrow:hover {
+                background: var(--surface-hover, rgba(0, 0, 0, 0.06));
+                color: var(--primary-color, #0f172a);
+            }
+
+            .master-list-scroll-arrow:active {
+                background: rgba(0, 0, 0, 0.1);
+                transform: scale(0.93);
+            }
+
+            .master-list-scroll-arrow i {
+                font-size: 14px;
+                font-weight: 700;
             }
 
             .master-list-actions-bar {
@@ -618,13 +692,11 @@ export class HtmlTooltipComponent {
                 white-space: nowrap;
                 -webkit-overflow-scrolling: touch;
                 overscroll-behavior-x: contain;
-                scrollbar-width: thin;
-                scrollbar-color: var(--surface-border, #cbd5e1) transparent;
-                padding-bottom: 2px;
+                padding: 0 0.25rem 2px 0;
             }
 
             .master-list-actions-bar::-webkit-scrollbar {
-                height: 3px;
+                height: 2px;
             }
 
             .master-list-actions-bar::-webkit-scrollbar-track {
@@ -633,18 +705,36 @@ export class HtmlTooltipComponent {
 
             .master-list-actions-bar::-webkit-scrollbar-thumb {
                 background: var(--surface-border, #cbd5e1);
-                border-radius: 3px;
+                border-radius: 2px;
+            }
+
+            .master-list-actions-bar::-webkit-scrollbar-thumb:hover {
+                background: var(--text-color-secondary, #94a3b8);
+            }
+
+            .master-list-actions-bar::-webkit-scrollbar-button {
+                display: none;
+                width: 0;
+                height: 0;
             }
 
             .master-list-actions-bar app-action-toolbar {
                 overflow: visible !important;
-                flex-shrink: 0;
+                flex-shrink: 0 !important;
+                max-width: none !important;
+                width: max-content !important;
+                display: inline-flex !important;
             }
 
             .master-list-actions-bar app-action-toolbar ::ng-deep .action-toolbar {
                 overflow: visible !important;
-                width: auto !important;
+                width: max-content !important;
                 max-width: none !important;
+                gap: 0.35rem !important;
+            }
+
+            .master-list-actions-bar app-action-toolbar ::ng-deep .action-toolbar .toolbar-group {
+                gap: 0.35rem !important;
             }
 
             .master-list-actions-bar .p-button,
@@ -660,6 +750,7 @@ export class HtmlTooltipComponent {
                 gap: 0.35rem;
                 flex-shrink: 0;
                 min-width: 0;
+                margin-left: 0;
             }
 
             .master-list-footer {
@@ -928,16 +1019,41 @@ export class HtmlTooltipComponent {
                     width: 100%;
                 }
 
-                .master-list-actions-bar {
+                .master-list-actions-wrapper {
                     width: 100%;
                     max-width: 100%;
                     flex: 0 0 auto;
+                }
+
+                .master-list-actions-bar {
+                    width: 100%;
+                    max-width: 100%;
+                    flex: 1 1 auto;
                     overflow-x: auto;
                     overflow-y: hidden;
                     flex-wrap: nowrap;
                     white-space: nowrap;
                     -webkit-overflow-scrolling: touch;
-                    padding-bottom: 3px;
+                    padding: 0 0.25rem 2px 0;
+                }
+
+                .master-list-actions-bar::-webkit-scrollbar {
+                    height: 2px;
+                }
+
+                .master-list-actions-bar::-webkit-scrollbar-track {
+                    background: transparent;
+                }
+
+                .master-list-actions-bar::-webkit-scrollbar-thumb {
+                    background: var(--surface-border, #cbd5e1);
+                    border-radius: 2px;
+                }
+
+                .master-list-actions-bar::-webkit-scrollbar-button {
+                    display: none;
+                    width: 0;
+                    height: 0;
                 }
 
                 .master-list-search-filter {
@@ -980,7 +1096,16 @@ export class HtmlTooltipComponent {
         `
     ]
 })
-export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
+export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
+    @ViewChild('actionsWrapper') actionsWrapper?: ElementRef<HTMLDivElement>;
+    @ViewChild('actionsBar') actionsBar?: ElementRef<HTMLDivElement>;
+
+    actionsHasOverflow = false;
+    canScrollActionsLeft = false;
+    canScrollActionsRight = false;
+    private actionsResizeObserver?: ResizeObserver;
+    private actionsWheelListenerAttached = false;
+
     @Output() addCodeType = new EventEmitter<void>();
     @Output() rejectApproval = new EventEmitter<void>();
     @Output() subEvent = new EventEmitter<any>();
@@ -1049,6 +1174,15 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         if (this.scrollThrottleTimer) {
             clearTimeout(this.scrollThrottleTimer);
             this.scrollThrottleTimer = null;
+        }
+        const wrapper = this.actionsWrapper?.nativeElement || this.actionsBar?.nativeElement;
+        if (wrapper && this.actionsWheelListenerAttached) {
+            wrapper.removeEventListener('wheel', this.actionsWheelListener);
+            this.actionsWheelListenerAttached = false;
+        }
+        if (this.actionsResizeObserver) {
+            this.actionsResizeObserver.disconnect();
+            this.actionsResizeObserver = undefined;
         }
         this.printService.cleanup();
     }
@@ -1721,7 +1855,106 @@ export class MasterListComponent implements OnInit, OnChanges, OnDestroy {
         this.loadTableSettings();
     }
 
+    ngAfterViewInit(): void {
+        this.setupActionsScrollListeners();
+        setTimeout(() => this.updateActionsScrollState(), 50);
+        setTimeout(() => this.updateActionsScrollState(), 300);
+    }
+
+    @HostListener('window:resize')
+    onWindowResize(): void {
+        this.updateActionsScrollState();
+    }
+
+    private actionsWheelListener = (event: WheelEvent) => {
+        const el = this.actionsBar?.nativeElement;
+        if (!el) return;
+
+        if (el.scrollWidth > el.clientWidth + 1) {
+            const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+            if (delta !== 0) {
+                event.preventDefault();
+                event.stopPropagation();
+                el.scrollLeft += delta * 0.85;
+                this.updateActionsScrollState();
+            }
+        }
+    };
+
+    onActionsScroll(): void {
+        this.updateActionsScrollState();
+    }
+
+    scrollActionsLeft(): void {
+        const el = this.actionsBar?.nativeElement;
+        if (!el) return;
+        const scrollAmount = Math.max(160, Math.floor(el.clientWidth * 0.6));
+        el.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+    }
+
+    scrollActionsRight(): void {
+        const el = this.actionsBar?.nativeElement;
+        if (!el) return;
+        const scrollAmount = Math.max(160, Math.floor(el.clientWidth * 0.6));
+        el.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    }
+
+    updateActionsScrollState(): void {
+        const el = this.actionsBar?.nativeElement;
+        if (!el) {
+            if (this.actionsHasOverflow || this.canScrollActionsLeft || this.canScrollActionsRight) {
+                this.actionsHasOverflow = false;
+                this.canScrollActionsLeft = false;
+                this.canScrollActionsRight = false;
+                this.cdr.markForCheck();
+            }
+            return;
+        }
+
+        const scrollLeft = el.scrollLeft;
+        const scrollWidth = el.scrollWidth;
+        const clientWidth = el.clientWidth;
+
+        const hasOverflow = scrollWidth > clientWidth + 2;
+        const canLeft = hasOverflow && scrollLeft > 2;
+        const canRight = hasOverflow && scrollLeft + clientWidth < scrollWidth - 2;
+
+        if (
+            this.actionsHasOverflow !== hasOverflow ||
+            this.canScrollActionsLeft !== canLeft ||
+            this.canScrollActionsRight !== canRight
+        ) {
+            this.actionsHasOverflow = hasOverflow;
+            this.canScrollActionsLeft = canLeft;
+            this.canScrollActionsRight = canRight;
+            this.cdr.markForCheck();
+        }
+    }
+
+    private setupActionsScrollListeners(): void {
+        const wrapper = this.actionsWrapper?.nativeElement || this.actionsBar?.nativeElement;
+        if (wrapper && !this.actionsWheelListenerAttached) {
+            wrapper.addEventListener('wheel', this.actionsWheelListener, { passive: false });
+            this.actionsWheelListenerAttached = true;
+        }
+
+        const el = this.actionsBar?.nativeElement;
+        if (typeof ResizeObserver !== 'undefined' && el && !this.actionsResizeObserver) {
+            this.actionsResizeObserver = new ResizeObserver(() => {
+                this.updateActionsScrollState();
+            });
+            this.actionsResizeObserver.observe(el);
+        }
+
+        this.updateActionsScrollState();
+    }
+
     ngOnChanges(changes: SimpleChanges) {
+        setTimeout(() => {
+            this.setupActionsScrollListeners();
+            this.updateActionsScrollState();
+        }, 50);
+
         if (changes['tableKey'] && !changes['tableKey'].firstChange) {
             this.settingId = null;
             this.hasAppliedSavedSettings = false;

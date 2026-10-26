@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, ViewEncapsulation, inject } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
@@ -46,7 +46,8 @@ interface OlaRouteSummary {
   standalone: true,
   imports: [CommonModule, DialogModule, ButtonModule, TableModule],
   templateUrl: './dynamic-map-viewer.component.html',
-  styleUrl: './dynamic-map-viewer.component.scss'
+  styleUrl: './dynamic-map-viewer.component.scss',
+  encapsulation: ViewEncapsulation.None
 })
 export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDestroy {
   @ViewChild('mapContainer') mapContainer!: ElementRef<HTMLDivElement>;
@@ -62,6 +63,15 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
   @Input() vehicleMarker?: DynamicMapVehicleMarker | null = null;
   @Input() showRouteList = true;
   @Input() showRouteSummary = true;
+  @Input() appendTo: any = 'body';
+  @Input() dialogStyle: any = { width: '92vw', maxWidth: '1550px', height: '88vh' };
+  @Input() style?: any;
+  @Input() draggable = true;
+  @Input() keepInViewport = false;
+
+  get computedDialogStyle(): any {
+    return this.style || this.dialogStyle || { width: '92vw', maxWidth: '1550px', height: '88vh' };
+  }
 
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() close = new EventEmitter<void>();
@@ -134,6 +144,14 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
 
   onClose(): void {
     this.onHide();
+  }
+
+  onMapContainerResize(): void {
+    setTimeout(() => {
+      if (this.map) {
+        this.map.invalidateSize();
+      }
+    }, 120);
   }
 
   onRouteRowsReorder(event: { dragIndex?: number; dropIndex?: number; value?: DynamicMapPoint[] }): void {
