@@ -29,6 +29,8 @@ import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 import { finalize } from 'rxjs';
 import { OperationsService } from '../operations.service';
 import { TransportJobPlanningComponent } from '../transport-job-planning/transport-job-planning.component';
+import { QuickFilterComponent, QuickFilterOption } from '@/shared/components/quick-filter/quick-filter.component';
+import { ListStateService } from '@/shared/services/list-state.service';
 @Component({
   selector: 'app-consignment-note',
   templateUrl: './consignment-note.component.html',
@@ -45,10 +47,10 @@ import { TransportJobPlanningComponent } from '../transport-job-planning/transpo
     LazyDropdownComponent,
     SimpleDocumentUploadComponent,
     SortableFilterTableComponent,
-    TransportJobPlanningComponent
+    TransportJobPlanningComponent,
+    QuickFilterComponent
   ],
   providers: [ConfirmationService],
-
 })
 export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   private router = inject(Router);
@@ -68,6 +70,12 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     endPoint: GN.GET_DETAIL,
     print: true
   }
+  // ─── Quick Filter State ───────────────────────────────────────────────────────
+  activeStatusFilter: string | null = null;
+  statusFilterOptions: QuickFilterOption[] = [{ label: 'All', value: null }];
+  private readonly FILTER_STATE_KEY = 'CONSIGNMENT_NOTE::filter-state';
+  private listStateService = inject(ListStateService);
+
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
@@ -299,6 +307,24 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra,
+      filters: (() => {
+        const f: any = {
+          ...(this.lastPayload.filters || {}),
+          ...((extra as any)?.filters || {}),
+        };
+        if (this.activeStatusFilter) {
+          if (this.isUuid(this.activeStatusFilter)) {
+            f.gcStatusId = this.activeStatusFilter;
+            delete f.gcStatus;
+          } else {
+            f.gcStatus = { codeValue: this.activeStatusFilter };
+            delete f.gcStatusId;
+          }
+        } else {
+          delete f.gcStatusId;
+        }
+        return f;
+      })(),
     };
   }
 
@@ -317,9 +343,51 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
         this.componentName = sessionStorage.getItem('currentComponent') || '';
       }
     });
+    const savedFilter = this.listStateService.getExtra(this.FILTER_STATE_KEY);
+    if (savedFilter) {
+      this.activeStatusFilter = savedFilter.activeStatusFilter ?? null;
+      if (savedFilter.statusFilterOptions?.length > 1) {
+        this.statusFilterOptions = savedFilter.statusFilterOptions;
+      } else {
+        this.statusFilterOptions = [{ label: this.t('label.all', 'All'), value: null }];
+      }
+    } else {
+      this.statusFilterOptions = [{ label: this.t('label.all', 'All'), value: null }];
+    }
+
     this.getData(this.lastPayload);
     this.setToolbarPermissions();
     this.initTableColumns();
+  }
+
+  private buildFilterOptionsFromStatusSummary(byStatus: any[], totalCount: number): void {
+    const allLabel = this.t('label.all', 'All');
+    this.statusFilterOptions = [
+      { label: `${allLabel} (${totalCount})`, value: null },
+      ...byStatus.map((s: any) => {
+        const label = s.statusName || s.status?.codeValue || s.gcStatus?.codeValue || s.codeValue || s.name || s.status || s.statusId;
+        const val = s.gcStatusId ?? s.statusId ?? s.status?.id ?? s.gcStatus?.id ?? s.id ?? s.codeValue ?? s.statusCode ?? s.statusName ?? s.status;
+        const count = s.count ?? s.total ?? s.totalCount ?? 0;
+        return {
+          label: `${label} (${count})`,
+          value: val
+        };
+      })
+    ];
+  }
+
+  onStatusFilterChange(statusId: string | null): void {
+    this.activeStatusFilter = statusId;
+    this.lastPayload = { ...this.lastPayload, page: 1 };
+    this.listStateService.saveExtra(this.FILTER_STATE_KEY, {
+      activeStatusFilter: statusId,
+      statusFilterOptions: this.statusFilterOptions
+    });
+    this.getData(this.lastPayload);
+  }
+
+  private isUuid(val: string): boolean {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
   }
 
   initTableColumns(): void {
@@ -782,10 +850,36 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     });
   }
 
-  getData(payload: any) {
-    this.masterDataService.getAllConsignmentNotes(this.buildPayload()).subscribe(response => {
-      this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
+  getData(payload: any = {}) {
+    if (payload) {
+      this.lastPayload = { ...this.lastPayload, ...payload };
+    }
+    const apiPayload = this.buildPayload();
+    if (payload?.filters) {
+      apiPayload.filters = { ...apiPayload.filters, ...payload.filters };
+    }
+    this.masterDataService.getAllConsignmentNotes(apiPayload).subscribe({
+      next: (response: any) => {
+        this.rowData = response?.data?.data || [];
+        this.totalItems = response?.data?.totalRecords || 0;
+
+        const dataObj = response?.data;
+        const statusSummary = dataObj?.statusSummary || dataObj?.summary || response?.statusSummary || response?.summary;
+        const byStatus = statusSummary?.byStatus || dataObj?.byStatus || response?.byStatus || (Array.isArray(statusSummary) ? statusSummary : []);
+        const totalCount = statusSummary?.summary?.totalCount ?? statusSummary?.totalCount ?? statusSummary?.total ?? dataObj?.totalRecords ?? 0;
+
+        if (byStatus.length > 0 && (this.activeStatusFilter === null || this.statusFilterOptions.length <= 1)) {
+          this.buildFilterOptionsFromStatusSummary(byStatus, totalCount);
+          this.listStateService.saveExtra(this.FILTER_STATE_KEY, {
+            activeStatusFilter: this.activeStatusFilter,
+            statusFilterOptions: this.statusFilterOptions
+          });
+        }
+      },
+      error: (err: any) => {
+        console.error('Error fetching consignment note data:', err);
+        this.utilityService.showError(this.t('errorMessages.somethingWentWrong', 'Something went wrong.'));
+      }
     });
   }
 
