@@ -1,4 +1,4 @@
-import { BOOKING_ENDPOINTS, GN, VISIBILITY_ENDPOINTS } from '@/apiEndPoint';
+import { BOOKING_ENDPOINTS, GN, VISIBILITY_ENDPOINTS, HUB_INVENTORY_ENDPOINTS } from '@/apiEndPoint';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -39,5 +39,9 @@ export class VisibilityService {
 
     getOrderTrackingInfo(payload: any): Observable<any> {
         return this.apiClient.post(VISIBILITY_ENDPOINTS.ORDER_TRACKING, payload);
+    }
+
+    getGhuDepsHistory(cnId: string, payload: any = {}): Observable<any> {
+        return this.apiClient.post(`${HUB_INVENTORY_ENDPOINTS.DEPS_HISTORY}/${cnId}`, payload);
     }
 }
