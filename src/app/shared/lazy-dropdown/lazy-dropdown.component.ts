@@ -355,26 +355,31 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
       if (this.appendToBody && this.triggerRef) {
         const rect = this.triggerRef.nativeElement.getBoundingClientRect();
         // Comfortable panel height to display at least 5 items: list (220px) + search (~46px) + chrome (~14px)
-        const PANEL_HEIGHT = 280;
+        const PANEL_HEIGHT = 260;
         const boundaries = getEffectiveBoundaries(rect.top);
         const spaceBelow = boundaries.bottom - rect.bottom;
         const spaceAbove = rect.top - boundaries.top;
-        this.openAbove = spaceBelow < PANEL_HEIGHT && spaceAbove > spaceBelow;
+        const fitsBelow = spaceBelow >= PANEL_HEIGHT || spaceBelow >= 200;
+        this.openAbove = !fitsBelow && spaceAbove > spaceBelow && spaceAbove >= 150;
 
         if (this.openAbove) {
+          const maxAvailableAbove = Math.max(80, spaceAbove - 8);
           this.panelPosition = {
             position: 'fixed',
             bottom: (window.innerHeight - rect.top + 4) + 'px',
             left: rect.left + 'px',
             width: rect.width + 'px',
+            'max-height': maxAvailableAbove + 'px',
             'z-index': '10000'
           };
         } else {
+          const maxAvailableBelow = Math.max(80, spaceBelow - 8);
           this.panelPosition = {
             position: 'fixed',
             top: (rect.bottom + 4) + 'px',
             left: rect.left + 'px',
             width: rect.width + 'px',
+            'max-height': maxAvailableBelow + 'px',
             'z-index': '10000'
           };
         }
@@ -382,11 +387,12 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
         // Non-teleported: CSS handles placement; just record direction for class binding
         if (this.triggerRef) {
           const rect = this.triggerRef.nativeElement.getBoundingClientRect();
-          const PANEL_HEIGHT = 280;
+          const PANEL_HEIGHT = 260;
           const boundaries = getEffectiveBoundaries(rect.top);
           const spaceBelow = boundaries.bottom - rect.bottom;
           const spaceAbove = rect.top - boundaries.top;
-          this.openAbove = spaceBelow < PANEL_HEIGHT && spaceAbove > spaceBelow;
+          const fitsBelow = spaceBelow >= PANEL_HEIGHT || spaceBelow >= 200;
+          this.openAbove = !fitsBelow && spaceAbove > spaceBelow && spaceAbove >= 150;
         }
       }
       if (!this.allLoadedOptions.length || this.page === 1) {

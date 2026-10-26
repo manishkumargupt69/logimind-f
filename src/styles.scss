@@ -390,17 +390,22 @@ small.p-error,
 }
 
 .dynamic-form-host .card,
+app-dynamic-form .card,
+app-dynamic-form-v2 .card,
 .booking-request-create-container .form-card .p-card {
-  padding: clamp(0.6rem, 1vw, 0.9rem);
+  padding: clamp(0.5rem, 0.8vw, 0.75rem);
 }
 
 .dynamic-form-host .grid.grid-cols-12,
+app-dynamic-form .dynamic-form-grid,
+app-dynamic-form-v2 .dynamic-form-grid,
 .booking-request-create-container .form-grid {
-  row-gap: var(--app-form-grid-gap);
+  row-gap: 0.45rem;
 }
 
-.dynamic-form-host .tabular-input-form .grid.grid-cols-12 {
-  row-gap: 0.75rem;
+.dynamic-form-host .tabular-input-form .grid.grid-cols-12,
+app-dynamic-form .tabular-input-form .grid.grid-cols-12 {
+  row-gap: 0.45rem;
 }
 
 .dynamic-form-host .p-datepicker,
@@ -806,11 +811,74 @@ table td {
   color: var(--topbar-item-text-color) !important;
 }
 
+// Global master table (AG Grid) column resize bar & hover area
 .ag-header-cell-resize {
-  background-color: var(--topbar-menu-button-text-color) !important;
-  color: var(--topbar-item-text-color) !important;
-  width: 0.21rem !important;
-  margin: 0.1rem !important;
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  height: 100% !important;
+  width: 16px !important;
+  right: -8px !important;
+  left: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  cursor: col-resize !important;
+  z-index: 5 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+
+  // Single clean vertical line between columns
+  &::after {
+    content: '' !important;
+    position: absolute !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 100% !important;
+    width: 1.5px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    background-color: var(--topbar-menu-button-text-color, #ffffff) !important;
+    opacity: 0.65 !important;
+    border: none !important;
+    pointer-events: none !important;
+    transition: opacity 0.15s ease, width 0.15s ease, background-color 0.15s ease !important;
+  }
+
+  &:hover::after,
+  &.ag-column-resizing::after {
+    opacity: 1 !important;
+    width: 2px !important;
+    background-color: var(--topbar-menu-button-text-color, #ffffff) !important;
+  }
+}
+
+:where(.ag-rtl) .ag-header-cell-resize {
+  right: auto !important;
+  left: -8px !important;
+}
+
+.ag-pinned-left-header .ag-header-cell-resize {
+  right: -8px !important;
+  left: auto !important;
+}
+
+.ag-pinned-right-header .ag-header-cell-resize {
+  left: -8px !important;
+  right: auto !important;
+}
+
+// Prevent double border lines on header cells
+.ag-header-cell::after,
+.ag-header-group-cell::after {
+  border-right: none !important;
+  border-left: none !important;
 }
 
 // Avoid overriding PrimeNG semantic button variants globally (secondary/success/etc).

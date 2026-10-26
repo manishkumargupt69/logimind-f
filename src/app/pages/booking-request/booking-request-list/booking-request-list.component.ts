@@ -60,6 +60,8 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   showDelete = false;
   showConfirmBr = true;
   enableConfirmBr = false;
+  showTrackButton = true;
+  enableTrack = false;
   showView = false;
   showAddLabel = "Create BR";
   showEditLabel = "Edit BR";
@@ -118,10 +120,15 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
 
   onSelectionChange(selected: any) {
     this.selectedRow = selected;
+    const isSingle = Array.isArray(selected) ? selected.length === 1 : !!selected;
+    const singleRow = Array.isArray(selected) ? selected[0] : selected;
     if (Array.isArray(selected) && selected.length > 1) {
+      this.enableTrack = false;
+      this.enableConfirmBr = false;
       return this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please Select Single record only.'));
     }
-    this.enableConfirmBr = selected && selected.brStatus && selected.brStatus.codeValue === 'Submitted';
+    this.enableTrack = isSingle;
+    this.enableConfirmBr = singleRow && singleRow.brStatus && singleRow.brStatus.codeValue === 'Submitted';
   }
 
   buildPayload(extra = {}) {
@@ -214,6 +221,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
+    this.showTrackButton = permissions.includes('read') || permissions.includes('write');
   }
 
   getData(payload: any) {
@@ -303,6 +311,40 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
       if (response && response['status'] === 'success') {
         this.utilityService.showSuccess(response?.message || 'Booking confirmed successfully.');
         this.getData(this.lastPayload);
+      }
+    });
+  }
+
+  trackBooking(row?: any): void {
+    const isEvent = row && (row instanceof Event || 'target' in row || 'stopPropagation' in row);
+    const target = (!isEvent && row !== undefined && row !== null) ? row : this.selectedRow;
+    if (!target || (Array.isArray(target) && target.length === 0)) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToTrack', 'Please select a row to track.'));
+      return;
+    }
+    if (Array.isArray(target) && target.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please Select Single record only.'));
+      return;
+    }
+    const selected = Array.isArray(target) ? target[0] : (target?.data ? target.data : target);
+    const bookingNo =
+      selected?.bookingNo ||
+      selected?.bookingNumber ||
+      selected?.docNumber ||
+      selected?.number ||
+      '';
+    const bookingId = selected?.id || '';
+
+    if (!bookingNo && !bookingId) {
+      this.utilityService.showWarn(this.t('errorMessages.noBookingNumberFound', 'No Booking Number found for selected record.'));
+      return;
+    }
+
+    this.router.navigate(['/visibility/order'], {
+      queryParams: {
+        bookingNo: bookingNo || bookingId,
+        id: bookingId,
+        ...(bookingNo ? { bookingNumber: bookingNo } : {})
       }
     });
   }

@@ -8,12 +8,13 @@ import { TooltipModule } from 'primeng/tooltip';
 import { DialogModule } from 'primeng/dialog';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { forkJoin, of, Observable } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, finalize } from 'rxjs/operators';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { VisibilityService } from '@/pages/visibility/cn-tracking.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+import { UtilityService } from '@/layout/service/utility.service';
 import { BOOKING_ENDPOINTS, CUSTOMER_ENDPOINTS } from '@/apiEndPoint';
-import { environment } from 'src/environment/environment';
 import { CnTrackingModel } from '@/pages/visibility/cn-tracking-ui/cn-tracking-ui.component';
 import { GC_DETAILS_PAYLOAD } from './order-tracking.payload';
 import {
@@ -62,7 +63,8 @@ export type DetailsTab = 'ghu' | 'articles' | 'addresses' | 'docs';
     TooltipModule,
     DialogModule,
     ProgressBarModule,
-    LazyDropdownComponent
+    LazyDropdownComponent,
+    SortableFilterTableComponent
   ],
   providers: [VisibilityService],
   templateUrl: './order-tracking.component.html',
@@ -72,13 +74,14 @@ export class OrderTrackingComponent implements OnInit {
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private readonly visibilityService = inject(VisibilityService);
+  private readonly utilityService = inject(UtilityService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
 
   // ── Endpoints ─────────────────────────────────────────────────────────────
-  readonly customerEndpoint = `${environment.baseUrls.api}${CUSTOMER_ENDPOINTS.GET_ALL}`;
-  readonly bookingEndpoint = `${environment.baseUrls.api}${BOOKING_ENDPOINTS.GET_ALL}`;
+  readonly customerEndpoint = CUSTOMER_ENDPOINTS.GET_ALL;
+  readonly bookingEndpoint = BOOKING_ENDPOINTS.GET_ALL;
 
   // ── Customer ───────────────────────────────────────────────────────────────
   customerPayload: any = { sortBy: 'nameCode', sortOrder: 'asc' };
@@ -134,18 +137,77 @@ export class OrderTrackingComponent implements OnInit {
   // ── Article Search in Details ──────────────────────────────────────────────
   articleSearch = '';
 
+  // ── DEPS & GHU History State ───────────────────────────────────────────────
+  showCnDepsPopup = false;
+  loadingCnDeps = false;
+  cnDepsHistoryList: any[] = [];
+  cnGhuSerialList: Array<{ ghuName: string; serialNo: string; shipmentId?: string; ghuId?: string }> = [];
+  selectedGhuFilter: string | null = null;
+  activeHistoryImage: string | null = null;
+  historyTableColumns: SortableFilterColumn[] = [];
+
+  get filteredDepsHistoryList(): any[] {
+    if (!this.selectedGhuFilter) {
+      return this.cnDepsHistoryList;
+    }
+    const filter = this.selectedGhuFilter.toLowerCase().trim();
+    return this.cnDepsHistoryList.filter(item => {
+      const pkgs: string[] = Array.isArray(item.packageNumbers) ? item.packageNumbers : [item.packageNumbers || ''];
+      return pkgs.some(p => String(p).toLowerCase().includes(filter));
+    });
+  }
+
   // ── Lifecycle ──────────────────────────────────────────────────────────────
   ngOnInit(): void {
-    const queryCn =
-      this.route.snapshot.queryParamMap.get('cnNumber') ||
-      this.route.snapshot.queryParamMap.get('gcNumber');
+    this.historyTableColumns = [
+      { key: 'seq', header: this.t('label.seq', 'Seq'), width: '55px', align: 'center', sortable: false, filterable: false },
+      { key: 'depsCaseNumber', header: this.t('label.caseNumber', 'Case No.'), minWidth: '110px', sortable: true, filterable: true },
+      { key: 'depsIncidentNumber', header: this.t('label.incidentNumber', 'Incident No.'), minWidth: '110px', sortable: true, filterable: true },
+      { key: 'packageNumbers', header: this.t('label.ghuNumber', 'GHU / Serial'), minWidth: '120px', sortable: true, filterable: true, getValue: (r: any) => (Array.isArray(r.packageNumbers) ? r.packageNumbers.join(', ') : (r.packageNumbers || r.ghuSerialNo || '-')) },
+      { key: 'locationEvent', header: this.t('label.locationEvent', 'Location / Event'), minWidth: '140px', sortable: true, filterable: true, getValue: (r: any) => `${r.incidentEvent || ''} ${r.incidentLocation ? '@ ' + r.incidentLocation : ''}`.trim() || '-' },
+      { key: 'incidentDateTime', header: this.t('label.incidentDate', 'Incident Date'), minWidth: '140px', sortable: true, filterable: true, getValue: (r: any) => r.incidentDateTime ? new Date(r.incidentDateTime).toLocaleDateString() : '-' },
+      { key: 'incidentReportingDateTime', header: this.t('label.reportedDate', 'Reported Date'), minWidth: '140px', sortable: true, filterable: true, getValue: (r: any) => r.incidentReportingDateTime ? new Date(r.incidentReportingDateTime).toLocaleDateString() : '-' },
+      { key: 'depsType', header: this.t('label.type', 'Type'), width: '90px', align: 'center', sortable: true, filterable: true },
+      { key: 'damageType', header: this.t('label.damageType', 'Damage Type'), minWidth: '110px', sortable: true, filterable: true },
+      { key: 'damageSeverity', header: this.t('label.severity', 'Severity'), width: '95px', align: 'center', sortable: true, filterable: true },
+      { key: 'damageRemark', header: this.t('label.remarks', 'Remarks'), minWidth: '130px', sortable: true, filterable: true },
+      { key: 'images', header: this.t('label.images', 'Images'), width: '90px', align: 'center', sortable: false, filterable: false }
+    ];
+    const handleQueryParams = (params: any) => {
+      const queryCn =
+        params?.get('cnNumber') ||
+        params?.get('gcNumber') ||
+        params?.get('cn') ||
+        params?.get('number');
 
-    if (queryCn) {
-      this.cnNumber = queryCn;
-      this.onSearch();
-    } else {
-      this.resetSearch();
-    }
+      if (queryCn) {
+        this.cnNumber = queryCn.trim();
+        this.cnInputDirty = true;
+        this.searchedCn = this.cnNumber;
+        const queryId = params?.get('id') || params?.get('gcId');
+        if (queryId) {
+          this.selectedCnId = queryId;
+        }
+        this.cdr.markForCheck();
+        this.onSearch();
+      } else if (!this.searched) {
+        this.resetSearch();
+      }
+    };
+
+    handleQueryParams(this.route.snapshot.queryParamMap);
+
+    this.route.queryParamMap.subscribe(params => {
+      const queryCn =
+        params?.get('cnNumber') ||
+        params?.get('gcNumber') ||
+        params?.get('cn') ||
+        params?.get('number');
+
+      if (queryCn && queryCn.trim() !== this.searchedCn) {
+        handleQueryParams(params);
+      }
+    });
   }
 
   // ── Response Transforms ────────────────────────────────────────────────────
@@ -347,6 +409,11 @@ export class OrderTrackingComponent implements OnInit {
     this.activeJobIndex = 0;
     this.truckStopIndex = 0;
     this.detailsExpanded = false;
+    this.cnDepsHistoryList = [];
+    this.cnGhuSerialList = [];
+    this.selectedGhuFilter = null;
+    this.activeHistoryImage = null;
+    this.showCnDepsPopup = false;
 
     // Clear any route query params to avoid re-triggering search on reload
     if (this.route.snapshot.queryParamMap.keys.length > 0) {
@@ -490,12 +557,64 @@ export class OrderTrackingComponent implements OnInit {
     // Build list of co-existing customer CNs on this vehicle/booking
     this.coExistingCns = this.buildCoExistingCns(trackingRaw, gcRaw, searchCn);
 
-    if (this.telemetryData?.booking?.customer?.name) {
-      this.searchedCustomerLabel = `${this.telemetryData.booking.customer.name} (${this.telemetryData.booking.customer.code})`;
+    const custId = this.telemetryData?.booking?.customer?.id || rawCombined?.customer?.id || rawCombined?.customerId;
+    const custName = this.telemetryData?.booking?.customer?.name || rawCombined?.customer?.name;
+    const custCode = this.telemetryData?.booking?.customer?.code || rawCombined?.customer?.code;
+    if (custId || custName) {
+      this.selectedCustomerId = custId || null;
+      this.selectedCustomerData = {
+        id: custId || '',
+        nameCode: custCode ? `${custName} (${custCode})` : (custName || ''),
+        name: custName,
+        code: custCode
+      };
+      this.searchedCustomerLabel = this.selectedCustomerData.nameCode;
     }
-    if (this.telemetryData?.booking?.bookingNo) {
-      this.searchedBookingLabel = this.telemetryData.booking.bookingNo;
+
+    const bkgId = this.telemetryData?.booking?.bookingId || rawCombined?.booking?.id || rawCombined?.bookingId;
+    const bkgNo = this.telemetryData?.booking?.bookingNo || rawCombined?.booking?.bookingNo;
+    if (bkgId || bkgNo) {
+      this.selectedBookingId = bkgId || null;
+      this.selectedBookingData = {
+        id: bkgId || '',
+        bookingNo: bkgNo,
+        customerId: custId
+      };
+      this.searchedBookingLabel = bkgNo;
     }
+
+    this.cnNumber = searchCn;
+    this.cnInputDirty = true;
+    this.searchedCn = searchCn;
+
+    // Populate tracked GHU serials from shipmentDetails
+    const shipments = gcRaw?.shipmentDetails || trackingRaw?.shipmentDetails || [];
+    this.cnGhuSerialList = [];
+    shipments.forEach((shipment: any) => {
+      const serials = shipment.labelSerials || shipment.serials || [];
+      const ghuName = shipment.ghuName || shipment.ghuDescription || shipment.ghuCode || '-';
+      if (Array.isArray(serials) && serials.length > 0) {
+        serials.forEach((s: any) => {
+          const serialNo = s.serialNo || s.serial || (typeof s === 'string' ? s : '');
+          if (serialNo) {
+            this.cnGhuSerialList.push({
+              ghuName,
+              serialNo,
+              shipmentId: shipment.id,
+              ghuId: shipment.ghuid || shipment.id
+            });
+          }
+        });
+      }
+    });
+
+    // Proactively fetch DEPS incident history for this CN
+    const targetCnId = gcRaw?.id || trackingRaw?.id || rawCombined?.id;
+    if (targetCnId) {
+      this.selectedCnId = targetCnId;
+      this.fetchCnDepsHistory(targetCnId);
+    }
+    this.cdr.markForCheck();
   }
 
   // ── Stepper Route Stops Builder ────────────────────────────────────────────
@@ -774,7 +893,7 @@ export class OrderTrackingComponent implements OnInit {
         this.copiedCn = false;
         this.cdr.markForCheck();
       }, 2000);
-    }).catch(() => {});
+    }).catch(() => { });
   }
 
   getStatusBadgeClass(status?: string | null): string {
@@ -1132,11 +1251,83 @@ export class OrderTrackingComponent implements OnInit {
     try {
       const d = new Date(val);
       if (isNaN(d.getTime())) return str;
-      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       let h = d.getHours();
       const ampm = h >= 12 ? 'PM' : 'AM';
       h = h % 12 || 12;
-      return `${String(d.getDate()).padStart(2,'0')} ${months[d.getMonth()]} ${d.getFullYear()}, ${String(h).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} ${ampm}`;
+      return `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}, ${String(h).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} ${ampm}`;
     } catch { return str; }
+  }
+
+  // ── DEPS & GHU Incident History ───────────────────────────────────────────
+  openCnDepsModal(ghuFilter: string | null = null): void {
+    this.selectedGhuFilter = ghuFilter;
+    const cnId = this.selectedCnId || this.telemetryData?.cn?.id || '';
+    this.showCnDepsPopup = true;
+    if (cnId) {
+      this.fetchCnDepsHistory(cnId);
+    }
+  }
+
+  fetchCnDepsHistory(cnId: string, serialNo: string = ''): void {
+    if (!cnId) return;
+    this.loadingCnDeps = true;
+    this.cdr.markForCheck();
+    const payload = serialNo ? { ghuSerialNo: serialNo } : {};
+    this.visibilityService.getGhuDepsHistory(cnId, payload).pipe(
+      catchError(() => of(null)),
+      finalize(() => {
+        this.loadingCnDeps = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: (res: any) => {
+        const data = res?.data?.data || res?.data || res || [];
+        this.cnDepsHistoryList = this.flattenDepsHistory(data);
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.cnDepsHistoryList = [];
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  flattenDepsHistory(data: any): any[] {
+    const rawList = Array.isArray(data) ? data : (data && typeof data === 'object' ? [data] : []);
+    const flattenedList: any[] = [];
+    rawList.forEach((item: any) => {
+      if (!item) return;
+      const incidents = Array.isArray(item.incidents) ? item.incidents : (item.depsType ? [item] : []);
+      incidents.forEach((inc: any) => {
+        if (!inc) return;
+        flattenedList.push({
+          caseId: item.id || inc.depsCaseId,
+          depsCaseNumber: item.depsCaseNumber || inc.depsCaseNumber || '-',
+          createdAt: item.createdAt || inc.createdAt || inc.incidentDateTime,
+          totalClaimAmount: item.totalClaimAmount,
+          incidentId: inc.id,
+          depsIncidentNumber: inc.depsIncidentNumber || '-',
+          incidentLocation: inc.incidentLocation || '',
+          incidentEvent: inc.incidentEvent || '',
+          incidentDateTime: inc.incidentDateTime,
+          incidentReportingDateTime: inc.incidentReportingDateTime,
+          damageType: inc.damageType || '-',
+          damageSeverity: inc.damageSeverity || '-',
+          damageRemark: inc.damageRemark || '',
+          depsType: inc.depsType || item.depsType || 'Damage',
+          packageNumbers: inc.packageNumbers || (item.packageNumber ? [item.packageNumber] : []),
+          images: Array.isArray(inc.photosVideos)
+            ? inc.photosVideos.map((img: any) => img.signedUrl || img.url || img.attachmentUrl)
+            : (Array.isArray(inc.images) ? inc.images : [])
+        });
+      });
+    });
+    return flattenedList;
+  }
+
+  filterByGhu(serialNo: string | null): void {
+    this.selectedGhuFilter = serialNo;
+    this.cdr.markForCheck();
   }
 }
