@@ -107,7 +107,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
       display: inline-flex;
       align-items: center;
       min-width: 0;
-      max-width: 100%;
+      max-width: none;
       flex-shrink: 0;
     }
     :host ::ng-deep .action-toolbar {
@@ -115,25 +115,20 @@ import { TranslationService } from '@/core/i18n/translation.service';
       align-items: center;
       gap: 0.35rem;
       min-width: 0;
-      max-width: 100%;
+      max-width: none;
       flex-wrap: nowrap;
       overflow-x: auto;
       overflow-y: hidden;
       white-space: nowrap;
       -webkit-overflow-scrolling: touch;
-      scrollbar-width: thin;
-      scrollbar-color: var(--surface-border, #cbd5e1) transparent;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
       padding-bottom: 1px;
     }
     :host ::ng-deep .action-toolbar::-webkit-scrollbar {
-      height: 3px;
-    }
-    :host ::ng-deep .action-toolbar::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    :host ::ng-deep .action-toolbar::-webkit-scrollbar-thumb {
-      background: var(--surface-border, #cbd5e1);
-      border-radius: 3px;
+      display: none;
+      width: 0;
+      height: 0;
     }
     :host ::ng-deep .action-toolbar .toolbar-group {
       display: inline-flex;
