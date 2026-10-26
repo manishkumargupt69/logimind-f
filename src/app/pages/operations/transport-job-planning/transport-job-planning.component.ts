@@ -477,6 +477,7 @@ export class TransportJobPlanningComponent implements OnInit {
   hubLoadingForm!: FormGroup;
   isEditMode = false;
   editTripId = '';
+  tripNumber = '';
   isSaving = false;
   source = { lat: 0, lng: 0 };
   destination = { lat: 0, lng: 0 };
@@ -1159,6 +1160,9 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   private patchTripPlanningForm(tripData: any): void {
+    if (tripData?.tripNumber) {
+      this.tripNumber = tripData.tripNumber;
+    }
     if (tripData.routeSegment?.length) {
       const firstSegment = tripData.routeSegment[0];
       this.source = {
