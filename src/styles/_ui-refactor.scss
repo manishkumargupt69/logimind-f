@@ -1208,6 +1208,20 @@ body .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-inf
   z-index: 10000 !important;
 }
 
+.p-select-overlay,
+.p-dropdown-panel,
+.p-multiselect-overlay,
+.p-autocomplete-panel {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.p-select-header,
+.p-dropdown-header,
+.p-multiselect-header {
+  flex-shrink: 0 !important;
+}
+
 // Visible options height: ensure option list has room for at least 5-6 items before scrolling
 .p-select-overlay .p-select-list-container,
 .p-dropdown-panel .p-dropdown-items-wrapper,
@@ -1215,6 +1229,7 @@ body .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-inf
 .p-autocomplete-panel .p-autocomplete-items-wrapper,
 .lazy-dropdown-panel .lazy-dropdown-list,
 .lazy-multiselect-panel .lms-list {
+  flex: 1 1 auto;
   max-height: 220px !important;
 }
 
