@@ -104,7 +104,9 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       },
       isCancelled: false
     },
-    include: {
+    select: {
+      id: true,
+      tripNumber: true,
       status: { select: { codeValue: true } },
       vehicleType: { select: { vehicleType: true, capacity: true } },
       vendor: { select: { id: true, name: true, code: true } },
@@ -112,7 +114,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       driver: { select: { nameCode: true } },
       branch: { select: { id: true, branchName: true, branchCode: true } },
       tripSheet: {
-        include: {
+        select: {
           vehicle: { select: { id: true, vehicleNumber: true } },
           driver: { select: { id: true, nameCode: true } }
         }
