@@ -96,6 +96,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "viewDepsHistory": "View GHU & DEPS Incident History",
+        "viewGhuHistory": "View DEPS history for this item",
         "trackBooking": "Track Booking",
         "trackCn": "Track Consignment",
         "openFullCnTelemetry": "Open live truck stepper, GPS telemetry & stop details for this CN",
@@ -516,6 +518,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "resubmit": "Resubmit",
         "discard": "Discard",
         "track": "Track",
+        "viewGhuDepsHistory": "View DEPS & GHU History",
+        "showAll": "Show All Incidents",
         "newSearch": "New Search",
         "expandSearch": "Modify Search",
         "collapseSearch": "Collapse",
@@ -1315,6 +1319,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectTripPlannedStartDate": "Select Trip Planned Start Date"
     },
     "label": {
+        "ghuDeps": "GHU & DEPS History",
+        "cargoIntact": "Cargo Intact",
+        "filterByGhu": "Filter Incidents by GHU Unit",
+        "labelSerials": "Tracked Serials",
+        "depsHistory": "DEPS History",
         "fromBooking": "from booking",
         "cnGcNumber": "CN / GC Number",
         "orderTracking": "Order Tracking",
@@ -3932,6 +3941,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "interestSubmittedSuccessfully": "Interest submitted successfully",
         "responseSubmittedSuccessfully": "Response submitted successfully",
         "noHistoryRecordsFound": "No history records found.",
+        "noDepsHistory": "No DEPS incidents recorded for this consignment. Cargo is intact.",
+        "noDepsForGhu": "No incident history found for this GHU.",
+        "fetchingDepsHistory": "Fetching DEPS incident history from hub audit…",
         "noChangesToDisplay": "No changes to display",
         "noChatMessagesFound": "No chat messages found."
     },
