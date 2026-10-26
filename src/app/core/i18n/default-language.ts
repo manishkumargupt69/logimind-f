@@ -130,6 +130,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "expandChat": "Expand chat",
         "retryMessage": "Retry sending",
         "scrollToBottom": "Scroll to bottom",
+        "scrollLeft": "Scroll left",
+        "scrollRight": "Scroll right",
         "cannotDeleteCompletedWorkItem": "Cannot delete completed work item",
         "cannotDeleteMechanicAssigned": "Cannot delete work item with assigned mechanics",
         "savedMechanicCannotRemove": "Saved mechanic cannot be removed",
