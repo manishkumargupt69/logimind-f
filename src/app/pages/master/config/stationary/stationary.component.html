@@ -28,6 +28,13 @@
   button1Icon="pi pi-calendar-plus"
   [button1Tooltip]="t('tooltips.extendValidity', 'Extend Validity')"
   (button1Function)="onExtendValidityClicked($event)"
+  (selectionChange)="onSelectionChange($event)"
+  [button2Show]="true"
+  [button2Label]="t('buttons.stationaryLeaf', 'Stationary Leaf')"
+  button2Icon="pi pi-list"
+  [button2Tooltip]="t('tooltips.stationaryLeaf', 'Stationary Leaf')"
+  [button2Enable]="isOneStationarySelected"
+  (button2Function)="onStationaryLeafClicked($event)"
   [moduleName]="moduleName"
   [componentName]="componentName">
 </app-master-list>
@@ -101,3 +108,85 @@
     </div>
   </ng-template>
 </p-dialog>
+
+<!-- PrimeNG Modal Dialog for Stationary Leaves -->
+<p-dialog
+  [(visible)]="showStationaryLeafDialog"
+  [header]="t('dialogs.stationaryLeaves', 'Stationary Leaves') + (selectedStationaryForLeaf?.bookType?.codeValue ? ' - ' + selectedStationaryForLeaf.bookType.codeValue : '')"
+  [modal]="true"
+  [closable]="true"
+  [style]="{ width: '85vw', maxWidth: '1200px' }"
+  [breakpoints]="{ '960px': '90vw', '640px': '95vw' }"
+  (onHide)="closeStationaryLeafDialog()">
+
+  <!-- Book summary / metadata if available -->
+  <div *ngIf="selectedStationaryForLeaf" class="mb-3 text-xs text-slate-700 bg-slate-50 p-2.5 rounded border border-slate-200 flex flex-wrap gap-4 items-center justify-between">
+    <div class="flex gap-2 items-center">
+      <span class="font-bold text-slate-700">{{ t('label.book', 'Book') }}:</span>
+      <span class="font-semibold text-slate-900">{{ selectedStationaryForLeaf?.bookType?.codeValue || selectedStationaryForLeaf?.bookName || '-' }}</span>
+      <span *ngIf="selectedStationaryForLeaf?.startNumber && selectedStationaryForLeaf?.endNumber" class="text-slate-600">
+        ({{ selectedStationaryForLeaf.startNumber }} - {{ selectedStationaryForLeaf.endNumber }})
+      </span>
+    </div>
+    <div *ngIf="selectedStationaryForLeaf?.status?.codeValue" class="flex gap-2 items-center">
+      <span class="font-bold text-slate-700">{{ t('label.status', 'Status') }}:</span>
+      <span class="font-semibold text-slate-900">{{ selectedStationaryForLeaf.status.codeValue }}</span>
+    </div>
+    <div class="flex gap-2 items-center">
+      <span class="font-bold text-slate-700">{{ t('label.totalLeaves', 'Total Leaves') }}:</span>
+      <span class="font-semibold text-primary">{{ leafTotalRecords }}</span>
+    </div>
+  </div>
+
+  <!-- Sortable Filter Table -->
+  <div class="w-full flex flex-col gap-2">
+    <app-sortable-filter-table
+      [data]="stationaryLeafData"
+      [columns]="leafColumns"
+      [cellTemplates]="{ status: statusTpl }"
+      [paginator]="false"
+      [download]="true"
+      [exportFileName]="'stationary-leaves'"
+      [emptyMessage]="t('label.noStationaryLeaves', 'No stationary leaves found.')">
+    </app-sortable-filter-table>
+
+    <!-- API Server-side Paginator -->
+    <div class="flex justify-end w-full border-t border-slate-200 pt-2" *ngIf="leafTotalRecords > 0">
+      <p-paginator
+        [rows]="leafLimit"
+        [totalRecords]="leafTotalRecords"
+        [first]="(leafPage - 1) * leafLimit"
+        [rowsPerPageOptions]="[10, 20, 50]"
+        [showCurrentPageReport]="true"
+        [currentPageReportTemplate]="'{first} - {last} of {totalRecords}'"
+        (onPageChange)="onLeafPageChange($event)">
+      </p-paginator>
+    </div>
+
+    <ng-template #statusTpl let-row>
+      <span
+        class="px-2 py-0.5 rounded text-xs font-semibold"
+        [ngClass]="{
+          'bg-green-100 text-green-800': (row.status?.codeValue || row.status) === 'Unused',
+          'bg-blue-100 text-blue-800': (row.status?.codeValue || row.status) === 'Used',
+          'bg-red-100 text-red-800': (row.status?.codeValue || row.status) === 'Blocked'
+        }">
+        {{ row.status?.codeValue || row.status || '-' }}
+      </span>
+    </ng-template>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end">
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.close', 'Close')"
+        icon="pi pi-times"
+        class="p-button-secondary p-button-sm"
+        (click)="closeStationaryLeafDialog()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
