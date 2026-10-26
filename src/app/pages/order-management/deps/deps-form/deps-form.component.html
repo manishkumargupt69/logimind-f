@@ -286,9 +286,9 @@
                 </div>
               </div>
 
-              <!-- Header Right Actions: Delete button instead of pagination -->
-              <div class="flex items-center gap-2">
-                <button *ngIf="!isReadOnly && totalIncidentsCount > 0" pButton type="button" icon="pi pi-trash"
+              <!-- Header Right Actions: Delete button (only in create mode) -->
+              <div *ngIf="!isReadOnly && !editId && totalIncidentsCount > 0" class="flex items-center gap-2">
+                <button pButton type="button" icon="pi pi-trash"
                   class="p-button-outlined p-button-danger p-button-sm text-xs px-2.5 py-1"
                   [label]="t('buttons.delete', 'Delete')" [pTooltip]="t('tooltips.deleteIncident', 'Delete')"
                   (click)="removeIncident(activeIncidentIndex, $event)">
