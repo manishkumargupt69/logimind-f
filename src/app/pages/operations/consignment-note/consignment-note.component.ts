@@ -14,7 +14,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { Subject, takeUntil } from 'rxjs';
 import { TranslationService } from '@/core/i18n/translation.service';
 import type { ColDef } from 'ag-grid-community';
-import { GN } from '@/apiEndPoint';
+import { GN, TRIP_ENDPOINTS } from '@/apiEndPoint';
 import { primeNgModules } from '@/importPrimeNg';
 import { FormsModule } from '@angular/forms';
 import { GhuLabelPrintService } from '@/shared/services/ghu-label-print.service';
@@ -82,6 +82,43 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   showPrintGhuLabel = false;
   showDepsButton = false;
   showAddTrip = true;
+  showAddToExistingTrip = true;
+  enableAddToExistingTrip = false;
+  showAddToExistingTripPopup = false;
+  selectedExistingTripId: string | null = null;
+  selectedExistingTripData: any = null;
+  selectedCnsForExistingTrip: any[] = [];
+  isAddingToTrip = false;
+
+  tripSearchEndpoint = TRIP_ENDPOINTS.GET_ALL;
+  tripSearchPayload: any = {
+    page: 1,
+    limit: 25,
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
+    filters: {
+      status: {
+        codeValue: {
+          in: ['Created', 'Quotation Received', 'Started', 'Released']
+        }
+      },
+      isCancelled: false
+    },
+    include: {
+      status: { select: { codeValue: true } },
+      vehicleType: { select: { vehicleType: true, capacity: true } },
+      vendor: { select: { id: true, name: true, code: true } },
+      vehicle: { select: { vehicleNumber: true } },
+      driver: { select: { nameCode: true } },
+      branch: { select: { id: true, branchName: true, branchCode: true } },
+      tripSheet: {
+        include: {
+          vehicle: { select: { id: true, vehicleNumber: true } },
+          driver: { select: { id: true, nameCode: true } }
+        }
+      }
+    }
+  };
 
   // Trip planning popup state
   showTripPlanningPopup = false;
@@ -318,6 +355,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     this.showPrintGhuLabel = permissions.includes('write');
     this.showDepsButton = permissions.includes('write');
     this.showAddTrip = permissions.includes('write');
+    this.showAddToExistingTrip = permissions.includes('write');
   }
 
 
@@ -748,6 +786,8 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
 
   onSelectionChange(selected: any) {
     this.selectedRow = selected;
+    const count = Array.isArray(selected) ? selected.length : (selected ? 1 : 0);
+    this.enableAddToExistingTrip = count > 0;
     if (Array.isArray(selected)) {
       this.enableConfirm = selected.length === 1 && selected[0]?.gcStatus?.codeValue === 'Submitted';
     } else {
@@ -804,6 +844,111 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
         error: (err: any) => {
           this.utilityService.showError(
             err?.error?.message || err?.message || this.t('errorMessages.serverError', 'Server Error')
+          );
+        }
+      });
+  }
+
+  transformTripSearchResponse = (res: any) => {
+    const rawList = res?.data?.data || res?.data || [];
+    const list = Array.isArray(rawList) ? rawList : [];
+    return list.map((item: any) => ({
+      ...item,
+      tripNumber: item?.tripNumber || item?.tripNo || item?.id
+    }));
+  };
+
+  openAddToExistingTripPopup(rows?: any): void {
+    const selected = rows !== undefined && rows !== null ? rows : this.selectedRow;
+    const selectedList: any[] = Array.isArray(selected)
+      ? selected
+      : (selected ? [selected] : []);
+
+    if (selectedList.length === 0) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneCn', 'Please select at least one Consignment Note.')
+      );
+      return;
+    }
+
+    this.selectedCnsForExistingTrip = [...selectedList];
+    this.selectedExistingTripId = null;
+    this.selectedExistingTripData = null;
+    this.showAddToExistingTripPopup = true;
+  }
+
+  closeAddToExistingTripPopup(): void {
+    this.showAddToExistingTripPopup = false;
+    this.selectedExistingTripId = null;
+    this.selectedExistingTripData = null;
+    this.selectedCnsForExistingTrip = [];
+    this.isAddingToTrip = false;
+  }
+
+  onExistingTripSelected(trip: any): void {
+    this.selectedExistingTripData = trip || null;
+    this.selectedExistingTripId = trip?.id || null;
+  }
+
+  onExistingTripValueChange(val: any): void {
+    if (!val) {
+      this.selectedExistingTripData = null;
+    }
+  }
+
+  removeCnFromSelection(index: number): void {
+    this.selectedCnsForExistingTrip.splice(index, 1);
+    this.selectedCnsForExistingTrip = [...this.selectedCnsForExistingTrip];
+    if (this.selectedCnsForExistingTrip.length === 0) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneCn', 'Please select at least one Consignment Note.')
+      );
+    }
+  }
+
+  addCnsToExistingTrip(): void {
+    if (!this.selectedExistingTripId) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.pleaseSelectTrip', 'Please select a trip.')
+      );
+      return;
+    }
+
+    const cnIds = this.selectedCnsForExistingTrip
+      .map((cn: any) => cn?.id)
+      .filter((id: any) => id !== undefined && id !== null && id !== '');
+
+    if (cnIds.length === 0) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneCn', 'Please select at least one Consignment Note.')
+      );
+      return;
+    }
+
+    const payload = {
+      tripId: this.selectedExistingTripId,
+      cnIds: cnIds
+    };
+
+    this.isAddingToTrip = true;
+    this.operationsService.addCnsToTrip(payload)
+      .pipe(
+        finalize(() => {
+          this.isAddingToTrip = false;
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: (response: any) => {
+          this.utilityService.showSuccess(
+            response?.message || this.t('info.cnsAddedToTripSuccess', 'Consignment Notes added to trip successfully.')
+          );
+          this.closeAddToExistingTripPopup();
+          this.getData(this.lastPayload);
+        },
+        error: (err: any) => {
+          this.utilityService.showError(
+            err?.error?.message || err?.message || this.t('errorMessages.failedToAddCnsToTrip', 'Failed to add Consignment Notes to trip.')
           );
         }
       });
