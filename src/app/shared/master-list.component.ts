@@ -299,7 +299,8 @@ export class HtmlTooltipComponent {
                                 tableKey === 'STANDARD-API-TEMP' ||
                                 tableKey === 'EMPLOYEE' ||
                                 tableKey === 'STATIONARY-UNUSED' ||
-                                tableKey === 'STATIONARY') &&
+                                tableKey === 'STATIONARY' ||
+                                tableKey === 'BOOKING-REQUEST') &&
                             button1Show
                         "
                         [button1Label]="button1Label"
@@ -326,7 +327,8 @@ export class HtmlTooltipComponent {
                                 tableKey === 'TYRE' ||
                                 tableKey === 'MATERIAL-AGAINST-JS' ||
                                 tableKey === 'JOBSHEET-WORK-REASSIGN' ||
-                                tableKey === 'VEHICLE') &&
+                                tableKey === 'VEHICLE' ||
+                                tableKey === 'STATIONARY') &&
                             button2Show
                         "
                         [button2Label]="button2Label"
@@ -358,17 +360,17 @@ export class HtmlTooltipComponent {
                         [button4Tooltip]="button4Tooltip"
                         [button4Enable]="button4Enable"
                         (button4Function)="button4Function.emit(selectedRow)"
-                        [button5Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'CONSIGNMENT-NOTE') && button5Show"
+                        [button5Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'CONSIGNMENT-NOTE' || tableKey === 'STATIONARY-USED') && button5Show"
                         [button5Label]="button5Label"
                         [button5Icon]="button5Icon"
                         [button5Tooltip]="button5Tooltip"
-                        [button5Enable]="button5Enable || !!selectedRow"
+                        [button5Enable]="tableKey === 'STATIONARY-USED' ? button5Enable : (button5Enable || !!selectedRow)"
                         (button5Function)="button5Function.emit(selectedRow)"
-                        [button6Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE') && button6Show"
+                        [button6Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'CONSIGNMENT-NOTE' || tableKey === 'STATIONARY-USED') && button6Show"
                         [button6Label]="button6Label"
                         [button6Icon]="button6Icon"
                         [button6Tooltip]="button6Tooltip"
-                        [button6Enable]="button6Enable || !!selectedRow"
+                        [button6Enable]="tableKey === 'CONSIGNMENT-NOTE' || tableKey === 'STATIONARY-USED' ? button6Enable : (button6Enable || !!selectedRow)"
                         (button6Function)="button6Function.emit(selectedRow)"
                         [button7Show]="tableKey === 'TRIP' && button7Show"
                         [button7Label]="button7Label"

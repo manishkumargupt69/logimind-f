@@ -24,7 +24,11 @@
     [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true"
     [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" [showAdd]="showAdd" [showEdit]="showEdit"
     [showDelete]="false" [showView]="showView" [showConfirmBr]="true" [enableConfirmBr]="enableConfirmBr"
-    (confirmBr)="confirmBr($event)" [moduleName]="moduleName" [componentName]="componentName">
+    (confirmBr)="confirmBr($event)"
+    [button1Show]="showTrackButton" [button1Enable]="enableTrack"
+    [button1Label]="t('buttons.track', 'Track')" [button1Icon]="'pi pi-map-marker'"
+    [button1Tooltip]="t('tooltips.trackBooking', 'Track Booking')" (button1Function)="trackBooking()"
+    [moduleName]="moduleName" [componentName]="componentName">
   </app-master-list>
 
   <!-- Service Jobs Dialog -->

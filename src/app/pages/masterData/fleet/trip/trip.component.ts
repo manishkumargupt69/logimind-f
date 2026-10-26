@@ -1951,7 +1951,7 @@ export class TripComponent implements OnInit, OnDestroy {
 
   async addData(): Promise<void> {
     const navInfo = { master: 'trip', initialValue: {}, returnUrl: this.router.url };
-    this.router.navigate(['/operations/transport-job-planning'], {
+    this.router.navigate(['/masterData/fleet/trip/transport-job-planning'], {
       info: navInfo,
       state: { info: navInfo }
     });
@@ -1979,7 +1979,7 @@ export class TripComponent implements OnInit, OnDestroy {
       returnUrl: this.router.url
     };
 
-    this.router.navigate(['/operations/transport-job-planning'], {
+    this.router.navigate(['/masterData/fleet/trip/transport-job-planning'], {
       info: navInfo,
       state: { info: navInfo, tripId: selected?.id }
     });

@@ -9,6 +9,8 @@ import { ConfirmationService } from 'primeng/api';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { DatePickerModule } from 'primeng/datepicker';
+import { PaginatorModule } from 'primeng/paginator';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterService } from '../../master.service';
@@ -28,7 +30,9 @@ import { TranslationService } from '@/core/i18n/translation.service';
     ConfirmDialogModule,
     DialogModule,
     ButtonModule,
-    DatePickerModule
+    DatePickerModule,
+    PaginatorModule,
+    SortableFilterTableComponent
   ],
   templateUrl: './stationary.component.html',
   styleUrl: './stationary.component.scss',
@@ -81,6 +85,88 @@ export class StationaryComponent implements OnInit, OnDestroy {
   selectedStationary: any = null;
   extendEndDate: Date | string | null = null;
   extendEndDateSubmitted: boolean = false;
+
+  // ── Stationary Leaf Modal State ─────────────────────────────────────────────
+  showStationaryLeafDialog: boolean = false;
+  selectedStationaryForLeaf: any = null;
+  stationaryLeafData: any[] = [];
+  selectedRows: any[] = [];
+  leafPage: number = 1;
+  leafLimit: number = 10;
+  leafTotalRecords: number = 0;
+
+  leafColumns: SortableFilterColumn[] = [
+    {
+      key: 'leafNumber',
+      header: this.t('label.leafNumber', 'Leaf Number'),
+      sortable: true,
+      filterable: true,
+      minWidth: '150px'
+    },
+    {
+      key: 'bookName',
+      header: this.t('label.bookName', 'Book Name'),
+      getValue: (row) => row.stationaryBook?.bookName || row.bookName || '-',
+      sortable: true,
+      filterable: true,
+      minWidth: '150px'
+    },
+    {
+      key: 'status',
+      header: this.t('label.status', 'Status'),
+      getValue: (row) => row.status?.codeValue || row.status || '-',
+      sortable: true,
+      filterable: true,
+      minWidth: '120px'
+    },
+    {
+      key: 'usedInDocType',
+      header: this.t('label.usedInDocType', 'Used In Doc Type'),
+      getValue: (row) => row.usedInDocType || '-',
+      sortable: true,
+      filterable: true,
+      minWidth: '150px'
+    },
+    {
+      key: 'usedInDocNumber',
+      header: this.t('label.usedInDocNumber', 'Used In Doc Number'),
+      getValue: (row) => row.usedInDocNumber || '-',
+      sortable: true,
+      filterable: true,
+      minWidth: '160px'
+    },
+    {
+      key: 'usedAt',
+      header: this.t('label.usedAt', 'Used At'),
+      getValue: (row) => row.usedAt || '-',
+      sortable: true,
+      filterable: true,
+      minWidth: '160px'
+    },
+    {
+      key: 'usedBy',
+      header: this.t('label.usedBy', 'Used By'),
+      getValue: (row) => row.usedBy || '-',
+      sortable: true,
+      filterable: true,
+      minWidth: '140px'
+    }
+  ];
+
+  get isOneStationarySelected(): boolean {
+    return this.selectedRows.length === 1;
+  }
+
+  onSelectionChange(selection: any): void {
+    if (Array.isArray(selection)) {
+      this.selectedRows = selection;
+    } else if (selection) {
+      this.selectedRows = [selection];
+    } else {
+      this.selectedRows = [];
+    }
+    this.cdr.markForCheck();
+  }
 
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload);
@@ -384,6 +470,111 @@ export class StationaryComponent implements OnInit, OnDestroy {
           this.cdr.markForCheck();
         }
       });
+  }
+
+  // ── Stationary Leaf Actions ──────────────────────────────────────────────────
+
+  onStationaryLeafClicked(row?: any): void {
+    let target = row;
+    if (Array.isArray(target)) {
+      if (target.length !== 1) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.selectSingleStationary', 'Please select exactly one stationary.')
+        );
+        return;
+      }
+      target = target[0];
+    }
+    if (!target) {
+      if (this.selectedRows.length === 1) {
+        target = this.selectedRows[0];
+      } else {
+        this.utilityService.showWarn(
+          this.t('errorMessages.selectSingleStationary', 'Please select exactly one stationary.')
+        );
+        return;
+      }
+    }
+
+    const stationaryBookId = target?.id || target?._id;
+    if (!stationaryBookId) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.invalidRecord', 'Selected record is invalid or missing ID.')
+      );
+      return;
+    }
+
+    this.selectedStationaryForLeaf = target;
+    this.showStationaryLeafDialog = true;
+    this.leafPage = 1;
+    this.leafLimit = 10;
+    this.stationaryLeafData = [];
+    this.loadStationaryLeaves();
+  }
+
+  loadStationaryLeaves(): void {
+    const stationaryBookId = this.selectedStationaryForLeaf?.id || this.selectedStationaryForLeaf?._id;
+    if (!stationaryBookId) return;
+
+    this.config_Service
+      .getUnusedStationaries({
+        page: this.leafPage,
+        limit: this.leafLimit,
+        filters: {
+          stationaryBookId: {
+            equals: stationaryBookId
+          }
+        },
+        include: {
+          status: {
+            select: {
+              codeValue: true
+            }
+          },
+          stationaryBook: {
+            select: {
+              bookName: true
+            }
+          }
+        }
+      })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => {
+          this.stationaryLeafData = Array.isArray(response?.data?.data)
+            ? response.data.data
+            : Array.isArray(response?.data)
+              ? response.data
+              : [];
+          this.leafTotalRecords = response?.data?.totalRecords ?? response?.data?.totalCount ?? this.stationaryLeafData.length;
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          this.stationaryLeafData = [];
+          this.leafTotalRecords = 0;
+          this.utilityService.showError(
+            err?.error?.message ||
+            this.t('errorMessages.failedToLoadStationaryLeaves', 'Failed to load stationary leaves.')
+          );
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  onLeafPageChange(event: any): void {
+    this.leafPage = (event.page ?? 0) + 1;
+    this.leafLimit = event.rows ?? 10;
+    this.loadStationaryLeaves();
+  }
+
+  closeStationaryLeafDialog(): void {
+    this.showStationaryLeafDialog = false;
+    this.stationaryLeafData = [];
+    this.selectedStationaryForLeaf = null;
+    this.leafPage = 1;
+    this.leafLimit = 10;
+    this.leafTotalRecords = 0;
+    this.cdr.markForCheck();
   }
 
   ngOnDestroy(): void {

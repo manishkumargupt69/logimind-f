@@ -2,11 +2,17 @@
   [(visible)]="visible"
   [modal]="true"
   [header]="title"
-  [style]="{ width: '99vw', height: '99vh' }"
+  [style]="computedDialogStyle"
   [maximizable]="true"
   [resizable]="true"
+  [draggable]="draggable"
+  [keepInViewport]="keepInViewport"
+  [appendTo]="appendTo"
   (onShow)="onShow()"
   (onHide)="onHide()"
+  (onResizeEnd)="onMapContainerResize()"
+  (onMaximize)="onMapContainerResize()"
+  (onDragEnd)="onMapContainerResize()"
   styleClass="dynamic-map-viewer-dialog">
 
   <div class="dynamic-map-viewer-summary" *ngIf="mode === 'route' && showRouteSummary">
