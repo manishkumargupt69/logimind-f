@@ -705,7 +705,7 @@ export class DepsFormComponent implements OnInit {
     const invoiceQty = this.totalCnPackages || Number(this.selectedCnData?.totalPackages || 0);
     if (invoiceQty > 0 && totalIncidentQty > invoiceQty) {
       this.utilityService.showWarn(
-        this.t('errorMessages.incidentQtyCannotExceedCnQty', `Total incident package quantity (${totalIncidentQty}) cannot exceed CN invoice quantity (${invoiceQty})`)
+        this.t('errorMessages.incidentQtyCannotExceedCnQty', `Total incident package quantity (${totalIncidentQty}) cannot exceed CN quantity (${invoiceQty})`)
       );
       return;
     }

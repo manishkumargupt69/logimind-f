@@ -41,6 +41,16 @@
 
     <!-- Top Action Controls -->
     <div class="flex items-center gap-2 flex-nowrap shrink-0">
+      <!-- Trip Event Button -->
+      <p-button
+        icon="pi pi-calendar"
+        [label]="t('buttons.tripEvent', 'Trip Event')"
+        styleClass="p-button-outlined p-button-primary p-button-sm text-xs"
+        [pTooltip]="t('tooltips.tripEvent', 'Trip Event')"
+        [disabled]="loadingTrip() || loading()"
+        (onClick)="openTripEventDialog()">
+      </p-button>
+
       <!-- Map View Button -->
       <p-button
         icon="pi pi-map"
@@ -1342,3 +1352,148 @@
     </div>
   </ng-template>
 </p-dialog>
+
+<!-- Trip Event Dialog -->
+<p-dialog [(visible)]="showTripEventDialog" (onHide)="closeTripEventDialog()" [modal]="true" [closable]="true" [draggable]="true" [resizable]="false"
+  [style]="{width: '620px'}">
+
+  <ng-template pTemplate="header">
+    <div class="flex items-center justify-between w-full mr-4">
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-semibold text-blue-700 uppercase tracking-wider">{{ t('label.lastEvent', 'Last Event') }}:</span>
+        <span class="font-bold text-blue-900" *ngIf="lastSubEventName">{{ lastSubEventName }}</span>
+        <span class="text-gray-500 italic text-sm" *ngIf="!lastSubEventName">{{ t('label.none', 'None') }}</span>
+      </div>
+      <p-button type="button" icon="pi pi-history"
+        [label]="t('buttons.viewHistory', 'View History')"
+        styleClass="p-button-outlined p-button-sm p-button-primary text-xs"
+        (onClick)="openTripEventHistoryDialog()">
+      </p-button>
+    </div>
+  </ng-template>
+
+  <form *ngIf="showTripEventDialog" [formGroup]="tripEventForm">
+    <div class="grid grid-cols-2 gap-4 pt-3 pb-2">
+
+      <!-- Event Name Dropdown -->
+      <div class="form-field">
+        <label for="eventName" class="form-label">
+          {{ t('label.eventName', 'Event Name') }} <span style="color: rgb(5, 4, 4)">*</span>
+        </label>
+        <app-lazy-dropdown [endpoint]="eventEndpoint" [payload]="eventPayload" [optionLabel]="'nameCode'"
+          [optionValue]="'id'" [labelField]="'nameCode'" [value]="tripEventForm.get('eventName')?.value"
+          [placeholder]="t('placeholder.selectEventName', 'Select event name')"
+          (valueChange)="tripEventForm.get('eventName')?.setValue($event); onEventChange($event)">
+        </app-lazy-dropdown>
+        <small class="text-red-500"
+          *ngIf="tripEventForm.get('eventName')?.invalid && tripEventForm.get('eventName')?.touched">
+          {{ t('errorMessages.eventNameRequired', 'Event name is required') }}
+        </small>
+      </div>
+
+      <!-- Sub Event Dropdown -->
+      <div class="form-field">
+        <label for="subEventId" class="form-label">
+          {{ t('label.subEvent', 'Sub Event') }}
+        </label>
+        <app-lazy-dropdown [endpoint]="subEventEndpoint" [payload]="subEventPayload"
+          [disabled]="!tripEventForm.get('eventName')?.value" [optionLabel]="'nameCode'"
+          [optionValue]="'id'" [labelField]="'nameCode'" [value]="tripEventForm.get('subEventId')?.value"
+          [placeholder]="t('placeholder.selectSubEvent', 'Select Sub Event')"
+          (valueChange)="tripEventForm.get('subEventId')?.setValue($event)">
+        </app-lazy-dropdown>
+      </div>
+
+      <!-- Event Date Field -->
+      <div class="form-field">
+        <label for="eventDate" class="form-label"> {{ t('label.eventDate', 'Event Date') }} <span
+            style="color: black">*</span></label>
+        <p-datepicker id="eventDate" appendTo="body" formControlName="eventDate" [showIcon]="true" dateFormat="dd-M-yy" [showTime]="true" [showOnFocus]="false" [hourFormat]="'12'" [maxDate]="maxDate"
+          [placeholder]="t('placeholder.selectEventDate', 'Select Event Date')" class="w-full" [style]="{'width': '100%'}">
+        </p-datepicker>
+      </div>
+
+      <!-- Event Description Field -->
+      <div class="form-field">
+        <label for="remark" class="form-label">
+          {{ t('label.remarks', 'Remark') }}
+        </label>
+        <input pInputText type="text" formControlName="remark"
+          [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" class="w-full border rounded-md" />
+      </div>
+
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" (onClick)="closeTripEventDialog()"
+        styleClass="p-button-text">
+      </p-button>
+      <p-button [label]="t('buttons.submit', 'Submit')" icon="pi pi-check" (onClick)="submitTripEvent()"
+        [disabled]="tripEventForm.invalid || loading()">
+      </p-button>
+    </div>
+  </ng-template>
+
+</p-dialog>
+
+<!-- Trip Event History Dialog -->
+<p-dialog [(visible)]="showTripEventHistoryDialog" (onHide)="closeTripEventHistoryDialog()" [modal]="true" [closable]="true" [draggable]="true" [resizable]="false"
+  [style]="{width: '800px'}">
+  <ng-template pTemplate="header">
+    <div class="flex items-center gap-2 text-lg font-bold text-gray-800">
+      <span>{{ t('dialogs.tripEventHistory', 'Trip Event History') }}</span>
+      <span *ngIf="selectedTrip?.tripNumber || selectedTrip?.id" class="text-blue-700 font-bold">
+        - {{ selectedTrip?.tripNumber || selectedTrip?.id }}
+      </span>
+    </div>
+  </ng-template>
+  <div class="p-4">
+
+    <p-table [value]="tripEventHistoryList" [responsiveLayout]="'scroll'" styleClass="p-datatable-sm p-datatable-gridlines">
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 50px;">#</th>
+          <th>{{ t('label.eventName', 'Event Name') }}</th>
+          <th>{{ t('label.subEvent', 'Sub Event') }}</th>
+          <th>{{ t('label.eventCode', 'Event Code') }}</th>
+          <th>{{ t('label.eventDate', 'Event Date') }}</th>
+          <th>{{ t('label.remark', 'Remark') }}</th>
+          <th>{{ t('label.createdBy', 'Created By') }}</th>
+          <th>{{ t('label.createdAt', 'Created At') }}</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item let-i="rowIndex">
+        <tr>
+          <td>{{ i + 1 }}</td>
+          <td>
+            <span class="font-semibold text-blue-800">{{ item.eventName || item.event?.nameCode || item.eventCode }}</span>
+          </td>
+          <td>{{ getSubEventNames(item) }}</td>
+          <td>{{ item.eventCode || '-' }}</td>
+          <td>{{ item.eventDate ? (item.eventDate | date:'dd-MMM-yyyy HH:mm') : '-' }}</td>
+          <td>{{ item.remark || '-' }}</td>
+          <td>{{ item.createdBy || '-' }}</td>
+          <td>{{ item.createdAt ? (item.createdAt | date:'dd-MMM-yyyy HH:mm') : '-' }}</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="8" class="text-center p-4 text-gray-500">
+            {{ t('info.noEventHistoryFound', 'No event history found.') }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end">
+      <p-button [label]="t('buttons.close', 'Close')" icon="pi pi-times" (onClick)="closeTripEventHistoryDialog()"
+        styleClass="p-button-secondary">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
