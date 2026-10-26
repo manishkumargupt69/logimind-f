@@ -103,6 +103,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "openFullCnTelemetry": "Open live truck stepper, GPS telemetry & stop details for this CN",
         "blockStationary": "Block Selected Stationary",
         "extendValidity": "Extend Validity",
+        "showUnusedStationary": "Show Unused Stationary",
+        "showUsedStationary": "Show Used Stationary",
+        "stationaryLeaf": "Stationary Leaf",
         "previousRecord": "Go to previous record",
         "skipNextRecord": "Skip to next record without resubmitting",
         "resubmitAndNext": "Resubmit current payload and proceed to next record",
@@ -279,6 +282,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "confirmBlockStationary": "Are you sure you want to block the selected stationary?",
         "extendValidity": "Extend Stationary Validity",
         "extendValidityDescription": "Select or enter the new end date to extend validity for the selected stationary.",
+        "stationaryLeaves": "Stationary Leaves",
         "transhipment": "Trip Transhipment",
         "addToExistingTrip": "Add CNs to Existing Trip",
         "confirmDisconnectScanner": "Do you also want to disconnect the scanner device?",
@@ -503,6 +507,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tabVisibilityRules": "Tab Visibility Rules"
     },
     "buttons": {
+        "unused": "Unused",
+        "used": "Used",
+        "stationaryLeaf": "Stationary Leaf",
         "transhipment": "Transhipment",
         "proceedToLogin": "Proceed to Sign In",
         "logoutSession": "Logout",
@@ -2048,6 +2055,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "currentEndDate": "Current End Date",
         "book": "Book",
         "leafNumber": "Leaf Number",
+        "totalLeaves": "Total Leaves",
+        "usedInDocType": "Used In Doc Type",
+        "usedInDocNumber": "Used In Doc Number",
+        "usedAt": "Used At",
+        "usedBy": "Used By",
+        "noStationaryLeaves": "No stationary leaves found.",
         "rateCharts": "Rate Charts",
         "freightRate": "Freight Rate",
         "liabilities": "Liabilities",
@@ -2134,6 +2147,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "employeeCode": "Employee Code",
         "relation": "Relation",
         "name2": "Name 2",
+        "unused": "Unused",
         "used": "Used",
         "employeeCode2": "Employee Code 2",
         "relation2": "Relation 2",
@@ -3222,6 +3236,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "selectSingleStationary": "Please select exactly one stationary.",
+        "failedToLoadStationaryLeaves": "Failed to load stationary leaves.",
         "selectRowToTrack": "Please select a row to track.",
         "noBookingNumberFound": "No Booking Number found for selected record.",
         "noCnNumberFound": "No Consignment Number found for selected record.",
@@ -3964,6 +3980,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "source": "Source"
     },
     "info": {
+        "loadingStationaryLeaves": "Loading stationary leaves...",
         "cnsAddedToTripSuccess": "Consignment Notes added to trip successfully.",
         "cnsLoadedToTripSuccess": "Consignment Notes loaded to trip successfully.",
         "noConsignmentNotesSelected": "No Consignment Notes selected.",
