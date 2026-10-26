@@ -28,7 +28,7 @@ import { SimpleDocumentUploadComponent } from '@/shared/components/simple-docume
 import { ExecutionService } from '../../execution.service';
 import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
 import { HubManagementService } from '@/pages/operations/hub-management/hub.service';
-import { QUICK_CODE_ENDPOINTS, GHU_ENDPOINTS } from '@/apiEndPoint';
+import { QUICK_CODE_ENDPOINTS, GHU_ENDPOINTS, EVENT_ENDPOINTS, SUB_EVENT_ENDPOINTS } from '@/apiEndPoint';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { TripPodUploadDialogComponent } from './components/trip-pod-upload-dialog/trip-pod-upload-dialog.component';
@@ -567,6 +567,218 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     return String(idx);
   }
 
+  // --- Trip Event ---
+  showTripEventDialog = false;
+  showTripEventHistoryDialog = false;
+  currentLatestEventId: string | null = null;
+  eventEndpoint = EVENT_ENDPOINTS.GET_ALL;
+  subEventEndpoint = SUB_EVENT_ENDPOINTS.GET_ALL;
+
+  tripEventForm = this.fb.group({
+    eventName: ['', Validators.required],
+    subEventId: [''],
+    eventDate: [new Date(), Validators.required],
+    remark: ['']
+  });
+
+  get lastEvent(): any {
+    const events = this.selectedTrip?.tripEvents || [];
+    if (!events.length) return null;
+    return events[events.length - 1];
+  }
+
+  get lastEventName(): string {
+    const last = this.lastEvent;
+    return last?.eventName || last?.event?.nameCode || last?.eventCode || '';
+  }
+
+  get lastSubEventName(): string {
+    if (this.selectedTrip?.lastEventSubEventName) {
+      return this.selectedTrip.lastEventSubEventName;
+    }
+    const events = this.selectedTrip?.tripEvents || [];
+    if (!events.length) return '';
+    const last = events[events.length - 1];
+    const subNames = this.getSubEventNames(last);
+    return subNames !== '-' ? subNames : (last?.eventName || last?.event?.nameCode || last?.eventCode || '');
+  }
+
+  getSubEventNames(item: any): string {
+    if (!item) return '-';
+    let subEventsList: any[] = [];
+    if (Array.isArray(item.subevents)) {
+      subEventsList = item.subevents;
+    } else if (Array.isArray(item.subEvents)) {
+      subEventsList = item.subEvents;
+    }
+    if (subEventsList.length > 0) {
+      const names = subEventsList.map((x: any) => x?.subEventName).filter(Boolean);
+      if (names.length > 0) {
+        return names.join(', ');
+      }
+    }
+    return '-';
+  }
+
+  get tripEventHistoryList(): any[] {
+    const events = [...(this.selectedTrip?.tripEvents || [])];
+    return events.sort((a: any, b: any) => {
+      const dateA = new Date(a.createdAt || a.eventDate || 0).getTime();
+      const dateB = new Date(b.createdAt || b.eventDate || 0).getTime();
+      return dateB - dateA;
+    });
+  }
+
+  openTripEventDialog(): void {
+    if (!this.selectedTrip) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectRowToUpdate', 'Please select a trip first.')
+      );
+      return;
+    }
+    const tripEvents = this.selectedTrip.tripEvents || [];
+    if (tripEvents.length === 0) {
+      this.currentLatestEventId = null;
+    } else {
+      const latestEvent = tripEvents.reduce((prev: any, curr: any) => {
+        return new Date(curr.eventDate) > new Date(prev.eventDate) ? curr : prev;
+      });
+      this.currentLatestEventId = latestEvent.eventId;
+    }
+
+    this.tripEventForm.reset({
+      eventName: '',
+      subEventId: '',
+      eventDate: new Date(),
+      remark: ''
+    });
+    this.showTripEventDialog = true;
+    this.cdr.markForCheck();
+  }
+
+  submitTripEvent(): void {
+    if (this.tripEventForm.invalid) {
+      this.tripEventForm.markAllAsTouched();
+      this.utilityService.showWarn(
+        this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
+      );
+      return;
+    }
+
+    let eventDateValue = this.tripEventForm.get('eventDate')?.value;
+    const now = new Date();
+    if (eventDateValue && new Date(eventDateValue) > now) {
+      eventDateValue = now;
+      this.tripEventForm.get('eventDate')?.setValue(now);
+    }
+
+    const payload = {
+      tripId: this.selectedTrip.id,
+      eventId: this.tripEventForm.get('eventName')?.value,
+      subEventId: this.tripEventForm.get('subEventId')?.value || null,
+      eventDate: this.tripEventForm.get('eventDate')?.value,
+      remark: this.tripEventForm.get('remark')?.value || '',
+    };
+
+    this.loading.set(true);
+    this.executionService.addTripEvent(payload).subscribe({
+      next: (res: any) => {
+        this.loading.set(false);
+        this.utilityService.showSuccess(
+          res?.message || this.t('common.tripEventAdded', 'Trip Event added successfully')
+        );
+        this.closeTripEventDialog();
+        this.refreshTripDetails();
+        this.cdr.markForCheck();
+      },
+      error: (err: any) => {
+        this.loading.set(false);
+        const errorMessage = err?.error?.message || this.t('errorMessages.tripEventAddFailed', 'Error adding trip event');
+        this.utilityService.showError(errorMessage);
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  closeTripEventDialog(): void {
+    this.showTripEventDialog = false;
+    this.tripEventForm.reset({
+      eventName: null,
+      subEventId: null,
+      eventDate: null,
+      remark: ''
+    });
+    this.currentLatestEventId = null;
+    this.cdr.markForCheck();
+  }
+
+  openTripEventHistoryDialog(): void {
+    this.showTripEventHistoryDialog = true;
+    this.cdr.markForCheck();
+  }
+
+  closeTripEventHistoryDialog(): void {
+    this.showTripEventHistoryDialog = false;
+    this.cdr.markForCheck();
+  }
+
+  get eventPayload(): any {
+    const payload: any = {
+      include: {
+        prerequisite: {
+          include: {
+            event: {
+              select: { nameCode: true }
+            }
+          }
+        },
+        eventName: {
+          select: { codeValue: true }
+        },
+        subEvents: {
+          select: { nameCode: true, id: true }
+        }
+      }
+    };
+
+    if (this.currentLatestEventId) {
+      payload.filters = {
+        OR: [
+          {
+            prerequisite: {
+              some: {
+                prerequisiteId: this.currentLatestEventId
+              }
+            }
+          },
+          { id: this.currentLatestEventId }
+        ]
+      };
+    } else {
+      payload.filters = {
+        prerequisite: {
+          none: {}
+        }
+      };
+    }
+
+    return payload;
+  }
+
+  get subEventPayload(): any {
+    const selectedEventId = this.tripEventForm.get('eventName')?.value;
+    return {
+      filters: {
+        eventId: selectedEventId || ''
+      }
+    };
+  }
+
+  onEventChange(value: any): void {
+    this.tripEventForm.get('subEventId')?.setValue(null);
+    this.cdr.markForCheck();
+  }
+
   // --- Map View ---
 
   routeMapPoints = signal<DynamicMapPoint[]>([]);
@@ -683,23 +895,47 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     const isLastPoint = idx === total - 1;
     const events: any[] = seg.operationEvents || seg.events || [];
 
+    const hasDeparted = !!seg.vehicleDepartedAt ||
+      events.some((e: any) => e.eventType === 'DEPARTURE') ||
+      seg.lastEventType === 'DEPARTURE';
+
+    if (hasDeparted) {
+      return true;
+    }
+
     if (isLastPoint) {
-      // For the last point, arrival marks it as complete
-      return (
-        !!seg.vehicleArrivedAt ||
-        !!seg.vehicleDepartedAt ||
-        events.some((e: any) => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL' || e.eventType === 'DEPARTURE') ||
+      const hasArrived = !!seg.vehicleArrivedAt ||
+        events.some((e: any) => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL') ||
         seg.lastEventType === 'ARRIVE' ||
-        seg.lastEventType === 'ARRIVAL' ||
-        seg.lastEventType === 'DEPARTURE'
-      );
+        seg.lastEventType === 'ARRIVAL';
+
+      if (!hasArrived) {
+        return false;
+      }
+
+      const unloadCns = seg.unloadCns || [];
+      const hasUnloadCns = Array.isArray(unloadCns) && unloadCns.length > 0;
+
+      if (!hasUnloadCns) {
+        // Last point has no unload CNs; arrival marks it as complete
+        return true;
+      }
+
+      // If last point has unload CNs, it will complete after unload event only
+      const hasPendingUnload = unloadCns.some(cn => {
+        const cnNumber = this.getConsignmentNumber(cn);
+        return !events.some((e: any) => e.eventType === 'UNLOAD' && (e.cnNumber === cnNumber || e.cnNumber === null || !e.cnNumber));
+      });
+
+      const isUnloadCompleted = (!hasPendingUnload && unloadCns.length > 0) ||
+        !!seg.unloadEndAt ||
+        events.some((e: any) => e.eventType === 'UNLOAD' && (e.cnNumber === null || !e.cnNumber)) ||
+        seg.lastEventType === 'UNLOAD';
+
+      return isUnloadCompleted;
     } else {
       // For all points other than the last point, it must be marked complete (departed)
-      return (
-        !!seg.vehicleDepartedAt ||
-        events.some((e: any) => e.eventType === 'DEPARTURE') ||
-        seg.lastEventType === 'DEPARTURE'
-      );
+      return false;
     }
   }
 
@@ -874,9 +1110,14 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   getPendingEventForSegment(segment: TripRouteSegment, index: number): string {
-    const events: any[] = segment.operationEvents || [];
-    const hasArrived = !!segment.vehicleArrivedAt || events.some((e: any) => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL');
-    const hasDeparted = !!segment.vehicleDepartedAt || events.some((e: any) => e.eventType === 'DEPARTURE');
+    const events: any[] = segment.operationEvents || segment.events || [];
+    const hasArrived = !!segment.vehicleArrivedAt ||
+      events.some((e: any) => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL') ||
+      segment.lastEventType === 'ARRIVE' ||
+      segment.lastEventType === 'ARRIVAL';
+    const hasDeparted = !!segment.vehicleDepartedAt ||
+      events.some((e: any) => e.eventType === 'DEPARTURE') ||
+      segment.lastEventType === 'DEPARTURE';
 
     if (!hasArrived) {
       return this.t('label.arrive', 'Arrive');
@@ -889,18 +1130,18 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     const unloadCns = segment.unloadCns || [];
     const hasPendingUnload = unloadCns.some(cn => {
       const cnNumber = this.getConsignmentNumber(cn);
-      return !events.some((e: any) => e.eventType === 'UNLOAD' && e.cnNumber === cnNumber);
+      return !events.some((e: any) => e.eventType === 'UNLOAD' && (e.cnNumber === cnNumber || e.cnNumber === null || !e.cnNumber));
     });
-    if (hasPendingUnload) {
+    if (hasPendingUnload && !segment.unloadEndAt && !events.some((e: any) => e.eventType === 'UNLOAD' && (e.cnNumber === null || !e.cnNumber))) {
       return this.t('label.unload', 'Unload');
     }
 
     const loadCns = segment.loadCns || [];
     const hasPendingLoad = loadCns.some(cn => {
       const cnNumber = this.getConsignmentNumber(cn);
-      return !events.some((e: any) => e.eventType === 'LOAD' && e.cnNumber === cnNumber);
+      return !events.some((e: any) => e.eventType === 'LOAD' && (e.cnNumber === cnNumber || e.cnNumber === null || !e.cnNumber));
     });
-    if (hasPendingLoad) {
+    if (hasPendingLoad && !segment.loadEndAt && !events.some((e: any) => e.eventType === 'LOAD' && (e.cnNumber === null || !e.cnNumber))) {
       return this.t('label.load', 'Load');
     }
 
@@ -2545,7 +2786,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       return consignments.every(cn => {
         const cnNum = typeof cn === 'string' ? cn : cn.cnNumber;
         return events.some(e => e.eventType === 'LOAD' && (e.cnNumber === cnNum || e.cnNumber === null));
-      }) || events.some(e => e.eventType === 'LOAD');
+      }) || events.some(e => e.eventType === 'LOAD' && (e.cnNumber === null || !e.cnNumber));
     }
 
     if (actionType === 'UNLOAD') {
@@ -2555,7 +2796,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       return consignments.every(cn => {
         const cnNum = typeof cn === 'string' ? cn : cn.cnNumber;
         return events.some(e => e.eventType === 'UNLOAD' && (e.cnNumber === cnNum || e.cnNumber === null));
-      }) || events.some(e => e.eventType === 'UNLOAD');
+      }) || events.some(e => e.eventType === 'UNLOAD' && (e.cnNumber === null || !e.cnNumber));
     }
 
     return false;

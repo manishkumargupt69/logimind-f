@@ -29,53 +29,59 @@
     [button5Tooltip]="t('tooltips.addToExistingTrip', 'Add to Existing Trip')"
     [button5Enable]="enableAddToExistingTrip"
     (button5Function)="openAddToExistingTripPopup($event)"
-    >
+    [button6Show]="showTrackButton"
+    [button6Enable]="enableTrack"
+    [button6Label]="t('buttons.track', 'Track')"
+    [button6Icon]="'pi pi-map-marker'"
+    [button6Tooltip]="t('tooltips.trackCn', 'Track Consignment')"
+    (button6Function)="trackCn()"
+  >
   </app-master-list>
 </div>
 
 <p-dialog *ngIf="showPrintAllSelection" [(visible)]="showPrintAllSelection" [header]="t('dialogs.selectAllLabelsToPrint', 'Select Labels to Print')" [modal]="true" appendTo="body" [style]="{width: '600px', zIndex: 99999}" [baseZIndex]="99999">
-    <div style="margin-bottom: 15px;">
-        <p-table #dtPrintAll [value]="printAllSerialsList" styleClass="p-datatable-sm p-datatable-gridlines" [scrollable]="true" scrollHeight="300px" [globalFilterFields]="['serial', 'ghuName']">
-            <ng-template pTemplate="caption">
-                <div style="display: flex; justify-content: flex-end; width: 100%;">
-                    <p-iconfield>
-                        <p-inputicon styleClass="pi pi-search" />
-                        <input pInputText type="text" [placeholder]="t('placeholder.searchGhuOrSerial', 'Search by GHU Name or Serial No...')"
-                            (input)="dtPrintAll.filterGlobal($any($event.target).value, 'contains')" style="width: 300px;" />
-                    </p-iconfield>
-                </div>
-            </ng-template>
-            <ng-template pTemplate="header">
-                <tr>
-                    <th style="width: 3rem; text-align: center;">
-                        <p-checkbox [binary]="true" [(ngModel)]="selectAllPrintAll" [ngModelOptions]="{standalone: true}" (onChange)="toggleAllPrintAll()"></p-checkbox>
-                    </th>
-                    <th style="width: 4rem; text-align: center;">{{ t('label.slNo', 'SL No') }}</th>
-                    <th>{{ t('label.ghuName', 'GHU Name') }}</th>
-                    <th>{{ t('label.serialNo', 'Serial No') }}</th>
-                </tr>
-            </ng-template>
-            <ng-template pTemplate="body" let-item let-i="rowIndex">
-                <tr>
-                    <td style="text-align: center;">
-                        <p-checkbox [binary]="true" [(ngModel)]="item.selected" [ngModelOptions]="{standalone: true}" (onChange)="checkAllPrintAllStatus()"></p-checkbox>
-                    </td>
-                    <td style="text-align: center;">{{i + 1}}</td>
-                    <td>{{item.ghuName}}</td>
-                    <td>{{item.serial}}</td>
-                </tr>
-            </ng-template>
-            <ng-template pTemplate="emptymessage">
-                <tr>
-                    <td colspan="4" style="text-align: center;">{{ t('info.noGhuLabelsAvailable', 'No GHU Labels available to print.') }}</td>
-                </tr>
-            </ng-template>
-        </p-table>
-    </div>
-    <ng-template pTemplate="footer">
-        <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" class="p-button-text" (click)="showPrintAllSelection = false"></button>
-        <button pButton type="button" [label]="t('buttons.printSelected', 'Print Selected')" icon="pi pi-print" class="p-button-success" (click)="confirmPrintAll()"></button>
-    </ng-template>
+  <div style="margin-bottom: 15px;">
+    <p-table #dtPrintAll [value]="printAllSerialsList" styleClass="p-datatable-sm p-datatable-gridlines" [scrollable]="true" scrollHeight="300px" [globalFilterFields]="['serial', 'ghuName']">
+      <ng-template pTemplate="caption">
+        <div style="display: flex; justify-content: flex-end; width: 100%;">
+          <p-iconfield>
+            <p-inputicon styleClass="pi pi-search" />
+            <input pInputText type="text" [placeholder]="t('placeholder.searchGhuOrSerial', 'Search by GHU Name or Serial No...')"
+              (input)="dtPrintAll.filterGlobal($any($event.target).value, 'contains')" style="width: 300px;" />
+          </p-iconfield>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 3rem; text-align: center;">
+            <p-checkbox [binary]="true" [(ngModel)]="selectAllPrintAll" [ngModelOptions]="{standalone: true}" (onChange)="toggleAllPrintAll()"></p-checkbox>
+          </th>
+          <th style="width: 4rem; text-align: center;">{{ t('label.slNo', 'SL No') }}</th>
+          <th>{{ t('label.ghuName', 'GHU Name') }}</th>
+          <th>{{ t('label.serialNo', 'Serial No') }}</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item let-i="rowIndex">
+        <tr>
+          <td style="text-align: center;">
+            <p-checkbox [binary]="true" [(ngModel)]="item.selected" [ngModelOptions]="{standalone: true}" (onChange)="checkAllPrintAllStatus()"></p-checkbox>
+          </td>
+          <td style="text-align: center;">{{ i + 1 }}</td>
+          <td>{{ item.ghuName }}</td>
+          <td>{{ item.serial }}</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="4" style="text-align: center;">{{ t('info.noGhuLabelsAvailable', 'No GHU Labels available to print.') }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <ng-template pTemplate="footer">
+    <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" class="p-button-text" (click)="showPrintAllSelection = false"></button>
+    <button pButton type="button" [label]="t('buttons.printSelected', 'Print Selected')" icon="pi pi-print" class="p-button-success" (click)="confirmPrintAll()"></button>
+  </ng-template>
 </p-dialog>
 
 <app-print-preview-modal
@@ -150,7 +156,7 @@
 <!-- CN DEPS Dialog (GHU list + CN-wise DEPS History) -->
 <p-dialog [(visible)]="showCnDepsPopup" [modal]="true" [draggable]="true" [resizable]="true" position="top" appendTo="body"
   [style]="{ width: '92vw', maxWidth: '1200px' }">
-  
+
   <ng-template pTemplate="header">
     <div class="flex items-center justify-between w-full pr-6">
       <div class="flex items-center gap-2">
@@ -219,13 +225,13 @@
           [data]="cnDepsHistoryList"
           [columns]="historyTableColumns"
           [cellTemplates]="{
-            seq: seqTpl,
-            locationEvent: locationEventTpl,
-            incidentDateTime: incidentDateTimeTpl,
-            incidentReportingDateTime: incidentReportingDateTimeTpl,
-            depsType: depsTypeTpl,
-            damageSeverity: damageSeverityTpl,
-            images: imagesTpl
+          seq: seqTpl,
+          locationEvent: locationEventTpl,
+          incidentDateTime: incidentDateTimeTpl,
+          incidentReportingDateTime: incidentReportingDateTimeTpl,
+          depsType: depsTypeTpl,
+          damageSeverity: damageSeverityTpl,
+          images: imagesTpl
           }"
           [rowsVisible]="3"
           [download]="false"
@@ -342,13 +348,13 @@
         [data]="ghuHistoryList"
         [columns]="historyTableColumns"
         [cellTemplates]="{
-          seq: seqTpl,
-          locationEvent: locationEventTpl,
-          incidentDateTime: incidentDateTimeTpl,
-          incidentReportingDateTime: incidentReportingDateTimeTpl,
-          depsType: depsTypeTpl,
-          damageSeverity: damageSeverityTpl,
-          images: imagesTpl
+        seq: seqTpl,
+        locationEvent: locationEventTpl,
+        incidentDateTime: incidentDateTimeTpl,
+        incidentReportingDateTime: incidentReportingDateTimeTpl,
+        depsType: depsTypeTpl,
+        damageSeverity: damageSeverityTpl,
+        images: imagesTpl
         }"
         [rowsVisible]="3"
         [download]="false"

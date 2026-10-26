@@ -52,27 +52,27 @@
 }
 
 .dynamic-form-grid {
-  row-gap: 0.6rem !important;
+  row-gap: 0.45rem !important;
   column-gap: 0.9rem !important;
   align-items: start;
 
   @media (min-width: 1440px) {
-    row-gap: 0.7rem !important;
+    row-gap: 0.5rem !important;
     column-gap: 1.05rem !important;
   }
 
   @media (max-width: 991px) {
-    row-gap: 0.55rem !important;
+    row-gap: 0.4rem !important;
     column-gap: 0.8rem !important;
   }
 
   @media (max-width: 640px) {
-    row-gap: 0.5rem !important;
+    row-gap: 0.35rem !important;
     column-gap: 0.7rem !important;
   }
 
   @media (max-width: 440px) {
-    gap: 0.45rem !important;
+    gap: 0.35rem !important;
   }
 }
 
@@ -82,6 +82,8 @@
   gap: 3.5px !important;
   min-width: 0;
   height: 100%;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
 }
 
 .dynamic-form-label {
@@ -171,8 +173,8 @@
     border: 1px solid #dbe4ef;
     border-radius: 1rem;
     box-shadow: var(--app-shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.06));
-    padding: 0.85rem;
-    margin-bottom: 1rem;
+    padding: 0.65rem;
+    margin-bottom: 0.6rem;
 
     .form-field {
       .form-label {
@@ -203,7 +205,7 @@
       gap: 0.5rem;
       align-items: flex-end;
       justify-content: flex-start;
-      padding-top: 1.5rem;
+      padding-top: 0.75rem;
     }
   }
 

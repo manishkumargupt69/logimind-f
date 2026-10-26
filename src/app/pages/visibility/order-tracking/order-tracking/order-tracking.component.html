@@ -76,34 +76,18 @@
             </span>
           </div>
 
-          @if (selectedBookingId) {
-            <p-dropdown id="ot-booking-cn-dd"
-              [options]="bookingCnOptions"
+          <div class="cn-wrap">
+            <i class="pi pi-search cn-ico"></i>
+            <input id="ot-cn-input" type="text" class="cn-input"
               [(ngModel)]="cnNumber"
-              [placeholder]="bookingCnOptions.length ? t('placeholder.selectCn','Select CN from booking') : t('placeholder.noCnFound','No CN found')"
-              [editable]="true"
-              [showClear]="true"
-              [appendTo]="'body'"
-              styleClass="ot-p-dropdown ot-cn-dd"
-              (onChange)="onBookingCnSelect($event.value)"
-              (keydown.enter)="onSearch()">
-            </p-dropdown>
-          }
-
-          @if (!selectedBookingId) {
-            <div class="cn-wrap">
-              <i class="pi pi-search cn-ico"></i>
-              <input id="ot-cn-input" type="text" class="cn-input"
-                [(ngModel)]="cnNumber"
-                (input)="onCnInput()"
-                (keydown)="onCnKeydown($event)"
-                [placeholder]="t('placeholder.enterCnNumber','Paste or type CN / GC number…')"
-                autocomplete="off" />
-              @if (cnNumber) {
-                <button type="button" class="cn-clear" (click)="clearCn()"><i class="pi pi-times"></i></button>
-              }
-            </div>
-          }
+              (input)="onCnInput()"
+              (keydown)="onCnKeydown($event)"
+              [placeholder]="t('placeholder.enterCnNumber','Paste or type CN / GC number…')"
+              autocomplete="off" />
+            @if (cnNumber) {
+              <button type="button" class="cn-clear" (click)="clearCn()"><i class="pi pi-times"></i></button>
+            }
+          </div>
         </div>
 
         <!-- Track & Reset Action Buttons -->
@@ -226,6 +210,27 @@
             <span class="rp-pt cur" [pTooltip]="currentLocationName">{{ currentLocationName }}</span>
             <i class="pi pi-arrow-right rp-arr"></i>
             <span class="rp-pt" [pTooltip]="destinationName">{{ destinationName }}</span>
+          </div>
+        </div>
+
+        <div class="ss-sep"></div>
+
+        <!-- DEPS / GHU Incident Status -->
+        <div class="ss-item deps-summary-item" (click)="openCnDepsModal()" [pTooltip]="t('tooltips.viewDepsHistory', 'View DEPS & GHU incident history')">
+          <span class="ss-label">{{ t('label.ghuDeps', 'GHU / DEPS') }}</span>
+          <div class="deps-summary-val" [class.has-incidents]="cnDepsHistoryList.length > 0">
+            @if (cnDepsHistoryList.length > 0) {
+              <span class="deps-badge-danger">
+                <i class="pi pi-exclamation-triangle"></i>
+                <span>{{ cnDepsHistoryList.length }} {{ cnDepsHistoryList.length === 1 ? t('label.incident', 'Incident') : t('label.incidents', 'Incidents') }}</span>
+              </span>
+            } @else {
+              <span class="deps-badge-clean">
+                <i class="pi pi-shield"></i>
+                <span>{{ t('label.cargoIntact', 'Intact') }}</span>
+              </span>
+            }
+            <i class="pi pi-external-link ss-icon-link"></i>
           </div>
         </div>
       </div>
@@ -391,7 +396,18 @@
             <span class="csh-pill">{{ currentGhuList.length }} GHU Units</span>
             <span class="csh-pill">{{ declaredArticlesList.length }} Articles</span>
             <span class="csh-pill">{{ documentsList.length }} Documents</span>
-            <button pButton type="button" class="p-button-text p-button-sm csh-btn"
+            <button pButton type="button"
+                    class="p-button-outlined p-button-sm csh-deps-btn"
+                    [class.has-incidents]="cnDepsHistoryList.length > 0"
+                    [pTooltip]="t('tooltips.viewDepsHistory', 'View DEPS & GHU incident history')"
+                    (click)="$event.stopPropagation(); openCnDepsModal()">
+              <i class="pi" [ngClass]="cnDepsHistoryList.length > 0 ? 'pi-exclamation-triangle' : 'pi-shield'"></i>
+              <span class="csh-deps-label">{{ t('buttons.ghuDeps', 'DEPS History') }}</span>
+              @if (cnDepsHistoryList.length > 0) {
+                <span class="csh-deps-badge">{{ cnDepsHistoryList.length }}</span>
+              }
+            </button>
+            <button pButton type="button" class="p-button"
                     [icon]="detailsExpanded ? 'pi pi-angle-up' : 'pi pi-angle-down'"
                     [label]="detailsExpanded ? t('buttons.collapse','Collapse') : t('buttons.expandDetails','Expand Details')">
             </button>
@@ -422,6 +438,24 @@
               <!-- TAB 1: GHU Manifest -->
               @if (activeDetailsTab === 'ghu') {
                 <div class="tab-pane ghu-pane">
+                  <div class="ghu-toolbar-row">
+                    <div class="gtr-title">
+                      <span class="gtr-badge"><i class="pi pi-box"></i> {{ currentGhuList.length }} {{ t('label.ghuUnits', 'GHU Units') }}</span>
+                    </div>
+                    <div class="gtr-actions">
+                      <button pButton type="button"
+                              class="p-button-sm p-button-outlined ghu-deps-btn"
+                              [class.has-incidents]="cnDepsHistoryList.length > 0"
+                              [icon]="cnDepsHistoryList.length > 0 ? 'pi pi-exclamation-triangle' : 'pi pi-history'"
+                              [label]="t('buttons.viewGhuDepsHistory', 'View DEPS & GHU History')"
+                              [pTooltip]="t('tooltips.viewGhuDepsHistory', 'View detailed DEPS case and incident history for all GHUs')"
+                              (click)="openCnDepsModal()">
+                        @if (cnDepsHistoryList.length > 0) {
+                          <span class="deps-counter-pill">{{ cnDepsHistoryList.length }}</span>
+                        }
+                      </button>
+                    </div>
+                  </div>
                   <div class="compact-table-wrap">
                     <table class="compact-table">
                       <thead>
@@ -434,12 +468,13 @@
                           <th>{{ t('label.volume','Volume') }}</th>
                           <th>{{ t('label.serials','Serial Nos') }}</th>
                           <th>{{ t('label.status','Status') }}</th>
+                          <th style="width: 80px; text-align: center;">{{ t('label.actions', 'History') }}</th>
                         </tr>
                       </thead>
                       <tbody>
                         @if (currentGhuList.length === 0) {
                           <tr>
-                            <td colspan="7" class="text-center py-4 text-slate-400">
+                            <td colspan="9" class="text-center py-4 text-slate-400">
                               {{ t('info.noGhuFound', 'No GHU manifest items found for this consignment.') }}
                             </td>
                           </tr>
@@ -467,6 +502,14 @@
                               }
                             </td>
                             <td><span class="status-badge status-confirmed">{{ ghu.currentStatus }}</span></td>
+                            <td class="text-center">
+                              <button pButton type="button"
+                                      class="p-button-rounded p-button-text p-button-sm ghu-row-history-btn"
+                                      icon="pi pi-history"
+                                      [pTooltip]="t('tooltips.viewGhuHistory', 'View incident history for this GHU')"
+                                      (click)="openCnDepsModal(ghu.serials && ghu.serials.length ? ghu.serials[0] : (ghu.ghuCode || null))">
+                              </button>
+                            </td>
                           </tr>
                         }
                       </tbody>
@@ -929,6 +972,180 @@
                   (click)="closeTripManifest()">
           </button>
         </ng-template>
+      </p-dialog>
+
+      <!-- ════════════════════════════════════════════════════════
+           CELL TEMPLATES FOR SORTABLE FILTER TABLE
+      ════════════════════════════════════════════════════════════ -->
+      <ng-template #seqTpl let-row let-rowIndex="rowIndex">
+        <span class="text-xs text-gray-500 dark:text-gray-400 font-mono">{{ rowIndex + 1 }}</span>
+      </ng-template>
+
+      <ng-template #locationEventTpl let-row>
+        <div class="leading-tight">
+          <span class="font-medium text-xs text-gray-800 dark:text-gray-200">{{ row.incidentEvent || '-' }}</span>
+          @if (row.incidentLocation) {
+            <span class="text-[11px] text-gray-500 dark:text-gray-400 block">&#64; {{ row.incidentLocation }}</span>
+          }
+        </div>
+      </ng-template>
+
+      <ng-template #incidentDateTimeTpl let-row>
+        <span class="text-xs text-gray-700 dark:text-gray-300">{{ row.incidentDateTime ? (row.incidentDateTime | date:'dd-MMM-yyyy hh:mm a') : '-' }}</span>
+      </ng-template>
+
+      <ng-template #incidentReportingDateTimeTpl let-row>
+        <span class="text-xs text-gray-600 dark:text-gray-400">{{ row.incidentReportingDateTime ? (row.incidentReportingDateTime | date:'dd-MMM-yyyy hh:mm a') : '-' }}</span>
+      </ng-template>
+
+      <ng-template #depsTypeTpl let-row>
+        <span class="px-2 py-0.5 rounded text-[11px] font-semibold tracking-wide inline-block"
+          [ngClass]="row.depsType === 'Damage' ? 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300 border border-red-200 dark:border-red-800' : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 border border-amber-200 dark:border-amber-800'">
+          {{ row.depsType }}
+        </span>
+      </ng-template>
+
+      <ng-template #damageSeverityTpl let-row>
+        <span class="text-xs font-semibold"
+          [ngClass]="row.damageSeverity === 'Major' || row.damageSeverity === 'Severe' ? 'text-red-600 dark:text-red-400' : (row.damageSeverity === 'Moderate' ? 'text-amber-600 dark:text-amber-400' : 'text-blue-600 dark:text-blue-400')">
+          {{ row.damageSeverity }}
+        </span>
+      </ng-template>
+
+      <ng-template #imagesTpl let-row>
+        <div class="flex gap-1 flex-wrap justify-center items-center">
+          @for (imgUrl of row.images; track imgUrl) {
+            <div class="block border border-surface-200 dark:border-surface-700 rounded p-0.5 hover:bg-surface-100 dark:hover:bg-surface-700 cursor-pointer transition-colors shadow-xs" (click)="activeHistoryImage = imgUrl">
+              <img [src]="imgUrl" alt="DEPS Incident" class="w-6 h-6 object-cover rounded" />
+            </div>
+          }
+          @if (!row.images?.length) {
+            <span class="text-gray-400 text-xs">-</span>
+          }
+        </div>
+      </ng-template>
+
+      <!-- ════════════════════════════════════════════════════════
+           6C. DEPS & GHU INCIDENT HISTORY MODAL DIALOG
+      ════════════════════════════════════════════════════════════ -->
+      <p-dialog [(visible)]="showCnDepsPopup"
+                [modal]="true"
+                [draggable]="true"
+                [resizable]="true"
+                position="top"
+                appendTo="body"
+                [style]="{ width: '92vw', maxWidth: '1200px' }"
+                styleClass="ot-deps-dialog">
+
+        <ng-template pTemplate="header">
+          <div class="flex items-center justify-between w-full pr-6">
+            <div class="flex items-center gap-2">
+              <div class="deps-dialog-icon">
+                <i class="pi pi-shield"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-gray-800 dark:text-gray-100 m-0">
+                  {{ t('dialogs.depsHistory', 'Consignment & GHU Incident History') }}
+                </h3>
+                <span class="text-xs text-gray-500 dark:text-gray-400">
+                  {{ t('label.cnNumber', 'CN Number') }}: <strong class="font-mono text-gray-700 dark:text-gray-300">{{ cnNumber || selectedCnId }}</strong>
+                </span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="px-2.5 py-1 rounded-full font-medium bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 border border-surface-200 dark:border-surface-700 flex items-center gap-1">
+                <i class="pi pi-box text-primary"></i>
+                <strong>{{ cnGhuSerialList.length }}</strong> {{ t('label.labelSerials', 'GHU Serials') }}
+              </span>
+              <span class="px-2.5 py-1 rounded-full font-medium border flex items-center gap-1"
+                [ngClass]="cnDepsHistoryList.length ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800' : 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800'">
+                <i class="pi" [ngClass]="cnDepsHistoryList.length ? 'pi-exclamation-triangle' : 'pi-check-circle'"></i>
+                <strong>{{ cnDepsHistoryList.length }}</strong> {{ t('label.incidents', 'Incidents') }}
+              </span>
+            </div>
+          </div>
+        </ng-template>
+
+        <div class="ot-deps-dialog-content">
+          <!-- Loading State -->
+          @if (loadingCnDeps) {
+            <div class="flex flex-col items-center justify-center p-8 gap-3">
+              <i class="pi pi-spin pi-spinner text-3xl text-primary"></i>
+              <span class="text-xs text-gray-500">{{ t('info.fetchingDepsHistory', 'Fetching GHU & DEPS incident history...') }}</span>
+            </div>
+          } @else {
+            <!-- GHU Serial Filter Pills -->
+            @if (cnGhuSerialList.length > 0) {
+              <div class="deps-ghu-filter-bar mb-3">
+                <span class="dgf-label"><i class="pi pi-filter"></i> {{ t('label.filterByGhu', 'Filter by GHU:') }}</span>
+                <div class="dgf-pills">
+                  <button type="button"
+                          class="dgf-pill"
+                          [class.active]="selectedGhuFilter === null"
+                          (click)="filterByGhu(null)">
+                    {{ t('buttons.showAll', 'Show All') }} ({{ cnDepsHistoryList.length }})
+                  </button>
+                  @for (ghu of cnGhuSerialList; track ghu.serialNo) {
+                    <button type="button"
+                            class="dgf-pill"
+                            [class.active]="selectedGhuFilter === ghu.serialNo"
+                            (click)="filterByGhu(ghu.serialNo)">
+                      <span class="font-semibold">{{ ghu.ghuName }}</span>
+                      <span class="font-mono text-[11px] opacity-80">#{{ ghu.serialNo }}</span>
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Incidents Table -->
+            <div class="deps-table-container">
+              <app-sortable-filter-table
+                [data]="filteredDepsHistoryList"
+                [columns]="historyTableColumns"
+                [cellTemplates]="{
+                  seq: seqTpl,
+                  locationEvent: locationEventTpl,
+                  incidentDateTime: incidentDateTimeTpl,
+                  incidentReportingDateTime: incidentReportingDateTimeTpl,
+                  depsType: depsTypeTpl,
+                  damageSeverity: damageSeverityTpl,
+                  images: imagesTpl
+                }"
+                [rowsVisible]="5"
+                [download]="false"
+                [emptyMessage]="selectedGhuFilter ? t('info.noDepsForGhu', 'No DEPS incidents recorded for this specific GHU.') : t('info.noDepsHistory', 'No DEPS incidents recorded for this consignment. Cargo is intact.')">
+              </app-sortable-filter-table>
+            </div>
+          }
+        </div>
+
+        <ng-template pTemplate="footer">
+          <div class="flex justify-between items-center w-full pt-1">
+            <span class="text-xs text-gray-500">
+              {{ filteredDepsHistoryList.length }} {{ t('label.recordsFound', 'records found') }}
+            </span>
+            <button pButton type="button"
+                    [label]="t('buttons.close', 'Close')"
+                    icon="pi pi-times"
+                    class="p-button-outlined p-button-sm px-4"
+                    (click)="showCnDepsPopup = false">
+            </button>
+          </div>
+        </ng-template>
+      </p-dialog>
+
+      <!-- Image Preview Dialog -->
+      <p-dialog [visible]="!!activeHistoryImage"
+                [modal]="true"
+                [dismissableMask]="true"
+                [closable]="true"
+                (onHide)="activeHistoryImage = null"
+                [style]="{ maxWidth: '90vw', maxHeight: '90vh' }"
+                styleClass="ot-image-preview-dialog">
+        <div class="flex justify-center p-2">
+          <img [src]="activeHistoryImage" alt="DEPS Incident Photo" style="max-width: 100%; max-height: 75vh; object-fit: contain; border-radius: 6px;" />
+        </div>
       </p-dialog>
 
     </div>
