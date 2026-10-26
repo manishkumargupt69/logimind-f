@@ -1,11 +1,11 @@
 import { Routes } from '@angular/router';
 
 export const VISIBILITY_ROUTES: Routes = [
-    {
-        path: 'cn-tracking',
-        data: { breadcrumb: 'CN Tracking' },
-        loadComponent: () => import('@/pages/visibility/cn-tracking/cn-tracking.component').then((m) => m.CnTrackingComponent)
-    },
+    // {
+    //     path: 'cn-tracking',
+    //     data: { breadcrumb: 'CN Tracking' },
+    //     loadComponent: () => import('@/pages/visibility/cn-tracking/cn-tracking.component').then((m) => m.CnTrackingComponent)
+    // },
     {
         path: 'order',
         data: { breadcrumb: 'Order Visibility' },
@@ -24,5 +24,13 @@ export const VISIBILITY_ROUTES: Routes = [
     {
         path: 'ui',
         loadComponent: () => import('./cn-tracking-ui/cn-tracking-ui.component').then((m) => m.CnTrackingUiComponent)
+    },
+    {
+        path: 'cn-tracking',
+        data: { breadcrumb: 'CN Tracking' },
+        loadComponent: () =>
+            import('@/pages/visibility/order-tracking/order-tracking/order-tracking.component').then(
+                (m) => m.OrderTrackingComponent
+            )
     }
 ];

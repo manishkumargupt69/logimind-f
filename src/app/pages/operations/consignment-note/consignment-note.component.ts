@@ -773,11 +773,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     }
 
     const payload = {
-      cnIds: selectedIds,
-      mode: 'Road',
-      source: 'Gurgaon',
-      destination: 'Gurgaon',
-      legBehavior: ['Pickup', 'Linehaul', 'Delivery', 'Pickup and Delivery']
+      cnIds: selectedIds
     };
 
     this.isFetchingTripJobs = true;
@@ -796,11 +792,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
           if (jobs.length > 0) {
             this.tripPlanningJobs = jobs;
             this.tripPlanningFilters = {
-              cnIds: selectedIds,
-              mode: payload.mode,
-              source: payload.source,
-              destination: payload.destination,
-              legBehavior: payload.legBehavior
+              cnIds: selectedIds
             };
             this.showTripPlanningPopup = true;
           } else {
