@@ -6,11 +6,11 @@ export const VISIBILITY_ROUTES: Routes = [
     //     data: { breadcrumb: 'CN Tracking' },
     //     loadComponent: () => import('@/pages/visibility/cn-tracking/cn-tracking.component').then((m) => m.CnTrackingComponent)
     // },
-    {
-        path: 'order',
-        data: { breadcrumb: 'Order Visibility' },
-        loadComponent: () => import('@/pages/visibility/order-visibility/order-visibility.component').then((m) => m.OrderVisibilityComponent)
-    },
+    // {
+    //     path: 'order',
+    //     data: { breadcrumb: 'Order Visibility' },
+    //     loadComponent: () => import('@/pages/visibility/order-visibility/order-visibility.component').then((m) => m.OrderVisibilityComponent)
+    // },
     {
         path: 'trip-visibility',
         data: { breadcrumb: 'Trip Visibility' },
@@ -31,6 +31,14 @@ export const VISIBILITY_ROUTES: Routes = [
         loadComponent: () =>
             import('@/pages/visibility/order-tracking/order-tracking/order-tracking.component').then(
                 (m) => m.OrderTrackingComponent
+            )
+    },
+    {
+        path: 'order',
+        data: { breadcrumb: 'Order Tracking' },
+        loadComponent: () =>
+            import('./booking-tracking/booking-tracking.component').then(
+                (m) => m.BookingTrackingComponent
             )
     }
 ];

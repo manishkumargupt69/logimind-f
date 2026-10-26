@@ -13,7 +13,6 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { VisibilityService } from '@/pages/visibility/cn-tracking.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { BOOKING_ENDPOINTS, CUSTOMER_ENDPOINTS } from '@/apiEndPoint';
-import { environment } from 'src/environment/environment';
 import { CnTrackingModel } from '@/pages/visibility/cn-tracking-ui/cn-tracking-ui.component';
 import { GC_DETAILS_PAYLOAD } from './order-tracking.payload';
 import {
@@ -77,8 +76,8 @@ export class OrderTrackingComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
 
   // ── Endpoints ─────────────────────────────────────────────────────────────
-  readonly customerEndpoint = `${environment.baseUrls.api}${CUSTOMER_ENDPOINTS.GET_ALL}`;
-  readonly bookingEndpoint = `${environment.baseUrls.api}${BOOKING_ENDPOINTS.GET_ALL}`;
+  readonly customerEndpoint = CUSTOMER_ENDPOINTS.GET_ALL;
+  readonly bookingEndpoint = BOOKING_ENDPOINTS.GET_ALL;
 
   // ── Customer ───────────────────────────────────────────────────────────────
   customerPayload: any = { sortBy: 'nameCode', sortOrder: 'asc' };
@@ -136,16 +135,41 @@ export class OrderTrackingComponent implements OnInit {
 
   // ── Lifecycle ──────────────────────────────────────────────────────────────
   ngOnInit(): void {
-    const queryCn =
-      this.route.snapshot.queryParamMap.get('cnNumber') ||
-      this.route.snapshot.queryParamMap.get('gcNumber');
+    const handleQueryParams = (params: any) => {
+      const queryCn =
+        params?.get('cnNumber') ||
+        params?.get('gcNumber') ||
+        params?.get('cn') ||
+        params?.get('number');
 
-    if (queryCn) {
-      this.cnNumber = queryCn;
-      this.onSearch();
-    } else {
-      this.resetSearch();
-    }
+      if (queryCn) {
+        this.cnNumber = queryCn.trim();
+        this.cnInputDirty = true;
+        this.searchedCn = this.cnNumber;
+        const queryId = params?.get('id') || params?.get('gcId');
+        if (queryId) {
+          this.selectedCnId = queryId;
+        }
+        this.cdr.markForCheck();
+        this.onSearch();
+      } else if (!this.searched) {
+        this.resetSearch();
+      }
+    };
+
+    handleQueryParams(this.route.snapshot.queryParamMap);
+
+    this.route.queryParamMap.subscribe(params => {
+      const queryCn =
+        params?.get('cnNumber') ||
+        params?.get('gcNumber') ||
+        params?.get('cn') ||
+        params?.get('number');
+
+      if (queryCn && queryCn.trim() !== this.searchedCn) {
+        handleQueryParams(params);
+      }
+    });
   }
 
   // ── Response Transforms ────────────────────────────────────────────────────
@@ -490,12 +514,36 @@ export class OrderTrackingComponent implements OnInit {
     // Build list of co-existing customer CNs on this vehicle/booking
     this.coExistingCns = this.buildCoExistingCns(trackingRaw, gcRaw, searchCn);
 
-    if (this.telemetryData?.booking?.customer?.name) {
-      this.searchedCustomerLabel = `${this.telemetryData.booking.customer.name} (${this.telemetryData.booking.customer.code})`;
+    const custId = this.telemetryData?.booking?.customer?.id || rawCombined?.customer?.id || rawCombined?.customerId;
+    const custName = this.telemetryData?.booking?.customer?.name || rawCombined?.customer?.name;
+    const custCode = this.telemetryData?.booking?.customer?.code || rawCombined?.customer?.code;
+    if (custId || custName) {
+      this.selectedCustomerId = custId || null;
+      this.selectedCustomerData = {
+        id: custId || '',
+        nameCode: custCode ? `${custName} (${custCode})` : (custName || ''),
+        name: custName,
+        code: custCode
+      };
+      this.searchedCustomerLabel = this.selectedCustomerData.nameCode;
     }
-    if (this.telemetryData?.booking?.bookingNo) {
-      this.searchedBookingLabel = this.telemetryData.booking.bookingNo;
+
+    const bkgId = this.telemetryData?.booking?.bookingId || rawCombined?.booking?.id || rawCombined?.bookingId;
+    const bkgNo = this.telemetryData?.booking?.bookingNo || rawCombined?.booking?.bookingNo;
+    if (bkgId || bkgNo) {
+      this.selectedBookingId = bkgId || null;
+      this.selectedBookingData = {
+        id: bkgId || '',
+        bookingNo: bkgNo,
+        customerId: custId
+      };
+      this.searchedBookingLabel = bkgNo;
     }
+
+    this.cnNumber = searchCn;
+    this.cnInputDirty = true;
+    this.searchedCn = searchCn;
+    this.cdr.markForCheck();
   }
 
   // ── Stepper Route Stops Builder ────────────────────────────────────────────
@@ -774,7 +822,7 @@ export class OrderTrackingComponent implements OnInit {
         this.copiedCn = false;
         this.cdr.markForCheck();
       }, 2000);
-    }).catch(() => {});
+    }).catch(() => { });
   }
 
   getStatusBadgeClass(status?: string | null): string {
@@ -1132,11 +1180,11 @@ export class OrderTrackingComponent implements OnInit {
     try {
       const d = new Date(val);
       if (isNaN(d.getTime())) return str;
-      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       let h = d.getHours();
       const ampm = h >= 12 ? 'PM' : 'AM';
       h = h % 12 || 12;
-      return `${String(d.getDate()).padStart(2,'0')} ${months[d.getMonth()]} ${d.getFullYear()}, ${String(h).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} ${ampm}`;
+      return `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}, ${String(h).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} ${ampm}`;
     } catch { return str; }
   }
 }

@@ -299,7 +299,8 @@ export class HtmlTooltipComponent {
                                 tableKey === 'STANDARD-API-TEMP' ||
                                 tableKey === 'EMPLOYEE' ||
                                 tableKey === 'STATIONARY-UNUSED' ||
-                                tableKey === 'STATIONARY') &&
+                                tableKey === 'STATIONARY' ||
+                                tableKey === 'BOOKING-REQUEST') &&
                             button1Show
                         "
                         [button1Label]="button1Label"
@@ -364,11 +365,11 @@ export class HtmlTooltipComponent {
                         [button5Tooltip]="button5Tooltip"
                         [button5Enable]="button5Enable || !!selectedRow"
                         (button5Function)="button5Function.emit(selectedRow)"
-                        [button6Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE') && button6Show"
+                        [button6Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'CONSIGNMENT-NOTE') && button6Show"
                         [button6Label]="button6Label"
                         [button6Icon]="button6Icon"
                         [button6Tooltip]="button6Tooltip"
-                        [button6Enable]="button6Enable || !!selectedRow"
+                        [button6Enable]="tableKey === 'CONSIGNMENT-NOTE' ? button6Enable : (button6Enable || !!selectedRow)"
                         (button6Function)="button6Function.emit(selectedRow)"
                         [button7Show]="tableKey === 'TRIP' && button7Show"
                         [button7Label]="button7Label"
