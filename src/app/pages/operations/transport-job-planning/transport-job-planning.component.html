@@ -146,14 +146,23 @@
     <!-- Workspace Tables & Route Planning - Tab / List View -->
     <div class="card mt-2 p-0 overflow-hidden border border-gray-200 rounded-lg bg-white shadow-sm mb-2">
 
-      <!-- Layout toggle bar with single dynamic button -->
-      <div class="view-toggle-bar flex justify-end items-center px-2 py-1 border-b border-gray-100 bg-gray-50/30 gap-1">
-        <button pButton type="button"
-          [pTooltip]="layoutMode === 'tabs' ? t('tooltips.listView', 'List View') : t('tooltips.tabView', 'Tab View')"
-          [icon]="layoutMode === 'tabs' ? 'pi pi-list' : 'pi pi-clone'"
-          [label]="layoutMode === 'tabs' ? t('buttons.list', 'List') : t('buttons.tab', 'Tab')"
-          class="p-button-sm p-button-outlined p-button-secondary min-w-[65px] justify-center"
-          (click)="toggleLayoutMode()"></button>
+      <!-- Layout toggle bar with Trip No (edit mode) and single dynamic button -->
+      <div class="view-toggle-bar flex justify-between items-center px-2 py-1 border-b border-gray-100 bg-gray-50/30 gap-2">
+        <div *ngIf="isEditMode && tripNumber" class="flex items-center gap-1.5 min-w-0">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-800 border border-blue-200 text-xs font-medium">
+            <i class="pi pi-truck text-blue-600 text-xs"></i>
+            <span class="text-gray-600 font-medium">{{ t('label.tripNo', 'Trip No.') }}:</span>
+            <span class="font-bold text-blue-900 tracking-wide font-mono">{{ tripNumber }}</span>
+          </span>
+        </div>
+        <div class="flex items-center gap-1 ml-auto">
+          <button pButton type="button"
+            [pTooltip]="layoutMode === 'tabs' ? t('tooltips.listView', 'List View') : t('tooltips.tabView', 'Tab View')"
+            [icon]="layoutMode === 'tabs' ? 'pi pi-list' : 'pi pi-clone'"
+            [label]="layoutMode === 'tabs' ? t('buttons.list', 'List') : t('buttons.tab', 'Tab')"
+            class="p-button-sm p-button-outlined p-button-secondary min-w-[65px] justify-center"
+            (click)="toggleLayoutMode()"></button>
+        </div>
       </div>
 
       <!-- ── TAB VIEW ─────────────────────────────────────────────────────────── -->
