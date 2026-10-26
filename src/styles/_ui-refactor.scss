@@ -154,8 +154,7 @@ body {
   }
 }
 
-/* Ensure all form grids (dynamic-form-grid, 12-column form grids, p-formgrid) share the exact row & col spacing */
-.dynamic-form-grid,
+/* Ensure all form grids (12-column form grids, p-formgrid) share the exact row & col spacing */
 form .grid.grid-cols-12,
 .form-container .grid,
 .p-formgrid,
@@ -185,6 +184,32 @@ form.grid {
   }
 }
 
+/* Dynamic form grid: compact row-gap (reduced top and bottom space) while preserving columns */
+.dynamic-form-grid {
+  align-items: start;
+  row-gap: 0.45rem !important;
+  column-gap: 0.9rem !important;
+
+  @media (min-width: 1440px) {
+    row-gap: 0.5rem !important;
+    column-gap: 1.05rem !important;
+  }
+
+  @media (max-width: 991px) {
+    row-gap: 0.4rem !important;
+    column-gap: 0.8rem !important;
+  }
+
+  @media (max-width: 640px) {
+    row-gap: 0.35rem !important;
+    column-gap: 0.7rem !important;
+  }
+
+  @media (max-width: 440px) {
+    gap: 0.35rem !important;
+  }
+}
+
 /* ── Global Form Field Container Spacing ── */
 .form-field,
 .form-section,
@@ -196,6 +221,8 @@ form.grid {
   flex-direction: column !important;
   gap: 3.5px !important;
   min-width: 0;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
 
   &.full-width {
     grid-column: 1 / -1 !important;

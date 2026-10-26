@@ -78,30 +78,30 @@
   text-align: right;
 }
 
-:host ::ng-deep .dynamic-map-list-scroll .p-datatable-wrapper {
+.dynamic-map-viewer-dialog .dynamic-map-list-scroll .p-datatable-wrapper {
   overflow-x: auto;
 }
 
-:host ::ng-deep .dynamic-map-list-scroll .p-datatable-table {
+.dynamic-map-viewer-dialog .dynamic-map-list-scroll .p-datatable-table {
   table-layout: auto;
   width: 100%;
 }
 
-:host ::ng-deep .dynamic-map-list-scroll .p-datatable-thead > tr > th {
+.dynamic-map-viewer-dialog .dynamic-map-list-scroll .p-datatable-thead > tr > th {
   white-space: nowrap;
   vertical-align: middle;
   padding-top: 0.3rem;
   padding-bottom: 0.3rem;
 }
 
-:host ::ng-deep .dynamic-map-list-scroll .p-datatable-tbody > tr > td {
+.dynamic-map-viewer-dialog .dynamic-map-list-scroll .p-datatable-tbody > tr > td {
   white-space: nowrap;
   vertical-align: middle;
   padding-top: 0.3rem;
   padding-bottom: 0.3rem;
 }
 
-:host ::ng-deep .dynamic-map-list-scroll .dynamic-map-reorder-col {
+.dynamic-map-viewer-dialog .dynamic-map-list-scroll .dynamic-map-reorder-col {
   width: 2.4rem;
   min-width: 2.4rem;
   max-width: 2.4rem;
@@ -109,12 +109,12 @@
   padding-right: 0.2rem;
 }
 
-:host ::ng-deep .dynamic-map-list-scroll .dynamic-map-location-col {
+.dynamic-map-viewer-dialog .dynamic-map-list-scroll .dynamic-map-location-col {
   min-width: 8rem;
   max-width: 12rem;
 }
 
-:host ::ng-deep .dynamic-map-list-scroll .dynamic-map-eta-col {
+.dynamic-map-viewer-dialog .dynamic-map-list-scroll .dynamic-map-eta-col {
   min-width: 6.5rem;
   max-width: 8rem;
 }
@@ -180,7 +180,7 @@
   }
 }
 
-:host ::ng-deep .popup-seq-badge {
+.dynamic-map-viewer-dialog .popup-seq-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -203,7 +203,7 @@
   }
 }
 
-:host ::ng-deep .leaflet-div-icon {
+.dynamic-map-viewer-dialog .leaflet-div-icon {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -247,11 +247,11 @@
   }
 }
 
-:host ::ng-deep .dynamic-map-vehicle-marker-container {
+.dynamic-map-viewer-dialog .dynamic-map-vehicle-marker-container {
   overflow: visible !important;
 }
 
-:host ::ng-deep .dynamic-map-vehicle-marker-wrap {
+.dynamic-map-viewer-dialog .dynamic-map-vehicle-marker-wrap {
   position: relative;
   display: flex;
   align-items: center;
@@ -260,7 +260,7 @@
   height: 34px;
 }
 
-:host ::ng-deep .dynamic-map-vehicle-pulse {
+.dynamic-map-viewer-dialog .dynamic-map-vehicle-pulse {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -288,7 +288,7 @@
   }
 }
 
-:host ::ng-deep .dynamic-map-vehicle-marker {
+.dynamic-map-viewer-dialog .dynamic-map-vehicle-marker {
   background: linear-gradient(135deg, #2563eb, #1e40af);
   border: 2px solid #ffffff;
   border-radius: 50%;
@@ -307,7 +307,7 @@
   }
 }
 
-:host ::ng-deep .dynamic-map-vehicle-label {
+.dynamic-map-viewer-dialog .dynamic-map-vehicle-label {
   position: absolute;
   left: 38px;
   background: rgba(15, 23, 42, 0.92);
@@ -323,7 +323,7 @@
   pointer-events: none;
 }
 
-:host ::ng-deep .dynamic-map-vehicle-popup {
+.dynamic-map-viewer-dialog .dynamic-map-vehicle-popup {
   font-size: 0.8rem;
   line-height: 1.5;
   min-width: 200px;
@@ -378,6 +378,18 @@
     margin-top: 6px;
     padding-top: 5px;
     border-top: 1px solid #f1f5f9;
+  }
+}
+
+.dynamic-map-viewer-dialog {
+  &.p-dialog-maximized {
+    .dynamic-map-canvas {
+      height: calc(100vh - 180px);
+    }
+
+    .dynamic-map-list-scroll {
+      max-height: calc(100vh - 180px);
+    }
   }
 }
 

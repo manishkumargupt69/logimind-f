@@ -1,5 +1,5 @@
-<form *ngIf="form" [formGroup]="form" (ngSubmit)="onSubmit()" class="dynamic-form-v2 w-full mb-4">
-  <div class="card w-full mt-1.5 p-8 mb-4">
+<form *ngIf="form" [formGroup]="form" (ngSubmit)="onSubmit()" class="dynamic-form-v2 w-full mb-2">
+  <div class="card w-full mt-0.5 p-2 sm:p-3 mb-2">
 
     <!-- Field Groups -->
     <ng-container *ngFor="let group of fieldGroups; let last = last">
@@ -54,7 +54,7 @@
           </ng-container>
         </div>
       </div>
-      <div *ngIf="!last && isGroupVisible(group)" class="my-4 border-gray-300"></div>
+      <div *ngIf="!last && isGroupVisible(group)" class="my-2 border-gray-300"></div>
     </ng-container>
 
   </div>
@@ -76,7 +76,7 @@
 
 <!-- Sticky Actions Toolbar -->
 <div *ngIf="!viewOnly && !isViewMode"
-  class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-between items-center gap-4">
+  class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-2 flex justify-between items-center gap-4">
   <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
     <button pButton *ngIf="showCancel" type="button" (click)="onCancel()"
       [label]="translateText('buttons.cancel', 'Cancel')" icon="pi pi-times" class="p-button"></button>
