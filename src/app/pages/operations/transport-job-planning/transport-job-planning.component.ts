@@ -300,6 +300,7 @@ export class TransportJobPlanningComponent implements OnInit {
       sortOrder: 'asc',
       include: {
         drivers: { select: { id: true, nameCode: true } },
+        currentGPSStatus:true,
         vehicleType: { select: { id: true, vehicleType: true, capacity: true, capacityUom: true } }
       },
       ...(this.vehicleOwnershipType ? { filters: { ownershipType: this.vehicleOwnershipType } } : {})
@@ -314,7 +315,7 @@ export class TransportJobPlanningComponent implements OnInit {
       sortOrder: 'asc',
       filters: { vehicle: { ownershipType: 'Own' }, status: { codeValue: 'Created' } },
       include: {
-        vehicle: { select: { vehicleNumber: true, id: true, vehicleType: { select: { id: true, vehicleType: true, capacity: true, capacityUom: true } } } },
+        vehicle: { select: { vehicleNumber: true, id: true, currentGPSStatus:true, vehicleType: { select: { id: true, vehicleType: true, capacity: true, capacityUom: true } } } },
         driver: { select: { nameCode: true, id: true } },
         status: { select: { codeValue: true, id: true } },
         branch: { select: { nameCode: true, id: true } }
