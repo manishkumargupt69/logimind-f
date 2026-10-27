@@ -151,6 +151,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   // DEPS Marking dialog state (Incident creation matching trip execution / hub loading)
   showDepsDialog = false;
   selectedGhuForDamage = '';
+  isGhuFieldDisabled = true;
   selectedCnForDamage = '';
   selectedCnIdForDamage = '';
   depsType: 'Damage' | 'Pilferage' = 'Damage';
@@ -714,9 +715,17 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     return flattenedList;
   }
 
-  openMarkDepsDialog(item: { ghuName: string; serialNo: string }): void {
+  isGhuNumberBlank(ghu?: string | null): boolean {
+    if (ghu === null || ghu === undefined) return true;
+    const trimmed = String(ghu).trim();
+    return trimmed === '' || trimmed === '-' || trimmed.toLowerCase() === 'unknown' || trimmed.toLowerCase() === 'null';
+  }
+
+  openMarkDepsDialog(item?: { ghuName?: string; serialNo?: string }): void {
     this.maxDate = new Date();
-    this.selectedGhuForDamage = item.serialNo;
+    const isBlank = this.isGhuNumberBlank(item?.serialNo);
+    this.selectedGhuForDamage = isBlank ? '' : String(item?.serialNo || '').trim();
+    this.isGhuFieldDisabled = !isBlank;
     this.selectedCnForDamage = this.selectedCnNumber;
     this.selectedCnIdForDamage = this.selectedCnId;
     this.depsType = 'Damage';
@@ -729,10 +738,10 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     };
     this.depsImages = [];
     this.showDepsDialog = true;
-    this.fetchGhuDepsHistory(item.serialNo, this.selectedCnId);
+    this.fetchGhuDepsHistory(this.selectedGhuForDamage || null, this.selectedCnId);
   }
 
-  fetchGhuDepsHistory(ghu: string, cnId: string): void {
+  fetchGhuDepsHistory(ghu: string | null, cnId: string): void {
     if (!cnId) return;
     this.loadingGhuHistory = true;
     this.ghuHistoryList = [];
@@ -771,15 +780,22 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   closeDamageDialog(): void {
     this.showDepsDialog = false;
     this.selectedGhuForDamage = '';
+    this.isGhuFieldDisabled = true;
     this.depsImages = [];
   }
 
   confirmDepsSubmit(): void {
     const cnNumber = this.selectedCnForDamage;
-    const ghu = this.selectedGhuForDamage;
+    const ghu = this.selectedGhuForDamage?.trim();
     const type = this.depsType;
 
-    if (!cnNumber || !ghu) return;
+    if (this.isGhuNumberBlank(ghu)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.ghuNumberRequired', 'GHU Number is required to save DEPS case.')
+      );
+      return;
+    }
+    if (!cnNumber) return;
 
     if (
       !this.damageDialogData.damageRemark ||
