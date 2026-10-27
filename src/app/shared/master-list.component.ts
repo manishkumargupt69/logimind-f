@@ -1858,6 +1858,9 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             this.hasAppliedSavedSettings = true;
         }
         this.tryRestoreListState();
+        if (this.displayedRowData?.length) {
+            this.tryRestoreSelection();
+        }
     }
 
     ngOnInit() {
@@ -2074,7 +2077,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             this.cdr.markForCheck();
         }
 
-        if (changes['rowData'] && !changes['rowData'].firstChange && this.hasRestoredState && !this.isInfiniteScroll) {
+        if (changes['rowData'] && !this.isInfiniteScroll) {
             this.tryRestoreSelection();
         }
 
@@ -2951,24 +2954,37 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
 
         this.emitPayload(this.lastFilterModel);
         this.isRestoringState = false;
+        if (this.displayedRowData?.length) {
+            this.tryRestoreSelection();
+        }
     }
 
     private tryRestoreSelection(): void {
         const saved = this.listStateService.get(this.tableKey);
-        if (!saved?.selectedRow?.id || !this.gridApi) return;
+        const savedSelected = saved?.selectedRow;
+        if (!savedSelected || !this.gridApi) return;
 
-        const savedId = saved.selectedRow.id;
+        const savedId = savedSelected.id;
+        const savedTripNo = savedSelected.tripNumber || savedSelected.tripNo;
+        if (!savedId && !savedTripNo) return;
+
         setTimeout(() => {
             if (!this.gridApi) return;
+            let matched = false;
             this.gridApi.forEachNode((node: any) => {
-                if (node.data?.id === savedId) {
+                const data = node?.data;
+                if (!data) return;
+                const matchesId = savedId && data.id === savedId;
+                const matchesTripNo = savedTripNo && (data.tripNumber === savedTripNo || data.tripNo === savedTripNo);
+                if (!matched && (matchesId || matchesTripNo)) {
                     node.setSelected(true, true);
                     this.selectedRow = node.data;
                     this.gridApi.ensureNodeVisible(node);
                     this.emitSelectionChange();
+                    matched = true;
                 }
             });
-        }, 0);
+        }, 50);
     }
 
     resetSettings() {

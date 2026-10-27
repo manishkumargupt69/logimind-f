@@ -21,6 +21,7 @@ import { environment } from '../../../../environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { UomService } from '@/shared/services/uom.service';
+import { ListStateService } from '@/shared/services/list-state.service';
 import { primeNgModules } from '@/importPrimeNg';
 import { DynamicMapPoint, DynamicMapVehicleMarker, DynamicMapViewerComponent } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
 import { OlaMapsService } from '@/core/ola-maps/ola-maps.service';
@@ -226,6 +227,7 @@ export class TransportJobPlanningComponent implements OnInit {
   private http = inject(HttpClient);
   private olaMapsService = inject(OlaMapsService);
   private confirmationService = inject(ConfirmationService);
+  private listStateService = inject(ListStateService);
   @Input() isDialog: boolean = false;
   @Input() initialJobs: any[] = [];
   @Input() initialFilters: any = null;
@@ -3930,6 +3932,53 @@ export class TransportJobPlanningComponent implements OnInit {
     this.allocate(payload);
   }
 
+
+  private navigateToTripListAfterSave(response: any, fallbackId?: string): void {
+    const candidates = [
+      response?.data?.data,
+      response?.data?.trip,
+      response?.data,
+      response?.trip,
+      response
+    ];
+    let tripNo = this.tripNumber || '';
+    let tripId = fallbackId || '';
+    for (const c of candidates) {
+      if (!c) continue;
+      const item = Array.isArray(c) ? c[0] : c;
+      if (!item || typeof item !== 'object') continue;
+      if (!tripNo && (item.tripNumber || item.tripNo)) {
+        tripNo = String(item.tripNumber || item.tripNo).trim();
+      }
+      if (!tripId && (item.id || item.tripId)) {
+        tripId = String(item.id || item.tripId).trim();
+      }
+      if (tripNo && tripId) break;
+    }
+    if (!tripNo && typeof response?.message === 'string') {
+      const match = response.message.match(/Trip\s+([A-Za-z0-9\-_/]+)/i);
+      if (match && match[1]) {
+        tripNo = match[1].trim();
+      }
+    }
+
+    if (tripNo || tripId) {
+      this.listStateService.save('TRIP', {
+        filterModel: null,
+        sortModel: null,
+        page: 1,
+        searchString: tripNo || '',
+        selectedRow: { id: tripId, tripNumber: tripNo, tripNo }
+      });
+    }
+
+    this.route.navigate(['/masterData/fleet/trip'], {
+      queryParams: {
+        ...(tripNo ? { tripNumber: tripNo, search: tripNo } : {}),
+        ...(tripId ? { tripId } : {})
+      }
+    });
+  }
   private updateTripPlanning(tripId: string, payload: any = {}): void {
     const endpoint = `${environment.baseUrls.api}${TRIP_ENDPOINTS.UPDATE}/${tripId}`;
     this.isSaving = true;
@@ -3939,7 +3988,7 @@ export class TransportJobPlanningComponent implements OnInit {
         this.utilityService.showSuccess(response?.message || this.t('info.tripUpdatedSuccess', 'Trip updated successfully'), this.t('buttons.close', 'Close'));
         this.saveSuccess.emit(response);
         if (!this.isDialog) {
-          this.route.navigate(['/masterData/fleet/trip']);
+          this.navigateToTripListAfterSave(response, tripId);
         }
       }, () => {
         this.isSaving = false;
@@ -3955,7 +4004,7 @@ export class TransportJobPlanningComponent implements OnInit {
         this.utilityService.showSuccess(response?.message || this.t('info.tripAllocatedSuccess', 'Trip allocated successfully'), this.t('buttons.close', 'Close'));
         this.saveSuccess.emit(response);
         if (!this.isDialog) {
-          this.route.navigate(['/masterData/fleet/trip']);
+          this.navigateToTripListAfterSave(response);
         }
       }, (error: any) => {
         this.isSaving = false;

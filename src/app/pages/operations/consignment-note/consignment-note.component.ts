@@ -1055,10 +1055,67 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       });
   }
 
+  private extractTripInfo(result: any): { tripNumber: string; tripId: string } {
+    if (!result) return { tripNumber: '', tripId: '' };
+
+    const candidates = [
+      result?.data?.data,
+      result?.data?.trip,
+      result?.data,
+      result?.trip,
+      result
+    ];
+
+    let tripNumber = '';
+    let tripId = '';
+
+    for (const c of candidates) {
+      if (!c) continue;
+      const item = Array.isArray(c) ? c[0] : c;
+      if (!item || typeof item !== 'object') continue;
+
+      if (!tripNumber && (item.tripNumber || item.tripNo)) {
+        tripNumber = String(item.tripNumber || item.tripNo).trim();
+      }
+      if (!tripId && (item.id || item.tripId)) {
+        tripId = String(item.id || item.tripId).trim();
+      }
+      if (tripNumber && tripId) break;
+    }
+
+    if (!tripNumber && typeof result?.message === 'string') {
+      const match = result.message.match(/Trip\s+([A-Za-z0-9\-_/]+)/i);
+      if (match && match[1]) {
+        tripNumber = match[1].trim();
+      }
+    }
+
+    return { tripNumber, tripId };
+  }
+
   onTripPlanningSaved(_result: any): void {
     this.showTripPlanningPopup = false;
     this.tripPlanningJobs = [];
     this.tripPlanningFilters = null;
+
+    const { tripNumber, tripId } = this.extractTripInfo(_result);
+
+    if (tripNumber || tripId) {
+      this.listStateService.save('TRIP', {
+        filterModel: null,
+        sortModel: null,
+        page: 1,
+        searchString: tripNumber || '',
+        selectedRow: { id: tripId, tripNumber: tripNumber, tripNo: tripNumber }
+      });
+    }
+
+    this.router.navigate(['/masterData/fleet/trip'], {
+      queryParams: {
+        ...(tripNumber ? { tripNumber, search: tripNumber } : {}),
+        ...(tripId ? { tripId } : {})
+      }
+    });
   }
 
   closeTripPlanningDialog(): void {
