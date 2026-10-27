@@ -512,6 +512,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   selectedGhuForDamage = signal<string>('');
   selectedCnForDamage = signal<string>('');
   isMarkingDamage = signal<boolean>(false);
+  isGhuFieldDisabled = signal<boolean>(true);
   damageDialogData: { damageRemark: string; damageType: string; damageSeverity: string; incidentDateTime?: Date | null } = {
     damageRemark: '',
     damageType: 'Package',
@@ -3670,11 +3671,20 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     this.closeGhuSelectionDialog();
   }
 
-  openDepsDialog(ghu: string, cnNumber?: string, type: 'Damage' | 'Pilferage' = 'Damage'): void {
+  isGhuNumberBlank(ghu?: string | null): boolean {
+    if (ghu === null || ghu === undefined) return true;
+    const trimmed = String(ghu).trim();
+    return trimmed === '' || trimmed === '-' || trimmed.toLowerCase() === 'unknown' || trimmed.toLowerCase() === 'null';
+  }
+
+  openDepsDialog(ghu?: string | null, cnNumber?: string, type: 'Damage' | 'Pilferage' = 'Damage'): void {
     this.maxDate = new Date();
     const actualCn = cnNumber || this.currentGhuCnNumber();
     console.log('openDepsDialog called with:', { ghu, cnNumber: actualCn, type });
-    this.selectedGhuForDamage.set(ghu);
+    const isBlank = this.isGhuNumberBlank(ghu);
+    const cleanGhu = isBlank ? '' : String(ghu).trim();
+    this.selectedGhuForDamage.set(cleanGhu);
+    this.isGhuFieldDisabled.set(!isBlank);
     this.selectedCnForDamage.set(actualCn);
     this.depsType.set(type);
     this.depsRemark.set('');
@@ -3688,7 +3698,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       incidentDateTime: this.maxDate
     };
     this.showDamageDialog.set(true);
-    this.fetchGhuDepsHistory(ghu, cnNumber);
+    this.fetchGhuDepsHistory(cleanGhu || null, cnNumber);
     this.cdr.markForCheck();
   }
 
@@ -3764,6 +3774,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     this.selectedCnForDamage.set('');
     this.depsRemark.set('');
     this.depsImages.set([]);
+    this.isGhuFieldDisabled.set(true);
     this.cdr.markForCheck();
   }
 
@@ -3803,10 +3814,17 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   confirmDepsSubmit(): void {
     const cnNumber = this.selectedCnForDamage();
-    const ghu = this.selectedGhuForDamage();
+    const ghu = this.selectedGhuForDamage()?.trim();
     const type = this.depsType();
 
-    if (!cnNumber || !ghu) return;
+    if (this.isGhuNumberBlank(ghu)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.ghuNumberRequired', 'GHU Number is required to save DEPS case.')
+      );
+      return;
+    }
+
+    if (!cnNumber) return;
 
     if (!this.damageDialogData.damageRemark || !this.damageDialogData.damageType || !this.damageDialogData.damageSeverity || !this.damageDialogData.incidentDateTime) {
       this.utilityService.showWarn(
@@ -3937,7 +3955,10 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     return 0;
   }
 
-  getGhuSerialDepsCount(serialNo: string | null | undefined, cnNumber?: string | null): number {
+  getGhuSerialDepsCount(serialNo: string | null | undefined, cnNumber?: string | null, explicitCount?: number | null): number {
+    if (typeof explicitCount === 'number') {
+      return explicitCount;
+    }
     if (!serialNo || serialNo === '-') return 0;
     const cleanSerial = String(serialNo).trim().toLowerCase();
     const cleanCn = cnNumber ? String(cnNumber).trim().toLowerCase() : null;

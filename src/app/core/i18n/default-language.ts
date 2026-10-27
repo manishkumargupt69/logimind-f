@@ -859,6 +859,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "remarksAndComments": "Remarks & Comments"
     },
     "placeholder": {
+        "enterGhuNumber": "Enter GHU Number",
         "noCnFound": "No CN found",
         "searchBooking": "Search Booking…",
         "filterCns": "Filter CNs…",
@@ -3259,6 +3260,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "ghuNumberRequired": "GHU Number is required to save DEPS case.",
         "selectSingleStationary": "Please select exactly one stationary.",
         "failedToLoadStationaryLeaves": "Failed to load stationary leaves.",
         "selectRowToTrack": "Please select a row to track.",

@@ -415,6 +415,7 @@ export class TripExecutionComponent implements OnInit {
   selectedGhuForDamage = signal<string>('');
   selectedCnForDamage = signal<string>('');
   isMarkingDamage = signal<boolean>(false);
+  isGhuFieldDisabled = signal<boolean>(true);
 
   damageDialogData = {
     damageRemark: '',
@@ -1285,8 +1286,16 @@ export class TripExecutionComponent implements OnInit {
     this.closeGhuSelectionDialog();
   }
 
-  openDamageDialogForGhu(ghu: string): void {
-    this.selectedGhuForDamage.set(ghu);
+  isGhuNumberBlank(ghu?: string | null): boolean {
+    if (ghu === null || ghu === undefined) return true;
+    const trimmed = String(ghu).trim();
+    return trimmed === '' || trimmed === '-' || trimmed.toLowerCase() === 'unknown' || trimmed.toLowerCase() === 'null';
+  }
+
+  openDamageDialogForGhu(ghu?: string | null): void {
+    const isBlank = this.isGhuNumberBlank(ghu);
+    this.selectedGhuForDamage.set(isBlank ? '' : String(ghu || '').trim());
+    this.isGhuFieldDisabled.set(!isBlank);
     this.selectedCnForDamage.set(this.currentGhuCnNumber());
     this.damageDialogData = {
       damageRemark: '',
@@ -1301,6 +1310,7 @@ export class TripExecutionComponent implements OnInit {
     this.showDamageDialog.set(false);
     this.selectedGhuForDamage.set('');
     this.selectedCnForDamage.set('');
+    this.isGhuFieldDisabled.set(true);
     this.isMarkingDamage.set(false);
     this.damageDialogData = {
       damageRemark: '',
@@ -1312,8 +1322,14 @@ export class TripExecutionComponent implements OnInit {
 
   confirmDamage(): void {
     const cnNumber = this.selectedCnForDamage();
-    const ghu = this.selectedGhuForDamage();
-    if (!cnNumber || !ghu) return;
+    const ghu = this.selectedGhuForDamage()?.trim();
+    if (this.isGhuNumberBlank(ghu)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.ghuNumberRequired', 'GHU Number is required to save DEPS case.')
+      );
+      return;
+    }
+    if (!cnNumber) return;
 
     if (!this.damageDialogData.damageRemark || !this.damageDialogData.damageType || !this.damageDialogData.damageSeverity) {
       this.utilityService.showWarn(
