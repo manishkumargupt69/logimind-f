@@ -17,6 +17,14 @@
     </div>
   </div> -->
 
+  <div class="flex items-center gap-2 mb-3 min-w-0 w-full" *ngIf="statusFilterOptions.length > 1">
+    <div class="flex-1 min-w-0">
+      <app-quick-filter [options]="statusFilterOptions" [activeValue]="activeStatusFilter"
+        (filterChange)="onStatusFilterChange($event)">
+      </app-quick-filter>
+    </div>
+  </div>
+
   <app-master-list [tableKey]="'BOOKING-REQUEST'" [printConfig]="printConfig" [rowData]="rowData"
     [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems"
     [page]="lastPayload.page" [limit]="lastPayload.limit" (add)="addData()" (edit)="editData($event)"
@@ -25,6 +33,7 @@
     [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" [showAdd]="showAdd" [showEdit]="showEdit"
     [showDelete]="false" [showView]="showView" [showConfirmBr]="true" [enableConfirmBr]="enableConfirmBr"
     (confirmBr)="confirmBr($event)"
+    [tableHeight]="'calc(100dvh - 11rem)'"
     [button1Show]="showTrackButton" [button1Enable]="enableTrack"
     [button1Label]="t('buttons.track', 'Track')" [button1Icon]="'pi pi-map-marker'"
     [button1Tooltip]="t('tooltips.trackBooking', 'Track Booking')" (button1Function)="trackBooking()"
