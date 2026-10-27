@@ -13,6 +13,7 @@
   [limit]="lastPayload.limit" [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true"
   [showPagination]="true" [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" [showAdd]="false"
   [showEdit]="false" [showDelete]="false"
+  [tableHeight]="'calc(100dvh - 11rem)'"
   [button3Show]="showTripExecutionStatus" 
   [button3Label]="t('buttons.status', 'View Status')"
   [button3Icon]="'pi pi-stopwatch'" 
