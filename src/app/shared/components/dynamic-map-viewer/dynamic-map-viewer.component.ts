@@ -69,6 +69,10 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
   @Input() draggable = true;
   @Input() keepInViewport = false;
 
+  get hasValidVehicleMarker(): boolean {
+    return !!(this.vehicleMarker && this.isValidCoordinatePair(this.vehicleMarker.lat, this.vehicleMarker.lng));
+  }
+
   get computedDialogStyle(): any {
     return this.style || this.dialogStyle || { width: '92vw', maxWidth: '1550px', height: '88vh' };
   }
@@ -945,6 +949,9 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
       ? `<div class="dynamic-map-vehicle-popup-footer">Last GPS: ${vehicle.time}</div>`
       : '';
     const coordsHtml = `<div class="dynamic-map-vehicle-popup-row"><span class="dynamic-map-vehicle-popup-label">Coordinates:</span> <span class="dynamic-map-vehicle-popup-val">${vehicle.lat.toFixed(6)}, ${vehicle.lng.toFixed(6)}</span></div>`;
+    const speedHtml = (vehicle.speed != null && Number(vehicle.speed) > 0)
+      ? `<div class="dynamic-map-vehicle-popup-row"><span class="dynamic-map-vehicle-popup-label">Speed:</span> <span class="dynamic-map-vehicle-popup-val">${vehicle.speed} km/h</span></div>`
+      : '';
     const driverHtml = vehicle.driverName
       ? `<div class="dynamic-map-vehicle-popup-row"><span class="dynamic-map-vehicle-popup-label">Driver:</span> <span class="dynamic-map-vehicle-popup-val">${vehicle.driverName}</span></div>`
       : '';
@@ -959,6 +966,7 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
           <span class="dynamic-map-vehicle-popup-badge">Live Location</span>
         </div>
         ${driverHtml}
+        ${speedHtml}
         ${addressHtml}
         ${coordsHtml}
         ${timeHtml}
