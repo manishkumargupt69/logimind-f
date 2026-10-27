@@ -85,6 +85,9 @@
             <p-button *ngIf="isSegmentActionVisible(segment, 'DEPARTURE', rowIndex)" size="small" icon="pi pi-send"
               [label]="t('buttons.departure', 'Departure')" [disabled]="loadingTrip() || loading()" (onClick)="openTripExecutionActionDialog(segment, 'DEPARTURE')">
             </p-button>
+            <p-button *ngIf="isSegmentActionVisible(segment, 'SKIP', rowIndex)" size="small" icon="pi pi-forward" severity="warn"
+              [label]="t('buttons.skip', 'Skip')" [disabled]="loadingTrip() || loading()" (onClick)="openTripExecutionActionDialog(segment, 'SKIP')">
+            </p-button>
           </div>
         </td>
       </tr>
