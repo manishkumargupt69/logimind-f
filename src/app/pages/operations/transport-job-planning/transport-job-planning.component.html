@@ -325,7 +325,7 @@
 <!-- Route Planning Actions Template (Map, Reshuffle) -->
 <ng-template #tplRouteActions>
   <button pButton type="button" [pTooltip]="t('buttons.viewMap', 'View Map')" icon="pi pi-map"
-    class="p-button-sm p-button-outlined p-button-secondary flex-shrink-0" [disabled]="!routeSegments.length"
+    class="p-button-sm p-button-outlined p-button-secondary flex-shrink-0" [disabled]="!routeSegments.length && !routeVehicleMarker"
     (click)="onOpenRouteMap()"></button>
   <button pButton type="button" [pTooltip]="t('buttons.reshuffle', 'Reshuffle')" icon="pi pi-refresh"
     class="p-button-sm p-button-outlined p-button-secondary flex-shrink-0"
@@ -706,9 +706,9 @@
 </div>
 
 <!-- Dialogs remain unmodified for business logic -->
-<app-dynamic-map-viewer [(visible)]="routeMapVisible" [title]="t('dialogs.routeMap', 'Route Map')"
+<app-dynamic-map-viewer [(visible)]="routeMapVisible" [title]="routeMapDialogTitle"
   [routeName]="routeSummaryText" [routeKm]="routeKm" [routeEta]="routeEtaLabel" [mode]="'route'"
-  [points]="routeMapPoints" (pointsReordered)="onRouteMapPointsReordered($event)"
+  [points]="routeMapPoints" [vehicleMarker]="routeVehicleMarker" (pointsReordered)="onRouteMapPointsReordered($event)"
   (reorderError)="onRouteReorderError($event)">
 </app-dynamic-map-viewer>
 

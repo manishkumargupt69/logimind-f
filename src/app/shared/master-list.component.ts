@@ -1,6 +1,6 @@
 import { CustomDropdownFilterComponent } from './filters/custom-dropdown-filter.component';
 import { TmsDatePipe } from '@/shared/pipe/tms-date.pipe';
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, effect, inject, OnDestroy, ViewChild, TemplateRef, ElementRef, AfterViewInit, HostListener } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, effect, inject, OnDestroy, ViewChild, TemplateRef, ElementRef, AfterViewInit, HostListener, HostBinding } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -185,7 +185,7 @@ export class HtmlTooltipComponent {
         SortableFilterTableComponent
     ],
     template: `
-        <div class="master-list-shell">
+        <div class="master-list-shell" [style.height]="effectiveShellHeight">
             <!-- Toolbar -->
             <div class="master-list-toolbar">
                 <div #actionsWrapper class="master-list-actions-wrapper" *ngIf="showActionToolbar || approvalHistoryConfig || printConfig">
@@ -497,7 +497,11 @@ export class HtmlTooltipComponent {
             <app-column-settings [visible]="showColumnSettings" [columnSettings]="columnSettings" [tableName]="tableKey" (save)="applyColumnSettings($event)" (close)="onColumnSettingsClose()"> </app-column-settings>
 
             <!-- Grid container -->
-            <div class="master-list-grid">
+            <div
+                class="master-list-grid"
+                [style.height]="effectiveGridHeight"
+                [style.flex]="effectiveGridHeight ? '0 0 ' + effectiveGridHeight : null"
+            >
                 <ag-grid-angular
                     *ngIf="isSettingsLoaded"
                     class="master-list-grid-table"
@@ -1237,6 +1241,56 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     @Input() showGlobalSearch: boolean = true;
     @Input() showExportButtons: boolean = true;
     @Input() showPagination: boolean = true;
+    /**
+     * Dynamic height for app-master-list.
+     * Can be a number (e.g. 500 -> '500px') or string (e.g. '500px', 'calc(100dvh - 12rem)', '100%').
+     * If not provided (null/undefined/empty), keeps the default CSS height:
+     * calc(100dvh - 8.2rem) on desktop / calc(100dvh - 7.4rem) on mobile.
+     */
+    @Input() tableHeight?: string | number | null;
+    @Input() height?: string | number | null;
+    @Input() gridHeight?: string | number | null;
+    @Input() scrollHeight?: string | number | null;
+
+    @HostBinding('style.height')
+    get hostHeight(): string | null {
+        return this.effectiveHeight;
+    }
+
+    get effectiveHeight(): string | null {
+        return this.formatHeight(this.tableHeight ?? this.height);
+    }
+
+    get effectiveGridHeight(): string | null {
+        return this.formatHeight(this.gridHeight ?? this.scrollHeight);
+    }
+
+    get effectiveShellHeight(): string | null {
+        if (this.effectiveHeight) {
+            return this.effectiveHeight;
+        }
+        if (this.effectiveGridHeight) {
+            return 'auto';
+        }
+        return null;
+    }
+
+    private formatHeight(val: string | number | null | undefined): string | null {
+        if (val === undefined || val === null) {
+            return null;
+        }
+        if (typeof val === 'number') {
+            return isNaN(val) ? null : `${val}px`;
+        }
+        const trimmed = String(val).trim();
+        if (!trimmed) {
+            return null;
+        }
+        if (/^\d+(\.\d+)?$/.test(trimmed)) {
+            return `${trimmed}px`;
+        }
+        return trimmed;
+    }
     private baseShowAdd = true;
     private baseShowEdit = true;
     private baseShowDelete = true;
@@ -1804,6 +1858,9 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             this.hasAppliedSavedSettings = true;
         }
         this.tryRestoreListState();
+        if (this.displayedRowData?.length) {
+            this.tryRestoreSelection();
+        }
     }
 
     ngOnInit() {
@@ -1951,6 +2008,12 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     }
 
     ngOnChanges(changes: SimpleChanges) {
+        if ((changes['tableHeight'] || changes['height'] || changes['gridHeight'] || changes['scrollHeight']) && this.gridApi) {
+            setTimeout(() => {
+                (this.gridApi as any)?.checkGridSize?.();
+            }, 0);
+        }
+
         setTimeout(() => {
             this.setupActionsScrollListeners();
             this.updateActionsScrollState();
@@ -2014,7 +2077,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             this.cdr.markForCheck();
         }
 
-        if (changes['rowData'] && !changes['rowData'].firstChange && this.hasRestoredState && !this.isInfiniteScroll) {
+        if (changes['rowData'] && !this.isInfiniteScroll) {
             this.tryRestoreSelection();
         }
 
@@ -2891,24 +2954,37 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
 
         this.emitPayload(this.lastFilterModel);
         this.isRestoringState = false;
+        if (this.displayedRowData?.length) {
+            this.tryRestoreSelection();
+        }
     }
 
     private tryRestoreSelection(): void {
         const saved = this.listStateService.get(this.tableKey);
-        if (!saved?.selectedRow?.id || !this.gridApi) return;
+        const savedSelected = saved?.selectedRow;
+        if (!savedSelected || !this.gridApi) return;
 
-        const savedId = saved.selectedRow.id;
+        const savedId = savedSelected.id;
+        const savedTripNo = savedSelected.tripNumber || savedSelected.tripNo;
+        if (!savedId && !savedTripNo) return;
+
         setTimeout(() => {
             if (!this.gridApi) return;
+            let matched = false;
             this.gridApi.forEachNode((node: any) => {
-                if (node.data?.id === savedId) {
+                const data = node?.data;
+                if (!data) return;
+                const matchesId = savedId && data.id === savedId;
+                const matchesTripNo = savedTripNo && (data.tripNumber === savedTripNo || data.tripNo === savedTripNo);
+                if (!matched && (matchesId || matchesTripNo)) {
                     node.setSelected(true, true);
                     this.selectedRow = node.data;
                     this.gridApi.ensureNodeVisible(node);
                     this.emitSelectionChange();
+                    matched = true;
                 }
             });
-        }, 0);
+        }, 50);
     }
 
     resetSettings() {

@@ -172,6 +172,16 @@
                [disabled]="isDepartureDisabled(currentSeg) || loadingTrip() || loading()"
                (onClick)="openTripExecutionActionDialog(currentSeg, 'DEPARTURE')">
              </p-button>
+             <p-button
+               *ngIf="isSegmentActionVisible(currentSeg, 'SKIP', currentSegmentRowIndex)"
+               size="small"
+               icon="pi pi-forward"
+               severity="warn"
+               [label]="t('buttons.skip', 'Skip')"
+               [pTooltip]="t('tooltips.skip', 'Skip')"
+               [disabled]="loadingTrip() || loading()"
+               (onClick)="openTripExecutionActionDialog(currentSeg, 'SKIP')">
+             </p-button>
 
              <!-- View Mode Toggle (Scan vs CN List) placed after Departure -->
              <p-button
@@ -261,6 +271,8 @@
                     styleClass="p-datatable-sm text-xs"
                     [data]="getGhuObjectsForConsignment(selectedCn, currentSeg)"
                     [columns]="ghuDetailsColumns"
+                    [actionTemplate]="ghuDetailsActionTpl"
+                    [actionHeader]="t('label.actions', 'Actions')"
                     [rowsVisible]="0"
                     [paginator]="false"
                     [download]="showTableExport"
@@ -366,9 +378,10 @@
             [disabled]="loadingTrip() || loading()"
             (onClick)="openTripExecutionActionDialog(currentSeg, 'UNLOAD', getConsignmentNumber(cnItem))">
           </p-button>
-          <button type="button" class="p-button p-component p-button-icon-only p-button-danger p-button-sm w-7 h-7 p-0 shrink-0"
-            [pTooltip]="t('buttons.history', 'History')" (click)="openGhuHistory(null, getConsignmentNumber(cnItem))">
+          <button type="button" class="p-button p-component p-button-danger p-button-sm h-7 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0"
+            [pTooltip]="t('buttons.depsHistory', 'DEPS History')" (click)="openGhuHistory(null, getConsignmentNumber(cnItem))">
             <i class="p-button-icon pi pi-exclamation-triangle text-xs"></i>
+            <span class="text-[11px] font-semibold">({{ getCnDepsCount(cnItem) }})</span>
           </button>
           <button
             *ngIf="isPodButtonVisible(cnItem, currentSeg)"
@@ -377,6 +390,18 @@
             [pTooltip]="isPodSubmittedForCn(cnItem, currentSeg) ? t('buttons.podSubmitted', 'POD Submitted') : t('buttons.uploadPod', 'Upload POD')"
             (click)="openDedicatedPodDialogForCn(cnItem)">
             <i class="p-button-icon pi pi-file-arrow-up text-xs"></i>
+          </button>
+        </div>
+      </ng-template>
+
+      <!-- Action Template for GHU Details in Right Pane -->
+      <ng-template #ghuDetailsActionTpl let-ghuRow>
+        <div class="flex items-center justify-center">
+          <button type="button" class="p-button p-component p-button-danger p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0"
+            [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')"
+            (click)="openDepsDialog(ghuRow.ghuNumber, getSelectedRightPaneCnNumber(), 'Damage')">
+            <i class="p-button-icon pi pi-exclamation-triangle" style="font-size: 0.75rem;"></i>
+            <span class="text-[10px] font-semibold">({{ ghuRow.depsCount !== undefined ? ghuRow.depsCount : getGhuSerialDepsCount(ghuRow.ghuNumber, getSelectedRightPaneCnNumber()) }})</span>
           </button>
         </div>
       </ng-template>
@@ -497,9 +522,10 @@
           <ng-template #scannedCheckboxTpl let-row>
             <div class="flex items-center gap-1.5 w-auto py-0.5">
               <p-checkbox [binary]="true" [ngModel]="selectedScannedGhus().has(row.ghuNumber)" (onChange)="toggleScannedGhu(row.ghuNumber, $event.checked)" [disabled]="!hasArrivedAtSegment() || isCnSaved(row.cnNumber, ghuViewMode())"></p-checkbox>
-              <button type="button" class="p-button p-component p-button-icon-only p-button-danger p-button-sm h-6 w-6 shrink-0"
+              <button type="button" class="p-button p-component p-button-danger p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0"
                 [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" [disabled]="!hasArrivedAtSegment()" (click)="openDepsDialog(row.ghuNumber, row.cnNumber, 'Damage')">
                 <i class="p-button-icon pi pi-exclamation-triangle" style="font-size: 0.75rem;"></i>
+                <span class="text-[10px] font-semibold">({{ getGhuSerialDepsCount(row.ghuNumber, row.cnNumber) }})</span>
               </button>
             </div>
           </ng-template>
@@ -714,9 +740,10 @@
                 </td>
                 <td class="p-2 text-center">
                   <div class="flex justify-center gap-1">
-                    <button type="button" class="p-button p-component p-button-icon-only p-button-danger p-button-sm"
+                    <button type="button" class="p-button p-component p-button-danger p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0"
                       [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" (click)="openDepsDialog(g.ghuNumber, g.cnNumber, 'Damage')">
-                      <i class="p-button-icon pi pi-exclamation-triangle"></i>
+                      <i class="p-button-icon pi pi-exclamation-triangle text-xs"></i>
+                      <span class="text-[10px] font-semibold">({{ getGhuSerialDepsCount(g.ghuNumber, g.cnNumber) }})</span>
                     </button>
                   </div>
                 </td>
@@ -873,9 +900,10 @@
               </td>
               <td class="p-2 text-center">
                 <div class="flex justify-center gap-1">
-                  <button type="button" class="p-button p-component p-button-icon-only p-button-danger p-button-sm"
+                  <button type="button" class="p-button p-component p-button-danger p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0"
                     [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" (click)="openDepsDialog(ghu, currentGhuCnNumber(), 'Damage')">
-                    <i class="p-button-icon pi pi-exclamation-triangle"></i>
+                    <i class="p-button-icon pi pi-exclamation-triangle text-xs"></i>
+                    <span class="text-[10px] font-semibold">({{ getGhuSerialDepsCount(ghu, currentGhuCnNumber()) }})</span>
                   </button>
                 </div>
               </td>
@@ -930,7 +958,7 @@
       <p-button type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" styleClass="p-button-text"
         [disabled]="loading()" (onClick)="closeTripExecutionActionDialog()">
       </p-button>
-      <p-button type="submit" [label]="currentAction() === 'LOAD' ? t('buttons.load', 'Load') : (currentAction() === 'UNLOAD' ? t('buttons.unload', 'Unload') : t('buttons.save', 'Save'))" icon="pi pi-check" [loading]="loading()"
+      <p-button type="submit" [label]="currentAction() === 'LOAD' ? t('buttons.load', 'Load') : (currentAction() === 'UNLOAD' ? t('buttons.unload', 'Unload') : (currentAction() === 'SKIP' ? t('buttons.skip', 'Skip') : t('buttons.save', 'Save')))" icon="pi pi-check" [loading]="loading()"
         (onClick)="submitTripExecutionAction()">
       </p-button>
     </div>
@@ -957,9 +985,10 @@
           <span class="text-sm font-medium">{{ ghu }}</span>
         </div>
         <div class="flex gap-1">
-          <button type="button" class="p-button p-component p-button-icon-only p-button-danger p-button-sm"
+          <button type="button" class="p-button p-component p-button-danger p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0"
             [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" (click)="openDepsDialog(ghu, currentGhuCnNumber(), 'Damage')">
-            <i class="p-button-icon pi pi-exclamation-triangle"></i>
+            <i class="p-button-icon pi pi-exclamation-triangle text-xs"></i>
+            <span class="text-[10px] font-semibold">({{ getGhuSerialDepsCount(ghu, currentGhuCnNumber()) }})</span>
           </button>
         </div>
       </div>

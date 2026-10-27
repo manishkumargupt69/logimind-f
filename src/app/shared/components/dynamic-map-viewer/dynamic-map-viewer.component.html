@@ -65,7 +65,7 @@
       <div #mapContainer class="dynamic-map-canvas"></div>
       <!-- Floating Vehicle Indicator -->
       <div
-        *ngIf="vehicleMarker"
+        *ngIf="vehicleMarker && hasValidVehicleMarker"
         class="dynamic-map-vehicle-floating-card"
         (click)="focusVehicle()"
         title="Click to locate vehicle on map">
