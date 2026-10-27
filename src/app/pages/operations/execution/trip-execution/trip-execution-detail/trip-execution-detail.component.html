@@ -378,7 +378,8 @@
             [disabled]="loadingTrip() || loading()"
             (onClick)="openTripExecutionActionDialog(currentSeg, 'UNLOAD', getConsignmentNumber(cnItem))">
           </p-button>
-          <button type="button" class="p-button p-component p-button-danger p-button-sm h-7 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0"
+          <button type="button"
+            [class]="getCnDepsCount(cnItem) > 0 ? 'p-button p-component p-button-danger p-button-sm h-7 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0' : 'p-button p-component p-button-success p-button-sm h-7 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0'"
             [pTooltip]="t('buttons.depsHistory', 'DEPS History')" (click)="openGhuHistory(null, getConsignmentNumber(cnItem))">
             <i class="p-button-icon pi pi-exclamation-triangle text-xs"></i>
             <span class="text-[11px] font-semibold">({{ getCnDepsCount(cnItem) }})</span>
@@ -397,11 +398,12 @@
       <!-- Action Template for GHU Details in Right Pane -->
       <ng-template #ghuDetailsActionTpl let-ghuRow>
         <div class="flex items-center justify-center">
-          <button type="button" class="p-button p-component p-button-danger p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0"
+          <button type="button"
+            [class]="getGhuSerialDepsCount(ghuRow.ghuNumber, getSelectedRightPaneCnNumber(), ghuRow.depsCount) > 0 ? 'p-button p-component p-button-danger p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0' : 'p-button p-component p-button-success p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0'"
             [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')"
             (click)="openDepsDialog(ghuRow.ghuNumber, getSelectedRightPaneCnNumber(), 'Damage')">
             <i class="p-button-icon pi pi-exclamation-triangle" style="font-size: 0.75rem;"></i>
-            <span class="text-[10px] font-semibold">({{ ghuRow.depsCount !== undefined ? ghuRow.depsCount : getGhuSerialDepsCount(ghuRow.ghuNumber, getSelectedRightPaneCnNumber()) }})</span>
+            <span class="text-[10px] font-semibold">({{ getGhuSerialDepsCount(ghuRow.ghuNumber, getSelectedRightPaneCnNumber(), ghuRow.depsCount) }})</span>
           </button>
         </div>
       </ng-template>
@@ -522,7 +524,8 @@
           <ng-template #scannedCheckboxTpl let-row>
             <div class="flex items-center gap-1.5 w-auto py-0.5">
               <p-checkbox [binary]="true" [ngModel]="selectedScannedGhus().has(row.ghuNumber)" (onChange)="toggleScannedGhu(row.ghuNumber, $event.checked)" [disabled]="!hasArrivedAtSegment() || isCnSaved(row.cnNumber, ghuViewMode())"></p-checkbox>
-              <button type="button" class="p-button p-component p-button-danger p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0"
+              <button type="button"
+                [class]="getGhuSerialDepsCount(row.ghuNumber, row.cnNumber) > 0 ? 'p-button p-component p-button-danger p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0' : 'p-button p-component p-button-success p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0'"
                 [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" [disabled]="!hasArrivedAtSegment()" (click)="openDepsDialog(row.ghuNumber, row.cnNumber, 'Damage')">
                 <i class="p-button-icon pi pi-exclamation-triangle" style="font-size: 0.75rem;"></i>
                 <span class="text-[10px] font-semibold">({{ getGhuSerialDepsCount(row.ghuNumber, row.cnNumber) }})</span>
@@ -740,7 +743,8 @@
                 </td>
                 <td class="p-2 text-center">
                   <div class="flex justify-center gap-1">
-                    <button type="button" class="p-button p-component p-button-danger p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0"
+                    <button type="button"
+                      [class]="getGhuSerialDepsCount(g.ghuNumber, g.cnNumber) > 0 ? 'p-button p-component p-button-danger p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0' : 'p-button p-component p-button-success p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0'"
                       [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" (click)="openDepsDialog(g.ghuNumber, g.cnNumber, 'Damage')">
                       <i class="p-button-icon pi pi-exclamation-triangle text-xs"></i>
                       <span class="text-[10px] font-semibold">({{ getGhuSerialDepsCount(g.ghuNumber, g.cnNumber) }})</span>
@@ -900,7 +904,8 @@
               </td>
               <td class="p-2 text-center">
                 <div class="flex justify-center gap-1">
-                  <button type="button" class="p-button p-component p-button-danger p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0"
+                  <button type="button"
+                    [class]="getGhuSerialDepsCount(ghu, currentGhuCnNumber()) > 0 ? 'p-button p-component p-button-danger p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0' : 'p-button p-component p-button-success p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0'"
                     [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" (click)="openDepsDialog(ghu, currentGhuCnNumber(), 'Damage')">
                     <i class="p-button-icon pi pi-exclamation-triangle text-xs"></i>
                     <span class="text-[10px] font-semibold">({{ getGhuSerialDepsCount(ghu, currentGhuCnNumber()) }})</span>
@@ -985,7 +990,8 @@
           <span class="text-sm font-medium">{{ ghu }}</span>
         </div>
         <div class="flex gap-1">
-          <button type="button" class="p-button p-component p-button-danger p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0"
+          <button type="button"
+            [class]="getGhuSerialDepsCount(ghu, currentGhuCnNumber()) > 0 ? 'p-button p-component p-button-danger p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0' : 'p-button p-component p-button-success p-button-sm h-6 px-1.5 py-0 inline-flex items-center justify-center gap-0.5 shrink-0'"
             [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" (click)="openDepsDialog(ghu, currentGhuCnNumber(), 'Damage')">
             <i class="p-button-icon pi pi-exclamation-triangle text-xs"></i>
             <span class="text-[10px] font-semibold">({{ getGhuSerialDepsCount(ghu, currentGhuCnNumber()) }})</span>

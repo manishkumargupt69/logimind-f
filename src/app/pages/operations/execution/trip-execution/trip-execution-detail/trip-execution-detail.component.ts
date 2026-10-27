@@ -3955,7 +3955,10 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     return 0;
   }
 
-  getGhuSerialDepsCount(serialNo: string | null | undefined, cnNumber?: string | null): number {
+  getGhuSerialDepsCount(serialNo: string | null | undefined, cnNumber?: string | null, explicitCount?: number | null): number {
+    if (typeof explicitCount === 'number') {
+      return explicitCount;
+    }
     if (!serialNo || serialNo === '-') return 0;
     const cleanSerial = String(serialNo).trim().toLowerCase();
     const cleanCn = cnNumber ? String(cnNumber).trim().toLowerCase() : null;
