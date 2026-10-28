@@ -10,7 +10,7 @@ import { TagModule } from 'primeng/tag';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { DynamicMapViewerComponent, DynamicMapPoint } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
+import { DynamicMapViewerComponent, DynamicMapPoint, DynamicMapVehicleMarker } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
 import { TooltipModule } from 'primeng/tooltip';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
@@ -90,6 +90,7 @@ export class TripTranshipmentComponent implements OnDestroy {
 
   routeMapVisible = false;
   routeMapPoints: DynamicMapPoint[] = [];
+  routeVehicleMarker: DynamicMapVehicleMarker | null = null;
   isRouteLoading = false;
   waypointRequestId = 0;
 
@@ -204,6 +205,7 @@ export class TripTranshipmentComponent implements OnDestroy {
     this.selectedShiftedGhus = [];
     this.toLocation = toLocation || null;
     this.selectedDriverData = null;
+    this.routeVehicleMarker = null;
     
     this.updateMaxDate();
     
@@ -344,7 +346,7 @@ export class TripTranshipmentComponent implements OnDestroy {
   }
 
   onOpenRouteMap(): void {
-    if (!this.displayRouteSegments || !this.displayRouteSegments.length) {
+    if ((!this.displayRouteSegments || !this.displayRouteSegments.length) && !this.routeVehicleMarker) {
       this.utilityService.showWarn(this.t('errorMessages.noRouteLocationsForMap', 'No route locations available to show on map.'), this.t('buttons.close', 'Close'));
       return;
     }
@@ -354,7 +356,7 @@ export class TripTranshipmentComponent implements OnDestroy {
   }
 
   private updateRouteMapPoints(): void {
-    this.routeMapPoints = this.displayRouteSegments.map((segment, index) => ({
+    this.routeMapPoints = (this.displayRouteSegments || []).map((segment, index) => ({
       id: segment.location || segment.segmentName || `segment-${index}`,
       location: segment.location || segment.segmentName,
       lat: Number(segment.lat || 0),
@@ -610,6 +612,7 @@ export class TripTranshipmentComponent implements OnDestroy {
     // Reset vehicle and driver selection
     this.form.patchValue({ vehicleId: null, driverId: null });
     this.selectedDriverData = null;
+    this.routeVehicleMarker = null;
   }
 
   onOwnershipClear() {
@@ -620,20 +623,150 @@ export class TripTranshipmentComponent implements OnDestroy {
     };
     this.form.patchValue({ vehicleId: null, driverId: null });
     this.selectedDriverData = null;
+    this.routeVehicleMarker = null;
   }
 
-  onVehicleSelect(vehicleData: any) {
-    if (vehicleData && vehicleData.driverId) {
-      // Assuming vehicleData returns driver object or ID. 
-      // If driver details are populated on vehicle:
+  onVehicleSelect(vehicleData: any): void {
+    if (!vehicleData) {
+      this.onVehicleClear();
+      return;
+    }
+
+    this.routeVehicleMarker = this.extractVehicleMarker(vehicleData);
+    if (!this.routeVehicleMarker) {
+      const vehId = vehicleData?.vehicleId || vehicleData?.id || vehicleData?.vehicle?.id;
+      if (vehId) {
+        this.fetchVehicleGPS(vehId);
+      }
+    }
+
+    if (vehicleData.driverId) {
       this.selectedDriverData = vehicleData.driverDetails || { id: vehicleData.driverId, name: vehicleData.driverName };
       this.form.patchValue({ driverId: vehicleData.driverId });
     } else {
       this.selectedDriverData = null;
       this.form.patchValue({ driverId: null });
     }
+    this.cdr.markForCheck();
   }
 
+  onVehicleClear(): void {
+    this.routeVehicleMarker = null;
+    this.selectedDriverData = null;
+    this.form.patchValue({ vehicleId: null, driverId: null });
+    this.cdr.markForCheck();
+  }
+
+  private extractVehicleMarker(rawVehicle: any): DynamicMapVehicleMarker | null {
+    if (!rawVehicle) {
+      return null;
+    }
+    const vehicleObj = rawVehicle.data || rawVehicle;
+    const innerVehicle = vehicleObj.vehicle || vehicleObj;
+
+    const gpsStatusRaw =
+      innerVehicle?.currentGPSStatus ||
+      vehicleObj?.currentGPSStatus ||
+      rawVehicle?.currentGPSStatus;
+
+    const gpsStatus = Array.isArray(gpsStatusRaw)
+      ? (gpsStatusRaw.length > 0 ? gpsStatusRaw[0] : null)
+      : (gpsStatusRaw || null);
+
+    const lat = Number(
+      gpsStatus?.lat ??
+      gpsStatus?.latitude ??
+      innerVehicle?.lat ??
+      innerVehicle?.latitude ??
+      vehicleObj?.lat ??
+      vehicleObj?.latitude ??
+      0
+    );
+
+    const lng = Number(
+      gpsStatus?.lng ??
+      gpsStatus?.long ??
+      gpsStatus?.longitude ??
+      innerVehicle?.lng ??
+      innerVehicle?.long ??
+      innerVehicle?.longitude ??
+      vehicleObj?.lng ??
+      vehicleObj?.long ??
+      vehicleObj?.longitude ??
+      0
+    );
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+      return null;
+    }
+
+    const vehicleNumber =
+      gpsStatus?.vehicleNumber ||
+      innerVehicle?.vehicleNumber ||
+      vehicleObj?.vehicleNumber ||
+      rawVehicle?.vehicleNumber ||
+      '';
+
+    const rawAddress =
+      gpsStatus?.address ||
+      innerVehicle?.address ||
+      vehicleObj?.address ||
+      '';
+    const address = rawAddress ? (rawAddress.includes('_') ? rawAddress.replace(/_/g, ' ') : rawAddress) : '';
+
+    const time =
+      gpsStatus?.trackingTime ||
+      gpsStatus?.time ||
+      gpsStatus?.updatedAt ||
+      innerVehicle?.trackingTime ||
+      innerVehicle?.gpsLastLocationTime ||
+      '';
+
+    const driverName =
+      gpsStatus?.driverName ||
+      innerVehicle?.driverName ||
+      innerVehicle?.drivers?.[0]?.nameCode ||
+      vehicleObj?.driver?.nameCode ||
+      '';
+
+    const driverMobile =
+      gpsStatus?.driverContact ||
+      gpsStatus?.driverMobile ||
+      innerVehicle?.driverContact ||
+      innerVehicle?.driverMobile ||
+      '';
+
+    const speed = gpsStatus?.speed != null ? Number(gpsStatus.speed) : undefined;
+
+    return {
+      lat,
+      lng,
+      vehicleNumber,
+      address,
+      time,
+      driverName,
+      driverMobile,
+      speed
+    };
+  }
+
+  private fetchVehicleGPS(vehicleId: string): void {
+    if (!vehicleId) return;
+    this.transhipmentService.getVehicleDetails(vehicleId).subscribe({
+      next: (res: any) => {
+        const vehicles = res?.data?.data || res?.data || [];
+        const veh = Array.isArray(vehicles) ? vehicles[0] : vehicles;
+        if (veh) {
+          const marker = this.extractVehicleMarker(veh);
+          if (marker) {
+            this.routeVehicleMarker = marker;
+            this.cdr.markForCheck();
+          }
+        }
+      },
+      error: () => {}
+    });
+  }
   moveToShifted() {
     if (!this.selectedBalanceGhus.length) return;
     this.shiftedGhus = [...this.shiftedGhus, ...this.selectedBalanceGhus];

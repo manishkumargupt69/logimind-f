@@ -96,6 +96,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "viewOnMap": "View on Map",
         "viewDepsHistory": "View GHU & DEPS Incident History",
         "viewGhuHistory": "View DEPS history for this item",
         "trackBooking": "Track Booking",
@@ -278,6 +279,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "scanner": "Scanner"
     },
     "dialogs": {
+        "mapView": "Map View",
         "transportRateChartExcelPreview": "Transport Rate Chart — Excel Import Preview",
         "ntRateChartExcelPreview": "Non-Transport Rate Chart — Excel Import Preview",
         "blockStationary": "Block Stationary",
@@ -516,6 +518,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tabVisibilityRules": "Tab Visibility Rules"
     },
     "buttons": {
+        "viewMap": "View Map",
         "unused": "Unused",
         "used": "Used",
         "stationaryLeaf": "Stationary Leaf",
@@ -3260,6 +3263,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "noRouteLocationsForMap": "No route locations available to show on map.",
         "ghuNumberRequired": "GHU Number is required to save DEPS case.",
         "selectSingleStationary": "Please select exactly one stationary.",
         "failedToLoadStationaryLeaves": "Failed to load stationary leaves.",
