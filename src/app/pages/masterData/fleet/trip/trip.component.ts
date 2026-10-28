@@ -420,7 +420,7 @@ export class TripComponent implements OnInit, OnDestroy {
         });
       } else {
         const saved = this.listStateService.get('TRIP');
-        if (saved?.searchString) {
+        if (!this.targetTripNumber && saved?.searchString) {
           this.targetTripNumber = saved.searchString.trim();
           this.lastPayload = {
             ...this.lastPayload,
@@ -1659,11 +1659,56 @@ export class TripComponent implements OnInit, OnDestroy {
       }
     }
   }
+  clearUrlQueryParams(): void {
+    const currentParams = this.route.snapshot.queryParams;
+    if (
+      currentParams['tripNumber'] ||
+      currentParams['search'] ||
+      currentParams['tripId'] ||
+      currentParams['id']
+    ) {
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: {
+          tripNumber: null,
+          search: null,
+          tripId: null,
+          id: null
+        },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      });
+    }
+  }
+
   onTablePayload(payload: any): void {
     this.lastPayload = { ...this.lastPayload, ...payload };
     if (payload?.search !== undefined) {
       this.targetTripNumber = payload.search || '';
+      if (!this.targetTripNumber) {
+        this.targetTripId = '';
+        this.clearUrlQueryParams();
+        this.listStateService.clear('TRIP');
+      }
     }
+    if (!payload?.search && (!payload?.filters || Object.keys(payload.filters).length === 0)) {
+      this.clearUrlQueryParams();
+    }
+    this.getData(this.lastPayload);
+  }
+
+  onClearFilters(): void {
+    this.targetTripNumber = '';
+    this.targetTripId = '';
+    this.selectedRow = null;
+    this.lastPayload = {
+      ...this.lastPayload,
+      search: '',
+      filters: {},
+      page: 1
+    };
+    this.clearUrlQueryParams();
+    this.listStateService.clear('TRIP');
     this.getData(this.lastPayload);
   }
 
