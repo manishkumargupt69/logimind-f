@@ -524,6 +524,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   @ViewChild('tripTranshipment') tripTranshipment!: TripTranshipmentComponent;
 
   openTranshipmentDialog(): void {
+    if (this.isTripReachedLastDestination) return;
     if (this.tripId && this.tripTranshipment) {
       this.calculateVehicleBalance();
       const balanceGhus = this.vehicleBalanceItems();
@@ -1502,7 +1503,19 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     if (!this.selectedTrip || this.routeSegments.length === 0) return false;
     const total = this.routeSegments.length;
     const lastSeg = this.routeSegments[total - 1];
-    return this.isSegmentCompleted(lastSeg, total - 1, total);
+    if (!lastSeg) return false;
+
+    const events: any[] = lastSeg.operationEvents || lastSeg.events || [];
+    const hasArrived = !!lastSeg.vehicleArrivedAt ||
+      events.some((e: any) => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL') ||
+      lastSeg.lastEventType === 'ARRIVE' ||
+      lastSeg.lastEventType === 'ARRIVAL';
+
+    const hasDeparted = !!lastSeg.vehicleDepartedAt ||
+      events.some((e: any) => e.eventType === 'DEPARTURE') ||
+      lastSeg.lastEventType === 'DEPARTURE';
+
+    return hasArrived || hasDeparted || this.isSegmentCompleted(lastSeg, total - 1, total);
   }
 
   get routeSegments(): TripRouteSegment[] {

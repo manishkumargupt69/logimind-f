@@ -3263,6 +3263,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "balanceShiftedGhuCountMismatch": "Balance GHU and Shifted GHU count should be equal.",
         "noRouteLocationsForMap": "No route locations available to show on map.",
         "ghuNumberRequired": "GHU Number is required to save DEPS case.",
         "selectSingleStationary": "Please select exactly one stationary.",

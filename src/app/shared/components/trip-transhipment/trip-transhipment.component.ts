@@ -78,6 +78,7 @@ export class TripTranshipmentComponent implements OnDestroy {
   
   balanceGhus: any[] = [];
   shiftedGhus: any[] = [];
+  totalBalanceGhuCount: number = 0;
   selectedBalanceGhus: any[] = [];
   selectedShiftedGhus: any[] = [];
   toLocation: string | null = null;
@@ -201,6 +202,7 @@ export class TripTranshipmentComponent implements OnDestroy {
       };
     });
     this.shiftedGhus = [];
+    this.totalBalanceGhuCount = this.balanceGhus.length;
     this.selectedBalanceGhus = [];
     this.selectedShiftedGhus = [];
     this.toLocation = toLocation || null;
@@ -795,6 +797,7 @@ export class TripTranshipmentComponent implements OnDestroy {
     if (!this.shiftedGhus.length) return;
     this.balanceGhus = [...this.balanceGhus, ...this.shiftedGhus];
     this.shiftedGhus = [];
+    this.totalBalanceGhuCount = this.balanceGhus.length;
     this.selectedShiftedGhus = [];
     this.updateHeaderCheckboxes();
   }
@@ -890,8 +893,14 @@ export class TripTranshipmentComponent implements OnDestroy {
       return;
     }
 
-    if (this.balanceGhus.length > 0 && this.shiftedGhus.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.noShiftedGhus', 'Please move at least one GHU to Shifted GHUs.'));
+    const totalBalanceCount = this.totalBalanceGhuCount ?? (this.balanceGhus.length + this.shiftedGhus.length);
+    if (this.shiftedGhus.length !== totalBalanceCount || this.balanceGhus.length > 0) {
+      this.utilityService.showError(
+        this.t(
+          'errorMessages.balanceShiftedGhuCountMismatch',
+          'Balance GHU and Shifted GHU count should be equal.'
+        )
+      );
       return;
     }
 
