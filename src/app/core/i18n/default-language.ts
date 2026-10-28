@@ -1345,6 +1345,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectTripPlannedStartDate": "Select Trip Planned Start Date"
     },
     "label": {
+        "transhipment": "Transhipment",
         "ghuDeps": "GHU & DEPS History",
         "cargoIntact": "Cargo Intact",
         "filterByGhu": "Filter Incidents by GHU Unit",
@@ -3278,6 +3279,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectRowToResubmit": "Please select a row to resubmit.",
         "failedToLoadNextPage": "Failed to load next page records.",
         "transhipmentError": "Error submitting trip transhipment.",
+        "tripTranshippedNoAction": "This location has been transhipped. No further actions allowed.",
+        "tripAlreadyTranshipped": "This trip has already undergone transhipment.",
         "tripIdMissing": "Trip ID is missing.",
         "fromCityRequired": "From City is required.",
         "toCityRequired": "To City is required.",
@@ -4012,6 +4015,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "source": "Source"
     },
     "info": {
+        "transhippedTripClosed": "Trip transhipped - marked as complete",
         "loadingStationaryLeaves": "Loading stationary leaves...",
         "cnsAddedToTripSuccess": "Consignment Notes added to trip successfully.",
         "cnsLoadedToTripSuccess": "Consignment Notes loaded to trip successfully.",
