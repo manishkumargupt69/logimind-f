@@ -156,6 +156,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
   // DEPS Dialog State
   showDepsDialog = signal<boolean>(false);
   selectedGhuForDamage = signal<string>('');
+  isGhuFieldDisabled = signal<boolean>(true);
   selectedCnForDamage = signal<string>('');
   selectedCnIdForDamage = signal<string>('');
   depsType = signal<'Damage' | 'Pilferage'>('Damage');
@@ -870,20 +871,30 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     });
   }
 
+  isGhuNumberBlank(ghu?: string | null): boolean {
+    if (ghu === null || ghu === undefined) return true;
+    const trimmed = String(ghu).trim();
+    return trimmed === '' || trimmed === '-' || trimmed.toLowerCase() === 'unknown' || trimmed.toLowerCase() === 'null';
+  }
+
   // --- DEPS Case Implementation (Same as Trip Execution) ---
   openDepsDialog(row: HubConsignmentRow, event?: Event): void {
     if (event) {
       event.stopPropagation();
     }
     this.updateMaxDate();
-    this.selectedGhuForDamage.set(row.ghuNumber || row.packageNumber || '');
+    const rawGhu = row.ghuNumber || row.packageNumber || '';
+    const isBlank = this.isGhuNumberBlank(rawGhu);
+    const cleanGhu = isBlank ? '' : String(rawGhu).trim();
+    this.selectedGhuForDamage.set(cleanGhu);
+    this.isGhuFieldDisabled.set(!isBlank);
     this.selectedCnForDamage.set(row.docNumber || '');
     this.selectedCnIdForDamage.set(row.cnId || row.id || '');
     this.depsType.set('Damage');
     this.depsRemarkReset();
     this.depsImages.set([]);
     this.showDepsDialog.set(true);
-    this.fetchGhuDepsHistory(this.selectedGhuForDamage(), this.selectedCnIdForDamage());
+    this.fetchGhuDepsHistory(cleanGhu || null, this.selectedCnIdForDamage());
     this.cdr.markForCheck();
   }
 
@@ -928,6 +939,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.selectedCnForDamage.set('');
     this.selectedCnIdForDamage.set('');
     this.depsImages.set([]);
+    this.isGhuFieldDisabled.set(true);
     this.depsRemarkReset();
     this.cdr.markForCheck();
   }
@@ -985,10 +997,16 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
   confirmDepsSubmit(): void {
     const cnNumber = this.selectedCnForDamage();
-    const ghu = this.selectedGhuForDamage();
+    const ghu = this.selectedGhuForDamage()?.trim();
     const type = this.depsType();
 
-    if (!cnNumber || !ghu) return;
+    if (this.isGhuNumberBlank(ghu)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.ghuNumberRequired', 'GHU Number is required to save DEPS case.')
+      );
+      return;
+    }
+    if (!cnNumber) return;
 
     if (
       !this.damageDialogData.damageRemark ||
