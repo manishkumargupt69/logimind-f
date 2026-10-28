@@ -130,11 +130,12 @@ export class TripTranshipmentComponent implements OnDestroy {
       vehicleStatus:{codeValue: { in: ['DNA', 'Available'] }}
     },
     select:{
-      id: 1,
-      vehicleNumber: 1,
-      driverId: 1,
-      driverName: 1,
-      ownershipType: 1
+      id: true,
+      vehicleNumber: true,
+      driverId: true,
+      driverName: true,
+      ownershipType: true,
+      currentGPSStatus: true
     },
     sortBy: 'vehicleNumber',
     sortOrder: 'asc'
