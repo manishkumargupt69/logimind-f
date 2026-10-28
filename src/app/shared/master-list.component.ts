@@ -1494,7 +1494,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         }
     }
 
-    searchString: string = '';
+    @Input() searchString: string = '';
     selectedRow: any = null;
 
     private _enableAddRfq = true;
@@ -2008,6 +2008,9 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     }
 
     ngOnChanges(changes: SimpleChanges) {
+        if (changes['searchString']) {
+            this.searchString = changes['searchString'].currentValue ?? '';
+        }
         if ((changes['tableHeight'] || changes['height'] || changes['gridHeight'] || changes['scrollHeight']) && this.gridApi) {
             setTimeout(() => {
                 (this.gridApi as any)?.checkGridSize?.();
@@ -2927,7 +2930,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         if (!saved) return;
 
         this.isRestoringState = true;
-        this.searchString = saved.searchString ?? '';
+        this.searchString = this.searchString || (saved.searchString ?? '');
         this.page = saved.page ?? 1;
         this.sortModel = saved.sortModel ?? null;
         this.lastFilterModel = saved.filterModel ?? {};
