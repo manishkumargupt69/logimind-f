@@ -83,11 +83,6 @@
     </div>
   </div>
 
-  <!-- Loading State -->
-  <div *ngIf="loadingTrip()" class="flex justify-center p-8 text-gray-500 flex-1">
-    <i class="pi pi-spin pi-spinner text-2xl mr-2"></i> {{ t('label.loading', 'Loading Trip Execution details...') }}
-  </div>
-
   <!-- Main Layout -->
   <div *ngIf="!loadingTrip()" class="flex-1 min-h-0 flex gap-2 pb-2 overflow-hidden w-full">
     
