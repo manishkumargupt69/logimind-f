@@ -101,6 +101,7 @@ export class VehicleComponent {
         vehicleStatus: { select: { codeValue: true } },
         vehicleType: { select: { vehicleType: true } },
         segment: { select: { codeValue: true } },
+        currentGPSStatus:true,
         fleetTraffic: { select: { fleetTrafficName: true } },
         controllingLocation: { select: { nameCode: true } },
         vendor: { select: { id: true, nameCode: true } },

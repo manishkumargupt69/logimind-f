@@ -36,7 +36,7 @@ import { TripTranshipmentComponent } from '@/shared/components/trip-transhipment
 import { ScannerService } from '@/core/services/scanner.service';
 import { DynamicMapViewerComponent, DynamicMapPoint, DynamicMapVehicleMarker } from '@/shared/components/dynamic-map-viewer/dynamic-map-viewer.component';
 
-type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE';
+type TripExecutionActionType = 'ARRIVE' | 'LOAD' | 'UNLOAD' | 'DEPARTURE' | 'SKIP';
 
 export interface TripExecutionGhuDetail {
   ghuId?: string;
@@ -45,6 +45,7 @@ export interface TripExecutionGhuDetail {
   ghuCode?: string;
   ghuDescription?: string;
   ghuNameCode?: string;
+  depsCount?: number;
   quantity?: number;
   totalPackages?: number | null;
   weight?: number;
@@ -52,11 +53,17 @@ export interface TripExecutionGhuDetail {
   totalVolume?: number;
   serials?: string[];
   labelSerials?: string[];
+  labelSerialDetails?: Array<{
+    id?: string;
+    serialNo?: string;
+    depsCount?: number;
+  }>;
 }
 
 interface TripExecutionConsignmentRecord {
   cnId?: string;
   cnNumber: string;
+  depsCount?: number;
   totalPackages?: number;
   totalWeight?: number;
   totalVolume?: number;
@@ -352,6 +359,11 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   onCnRowClick(row: any) {
     this.selectedCnForRightPane.set(row);
   }
+
+  getSelectedRightPaneCnNumber(): string {
+    const cn = this.selectedCnForRightPane();
+    return cn ? this.getConsignmentNumber(cn) : '';
+  }
   isScanningActive = signal<boolean>(false);
   scannerStatus = signal<'Stopped' | 'Ready' | 'Processing'>('Stopped');
   isScannerAttached = signal<boolean>(false);
@@ -382,7 +394,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   ];
 
   ghuScannedColumns: SortableFilterColumn[] = [
-    { key: 'checkbox', type: 'checkbox', showHeaderCheckbox: true, header: '', width: '1%', minWidth: '56px', maxWidth: '68px', align: 'left', sortable: false, filterable: false },
+    { key: 'checkbox', type: 'checkbox', showHeaderCheckbox: true, header: '', width: '1%', minWidth: '72px', maxWidth: '88px', align: 'left', sortable: false, filterable: false },
     { key: 'ghuNameCode', header: 'GHU Name', width: 'auto' },
     { key: 'ghuNumber', header: 'GHU #', width: '1%', minWidth: '70px' },
     { key: 'cnNumber', header: 'CN Number', width: '1%', minWidth: '100px' }
@@ -500,6 +512,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   selectedGhuForDamage = signal<string>('');
   selectedCnForDamage = signal<string>('');
   isMarkingDamage = signal<boolean>(false);
+  isGhuFieldDisabled = signal<boolean>(true);
   damageDialogData: { damageRemark: string; damageType: string; damageSeverity: string; incidentDateTime?: Date | null } = {
     damageRemark: '',
     damageType: 'Package',
@@ -511,6 +524,14 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   @ViewChild('tripTranshipment') tripTranshipment!: TripTranshipmentComponent;
 
   openTranshipmentDialog(): void {
+    if (this.isTripReachedLastDestination || this.isTripTranshipped) {
+      if (this.isTripTranshipped) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.tripAlreadyTranshipped', 'This trip has already undergone transhipment.')
+        );
+      }
+      return;
+    }
     if (this.tripId && this.tripTranshipment) {
       this.calculateVehicleBalance();
       const balanceGhus = this.vehicleBalanceItems();
@@ -546,16 +567,248 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         }
       }
 
+      const activeSeg = remainingRouteSegments[0] || this.selectedSegment();
+      this.localTranshipmentSegmentId = activeSeg ? this.getRouteSegmentId(activeSeg) : null;
+
       this.tripTranshipment.open(this.tripId, this.selectedTrip?.tripNumber, balanceGhus, toLocation || undefined, toCityId, currentTravelledDistance, remainingRouteSegments);
     } else {
       this.utilityService.showWarn(this.t('errorMessages.tripNotLoaded', 'Trip is not loaded yet.'));
     }
   }
 
+  transhipmentCompletedLocally = false;
+  localTranshipmentSegmentId: string | null = null;
+
   onTranshipmentComplete(data: any): void {
+    this.transhipmentCompletedLocally = true;
+    if (!this.localTranshipmentSegmentId) {
+      const current = this.routeSegments.find(s => {
+        const events: any[] = s.operationEvents || s.events || [];
+        return !s.vehicleDepartedAt && !events.some((e: any) => e.eventType === 'DEPARTURE');
+      });
+      const activeSeg = current || this.selectedSegment();
+      this.localTranshipmentSegmentId = activeSeg ? this.getRouteSegmentId(activeSeg) : null;
+    }
+
+    this.applyTranshipmentStateToSegments();
+    this.buildLocationOptions();
+    this.cdr.markForCheck();
+
+    const newTripNumber =
+      data?.data?.transhipmentTrip?.tripNumber ||
+      data?.transhipmentTrip?.tripNumber ||
+      data?.data?.tripNumber ||
+      data?.tripNumber ||
+      '';
+
+    if (newTripNumber) {
+      this.router.navigate(['/masterData/fleet/trip'], {
+        queryParams: {
+          moduleName: 'Trip',
+          componentName: 'Planning',
+          tripNumber: newTripNumber,
+          search: newTripNumber
+        }
+      });
+      return;
+    }
+
     if (this.tripId) {
       this.fetchTripDetails(this.tripId);
     }
+  }
+
+  isTranshipmentString(val: any): boolean {
+    if (!val) return false;
+    const str = String(val).trim().toUpperCase();
+    return str === 'TRANSHIPMENT' || str === 'TRIP TRANSHIPMENT' || str.includes('TRANSHIPMENT');
+  }
+
+  isTranshipmentDirect(seg: TripRouteSegment | null | undefined): boolean {
+    if (!seg) return false;
+    if (this.isTranshipmentString(seg.lastEventType)) return true;
+    const events: any[] = seg.operationEvents || seg.events || [];
+    return events.some((e: any) =>
+      this.isTranshipmentString(e?.eventType) ||
+      this.isTranshipmentString(e?.subEventType) ||
+      this.isTranshipmentString(e?.eventCode) ||
+      this.isTranshipmentString(e?.eventName) ||
+      this.isTranshipmentString(e?.event?.nameCode) ||
+      this.isTranshipmentString(e?.subEvent?.nameCode) ||
+      this.isTranshipmentString(e?.subEventName)
+    );
+  }
+
+  private hasTranshipmentIndicator(): boolean {
+    if (this.transhipmentCompletedLocally) return true;
+    if (this.selectedTrip?.isTranshipped) return true;
+    if (this.selectedTrip?.transhipmentTrip) return true;
+    if (this.selectedTrip?.transhipmentReason) return true;
+    if (Array.isArray(this.selectedTrip?.transhipments) && this.selectedTrip.transhipments.length > 0) return true;
+    if (Array.isArray(this.selectedTrip?.tripTranshipments) && this.selectedTrip.tripTranshipments.length > 0) return true;
+    if (this.isTranshipmentString(this.selectedTrip?.remarks)) return true;
+
+    const statusVal = (
+      this.selectedTrip?.status?.codeValue ||
+      this.selectedTrip?.status?.nameCode ||
+      this.selectedTrip?.status?.name ||
+      this.selectedTrip?.tripStatus ||
+      this.selectedTrip?.status ||
+      ''
+    ).toString().trim().toUpperCase();
+
+    if (statusVal === 'TRANSHIPPED' || statusVal === 'CLOSED' || statusVal === 'CLOSE') {
+      return true;
+    }
+
+    const tripEvents = this.selectedTrip?.tripEvents || [];
+    if (tripEvents.some((e: any) =>
+      this.isTranshipmentString(
+        e?.eventType || e?.eventName || e?.eventCode || e?.event?.nameCode || e?.subEvent?.nameCode || e?.subEventName
+      )
+    )) {
+      return true;
+    }
+
+    if (this.routeSegments.some(seg => this.isTranshipmentDirect(seg))) {
+      return true;
+    }
+
+    return false;
+  }
+
+  get transhipmentStartIndex(): number {
+    const segments = this.routeSegments;
+    if (!segments || segments.length === 0) return -1;
+
+    if (!this.hasTranshipmentIndicator()) {
+      return -1;
+    }
+
+    // 1. Locally recorded transhipment segment
+    let localIdx = -1;
+    if (this.localTranshipmentSegmentId) {
+      localIdx = segments.findIndex(s =>
+        this.getRouteSegmentId(s) === this.localTranshipmentSegmentId || s.id === this.localTranshipmentSegmentId
+      );
+    }
+
+    // 2. Current location: the first non-departed segment in route sequence
+    const currentLocIdx = segments.findIndex(s => {
+      const events: any[] = s.operationEvents || s.events || [];
+      return !s.vehicleDepartedAt && !events.some((e: any) => e.eventType === 'DEPARTURE');
+    });
+
+    // 3. Direct segment transhipment event
+    const directTransIdx = segments.findIndex(s => this.isTranshipmentDirect(s));
+
+    // 4. Trip-level transhipment event
+    let tripEventSegIdx = -1;
+    const tripEvents = this.selectedTrip?.tripEvents || [];
+    const transEvent = tripEvents.find((e: any) =>
+      this.isTranshipmentString(
+        e?.eventType || e?.eventName || e?.eventCode || e?.event?.nameCode || e?.subEvent?.nameCode || e?.subEventName
+      )
+    );
+
+    if (transEvent) {
+      const segId = transEvent.routeSegmentId || transEvent.segmentId;
+      if (segId) {
+        tripEventSegIdx = segments.findIndex(s => this.getRouteSegmentId(s) === segId || s.id === segId);
+      }
+      if (tripEventSegIdx === -1 && (transEvent.location || transEvent.locationName)) {
+        const loc = transEvent.location || transEvent.locationName;
+        tripEventSegIdx = segments.findIndex(s => (s.location || this.getRouteSegmentName(s)) === loc);
+      }
+    }
+
+    // Transhipment happens at the Current Location point, and from there onwards all points are transhipped.
+    // Taking the minimum (earliest) valid candidate index ensures the Current Location point itself is ALWAYS included!
+    const candidates = [localIdx, currentLocIdx, directTransIdx, tripEventSegIdx].filter(i => i !== -1);
+    if (candidates.length > 0) {
+      return Math.min(...candidates);
+    }
+
+    return 0;
+  }
+
+  get isTripTranshipped(): boolean {
+    return this.hasTranshipmentIndicator() || this.transhipmentStartIndex !== -1;
+  }
+
+  isSegmentTranshipped(routeSegment: TripRouteSegment | null | undefined, idx?: number): boolean {
+    if (!routeSegment) return false;
+    const startIdx = this.transhipmentStartIndex;
+    if (startIdx === -1) return false;
+
+    let segmentIndex = typeof idx === 'number' && idx >= 0 ? idx : -1;
+    if (segmentIndex === -1) {
+      segmentIndex = this.routeSegments.findIndex(s =>
+        s === routeSegment ||
+        (this.getRouteSegmentId(s) && this.getRouteSegmentId(s) === this.getRouteSegmentId(routeSegment)) ||
+        (s.sequence != null && routeSegment.sequence != null && s.sequence === routeSegment.sequence)
+      );
+    }
+
+    if (segmentIndex === -1) return false;
+    return segmentIndex >= startIdx;
+  }
+
+  applyTranshipmentStateToSegments(): void {
+    if (!this.isTripTranshipped) return;
+    const startIdx = this.transhipmentStartIndex;
+    if (startIdx === -1) return;
+
+    const segments = this.routeSegments;
+    const transDate = this.getTranshipmentEventDate() || new Date().toISOString();
+
+    for (let i = startIdx; i < segments.length; i++) {
+      const seg = segments[i];
+      seg.lastEventType = 'Transhipment';
+      seg.lastEventAt = transDate;
+    }
+  }
+
+  getSegmentLastEventType(segment: TripRouteSegment, idx?: number): string {
+    if (this.isSegmentTranshipped(segment, idx)) {
+      return this.t('label.transhipment', 'Transhipment');
+    }
+    return segment?.lastEventType || '';
+  }
+
+  getSegmentLastEventAt(segment: TripRouteSegment, idx?: number): string | null {
+    if (this.isSegmentTranshipped(segment, idx)) {
+      return segment?.lastEventAt || this.getTranshipmentEventDate() || null;
+    }
+    return segment?.lastEventAt || null;
+  }
+
+  getTranshipmentEventDate(): string | null {
+    for (const seg of this.routeSegments) {
+      const events: any[] = seg.operationEvents || seg.events || [];
+      const transEvent = events.find((e: any) =>
+        this.isTranshipmentString(e?.eventType || e?.subEventType || e?.eventName || e?.eventCode)
+      );
+      if (transEvent?.eventDateTime) return transEvent.eventDateTime;
+    }
+
+    const tripEvents = this.selectedTrip?.tripEvents || [];
+    const transTripEvent = tripEvents.find((e: any) =>
+      this.isTranshipmentString(e?.eventName || e?.eventType || e?.eventCode || e?.event?.nameCode || e?.subEvent?.nameCode)
+    );
+    if (transTripEvent?.eventDate || transTripEvent?.createdAt) {
+      return transTripEvent.eventDate || transTripEvent.createdAt;
+    }
+
+    if (this.selectedTrip?.transhipmentDateTime) {
+      return this.selectedTrip.transhipmentDateTime;
+    }
+
+    for (const seg of this.routeSegments) {
+      if (seg.lastEventAt && this.isTranshipmentString(seg.lastEventType)) return seg.lastEventAt;
+    }
+
+    return null;
   }
 
 
@@ -892,12 +1145,26 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   isSegmentCompleted(seg: TripRouteSegment, idx: number, total: number): boolean {
     if (!seg) return false;
+    if (this.isSegmentTranshipped(seg, idx)) {
+      return true;
+    }
     const isLastPoint = idx === total - 1;
     const events: any[] = seg.operationEvents || seg.events || [];
 
     const hasDeparted = !!seg.vehicleDepartedAt ||
       events.some((e: any) => e.eventType === 'DEPARTURE') ||
       seg.lastEventType === 'DEPARTURE';
+
+    const hasArrived = !!seg.vehicleArrivedAt ||
+      events.some((e: any) => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL') ||
+      seg.lastEventType === 'ARRIVE' ||
+      seg.lastEventType === 'ARRIVAL';
+
+    // A pre-arrival skip (bypassed before vehicle arrived) marks the segment as completed/bypassed
+    const isPreArrivalSkipped = !hasArrived && events.some((e: any) => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
+    if (isPreArrivalSkipped) {
+      return true;
+    }
 
     if (hasDeparted) {
       return true;
@@ -1106,10 +1373,15 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   isPendingLocation(idx: number): boolean {
+    const seg = this.locationOptions[idx]?.segment || this.routeSegments[idx];
+    if (!seg || this.isSegmentTranshipped(seg, idx)) return false;
     return !this.isCompletedLocation(idx);
   }
 
   getPendingEventForSegment(segment: TripRouteSegment, index: number): string {
+    if (this.isSegmentTranshipped(segment, index)) {
+      return '-';
+    }
     const events: any[] = segment.operationEvents || segment.events || [];
     const hasArrived = !!segment.vehicleArrivedAt ||
       events.some((e: any) => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL') ||
@@ -1118,13 +1390,19 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     const hasDeparted = !!segment.vehicleDepartedAt ||
       events.some((e: any) => e.eventType === 'DEPARTURE') ||
       segment.lastEventType === 'DEPARTURE';
+    const isPreArrivalSkipped = !hasArrived && events.some((e: any) => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
 
     if (!hasArrived) {
-      return this.t('label.arrive', 'Arrive');
+      return isPreArrivalSkipped ? '-' : this.t('label.arrive', 'Arrive');
     }
 
     if (hasDeparted) {
       return '-';
+    }
+
+    const hasPostArrivalSkipped = hasArrived && events.some((e: any) => e.eventType === 'SKIP');
+    if (hasPostArrivalSkipped) {
+      return this.t('buttons.departure', 'Departure');
     }
 
     const unloadCns = segment.unloadCns || [];
@@ -1320,6 +1598,13 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       dateLabelKey: 'label.departureDateTime',
       dateLabelFallback: 'Departure Date & Time',
     },
+    SKIP: {
+      titleKey: 'dialogs.tripExecutionSkip',
+      titleFallback: 'Skip',
+      dateControlName: 'eventDateTime',
+      dateLabelKey: 'label.date',
+      dateLabelFallback: 'Date',
+    },
   };
 
   t(key: string, fallback: string): string {
@@ -1434,6 +1719,12 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         tripEvents: true,
         vehicle: true,
         driver: true,
+        status: { select: { id: true, codeValue: true, nameCode: true } },
+        tripStatus: true,
+        isTranshipped: true,
+        transhipmentTrip: true,
+        transhipmentReason: true,
+        transhipmentDateTime: true,
         routeSegment: { include: { operationEvents: { include: { podDocuments: true } } } }
       }
     };
@@ -1443,6 +1734,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         const tripData = res?.data?.data || res?.data;
         if (tripData) {
           this.selectedTrip = tripData;
+          this.applyTranshipmentStateToSegments();
           this.hydrateLoadedCnState();
           this.buildLocationOptions();
           this.setDefaultSelectedLocation();
@@ -1465,7 +1757,19 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     if (!this.selectedTrip || this.routeSegments.length === 0) return false;
     const total = this.routeSegments.length;
     const lastSeg = this.routeSegments[total - 1];
-    return this.isSegmentCompleted(lastSeg, total - 1, total);
+    if (!lastSeg) return false;
+
+    const events: any[] = lastSeg.operationEvents || lastSeg.events || [];
+    const hasArrived = !!lastSeg.vehicleArrivedAt ||
+      events.some((e: any) => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL') ||
+      lastSeg.lastEventType === 'ARRIVE' ||
+      lastSeg.lastEventType === 'ARRIVAL';
+
+    const hasDeparted = !!lastSeg.vehicleDepartedAt ||
+      events.some((e: any) => e.eventType === 'DEPARTURE') ||
+      lastSeg.lastEventType === 'DEPARTURE';
+
+    return hasArrived || hasDeparted || this.isSegmentCompleted(lastSeg, total - 1, total);
   }
 
   get routeSegments(): TripRouteSegment[] {
@@ -1488,18 +1792,20 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   private buildLocationOptions(): void {
     const segments = this.routeSegments;
 
-    // Find active segment index
+    // Find active segment index (current location point)
     let activeIndex = -1;
     for (let i = 0; i < segments.length; i++) {
       const seg = segments[i];
-      const hasDeparted = !!seg.vehicleDepartedAt || (seg.operationEvents || []).some(e => e.eventType === 'DEPARTURE');
-      const hasSkipped = (seg.operationEvents || []).some(e => e.eventType === 'SKIP');
-      if (!hasDeparted && !hasSkipped) {
+      const events: any[] = seg.operationEvents || [];
+      const hasDeparted = !!seg.vehicleDepartedAt || events.some((e: any) => e.eventType === 'DEPARTURE');
+      const hasArrived = !!seg.vehicleArrivedAt || events.some((e: any) => e.eventType === 'ARRIVE');
+      const isPreArrivalSkipped = !hasArrived && events.some((e: any) => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
+      if (!hasDeparted && !isPreArrivalSkipped) {
         activeIndex = i;
         break;
       }
     }
-    const effectiveActiveIndex = activeIndex === -1 ? segments.length - 1 : activeIndex;
+    const effectiveActiveIndex = activeIndex === -1 ? (segments.length > 0 ? segments.length - 1 : -1) : activeIndex;
 
     this.locationOptions = segments.map((seg, idx) => {
       const locName = seg.location || this.getRouteSegmentName(seg);
@@ -1508,7 +1814,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         value: `${idx}_${locName}`,
         sequence: seg.sequence || idx + 1,
         segment: seg,
-        isCurrent: idx === effectiveActiveIndex
+        isCurrent: effectiveActiveIndex !== -1 && idx === effectiveActiveIndex
       };
     });
   }
@@ -1522,10 +1828,12 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
     for (let i = 0; i < segments.length; i++) {
       const seg = segments[i];
-      const hasDeparted = !!seg.vehicleDepartedAt || (seg.operationEvents || []).some(e => e.eventType === 'DEPARTURE');
-      const hasSkipped = (seg.operationEvents || []).some(e => e.eventType === 'SKIP');
+      const events: any[] = seg.operationEvents || [];
+      const hasDeparted = !!seg.vehicleDepartedAt || events.some((e: any) => e.eventType === 'DEPARTURE');
+      const hasArrived = !!seg.vehicleArrivedAt || events.some((e: any) => e.eventType === 'ARRIVE');
+      const isPreArrivalSkipped = !hasArrived && events.some((e: any) => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
 
-      if (!hasDeparted && !hasSkipped) {
+      if (!hasDeparted && !isPreArrivalSkipped) {
         // Active/In-progress location found!
         targetSegment = seg;
         break;
@@ -1597,8 +1905,14 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   get currentSegmentRowIndex(): number {
     const current = this.selectedSegment();
-    if (!current) return 0;
-    return this.routeSegments.findIndex(s => this.getRouteSegmentId(s) === this.getRouteSegmentId(current));
+    if (!current || !this.routeSegments?.length) return 0;
+    const currentId = this.getRouteSegmentId(current);
+    const idx = this.routeSegments.findIndex(s =>
+      s === current ||
+      (currentId && this.getRouteSegmentId(s) === currentId) ||
+      (current.sequence != null && s.sequence === current.sequence)
+    );
+    return idx >= 0 ? idx : 0;
   }
 
   // Event History items across all locations and operations
@@ -1625,7 +1939,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       ghuSummary?: string;
     }> = [];
 
-    this.routeSegments.forEach(seg => {
+    this.routeSegments.forEach((seg, i) => {
       const locName = seg.location || this.getRouteSegmentName(seg);
       const seq = seg.sequence || '-';
 
@@ -1674,7 +1988,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
               cnNum = this.getConsignmentNumber(foundCn);
             }
           }
-          if (!cnNum && (ev.eventType === 'LOAD' || ev.eventType === 'UNLOAD' || ev.eventType === 'ARRIVE' || ev.eventType === 'DEPARTURE')) {
+          if (!cnNum && (ev.eventType === 'LOAD' || ev.eventType === 'UNLOAD' || ev.eventType === 'ARRIVE' || ev.eventType === 'DEPARTURE' || ev.eventType === 'SKIP')) {
             cnNum = segmentCnSummary;
           }
 
@@ -1738,6 +2052,21 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
           ghuSummary: ''
         });
       }
+
+      // 5. Transhipment event for transhipped points
+      if (this.isSegmentTranshipped(seg, i) && !rawEvents.some((e: any) => this.isTranshipmentString(e?.eventType))) {
+        list.push({
+          sequence: seq,
+          location: locName,
+          cnNumber: segmentCnSummary || '-',
+          qty: null,
+          eventType: 'TRANSHIPMENT',
+          eventDateTime: this.getSegmentLastEventAt(seg, i),
+          remarks: seg.remarks || '-',
+          createdBy: (seg as any).updateBy || (seg as any).createdBy || '-',
+          ghuSummary: ''
+        });
+      }
     });
 
     // Sort by sequence ascending, then event date ascending
@@ -1769,6 +2098,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         return 'danger';
       case 'RESCHEDULE':
         return 'warn';
+      case 'TRANSHIPMENT':
+        return 'contrast';
       default:
         return 'info';
     }
@@ -1816,10 +2147,21 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     return Array.from(map.values());
   }
 
-  isLastSegment(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
-    if (!routeSegment || this.routeSegments.length === 0) return false;
+  isLastSegment(routeSegment: TripRouteSegment | null = this.selectedSegment(), rowIndex?: number): boolean {
+    if (!routeSegment || !this.routeSegments?.length) return false;
+    if (typeof rowIndex === 'number' && rowIndex >= 0) {
+      return rowIndex >= this.routeSegments.length - 1;
+    }
     const lastSeg = this.routeSegments[this.routeSegments.length - 1];
-    return this.getRouteSegmentId(routeSegment) === this.getRouteSegmentId(lastSeg);
+    if (routeSegment === lastSeg) return true;
+    const currentId = this.getRouteSegmentId(routeSegment);
+    const lastId = this.getRouteSegmentId(lastSeg);
+    if (currentId && lastId && currentId === lastId) return true;
+    if (routeSegment.sequence != null && lastSeg.sequence != null) {
+      return routeSegment.sequence >= lastSeg.sequence;
+    }
+    const idx = this.routeSegments.findIndex(s => s === routeSegment || (currentId && this.getRouteSegmentId(s) === currentId));
+    return idx >= 0 && idx >= this.routeSegments.length - 1;
   }
 
   isDeliveryLeg(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
@@ -2008,7 +2350,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   getGhuObjectsForConsignment(
     consignment: TripExecutionConsignment,
     routeSegment?: TripRouteSegment | null
-  ): Array<{ id: string; number: string; ghuNumber: string; name: string; nameCode: string; ghuNameCode: string; ghuName: string; ghuCode: string }> {
+  ): Array<{ id: string; number: string; ghuNumber: string; name: string; nameCode: string; ghuNameCode: string; ghuName: string; ghuCode: string; depsCount?: number }> {
     const cnNum = this.getConsignmentNumber(consignment);
     let ghuArray: TripExecutionGhuDetail[] = [];
 
@@ -2056,7 +2398,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       }
     }
 
-    const result: Array<{ id: string; number: string; ghuNumber: string; name: string; nameCode: string; ghuNameCode: string; ghuName: string; ghuCode: string }> = [];
+    const result: Array<{ id: string; number: string; ghuNumber: string; name: string; nameCode: string; ghuNameCode: string; ghuName: string; ghuCode: string; depsCount?: number }> = [];
 
     if (Array.isArray(ghuArray) && ghuArray.length > 0) {
       for (let idx = 0; idx < ghuArray.length; idx++) {
@@ -2076,6 +2418,13 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
           for (const s of serials) {
             const serialNum = typeof s === 'string' ? s.trim() : String(s || '').trim();
             if (serialNum && serialNum !== '-') {
+              const serialDetail = Array.isArray(ghu.labelSerialDetails)
+                ? ghu.labelSerialDetails.find((d: any) => String(d?.serialNo || '').trim().toLowerCase() === serialNum.toLowerCase())
+                : null;
+              const serialDepsCount = serialDetail && typeof serialDetail.depsCount === 'number'
+                ? serialDetail.depsCount
+                : (typeof ghu.depsCount === 'number' ? ghu.depsCount : 0);
+
               result.push({
                 id: ghuId,
                 number: serialNum,
@@ -2084,7 +2433,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
                 nameCode,
                 ghuNameCode: nameCode,
                 ghuName,
-                ghuCode
+                ghuCode,
+                depsCount: serialDepsCount
               });
             }
           }
@@ -2098,7 +2448,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
             nameCode,
             ghuNameCode: nameCode,
             ghuName,
-            ghuCode
+            ghuCode,
+            depsCount: typeof ghu.depsCount === 'number' ? ghu.depsCount : 0
           });
         }
       }
@@ -2189,6 +2540,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   hasArrivedAtSegment = computed(() => {
     const seg = this.selectedSegment();
     if (!seg) return false;
+    if (this.isSegmentTranshipped(seg)) return false;
     return !!seg.vehicleArrivedAt || (seg.operationEvents || []).some(e => e.eventType === 'ARRIVE');
   });
 
@@ -2696,7 +3048,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     this.maxDate = new Date();
     const tripId = this.selectedTrip?.id;
     const routeSegment = this.selectedSegment();
-    if (!tripId || !routeSegment) return;
+    if (!tripId || !routeSegment || this.isSegmentTranshipped(routeSegment) || this.isTripTranshipped) return;
 
     const scannedList = this.scannedGhuList().filter(g => !this.isCnSaved(g.cnNumber, actionType));
     if (scannedList.length === 0) {
@@ -2742,29 +3094,58 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   // Action Visibility Logic
-  isSegmentActionEnabled(routeSegment: TripRouteSegment, actionType: TripExecutionActionType, rowIndex: number): boolean {
+  isSegmentActionEnabled(routeSegment: TripRouteSegment, actionType: TripExecutionActionType, rowIndex?: number): boolean {
     const hasArrived = !!routeSegment.vehicleArrivedAt || (routeSegment.operationEvents || []).some(e => e.eventType === 'ARRIVE');
+    const idx = (typeof rowIndex === 'number' && rowIndex >= 0)
+      ? rowIndex
+      : this.routeSegments.findIndex(s => s === routeSegment || (this.getRouteSegmentId(s) && this.getRouteSegmentId(s) === this.getRouteSegmentId(routeSegment)));
+
     if (actionType === 'ARRIVE') {
-      if (rowIndex === 0) return true;
-      const previousSegment = this.routeSegments[rowIndex - 1];
+      if (idx <= 0) return true;
+      const previousSegment = this.routeSegments[idx - 1];
       const prevDeparted = !!previousSegment?.vehicleDepartedAt || (previousSegment?.operationEvents || []).some(e => e.eventType === 'DEPARTURE');
-      const prevSkipped = (previousSegment?.operationEvents || []).some(e => e.eventType === 'SKIP');
-      return prevDeparted || prevSkipped;
+      const prevEvents: any[] = previousSegment?.operationEvents || [];
+      const prevArrived = !!previousSegment?.vehicleArrivedAt || prevEvents.some((e: any) => e.eventType === 'ARRIVE');
+      const prevPreArrivalSkipped = !prevArrived && prevEvents.some((e: any) => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
+      return prevDeparted || prevPreArrivalSkipped;
     }
     if (!hasArrived) return false;
     if (actionType === 'LOAD') return (routeSegment.loadCns?.length || 0) > 0;
     if (actionType === 'UNLOAD') return (routeSegment.unloadCns?.length || 0) > 0;
-    if (actionType === 'DEPARTURE') return rowIndex < this.routeSegments.length - 1;
+    if (actionType === 'DEPARTURE' || actionType === 'SKIP') {
+      if (this.isLastSegment(routeSegment, idx)) return false;
+      return true;
+    }
     return true;
   }
 
   isSkipVisible(routeSegment: TripRouteSegment, rowIndex: number): boolean {
+    if (this.isSegmentTranshipped(routeSegment, rowIndex) || this.isTripTranshipped) return false;
     const hasSkipped = (routeSegment.operationEvents || []).some(e => e.eventType === 'SKIP');
     if (hasSkipped) return false;
-    if (rowIndex === 0 || rowIndex === (this.routeSegments?.length || 0) - 1) return false;
+    if (rowIndex === 0 || rowIndex >= (this.routeSegments?.length || 0) - 1) return false;
+    if (this.isLastSegment(routeSegment, rowIndex)) return false;
     if (!this.isSegmentActionEnabled(routeSegment, 'ARRIVE', rowIndex)) return false;
     const hasArrived = !!routeSegment.vehicleArrivedAt || (routeSegment.operationEvents || []).some(e => e.eventType === 'ARRIVE');
     return !hasArrived;
+  }
+
+  hasLoadOrUnloadCns(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    if (!routeSegment) return false;
+    const loadCns = (routeSegment.loadCns || (routeSegment as any).loadCnsDetails || []);
+    const unloadCns = (routeSegment.unloadCns || (routeSegment as any).unloadCnsDetails || []);
+    return (loadCns.length > 0) || (unloadCns.length > 0);
+  }
+
+  hasLoadedOrUnloaded(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    if (!routeSegment) return false;
+    const events: any[] = (routeSegment as any).operationEvents || [];
+    const hasEvent = events.some((e: any) => e.eventType === 'LOAD' || e.eventType === 'UNLOAD');
+    if (hasEvent) return true;
+    if (!!routeSegment.loadStartAt || !!routeSegment.loadEndAt || !!routeSegment.unloadStartAt || !!routeSegment.unloadEndAt) {
+      return true;
+    }
+    return false;
   }
 
   isSegmentActionSaved(routeSegment: TripRouteSegment, actionType: TripExecutionActionType): boolean {
@@ -2777,6 +3158,10 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
     if (actionType === 'DEPARTURE') {
       return !!routeSegment.vehicleDepartedAt || events.some(e => e.eventType === 'DEPARTURE');
+    }
+
+    if (actionType === 'SKIP') {
+      return events.some(e => e.eventType === 'SKIP');
     }
 
     if (actionType === 'LOAD') {
@@ -2802,15 +3187,42 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     return false;
   }
 
-  isSegmentActionVisible(routeSegment: TripRouteSegment, actionType: TripExecutionActionType, rowIndex: number): boolean {
-    const hasSkipped = (routeSegment.operationEvents || []).some(e => e.eventType === 'SKIP');
-    if (hasSkipped) return false;
+  isSegmentActionVisible(routeSegment: TripRouteSegment, actionType: TripExecutionActionType, rowIndex?: number): boolean {
+    if (this.isSegmentTranshipped(routeSegment, rowIndex) || this.isTripTranshipped) return false;
+    const hasArrived = !!routeSegment.vehicleArrivedAt || (routeSegment.operationEvents || []).some(e => e.eventType === 'ARRIVE');
+    const isPreArrivalSkipped = !hasArrived && (routeSegment.operationEvents || []).some(e => e.eventType === 'SKIP' || e.eventType === 'RESCHEDULE');
+    if (isPreArrivalSkipped) return false;
+
     if (!this.isSegmentActionEnabled(routeSegment, actionType, rowIndex)) {
       return false;
     }
-    if (this.isSegmentActionSaved(routeSegment, actionType)) {
+    if (this.isSegmentActionSaved(routeSegment, actionType)) return false;
+
+    if (this.isLastSegment(routeSegment, rowIndex)) {
+      if (actionType === 'SKIP' || actionType === 'DEPARTURE') {
+        return false;
+      }
+    }
+
+    const hasPostArrivalSkipped = hasArrived && (routeSegment.operationEvents || []).some(e => e.eventType === 'SKIP');
+    if (hasPostArrivalSkipped) {
+      if (actionType === 'DEPARTURE') {
+        return true;
+      }
       return false;
     }
+
+    const hasCns = this.hasLoadOrUnloadCns(routeSegment);
+    const hasOperated = this.hasLoadedOrUnloaded(routeSegment);
+
+    if (actionType === 'SKIP') {
+      return hasCns && !hasOperated;
+    }
+
+    if (actionType === 'DEPARTURE') {
+      return !hasCns || hasOperated;
+    }
+
     return true;
   }
 
@@ -2818,13 +3230,17 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   isCnRowActionVisible(cnItem: TripExecutionConsignment, actionType: 'LOAD' | 'UNLOAD'): boolean {
     const seg = this.selectedSegment();
     if (!seg) return false;
+    if (this.isSegmentTranshipped(seg) || this.isTripTranshipped) return false;
 
     // Load action is only enabled/visible if vehicle has arrived at current segment
     const hasArrived = !!seg.vehicleArrivedAt || (seg.operationEvents || []).some(e => e.eventType === 'ARRIVE');
     if (!hasArrived) return false;
 
-    const cnNumber = this.getConsignmentNumber(cnItem);
     const events: any[] = seg.operationEvents || [];
+    const hasPostArrivalSkipped = hasArrived && events.some(e => e.eventType === 'SKIP');
+    if (hasPostArrivalSkipped) return false;
+
+    const cnNumber = this.getConsignmentNumber(cnItem);
     const isSaved = events.some(e => e.eventType === actionType && e.cnNumber === cnNumber);
     if (isSaved) return false;
 
@@ -2848,6 +3264,12 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   openTripExecutionActionDialog(routeSegment: TripRouteSegment, actionType: TripExecutionActionType, targetCnNumber?: string): void {
+    if (this.isSegmentTranshipped(routeSegment) || this.isTripTranshipped) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.tripTranshippedNoAction', 'This location has been transhipped. No further actions allowed.')
+      );
+      return;
+    }
     this.maxDate = new Date();
     const tripId = this.selectedTrip?.id;
 
@@ -2943,6 +3365,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   openSkipDialog(routeSegment: TripRouteSegment): void {
+    if (this.isSegmentTranshipped(routeSegment) || this.isTripTranshipped) return;
     this.selectedSegment.set(routeSegment);
     this.skipForm.reset({ actionType: 'SKIP', afterLocationId: null, reason: '' });
     this.skipForm.get('afterLocationId')?.clearValidators();
@@ -3081,11 +3504,15 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       if (existingEvent?.remarks) this.tripExecutionActionForm.controls.remarks.setValue(existingEvent.remarks);
       this.tripExecutionActionForm.controls.eventDateTime.setValidators([Validators.required]);
 
-      if (actionType === 'DEPARTURE') {
-        const events = (routeSegment as any).operationEvents || [];
-        const hasLoadOrUnload = events.some((e: any) => e.eventType === 'LOAD' || e.eventType === 'UNLOAD');
-        if (!hasLoadOrUnload) {
+      if (actionType === 'SKIP') {
+        this.tripExecutionActionForm.controls.remarks.setValidators([Validators.required]);
+      } else if (actionType === 'DEPARTURE') {
+        const hasCns = this.hasLoadOrUnloadCns(routeSegment);
+        const hasOperated = this.hasLoadedOrUnloaded(routeSegment);
+        if (hasCns && !hasOperated) {
           this.tripExecutionActionForm.controls.remarks.setValidators([Validators.required]);
+        } else {
+          this.tripExecutionActionForm.controls.remarks.clearValidators();
         }
       }
       this.tripExecutionActionForm.controls.remarks.updateValueAndValidity();
@@ -3197,7 +3624,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const isSegmentLevelAction = actionInput.actionType === 'ARRIVE' || actionInput.actionType === 'DEPARTURE';
+    const isSegmentLevelAction = actionInput.actionType === 'ARRIVE' || actionInput.actionType === 'DEPARTURE' || actionInput.actionType === 'SKIP';
 
     if (isSegmentLevelAction && this.tripExecutionActionForm.invalid) {
       this.tripExecutionActionForm.markAllAsTouched();
@@ -3330,6 +3757,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     const routeSegment = actionInput.routeSegment;
     if (actionInput.actionType === 'ARRIVE') return !!routeSegment.vehicleArrivedAt;
     if (actionInput.actionType === 'DEPARTURE') return !!routeSegment.vehicleDepartedAt;
+    if (actionInput.actionType === 'SKIP') return (routeSegment.operationEvents || []).some(e => e.eventType === 'SKIP');
     if (actionInput.actionType === 'LOAD') return !!routeSegment.loadStartAt || !!routeSegment.loadEndAt;
     return !!routeSegment.unloadStartAt || !!routeSegment.unloadEndAt;
   }
@@ -3538,11 +3966,21 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     this.closeGhuSelectionDialog();
   }
 
-  openDepsDialog(ghu: string, cnNumber: string, type: 'Damage' | 'Pilferage'): void {
+  isGhuNumberBlank(ghu?: string | null): boolean {
+    if (ghu === null || ghu === undefined) return true;
+    const trimmed = String(ghu).trim();
+    return trimmed === '' || trimmed === '-' || trimmed.toLowerCase() === 'unknown' || trimmed.toLowerCase() === 'null';
+  }
+
+  openDepsDialog(ghu?: string | null, cnNumber?: string, type: 'Damage' | 'Pilferage' = 'Damage'): void {
     this.maxDate = new Date();
-    console.log('openDepsDialog called with:', { ghu, cnNumber, type });
-    this.selectedGhuForDamage.set(ghu);
-    this.selectedCnForDamage.set(cnNumber);
+    const actualCn = cnNumber || this.currentGhuCnNumber();
+    console.log('openDepsDialog called with:', { ghu, cnNumber: actualCn, type });
+    const isBlank = this.isGhuNumberBlank(ghu);
+    const cleanGhu = isBlank ? '' : String(ghu).trim();
+    this.selectedGhuForDamage.set(cleanGhu);
+    this.isGhuFieldDisabled.set(!isBlank);
+    this.selectedCnForDamage.set(actualCn);
     this.depsType.set(type);
     this.depsRemark.set('');
     this.depsImages.set([]);
@@ -3555,7 +3993,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       incidentDateTime: this.maxDate
     };
     this.showDamageDialog.set(true);
-    this.fetchGhuDepsHistory(ghu, cnNumber);
+    this.fetchGhuDepsHistory(cleanGhu || null, cnNumber);
     this.cdr.markForCheck();
   }
 
@@ -3631,6 +4069,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     this.selectedCnForDamage.set('');
     this.depsRemark.set('');
     this.depsImages.set([]);
+    this.isGhuFieldDisabled.set(true);
     this.cdr.markForCheck();
   }
 
@@ -3670,10 +4109,17 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   confirmDepsSubmit(): void {
     const cnNumber = this.selectedCnForDamage();
-    const ghu = this.selectedGhuForDamage();
+    const ghu = this.selectedGhuForDamage()?.trim();
     const type = this.depsType();
 
-    if (!cnNumber || !ghu) return;
+    if (this.isGhuNumberBlank(ghu)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.ghuNumberRequired', 'GHU Number is required to save DEPS case.')
+      );
+      return;
+    }
+
+    if (!cnNumber) return;
 
     if (!this.damageDialogData.damageRemark || !this.damageDialogData.damageType || !this.damageDialogData.damageSeverity || !this.damageDialogData.incidentDateTime) {
       this.utilityService.showWarn(
@@ -3729,6 +4175,9 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
           res?.message || this.t('info.depsMarkedSuccessfully', 'Case marked successfully.')
         );
         this.closeDepsDialog();
+        if (this.tripId) {
+          this.fetchTripDetails(this.tripId);
+        }
       },
       error: (err: any) => {
         console.error('Mark DEPS error:', err);
@@ -3771,6 +4220,113 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     return null;
   }
 
+  getCnDepsCount(cnItem: TripExecutionConsignment | string | null | undefined): number {
+    if (!cnItem) return 0;
+
+    if (typeof cnItem === 'object' && cnItem !== null) {
+      const rec = cnItem as any;
+      if (typeof rec.depsCount === 'number') {
+        return rec.depsCount;
+      }
+    }
+
+    const cnNum = typeof cnItem === 'string' ? cnItem : this.getConsignmentNumber(cnItem);
+    if (!cnNum) return 0;
+
+    const cnRec = this.getConsignmentByNumber(cnNum);
+    if (cnRec && typeof (cnRec as any).depsCount === 'number') {
+      return (cnRec as any).depsCount;
+    }
+
+    const jobs = (this.selectedTrip as any)?.bookingJobs || [];
+    for (const job of jobs) {
+      if (job?.gcNumber === cnNum || job?.cnNumber === cnNum) {
+        if (typeof job.depsCount === 'number') return job.depsCount;
+        if (typeof job.gc?.depsCount === 'number') return job.gc.depsCount;
+        if (typeof job.goodsConsignment?.depsCount === 'number') return job.goodsConsignment.depsCount;
+      }
+    }
+
+    return 0;
+  }
+
+  getGhuSerialDepsCount(serialNo: string | null | undefined, cnNumber?: string | null, explicitCount?: number | null): number {
+    if (typeof explicitCount === 'number') {
+      return explicitCount;
+    }
+    if (!serialNo || serialNo === '-') return 0;
+    const cleanSerial = String(serialNo).trim().toLowerCase();
+    const cleanCn = cnNumber ? String(cnNumber).trim().toLowerCase() : null;
+
+    const checkCn = (cn: any): number | null => {
+      if (!cn || typeof cn !== 'object') return null;
+      if (cleanCn && this.getConsignmentNumber(cn).trim().toLowerCase() !== cleanCn) {
+        return null;
+      }
+
+      const ghuList: any[] = Array.isArray(cn.ghuDetails) ? cn.ghuDetails : (Array.isArray(cn.ghus) ? cn.ghus : []);
+      for (const ghu of ghuList) {
+        if (!ghu || typeof ghu !== 'object') continue;
+
+        // Check labelSerialDetails first (matches serialNo)
+        if (Array.isArray(ghu.labelSerialDetails) && ghu.labelSerialDetails.length > 0) {
+          const detail = ghu.labelSerialDetails.find(
+            (d: any) => d && String(d.serialNo || '').trim().toLowerCase() === cleanSerial
+          );
+          if (detail && typeof detail.depsCount === 'number') {
+            return detail.depsCount;
+          }
+        }
+
+        // Fallback: check if serial is in labelSerials or serials, use ghu.depsCount
+        const serials = [...(ghu.labelSerials || []), ...(ghu.serials || [])].map((s: any) => String(s || '').trim().toLowerCase());
+        if (serials.includes(cleanSerial) && typeof ghu.depsCount === 'number') {
+          return ghu.depsCount;
+        }
+      }
+      return null;
+    };
+
+    // 1. Check in current segment
+    const curSeg = this.selectedSegment();
+    if (curSeg) {
+      const segCns = [
+        ...((curSeg as any).loadCns || []),
+        ...((curSeg as any).unloadCns || []),
+        ...((curSeg as any).loadCnsDetails || []),
+        ...((curSeg as any).unloadCnsDetails || [])
+      ];
+      for (const cn of segCns) {
+        const res = checkCn(cn);
+        if (res !== null) return res;
+      }
+    }
+
+    // 2. Check across all segments
+    const allSegs: any[] = this.routeSegments || (this.selectedTrip as any)?.routeSegment || [];
+    for (const seg of allSegs) {
+      const segCns = [
+        ...(seg.loadCns || []),
+        ...(seg.unloadCns || []),
+        ...(seg.loadCnsDetails || []),
+        ...(seg.unloadCnsDetails || [])
+      ];
+      for (const cn of segCns) {
+        const res = checkCn(cn);
+        if (res !== null) return res;
+      }
+    }
+
+    // 3. Check in trip level consignments
+    const tripCns = (this.selectedTrip as any)?.consignments || (this.selectedTrip as any)?.tripConsignments || (this.selectedTrip as any)?.cns || [];
+    for (const cn of tripCns) {
+      const res = checkCn(cn);
+      if (res !== null) return res;
+    }
+
+    return 0;
+  }
+
   openGhuHistory(ghu: string | null, cnNumber?: string): void {
     const actualCnNumber = cnNumber || this.currentGhuCnNumber();
     this.selectedGhuForDamage.set(ghu || actualCnNumber || 'Unknown');
@@ -3809,7 +4365,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       return false;
     }
 
-    if (actionInput.actionType === 'ARRIVE' || actionInput.actionType === 'DEPARTURE') {
+    if (actionInput.actionType === 'ARRIVE' || actionInput.actionType === 'DEPARTURE' || actionInput.actionType === 'SKIP') {
       return true;
     }
 
@@ -4010,7 +4566,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     const formValue = this.tripExecutionActionForm.getRawValue();
     const now = new Date();
 
-    if (actionType === 'ARRIVE' || actionType === 'DEPARTURE') {
+    if (actionType === 'ARRIVE' || actionType === 'DEPARTURE' || actionType === 'SKIP') {
       const enteredDate = formValue.eventDateTime ? new Date(formValue.eventDateTime) : null;
       if (enteredDate && enteredDate > now) {
         this.tripExecutionActionForm.controls.eventDateTime.setValue(now);
@@ -4098,7 +4654,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       return true;
     }
 
-    if (actionType === 'DEPARTURE') {
+    if (actionType === 'DEPARTURE' || actionType === 'SKIP') {
       const enteredDate = formValue.eventDateTime ? new Date(formValue.eventDateTime) : null;
       if (!enteredDate) return true;
 
@@ -4107,29 +4663,45 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         this.tripExecutionActionForm.controls.eventDateTime.setErrors({ dateOrder: true });
         this.tripExecutionActionForm.controls.eventDateTime.markAsTouched();
         this.utilityService.showWarn(
-          this.t('errorMessages.departureMustBeAfterArrival', 'Departure time must be after the arrival time.')
+          actionType === 'SKIP'
+            ? this.t('errorMessages.skipMustBeAfterArrival', 'Skip time must be after the arrival time.')
+            : this.t('errorMessages.departureMustBeAfterArrival', 'Departure time must be after the arrival time.')
         );
         return false;
       }
 
-      const loadEndAt = this.toOptionalDate(routeSegment.loadEndAt);
-      if (loadEndAt && enteredDate <= loadEndAt) {
-        this.tripExecutionActionForm.controls.eventDateTime.setErrors({ dateOrder: true });
-        this.tripExecutionActionForm.controls.eventDateTime.markAsTouched();
-        this.utilityService.showWarn(
-          this.t('errorMessages.departureMustBeAfterLoad', 'Departure time must be after the load time.')
-        );
-        return false;
-      }
+      if (actionType === 'DEPARTURE') {
+        const events: any[] = (routeSegment as any).operationEvents || [];
+        const skipEvent = events.find((e: any) => e.eventType === 'SKIP');
+        const skipAt = skipEvent ? this.toOptionalDate(skipEvent.eventDateTime || skipEvent.createdAt) : null;
+        if (skipAt && enteredDate <= skipAt) {
+          this.tripExecutionActionForm.controls.eventDateTime.setErrors({ dateOrder: true });
+          this.tripExecutionActionForm.controls.eventDateTime.markAsTouched();
+          this.utilityService.showWarn(
+            this.t('errorMessages.departureMustBeAfterSkip', 'Departure time must be after the skip time.')
+          );
+          return false;
+        }
 
-      const unloadEndAt = this.toOptionalDate(routeSegment.unloadEndAt);
-      if (unloadEndAt && enteredDate <= unloadEndAt) {
-        this.tripExecutionActionForm.controls.eventDateTime.setErrors({ dateOrder: true });
-        this.tripExecutionActionForm.controls.eventDateTime.markAsTouched();
-        this.utilityService.showWarn(
-          this.t('errorMessages.departureMustBeAfterUnload', 'Departure time must be after the unload time.')
-        );
-        return false;
+        const loadEndAt = this.toOptionalDate(routeSegment.loadEndAt);
+        if (loadEndAt && enteredDate <= loadEndAt) {
+          this.tripExecutionActionForm.controls.eventDateTime.setErrors({ dateOrder: true });
+          this.tripExecutionActionForm.controls.eventDateTime.markAsTouched();
+          this.utilityService.showWarn(
+            this.t('errorMessages.departureMustBeAfterLoad', 'Departure time must be after the load time.')
+          );
+          return false;
+        }
+
+        const unloadEndAt = this.toOptionalDate(routeSegment.unloadEndAt);
+        if (unloadEndAt && enteredDate <= unloadEndAt) {
+          this.tripExecutionActionForm.controls.eventDateTime.setErrors({ dateOrder: true });
+          this.tripExecutionActionForm.controls.eventDateTime.markAsTouched();
+          this.utilityService.showWarn(
+            this.t('errorMessages.departureMustBeAfterUnload', 'Departure time must be after the unload time.')
+          );
+          return false;
+        }
       }
 
       return true;
@@ -4235,10 +4807,10 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   ): TripExecutionEventData | TripExecutionLoadData[] | TripExecutionUnloadData[] {
     const formValue = this.tripExecutionActionForm.getRawValue();
 
-    if (actionType === 'ARRIVE' || actionType === 'DEPARTURE') {
+    if (actionType === 'ARRIVE' || actionType === 'DEPARTURE' || actionType === 'SKIP') {
       return {
         eventDateTime: this.toIsoDateTime(formValue.eventDateTime),
-        remarks: formValue.remarks?.trim() || ''
+        remarks: formValue.remarks?.trim() || '',
       };
     }
 

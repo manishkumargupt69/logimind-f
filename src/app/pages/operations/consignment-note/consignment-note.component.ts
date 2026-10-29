@@ -151,6 +151,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   // DEPS Marking dialog state (Incident creation matching trip execution / hub loading)
   showDepsDialog = false;
   selectedGhuForDamage = '';
+  isGhuFieldDisabled = true;
   selectedCnForDamage = '';
   selectedCnIdForDamage = '';
   depsType: 'Damage' | 'Pilferage' = 'Damage';
@@ -714,9 +715,17 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     return flattenedList;
   }
 
-  openMarkDepsDialog(item: { ghuName: string; serialNo: string }): void {
+  isGhuNumberBlank(ghu?: string | null): boolean {
+    if (ghu === null || ghu === undefined) return true;
+    const trimmed = String(ghu).trim();
+    return trimmed === '' || trimmed === '-' || trimmed.toLowerCase() === 'unknown' || trimmed.toLowerCase() === 'null';
+  }
+
+  openMarkDepsDialog(item?: { ghuName?: string; serialNo?: string }): void {
     this.maxDate = new Date();
-    this.selectedGhuForDamage = item.serialNo;
+    const isBlank = this.isGhuNumberBlank(item?.serialNo);
+    this.selectedGhuForDamage = isBlank ? '' : String(item?.serialNo || '').trim();
+    this.isGhuFieldDisabled = !isBlank;
     this.selectedCnForDamage = this.selectedCnNumber;
     this.selectedCnIdForDamage = this.selectedCnId;
     this.depsType = 'Damage';
@@ -729,10 +738,10 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     };
     this.depsImages = [];
     this.showDepsDialog = true;
-    this.fetchGhuDepsHistory(item.serialNo, this.selectedCnId);
+    this.fetchGhuDepsHistory(this.selectedGhuForDamage || null, this.selectedCnId);
   }
 
-  fetchGhuDepsHistory(ghu: string, cnId: string): void {
+  fetchGhuDepsHistory(ghu: string | null, cnId: string): void {
     if (!cnId) return;
     this.loadingGhuHistory = true;
     this.ghuHistoryList = [];
@@ -771,15 +780,22 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   closeDamageDialog(): void {
     this.showDepsDialog = false;
     this.selectedGhuForDamage = '';
+    this.isGhuFieldDisabled = true;
     this.depsImages = [];
   }
 
   confirmDepsSubmit(): void {
     const cnNumber = this.selectedCnForDamage;
-    const ghu = this.selectedGhuForDamage;
+    const ghu = this.selectedGhuForDamage?.trim();
     const type = this.depsType;
 
-    if (!cnNumber || !ghu) return;
+    if (this.isGhuNumberBlank(ghu)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.ghuNumberRequired', 'GHU Number is required to save DEPS case.')
+      );
+      return;
+    }
+    if (!cnNumber) return;
 
     if (
       !this.damageDialogData.damageRemark ||
@@ -1055,10 +1071,67 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       });
   }
 
+  private extractTripInfo(result: any): { tripNumber: string; tripId: string } {
+    if (!result) return { tripNumber: '', tripId: '' };
+
+    const candidates = [
+      result?.data?.data,
+      result?.data?.trip,
+      result?.data,
+      result?.trip,
+      result
+    ];
+
+    let tripNumber = '';
+    let tripId = '';
+
+    for (const c of candidates) {
+      if (!c) continue;
+      const item = Array.isArray(c) ? c[0] : c;
+      if (!item || typeof item !== 'object') continue;
+
+      if (!tripNumber && (item.tripNumber || item.tripNo)) {
+        tripNumber = String(item.tripNumber || item.tripNo).trim();
+      }
+      if (!tripId && (item.id || item.tripId)) {
+        tripId = String(item.id || item.tripId).trim();
+      }
+      if (tripNumber && tripId) break;
+    }
+
+    if (!tripNumber && typeof result?.message === 'string') {
+      const match = result.message.match(/Trip\s+([A-Za-z0-9\-_/]+)/i);
+      if (match && match[1]) {
+        tripNumber = match[1].trim();
+      }
+    }
+
+    return { tripNumber, tripId };
+  }
+
   onTripPlanningSaved(_result: any): void {
     this.showTripPlanningPopup = false;
     this.tripPlanningJobs = [];
     this.tripPlanningFilters = null;
+
+    const { tripNumber, tripId } = this.extractTripInfo(_result);
+
+    if (tripNumber || tripId) {
+      this.listStateService.save('TRIP', {
+        filterModel: null,
+        sortModel: null,
+        page: 1,
+        searchString: tripNumber || '',
+        selectedRow: { id: tripId, tripNumber: tripNumber, tripNo: tripNumber }
+      });
+    }
+
+    this.router.navigate(['/masterData/fleet/trip'], {
+      queryParams: {
+        ...(tripNumber ? { tripNumber, search: tripNumber } : {}),
+        ...(tripId ? { tripId } : {})
+      }
+    });
   }
 
   closeTripPlanningDialog(): void {

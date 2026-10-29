@@ -1473,6 +1473,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     @Output() dispatch = new EventEmitter<any>();
     @Output() receive = new EventEmitter<any>();
     @Output() payloadChange = new EventEmitter<any>();
+    @Output() clearFilters = new EventEmitter<void>();
     @Output() selectionChange = new EventEmitter<any>();
     @Output() hyperLinkClicked = new EventEmitter<any>();
     @Output() addRfq = new EventEmitter<void>();
@@ -1494,7 +1495,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         }
     }
 
-    searchString: string = '';
+    @Input() searchString: string = '';
     selectedRow: any = null;
 
     private _enableAddRfq = true;
@@ -1858,6 +1859,9 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             this.hasAppliedSavedSettings = true;
         }
         this.tryRestoreListState();
+        if (this.displayedRowData?.length) {
+            this.tryRestoreSelection();
+        }
     }
 
     ngOnInit() {
@@ -2005,6 +2009,12 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     }
 
     ngOnChanges(changes: SimpleChanges) {
+        if (changes['searchString']) {
+            this.searchString = changes['searchString'].currentValue ?? '';
+            if (!this.searchString) {
+                this.clearUrlFilterParams();
+            }
+        }
         if ((changes['tableHeight'] || changes['height'] || changes['gridHeight'] || changes['scrollHeight']) && this.gridApi) {
             setTimeout(() => {
                 (this.gridApi as any)?.checkGridSize?.();
@@ -2074,7 +2084,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             this.cdr.markForCheck();
         }
 
-        if (changes['rowData'] && !changes['rowData'].firstChange && this.hasRestoredState && !this.isInfiniteScroll) {
+        if (changes['rowData'] && !this.isInfiniteScroll) {
             this.tryRestoreSelection();
         }
 
@@ -2331,6 +2341,9 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         this.searchString = search;
         this.page = 1;
         this.emitPayload();
+        if (!search) {
+            this.clearUrlFilterParams();
+        }
     }
 
     onRowClicked(event: any) {
@@ -2924,7 +2937,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         if (!saved) return;
 
         this.isRestoringState = true;
-        this.searchString = saved.searchString ?? '';
+        this.searchString = this.searchString || (saved.searchString ?? '');
         this.page = saved.page ?? 1;
         this.sortModel = saved.sortModel ?? null;
         this.lastFilterModel = saved.filterModel ?? {};
@@ -2951,24 +2964,37 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
 
         this.emitPayload(this.lastFilterModel);
         this.isRestoringState = false;
+        if (this.displayedRowData?.length) {
+            this.tryRestoreSelection();
+        }
     }
 
     private tryRestoreSelection(): void {
         const saved = this.listStateService.get(this.tableKey);
-        if (!saved?.selectedRow?.id || !this.gridApi) return;
+        const savedSelected = saved?.selectedRow;
+        if (!savedSelected || !this.gridApi) return;
 
-        const savedId = saved.selectedRow.id;
+        const savedId = savedSelected.id;
+        const savedTripNo = savedSelected.tripNumber || savedSelected.tripNo;
+        if (!savedId && !savedTripNo) return;
+
         setTimeout(() => {
             if (!this.gridApi) return;
+            let matched = false;
             this.gridApi.forEachNode((node: any) => {
-                if (node.data?.id === savedId) {
+                const data = node?.data;
+                if (!data) return;
+                const matchesId = savedId && data.id === savedId;
+                const matchesTripNo = savedTripNo && (data.tripNumber === savedTripNo || data.tripNo === savedTripNo);
+                if (!matched && (matchesId || matchesTripNo)) {
                     node.setSelected(true, true);
                     this.selectedRow = node.data;
                     this.gridApi.ensureNodeVisible(node);
                     this.emitSelectionChange();
+                    matched = true;
                 }
             });
-        }, 0);
+        }, 50);
     }
 
     resetSettings() {
@@ -3552,15 +3578,42 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     }
 
     onClearFilters() {
+        this.searchString = '';
+        this.lastFilterModel = {};
+        this.page = 1;
+        this.selectedRow = null;
+        this.listStateService.clear(this.tableKey);
         if (this.gridApi) {
-            this.searchString = '';
             this.gridApi.setFilterModel(null);
             this.gridApi.onFilterChanged();
-            this.lastFilterModel = {};
-            this.page = 1;
-            this.selectedRow = null;
-            this.listStateService.clear(this.tableKey);
-            // this.emitPayload();
+        }
+        this.emitPayload({});
+        this.clearFilters.emit();
+        this.clearUrlFilterParams();
+    }
+
+    private clearUrlFilterParams(): void {
+        try {
+            const urlTree = this.router.parseUrl(this.router.url);
+            const qp = urlTree.queryParams;
+            const filterKeys = ['search', 'tripNumber', 'tripId', 'id', 'filter', 'filterModel'];
+            let hasParam = false;
+            const clearedParams: { [key: string]: any } = {};
+            for (const key of filterKeys) {
+                if (qp[key] != null) {
+                    hasParam = true;
+                    clearedParams[key] = null;
+                }
+            }
+            if (hasParam) {
+                this.router.navigate([], {
+                    queryParams: clearedParams,
+                    queryParamsHandling: 'merge',
+                    replaceUrl: true
+                });
+            }
+        } catch (e) {
+            console.error('Error clearing URL filter params', e);
         }
     }
 

@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClientService } from '@/core/api/api-client.service';
-import { TRIP_ENDPOINTS } from '@/apiEndPoint';
+import { TRIP_ENDPOINTS, VEHICLE_ENDPOINTS } from '@/apiEndPoint';
 import { Observable } from 'rxjs';
 
 export interface ShiftedGhuItem {
@@ -31,5 +31,16 @@ export class TripTranshipmentService {
 
   submitTranshipment(payload: TripTranshipmentPayload): Observable<any> {
     return this.apiClient.post<any>(TRIP_ENDPOINTS.TRANSHIPMENT, payload);
+  }
+
+  getVehicleDetails(vehicleId: string): Observable<any> {
+    return this.apiClient.post<any>(VEHICLE_ENDPOINTS.GET_ALL, {
+      filters: { id: vehicleId },
+      include: {
+        currentGPSStatus: true
+      },
+      page: 1,
+      limit: 1
+    });
   }
 }

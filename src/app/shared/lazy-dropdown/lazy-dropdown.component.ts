@@ -44,6 +44,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   @Input() responseTransform?: (res: any) => any[];
   @Input() appendToBody: boolean = true;
   @Input() showClear: boolean = true;
+  @Input() object: boolean = false;
 
   @ViewChild('triggerRef') triggerRef!: ElementRef;
   @ViewChild('searchInput') searchInput!: ElementRef;
@@ -134,12 +135,24 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   // --------------------------------------------
 
 
+  private buildNestedObject(path: string, value: any): any {
+    return path.split('.').reduceRight(
+      (result, key) => ({ [key]: result }),
+      value
+    );
+  }
   private buildContainsFilter(fieldPath: string, searchTerm: string): any {
     if (!fieldPath || !searchTerm) {
       return {};
     }
 
-    return { [fieldPath]: { contains: searchTerm } };
+    const value = { contains: searchTerm };
+
+    if (this.object) {
+      return this.buildNestedObject(fieldPath, value);
+    }
+
+    return { [fieldPath]: value };
   }
 
   private deepMerge(target: any, source: any): any {

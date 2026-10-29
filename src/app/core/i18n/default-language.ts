@@ -97,6 +97,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
     "tooltips": {
         "gstPrefixInfo": "Prefilled State Code (2) and PAN (10)",
+        "viewOnMap": "View on Map",
         "viewDepsHistory": "View GHU & DEPS Incident History",
         "viewGhuHistory": "View DEPS history for this item",
         "trackBooking": "Track Booking",
@@ -134,6 +135,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "recordVoice": "Record voice note",
         "send": "Send message",
         "emojis": "Emojis",
+        "skip": "Skip",
         "closeChat": "Close chat",
         "minimizeChat": "Minimize chat",
         "expandChat": "Expand chat",
@@ -278,6 +280,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "scanner": "Scanner"
     },
     "dialogs": {
+        "mapView": "Map View",
         "transportRateChartExcelPreview": "Transport Rate Chart — Excel Import Preview",
         "ntRateChartExcelPreview": "Non-Transport Rate Chart — Excel Import Preview",
         "blockStationary": "Block Stationary",
@@ -288,6 +291,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "stationaryLeaves": "Stationary Leaves",
         "transhipment": "Trip Transhipment",
         "addToExistingTrip": "Add CNs to Existing Trip",
+        "tripExecutionSkip": "Skip",
+        "tripExecutionDeparture": "Departure",
+        "tripExecutionArrive": "Arrival",
+        "tripExecutionLoad": "Load",
+        "tripExecutionUnload": "Unload",
         "confirmDisconnectScanner": "Do you also want to disconnect the scanner device?",
         "disconnectScanner": "Disconnect Scanner",
         "imagePreview": "Image Preview",
@@ -393,6 +401,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "emptyTrip": "Empty Trip",
         "cancelTrip": "Cancel Trip",
         "depsHistory": "DEPS History",
+        "skipped": "Skipped",
         "startTrip": "Start Trip",
         "endTrip": "End Trip",
         "bidResponse": "Bid Response",
@@ -510,6 +519,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tabVisibilityRules": "Tab Visibility Rules"
     },
     "buttons": {
+        "viewMap": "View Map",
         "unused": "Unused",
         "used": "Used",
         "stationaryLeaf": "Stationary Leaf",
@@ -521,6 +531,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "scanSelected": "Scan Selected",
         "markDeps": "Mark DEPS",
         "deps": "DEPS",
+        "depsHistory": "DEPS History",
         "addTrip": "Add Trip",
         "addToExistingTrip": "Add to Existing Trip",
         "remove": "Remove",
@@ -782,6 +793,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "activity": "Activity / History",
         "editTicket": "Edit Ticket",
         "skipNext": "Skip",
+        "skip": "Skip",
         "backToList": "Back to List",
         "resubmitAndNext": "Resubmit & Next"
     },
@@ -851,6 +863,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "remarksAndComments": "Remarks & Comments"
     },
     "placeholder": {
+        "enterGhuNumber": "Enter GHU Number",
         "noCnFound": "No CN found",
         "searchBooking": "Search Booking…",
         "filterCns": "Filter CNs…",
@@ -1333,11 +1346,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectTripPlannedStartDate": "Select Trip Planned Start Date"
     },
     "label": {
+        "transhipment": "Transhipment",
         "ghuDeps": "GHU & DEPS History",
         "cargoIntact": "Cargo Intact",
         "filterByGhu": "Filter Incidents by GHU Unit",
         "labelSerials": "Tracked Serials",
         "depsHistory": "DEPS History",
+        "skipped": "Skipped",
         "fromBooking": "from booking",
         "cnGcNumber": "CN / GC Number",
         "orderTracking": "Order Tracking",
@@ -3250,16 +3265,23 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "balanceShiftedGhuCountMismatch": "Balance GHU and Shifted GHU count should be equal.",
+        "noRouteLocationsForMap": "No route locations available to show on map.",
+        "ghuNumberRequired": "GHU Number is required to save DEPS case.",
         "selectSingleStationary": "Please select exactly one stationary.",
         "failedToLoadStationaryLeaves": "Failed to load stationary leaves.",
         "selectRowToTrack": "Please select a row to track.",
         "noBookingNumberFound": "No Booking Number found for selected record.",
         "noCnNumberFound": "No Consignment Number found for selected record.",
+        "skipMustBeAfterArrival": "Skip time must be after the arrival time.",
+        "departureMustBeAfterSkip": "Departure time must be after the skip time.",
         "pleaseSelectTrip": "Please select a trip.",
         "failedToAddCnsToTrip": "Failed to add Consignment Notes to trip.",
         "selectRowToResubmit": "Please select a row to resubmit.",
         "failedToLoadNextPage": "Failed to load next page records.",
         "transhipmentError": "Error submitting trip transhipment.",
+        "tripTranshippedNoAction": "This location has been transhipped. No further actions allowed.",
+        "tripAlreadyTranshipped": "This trip has already undergone transhipment.",
         "tripIdMissing": "Trip ID is missing.",
         "fromCityRequired": "From City is required.",
         "toCityRequired": "To City is required.",
@@ -3994,6 +4016,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "source": "Source"
     },
     "info": {
+        "transhippedTripClosed": "Trip transhipped - marked as complete",
         "loadingStationaryLeaves": "Loading stationary leaves...",
         "cnsAddedToTripSuccess": "Consignment Notes added to trip successfully.",
         "cnsLoadedToTripSuccess": "Consignment Notes loaded to trip successfully.",
