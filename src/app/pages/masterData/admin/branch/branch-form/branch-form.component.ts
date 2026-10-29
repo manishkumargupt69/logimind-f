@@ -112,40 +112,6 @@ export class BranchFormComponent implements OnInit {
     };
   }
 
-  // postalCodeResponseTransform = (res: any): any[] => {
-  //   const postalCodes = res?.data?.data || [];
-  //   if (!Array.isArray(postalCodes)) {
-  //     return [];
-  //   }
-
-  //   const flattenedAreas: any[] = [];
-  //   postalCodes.forEach((pc: any) => {
-  //     if (Array.isArray(pc?.area) && pc.area.length > 0) {
-  //       pc.area.forEach((a: any) => {
-  //         flattenedAreas.push({
-  //           ...a,
-  //           id: a.id,
-  //           areaId: a.id,
-  //           parentPostalCodeId: pc.id,
-  //           code: a.code || pc.code,
-  //           name: a.name
-  //         });
-  //       });
-  //     } else {
-  //       flattenedAreas.push({
-  //         ...pc,
-  //         id: pc.id,
-  //         areaId: pc.id,
-  //         code: pc.code
-  //       });
-  //     }
-  //   });
-
-  //   return flattenedAreas.sort((a: any, b: any) =>
-  //     String(a.code || '').localeCompare(String(b.code || ''), undefined, { numeric: true })
-  //   );
-  // };
-
   postalCodeResponseTransform = (res: any) => {
     const areas = res?.data?.data?.flatMap((p: any) => p.area || []) || [];
     return areas.sort((a: any, b: any) => a.code.localeCompare(b.code));
