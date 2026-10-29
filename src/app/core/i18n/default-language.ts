@@ -96,6 +96,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "gstPrefixInfo": "Prefilled State Code (2) and PAN (10)",
         "viewDepsHistory": "View GHU & DEPS Incident History",
         "viewGhuHistory": "View DEPS history for this item",
         "trackBooking": "Track Booking",
