@@ -71,7 +71,7 @@
 
       <!-- Transhipment Button -->
       <p-button
-        *ngIf="!isTripReachedLastDestination"
+        *ngIf="!isTripReachedLastDestination && !isTripTranshipped"
         icon="pi pi-sort-alt"
         [label]="t('buttons.transhipment', 'Transhipment')"
         styleClass="p-button-outlined p-button-secondary p-button-sm text-xs"
@@ -113,16 +113,18 @@
                </div>
                <div class="flex flex-col flex-1 min-w-0 hide-scrollbar overflow-x-auto">
                  <span class="font-semibold text-xs text-gray-800 whitespace-nowrap" [title]="opt.segment.location || getRouteSegmentName(opt.segment)" [ngClass]="{'text-blue-800': selectedLocation === opt.value}">{{opt.segment.location || getRouteSegmentName(opt.segment)}}</span>
-                 <span *ngIf="isCurrentLocation(idx)" class="text-[10px] font-medium text-blue-600 mt-0.5">{{ t('label.currentLocation', 'Current Location') }}</span>
-                 <span *ngIf="isCompletedLocation(idx)" class="text-[10px] font-medium text-green-600 mt-0.5">{{ t('label.completed', 'Completed') }}</span>
-                 <span *ngIf="isPendingLocation(idx)" class="text-[10px] font-medium text-gray-500 mt-0.5">
+                 <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                   <span *ngIf="isCurrentLocation(idx)" class="text-[10px] font-medium text-blue-600">{{ t('label.currentLocation', 'Current Location') }}</span>
+                   <span *ngIf="isCompletedLocation(idx)" class="text-[10px] font-medium text-green-600">{{ t('label.completed', 'Completed') }}</span>
+                 </div>
+                 <span *ngIf="isPendingLocation(idx) && !isSegmentTranshipped(opt.segment, idx)" class="text-[10px] font-medium text-gray-500 mt-0.5">
                    {{ t('label.pending', 'Pending') }}: <span class="font-bold text-gray-700">{{ getPendingEventForSegment(opt.segment, idx) }}</span>
                  </span>
 
                  <!-- Last Event Info -->
-                 <div *ngIf="opt.segment.lastEventType" class="text-[10px] text-gray-500 mt-0.5">
-                   <span>{{ t('label.lastEvent', 'Last Event') }}: <span class="font-semibold">{{ opt.segment.lastEventType }}</span></span>
-                   <span *ngIf="opt.segment.lastEventAt"> | {{ opt.segment.lastEventAt | date:'dd-MMM-yyyy hh:mm a' }}</span>
+                 <div *ngIf="getSegmentLastEventType(opt.segment, idx)" class="text-[10px] text-gray-500 mt-0.5">
+                   <span>{{ t('label.lastEvent', 'Last Event') }}: <span class="font-semibold">{{ getSegmentLastEventType(opt.segment, idx) }}</span></span>
+                   <span *ngIf="getSegmentLastEventAt(opt.segment, idx)"> | {{ getSegmentLastEventAt(opt.segment, idx) | date:'dd-MMM-yyyy hh:mm a' }}</span>
                  </div>
 
                  <!-- CNs scrollable info -->
@@ -152,7 +154,10 @@
                <span class="font-bold text-gray-800 text-sm">{{ selectedLocationLabel }}</span>
          
          <div class="flex items-center gap-2" *ngIf="selectedSegment() as currentSeg">
-           <ng-container *ngIf="isCurrentLocationSelected()">
+           <span *ngIf="isSegmentTranshipped(currentSeg, currentSegmentRowIndex)" class="text-xs text-purple-700 bg-purple-100 px-2 py-1 rounded font-semibold border border-purple-200">
+             {{ t('info.transhippedTripClosed', 'Trip transhipped - marked as complete') }}
+           </span>
+           <ng-container *ngIf="isCurrentLocationSelected() && !isSegmentTranshipped(currentSeg, currentSegmentRowIndex)">
              <p-button
                *ngIf="isSegmentActionVisible(currentSeg, 'ARRIVE', currentSegmentRowIndex)"
                size="small"
@@ -203,7 +208,7 @@
              </p-button>
            </ng-container>
            
-           <span *ngIf="!isCurrentLocationSelected()" class="text-xs text-orange-600 bg-orange-100 px-2 py-1 rounded font-semibold border border-orange-200">
+           <span *ngIf="!isCurrentLocationSelected() && !isSegmentTranshipped(currentSeg, currentSegmentRowIndex)" class="text-xs text-orange-600 bg-orange-100 px-2 py-1 rounded font-semibold border border-orange-200">
              {{ t('info.actionsOnlyCurrentLocation', 'Actions only available for current location') }}
            </span>
          </div>
