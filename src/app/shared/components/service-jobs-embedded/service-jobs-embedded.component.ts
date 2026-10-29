@@ -61,6 +61,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
   showAddJobDialog: boolean = false;
   jobOptions: Array<{ label: string; value: string; data: any }> = [];
   isJobOptionsLoading = false;
+  geoTypeOptions: Array<{ label: string; value: string; id?: string; data?: any }> = [];
+  isGeoTypeOptionsLoading = false;
 
   addJobFormData: any = this.getDefaultAddJobFormData();
 
@@ -71,6 +73,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   ngOnInit(): void {
     this.bookingJobsTable = this.bookingJobs.length > 0 ? this.bookingJobs : [];
     this.captureInitialStatuses();
+    this.loadGeoTypeOptions();
   }
 
   captureInitialStatuses(): void {
@@ -106,6 +109,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   updateBookingJobs() {
     if (!this.initialStatusesByIndex || this.initialStatusesByIndex.length !== this.bookingJobsTable.length) {
       this.captureInitialStatuses();
+    this.loadGeoTypeOptions();
     }
     this.bookingJobsTable.forEach((job, idx) => {
       if (this.initialStatusesByIndex[idx]) {
@@ -121,6 +125,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       this.bookingJobsTable = this.bookingJobs.length > 0 ? this.bookingJobs : [];
       if (changes['bookingJobs'].firstChange || !this.initialStatusesByIndex.length) {
         this.captureInitialStatuses();
+    this.loadGeoTypeOptions();
       } else {
         this.updateBookingJobs();
       }
@@ -153,6 +158,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
     this.syncLinehaulSplitModel();
     this.showAddJobDialog = true;
     this.loadJobOptions();
+    if (!this.geoTypeOptions.length) {
+      this.loadGeoTypeOptions();
+    }
   }
 
   get targetLineOptions(): Array<{ label: string; value: number }> {
@@ -182,7 +190,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
     this.jobOptions = [];
     this.loadJobOptions();
     this.addJobFormData.geoType = null;
+    this.addJobFormData.geoTypeId = null;
     this.addJobFormData.location = null;
+    this.addJobFormData.locationLabel = null;
     this.locationOptions = [];
 
     const availableOptions = this.targetLineOptions;
@@ -212,6 +222,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   onGeoTypeChange() {
+    const selected = this.geoTypeOptions.find(o => o.value === this.addJobFormData.geoType || o.id === this.addJobFormData.geoType);
+    this.addJobFormData.geoTypeId = selected?.id || null;
     this.addJobFormData.location = null;
     this.addJobFormData.locationLabel = null;
     this.locationOptions = [];
@@ -289,6 +301,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     }
 
     this.captureInitialStatuses();
+    this.loadGeoTypeOptions();
     this.updateBookingJobs();
     this.closeAddJobDialog();
   }
@@ -514,7 +527,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
       sequence: 1,
       insertAfterIndex: null as number | null,
       geoType: null,
+      geoTypeId: null,
       location: null,
+      locationLabel: null,
       km1: null,
       transitTime1: null,
       splitSecondLeg: false,
@@ -635,6 +650,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       distance: leg1Km,
       transitTime: leg1Tt,
       geoType: this.addJobFormData.geoType,
+      geoTypeId: this.addJobFormData.geoTypeId || null,
       location: newPoint,
       nextDistance: Number(this.addJobFormData.km2) || 0,
       nextTransitTime: Number(this.addJobFormData.transitTime2) || 0,
@@ -685,13 +701,35 @@ readonly t = this.translationService.translate.bind(this.translationService);
     if (searchTerm && searchTerm.length < 2) return;
   }
 
-  geoTypeOptions = [
-    { label: 'City', value: 'City' },
-    { label: 'State', value: 'State' },
-    { label: 'District', value: 'District' },
-    { label: 'Country', value: 'Country' },
-    { label: 'ShipPoint', value: 'ShipPoint' }
-  ];
+  loadGeoTypeOptions(): void {
+    if (this.isGeoTypeOptionsLoading) {
+      return;
+    }
+    this.isGeoTypeOptionsLoading = true;
+    const payload = {
+      filters: { codeType: 'Geo' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    };
+    this.bookingService.getGeoTypes(payload).subscribe({
+      next: (res: any) => {
+        const rows = res?.data?.data || res?.data || [];
+        if (Array.isArray(rows) && rows.length > 0) {
+          this.geoTypeOptions = rows.map((item: any) => ({
+            label: item?.codeValue || item?.name || item?.id || '',
+            value: item?.codeValue || item?.name || item?.id || '',
+            id: item?.id,
+            data: item
+          }));
+        }
+        this.isGeoTypeOptionsLoading = false;
+      },
+      error: (err: any) => {
+        console.error('Error loading geo type options:', err);
+        this.isGeoTypeOptionsLoading = false;
+      }
+    });
+  }
 
   locationOptions: Array<{ label: string; value: string }> = [];
 
@@ -720,39 +758,49 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   private getGeoTypeConfig(geoType: string): { endpoint: string; optionLabel: (item: any) => string; optionValue: string; payload: any } | null {
+    if (!geoType) return null;
+    const matchedOption = this.geoTypeOptions.find(o => o.value === geoType || o.id === geoType);
+    const key = (matchedOption?.label || geoType).trim().toLowerCase();
+
     const geoTypeEndpoints: Record<string, any> = {
-      State: {
+      state: {
         endpoint: 'state/search-state',
         optionLabel: (item: any) => `${item.code} - ${item.name}`,
         optionValue: 'name',
         payload: { sortBy: 'nameCode', sortOrder: 'asc' }
       },
-      City: {
+      city: {
         endpoint: 'city/search-city',
         optionLabel: (item: any) => item.name,
         optionValue: 'name',
         payload: { sortBy: 'name', sortOrder: 'asc' }
       },
-      District: {
+      district: {
         endpoint: 'district/search-district',
         optionLabel: (item: any) => item.name,
         optionValue: 'name',
         payload: { sortBy: 'name', sortOrder: 'asc' }
       },
-      Country: {
+      country: {
         endpoint: 'country/search-country',
         optionLabel: (item: any) => `${item.code} - ${item.name}`,
         optionValue: 'name',
         payload: { sortBy: 'nameCode', sortOrder: 'asc' }
       },
-      ShipPoint: {
+      shippoint: {
+        endpoint: 'shipPoint/search-shipPoint',
+        optionLabel: (item: any) => item.name,
+        optionValue: 'name',
+        payload: {}
+      },
+      'ship point': {
         endpoint: 'shipPoint/search-shipPoint',
         optionLabel: (item: any) => item.name,
         optionValue: 'name',
         payload: {}
       }
     };
-    return geoTypeEndpoints[geoType] || null;
+    return geoTypeEndpoints[key] || (geoTypeEndpoints as any)[geoType] || null;
   }
 
   private resequenceAndNormalize() {
