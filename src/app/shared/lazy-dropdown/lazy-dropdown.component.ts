@@ -134,12 +134,20 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   // --------------------------------------------
 
 
+  private buildNestedObject(path: string, value: any): any {
+    return path.split('.').reduceRight(
+      (result, key) => ({ [key]: result }),
+      value
+    );
+  }
+
   private buildContainsFilter(fieldPath: string, searchTerm: string): any {
     if (!fieldPath || !searchTerm) {
       return {};
     }
-
-    return { [fieldPath]: { contains: searchTerm } };
+    return this.buildNestedObject(fieldPath, {
+      contains: searchTerm
+    });
   }
 
   private deepMerge(target: any, source: any): any {
