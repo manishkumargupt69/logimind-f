@@ -14,9 +14,10 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { BookingService } from '@/pages/booking-request/services/booking.service';
-import { JOB_ENDPOINTS } from '@/apiEndPoint';
+import { JOB_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from 'src/environment/environment';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 @Component({
   selector: 'app-service-jobs-embedded',
@@ -36,6 +37,7 @@ import { environment } from 'src/environment/environment';
     CheckboxModule,
     InputNumberModule,
     ConfirmDialogModule,
+    LazyDropdownComponent,
   ]
 })
 
@@ -125,20 +127,156 @@ readonly t = this.translationService.translate.bind(this.translationService);
       this.bookingJobsTable = this.bookingJobs.length > 0 ? this.bookingJobs : [];
       if (changes['bookingJobs'].firstChange || !this.initialStatusesByIndex.length) {
         this.captureInitialStatuses();
-    this.loadGeoTypeOptions();
+        this.loadGeoTypeOptions();
       } else {
         this.updateBookingJobs();
       }
+      this.updateTargetLineOptions();
     }
+  }
+
+  jobLazyEndpoint: string = JOB_ENDPOINTS.GET_ALL;
+  jobLazyPayload: any = this.buildJobLazyPayload(false);
+
+  geoTypeLazyEndpoint: string = QUICK_CODE_ENDPOINTS.GET_ALL;
+  readonly geoTypeLazyPayload: any = {
+    filters: { codeType: 'Geo' },
+    sortBy: 'codeValue',
+    sortOrder: 'asc'
+  };
+
+  locationLazyEndpoint: string = '';
+  locationLazyPayload: any = {};
+  locationLazyOptionLabel: string = 'name';
+  locationLazyOptionValue: string = 'name';
+  locationLazyLabelField: string = 'name';
+
+  buildJobLazyPayload(isLinehaul: boolean): any {
+    return {
+      sortBy: 'jobName.nameCode',
+      sortOrder: 'asc',
+      include: { jobName: true, service: true, subService: true, TaskMaster: true },
+      filters: {
+        jobName: isLinehaul
+          ? { linehaul: true }
+          : { delivery: false, pickupAndDelivery: false, pickup: false }
+      }
+    };
+  }
+
+  onJobSelect(selected: any): void {
+    this.addJobFormData.selectedJob = selected || null;
+    this.addJobFormData.jobId = selected?.id || null;
+    this.addJobFormData.mandatory = !!(selected?.jobName?.mandatory ?? selected?.mandatory ?? false);
+    const duration = Number(selected?.timeDuration ?? selected?.jobName?.timeDuration ?? 0) || 0;
+    this.addJobFormData.transitTime = duration;
+    this.addJobFormData.transitTime1 = duration;
+  }
+
+  onJobValueChange(val: any): void {
+    if (!val) {
+      this.addJobFormData.selectedJob = null;
+      this.addJobFormData.jobId = null;
+      this.addJobFormData.mandatory = false;
+      this.addJobFormData.transitTime = 0;
+      this.addJobFormData.transitTime1 = 0;
+    }
+  }
+
+  onGeoTypeSelect(selected: any): void {
+    this.addJobFormData.geoType = selected?.codeValue || selected?.name || null;
+    this.addJobFormData.geoTypeId = selected?.id || null;
+    this.addJobFormData.location = null;
+    this.addJobFormData.locationLabel = null;
+    this.updateLocationLazyConfig();
+  }
+
+  onGeoTypeValueChange(val: any): void {
+    if (!val) {
+      this.addJobFormData.geoType = null;
+      this.addJobFormData.geoTypeId = null;
+      this.addJobFormData.location = null;
+      this.addJobFormData.locationLabel = null;
+      this.updateLocationLazyConfig();
+    }
+  }
+
+  onLocationSelect(selected: any): void {
+    this.addJobFormData.location = selected?.name || (this.locationLazyOptionValue ? selected?.[this.locationLazyOptionValue] : null) || null;
+    this.addJobFormData.locationLabel = selected?.name || (this.locationLazyOptionLabel ? selected?.[this.locationLazyOptionLabel] : null) || this.addJobFormData.location;
+  }
+
+  onLocationValueChange(val: any): void {
+    if (!val) {
+      this.addJobFormData.location = null;
+      this.addJobFormData.locationLabel = null;
+    }
+  }
+
+  updateLocationLazyConfig(): void {
+    const geoType = this.addJobFormData.geoType;
+    if (!geoType) {
+      this.locationLazyEndpoint = '';
+      this.locationLazyPayload = {};
+      return;
+    }
+    const key = geoType.trim().toLowerCase();
+    const map: Record<string, { endpoint: string; optionLabel: string; optionValue: string; payload: any }> = {
+      state: {
+        endpoint: 'state/search-state',
+        optionLabel: 'name',
+        optionValue: 'name',
+        payload: { sortBy: 'name', sortOrder: 'asc' }
+      },
+      city: {
+        endpoint: 'city/search-city',
+        optionLabel: 'name',
+        optionValue: 'name',
+        payload: { sortBy: 'name', sortOrder: 'asc' }
+      },
+      district: {
+        endpoint: 'district/search-district',
+        optionLabel: 'name',
+        optionValue: 'name',
+        payload: { sortBy: 'name', sortOrder: 'asc' }
+      },
+      country: {
+        endpoint: 'country/search-country',
+        optionLabel: 'name',
+        optionValue: 'name',
+        payload: { sortBy: 'name', sortOrder: 'asc' }
+      },
+      shippoint: {
+        endpoint: 'shipPoint/search-shipPoint',
+        optionLabel: 'name',
+        optionValue: 'name',
+        payload: { sortBy: 'name', sortOrder: 'asc' }
+      },
+      'ship point': {
+        endpoint: 'shipPoint/search-shipPoint',
+        optionLabel: 'name',
+        optionValue: 'name',
+        payload: { sortBy: 'name', sortOrder: 'asc' }
+      }
+    };
+
+    const cfg = map[key] || map['city'];
+    this.locationLazyEndpoint = cfg.endpoint;
+    this.locationLazyOptionLabel = cfg.optionLabel;
+    this.locationLazyOptionValue = cfg.optionValue;
+    this.locationLazyLabelField = cfg.optionLabel;
+    this.locationLazyPayload = { ...cfg.payload };
   }
 
   openAddJobDialog(targetIndex?: number) {
     this.addJobFormData = this.getDefaultAddJobFormData();
+    this.updateTargetLineOptions();
     if (targetIndex !== undefined && targetIndex !== null && targetIndex >= 0 && targetIndex < this.bookingJobsTable.length) {
       const targetRow = this.bookingJobsTable[targetIndex];
       const isTargetTransport = (targetRow?.jobType || '').toString().trim().toUpperCase() === 'TRANSPORT';
       this.addJobFormData.isLinehaul = isTargetTransport;
       this.addJobFormData.insertAfterIndex = targetIndex;
+      this.updateTargetLineOptions();
     } else if (this.bookingJobsTable.length > 0) {
       this.addJobFormData.insertAfterIndex = this.bookingJobsTable.length - 1;
     } else {
@@ -155,17 +293,17 @@ readonly t = this.translationService.translate.bind(this.translationService);
       this.addJobFormData.insertAfterIndex = null;
     }
 
+    this.jobLazyPayload = this.buildJobLazyPayload(!!this.addJobFormData.isLinehaul);
+    this.updateLocationLazyConfig();
     this.syncLinehaulSplitModel();
     this.showAddJobDialog = true;
-    this.loadJobOptions();
-    if (!this.geoTypeOptions.length) {
-      this.loadGeoTypeOptions();
-    }
   }
 
-  get targetLineOptions(): Array<{ label: string; value: number }> {
+  targetLineOptions: Array<{ label: string; value: number }> = [];
+
+  updateTargetLineOptions(): void {
     const isLinehaul = !!this.addJobFormData?.isLinehaul;
-    return this.bookingJobsTable
+    this.targetLineOptions = (this.bookingJobsTable || [])
       .map((row, idx) => ({ row, idx }))
       .filter(({ row }) => {
         const rowJobType = (row.jobType || '').toString().trim().toUpperCase();
@@ -187,14 +325,14 @@ readonly t = this.translationService.translate.bind(this.translationService);
   onIsLinehaulChange() {
     this.addJobFormData.jobId = null;
     this.addJobFormData.selectedJob = null;
-    this.jobOptions = [];
-    this.loadJobOptions();
+    this.jobLazyPayload = this.buildJobLazyPayload(!!this.addJobFormData.isLinehaul);
     this.addJobFormData.geoType = null;
     this.addJobFormData.geoTypeId = null;
     this.addJobFormData.location = null;
     this.addJobFormData.locationLabel = null;
-    this.locationOptions = [];
+    this.updateLocationLazyConfig();
 
+    this.updateTargetLineOptions();
     const availableOptions = this.targetLineOptions;
     if (availableOptions.length > 0) {
       const exists = availableOptions.some(opt => opt.value === this.addJobFormData.insertAfterIndex);
@@ -577,7 +715,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   private buildSearchJobPayload(isLinehaul: boolean) {
     return {
       page: 1,
-      limit: 25,
+      limit: 100,
       sortBy: 'jobName.nameCode',
       sortOrder: 'asc',
       include: { jobName: true, service: true, subService: true, TaskMaster: true },
@@ -767,37 +905,37 @@ readonly t = this.translationService.translate.bind(this.translationService);
         endpoint: 'state/search-state',
         optionLabel: (item: any) => `${item.code} - ${item.name}`,
         optionValue: 'name',
-        payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+        payload: { limit: 200, sortBy: 'nameCode', sortOrder: 'asc' }
       },
       city: {
         endpoint: 'city/search-city',
         optionLabel: (item: any) => item.name,
         optionValue: 'name',
-        payload: { sortBy: 'name', sortOrder: 'asc' }
+        payload: { limit: 500, sortBy: 'name', sortOrder: 'asc' }
       },
       district: {
         endpoint: 'district/search-district',
         optionLabel: (item: any) => item.name,
         optionValue: 'name',
-        payload: { sortBy: 'name', sortOrder: 'asc' }
+        payload: { limit: 300, sortBy: 'name', sortOrder: 'asc' }
       },
       country: {
         endpoint: 'country/search-country',
         optionLabel: (item: any) => `${item.code} - ${item.name}`,
         optionValue: 'name',
-        payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+        payload: { limit: 250, sortBy: 'nameCode', sortOrder: 'asc' }
       },
       shippoint: {
         endpoint: 'shipPoint/search-shipPoint',
         optionLabel: (item: any) => item.name,
         optionValue: 'name',
-        payload: {}
+        payload: { limit: 200 }
       },
       'ship point': {
         endpoint: 'shipPoint/search-shipPoint',
         optionLabel: (item: any) => item.name,
         optionValue: 'name',
-        payload: {}
+        payload: { limit: 200 }
       }
     };
     return geoTypeEndpoints[key] || (geoTypeEndpoints as any)[geoType] || null;
