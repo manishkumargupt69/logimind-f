@@ -96,6 +96,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "viewOnMap": "View on Map",
         "viewDepsHistory": "View GHU & DEPS Incident History",
         "viewGhuHistory": "View DEPS history for this item",
         "trackBooking": "Track Booking",
@@ -278,6 +279,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "scanner": "Scanner"
     },
     "dialogs": {
+        "mapView": "Map View",
         "transportRateChartExcelPreview": "Transport Rate Chart — Excel Import Preview",
         "ntRateChartExcelPreview": "Non-Transport Rate Chart — Excel Import Preview",
         "blockStationary": "Block Stationary",
@@ -516,6 +518,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tabVisibilityRules": "Tab Visibility Rules"
     },
     "buttons": {
+        "viewMap": "View Map",
         "unused": "Unused",
         "used": "Used",
         "stationaryLeaf": "Stationary Leaf",
@@ -1342,6 +1345,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectTripPlannedStartDate": "Select Trip Planned Start Date"
     },
     "label": {
+        "transhipment": "Transhipment",
         "ghuDeps": "GHU & DEPS History",
         "cargoIntact": "Cargo Intact",
         "filterByGhu": "Filter Incidents by GHU Unit",
@@ -3260,6 +3264,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "balanceShiftedGhuCountMismatch": "Balance GHU and Shifted GHU count should be equal.",
+        "noRouteLocationsForMap": "No route locations available to show on map.",
         "ghuNumberRequired": "GHU Number is required to save DEPS case.",
         "selectSingleStationary": "Please select exactly one stationary.",
         "failedToLoadStationaryLeaves": "Failed to load stationary leaves.",
@@ -3273,6 +3279,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectRowToResubmit": "Please select a row to resubmit.",
         "failedToLoadNextPage": "Failed to load next page records.",
         "transhipmentError": "Error submitting trip transhipment.",
+        "tripTranshippedNoAction": "This location has been transhipped. No further actions allowed.",
+        "tripAlreadyTranshipped": "This trip has already undergone transhipment.",
         "tripIdMissing": "Trip ID is missing.",
         "fromCityRequired": "From City is required.",
         "toCityRequired": "To City is required.",
@@ -4007,6 +4015,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "source": "Source"
     },
     "info": {
+        "transhippedTripClosed": "Trip transhipped - marked as complete",
         "loadingStationaryLeaves": "Loading stationary leaves...",
         "cnsAddedToTripSuccess": "Consignment Notes added to trip successfully.",
         "cnsLoadedToTripSuccess": "Consignment Notes loaded to trip successfully.",
