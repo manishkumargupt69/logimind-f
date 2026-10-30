@@ -109,6 +109,10 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
   isSaving = false;
   layoutMode: 'side' | 'list' = 'side';
 
+  toggleLayoutMode(): void {
+    this.layoutMode = this.layoutMode === 'side' ? 'list' : 'side';
+  }
+
   eligibleItems: FreightGhuRow[] = [];
   filteredEligibleItems: FreightGhuRow[] = [];
   selectedEligibleItems: FreightGhuRow[] = [];

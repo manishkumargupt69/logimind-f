@@ -39,38 +39,64 @@
           </p-multiSelect>
         </div>
 
-        <!-- Clear & Search after last input field -->
+        <!-- Search & Clear after last input field (icon-only, height matching input box) -->
         <div class="hub-filter-actions">
-          <button pButton type="button" [label]="t('buttons.clear', 'Clear')" icon="pi pi-times"
-            class="p-button-outlined p-button-danger"
-            (click)="onClearFilters()" [disabled]="isSearching || isSaving">
-          </button>
-          <button pButton type="button" [label]="t('buttons.search', 'Search')" icon="pi pi-search"
-            class="p-button-primary"
+          <button pButton type="button" icon="pi pi-search"
+            class="p-button-primary icon-only-action-btn"
+            [pTooltip]="t('buttons.search', 'Search')" tooltipPosition="top"
             (click)="onSearch()"
             [disabled]="isSearching || isSaving || !consolidateForm.get('branchId')?.value || (getSelectedNextLocationIds().length === 0)">
+          </button>
+          <button pButton type="button" icon="pi pi-times"
+            class="p-button-outlined p-button-danger icon-only-action-btn"
+            [pTooltip]="t('buttons.clear', 'Clear')" tooltipPosition="top"
+            (click)="onClearFilters()" [disabled]="isSearching || isSaving">
           </button>
         </div>
 
       </div>
     </div>
 
-    <!-- Consignment Tables with Layout Toggle -->
+    <!-- Consignment Tables with Layout Toggle & Scanning Toolbar -->
     <div class="hub-tables-card" *ngIf="hasSearched">
 
-      <!-- Layout toggle bar (clean View header) -->
-      <div class="hub-layout-toggle-bar">
-        <span class="hub-layout-label">{{ t('label.view', 'View') }}</span>
-        <div class="flex gap-1 items-center">
-          <button pButton type="button" [pTooltip]="t('tooltips.sideBySide', 'Side by Side')" tooltipPosition="top"
-            icon="pi pi-th-large" class="p-button-sm"
-            [class.p-button-outlined]="layoutMode !== 'side'"
-            (click)="layoutMode = 'side'">
-          </button>
-          <button pButton type="button" [pTooltip]="t('tooltips.listView', 'List View')" tooltipPosition="top"
-            icon="pi pi-list" class="p-button-sm"
-            [class.p-button-outlined]="layoutMode !== 'list'"
-            (click)="layoutMode = 'list'">
+      <!-- Layout toggle bar with integrated Scanner Controls -->
+      <div class="hub-layout-toggle-bar flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="hub-layout-label">{{ t('label.view', 'View') }}</span>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap justify-end">
+          <!-- Scanner typing / last scanned indicator -->
+          <span *ngIf="scannerBuffer() || lastScannedGhu()" class="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded">
+            {{ scannerBuffer() ? t('label.typing', 'Typing:') : t('label.lastScanned', 'Last Scanned:') }} <span class="font-bold text-gray-800">{{ scannerBuffer() || lastScannedGhu() }}</span>
+          </span>
+
+          <!-- Scanner status tag -->
+          <p-tag
+            *ngIf="isScanningActive() || scannerStatus() !== 'Stopped'"
+            [icon]="isScanningActive() ? 'pi pi-barcode' : ''"
+            [severity]="scannerStatus() === 'Processing' ? 'warning' : (scannerStatus() === 'Ready' ? 'success' : 'info')"
+            [value]="scannerStatus()"
+            [rounded]="true">
+          </p-tag>
+
+          <!-- Start / Stop Scanning button -->
+          <p-button
+            [icon]="isScanningActive() ? 'pi pi-stop-circle' : 'pi pi-barcode'"
+            [severity]="isScanningActive() ? 'danger' : 'success'"
+            [label]="isScanningActive() ? t('buttons.stopScanning', 'Stop Scanning') : t('buttons.startScanning', 'Start Scanning')"
+            size="small"
+            (onClick)="toggleScanner()">
+          </p-button>
+
+          <!-- List View / Side by Side Toggle button -->
+          <button pButton type="button" class="p-button-sm p-button-outlined"
+            [icon]="layoutMode === 'side' ? 'pi pi-list' : 'pi pi-th-large'"
+            [label]="layoutMode === 'side' ? t('buttons.listView', 'List View') : t('buttons.sideBySide', 'Side by Side')"
+            [pTooltip]="layoutMode === 'side' ? t('tooltips.switchToList', 'Switch to List View') : t('tooltips.switchToSide', 'Switch to Side by Side')"
+            tooltipPosition="top"
+            (click)="toggleLayoutMode()">
           </button>
         </div>
       </div>
@@ -91,26 +117,6 @@
                 <span class="metric">{{ t('label.vol', 'Vol') }}: {{ eligibleTotalVolume || 0 }}</span>
                 <span *ngIf="selectedEligibleItems.length > 0" class="selection-badge">{{ selectedEligibleItems.length }} selected</span>
               </span>
-            </div>
-            <!-- Scanner hardware controls (matching trip-transhipment) -->
-            <div class="flex items-center gap-2">
-              <span *ngIf="scannerBuffer() || lastScannedGhu()" class="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded">
-                {{ scannerBuffer() ? t('label.typing', 'Typing:') : t('label.lastScanned', 'Last Scanned:') }} <span class="font-bold text-gray-800">{{ scannerBuffer() || lastScannedGhu() }}</span>
-              </span>
-              <p-tag
-                *ngIf="isScanningActive() || scannerStatus() !== 'Stopped'"
-                [icon]="isScanningActive() ? 'pi pi-barcode' : ''"
-                [severity]="scannerStatus() === 'Processing' ? 'warning' : (scannerStatus() === 'Ready' ? 'success' : 'info')"
-                [value]="scannerStatus()"
-                [rounded]="true">
-              </p-tag>
-              <p-button
-                [icon]="isScanningActive() ? 'pi pi-stop-circle' : 'pi pi-barcode'"
-                [severity]="isScanningActive() ? 'danger' : 'success'"
-                [label]="isScanningActive() ? t('buttons.stopScanning', 'Stop Scanning') : t('buttons.startScanning', 'Start Scanning')"
-                size="small"
-                (onClick)="toggleScanner()">
-              </p-button>
             </div>
           </div>
           <div class="flex-1 overflow-hidden relative">
@@ -169,26 +175,6 @@
                 <span class="metric">{{ t('label.vol', 'Vol') }}: {{ eligibleTotalVolume || 0 }}</span>
                 <span *ngIf="selectedEligibleItems.length > 0" class="selection-badge">{{ selectedEligibleItems.length }} selected</span>
               </span>
-            </div>
-            <!-- Scanner hardware controls (matching trip-transhipment) -->
-            <div class="flex items-center gap-2">
-              <span *ngIf="scannerBuffer() || lastScannedGhu()" class="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded">
-                {{ scannerBuffer() ? t('label.typing', 'Typing:') : t('label.lastScanned', 'Last Scanned:') }} <span class="font-bold text-gray-800">{{ scannerBuffer() || lastScannedGhu() }}</span>
-              </span>
-              <p-tag
-                *ngIf="isScanningActive() || scannerStatus() !== 'Stopped'"
-                [icon]="isScanningActive() ? 'pi pi-barcode' : ''"
-                [severity]="scannerStatus() === 'Processing' ? 'warning' : (scannerStatus() === 'Ready' ? 'success' : 'info')"
-                [value]="scannerStatus()"
-                [rounded]="true">
-              </p-tag>
-              <p-button
-                [icon]="isScanningActive() ? 'pi pi-stop-circle' : 'pi pi-barcode'"
-                [severity]="isScanningActive() ? 'danger' : 'success'"
-                [label]="isScanningActive() ? t('buttons.stopScanning', 'Stop Scanning') : t('buttons.startScanning', 'Start Scanning')"
-                size="small"
-                (onClick)="toggleScanner()">
-              </p-button>
             </div>
           </div>
           <div class="p-2" style="height: 250px; overflow: hidden; position: relative;">
