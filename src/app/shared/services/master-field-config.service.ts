@@ -12665,7 +12665,8 @@ export class MasterFieldConfigService {
                 showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
                 config: {
                   type: 'checkbox',
-                  editable: false,
+                  editable: true,
+                  defaultValue: true,
                   validations: {
                     required: false
                   }
