@@ -14,9 +14,10 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { BookingService } from '@/pages/booking-request/services/booking.service';
-import { JOB_ENDPOINTS } from '@/apiEndPoint';
+import { JOB_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { environment } from 'src/environment/environment';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 @Component({
   selector: 'app-service-jobs-embedded',
@@ -36,6 +37,7 @@ import { environment } from 'src/environment/environment';
     CheckboxModule,
     InputNumberModule,
     ConfirmDialogModule,
+    LazyDropdownComponent,
   ]
 })
 
@@ -61,6 +63,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
   showAddJobDialog: boolean = false;
   jobOptions: Array<{ label: string; value: string; data: any }> = [];
   isJobOptionsLoading = false;
+  geoTypeOptions: Array<{ label: string; value: string; id?: string; data?: any }> = [];
+  isGeoTypeOptionsLoading = false;
 
   addJobFormData: any = this.getDefaultAddJobFormData();
 
@@ -71,6 +75,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   ngOnInit(): void {
     this.bookingJobsTable = this.bookingJobs.length > 0 ? this.bookingJobs : [];
     this.captureInitialStatuses();
+    this.loadGeoTypeOptions();
   }
 
   captureInitialStatuses(): void {
@@ -106,6 +111,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   updateBookingJobs() {
     if (!this.initialStatusesByIndex || this.initialStatusesByIndex.length !== this.bookingJobsTable.length) {
       this.captureInitialStatuses();
+    this.loadGeoTypeOptions();
     }
     this.bookingJobsTable.forEach((job, idx) => {
       if (this.initialStatusesByIndex[idx]) {
@@ -121,19 +127,156 @@ readonly t = this.translationService.translate.bind(this.translationService);
       this.bookingJobsTable = this.bookingJobs.length > 0 ? this.bookingJobs : [];
       if (changes['bookingJobs'].firstChange || !this.initialStatusesByIndex.length) {
         this.captureInitialStatuses();
+        this.loadGeoTypeOptions();
       } else {
         this.updateBookingJobs();
       }
+      this.updateTargetLineOptions();
     }
+  }
+
+  jobLazyEndpoint: string = JOB_ENDPOINTS.GET_ALL;
+  jobLazyPayload: any = this.buildJobLazyPayload(false);
+
+  geoTypeLazyEndpoint: string = QUICK_CODE_ENDPOINTS.GET_ALL;
+  readonly geoTypeLazyPayload: any = {
+    filters: { codeType: 'Geo' },
+    sortBy: 'codeValue',
+    sortOrder: 'asc'
+  };
+
+  locationLazyEndpoint: string = '';
+  locationLazyPayload: any = {};
+  locationLazyOptionLabel: string = 'name';
+  locationLazyOptionValue: string = 'name';
+  locationLazyLabelField: string = 'name';
+
+  buildJobLazyPayload(isLinehaul: boolean): any {
+    return {
+      sortBy: 'jobName.nameCode',
+      sortOrder: 'asc',
+      include: { jobName: true, service: true, subService: true, TaskMaster: true },
+      filters: {
+        jobName: isLinehaul
+          ? { linehaul: true }
+          : { delivery: false, pickupAndDelivery: false, pickup: false }
+      }
+    };
+  }
+
+  onJobSelect(selected: any): void {
+    this.addJobFormData.selectedJob = selected || null;
+    this.addJobFormData.jobId = selected?.id || null;
+    this.addJobFormData.mandatory = !!(selected?.jobName?.mandatory ?? selected?.mandatory ?? false);
+    const duration = Number(selected?.timeDuration ?? selected?.jobName?.timeDuration ?? 0) || 0;
+    this.addJobFormData.transitTime = duration;
+    this.addJobFormData.transitTime1 = duration;
+  }
+
+  onJobValueChange(val: any): void {
+    if (!val) {
+      this.addJobFormData.selectedJob = null;
+      this.addJobFormData.jobId = null;
+      this.addJobFormData.mandatory = false;
+      this.addJobFormData.transitTime = 0;
+      this.addJobFormData.transitTime1 = 0;
+    }
+  }
+
+  onGeoTypeSelect(selected: any): void {
+    this.addJobFormData.geoType = selected?.codeValue || selected?.name || null;
+    this.addJobFormData.geoTypeId = selected?.id || null;
+    this.addJobFormData.location = null;
+    this.addJobFormData.locationLabel = null;
+    this.updateLocationLazyConfig();
+  }
+
+  onGeoTypeValueChange(val: any): void {
+    if (!val) {
+      this.addJobFormData.geoType = null;
+      this.addJobFormData.geoTypeId = null;
+      this.addJobFormData.location = null;
+      this.addJobFormData.locationLabel = null;
+      this.updateLocationLazyConfig();
+    }
+  }
+
+  onLocationSelect(selected: any): void {
+    this.addJobFormData.location = selected?.name || (this.locationLazyOptionValue ? selected?.[this.locationLazyOptionValue] : null) || null;
+    this.addJobFormData.locationLabel = selected?.name || (this.locationLazyOptionLabel ? selected?.[this.locationLazyOptionLabel] : null) || this.addJobFormData.location;
+  }
+
+  onLocationValueChange(val: any): void {
+    if (!val) {
+      this.addJobFormData.location = null;
+      this.addJobFormData.locationLabel = null;
+    }
+  }
+
+  updateLocationLazyConfig(): void {
+    const geoType = this.addJobFormData.geoType;
+    if (!geoType) {
+      this.locationLazyEndpoint = '';
+      this.locationLazyPayload = {};
+      return;
+    }
+    const key = geoType.trim().toLowerCase();
+    const map: Record<string, { endpoint: string; optionLabel: string; optionValue: string; payload: any }> = {
+      state: {
+        endpoint: 'state/search-state',
+        optionLabel: 'name',
+        optionValue: 'name',
+        payload: { sortBy: 'name', sortOrder: 'asc' }
+      },
+      city: {
+        endpoint: 'city/search-city',
+        optionLabel: 'name',
+        optionValue: 'name',
+        payload: { sortBy: 'name', sortOrder: 'asc' }
+      },
+      district: {
+        endpoint: 'district/search-district',
+        optionLabel: 'name',
+        optionValue: 'name',
+        payload: { sortBy: 'name', sortOrder: 'asc' }
+      },
+      country: {
+        endpoint: 'country/search-country',
+        optionLabel: 'name',
+        optionValue: 'name',
+        payload: { sortBy: 'name', sortOrder: 'asc' }
+      },
+      shippoint: {
+        endpoint: 'shipPoint/search-shipPoint',
+        optionLabel: 'name',
+        optionValue: 'name',
+        payload: { sortBy: 'name', sortOrder: 'asc' }
+      },
+      'ship point': {
+        endpoint: 'shipPoint/search-shipPoint',
+        optionLabel: 'name',
+        optionValue: 'name',
+        payload: { sortBy: 'name', sortOrder: 'asc' }
+      }
+    };
+
+    const cfg = map[key] || map['city'];
+    this.locationLazyEndpoint = cfg.endpoint;
+    this.locationLazyOptionLabel = cfg.optionLabel;
+    this.locationLazyOptionValue = cfg.optionValue;
+    this.locationLazyLabelField = cfg.optionLabel;
+    this.locationLazyPayload = { ...cfg.payload };
   }
 
   openAddJobDialog(targetIndex?: number) {
     this.addJobFormData = this.getDefaultAddJobFormData();
+    this.updateTargetLineOptions();
     if (targetIndex !== undefined && targetIndex !== null && targetIndex >= 0 && targetIndex < this.bookingJobsTable.length) {
       const targetRow = this.bookingJobsTable[targetIndex];
       const isTargetTransport = (targetRow?.jobType || '').toString().trim().toUpperCase() === 'TRANSPORT';
       this.addJobFormData.isLinehaul = isTargetTransport;
       this.addJobFormData.insertAfterIndex = targetIndex;
+      this.updateTargetLineOptions();
     } else if (this.bookingJobsTable.length > 0) {
       this.addJobFormData.insertAfterIndex = this.bookingJobsTable.length - 1;
     } else {
@@ -150,14 +293,17 @@ readonly t = this.translationService.translate.bind(this.translationService);
       this.addJobFormData.insertAfterIndex = null;
     }
 
+    this.jobLazyPayload = this.buildJobLazyPayload(!!this.addJobFormData.isLinehaul);
+    this.updateLocationLazyConfig();
     this.syncLinehaulSplitModel();
     this.showAddJobDialog = true;
-    this.loadJobOptions();
   }
 
-  get targetLineOptions(): Array<{ label: string; value: number }> {
+  targetLineOptions: Array<{ label: string; value: number }> = [];
+
+  updateTargetLineOptions(): void {
     const isLinehaul = !!this.addJobFormData?.isLinehaul;
-    return this.bookingJobsTable
+    this.targetLineOptions = (this.bookingJobsTable || [])
       .map((row, idx) => ({ row, idx }))
       .filter(({ row }) => {
         const rowJobType = (row.jobType || '').toString().trim().toUpperCase();
@@ -179,12 +325,14 @@ readonly t = this.translationService.translate.bind(this.translationService);
   onIsLinehaulChange() {
     this.addJobFormData.jobId = null;
     this.addJobFormData.selectedJob = null;
-    this.jobOptions = [];
-    this.loadJobOptions();
+    this.jobLazyPayload = this.buildJobLazyPayload(!!this.addJobFormData.isLinehaul);
     this.addJobFormData.geoType = null;
+    this.addJobFormData.geoTypeId = null;
     this.addJobFormData.location = null;
-    this.locationOptions = [];
+    this.addJobFormData.locationLabel = null;
+    this.updateLocationLazyConfig();
 
+    this.updateTargetLineOptions();
     const availableOptions = this.targetLineOptions;
     if (availableOptions.length > 0) {
       const exists = availableOptions.some(opt => opt.value === this.addJobFormData.insertAfterIndex);
@@ -212,6 +360,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   onGeoTypeChange() {
+    const selected = this.geoTypeOptions.find(o => o.value === this.addJobFormData.geoType || o.id === this.addJobFormData.geoType);
+    this.addJobFormData.geoTypeId = selected?.id || null;
     this.addJobFormData.location = null;
     this.addJobFormData.locationLabel = null;
     this.locationOptions = [];
@@ -289,6 +439,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
     }
 
     this.captureInitialStatuses();
+    this.loadGeoTypeOptions();
     this.updateBookingJobs();
     this.closeAddJobDialog();
   }
@@ -514,7 +665,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
       sequence: 1,
       insertAfterIndex: null as number | null,
       geoType: null,
+      geoTypeId: null,
       location: null,
+      locationLabel: null,
       km1: null,
       transitTime1: null,
       splitSecondLeg: false,
@@ -562,7 +715,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   private buildSearchJobPayload(isLinehaul: boolean) {
     return {
       page: 1,
-      limit: 25,
+      limit: 100,
       sortBy: 'jobName.nameCode',
       sortOrder: 'asc',
       include: { jobName: true, service: true, subService: true, TaskMaster: true },
@@ -635,6 +788,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
       distance: leg1Km,
       transitTime: leg1Tt,
       geoType: this.addJobFormData.geoType,
+      geoTypeId: this.addJobFormData.geoTypeId || null,
       location: newPoint,
       nextDistance: Number(this.addJobFormData.km2) || 0,
       nextTransitTime: Number(this.addJobFormData.transitTime2) || 0,
@@ -685,13 +839,35 @@ readonly t = this.translationService.translate.bind(this.translationService);
     if (searchTerm && searchTerm.length < 2) return;
   }
 
-  geoTypeOptions = [
-    { label: 'City', value: 'City' },
-    { label: 'State', value: 'State' },
-    { label: 'District', value: 'District' },
-    { label: 'Country', value: 'Country' },
-    { label: 'ShipPoint', value: 'ShipPoint' }
-  ];
+  loadGeoTypeOptions(): void {
+    if (this.isGeoTypeOptionsLoading) {
+      return;
+    }
+    this.isGeoTypeOptionsLoading = true;
+    const payload = {
+      filters: { codeType: 'Geo' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    };
+    this.bookingService.getGeoTypes(payload).subscribe({
+      next: (res: any) => {
+        const rows = res?.data?.data || res?.data || [];
+        if (Array.isArray(rows) && rows.length > 0) {
+          this.geoTypeOptions = rows.map((item: any) => ({
+            label: item?.codeValue || item?.name || item?.id || '',
+            value: item?.codeValue || item?.name || item?.id || '',
+            id: item?.id,
+            data: item
+          }));
+        }
+        this.isGeoTypeOptionsLoading = false;
+      },
+      error: (err: any) => {
+        console.error('Error loading geo type options:', err);
+        this.isGeoTypeOptionsLoading = false;
+      }
+    });
+  }
 
   locationOptions: Array<{ label: string; value: string }> = [];
 
@@ -720,39 +896,49 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   private getGeoTypeConfig(geoType: string): { endpoint: string; optionLabel: (item: any) => string; optionValue: string; payload: any } | null {
+    if (!geoType) return null;
+    const matchedOption = this.geoTypeOptions.find(o => o.value === geoType || o.id === geoType);
+    const key = (matchedOption?.label || geoType).trim().toLowerCase();
+
     const geoTypeEndpoints: Record<string, any> = {
-      State: {
+      state: {
         endpoint: 'state/search-state',
         optionLabel: (item: any) => `${item.code} - ${item.name}`,
         optionValue: 'name',
-        payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+        payload: { limit: 200, sortBy: 'nameCode', sortOrder: 'asc' }
       },
-      City: {
+      city: {
         endpoint: 'city/search-city',
         optionLabel: (item: any) => item.name,
         optionValue: 'name',
-        payload: { sortBy: 'name', sortOrder: 'asc' }
+        payload: { limit: 500, sortBy: 'name', sortOrder: 'asc' }
       },
-      District: {
+      district: {
         endpoint: 'district/search-district',
         optionLabel: (item: any) => item.name,
         optionValue: 'name',
-        payload: { sortBy: 'name', sortOrder: 'asc' }
+        payload: { limit: 300, sortBy: 'name', sortOrder: 'asc' }
       },
-      Country: {
+      country: {
         endpoint: 'country/search-country',
         optionLabel: (item: any) => `${item.code} - ${item.name}`,
         optionValue: 'name',
-        payload: { sortBy: 'nameCode', sortOrder: 'asc' }
+        payload: { limit: 250, sortBy: 'nameCode', sortOrder: 'asc' }
       },
-      ShipPoint: {
+      shippoint: {
         endpoint: 'shipPoint/search-shipPoint',
         optionLabel: (item: any) => item.name,
         optionValue: 'name',
-        payload: {}
+        payload: { limit: 200 }
+      },
+      'ship point': {
+        endpoint: 'shipPoint/search-shipPoint',
+        optionLabel: (item: any) => item.name,
+        optionValue: 'name',
+        payload: { limit: 200 }
       }
     };
-    return geoTypeEndpoints[geoType] || null;
+    return geoTypeEndpoints[key] || (geoTypeEndpoints as any)[geoType] || null;
   }
 
   private resequenceAndNormalize() {

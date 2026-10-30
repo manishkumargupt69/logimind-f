@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environment/environment';
-import { BOOKING_ENDPOINTS, PACKING_MATERIAL_ISSUE_ENDPOINTS } from '../../../apiEndPoint';
+import { BOOKING_ENDPOINTS, PACKING_MATERIAL_ISSUE_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '../../../apiEndPoint';
 import { ApiClientService } from '../../../core/api/api-client.service';
 
 export interface BookingRequest {
@@ -156,6 +156,10 @@ completeBookingTaskAction(actionId: string, payload:any): Observable<BookingResp
   // Get all bookings with search/filter
   getAllBookingExecutionPlan(searchParams?: any): Observable<BookingResponse> {
     return this.http.post<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.GET_ALL_BOOKINGJOBS}`, searchParams || {});
+  }
+
+  getGeoTypes(payload: any = { filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc' }): Observable<any> {
+    return this.apiClient.post<any>(QUICK_CODE_ENDPOINTS.GET_ALL, payload);
   }
 
   getBookingJobById(id: string, payload: any): Observable<BookingResponse> {
