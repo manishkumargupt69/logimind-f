@@ -604,6 +604,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     if (newTripNumber) {
       this.router.navigate(['/masterData/fleet/trip'], {
         queryParams: {
+          moduleName: 'Trip',
+          componentName: 'Planning',
           tripNumber: newTripNumber,
           search: newTripNumber
         }

@@ -45,6 +45,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   @Input() appendToBody: boolean = true;
   @Input() showClear: boolean = true;
   @Input() object: boolean = false;
+  @Input() items?: any[];
 
   @ViewChild('triggerRef') triggerRef!: ElementRef;
   @ViewChild('searchInput') searchInput!: ElementRef;
@@ -103,13 +104,16 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   // --- ControlValueAccessor Implementation ---
   writeValue(value: any): void {
     this.value = value;
+    if (this.items && this.items.length) {
+      this.allLoadedOptions = [...this.items];
+    }
     // Seed allLoadedOptions with selectedOptionData so the pre-selected item is
     // immediately findable (visible in open list & correct trigger label on edit/view).
     this.seedSelectedOptionData();
-    if (this.value && this.allLoadedOptions.length) {
+    if (this.value !== null && this.value !== undefined && this.allLoadedOptions.length) {
       this.setSelectedFromValue();
       this.applyClientFilter();
-    } else if (this.value) {
+    } else if (this.value !== null && this.value !== undefined) {
       this.selectedOption = this.getSelectedOptionData() || { [this.optionValue]: this.value };
     } else {
       this.selectedOption = null;
@@ -284,6 +288,25 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
       this.cdr.markForCheck();
     }
 
+    if (changes['items']) {
+      this.allLoadedOptions = Array.isArray(this.items) ? [...this.items] : [];
+      this.applyClientFilter();
+      if (this.value !== null && this.value !== undefined) {
+        this.setSelectedFromValue();
+      }
+      this.cdr.markForCheck();
+    }
+
+    if (changes['endpoint'] && !changes['endpoint'].firstChange) {
+      this.options = [];
+      this.allLoadedOptions = [];
+      this.page = 1;
+      this.hasMore = true;
+      if (this.endpoint && !this.items) {
+        this.resetAndLoad();
+      }
+    }
+
     if (changes['payload']) {
       const newPayload = JSON.stringify(this.payload);
       if (newPayload !== this.previousPayload) {
@@ -408,7 +431,14 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
           this.openAbove = !fitsBelow && spaceAbove > spaceBelow && spaceAbove >= 150;
         }
       }
-      if (!this.allLoadedOptions.length || this.page === 1) {
+      if (this.items) {
+        this.allLoadedOptions = [...this.items];
+        this.applyClientFilter();
+        if (this.value !== null && this.value !== undefined) {
+          this.setSelectedFromValue();
+        }
+        this.cdr.markForCheck();
+      } else if (!this.allLoadedOptions.length || this.page === 1) {
         // No API data yet (empty or only seeded from selectedOptionData) — fetch from API.
         // page === 1 means resetAndLoad has never successfully completed a fetch.
         this.resetAndLoad(this.searchText);
@@ -434,7 +464,9 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     this.applyClientFilter();
     this.cdr.markForCheck();
     // Also fire backend search after debounce to fetch more results
-    this.searchSubject.next(this.searchText);
+    if (this.endpoint && !this.items) {
+      this.searchSubject.next(this.searchText);
+    }
   }
 
   onPaste(event: ClipboardEvent): void {
@@ -462,7 +494,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   }
 
   loadData(searchTerm: string = ''): void {
-    if (this.isLoading || !this.hasMore || !this.endpoint) return;
+    if (this.isLoading || !this.hasMore || !this.endpoint || this.items) return;
 
     this.isLoading = true;
     this.cdr.markForCheck();
