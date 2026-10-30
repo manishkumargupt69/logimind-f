@@ -41,6 +41,7 @@ export interface Vehicle {
   // ── Section 3: Trip Info
   driver: string;
   driverMobile: string;
+  tripNo?: string;
   tripStatus: string;
   lastUpdate: string;
   stoppedSince?: string;
