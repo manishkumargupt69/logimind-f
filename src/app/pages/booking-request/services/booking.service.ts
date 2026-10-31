@@ -144,6 +144,11 @@ completeBookingTaskAction(actionId: string, payload:any): Observable<BookingResp
 }
 
 
+  // Get booking details with payload
+  getBookingDetailsWithPayload(id: string, payload: any): Observable<BookingResponse> {
+    return this.apiClient.post<BookingResponse>(`${BOOKING_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+  }
+
   // Get booking by ID
   getBookingById(id: string,payload:any): Observable<BookingResponse> {
     return this.http.post<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.GET_BY_ID}/${id}`, payload);
