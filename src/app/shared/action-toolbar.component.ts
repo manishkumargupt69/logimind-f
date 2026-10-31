@@ -1,4 +1,4 @@
-import { NgIf } from '@angular/common';
+import { NgIf, NgClass } from '@angular/common';
 import { Component, EventEmitter, Input, Output, inject, HostListener } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
@@ -7,7 +7,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
 @Component({
   selector: 'app-action-toolbar',
   standalone: true,
-  imports: [ButtonModule, TooltipModule, NgIf],
+  imports: [ButtonModule, TooltipModule, NgIf, NgClass],
   template: `
   <div class="action-toolbar">
       <div class="toolbar-group toolbar-group-start">
@@ -67,7 +67,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
         <button *ngIf="button6Show" [label]="button6Label" [icon]="button6Icon" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button6Tooltip" tooltipPosition="top" [disabled]="!button6Enable" (click)="button6Function.emit()">
         </button>
 
-        <button *ngIf="button7Show" [label]="button7Label" [icon]="button7Icon" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button7Tooltip" tooltipPosition="top" [disabled]="!button7Enable" (click)="button7Function.emit()">
+        <button *ngIf="button7Show" [label]="button7Label" [icon]="button7Icon" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" [ngClass]="button7Class" style="min-width:120px;" [pTooltip]="button7Tooltip" tooltipPosition="top" [disabled]="!button7Enable" (click)="button7Function.emit()">
         </button>
 
         <button *ngIf="button8Show" [label]="button8Label" [icon]="button8Icon" pButton class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all" style="min-width:120px;" [pTooltip]="button8Tooltip" tooltipPosition="top" [disabled]="!button8Enable" (click)="button8Function.emit()">
@@ -257,6 +257,7 @@ export class ActionToolbarComponent {
   @Input() button7Label: string = '';
   @Input() button7Icon: string = 'pi pi-plus';
   @Input() button7Tooltip: string = '';
+  @Input() button7Class: string = '';
   @Input() button7Enable = false;
   @Output() button7Function = new EventEmitter<void>();
 

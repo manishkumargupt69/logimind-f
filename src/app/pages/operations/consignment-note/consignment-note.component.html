@@ -44,6 +44,13 @@
     [button6Icon]="'pi pi-map-marker'"
     [button6Tooltip]="t('tooltips.trackCn', 'Track Consignment')"
     (button6Function)="trackCn()"
+    [button7Show]="showDueTripButton"
+    [button7Enable]="true"
+    [button7Label]="t('buttons.dueTrip', 'Due Trip')"
+    [button7Icon]="isDueTripFilterActive ? 'pi pi-filter-fill' : 'pi pi-filter'"
+    [button7Tooltip]="isDueTripFilterActive ? t('tooltips.clearDueTrip', 'Clear Due Trip filter') : t('tooltips.dueTrip', 'Filter CNs with Due Trip')"
+    [button7Class]="isDueTripFilterActive ? 'p-button-warning' : ''"
+    (button7Function)="toggleDueTripFilter()"
   >
   </app-master-list>
 </div>

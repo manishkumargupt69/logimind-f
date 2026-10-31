@@ -92,6 +92,8 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   showAddTrip = true;
   showTrackButton = true;
   enableTrack = false;
+  showDueTripButton = true;
+  isDueTripFilterActive = false;
   showAddToExistingTrip = true;
   enableAddToExistingTrip = false;
   showAddToExistingTripPopup = false;
@@ -324,6 +326,18 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
         } else {
           delete f.gcStatusId;
         }
+        if (this.isDueTripFilterActive) {
+          f.booking = {
+            bookingJobs: {
+              some: {
+                jobType: 'TRANSPORT',
+                status: 'Due'
+              }
+            }
+          };
+        } else {
+          delete f.booking;
+        }
         return f;
       })(),
     };
@@ -387,6 +401,16 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     this.getData(this.lastPayload);
   }
 
+  toggleDueTripFilter(): void {
+    this.isDueTripFilterActive = !this.isDueTripFilterActive;
+    if (!this.isDueTripFilterActive && this.lastPayload?.filters) {
+      delete this.lastPayload.filters.bookingId;
+      delete this.lastPayload.filters.booking;
+    }
+    this.lastPayload = { ...this.lastPayload, page: 1 };
+    this.getData(this.lastPayload);
+  }
+
   private isUuid(val: string): boolean {
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
   }
@@ -430,6 +454,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     this.showAddTrip = permissions.includes('write');
     this.showTrackButton = permissions.includes('read') || permissions.includes('write');
     this.showAddToExistingTrip = permissions.includes('write');
+    this.showDueTripButton = permissions.length === 0 || permissions.includes('read') || permissions.includes('write');
   }
 
 

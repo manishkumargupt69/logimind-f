@@ -374,11 +374,12 @@ export class HtmlTooltipComponent {
                         [button6Tooltip]="button6Tooltip"
                         [button6Enable]="tableKey === 'CONSIGNMENT-NOTE' || tableKey === 'STATIONARY-USED' ? button6Enable : (button6Enable || !!selectedRow)"
                         (button6Function)="button6Function.emit(selectedRow)"
-                        [button7Show]="tableKey === 'TRIP' && button7Show"
+                        [button7Show]="(tableKey === 'TRIP' || tableKey === 'CONSIGNMENT-NOTE') && button7Show"
                         [button7Label]="button7Label"
                         [button7Icon]="button7Icon"
                         [button7Tooltip]="button7Tooltip"
-                        [button7Enable]="button7Enable || !!selectedRow"
+                        [button7Class]="button7Class"
+                        [button7Enable]="tableKey === 'CONSIGNMENT-NOTE' ? button7Enable : (button7Enable || !!selectedRow)"
                         (button7Function)="button7Function.emit(selectedRow)"
                         [button8Show]="tableKey === 'TRIP' && button8Show"
                         [button8Label]="button8Label"
@@ -1397,6 +1398,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     @Input() button7Label: string = '';
     @Input() button7Icon: string = '';
     @Input() button7Tooltip: string = '';
+    @Input() button7Class: string = '';
     @Output() button7Function = new EventEmitter<void>();
 
     // --- button8 ---
