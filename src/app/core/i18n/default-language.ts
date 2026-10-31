@@ -97,6 +97,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "executionPlan": "Execution Plan",
+        "cnList": "CN List",
+        "tripList": "Trip List",
         "gstPrefixInfo": "Prefilled State Code (2) and PAN (10)",
         "viewOnMap": "View on Map",
         "viewDepsHistory": "View GHU & DEPS Incident History",
@@ -521,6 +524,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tabVisibilityRules": "Tab Visibility Rules"
     },
     "buttons": {
+        "executionPlan": "Execution Plan",
+        "cnList": "CN List",
+        "tripList": "Trip List",
         "viewMap": "View Map",
         "unused": "Unused",
         "used": "Used",
@@ -1364,6 +1370,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectTripPlannedStartDate": "Select Trip Planned Start Date"
     },
     "label": {
+        "cnList": "CN List",
+        "tripList": "Trip List",
         "routeInfo": "Route Info",
         "milestoneEvents": "Milestone Events",
         "depsCount": "DEPS Count",
@@ -3298,6 +3306,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "failedToFetchBookingDetails": "Failed to fetch booking details.",
         "balanceShiftedGhuCountMismatch": "Balance GHU and Shifted GHU count should be equal.",
         "noRouteLocationsForMap": "No route locations available to show on map.",
         "ghuNumberRequired": "GHU Number is required to save DEPS case.",

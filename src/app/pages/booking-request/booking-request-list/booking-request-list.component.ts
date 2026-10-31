@@ -3,7 +3,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil, Observable } from 'rxjs';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
@@ -15,10 +15,19 @@ import { MasterFormEventsService } from '@/shared/services/master-form-events.se
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { DialogModule } from 'primeng/dialog';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+
+
+
+
+
 import { BookingService } from '../services/booking.service';
 import { ServiceJobsDialogComponent } from '@/shared/components/service-jobs-dialog/service-jobs-dialog.component';
+import { ServiceJobsEmbeddedComponent } from '@/shared/components/service-jobs-embedded/service-jobs-embedded.component';
 import { MasterDataService } from '../services/master-data.service';
 import { BOOKING_ENDPOINTS } from '@/apiEndPoint';
+import { BOOKING_DETAILS_POPUP_PAYLOAD } from '../services/booking-details.payload';
 
 
 import { QuickFilterComponent, QuickFilterOption } from '@/shared/components/quick-filter/quick-filter.component';
@@ -35,7 +44,15 @@ import { ListStateService } from '@/shared/services/list-state.service';
     ButtonModule,
     TooltipModule,
     ConfirmDialogModule,
+    DialogModule,
+    SortableFilterTableComponent,
+
+
+
+
+
     ServiceJobsDialogComponent,
+    ServiceJobsEmbeddedComponent,
     QuickFilterComponent
   ],
   providers: [ConfirmationService],
@@ -72,6 +89,26 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   enableConfirmBr = false;
   showTrackButton = true;
   enableTrack = false;
+  showCnListButton = true;
+  showTripListButton = true;
+  enableCnList = false;
+  enableTripList = false;
+  loadingCnList = false;
+  loadingTripList = false;
+  cnDialogVisible = false;
+  tripDialogVisible = false;
+  cnList: any[] = [];
+  tripList: any[] = [];
+  showExecutionPlanButton = true;
+  enableExecutionPlan = false;
+  loadingExecutionPlan = false;
+  executionPlanDialogVisible = false;
+  executionPlanJobs: any[] = [];
+  selectedBookingId = '';
+  selectedBookingNumber = '';
+  private datePipe = new DatePipe('en-US');
+  cnColumns: SortableFilterColumn[] = [];
+  tripColumns: SortableFilterColumn[] = [];
   showView = false;
   showAddLabel = "Create BR";
   showEditLabel = "Edit BR";
@@ -137,6 +174,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     this.getData(this.lastPayload);
     // this.loadBookingStatus()
     this.setToolbarPermissions();
+    this.initDialogColumns();
   }
 
   private buildFilterOptionsFromStatusSummary(byStatus: any[], totalCount: number): void {
@@ -176,9 +214,15 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     if (Array.isArray(selected) && selected.length > 1) {
       this.enableTrack = false;
       this.enableConfirmBr = false;
+      this.enableCnList = false;
+      this.enableTripList = false;
+      this.enableExecutionPlan = false;
       return this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please Select Single record only.'));
     }
     this.enableTrack = isSingle;
+    this.enableCnList = isSingle;
+    this.enableTripList = isSingle;
+    this.enableExecutionPlan = isSingle;
     this.enableConfirmBr = singleRow && singleRow.brStatus && singleRow.brStatus.codeValue === 'Submitted';
   }
 
@@ -291,6 +335,9 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
     this.showTrackButton = permissions.includes('read') || permissions.includes('write');
+    this.showCnListButton = permissions.includes('read') || permissions.includes('write');
+    this.showTripListButton = permissions.includes('read') || permissions.includes('write');
+    this.showExecutionPlanButton = permissions.includes('read') || permissions.includes('write');
   }
 
   getData(payload: any = {}) {
@@ -473,6 +520,207 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     });
   }
 
+
+  openCnList(row?: any): void {
+    const isEvent = row && (row instanceof Event || 'target' in row || 'stopPropagation' in row);
+    const target = (!isEvent && row !== undefined && row !== null) ? row : this.selectedRow;
+    if (!target || (Array.isArray(target) && target.length === 0)) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToView', 'Please select a row to view.'));
+      return;
+    }
+    if (Array.isArray(target) && target.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please Select Single record only.'));
+      return;
+    }
+    const selected = Array.isArray(target) ? target[0] : (target?.data ? target.data : target);
+    if (!selected?.id) {
+      this.utilityService.showWarn(this.t('errorMessages.invalidRecord', 'Invalid record selected.'));
+      return;
+    }
+    if (this.loadingCnList) return;
+
+    this.selectedBookingNumber = selected.bookingNo || selected.bookingNumber || selected.id;
+    this.loadingCnList = true;
+    this.bookingService.getBookingDetailsWithPayload(selected.id, BOOKING_DETAILS_POPUP_PAYLOAD).subscribe({
+      next: (res: any) => {
+        this.loadingCnList = false;
+        const bookingData = res?.data?.data || res?.data || {};
+        this.cnList = this.extractGcs(bookingData, res);
+        this.cnDialogVisible = true;
+      },
+      error: (err: any) => {
+        this.loadingCnList = false;
+        console.error('Error fetching booking details for CN List:', err);
+        this.utilityService.showError(this.t('errorMessages.failedToFetchBookingDetails', 'Failed to fetch booking details.'));
+      }
+    });
+  }
+
+  openTripList(row?: any): void {
+    const isEvent = row && (row instanceof Event || 'target' in row || 'stopPropagation' in row);
+    const target = (!isEvent && row !== undefined && row !== null) ? row : this.selectedRow;
+    if (!target || (Array.isArray(target) && target.length === 0)) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToView', 'Please select a row to view.'));
+      return;
+    }
+    if (Array.isArray(target) && target.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please Select Single record only.'));
+      return;
+    }
+    const selected = Array.isArray(target) ? target[0] : (target?.data ? target.data : target);
+    if (!selected?.id) {
+      this.utilityService.showWarn(this.t('errorMessages.invalidRecord', 'Invalid record selected.'));
+      return;
+    }
+    if (this.loadingTripList) return;
+
+    this.selectedBookingNumber = selected.bookingNo || selected.bookingNumber || selected.id;
+    this.loadingTripList = true;
+    this.bookingService.getBookingDetailsWithPayload(selected.id, BOOKING_DETAILS_POPUP_PAYLOAD).subscribe({
+      next: (res: any) => {
+        this.loadingTripList = false;
+        const bookingData = res?.data?.data || res?.data || {};
+        this.tripList = this.extractTrips(bookingData, res);
+        this.tripDialogVisible = true;
+      },
+      error: (err: any) => {
+        this.loadingTripList = false;
+        console.error('Error fetching booking details for Trip List:', err);
+        this.utilityService.showError(this.t('errorMessages.failedToFetchBookingDetails', 'Failed to fetch booking details.'));
+      }
+    });
+  }
+
+  openExecutionPlan(row?: any): void {
+    const isEvent = row && (row instanceof Event || 'target' in row || 'stopPropagation' in row);
+    const target = (!isEvent && row !== undefined && row !== null) ? row : this.selectedRow;
+    if (!target || (Array.isArray(target) && target.length === 0)) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToView', 'Please select a row to view.'));
+      return;
+    }
+    if (Array.isArray(target) && target.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please Select Single record only.'));
+      return;
+    }
+    const selected = Array.isArray(target) ? target[0] : (target?.data ? target.data : target);
+    if (!selected?.id) {
+      this.utilityService.showWarn(this.t('errorMessages.invalidRecord', 'Invalid record selected.'));
+      return;
+    }
+    if (this.loadingExecutionPlan) return;
+
+    this.selectedBookingNumber = selected.bookingNo || selected.bookingNumber || selected.id;
+    this.selectedBookingId = selected.id;
+    this.loadingExecutionPlan = true;
+    this.bookingService.getBookingDetailsWithPayload(selected.id, BOOKING_DETAILS_POPUP_PAYLOAD).subscribe({
+      next: (res: any) => {
+        this.loadingExecutionPlan = false;
+        const bookingData = res?.data?.data || res?.data || {};
+        const rawJobs = Array.isArray(bookingData?.bookingJobs) ? bookingData.bookingJobs : [];
+        this.executionPlanJobs = [...rawJobs];
+        this.executionPlanDialogVisible = true;
+      },
+      error: (err: any) => {
+        this.loadingExecutionPlan = false;
+        console.error('Error fetching booking details for Execution Plan:', err);
+        this.utilityService.showError(this.t('errorMessages.failedToFetchBookingDetails', 'Failed to fetch booking details.'));
+      }
+    });
+  }
+
+  private initDialogColumns(): void {
+    this.cnColumns = [
+      { key: 'gcNumber', header: this.t('label.cnNumber', 'CN Number'), sortable: true, filterable: false, minWidth: '150px' },
+      { key: 'gcDate', header: this.t('label.cnDate', 'CN Date'), sortable: true, filterable: false, minWidth: '130px' },
+      { key: 'totalPackages', header: this.t('label.totalPackages', 'Total Packages'), sortable: true, filterable: false, minWidth: '130px', align: 'right' },
+      { key: 'totalWeight', header: this.t('label.totalWeight', 'Total Weight'), sortable: true, filterable: false, minWidth: '130px', align: 'right' },
+      { key: 'status', header: this.t('label.status', 'Status'), sortable: true, filterable: false, minWidth: '120px', align: 'center' }
+    ];
+
+    this.tripColumns = [
+      { key: 'tripNumber', header: this.t('label.tripNumber', 'Trip Number'), sortable: true, filterable: false, minWidth: '150px' },
+      { key: 'from', header: this.t('label.origin', 'Origin'), sortable: true, filterable: false, minWidth: '140px' },
+      { key: 'to', header: this.t('label.destination', 'Destination'), sortable: true, filterable: false, minWidth: '140px' },
+      { key: 'vehicleNumber', header: this.t('label.vehicleNumber', 'Vehicle Number'), sortable: true, filterable: false, minWidth: '130px' },
+      { key: 'driverName', header: this.t('label.driverName', 'Driver Name'), sortable: true, filterable: false, minWidth: '130px' },
+      { key: 'status', header: this.t('label.status', 'Status'), sortable: true, filterable: false, minWidth: '120px', align: 'center' },
+      { key: 'startDate', header: this.t('label.startDate', 'Start Date'), sortable: true, filterable: false, minWidth: '130px' }
+    ];
+  }
+
+  private extractGcs(bookingData: any, response: any): any[] {
+    const rawGcs = Array.isArray(bookingData?.gcs)
+      ? bookingData.gcs
+      : (Array.isArray(response?.gcs) ? response.gcs : []);
+
+    return rawGcs.map((gc: any) => ({
+      id: gc.id,
+      gcNumber: gc.gcNumber || gc.cnNumber || gc.number || gc.id || '—',
+      gcDate: gc.gcDate ? (this.datePipe.transform(gc.gcDate, 'mediumDate') || gc.gcDate) : (gc.createdAt ? (this.datePipe.transform(gc.createdAt, 'mediumDate') || gc.createdAt) : '—'),
+      totalPackages: gc.totalPackages != null ? String(gc.totalPackages) : '—',
+      totalWeight: gc.totalWeight != null ? `${gc.totalWeight} ${gc.raw?.loadWeightUom || gc.loadWeightUom || 'KG'}` : '—',
+      status: gc.gcStatus?.codeValue || gc.status?.codeValue || gc.status || '—',
+      raw: gc
+    }));
+  }
+
+  private extractTrips(bookingData: any, response: any): any[] {
+    const rawTrips = Array.isArray(bookingData?.trips)
+      ? bookingData.trips
+      : (Array.isArray(response?.trips) ? response.trips : []);
+
+    if (rawTrips.length > 0) {
+      return rawTrips.map((t: any) => ({
+        id: t.id,
+        tripNumber: t.tripNumber || t.tripNo || t.number || t.docNumber || t.id || '—',
+        from: t.from || t.source || t.fromBranch?.branchName || t.fromBranch?.nameCode || t.fromBranch || '—',
+        to: t.to || t.destination || t.toBranch?.branchName || t.toBranch?.nameCode || t.toBranch || '—',
+        vehicleNumber: t.vehicleNumber || t.vehicle?.vehicleNumber || t.vehicle?.vehicleType || t.vehicleType?.vehicleType || '—',
+        driverName: t.driverName || t.driver?.name || t.driver || '—',
+        status: t.status?.codeValue || t.status || t.tripStatus || '—',
+        startDate: t.startDate ? (this.datePipe.transform(t.startDate, 'mediumDate') || t.startDate) : (t.createdAt ? (this.datePipe.transform(t.createdAt, 'mediumDate') || t.createdAt) : '—'),
+        raw: t
+      }));
+    }
+
+    const rawJobs = Array.isArray(bookingData?.bookingJobs) ? bookingData.bookingJobs : [];
+    const tripsMap = new Map<string, any>();
+    rawJobs.forEach((job: any) => {
+      if (job.trip) {
+        const t = job.trip;
+        const tripId = t.id || job.tripId;
+        if (tripId && !tripsMap.has(tripId)) {
+          tripsMap.set(tripId, {
+            id: tripId,
+            tripNumber: t.tripNumber || t.tripNo || t.number || tripId,
+            from: t.from || t.source || job.from || '—',
+            to: t.to || t.destination || job.to || '—',
+            vehicleNumber: t.vehicleNumber || t.vehicle?.vehicleNumber || '—',
+            driverName: t.driverName || t.driver?.name || '—',
+            status: t.status?.codeValue || t.status || job.status || '—',
+            startDate: t.startDate ? (this.datePipe.transform(t.startDate, 'mediumDate') || t.startDate) : (job.startDate ? (this.datePipe.transform(job.startDate, 'mediumDate') || job.startDate) : '—'),
+            raw: t
+          });
+        }
+      } else if (job.tripId) {
+        if (!tripsMap.has(job.tripId)) {
+          tripsMap.set(job.tripId, {
+            id: job.tripId,
+            tripNumber: job.tripNumber || job.tripNo || job.tripId,
+            from: job.from || '—',
+            to: job.to || '—',
+            vehicleNumber: job.vehicleNumber || '—',
+            driverName: job.driverName || '—',
+            status: job.status?.codeValue || job.status || '—',
+            startDate: job.startDate ? (this.datePipe.transform(job.startDate, 'mediumDate') || job.startDate) : (job.createdAt ? (this.datePipe.transform(job.createdAt, 'mediumDate') || job.createdAt) : '—'),
+            raw: job
+          });
+        }
+      }
+    });
+
+    return Array.from(tripsMap.values());
+  }
 
   ngOnDestroy(): void {
     this.destroy$.next();
