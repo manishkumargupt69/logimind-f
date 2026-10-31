@@ -417,7 +417,10 @@ export class TripTranshipmentComponent implements OnDestroy {
       runningBalance += Number(point.pickupWeight || 0);
       runningBalance -= Number(point.deliveryWeight || 0);
       
-      if (runningBalance < 0) {
+      if (Math.abs(runningBalance) < 0.0001) {
+        runningBalance = 0;
+      }
+      if (runningBalance < -0.0001) {
         return {
           valid: false,
           message: 'Without loading, unloading cannot be done. Balance weight cannot be negative.'
