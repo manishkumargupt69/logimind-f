@@ -198,6 +198,7 @@ export class StationaryFormComponent implements OnInit, OnDestroy {
       suffix: [null],
       startNumber: [null, [Validators.required, Validators.min(0)]],
       endNumber: [null, [Validators.required, Validators.min(0)]],
+      padding: [null, [Validators.min(0)]],
 
       // Validity Period
       startDate: [null, Validators.required],
@@ -533,6 +534,7 @@ export class StationaryFormComponent implements OnInit, OnDestroy {
       suffix: row.suffix ?? null,
       startNumber: row.startNumber != null ? Number(row.startNumber) : null,
       endNumber: row.endNumber != null ? Number(row.endNumber) : null,
+      padding: row.padding != null ? Number(row.padding) : null,
       startDate: startDate,
       endDate: endDate,
     });
@@ -595,6 +597,7 @@ export class StationaryFormComponent implements OnInit, OnDestroy {
       suffix: raw.suffix ? raw.suffix.trim().toUpperCase() : null,
       startNumber: raw.startNumber != null ? Number(raw.startNumber) : null,
       endNumber: raw.endNumber != null ? Number(raw.endNumber) : null,
+      padding: raw.padding != null ? Number(raw.padding) : null,
       startDate: raw.startDate instanceof Date ? raw.startDate.toISOString() : raw.startDate,
       endDate: raw.endDate instanceof Date ? raw.endDate.toISOString() : raw.endDate,
     };

@@ -49,6 +49,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     "verification": {
         "verification": "Verification",
         "enterCode": "Enter Code",
+        "enterPadding": "Enter Padding",
         "verifyPhoneDesc": "We have sent a verification code to",
         "verify": "Verify",
         "resendCode": "Resend Code",
@@ -918,6 +919,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectPriority": "Select Priority",
         "dayDiffrance": "Day Difference",
         "dayDifference": "Day Difference",
+        "enterPadding": "Enter Padding",
         "enterCode": "Enter Code",
         "openingBalance": "Enter Opening Balance",
         "selectVehicleCategory": "Select Vehicle Category",
@@ -3726,6 +3728,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "consumedQtyNonNegative": "Consumed quantity must be greater than or equal to 0",
         "failedToCloseJobSheet": "Failed to close Job Sheet",
         "isRequired": "is required",
+        "paddingRequired": "Padding is required",
         "serviceNetworkRequired": "Service Network is required. Please select a valid service and sub-service combination.",
         "selectTripsheetForOperationalClose": "Please select a tripsheet to operationally close.",
         "selectTripsheetForFinancialClose": "Please select a tripsheet to financially close.",
