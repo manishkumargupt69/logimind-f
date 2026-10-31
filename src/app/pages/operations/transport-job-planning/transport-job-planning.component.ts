@@ -3288,17 +3288,50 @@ export class TransportJobPlanningComponent implements OnInit {
         }
       }
 
-      runningBalance += Number(segment.pickupWeight || 0) - Number(segment.deliveryWeight || 0);
+      const pickupWeight = Number(segment.pickupWeight || 0);
+      const deliveryWeight = Number(segment.deliveryWeight || 0);
+      const availableLoad = runningBalance + pickupWeight;
+
+      runningBalance = availableLoad - deliveryWeight;
       if (Math.abs(runningBalance) < 0.0001) {
         runningBalance = 0;
       }
       if (runningBalance < -0.0001) {
+        const unloadCnNames = segmentUnloadCns.map((cn) => this.extractCnString(cn)).filter(Boolean);
+        const cnStr = unloadCnNames.join(', ');
+        const locationStr = segment.location || `Stop #${points.indexOf(segment) + 1}`;
+        const weightStr = runningBalance.toFixed(3);
+
+        if (availableLoad <= 0 && deliveryWeight > 0) {
+          return {
+            valid: false,
+            message: cnStr
+              ? this.t(
+                  'errorMessages.unloadingWithoutLoadingWithCn',
+                  `Without loading, unloading cannot be done at ${locationStr} for CN: ${cnStr}.`,
+                  { cn: cnStr, location: locationStr }
+                )
+              : this.t(
+                  'errorMessages.unloadingWithoutLoading',
+                  `Without loading, unloading cannot be done at ${locationStr}.`,
+                  { location: locationStr }
+                )
+          };
+        }
+
         return {
           valid: false,
-          message: this.t(
-            'errorMessages.balanceWeightNegative',
-            'Without loading, unloading cannot be done. Balance weight cannot be negative.'
-          )
+          message: cnStr
+            ? this.t(
+                'errorMessages.balanceWeightNegativeWithCn',
+                `Balance weight cannot be negative (${weightStr}) at ${locationStr} for CN: ${cnStr}.`,
+                { cn: cnStr, weight: weightStr, location: locationStr }
+              )
+            : this.t(
+                'errorMessages.balanceWeightNegative',
+                `Balance weight cannot be negative (${weightStr}) at ${locationStr}.`,
+                { weight: weightStr, location: locationStr }
+              )
         };
       }
     }

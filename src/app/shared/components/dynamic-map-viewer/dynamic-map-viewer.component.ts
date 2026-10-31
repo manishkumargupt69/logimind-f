@@ -209,14 +209,23 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
         }
       }
 
-      runningBalance += this.normalizeWeightValue(point.pickupWeight) - this.normalizeWeightValue(point.deliveryWeight);
+      const pickupWeight = this.normalizeWeightValue(point.pickupWeight);
+      const deliveryWeight = this.normalizeWeightValue(point.deliveryWeight);
+      const availableLoad = runningBalance + pickupWeight;
+      runningBalance = availableLoad - deliveryWeight;
       if (Math.abs(runningBalance) < 0.0001) {
         runningBalance = 0;
       }
       if (runningBalance < -0.0001) {
         return {
           valid: false,
-          message: 'Without loading, unloading cannot be done. Balance weight cannot be negative.'
+          message: availableLoad <= 0 && deliveryWeight > 0
+            ? ((unloadCns || []).filter(Boolean).length
+                ? `Without loading, unloading cannot be done at ${point.label || 'this location'} for CN: ${(unloadCns || []).filter(Boolean).join(', ')}.`
+                : `Without loading, unloading cannot be done at ${point.label || 'this location'}.`)
+            : ((unloadCns || []).filter(Boolean).length
+                ? `Balance weight cannot be negative (${runningBalance.toFixed(3)}) at ${point.label || 'this location'} for CN: ${(unloadCns || []).filter(Boolean).join(', ')}.`
+                : `Balance weight cannot be negative (${runningBalance.toFixed(3)}) at ${point.label || 'this location'}.`)
         };
       }
     }
