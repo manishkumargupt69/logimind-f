@@ -14,7 +14,18 @@ export const VISIBILITY_ROUTES: Routes = [
     {
         path: 'trip-visibility',
         data: { breadcrumb: 'Trip Visibility' },
-        loadComponent: () => import('./trip-visibility/trip-visibility.component').then((m) => m.TripVisibilityComponent)
+        loadComponent: () =>
+            import('./trip-tracking/trip-tracking.component').then(
+                (m) => m.TripTrackingComponent
+            )
+    },
+    {
+        path: 'trip-tracking',
+        data: { breadcrumb: 'Trip Tracking' },
+        loadComponent: () =>
+            import('./trip-tracking/trip-tracking.component').then(
+                (m) => m.TripTrackingComponent
+            )
     },
     {
         path: 'customer-goods-tracking',
