@@ -97,6 +97,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "dueTrip": "Filter CNs with Due Trip",
+        "clearDueTrip": "Clear Due Trip filter",
         "executionPlan": "Execution Plan",
         "cnList": "CN List",
         "tripList": "Trip List",
@@ -524,6 +526,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tabVisibilityRules": "Tab Visibility Rules"
     },
     "buttons": {
+        "dueTrip": "Due Trip",
         "executionPlan": "Execution Plan",
         "cnList": "CN List",
         "tripList": "Trip List",
