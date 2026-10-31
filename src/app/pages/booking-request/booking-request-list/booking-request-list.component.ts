@@ -16,7 +16,9 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
+import { TableModule } from 'primeng/table';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+import { HubManagementService } from '@/pages/operations/hub-management/hub.service';
 
 
 
@@ -45,6 +47,7 @@ import { ListStateService } from '@/shared/services/list-state.service';
     TooltipModule,
     ConfirmDialogModule,
     DialogModule,
+    TableModule,
     SortableFilterTableComponent,
 
 
@@ -64,6 +67,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   private utilityService = inject(UtilityService);
   private config_Service = inject(ConfigService);
   private bookingService = inject(BookingService);
+  private hubService = inject(HubManagementService);
   private roleManagementService = inject(RoleManagementService);
   private translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
@@ -106,6 +110,17 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   executionPlanJobs: any[] = [];
   selectedBookingId = '';
   selectedBookingNumber = '';
+  showGhuHistoryDialog = false;
+  loadingGhuHistory = false;
+  selectedGhuForDamage = '';
+  ghuHistoryList: any[] = [];
+  activeHistoryImage: string | null = null;
+  get activeHistoryImageVisible(): boolean {
+    return !!this.activeHistoryImage;
+  }
+  set activeHistoryImageVisible(val: boolean) {
+    if (!val) this.activeHistoryImage = null;
+  }
   private datePipe = new DatePipe('en-US');
   cnColumns: SortableFilterColumn[] = [];
   tripColumns: SortableFilterColumn[] = [];
@@ -648,20 +663,103 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     ];
   }
 
+  openGhuHistory(ghu: string | null, cnNumber?: string, cnId?: string): void {
+    this.selectedGhuForDamage = ghu || cnNumber || 'Unknown';
+    this.showGhuHistoryDialog = true;
+    this.fetchGhuDepsHistory(ghu, cnNumber, cnId);
+  }
+
+  fetchGhuDepsHistory(ghu: string | null, cnNumber?: string, cnIdParam?: string): void {
+    let cnId = cnIdParam || '';
+    if (!cnId && cnNumber) {
+      const found = this.cnList.find(c => c.gcNumber === cnNumber);
+      cnId = found?.id || '';
+    }
+    this.loadingGhuHistory = true;
+    this.ghuHistoryList = [];
+
+    const payload = ghu ? { ghuSerialNo: ghu } : {};
+
+    this.hubService.getGhuDepsHistory(cnId, payload).subscribe({
+      next: (res: any) => {
+        this.loadingGhuHistory = false;
+        const data = res?.data?.data || res?.data || res || [];
+        const rawList = Array.isArray(data) ? data : (data && typeof data === 'object' ? [data] : []);
+        const flattenedList: any[] = [];
+        rawList.forEach((item: any) => {
+          if (!item) return;
+          const incidents = Array.isArray(item.incidents) ? item.incidents : [];
+          incidents.forEach((inc: any) => {
+            if (!inc) return;
+            flattenedList.push({
+              caseId: item.id,
+              depsCaseNumber: item.depsCaseNumber,
+              createdAt: item.createdAt || inc.createdAt || inc.incidentDateTime,
+              totalClaimAmount: item.totalClaimAmount,
+              incidentId: inc.id,
+              depsIncidentNumber: inc.depsIncidentNumber,
+              incidentLocation: inc.incidentLocation,
+              incidentEvent: inc.incidentEvent,
+              incidentDateTime: inc.incidentDateTime,
+              incidentReportingDateTime: inc.incidentReportingDateTime,
+              damageType: inc.damageType,
+              damageSeverity: inc.damageSeverity,
+              damageRemark: inc.damageRemark,
+              depsType: inc.depsType,
+              images: Array.isArray(inc.photosVideos)
+                ? inc.photosVideos.map((img: any) => img.signedUrl || img.url)
+                : (Array.isArray(inc.images) ? inc.images : [])
+            });
+          });
+        });
+        this.ghuHistoryList = flattenedList;
+      },
+      error: (err: any) => {
+        this.loadingGhuHistory = false;
+        console.error('Fetch GHU history error:', err);
+        this.utilityService.showError(this.t('errorMessages.failedToFetchDepsHistory', 'Failed to fetch DEPS history.'));
+      }
+    });
+  }
+
   private extractGcs(bookingData: any, response: any): any[] {
     const rawGcs = Array.isArray(bookingData?.gcs)
       ? bookingData.gcs
       : (Array.isArray(response?.gcs) ? response.gcs : []);
 
-    return rawGcs.map((gc: any) => ({
+    const list = rawGcs.map((gc: any) => ({
       id: gc.id,
       gcNumber: gc.gcNumber || gc.cnNumber || gc.number || gc.id || '—',
       gcDate: gc.gcDate ? (this.datePipe.transform(gc.gcDate, 'mediumDate') || gc.gcDate) : (gc.createdAt ? (this.datePipe.transform(gc.createdAt, 'mediumDate') || gc.createdAt) : '—'),
       totalPackages: gc.totalPackages != null ? String(gc.totalPackages) : '—',
       totalWeight: gc.totalWeight != null ? `${gc.totalWeight} ${gc.raw?.loadWeightUom || gc.loadWeightUom || 'KG'}` : '—',
       status: gc.gcStatus?.codeValue || gc.status?.codeValue || gc.status || '—',
+      depsCount: gc.depsCount ?? gc.deps_count ?? 0,
       raw: gc
     }));
+
+    list.forEach((cnItem: any) => {
+      if (cnItem.id) {
+        this.hubService.getGhuDepsHistory(cnItem.id, {}).subscribe({
+          next: (res: any) => {
+            const data = res?.data?.data || res?.data || res || [];
+            const rawList = Array.isArray(data) ? data : (data && typeof data === 'object' ? [data] : []);
+            let count = 0;
+            rawList.forEach((item: any) => {
+              if (item?.incidents && Array.isArray(item.incidents)) {
+                count += item.incidents.length;
+              } else if (item) {
+                count++;
+              }
+            });
+            cnItem.depsCount = count;
+          },
+          error: () => {}
+        });
+      }
+    });
+
+    return list;
   }
 
   private extractTrips(bookingData: any, response: any): any[] {
