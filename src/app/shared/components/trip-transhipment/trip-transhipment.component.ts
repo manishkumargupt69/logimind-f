@@ -427,11 +427,11 @@ export class TripTranshipmentComponent implements OnDestroy {
           valid: false,
           message: availableLoad <= 0 && deliveryWeight > 0
             ? ((point.unloadCns || []).filter(Boolean).length
-                ? `Without loading, unloading cannot be done for CN: ${(point.unloadCns || []).filter(Boolean).join(', ')}.`
-                : 'Without loading, unloading cannot be done.')
+                ? `Without loading, unloading cannot be done at ${point.label || 'this location'} for CN: ${(point.unloadCns || []).filter(Boolean).join(', ')}.`
+                : `Without loading, unloading cannot be done at ${point.label || 'this location'}.`)
             : ((point.unloadCns || []).filter(Boolean).length
-                ? `Delivery weight exceeds available vehicle load for CN: ${(point.unloadCns || []).filter(Boolean).join(', ')}.`
-                : 'Delivery weight exceeds available vehicle load.')
+                ? `Balance weight cannot be negative (${runningBalance.toFixed(3)}) at ${point.label || 'this location'} for CN: ${(point.unloadCns || []).filter(Boolean).join(', ')}.`
+                : `Balance weight cannot be negative (${runningBalance.toFixed(3)}) at ${point.label || 'this location'}.`)
         };
       }
     }

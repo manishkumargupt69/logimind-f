@@ -3299,6 +3299,8 @@ export class TransportJobPlanningComponent implements OnInit {
       if (runningBalance < -0.0001) {
         const unloadCnNames = segmentUnloadCns.map((cn) => this.extractCnString(cn)).filter(Boolean);
         const cnStr = unloadCnNames.join(', ');
+        const locationStr = segment.location || `Stop #${points.indexOf(segment) + 1}`;
+        const weightStr = runningBalance.toFixed(3);
 
         if (availableLoad <= 0 && deliveryWeight > 0) {
           return {
@@ -3306,12 +3308,13 @@ export class TransportJobPlanningComponent implements OnInit {
             message: cnStr
               ? this.t(
                   'errorMessages.unloadingWithoutLoadingWithCn',
-                  `Without loading, unloading cannot be done for CN: ${cnStr}.`,
-                  { cn: cnStr }
+                  `Without loading, unloading cannot be done at ${locationStr} for CN: ${cnStr}.`,
+                  { cn: cnStr, location: locationStr }
                 )
               : this.t(
                   'errorMessages.unloadingWithoutLoading',
-                  'Without loading, unloading cannot be done.'
+                  `Without loading, unloading cannot be done at ${locationStr}.`,
+                  { location: locationStr }
                 )
           };
         }
@@ -3320,13 +3323,14 @@ export class TransportJobPlanningComponent implements OnInit {
           valid: false,
           message: cnStr
             ? this.t(
-                'errorMessages.deliveryWeightExceedsLoadWithCn',
-                `Delivery weight exceeds available vehicle load for CN: ${cnStr}.`,
-                { cn: cnStr }
+                'errorMessages.balanceWeightNegativeWithCn',
+                `Balance weight cannot be negative (${weightStr}) at ${locationStr} for CN: ${cnStr}.`,
+                { cn: cnStr, weight: weightStr, location: locationStr }
               )
             : this.t(
-                'errorMessages.deliveryWeightExceedsLoad',
-                'Delivery weight exceeds available vehicle load.'
+                'errorMessages.balanceWeightNegative',
+                `Balance weight cannot be negative (${weightStr}) at ${locationStr}.`,
+                { weight: weightStr, location: locationStr }
               )
         };
       }
