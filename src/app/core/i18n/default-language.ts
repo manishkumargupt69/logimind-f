@@ -554,6 +554,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "resubmit": "Resubmit",
         "discard": "Discard",
         "track": "Track",
+        "visibility": "Visibility",
         "viewGhuDepsHistory": "View DEPS & GHU History",
         "showAll": "Show All Incidents",
         "newSearch": "New Search",
