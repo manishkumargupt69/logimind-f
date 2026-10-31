@@ -4208,6 +4208,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "failedToDisburseTripAdvance": "Failed to disburse trip advance.",
         "selectRowToRefresh": "Please select a row to refresh budget.",
         "invalidRecordSelected": "Invalid record selected.",
+        "balanceWeightNegative": "Without loading, unloading cannot be done. Balance weight cannot be negative.",
+        "cannotUnloadBeforeLoad": "Invalid route sequence: CN {cn} cannot be unloaded before it is loaded.",
         "optimizedRouteInvalidSequence": "Optimized route returned an invalid stop sequence.",
         "routeOptimizationFailed": "Route optimization failed.",
         "selectVehicleTypeRoad": "Please select vehicle type for Road transport mode.",

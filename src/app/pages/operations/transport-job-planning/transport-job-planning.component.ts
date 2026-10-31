@@ -451,6 +451,7 @@ export class TransportJobPlanningComponent implements OnInit {
   routePath: RouteLocationPoint[] = [];
   hasOptimizedRoute = false;
   isRouteLoading = false;
+  enableRouteOptimizationApi = false;
   private routeOptimizationRequestId = 0;
   ghuOptions: any[] = [];
   brOptions: any[] = [];
@@ -2486,6 +2487,23 @@ export class TransportJobPlanningComponent implements OnInit {
     startPoint: RouteLocationPoint,
     endPoint: RouteLocationPoint
   ): void {
+    if (!this.enableRouteOptimizationApi) {
+      const fallbackPath = this.buildDefaultSequencedPath(startPoint, locations, endPoint) || [startPoint, ...locations, endPoint];
+      const validation = this.validateRouteSequence(fallbackPath);
+      if (!validation.valid) {
+        this.utilityService.showWarn(validation.message, this.t('buttons.close', 'Close'));
+        this.clearRouteState();
+        this.isRouteLoading = false;
+        this.hasOptimizedRoute = true;
+        return;
+      }
+      this.setRoutePathAndSegments(fallbackPath);
+      this.isRouteLoading = false;
+      this.hasOptimizedRoute = true;
+      this.syncRouteKmFromOlaDirections(this.routePath);
+      return;
+    }
+
     const endpoint = environment.baseUrls.api + UTILITIES_ENDPOINTS.ROUTE_OPTIMIZE;
     const requestId = ++this.routeOptimizationRequestId;
     const payload = {
@@ -2569,6 +2587,9 @@ export class TransportJobPlanningComponent implements OnInit {
     const ordered: RouteLocationPoint[] = [startPoint];
     const loadedCns = new Set<string>(this.normalizeCnList(startPoint.loadCns).map(cn => this.extractCnString(cn)));
     let runningBalance = Number(startPoint.pickupWeight || 0) - Number(startPoint.deliveryWeight || 0);
+    if (Math.abs(runningBalance) < 0.0001) {
+      runningBalance = 0;
+    }
 
     while (pending.length) {
       let validCandidateIndexes = pending
@@ -2607,6 +2628,9 @@ export class TransportJobPlanningComponent implements OnInit {
       const [chosen] = pending.splice(bestIndex, 1);
       this.normalizeCnList(chosen.loadCns).forEach((cn) => loadedCns.add(this.extractCnString(cn)));
       runningBalance += Number(chosen.pickupWeight || 0) - Number(chosen.deliveryWeight || 0);
+      if (Math.abs(runningBalance) < 0.0001) {
+        runningBalance = 0;
+      }
       ordered.push(chosen);
     }
 
@@ -2685,6 +2709,9 @@ export class TransportJobPlanningComponent implements OnInit {
     let runningBalance = 0;
     this.routeSegments = this.routePath.map((point, index) => {
       runningBalance += Number(point.pickupWeight || 0) - Number(point.deliveryWeight || 0);
+      if (Math.abs(runningBalance) < 0.0001) {
+        runningBalance = 0;
+      }
       const isLast = index === sanitizedPath.length - 1;
       return {
         rowKey: this.buildRouteRowKey(point, index),
@@ -3252,16 +3279,26 @@ export class TransportJobPlanningComponent implements OnInit {
         if (!loadedCns.has(cn)) {
           return {
             valid: false,
-            message: `Invalid route sequence: CN ${cn} cannot be unloaded before it is loaded.`
+            message: this.t(
+              'errorMessages.cannotUnloadBeforeLoad',
+              `Invalid route sequence: CN ${cn} cannot be unloaded before it is loaded.`,
+              { cn }
+            )
           };
         }
       }
 
       runningBalance += Number(segment.pickupWeight || 0) - Number(segment.deliveryWeight || 0);
-      if (runningBalance < 0) {
+      if (Math.abs(runningBalance) < 0.0001) {
+        runningBalance = 0;
+      }
+      if (runningBalance < -0.0001) {
         return {
           valid: false,
-          message: 'Without loading, unloading cannot be done. Balance weight cannot be negative.'
+          message: this.t(
+            'errorMessages.balanceWeightNegative',
+            'Without loading, unloading cannot be done. Balance weight cannot be negative.'
+          )
         };
       }
     }
@@ -3857,6 +3894,9 @@ export class TransportJobPlanningComponent implements OnInit {
     let runningBalance = 0;
     const routeSegment = [...(this.routeSegments || [])].map((segment, index) => {
       runningBalance += Number(segment.pickupWeight || 0) - Number(segment.deliveryWeight || 0);
+      if (Math.abs(runningBalance) < 0.0001) {
+        runningBalance = 0;
+      }
       return {
         sequence: index + 1,
         location: segment.location,
