@@ -6675,6 +6675,7 @@ export class MasterFieldConfigService {
                   editable: true,
                   validations: {
                     min: 0,
+                    required: true,
                   },
                   errorMessages: {
                     min: 'Padding must be at least 0',
