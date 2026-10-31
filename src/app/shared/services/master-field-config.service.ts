@@ -4078,7 +4078,7 @@ export class MasterFieldConfigService {
               {
                 name: 'autoCodeGenerated',
                 label: 'label.autoCodeGenerated',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 defaultValue: true,
                 config: {
                   type: 'checkbox',
@@ -5091,7 +5091,7 @@ export class MasterFieldConfigService {
               {
                 name: 'grRequired',
                 label: 'label.grRequired',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -5104,7 +5104,7 @@ export class MasterFieldConfigService {
               {
                 name: 'rateOnFirstGr',
                 label: 'label.rateOnFirstGr',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -5117,7 +5117,7 @@ export class MasterFieldConfigService {
               {
                 name: 'billingDateManual',
                 label: 'label.billingDateManual',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -5130,7 +5130,7 @@ export class MasterFieldConfigService {
               {
                 name: 'blacklisted',
                 label: 'label.blacklisted',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -5143,7 +5143,7 @@ export class MasterFieldConfigService {
               {
                 name: 'supplementaryBillWithoutMainBill',
                 label: 'label.supplementaryBillWithoutMainBill',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -5156,7 +5156,7 @@ export class MasterFieldConfigService {
               {
                 name: 'contractRequired',
                 label: 'label.contractRequired',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -5169,7 +5169,7 @@ export class MasterFieldConfigService {
               {
                 name: 'isCNSAddAllowed',
                 label: 'label.showCNSAddInBR',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -5182,7 +5182,7 @@ export class MasterFieldConfigService {
               {
                 name: 'orderBreakAllowed',
                 label: 'label.orderBreakAllowed',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -5195,7 +5195,7 @@ export class MasterFieldConfigService {
               {
                 name: 'multiCNAllowed',
                 label: 'label.multiCNAllowed',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -5208,7 +5208,7 @@ export class MasterFieldConfigService {
               {
                 name: 'CNBreakAllowed',
                 label: 'label.CNBreakAllowed',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -5221,7 +5221,7 @@ export class MasterFieldConfigService {
               {
                 name: 'prePrinted',
                 label: 'label.prePrintedLabel',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,

@@ -210,7 +210,10 @@ export class DynamicMapViewerComponent implements OnChanges, AfterViewInit, OnDe
       }
 
       runningBalance += this.normalizeWeightValue(point.pickupWeight) - this.normalizeWeightValue(point.deliveryWeight);
-      if (runningBalance < 0) {
+      if (Math.abs(runningBalance) < 0.0001) {
+        runningBalance = 0;
+      }
+      if (runningBalance < -0.0001) {
         return {
           valid: false,
           message: 'Without loading, unloading cannot be done. Balance weight cannot be negative.'

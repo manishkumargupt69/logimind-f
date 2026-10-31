@@ -174,22 +174,22 @@
         <div class="ss-sep"></div>
 
         <div class="ss-item">
-          <span class="ss-label">{{ t('label.booking','BOOKING NO') }}</span>
-          <span class="ss-val">{{ bookingNo }}</span>
+          <span class="ss-label">{{ t('label.customer','CUSTOMER') }}</span>
+          <span class="ss-val">{{ customerName }} @if (customerCode) { <span class="text-xs opacity-70 font-mono">({{ customerCode }})</span> }</span>
         </div>
 
         <div class="ss-sep"></div>
 
         <div class="ss-item">
-          <span class="ss-label">{{ t('label.type','TYPE') }}</span>
-          <span class="ss-val">{{ commercialType }}</span>
+          <span class="ss-label">{{ t('label.type','TYPE & SERVICE') }}</span>
+          <span class="ss-val">{{ commercialType }} @if (trackingData?.cn?.service) { • {{ trackingData?.cn?.service }} }</span>
         </div>
 
         <div class="ss-sep"></div>
 
         <div class="ss-item">
-          <span class="ss-label">{{ t('label.packages','PACKAGES') }}</span>
-          <span class="ss-val">{{ totalPackages }} {{ totalPackages === 1 ? 'Pkg' : 'Pkgs' }} ({{ totalWeight }} {{ weightUom }})</span>
+          <span class="ss-label">{{ t('label.packages','PACKAGES & CARGO') }}</span>
+          <span class="ss-val">{{ totalPackages }} {{ totalPackages === 1 ? 'Pkg' : 'Pkgs' }} ({{ totalWeight }} {{ weightUom }}, {{ totalVolume }} CFT)</span>
         </div>
 
         <div class="ss-sep"></div>
@@ -205,32 +205,24 @@
         <div class="ss-item route-path-item">
           <span class="ss-label">{{ t('label.route','ROUTE CORRIDOR') }}</span>
           <div class="route-path-val">
-            <span class="rp-pt" [pTooltip]="originName">{{ originName }}</span>
+            <span class="rp-pt" [pTooltip]="bookingBranchType + ': ' + bookingBranchName">{{ bookingBranchName }}</span>
             <i class="pi pi-arrow-right rp-arr"></i>
-            <span class="rp-pt cur" [pTooltip]="currentLocationName">{{ currentLocationName }}</span>
+            <span class="rp-pt cur" [pTooltip]="currentLocationType + ': ' + currentLocationName">{{ currentLocationName }}</span>
             <i class="pi pi-arrow-right rp-arr"></i>
-            <span class="rp-pt" [pTooltip]="destinationName">{{ destinationName }}</span>
+            <span class="rp-pt" [pTooltip]="destinationBranchType + ': ' + destinationBranchName">{{ destinationBranchName }}</span>
           </div>
         </div>
 
         <div class="ss-sep"></div>
 
-        <!-- DEPS / GHU Incident Status -->
-        <div class="ss-item deps-summary-item" (click)="openCnDepsModal()" [pTooltip]="t('tooltips.viewDepsHistory', 'View DEPS & GHU incident history')">
-          <span class="ss-label">{{ t('label.ghuDeps', 'GHU / DEPS') }}</span>
-          <div class="deps-summary-val" [class.has-incidents]="cnDepsHistoryList.length > 0">
-            @if (cnDepsHistoryList.length > 0) {
-              <span class="deps-badge-danger">
-                <i class="pi pi-exclamation-triangle"></i>
-                <span>{{ cnDepsHistoryList.length }} {{ cnDepsHistoryList.length === 1 ? t('label.incident', 'Incident') : t('label.incidents', 'Incidents') }}</span>
-              </span>
-            } @else {
-              <span class="deps-badge-clean">
-                <i class="pi pi-shield"></i>
-                <span>{{ t('label.cargoIntact', 'Intact') }}</span>
-              </span>
-            }
-            <i class="pi pi-external-link ss-icon-link"></i>
+        <!-- Route Completion / Progress -->
+        <div class="ss-item route-progress-item">
+          <span class="ss-label">{{ t('label.progress','JOURNEY PROGRESS') }}</span>
+          <div class="progress-summary-val">
+            <span class="progress-badge">
+              <i class="pi pi-check-circle"></i>
+              <span>{{ progressLabel }}</span>
+            </span>
           </div>
         </div>
       </div>
@@ -262,7 +254,7 @@
           <div class="truck-marker"
                [style.left.%]="truckProgressPercent"
                (click)="openVehicleDetails()"
-               [pTooltip]="'Vehicle: ' + vehicleNumber + ' • Click to view Load Capacity & Fleet Details'">
+               [pTooltip]="'Vehicle: ' + vehicleNumber + ' • Click to view Load Details'">
 
             <!-- Truck Graphic Box -->
             <div class="truck-box">
@@ -320,7 +312,7 @@
       ════════════════════════════════════════════════════════════ -->
       <div class="movement-strip">
 
-        <!-- Column 1: Selected Stop Details -->
+        <!-- Column 1: Selected Stop Details with Integrated Shipment Info -->
         <div class="ms-col stop-col">
           <div class="col-head">
             <span class="col-title"><i class="pi pi-map-marker"></i> {{ t('label.selectedStop','Stop Details') }} (#{{ activeJobIndex + 1 }})</span>
@@ -343,6 +335,30 @@
           @if (currentStop?.description) {
             <div class="sn-desc">{{ currentStop?.description }}</div>
           }
+
+          <!-- Shipment Cargo Information in Stop Details -->
+          <div class="sn-shipment-pills">
+            <div class="ship-pill" [pTooltip]="t('label.totalPackages', 'Total Packages')">
+              <i class="pi pi-box"></i>
+              <span class="sp-k">{{ t('label.packages', 'Packages') }}:</span>
+              <span class="sp-v">{{ totalPackages }} {{ totalPackages === 1 ? 'Pkg' : 'Pkgs' }}</span>
+            </div>
+            <div class="ship-pill" [pTooltip]="t('label.totalWeight', 'Total Weight')">
+              <i class="pi pi-compass"></i>
+              <span class="sp-k">{{ t('label.weight', 'Weight') }}:</span>
+              <span class="sp-v">{{ totalWeight }} {{ weightUom }}</span>
+            </div>
+            <div class="ship-pill" [pTooltip]="t('label.totalVolume', 'Total Volume')">
+              <i class="pi pi-th-large"></i>
+              <span class="sp-k">{{ t('label.volume', 'Volume') }}:</span>
+              <span class="sp-v">{{ totalVolume }} CFT</span>
+            </div>
+            <div class="ship-pill" [pTooltip]="t('label.articleCount', 'Article Count')">
+              <i class="pi pi-list"></i>
+              <span class="sp-k">{{ t('label.articles', 'Articles') }}:</span>
+              <span class="sp-v">{{ articleCount }}</span>
+            </div>
+          </div>
         </div>
 
         <!-- Column 2: Transit Corridor & Truck/Trip Manifest Trigger -->
@@ -361,7 +377,7 @@
           <div class="tt-manifest-action-row">
             <button type="button" class="manifest-tag-btn trip-tag-btn"
                     (click)="openTripManifest()"
-                    [pTooltip]="t('tooltips.clickToViewTripDetails','Click to view trip sheet and co-loaded consignments')">
+                    [pTooltip]="t('tooltips.clickToViewTripDetails','Click to view trip sheet and consignment details')">
               <i class="pi pi-ticket"></i>
               <span>Trip: <strong>{{ tripNumber }}</strong></span>
               <i class="pi pi-external-link chip-arrow"></i>
@@ -369,7 +385,7 @@
 
             <button type="button" class="manifest-tag-btn truck-tag-btn"
                     (click)="openVehicleDetails()"
-                    [pTooltip]="t('tooltips.clickToViewTruckDetails','Click to view vehicle load capacity & fleet details')">
+                    [pTooltip]="t('tooltips.clickToViewTruckDetails','Click to view vehicle & load details')">
               <i class="pi pi-truck"></i>
               <span>Vehicle: <strong>{{ vehicleNumber }}</strong></span>
               <i class="pi pi-external-link chip-arrow"></i>
@@ -380,7 +396,7 @@
       </div>
 
       <!-- ════════════════════════════════════════════════════════
-           5. COLLAPSIBLE CARD: Deep Consignment, Cargo, Articles & Docs
+           5. COLLAPSIBLE CARD: Route, Consignor/Consignee, Articles & Docs
       ════════════════════════════════════════════════════════════ -->
       <div class="collapsible-section" [class.is-expanded]="detailsExpanded">
 
@@ -388,25 +404,14 @@
         <div class="cs-header" (click)="toggleDetails()">
           <div class="csh-left">
             <i class="pi" [ngClass]="detailsExpanded ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
-            <span class="csh-title">{{ t('label.consignmentDetails','Consignment & Cargo Details') }}</span>
-            <span class="csh-hint">({{ detailsExpanded ? t('common.clickToCollapse','Click to collapse') : t('common.clickToExpand','Click to expand: GHU Cargo Manifest, Declared Articles, Consignor/Consignee, Documents') }})</span>
+            <span class="csh-title">{{ t('label.consignmentDetails','Consignment & Route Details') }}</span>
+            <span class="csh-hint">({{ detailsExpanded ? t('common.clickToCollapse','Click to collapse') : t('common.clickToExpand','Click to expand: Route, Consignor & Consignee, Declared Articles, Documents & Support') }})</span>
           </div>
 
           <div class="csh-right">
-            <span class="csh-pill">{{ currentGhuList.length }} GHU Units</span>
             <span class="csh-pill">{{ declaredArticlesList.length }} Articles</span>
             <span class="csh-pill">{{ documentsList.length }} Documents</span>
-            <button pButton type="button"
-                    class="p-button-outlined p-button-sm csh-deps-btn"
-                    [class.has-incidents]="cnDepsHistoryList.length > 0"
-                    [pTooltip]="t('tooltips.viewDepsHistory', 'View DEPS & GHU incident history')"
-                    (click)="$event.stopPropagation(); openCnDepsModal()">
-              <i class="pi" [ngClass]="cnDepsHistoryList.length > 0 ? 'pi-exclamation-triangle' : 'pi-shield'"></i>
-              <span class="csh-deps-label">{{ t('buttons.ghuDeps', 'DEPS History') }}</span>
-              @if (cnDepsHistoryList.length > 0) {
-                <span class="csh-deps-badge">{{ cnDepsHistoryList.length }}</span>
-              }
-            </button>
+            <span class="csh-pill">{{ totalPackages }} Packages ({{ totalWeight }} {{ weightUom }})</span>
             <button pButton type="button" class="p-button"
                     [icon]="detailsExpanded ? 'pi pi-angle-up' : 'pi pi-angle-down'"
                     [label]="detailsExpanded ? t('buttons.collapse','Collapse') : t('buttons.expandDetails','Expand Details')">
@@ -419,14 +424,11 @@
 
             <!-- Compact Navigation Tabs -->
             <div class="cs-tabs-bar">
-              <button type="button" class="cs-tab" [class.active]="activeDetailsTab === 'ghu'" (click)="setDetailsTab('ghu')">
-                <i class="pi pi-box"></i> {{ t('tabs.ghuCargo','GHU Cargo Manifest') }} ({{ currentGhuList.length }})
+              <button type="button" class="cs-tab" [class.active]="activeDetailsTab === 'addresses'" (click)="setDetailsTab('addresses')">
+                <i class="pi pi-users"></i> {{ t('tabs.parties','Consignor & Consignee') }}
               </button>
               <button type="button" class="cs-tab" [class.active]="activeDetailsTab === 'articles'" (click)="setDetailsTab('articles')">
                 <i class="pi pi-list"></i> {{ t('tabs.declaredArticles','Declared Articles') }} ({{ declaredArticlesList.length }})
-              </button>
-              <button type="button" class="cs-tab" [class.active]="activeDetailsTab === 'addresses'" (click)="setDetailsTab('addresses')">
-                <i class="pi pi-users"></i> {{ t('tabs.parties','Consignor & Consignee') }}
               </button>
               <button type="button" class="cs-tab" [class.active]="activeDetailsTab === 'docs'" (click)="setDetailsTab('docs')">
                 <i class="pi pi-file"></i> {{ t('tabs.documents','Documents & Support') }} ({{ documentsList.length }})
@@ -435,85 +437,97 @@
 
             <div class="cs-tab-viewport">
 
-              <!-- TAB 1: GHU Manifest -->
-              @if (activeDetailsTab === 'ghu') {
-                <div class="tab-pane ghu-pane">
-                  <div class="ghu-toolbar-row">
-                    <div class="gtr-title">
-                      <span class="gtr-badge"><i class="pi pi-box"></i> {{ currentGhuList.length }} {{ t('label.ghuUnits', 'GHU Units') }}</span>
+              <!-- TAB 1: Route Corridor, Consignor & Consignee -->
+              @if (activeDetailsTab === 'addresses') {
+                <div class="tab-pane addresses-pane">
+
+                  <!-- 2-Card Parties Grid: Consignor (Origin) & Consignee (Destination) -->
+                  <div class="parties-grid">
+                    <!-- Consignor Card -->
+                    <div class="party-card origin-card">
+                      <div class="party-head">
+                        <span class="party-role origin">
+                          <i class="pi pi-upload"></i> {{ t('label.consignorShipper', 'Consignor (Origin & Booking)') }}
+                        </span>
+                        <span class="branch-type-pill">{{ bookingBranchType }}</span>
+                      </div>
+
+                      <div class="party-body">
+                        <div class="pb-row">
+                          <span class="pb-k"><i class="pi pi-building"></i> {{ t('label.bookingBranch', 'Booking Branch') }}:</span>
+                          <span class="pb-v font-bold text-blue-700">{{ bookingBranchName }}</span>
+                        </div>
+                        <div class="pb-row">
+                          <span class="pb-k"><i class="pi pi-user"></i> {{ t('label.customerShipper', 'Customer / Shipper') }}:</span>
+                          <span class="pb-v font-semibold">{{ customerName }}</span>
+                        </div>
+                        @if (customerCode) {
+                          <div class="pb-row">
+                            <span class="pb-k"><i class="pi pi-tag"></i> {{ t('label.customerCode', 'Customer Code') }}:</span>
+                            <span class="pb-v font-mono">{{ customerCode }}</span>
+                          </div>
+                        }
+                        @if (trackingData?.cn?.bookingDate) {
+                          <div class="pb-row">
+                            <span class="pb-k"><i class="pi pi-calendar"></i> {{ t('label.bookingDate', 'Booking Date') }}:</span>
+                            <span class="pb-v">{{ trackingData?.cn?.bookingDate }}</span>
+                          </div>
+                        }
+                        @if (trackingData?.cn?.service) {
+                          <div class="pb-row">
+                            <span class="pb-k"><i class="pi pi-send"></i> {{ t('label.serviceType', 'Service Mode') }}:</span>
+                            <span class="pb-v font-medium text-slate-700">{{ trackingData?.cn?.service }}</span>
+                          </div>
+                        }
+                      </div>
                     </div>
-                    <div class="gtr-actions">
-                      <button pButton type="button"
-                              class="p-button-sm p-button-outlined ghu-deps-btn"
-                              [class.has-incidents]="cnDepsHistoryList.length > 0"
-                              [icon]="cnDepsHistoryList.length > 0 ? 'pi pi-exclamation-triangle' : 'pi pi-history'"
-                              [label]="t('buttons.viewGhuDepsHistory', 'View DEPS & GHU History')"
-                              [pTooltip]="t('tooltips.viewGhuDepsHistory', 'View detailed DEPS case and incident history for all GHUs')"
-                              (click)="openCnDepsModal()">
-                        @if (cnDepsHistoryList.length > 0) {
-                          <span class="deps-counter-pill">{{ cnDepsHistoryList.length }}</span>
+
+                    <!-- Consignee Card -->
+                    <div class="party-card dest-card">
+                      <div class="party-head">
+                        <span class="party-role dest">
+                          <i class="pi pi-download"></i> {{ t('label.consigneeReceiver', 'Consignee (Destination & Delivery)') }}
+                        </span>
+                        <span class="branch-type-pill dest">{{ destinationBranchType }}</span>
+                      </div>
+
+                      <div class="party-body">
+                        <div class="pb-row">
+                          <span class="pb-k"><i class="pi pi-building"></i> {{ t('label.deliveryBranch', 'Delivery Branch') }}:</span>
+                          <span class="pb-v font-bold text-emerald-700">{{ destinationBranchName }}</span>
+                        </div>
+                        <div class="pb-row">
+                          <span class="pb-k"><i class="pi pi-user"></i> {{ t('label.recipient', 'Receiver Party') }}:</span>
+                          <span class="pb-v font-semibold">{{ customerName }}</span>
+                        </div>
+                        @if (customerCode) {
+                          <div class="pb-row">
+                            <span class="pb-k"><i class="pi pi-tag"></i> {{ t('label.customerCode', 'Customer Code') }}:</span>
+                            <span class="pb-v font-mono">{{ customerCode }}</span>
+                          </div>
                         }
-                      </button>
+                        @if (trackingData?.delivery?.edd) {
+                          <div class="pb-row">
+                            <span class="pb-k"><i class="pi pi-clock"></i> {{ t('label.edd', 'Estimated Delivery (EDD)') }}:</span>
+                            <span class="pb-v font-semibold text-emerald-700">{{ trackingData?.delivery?.edd }}</span>
+                          </div>
+                        }
+                        @if (trackingData?.delivery?.rdd) {
+                          <div class="pb-row">
+                            <span class="pb-k"><i class="pi pi-calendar-check"></i> {{ t('label.rdd', 'Required Delivery (RDD)') }}:</span>
+                            <span class="pb-v">{{ trackingData?.delivery?.rdd }}</span>
+                          </div>
+                        }
+                        <div class="pb-row">
+                          <span class="pb-k"><i class="pi pi-shield"></i> {{ t('label.podStatus', 'POD Status') }}:</span>
+                          <span class="pb-v">
+                            <span class="status-badge" [ngClass]="getStatusBadgeClass(podStatus)">
+                              {{ podStatus }}
+                            </span>
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                  <div class="compact-table-wrap">
-                    <table class="compact-table">
-                      <thead>
-                        <tr>
-                          <th>{{ t('label.ghuCode','GHU Code') }}</th>
-                          <th>{{ t('label.description','Description / Material') }}</th>
-                          <th>{{ t('label.dimensions','Dimensions') }}</th>
-                          <th>{{ t('label.packages','Qty') }}</th>
-                          <th>{{ t('label.weight','Weight') }}</th>
-                          <th>{{ t('label.volume','Volume') }}</th>
-                          <th>{{ t('label.serials','Serial Nos') }}</th>
-                          <th>{{ t('label.status','Status') }}</th>
-                          <th style="width: 80px; text-align: center;">{{ t('label.actions', 'History') }}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @if (currentGhuList.length === 0) {
-                          <tr>
-                            <td colspan="9" class="text-center py-4 text-slate-400">
-                              {{ t('info.noGhuFound', 'No GHU manifest items found for this consignment.') }}
-                            </td>
-                          </tr>
-                        }
-                        @for (ghu of currentGhuList; track ghu.ghuCode) {
-                          <tr>
-                            <td><span class="code-pill">{{ ghu.ghuCode }}</span></td>
-                            <td>
-                              <div class="font-bold">{{ ghu.ghuName }}</div>
-                              <div class="sub-text">{{ ghu.remarks || 'Standard Material' }}</div>
-                            </td>
-                            <td>{{ ghu.dimensions || '-' }}</td>
-                            <td>{{ ghu.packagesCount }}</td>
-                            <td>{{ ghu.weightKg }} KG</td>
-                            <td>{{ ghu.volumeCft }} CFT</td>
-                            <td>
-                              @if (ghu.serials; as serialList) {
-                                @if (serialList.length > 0) {
-                                  <span class="serial-tag">#{{ serialList.join(', #') }}</span>
-                                } @else {
-                                  <span>-</span>
-                                }
-                              } @else {
-                                <span>-</span>
-                              }
-                            </td>
-                            <td><span class="status-badge status-confirmed">{{ ghu.currentStatus }}</span></td>
-                            <td class="text-center">
-                              <button pButton type="button"
-                                      class="p-button-rounded p-button-text p-button-sm ghu-row-history-btn"
-                                      icon="pi pi-history"
-                                      [pTooltip]="t('tooltips.viewGhuHistory', 'View incident history for this GHU')"
-                                      (click)="openCnDepsModal(ghu.serials && ghu.serials.length ? ghu.serials[0] : (ghu.ghuCode || null))">
-                              </button>
-                            </td>
-                          </tr>
-                        }
-                      </tbody>
-                    </table>
                   </div>
                 </div>
               }
@@ -532,7 +546,6 @@
                           <th>{{ t('label.articleCode','Article Code') }}</th>
                           <th>{{ t('label.articleName','Item Name') }}</th>
                           <th>{{ t('label.category','Category') }}</th>
-                          <th>{{ t('label.room','Location / Room') }}</th>
                           <th>{{ t('label.quantity','Quantity') }}</th>
                           <th>{{ t('label.unitPrice','Unit Price') }}</th>
                           <th>{{ t('label.totalPrice','Total Value') }}</th>
@@ -541,7 +554,7 @@
                       <tbody>
                         @if (declaredArticlesList.length === 0) {
                           <tr>
-                            <td colspan="7" class="text-center py-4 text-slate-400">
+                            <td colspan="6" class="text-center py-4 text-slate-400">
                               {{ t('info.noArticlesFound', 'No declared articles found for this consignment.') }}
                             </td>
                           </tr>
@@ -551,7 +564,6 @@
                             <td><span class="code-pill">{{ art.articleCode || '-' }}</span></td>
                             <td class="font-bold">{{ art.name }}</td>
                             <td><span class="cat-pill">{{ art.category || 'Standard' }}</span></td>
-                            <td>{{ art.assignedRoom || 'General' }}</td>
                             <td>{{ art.quantity }}</td>
                             <td>₹{{ art.unitPrice | number:'1.2-2' }}</td>
                             <td class="font-bold text-emerald-700">₹{{ art.totalPrice | number:'1.2-2' }}</td>
@@ -563,72 +575,7 @@
                 </div>
               }
 
-              <!-- TAB 3: Consignor & Consignee Addresses -->
-              @if (activeDetailsTab === 'addresses') {
-                <div class="tab-pane addresses-pane">
-                  <div class="parties-grid">
-                    <!-- Consignor Card -->
-                    <div class="party-card">
-                      <div class="party-head">
-                        <span class="party-role origin"><i class="pi pi-upload"></i> {{ t('label.consignorShipper','Consignor (Origin Shipper)') }}</span>
-                        @if (consignorInfo?.code) {
-                          <span class="party-code">{{ consignorInfo.code }}</span>
-                        }
-                      </div>
-                      <div class="party-name">{{ consignorInfo?.name || t('common.na','N/A') }}</div>
-                      <div class="party-addr"><i class="pi pi-map-marker"></i> {{ consignorInfo?.address || t('common.na','N/A') }}</div>
-                      <div class="party-contact-row">
-                        @if (consignorInfo?.contactPerson) {
-                          <span><i class="pi pi-user"></i> {{ consignorInfo.contactPerson }}</span>
-                        }
-                        @if (consignorInfo?.contactPhone) {
-                          <span><i class="pi pi-phone"></i> {{ consignorInfo.contactPhone }}</span>
-                        }
-                        @if (consignorInfo?.contactEmail) {
-                          <span><i class="pi pi-envelope"></i> {{ consignorInfo.contactEmail }}</span>
-                        }
-                      </div>
-                      @if (consignorInfo?.hubName) {
-                        <div class="party-hub">
-                          <span class="ph-label">{{ t('label.servingHub', 'Serving Hub:') }}</span>
-                          <span class="ph-val">{{ consignorInfo.hubName }}</span>
-                        </div>
-                      }
-                    </div>
-
-                    <!-- Consignee Card -->
-                    <div class="party-card">
-                      <div class="party-head">
-                        <span class="party-role dest"><i class="pi pi-download"></i> {{ t('label.consigneeReceiver','Consignee (Delivery Receiver)') }}</span>
-                        @if (consigneeInfo?.code) {
-                          <span class="party-code">{{ consigneeInfo.code }}</span>
-                        }
-                      </div>
-                      <div class="party-name">{{ consigneeInfo?.name || t('common.na','N/A') }}</div>
-                      <div class="party-addr"><i class="pi pi-map-marker"></i> {{ consigneeInfo?.address || t('common.na','N/A') }}</div>
-                      <div class="party-contact-row">
-                        @if (consigneeInfo?.contactPerson) {
-                          <span><i class="pi pi-user"></i> {{ consigneeInfo.contactPerson }}</span>
-                        }
-                        @if (consigneeInfo?.contactPhone) {
-                          <span><i class="pi pi-phone"></i> {{ consigneeInfo.contactPhone }}</span>
-                        }
-                        @if (consigneeInfo?.contactEmail) {
-                          <span><i class="pi pi-envelope"></i> {{ consigneeInfo.contactEmail }}</span>
-                        }
-                      </div>
-                      @if (consigneeInfo?.hubName) {
-                        <div class="party-hub">
-                          <span class="ph-label">{{ t('label.deliveryBranch', 'Delivery Branch:') }}</span>
-                          <span class="ph-val">{{ consigneeInfo.hubName }}</span>
-                        </div>
-                      }
-                    </div>
-                  </div>
-                </div>
-              }
-
-              <!-- TAB 4: Documents & Support -->
+              <!-- TAB 3: Documents & Support -->
               @if (activeDetailsTab === 'docs') {
                 <div class="tab-pane docs-pane">
                   <div class="docs-support-grid">
@@ -671,7 +618,7 @@
       </div>
 
       <!-- ════════════════════════════════════════════════════════
-           6A. VEHICLE & LOAD CAPACITY DIALOG
+           6A. VEHICLE & LOAD DETAILS DIALOG
       ════════════════════════════════════════════════════════════ -->
       <p-dialog [(visible)]="vehicleDetailsDialogVisible"
                 [modal]="true"
@@ -688,7 +635,7 @@
               <i class="pi pi-truck"></i>
             </div>
             <div class="dch-text">
-              <h3 class="dch-title">{{ t('label.vehicleDetailsTitle', 'Vehicle & Load Capacity Details') }}</h3>
+              <h3 class="dch-title">{{ t('label.vehicleDetailsTitle', 'Vehicle & Load Details') }}</h3>
               <span class="dch-subtitle">
                 {{ t('label.vehicle', 'Vehicle') }}: <strong>{{ vehicleNumber }}</strong> •
                 {{ t('label.type', 'Type') }}: <strong>{{ vehicleType }}</strong>
@@ -720,47 +667,39 @@
             </div>
           </div>
 
-          <!-- 2. Payload & Volume Capacity Utilization Section -->
+          <!-- 2. Cargo Load Summary Section -->
           <div class="capacity-section">
             <div class="cs-sec-title">
-              <i class="pi pi-gauge"></i>
-              <span>{{ t('label.payloadUtilization', 'Load & Capacity Utilization') }}</span>
+              <i class="pi pi-box"></i>
+              <span>{{ t('label.cargoShipmentDetails', 'Shipment & Cargo Load') }}</span>
             </div>
 
             <div class="capacity-cards-grid">
-              <!-- Card A: Weight Utilization -->
+              <!-- Card A: Weight -->
               <div class="cap-card">
                 <div class="cap-card-head">
                   <div class="cch-left">
-                    <span class="cch-name">{{ t('label.weightCapacity', 'Weight Payload') }}</span>
-                    <span class="cch-ratio font-bold">{{ vehicleUtilizedWeightKg }} / {{ vehicleCapacityWeightKg }} KG</span>
+                    <span class="cch-name">{{ t('label.totalWeight', 'Total Weight') }}</span>
+                    <span class="cch-ratio font-bold text-blue-700">{{ totalWeight }} {{ weightUom }}</span>
                   </div>
-                  <span class="cch-pct" [class.high]="vehicleWeightUtilizationPct > 80">{{ vehicleWeightUtilizationPct }}%</span>
+                  <i class="pi pi-compass text-blue-500 text-lg"></i>
                 </div>
-                <div class="cap-progress-track">
-                  <div class="cap-progress-fill weight-fill" [style.width.%]="vehicleWeightUtilizationPct"></div>
-                </div>
-                <div class="cap-card-foot">
-                  <span>Available: <strong>{{ vehicleCapacityWeightKg - vehicleUtilizedWeightKg }} KG</strong></span>
-                  <span>Max: {{ vehicleCapacityWeightKg }} KG</span>
+                <div class="cap-card-foot mt-2">
+                  <span>{{ t('label.packages', 'Packages') }}: <strong>{{ totalPackages }} {{ totalPackages === 1 ? 'Pkg' : 'Pkgs' }}</strong></span>
                 </div>
               </div>
 
-              <!-- Card B: Volume Utilization -->
+              <!-- Card B: Volume -->
               <div class="cap-card">
                 <div class="cap-card-head">
                   <div class="cch-left">
-                    <span class="cch-name">{{ t('label.volumeCapacity', 'Volume Capacity') }}</span>
-                    <span class="cch-ratio font-bold">{{ vehicleUtilizedVolumeCft }} / {{ vehicleCapacityVolumeCft }} CFT</span>
+                    <span class="cch-name">{{ t('label.totalVolume', 'Total Volume') }}</span>
+                    <span class="cch-ratio font-bold text-emerald-700">{{ totalVolume }} CFT</span>
                   </div>
-                  <span class="cch-pct" [class.high]="vehicleVolumeUtilizationPct > 80">{{ vehicleVolumeUtilizationPct }}%</span>
+                  <i class="pi pi-th-large text-emerald-500 text-lg"></i>
                 </div>
-                <div class="cap-progress-track">
-                  <div class="cap-progress-fill volume-fill" [style.width.%]="vehicleVolumeUtilizationPct"></div>
-                </div>
-                <div class="cap-card-foot">
-                  <span>Available: <strong>{{ vehicleCapacityVolumeCft - vehicleUtilizedVolumeCft }} CFT</strong></span>
-                  <span>Max: {{ vehicleCapacityVolumeCft }} CFT</span>
+                <div class="cap-card-foot mt-2">
+                  <span>{{ t('label.articles', 'Declared Articles') }}: <strong>{{ articleCount }}</strong></span>
                 </div>
               </div>
             </div>
@@ -787,12 +726,12 @@
                 </span>
               </div>
               <div class="cfc-row">
-                <span class="cfc-k">{{ t('label.licenseNumber', 'Driver License') }}:</span>
-                <span class="cfc-v font-mono">{{ vehicleDriverLicense }}</span>
-              </div>
-              <div class="cfc-row">
                 <span class="cfc-k">{{ t('label.assignedTrip', 'Assigned Trip') }}:</span>
                 <span class="cfc-v font-bold text-indigo-700">{{ tripNumber }}</span>
+              </div>
+              <div class="cfc-row">
+                <span class="cfc-k">{{ t('label.vehicle', 'Assigned Vehicle') }}:</span>
+                <span class="cfc-v font-bold font-mono">{{ vehicleNumber }} ({{ vehicleType }})</span>
               </div>
             </div>
           </div>
@@ -826,7 +765,7 @@
               <i class="pi pi-ticket"></i>
             </div>
             <div class="dch-text">
-              <h3 class="dch-title">{{ t('label.tripManifestTitle', 'Trip Sheet & Co-Loaded Consignments') }}</h3>
+              <h3 class="dch-title">{{ t('label.tripManifestTitle', 'Trip Sheet & Consignment Details') }}</h3>
               <span class="dch-subtitle">
                 {{ t('label.trip', 'Trip') }}: <strong>{{ tripNumber }}</strong> •
                 {{ t('label.vehicle', 'Vehicle') }}: <strong>{{ vehicleNumber }}</strong> •
@@ -865,11 +804,11 @@
             <div class="ut-head">
               <div class="ut-title">
                 <i class="pi pi-box"></i>
-                <span>{{ t('label.coLoadedCns', 'Co-Loaded Consignments on Trip') }} {{ tripNumber }}</span>
+                <span>{{ t('label.coLoadedCns', 'Consignments on Trip') }} {{ tripNumber }}</span>
                 <span class="ut-count">({{ coExistingCns.length }})</span>
               </div>
               <span class="ut-desc">
-                {{ t('info.clickToSwitchCn', 'Click "Track this CN" to view full tracking for any co-loaded consignment') }}
+                {{ t('info.clickToSwitchCn', 'Consignments transported on this vehicle/trip') }}
               </span>
             </div>
 
@@ -972,180 +911,6 @@
                   (click)="closeTripManifest()">
           </button>
         </ng-template>
-      </p-dialog>
-
-      <!-- ════════════════════════════════════════════════════════
-           CELL TEMPLATES FOR SORTABLE FILTER TABLE
-      ════════════════════════════════════════════════════════════ -->
-      <ng-template #seqTpl let-row let-rowIndex="rowIndex">
-        <span class="text-xs text-gray-500 dark:text-gray-400 font-mono">{{ rowIndex + 1 }}</span>
-      </ng-template>
-
-      <ng-template #locationEventTpl let-row>
-        <div class="leading-tight">
-          <span class="font-medium text-xs text-gray-800 dark:text-gray-200">{{ row.incidentEvent || '-' }}</span>
-          @if (row.incidentLocation) {
-            <span class="text-[11px] text-gray-500 dark:text-gray-400 block">&#64; {{ row.incidentLocation }}</span>
-          }
-        </div>
-      </ng-template>
-
-      <ng-template #incidentDateTimeTpl let-row>
-        <span class="text-xs text-gray-700 dark:text-gray-300">{{ row.incidentDateTime ? (row.incidentDateTime | date:'dd-MMM-yyyy hh:mm a') : '-' }}</span>
-      </ng-template>
-
-      <ng-template #incidentReportingDateTimeTpl let-row>
-        <span class="text-xs text-gray-600 dark:text-gray-400">{{ row.incidentReportingDateTime ? (row.incidentReportingDateTime | date:'dd-MMM-yyyy hh:mm a') : '-' }}</span>
-      </ng-template>
-
-      <ng-template #depsTypeTpl let-row>
-        <span class="px-2 py-0.5 rounded text-[11px] font-semibold tracking-wide inline-block"
-          [ngClass]="row.depsType === 'Damage' ? 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300 border border-red-200 dark:border-red-800' : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 border border-amber-200 dark:border-amber-800'">
-          {{ row.depsType }}
-        </span>
-      </ng-template>
-
-      <ng-template #damageSeverityTpl let-row>
-        <span class="text-xs font-semibold"
-          [ngClass]="row.damageSeverity === 'Major' || row.damageSeverity === 'Severe' ? 'text-red-600 dark:text-red-400' : (row.damageSeverity === 'Moderate' ? 'text-amber-600 dark:text-amber-400' : 'text-blue-600 dark:text-blue-400')">
-          {{ row.damageSeverity }}
-        </span>
-      </ng-template>
-
-      <ng-template #imagesTpl let-row>
-        <div class="flex gap-1 flex-wrap justify-center items-center">
-          @for (imgUrl of row.images; track imgUrl) {
-            <div class="block border border-surface-200 dark:border-surface-700 rounded p-0.5 hover:bg-surface-100 dark:hover:bg-surface-700 cursor-pointer transition-colors shadow-xs" (click)="activeHistoryImage = imgUrl">
-              <img [src]="imgUrl" alt="DEPS Incident" class="w-6 h-6 object-cover rounded" />
-            </div>
-          }
-          @if (!row.images?.length) {
-            <span class="text-gray-400 text-xs">-</span>
-          }
-        </div>
-      </ng-template>
-
-      <!-- ════════════════════════════════════════════════════════
-           6C. DEPS & GHU INCIDENT HISTORY MODAL DIALOG
-      ════════════════════════════════════════════════════════════ -->
-      <p-dialog [(visible)]="showCnDepsPopup"
-                [modal]="true"
-                [draggable]="true"
-                [resizable]="true"
-                position="top"
-                appendTo="body"
-                [style]="{ width: '92vw', maxWidth: '1200px' }"
-                styleClass="ot-deps-dialog">
-
-        <ng-template pTemplate="header">
-          <div class="flex items-center justify-between w-full pr-6">
-            <div class="flex items-center gap-2">
-              <div class="deps-dialog-icon">
-                <i class="pi pi-shield"></i>
-              </div>
-              <div>
-                <h3 class="text-base font-bold text-gray-800 dark:text-gray-100 m-0">
-                  {{ t('dialogs.depsHistory', 'Consignment & GHU Incident History') }}
-                </h3>
-                <span class="text-xs text-gray-500 dark:text-gray-400">
-                  {{ t('label.cnNumber', 'CN Number') }}: <strong class="font-mono text-gray-700 dark:text-gray-300">{{ cnNumber || selectedCnId }}</strong>
-                </span>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 text-xs">
-              <span class="px-2.5 py-1 rounded-full font-medium bg-surface-100 dark:bg-surface-800 text-surface-700 dark:text-surface-300 border border-surface-200 dark:border-surface-700 flex items-center gap-1">
-                <i class="pi pi-box text-primary"></i>
-                <strong>{{ cnGhuSerialList.length }}</strong> {{ t('label.labelSerials', 'GHU Serials') }}
-              </span>
-              <span class="px-2.5 py-1 rounded-full font-medium border flex items-center gap-1"
-                [ngClass]="cnDepsHistoryList.length ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800' : 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800'">
-                <i class="pi" [ngClass]="cnDepsHistoryList.length ? 'pi-exclamation-triangle' : 'pi-check-circle'"></i>
-                <strong>{{ cnDepsHistoryList.length }}</strong> {{ t('label.incidents', 'Incidents') }}
-              </span>
-            </div>
-          </div>
-        </ng-template>
-
-        <div class="ot-deps-dialog-content">
-          <!-- Loading State -->
-          @if (loadingCnDeps) {
-            <div class="flex flex-col items-center justify-center p-8 gap-3">
-              <i class="pi pi-spin pi-spinner text-3xl text-primary"></i>
-              <span class="text-xs text-gray-500">{{ t('info.fetchingDepsHistory', 'Fetching GHU & DEPS incident history...') }}</span>
-            </div>
-          } @else {
-            <!-- GHU Serial Filter Pills -->
-            @if (cnGhuSerialList.length > 0) {
-              <div class="deps-ghu-filter-bar mb-3">
-                <span class="dgf-label"><i class="pi pi-filter"></i> {{ t('label.filterByGhu', 'Filter by GHU:') }}</span>
-                <div class="dgf-pills">
-                  <button type="button"
-                          class="dgf-pill"
-                          [class.active]="selectedGhuFilter === null"
-                          (click)="filterByGhu(null)">
-                    {{ t('buttons.showAll', 'Show All') }} ({{ cnDepsHistoryList.length }})
-                  </button>
-                  @for (ghu of cnGhuSerialList; track ghu.serialNo) {
-                    <button type="button"
-                            class="dgf-pill"
-                            [class.active]="selectedGhuFilter === ghu.serialNo"
-                            (click)="filterByGhu(ghu.serialNo)">
-                      <span class="font-semibold">{{ ghu.ghuName }}</span>
-                      <span class="font-mono text-[11px] opacity-80">#{{ ghu.serialNo }}</span>
-                    </button>
-                  }
-                </div>
-              </div>
-            }
-
-            <!-- Incidents Table -->
-            <div class="deps-table-container">
-              <app-sortable-filter-table
-                [data]="filteredDepsHistoryList"
-                [columns]="historyTableColumns"
-                [cellTemplates]="{
-                  seq: seqTpl,
-                  locationEvent: locationEventTpl,
-                  incidentDateTime: incidentDateTimeTpl,
-                  incidentReportingDateTime: incidentReportingDateTimeTpl,
-                  depsType: depsTypeTpl,
-                  damageSeverity: damageSeverityTpl,
-                  images: imagesTpl
-                }"
-                [rowsVisible]="5"
-                [download]="false"
-                [emptyMessage]="selectedGhuFilter ? t('info.noDepsForGhu', 'No DEPS incidents recorded for this specific GHU.') : t('info.noDepsHistory', 'No DEPS incidents recorded for this consignment. Cargo is intact.')">
-              </app-sortable-filter-table>
-            </div>
-          }
-        </div>
-
-        <ng-template pTemplate="footer">
-          <div class="flex justify-between items-center w-full pt-1">
-            <span class="text-xs text-gray-500">
-              {{ filteredDepsHistoryList.length }} {{ t('label.recordsFound', 'records found') }}
-            </span>
-            <button pButton type="button"
-                    [label]="t('buttons.close', 'Close')"
-                    icon="pi pi-times"
-                    class="p-button-outlined p-button-sm px-4"
-                    (click)="showCnDepsPopup = false">
-            </button>
-          </div>
-        </ng-template>
-      </p-dialog>
-
-      <!-- Image Preview Dialog -->
-      <p-dialog [visible]="!!activeHistoryImage"
-                [modal]="true"
-                [dismissableMask]="true"
-                [closable]="true"
-                (onHide)="activeHistoryImage = null"
-                [style]="{ maxWidth: '90vw', maxHeight: '90vh' }"
-                styleClass="ot-image-preview-dialog">
-        <div class="flex justify-center p-2">
-          <img [src]="activeHistoryImage" alt="DEPS Incident Photo" style="max-width: 100%; max-height: 75vh; object-fit: contain; border-radius: 6px;" />
-        </div>
       </p-dialog>
 
     </div>
