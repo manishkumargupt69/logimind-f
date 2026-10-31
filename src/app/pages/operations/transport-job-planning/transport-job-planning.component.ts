@@ -3288,17 +3288,46 @@ export class TransportJobPlanningComponent implements OnInit {
         }
       }
 
-      runningBalance += Number(segment.pickupWeight || 0) - Number(segment.deliveryWeight || 0);
+      const pickupWeight = Number(segment.pickupWeight || 0);
+      const deliveryWeight = Number(segment.deliveryWeight || 0);
+      const availableLoad = runningBalance + pickupWeight;
+
+      runningBalance = availableLoad - deliveryWeight;
       if (Math.abs(runningBalance) < 0.0001) {
         runningBalance = 0;
       }
       if (runningBalance < -0.0001) {
+        const unloadCnNames = segmentUnloadCns.map((cn) => this.extractCnString(cn)).filter(Boolean);
+        const cnStr = unloadCnNames.join(', ');
+
+        if (availableLoad <= 0 && deliveryWeight > 0) {
+          return {
+            valid: false,
+            message: cnStr
+              ? this.t(
+                  'errorMessages.unloadingWithoutLoadingWithCn',
+                  `Without loading, unloading cannot be done for CN: ${cnStr}.`,
+                  { cn: cnStr }
+                )
+              : this.t(
+                  'errorMessages.unloadingWithoutLoading',
+                  'Without loading, unloading cannot be done.'
+                )
+          };
+        }
+
         return {
           valid: false,
-          message: this.t(
-            'errorMessages.balanceWeightNegative',
-            'Without loading, unloading cannot be done. Balance weight cannot be negative.'
-          )
+          message: cnStr
+            ? this.t(
+                'errorMessages.deliveryWeightExceedsLoadWithCn',
+                `Delivery weight exceeds available vehicle load for CN: ${cnStr}.`,
+                { cn: cnStr }
+              )
+            : this.t(
+                'errorMessages.deliveryWeightExceedsLoad',
+                'Delivery weight exceeds available vehicle load.'
+              )
         };
       }
     }
