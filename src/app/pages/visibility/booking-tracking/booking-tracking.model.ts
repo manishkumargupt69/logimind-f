@@ -1,126 +1,85 @@
-export interface BookingJobLeg {
-  id: string;
-  gcId?: string;
-  gcNumber?: string;
-  jobName: string;
-  descriptions?: string;
-  legBehavior?: string;
-  from: string;
-  to: string;
-  status: string; // 'Completed' | 'In_Progress' | 'Assigned' | 'Due' | 'Not_Due'
-  sequence: number;
-  distance?: number;
-  tripId?: string | null;
-  totalPackages?: number;
-  totalWeight?: number;
-  totalVolume?: number;
-  startDate?: string;
-  endDate?: string;
-  mode?: string;
+export interface OrderTrackingPayload {
+  bookingNumber: string;
 }
 
-export interface BookingCnCard {
-  id: string;
-  gcNumber: string;
-  status: string;
-  statusBadgeClass: string;
-  progressPercent: number;
-  totalPackages: number;
-  totalWeight: number;
-  weightUom: string;
-  totalVolume: number;
-  volumeUom: string;
-  originLocation: string;
-  destinationLocation: string;
-  jobs: BookingJobLeg[];
-  ghuItems: any[];
-  articles: any[];
-  invoices: any[];
-  expanded: boolean;
-}
-
-export interface OverallMilestone {
-  key: string;
-  title: string;
-  icon: string;
-  status: 'completed' | 'current' | 'upcoming';
-  statusBadge: string;
-  dateText?: string;
-  description?: string;
-  metaBadge?: string;
-}
-
-export interface ActiveTripInfo {
-  tripId: string;
-  jobName: string;
-  status: string;
-  from: string;
-  to: string;
-  gcNumber?: string;
-}
-
-export interface JobExecutionSummary {
-  totalJobs: number;
-  completedJobs: number;
-  inProgressJobs: number;
-  assignedJobs: number;
-  dueJobs: number;
-  notDueJobs: number;
-}
-
-export interface BookingPartyInfo {
-  name: string;
-  code?: string;
-  address: string;
-  city: string;
-  contactPerson?: string;
-  phone?: string;
-  email?: string;
-}
-
-export interface BookingTrackingDetails {
-  id: string;
-  bookingNo: string;
-  brDateTime: string;
+export interface OrderTrackingBookingBasicInfo {
+  bookingNumber: string;
   customerName: string;
-  customerCode: string;
-  customerId: string;
-  billingPartyName?: string;
-  billingPartyCode?: string;
-  status: string;
-  statusBadgeClass: string;
-  serviceType: string;
-  bookingBranchName: string;
-  servingBranchName: string;
-  deliveryBranchName: string;
-  originName: string;
-  destinationName: string;
-  consignor: BookingPartyInfo;
-  consignee: BookingPartyInfo;
-  totalPackages: number;
-  totalWeight: number;
-  weightUom: string;
-  totalVolume: number;
-  volumeUom: string;
-  totalDistance: number | string;
-  rdd?: string;
-  edd?: string;
-  pickupDateTime?: string;
-  overallProgress: number;
-  milestones: OverallMilestone[];
-  jobSummary: JobExecutionSummary;
-  activeTrips: ActiveTripInfo[];
-  allJobs: BookingJobLeg[];
-  cns: BookingCnCard[];
-  totalCnsCount: number;
-  completedCnsCount: number;
-  inTransitCnsCount: number;
-  dueCnsCount: number;
-  shipmentDetails: any[];
-  articles: any[];
-  invoices: any[];
-  charges: any[];
-  instructions: any[];
+  consignorName: string;
+  consigneeName: string;
+  totalWeight: string;
+  totalPackages: string;
+  totalCns: string;
 }
 
-export type BookingDetailsTab = 'parties' | 'ghu' | 'articles' | 'charges' | 'instructions';
+export interface OrderTrackingMilestoneEvent {
+  status: string;
+  timeStamp: string | null;
+  sequence?: number;
+  formattedTime?: string;
+  icon?: string;
+  statusType?: 'completed' | 'current' | 'upcoming';
+  badgeClass?: string;
+}
+
+export interface OrderTrackingTripSegment {
+  sequence: number;
+  fromHub: string;
+  toHub: string;
+  departureTime: string | null;
+  arrivalTime: string | null;
+  status: string;
+  formattedDeparture?: string;
+  formattedArrival?: string;
+  statusBadgeClass?: string;
+}
+
+export interface OrderTrackingRouteTrip {
+  tripNumber: string;
+  driverName: string;
+  vehicleNumber: string;
+  startTime: string | null;
+  endTime: string | null;
+  startHub: string;
+  endHub: string;
+  segments: OrderTrackingTripSegment[];
+  formattedStartTime?: string;
+  formattedEndTime?: string;
+  tripStatus?: string;
+  tripStatusBadgeClass?: string;
+}
+
+export interface OrderTrackingCnBasicInfo {
+  cnNumber: string;
+  customerName: string;
+  consignorName: string;
+  consigneeName: string;
+  packageCount: string;
+  totalWeight: string;
+}
+
+export interface OrderTrackingCnCard {
+  heading: string;
+  basicInfo: OrderTrackingCnBasicInfo;
+  milestoneEvents: OrderTrackingMilestoneEvent[];
+  routeTrips: OrderTrackingRouteTrip[];
+  expanded?: boolean;
+  currentStatus?: string;
+  statusBadgeClass?: string;
+}
+
+export interface OrderTrackingData {
+  bookingBasicInfo: OrderTrackingBookingBasicInfo;
+  bookingMilestoneEvents: OrderTrackingMilestoneEvent[];
+  cnCards: OrderTrackingCnCard[];
+  overallStatus?: string;
+  overallStatusBadgeClass?: string;
+  currentMilestoneIndex?: number;
+  overallProgress?: number;
+}
+
+export interface OrderTrackingApiResponse {
+  status: string;
+  message?: string;
+  data: OrderTrackingData;
+}
