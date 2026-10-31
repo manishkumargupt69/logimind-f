@@ -6665,6 +6665,24 @@ export class MasterFieldConfigService {
                 },
                 specialCase: 'numbers-only',
                 placeholder: 'e.g. 100'
+              },
+              {
+                name: 'padding',
+                label: 'label.padding',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    required: true,
+                  },
+                  errorMessages: {
+                    min: 'Padding must be at least 0',
+                  }
+                },
+                specialCase: 'numbers-only',
+                placeholder: 'Enter Padding'
               }
             ]
           },
