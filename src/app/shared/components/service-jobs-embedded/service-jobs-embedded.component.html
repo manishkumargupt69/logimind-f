@@ -9,7 +9,7 @@
       <h3>No Services Selected</h3>
       <p>Please go back to <strong>Step 1: Basic Info</strong> and select additional services to view the service
         execution plan.</p>
-      <div class="no-services-actions">
+      <div class="no-services-actions" *ngIf="!isReadOnly">
         <button pButton type="button" label="Go to Step 1" icon="pi pi-arrow-left" class="p-button-outlined"
           (click)="goToBasicInfo()"></button>
       </div>
@@ -50,7 +50,7 @@
     </div>
 
     <!-- Add Job Button (top right) -->
-    <div style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
+    <div *ngIf="!isReadOnly" style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
       <button pButton type="button" label="Add Job" icon="pi pi-plus" class="p-button-success"
         (click)="openAddJobDialog()">
       </button>
@@ -76,7 +76,7 @@
             <th class="px-1 py-1 whitespace-nowrap text-center border">Distance</th>
             <th class="px-1 py-1 whitespace-nowrap text-center border">Status</th>
             <th class="px-1 py-1 whitespace-nowrap text-center border">Mandatory</th>
-            <th class="px-1 py-1 whitespace-nowrap text-center border actions-col" [style.width]="dynamicActionsColWidth" [style.minWidth]="dynamicActionsColWidth">Actions</th>
+            <th *ngIf="!isReadOnly || hasAnyRowTasks" class="px-1 py-1 whitespace-nowrap text-center border actions-col" [style.width]="dynamicActionsColWidth" [style.minWidth]="dynamicActionsColWidth">Actions</th>
           </tr>
         </thead>
 
@@ -112,7 +112,7 @@
               <td class="px-3 py-2 border text-left">{{ row.distance }}</td>
               <td class="px-3 py-2 border text-left">{{ row.status }}</td>
               <td class="px-3 py-2 border text-left">{{ row.mandatory ? 'Yes' : 'No' }}</td>
-              <td class="px-3 py-2 border actions-col" [style.width]="dynamicActionsColWidth" [style.minWidth]="dynamicActionsColWidth">
+              <td *ngIf="!isReadOnly || hasAnyRowTasks" class="px-3 py-2 border actions-col" [style.width]="dynamicActionsColWidth" [style.minWidth]="dynamicActionsColWidth">
                 <div class="action-buttons-wrap">
                   <div class="action-slot action-slot--task" *ngIf="hasAnyRowTasks">
                     <button
@@ -125,7 +125,7 @@
                       [label]="'Task(' + row.bookingTask.length + ')'">
                     </button>
                   </div>
-                  <div class="action-slot action-slot--add">
+                  <div class="action-slot action-slot--add" *ngIf="!isReadOnly">
                     <button
                       pButton
                       type="button"
@@ -136,7 +136,7 @@
                       tooltipPosition="top"
                     ></button>
                   </div>
-                  <div class="action-slot action-slot--delete">
+                  <div class="action-slot action-slot--delete" *ngIf="!isReadOnly">
                     <button
                       *ngIf="canShuffleJob(row)"
                       pButton
@@ -154,7 +154,7 @@
 
             <!-- TASK ROW -->
             <tr class="tasks-row bg-gray-50" *ngIf="expandedTask === i">
-              <td colspan="16" class="p-3 border">
+              <td [attr.colspan]="(!isReadOnly || hasAnyRowTasks) ? 16 : 15" class="p-3 border">
                 <table class="inner-tasks w-full border border-gray-200 rounded-lg table-fixed">
                   <thead class="bg-indigo-600 text-white">
                     <tr>

@@ -328,7 +328,8 @@ export class HtmlTooltipComponent {
                                 tableKey === 'MATERIAL-AGAINST-JS' ||
                                 tableKey === 'JOBSHEET-WORK-REASSIGN' ||
                                 tableKey === 'VEHICLE' ||
-                                tableKey === 'STATIONARY') &&
+                                tableKey === 'STATIONARY' ||
+                                tableKey === 'BOOKING-REQUEST') &&
                             button2Show
                         "
                         [button2Label]="button2Label"
@@ -346,7 +347,8 @@ export class HtmlTooltipComponent {
                                 tableKey === 'MECHANIC-WORK' ||
                                 tableKey === 'CONSIGNMENT-NOTE' ||
                                 tableKey === 'TRIPSHEET' ||
-                                tableKey === 'JOB-SHEET') &&
+                                tableKey === 'JOB-SHEET' ||
+                                tableKey === 'BOOKING-REQUEST') &&
                             button3Show
                         "
                         [button3Label]="button3Label"
@@ -354,7 +356,7 @@ export class HtmlTooltipComponent {
                         [button3Tooltip]="button3Tooltip"
                         [button3Enable]="button3Enable"
                         (button3Function)="button3Function.emit(selectedRow)"
-                        [button4Show]="(tableKey === 'SUPPORT-TICKET' || tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'CLIENT' || tableKey === 'TRIPSHEET' || tableKey === 'CONSIGNMENT-NOTE') && button4Show"
+                        [button4Show]="(tableKey === 'SUPPORT-TICKET' || tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'CLIENT' || tableKey === 'TRIPSHEET' || tableKey === 'CONSIGNMENT-NOTE' || tableKey === 'BOOKING-REQUEST') && button4Show"
                         [button4Label]="button4Label"
                         [button4Icon]="button4Icon"
                         [button4Tooltip]="button4Tooltip"
@@ -372,11 +374,12 @@ export class HtmlTooltipComponent {
                         [button6Tooltip]="button6Tooltip"
                         [button6Enable]="tableKey === 'CONSIGNMENT-NOTE' || tableKey === 'STATIONARY-USED' ? button6Enable : (button6Enable || !!selectedRow)"
                         (button6Function)="button6Function.emit(selectedRow)"
-                        [button7Show]="tableKey === 'TRIP' && button7Show"
+                        [button7Show]="(tableKey === 'TRIP' || tableKey === 'CONSIGNMENT-NOTE') && button7Show"
                         [button7Label]="button7Label"
                         [button7Icon]="button7Icon"
                         [button7Tooltip]="button7Tooltip"
-                        [button7Enable]="button7Enable || !!selectedRow"
+                        [button7Class]="button7Class"
+                        [button7Enable]="tableKey === 'CONSIGNMENT-NOTE' ? button7Enable : (button7Enable || !!selectedRow)"
                         (button7Function)="button7Function.emit(selectedRow)"
                         [button8Show]="tableKey === 'TRIP' && button8Show"
                         [button8Label]="button8Label"
@@ -1341,7 +1344,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     @Input() button2Label: string = '';
     @Input() button2Icon: string = '';
     @Input() button2Tooltip: string = '';
-    @Output() button2Function = new EventEmitter<void>();
+    @Output() button2Function = new EventEmitter<any>();
 
     // --- button3 ---
     private _button3Enable: boolean | null | undefined = undefined;
@@ -1356,7 +1359,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     @Input() button3Label: string = '';
     @Input() button3Icon: string = '';
     @Input() button3Tooltip: string = '';
-    @Output() button3Function = new EventEmitter<void>();
+    @Output() button3Function = new EventEmitter<any>();
 
     // --- button4 ---
     private _button4Enable: boolean | null | undefined = undefined;
@@ -1371,7 +1374,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     @Input() button4Label: string = '';
     @Input() button4Icon: string = '';
     @Input() button4Tooltip: string = '';
-    @Output() button4Function = new EventEmitter<void>();
+    @Output() button4Function = new EventEmitter<any>();
 
     // --- button5 ---
     @Input() button5Enable: boolean = false;
@@ -1395,6 +1398,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     @Input() button7Label: string = '';
     @Input() button7Icon: string = '';
     @Input() button7Tooltip: string = '';
+    @Input() button7Class: string = '';
     @Output() button7Function = new EventEmitter<void>();
 
     // --- button8 ---
