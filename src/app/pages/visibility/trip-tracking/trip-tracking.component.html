@@ -354,84 +354,91 @@
           </div>
         </div>
 
-        <!-- Selected Milestone Detail Callout (Compact, Informative) -->
+        <!-- Selected Milestone Detail Callout (Concise, High-Density Strip) -->
         @if (selectedMilestone) {
-          <div class="selected-milestone-bar">
-            <div class="smb-header">
-              <div class="smb-left">
-                <span class="smb-seq">#{{ selectedMilestone.sequence }}</span>
-                <span class="smb-title">{{ selectedMilestone.title }}</span>
-                <span class="smb-badge" [ngClass]="selectedMilestone.badgeClass">
+          <div class="concise-milestone-strip" [class.is-transhipment]="selectedMilestone.isTranshipment">
+
+            <!-- Top Row: Event #, Badge, and Timestamp -->
+            <div class="cms-header">
+              <div class="cms-left">
+                <span class="cms-seq">EVENT #{{ selectedMilestone.sequence }}</span>
+                <span class="status-badge" [ngClass]="selectedMilestone.badgeClass">
                   {{ selectedMilestone.isTranshipment ? 'Transhipped' : selectedMilestone.title }}
                 </span>
-                @if (selectedMilestone.formattedTime) {
-                  <span class="smb-time">
-                    <i class="pi pi-clock mr-1"></i> {{ selectedMilestone.formattedTime }}
-                  </span>
+                @if (!selectedMilestone.isTranshipment) {
+                  <span class="cms-status-msg">{{ selectedMilestone.rawStatus }}</span>
                 }
               </div>
+
+              @if (selectedMilestone.formattedTime) {
+                <div class="cms-time">
+                  <i class="pi pi-clock mr-1"></i>
+                  <span>{{ selectedMilestone.formattedTime }}</span>
+                </div>
+              }
             </div>
 
+            <!-- Concise Transhipment Inline Bar -->
             @if (selectedMilestone.isTranshipment && selectedMilestone.transhipmentDetails) {
-              <div class="transhipment-details-card">
-                <div class="tdc-grid">
-                  @if (selectedMilestone.transhipmentDetails.fromTrip) {
-                    <div class="tdc-field">
-                      <span class="tdc-label">{{ t('label.fromTrip', 'From Trip') }}:</span>
-                      <div class="tdc-val-row">
-                        <span class="trip-tag">{{ selectedMilestone.transhipmentDetails.fromTrip }}</span>
-                        <button type="button" class="mini-track-btn"
-                          [pTooltip]="t('tooltips.trackTrip', 'Track this Trip')"
-                          (click)="quickTrackTrip(selectedMilestone.transhipmentDetails.fromTrip)">
-                          <i class="pi pi-arrow-circle-right"></i> Track
-                        </button>
-                      </div>
-                    </div>
-                  }
+              <div class="cms-tranship-row">
 
-                  @if (selectedMilestone.transhipmentDetails.toTrip) {
-                    <div class="tdc-field">
-                      <span class="tdc-label">{{ t('label.toTrip', 'To Trip') }}:</span>
-                      <span class="trip-tag cur">{{ selectedMilestone.transhipmentDetails.toTrip }}</span>
-                    </div>
-                  }
+                <!-- Transfer Corridor: From -> To -->
+                @if (selectedMilestone.transhipmentDetails.fromTrip) {
+                  <div class="cms-item">
+                    <span class="cms-lbl">From Trip:</span>
+                    <span class="cms-val font-mono">{{ selectedMilestone.transhipmentDetails.fromTrip }}</span>
+                  </div>
 
-                  @if (selectedMilestone.transhipmentDetails.vehicleNumber) {
-                    <div class="tdc-field">
-                      <span class="tdc-label">{{ t('label.vehicleNumber', 'Vehicle') }}:</span>
-                      <span class="veh-tag">
-                        <i class="pi pi-truck mr-1"></i> {{ selectedMilestone.transhipmentDetails.vehicleNumber }}
-                      </span>
-                    </div>
-                  }
+                  <i class="pi pi-arrow-right cms-arrow"></i>
+                }
 
-                  @if (selectedMilestone.transhipmentDetails.cnNumber) {
-                    <div class="tdc-field">
-                      <span class="tdc-label">{{ t('label.cn', 'Consignment') }}:</span>
-                      <div class="tdc-val-row">
-                        <span class="cn-tag">{{ selectedMilestone.transhipmentDetails.cnNumber }}</span>
-                        <button type="button" class="mini-track-btn"
-                          [pTooltip]="t('tooltips.trackCn', 'Track Consignment')"
-                          (click)="trackCn(selectedMilestone.transhipmentDetails.cnNumber)">
-                          <i class="pi pi-external-link"></i> Track
-                        </button>
-                      </div>
-                    </div>
-                  }
-                </div>
-
-                @if (selectedMilestone.transhipmentDetails.remarks) {
-                  <div class="tdc-remarks">
-                    <span class="remarks-label">Remark:</span>
-                    <span class="remarks-text">{{ selectedMilestone.transhipmentDetails.remarks }}</span>
+                @if (selectedMilestone.transhipmentDetails.toTrip) {
+                  <div class="cms-item">
+                    <span class="cms-lbl">To Trip:</span>
+                    <span class="cms-val font-mono text-blue-700">{{ selectedMilestone.transhipmentDetails.toTrip }}</span>
                   </div>
                 }
+
+                <!-- Divider -->
+                <span class="cms-divider"></span>
+
+                <!-- Vehicle -->
+                @if (selectedMilestone.transhipmentDetails.vehicleNumber) {
+                  <div class="cms-item">
+                    <span class="cms-lbl">Vehicle:</span>
+                    <span class="cms-val font-semibold">
+                      <i class="pi pi-truck text-slate-500 mr-1"></i>{{ selectedMilestone.transhipmentDetails.vehicleNumber }}
+                    </span>
+                  </div>
+                  <span class="cms-divider"></span>
+                }
+
+                <!-- CN -->
+                @if (selectedMilestone.transhipmentDetails.cnNumber) {
+                  <div class="cms-item">
+                    <span class="cms-lbl">CN:</span>
+                    <span class="cms-val font-mono text-indigo-700">{{ selectedMilestone.transhipmentDetails.cnNumber }}</span>
+                    <button type="button" class="cms-mini-btn cn-btn"
+                      [pTooltip]="t('tooltips.trackCn', 'Track Consignment')"
+                      (click)="trackCn(selectedMilestone.transhipmentDetails.cnNumber)">
+                      <i class="pi pi-external-link"></i> Track
+                    </button>
+                  </div>
+                }
+
+                <!-- Remark -->
+                @if (selectedMilestone.transhipmentDetails.remarks) {
+                  <span class="cms-divider"></span>
+                  <div class="cms-item cms-remark">
+                    <i class="pi pi-comment text-amber-600"></i>
+                    <span class="cms-lbl">Remark:</span>
+                    <span class="cms-val italic">"{{ selectedMilestone.transhipmentDetails.remarks }}"</span>
+                  </div>
+                }
+
               </div>
             }
 
-            <div class="smb-raw-status">
-              {{ selectedMilestone.rawStatus }}
-            </div>
           </div>
         }
       </div>
