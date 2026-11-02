@@ -1,6 +1,6 @@
 <p-confirmDialog></p-confirmDialog>
 
-<app-master-list 
+<app-master-list #masterList
 [printConfig]="printConfig"
 [tableKey]="'TRIP'" [searchString]="targetTripNumber" [rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
   [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page" [limit]="lastPayload.limit"

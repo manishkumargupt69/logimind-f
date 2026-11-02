@@ -1,6 +1,7 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import {
   Component,
+  ViewChild,
   ViewEncapsulation,
   inject,
   OnDestroy,
@@ -62,6 +63,7 @@ import { ListStateService } from '@/shared/services/list-state.service';
   encapsulation: ViewEncapsulation.None,
 })
 export class TripComponent implements OnInit, OnDestroy {
+  @ViewChild('masterList') masterList?: MasterListComponent;
   // ─── Injected Services ────────────────────────────────────────────────────────
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -158,7 +160,12 @@ export class TripComponent implements OnInit, OnDestroy {
     };
   }
 
+  pendingNavInfo: any = null;
+
   constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef) {
+    const nav = this.router.getCurrentNavigation();
+    const navState: any = nav?.extras?.state || window.history.state || {};
+    this.pendingNavInfo = navState?.['info'] || nav?.extras?.info || null;
   }
 
   // ─── Table State ──────────────────────────────────────────────────────────────
@@ -434,6 +441,20 @@ export class TripComponent implements OnInit, OnDestroy {
       }
     });
     this.setToolbarPermissions();
+
+    const navInfo = this.pendingNavInfo || window.history.state?.['info'] || {};
+    if (navInfo?.openResourceAllocation && navInfo?.tripId) {
+      this.fleetService.getTrip({
+        page: 1, limit: 1, filters: { id: navInfo.tripId },
+        include: this.buildPayload().include
+      }).subscribe((res: any) => {
+        const trip = res?.data?.data?.[0];
+        if (trip) {
+          this.openAllocateResourceDialog(trip);
+        }
+      });
+    }
+
     this.getData(this.lastPayload);
   }
 
@@ -3172,6 +3193,24 @@ export class TripComponent implements OnInit, OnDestroy {
     );
   }
 
+  
+  refreshListView(targetId?: string): void {
+    if (this.masterList) {
+      this.masterList.page = 1;
+      this.masterList.accumulatedRowData = [];
+      this.masterList.displayedRowData = [];
+      this.masterList.isLoadingMore = false;
+    }
+    this.lastPayload = {
+      ...this.lastPayload,
+      page: 1,
+    };
+    if (targetId) {
+      this.selectedRow = { id: targetId };
+    }
+    this.getData(this.lastPayload);
+  }
+
   closeAllocateResourceDialog(): void {
     this.resetAllocationState();
     this.openResourceAllocationDialog = false;
@@ -4009,8 +4048,9 @@ export class TripComponent implements OnInit, OnDestroy {
     this.tripService.allocateResources(payload).subscribe({
       next: () => {
         this.utilityService.showSuccess('Resources allocated successfully!');
+        const allocatedTripId = payload.tripId;
         this.closeAllocateResourceDialog();
-        this.getData(this.lastPayload);
+        this.refreshListView(allocatedTripId);
       },
       error: (error: any) => {
         this.utilityService.showError(error?.error?.message || 'Error allocating resources. Please try again.');
