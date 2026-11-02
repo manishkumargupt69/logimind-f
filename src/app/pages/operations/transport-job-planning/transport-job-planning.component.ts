@@ -482,6 +482,23 @@ export class TransportJobPlanningComponent implements OnInit {
   hubLoadingForm!: FormGroup;
   isEditMode = false;
   editTripId = '';
+
+  openAllocateResourceDialog(): void {
+    if (!this.editTripId) {
+      this.utilityService.showWarn('Trip ID is required to allocate resources.');
+      return;
+    }
+    this.route.navigate(['/masterData/fleet/trip'], {
+      state: {
+        info: {
+          tripId: this.editTripId,
+          openResourceAllocation: true,
+          returnUrl: this.route.url,
+        }
+      }
+    });
+  }
+
   tripNumber = '';
   isSaving = false;
   source = { lat: 0, lng: 0 };
