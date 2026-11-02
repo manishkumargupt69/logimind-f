@@ -1516,3 +1516,11 @@ export const STANDARD_API = {
     GET_DETAIL: 'standardApi/details-standardApiTemp',
     UPDATE: 'standardApi/resubmit-standardApiTemp'
 }
+
+export const BAY_MASTER_ENDPOINT = {
+    GET_ALL: 'gsrnReturn/search-gsrn-return',
+    ADD: 'gsrnReturn/add-gsrn-return',
+    UPDATE: 'gsrnReturn/update-gsrn-return',
+    DELETE: 'gsrnReturn/delete-gsrn-return',
+    GET_DETAIL: 'gsrnReturn/details-gsrn-return'
+}
