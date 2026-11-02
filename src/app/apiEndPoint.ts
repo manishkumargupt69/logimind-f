@@ -266,7 +266,8 @@ export const GN = {
     UPDATE: `gc/update-gc`,
     DELETE: `gc/delete-gc`,
     GET_DETAIL: `gc/details-gc`,
-    CONFIRM: `gc/confirm`
+    CONFIRM: `gc/confirm`,
+    CHECK_PRE_PRINTED: `gc/check-pre-printed`
 
 };
 export const DYNAMIC_FORM_CONFIG_ENDPOINTS = {
@@ -552,6 +553,7 @@ export const BOOKING_ENDPOINTS = {
     UPDATE_BOOKING_JOBS: 'bookingJob/update-sequence',
     DELETE_BOOKING_JOBS: 'bookingJob/delete-job',
     ADD_BOOKING_JOBS: 'bookingJob/add-bookingJob',
+    CHECK_PRE_PRINTED: 'gc/check-pre-printed',
 };
 export const PACKING_MATERIAL_ISSUE_ENDPOINTS = {
     ADD: 'packingMaterialIssueagainstjob/add-packing-material-issue',
