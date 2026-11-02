@@ -115,7 +115,7 @@ export class BayTransferListComponent implements OnDestroy {
   }
 
   async addData() {
-    this.router.navigate(['/operation/hub-management/baytransfer'], {
+    this.router.navigate(['/operations/hub-management/bay-transfer/bay-transfer-form'], {
       info: {
         master: 'baytransfer',
         initialValue: {},
@@ -158,7 +158,7 @@ export class BayTransferListComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/master/org/baytransfer/baytransfer-form'], {
+    this.router.navigate(['/operations/hub-management/bay-transfer/bay-transfer-form'], {
       info: {
         master: 'baytransfer',
         initialValue: selected,

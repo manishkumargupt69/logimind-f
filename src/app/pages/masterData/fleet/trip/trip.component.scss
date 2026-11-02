@@ -2347,3 +2347,21 @@
     white-space: nowrap !important;
   }
 }
+/* ── Location Dropdown Panel in Resource Allocation ── */
+::ng-deep .location-dropdown-panel {
+  width: 260px !important;
+  max-width: 260px !important;
+
+  .p-dropdown-items-wrapper,
+  .p-select-list-container {
+    max-width: 260px !important;
+  }
+
+  .p-dropdown-item,
+  .p-select-option {
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+    padding: 0.45rem 0.65rem !important;
+  }
+}

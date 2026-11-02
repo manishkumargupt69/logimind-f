@@ -273,13 +273,23 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
    * This makes the pre-selected item immediately available in the list on edit/view,
    * and ensures setSelectedFromValue() always finds it.
    */
+  private matchOptionValue(source: any, targetVal: any): boolean {
+    if (!source || !this.hasValue(targetVal)) return false;
+    const primary = this.getValueByPath(source, this.optionValue);
+    if (primary != null && String(primary) === String(targetVal)) return true;
+    if (source.id != null && String(source.id) === String(targetVal)) return true;
+    if (source.vehicleId != null && String(source.vehicleId) === String(targetVal)) return true;
+    if (source.vehicle?.id != null && String(source.vehicle.id) === String(targetVal)) return true;
+    return false;
+  }
+
   private seedSelectedOptionData(): void {
-    if (!this.hasValue(this.value) || !this.selectedOptionData || !this.optionValue) return;
-    const sdValue = this.getValueByPath(this.selectedOptionData, this.optionValue);
-    if (sdValue != null && String(sdValue) === String(this.value)) {
-      const seededItem = typeof this.selectedOptionData === 'object'
-        ? { ...this.selectedOptionData, __isSeeded: true }
-        : this.selectedOptionData;
+    if (!this.hasValue(this.value) || !this.selectedOptionData) return;
+    const match = this.getSelectedOptionData();
+    if (match) {
+      const seededItem = typeof match === 'object'
+        ? { ...match, __isSeeded: true }
+        : match;
       this.mergeIntoAll([seededItem]);
     }
   }
@@ -392,7 +402,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
       return;
     }
     // Search allLoadedOptions (full cache) not just the currently filtered visible options
-    const found = this.allLoadedOptions.find(o => String(this.getValueByPath(o, this.optionValue) ?? '') === String(this.value));
+    const found = this.allLoadedOptions.find(o => this.matchOptionValue(o, this.value));
     if (found) {
       this.selectedOption = found;
       return;
@@ -408,8 +418,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
 
   private getSelectedOptionData(): any {
     if (!this.hasValue(this.value) || !this.selectedOptionData) return null;
-    const sdValue = this.getValueByPath(this.selectedOptionData, this.optionValue);
-    return sdValue != null && String(sdValue) === String(this.value) ? this.selectedOptionData : null;
+    return this.matchOptionValue(this.selectedOptionData, this.value) ? this.selectedOptionData : null;
   }
 
   private cleanupTeleport(): void {
@@ -654,6 +663,29 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     const label = this.getValueByPath(this.selectedOption, this.optionLabel);
     if (label !== null && label !== undefined && String(label).trim().length > 0) {
       return String(label);
+    }
+    if (this.optionLabel && this.optionLabel.includes('.')) {
+      const parts = this.optionLabel.split('.');
+      const lastKey = parts[parts.length - 1];
+      const leafVal = this.selectedOption?.[lastKey];
+      if (leafVal !== null && leafVal !== undefined && String(leafVal).trim().length > 0) {
+        return String(leafVal);
+      }
+    }
+    if (this.selectedOption?.vehicle?.vehicleNumber) {
+      return String(this.selectedOption.vehicle.vehicleNumber);
+    }
+    if (this.selectedOption?.vehicleNumber) {
+      return String(this.selectedOption.vehicleNumber);
+    }
+    if (this.selectedOption?.label) {
+      return String(this.selectedOption.label);
+    }
+    if (this.selectedOption?.name) {
+      return String(this.selectedOption.name);
+    }
+    if (this.selectedOption?.nameCode) {
+      return String(this.selectedOption.nameCode);
     }
     const val = this.getValueByPath(this.selectedOption, this.optionValue);
     if (val !== null && val !== undefined && String(val).trim().length > 0) {

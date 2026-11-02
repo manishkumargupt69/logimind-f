@@ -694,6 +694,12 @@
 
       <!-- Right side: Save button -->
       <div class="flex items-center justify-end w-full md:w-auto gap-2">
+        <button *ngIf="isEditMode" pButton type="button"
+          (click)="openAllocateResourceDialog()"
+          [label]="t('buttons.resourceAllocation', 'Resource Allocation')"
+          icon="pi pi-sitemap"
+          class="p-button-primary p-button-sm w-full md:w-auto justify-center">
+        </button>
         <button pButton type="button"
           [disabled]="!plannedJobs.length || isRouteLoading || !routeSegments.length"
           (click)="onFormSubmit()"

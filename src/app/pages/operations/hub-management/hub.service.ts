@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { of } from 'rxjs';
 import { delay, map } from 'rxjs/operators';
 import { environment } from 'src/environment/environment';
-import { BAY_TRANSFER_ENDPOINTS, HUB_FREIGHT_CONSOLIDATE_ENDPOINTS, HUB_INVENTORY_ENDPOINTS, HUB_LOADING_ENDPOINTS, HUB_RECEIPT_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { BAY_MASTER_ENDPOINT, BAY_TRANSFER_ENDPOINTS, HUB_FREIGHT_CONSOLIDATE_ENDPOINTS, HUB_INVENTORY_ENDPOINTS, HUB_LOADING_ENDPOINTS, HUB_RECEIPT_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -18,6 +18,39 @@ export class HubManagementService {
       sortBy: 'codeValue',
       sortOrder: 'asc'
     });
+  }
+
+  // bay master
+  getBayMaster(payload: any): Observable<any> {
+    return this.http.post(`${environment.baseUrls.api}${BAY_MASTER_ENDPOINT['GET_ALL']}`, payload);
+  }
+
+  deleteBayMaster(ids: string[]): Observable<{ status: string; data: any }> {
+    return this.http.request<{ status: string; data: any }>(
+      'delete',
+      `${environment.baseUrls.api}${BAY_MASTER_ENDPOINT['DELETE']}`,
+      {
+        body: { ids }
+      }
+    );
+  }
+
+  addBayMaster(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${BAY_MASTER_ENDPOINT['ADD']}`, data
+    );
+  }
+
+  getBayMasterDetail(id: string, payload: any = {}): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${BAY_MASTER_ENDPOINT['GET_DETAIL']}/${id}`, payload
+    );
+  }
+
+  updateBayMaster(data: any, id: any): Observable<{ status: string; data: any }> {
+    return this.http.put<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${BAY_MASTER_ENDPOINT['UPDATE']}/${id}`, data
+    );
   }
 
   // bay transfer
