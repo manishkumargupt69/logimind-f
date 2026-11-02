@@ -900,10 +900,106 @@ export class TripComponent implements OnInit, OnDestroy {
   // ─── Location Helpers ─────────────────────────────────────────────────────────
 
   buildLocationOptions(): void {
-    this.locationOptions = [
-      { label: this.selectedTrip.source, value: this.selectedTrip.source },
-      { label: this.selectedTrip.destination, value: this.selectedTrip.destination },
-    ];
+    const rawSegments =
+      this.selectedTrip?.routeSegment ||
+      this.selectedTrip?.routeSegments ||
+      [];
+
+    const sortedSegments = Array.isArray(rawSegments)
+      ? [...rawSegments].sort((a: any, b: any) => (a.sequence ?? 0) - (b.sequence ?? 0))
+      : [];
+
+    const total = sortedSegments.length;
+    const options: any[] = [];
+    const seenLocations = new Set<string>();
+
+    sortedSegments.forEach((seg: any, index: number) => {
+      const loc = (typeof seg?.location === 'string'
+        ? seg.location
+        : seg?.location?.locationName || seg?.segmentName || seg?.name || ''
+      )?.trim();
+
+      if (!loc) return;
+
+      let code = '';
+      if (index === 0) {
+        code = 'S';
+      } else if (index === total - 1) {
+        code = 'D';
+      } else {
+        code = index.toString();
+      }
+
+      if (!seenLocations.has(loc)) {
+        seenLocations.add(loc);
+        options.push({
+          label: loc,
+          value: loc,
+          sequenceCode: code,
+          type: code === 'S' ? 'source' : (code === 'D' ? 'destination' : 'mid')
+        });
+      }
+    });
+
+    if (options.length === 0) {
+      if (this.selectedTrip?.source) {
+        const src = this.selectedTrip.source.trim();
+        options.push({
+          label: src,
+          value: src,
+          sequenceCode: 'S',
+          type: 'source'
+        });
+        seenLocations.add(src);
+      }
+      if (this.selectedTrip?.destination) {
+        const dst = this.selectedTrip.destination.trim();
+        if (!seenLocations.has(dst)) {
+          options.push({
+            label: dst,
+            value: dst,
+            sequenceCode: 'D',
+            type: 'destination'
+          });
+          seenLocations.add(dst);
+        }
+      }
+    }
+
+    const addIfMissing = (locVal: any) => {
+      const val = typeof locVal === 'string' ? locVal.trim() : '';
+      if (val && !seenLocations.has(val)) {
+        seenLocations.add(val);
+        options.push({
+          label: val,
+          value: val,
+          sequenceCode: '',
+          type: 'other'
+        });
+      }
+    };
+
+    if (this.handlers) {
+      this.handlers.controls.forEach((control) => {
+        addIfMissing(control.get('location')?.value);
+      });
+    }
+
+    if (this.equipments) {
+      this.equipments.controls.forEach((control) => {
+        addIfMissing(control.get('location')?.value);
+      });
+    }
+
+    this.locationOptions = options;
+  }
+
+  getLocationOption(val: any): any {
+    if (!val) return null;
+    const value = typeof val === 'object' ? (val.value || val.label) : val;
+    const found = this.locationOptions.find((o) => o.value === value || o.label === value);
+    if (found) return found;
+    return typeof val === 'object' ? val : { label: val, value: val, sequenceCode: '' };
   }
 
   // ─── Date truncation to minute (ignore seconds & ms) ─────────────────────────
@@ -927,6 +1023,16 @@ export class TripComponent implements OnInit, OnDestroy {
     const timeFrom = this.toMinuteTimestamp(current.get('timeFrom')?.value);
     const timeTo = this.toMinuteTimestamp(current.get('timeTo')?.value);
     const location = current.get('location')?.value;
+
+    if (this.handlerOwnershipType === 'Own') {
+      if (!roleId || !location) return false;
+      return this.handlers.controls.some((control, i) => {
+        if (i === index) return false;
+        const sameRole = control.get('roleId')?.value === roleId;
+        const sameLocation = control.get('location')?.value === location;
+        return sameRole && sameLocation;
+      });
+    }
 
     if (!roleId || !timeFrom || !timeTo || !location) return false;
 
@@ -976,7 +1082,12 @@ export class TripComponent implements OnInit, OnDestroy {
   private isLastHandlerRowValid(): boolean {
     if (this.handlers.length === 0) return true;
     const lastGroup = this.handlers.at(this.handlers.length - 1) as FormGroup;
-    if (this.handlerOwnershipType === 'Own' || this.handlerOwnershipType === 'Dedicated') {
+    if (this.handlerOwnershipType === 'Own') {
+      const { handlerCount, roleId, location } = lastGroup.controls;
+      const details = lastGroup.get('handlerDetails') as FormArray;
+      return !!(handlerCount?.value && roleId?.value && location?.value && details?.length > 0);
+    }
+    if (this.handlerOwnershipType === 'Dedicated') {
       const { handlerCount, roleId, timeFrom, timeTo, location } = lastGroup.controls;
       const details = lastGroup.get('handlerDetails') as FormArray;
       return !!(handlerCount?.value && roleId?.value && timeFrom?.value && timeTo?.value && location?.value && details?.length > 0);
@@ -1039,10 +1150,12 @@ export class TripComponent implements OnInit, OnDestroy {
 
     if (!tripStart || !tripEnd) return true;
 
-    for (let i = 0; i < this.handlers.length; i++) {
-      const h = this.handlers.at(i);
-      const err = this.validateRowTimeRange(h.get('timeFrom')?.value, h.get('timeTo')?.value, `Handler row ${i + 1}`, tripStart, tripEnd);
-      if (err) { this.utilityService.showError(err); return false; }
+    if (this.handlerOwnershipType !== 'Own') {
+      for (let i = 0; i < this.handlers.length; i++) {
+        const h = this.handlers.at(i);
+        const err = this.validateRowTimeRange(h.get('timeFrom')?.value, h.get('timeTo')?.value, `Handler row ${i + 1}`, tripStart, tripEnd);
+        if (err) { this.utilityService.showError(err); return false; }
+      }
     }
 
     for (let i = 0; i < this.equipments.length; i++) {
@@ -1853,6 +1966,7 @@ export class TripComponent implements OnInit, OnDestroy {
         vendor: { select: { id: true, name: true, code: true, nameCode: true } },
         vehicle: { select: { id: true, vehicleNumber: true, vendor: { select: { id: true, nameCode: true } } } },
         driver: { select: { nameCode: true } },
+        routeSegment: true,
         tripHandlers: {
           select: { ownershipType: true, vendor: { select: { id: true, name: true, code: true, nameCode: true } } },
           include: {
@@ -2133,7 +2247,18 @@ export class TripComponent implements OnInit, OnDestroy {
       }
       return;
     }
-    if (this.handlerOwnershipType === 'Own' || this.handlerOwnershipType === 'Dedicated') {
+    if (this.handlerOwnershipType === 'Own') {
+      this.handlers.push(this.fb.group({
+        handlerCount: [null, [Validators.required, Validators.min(1)]],
+        roleId: ['', Validators.required],
+        roleData: [null],
+        askingPrice: [null],
+        timeFrom: [null],
+        timeTo: [null],
+        location: ['', Validators.required],
+        handlerDetails: this.fb.array([]),
+      }));
+    } else if (this.handlerOwnershipType === 'Dedicated') {
       this.handlers.push(this.fb.group({
         handlerCount: [null, [Validators.required, Validators.min(1)]],
         roleId: ['', Validators.required],
@@ -2338,16 +2463,37 @@ export class TripComponent implements OnInit, OnDestroy {
     this.openResourceAllocationDialog = true;
 
     this.loadownershipType('', () => {
-      if (existingData) this.patchExistingData(existingData);
+      if (existingData) {
+        this.patchExistingData(existingData);
+        this.buildLocationOptions();
+      }
     });
 
     this.buildLocationOptions();
+
+    if (this.selectedTrip?.id && (!this.selectedTrip.routeSegment || this.selectedTrip.routeSegment.length === 0)) {
+      this.tripService.detailTrip(this.selectedTrip.id, { include: { routeSegment: true } }).subscribe({
+        next: (res: any) => {
+          const tripDetail = res?.data?.data || res?.data || res?.data?.trip || {};
+          const segments = tripDetail?.routeSegment || tripDetail?.routeSegments;
+          if (Array.isArray(segments) && segments.length > 0) {
+            this.selectedTrip.routeSegment = segments;
+            this.buildLocationOptions();
+          }
+        },
+        error: () => {}
+      });
+    }
   }
 
   // ─── Prefill (Edit Mode) ──────────────────────────────────────────────────────
 
   patchExistingData(data: any): void {
     if (!data) return;
+
+    if (data?.routeSegment && (!this.selectedTrip?.routeSegment || this.selectedTrip.routeSegment.length === 0)) {
+      this.selectedTrip.routeSegment = data.routeSegment;
+    }
 
     // ══════════════════════════════════════════════════════════════════════════
     // Vehicle Tab
@@ -2495,8 +2641,8 @@ export class TripComponent implements OnInit, OnDestroy {
               roleId: [det.roleId || '', Validators.required],
               roleData: [det.role || (det.roleId ? { id: det.roleId, roleName: det.role?.roleName || '' } : null)],
               askingPrice: [det.askingPrice ?? null],
-              timeFrom: [this.parseDate(det.timeFrom), Validators.required],
-              timeTo: [this.parseDate(det.timeTo), Validators.required],
+              timeFrom: [this.parseDate(det.timeFrom)],
+              timeTo: [this.parseDate(det.timeTo)],
               location: [det.location || '', Validators.required],
               handlerDetails: handlerDetailsArray,
             }));
@@ -3323,10 +3469,6 @@ export class TripComponent implements OnInit, OnDestroy {
           return `Handler row ${i + 1}: Handler Count is required and must be at least 1.`;
         if (!group.get('roleId')?.value)
           return `Handler row ${i + 1}: Role is required.`;
-        if (!group.get('timeFrom')?.value)
-          return `Handler row ${i + 1}: Time From is required.`;
-        if (!group.get('timeTo')?.value)
-          return `Handler row ${i + 1}: Time To is required.`;
         if (!group.get('location')?.value)
           return `Handler row ${i + 1}: Location is required.`;
         const details = group.get('handlerDetails') as FormArray;
@@ -3511,7 +3653,11 @@ export class TripComponent implements OnInit, OnDestroy {
 
     // ── Duplicate Row Checks ──────────────────────────────────────────────────
     if (this.handlerOwnershipType && this.hasDuplicateHandlers()) {
-      this.utilityService.showWarn('Duplicate handler rows are not allowed (same Role, Time From, Time To, and Location).');
+      if (this.handlerOwnershipType === 'Own') {
+        this.utilityService.showWarn('Duplicate handler rows are not allowed (same Role and Location).');
+      } else {
+        this.utilityService.showWarn('Duplicate handler rows are not allowed (same Role, Time From, Time To, and Location).');
+      }
       return false;
     }
 
@@ -3540,8 +3686,10 @@ export class TripComponent implements OnInit, OnDestroy {
           roleId: h.roleId,
           askingPrice: h.askingPrice || 0,
           location: h.location,
-          timeFrom: this.toISOString(h.timeFrom),
-          timeTo: this.toISOString(h.timeTo),
+          ...(this.handlerOwnershipType !== 'Own' && {
+            timeFrom: this.toISOString(h.timeFrom),
+            timeTo: this.toISOString(h.timeTo),
+          }),
           handlerInfo: (h.handlerDetails || []).map((d: any) => ({
             employeeName: d.employeeName || '',
             employeeContact: d.contact || '',

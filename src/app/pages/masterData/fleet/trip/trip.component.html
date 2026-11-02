@@ -581,9 +581,9 @@
                             class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Handler Count<span
                             class="text-red-500">*</span></th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Time From<span
+                        <th *ngIf="handlerOwnershipType !== 'Own'" class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Time From<span
                             class="text-red-500">*</span></th>
-                        <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Time To<span
+                        <th *ngIf="handlerOwnershipType !== 'Own'" class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Time To<span
                             class="text-red-500">*</span></th>
                         <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Location<span
                             class="text-red-500">*</span></th>
@@ -635,7 +635,7 @@
                         </td>
 
                         <!-- Time From -->
-                        <td class="px-3 py-2">
+                        <td *ngIf="handlerOwnershipType !== 'Own'" class="px-3 py-2">
                           <p-datePicker formControlName="timeFrom" [showTime]="true" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy"
                             placeholder="Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
@@ -646,7 +646,7 @@
                         </td>
 
                         <!-- Time To -->
-                        <td class="px-3 py-2">
+                        <td *ngIf="handlerOwnershipType !== 'Own'" class="px-3 py-2">
                           <p-datePicker formControlName="timeTo" [showTime]="true" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy"
                             placeholder="Date &amp; Time" appendTo="body" styleClass="w-full min-w-[180px]">
                           </p-datePicker>
@@ -658,8 +658,41 @@
                         <!-- Location -->
                         <td class="px-3 py-2">
                           <p-dropdown [options]="locationOptions" formControlName="location" optionLabel="label"
-                            optionValue="value" placeholder="Select Location" [showClear]="true" [filter]="true"
-                            [appendTo]="'body'" styleClass="w-full min-w-[160px]">
+                            optionValue="value" placeholder="{{ t('placeholder.selectLocation', 'Select Location') }}" [showClear]="true" [filter]="true"
+                            [appendTo]="'body'" styleClass="w-full min-w-[160px] max-w-[220px]"
+                            panelStyleClass="location-dropdown-panel" [panelStyle]="{ 'width': '260px', 'max-width': '260px' }">
+                            <ng-template let-option pTemplate="selectedItem">
+                              <div *ngIf="option" class="flex items-center gap-1.5 truncate max-w-full">
+                                <ng-container *ngIf="getLocationOption(option?.value ?? option) as opt">
+                                  <span *ngIf="opt.sequenceCode"
+                                    class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 shadow-2xs"
+                                    [ngClass]="{
+                                      'bg-emerald-600 text-white': opt.sequenceCode === 'S',
+                                      'bg-rose-600 text-white': opt.sequenceCode === 'D',
+                                      'bg-sky-500 text-white': opt.sequenceCode !== 'S' && opt.sequenceCode !== 'D'
+                                    }">
+                                    {{ opt.sequenceCode }}
+                                  </span>
+                                  <span class="text-xs text-gray-800 truncate" [title]="opt.label">{{ opt.label }}</span>
+                                </ng-container>
+                              </div>
+                            </ng-template>
+                            <ng-template let-option pTemplate="item">
+                              <div class="flex items-start gap-2 py-0.5 w-full max-w-[230px]">
+                                <span *ngIf="option.sequenceCode"
+                                  class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-2xs"
+                                  [ngClass]="{
+                                    'bg-emerald-600 text-white': option.sequenceCode === 'S',
+                                    'bg-rose-600 text-white': option.sequenceCode === 'D',
+                                    'bg-sky-500 text-white': option.sequenceCode !== 'S' && option.sequenceCode !== 'D'
+                                  }">
+                                  {{ option.sequenceCode }}
+                                </span>
+                                <span class="text-xs text-gray-800 leading-tight whitespace-normal break-words flex-1">
+                                  {{ option.label }}
+                                </span>
+                              </div>
+                            </ng-template>
                           </p-dropdown>
                           <div class="text-red-500 text-xs mt-1 leading-tight"
                             *ngIf="!row.get('location')?.value && row.get('location')?.touched">Required</div>
@@ -787,8 +820,41 @@
                         <td class="px-3 py-2">
                           <p-dropdown [options]="locationOptions" [readonly]="readOnly" [disabled]="readOnly"
                             formControlName="location" optionLabel="label" optionValue="value"
-                            placeholder="Select Location" [showClear]="!readOnly" [filter]="true" [appendTo]="'body'"
-                            styleClass="w-full min-w-[160px]">
+                            placeholder="{{ t('placeholder.selectLocation', 'Select Location') }}" [showClear]="!readOnly" [filter]="true" [appendTo]="'body'"
+                            styleClass="w-full min-w-[160px] max-w-[220px]"
+                            panelStyleClass="location-dropdown-panel" [panelStyle]="{ 'width': '260px', 'max-width': '260px' }">
+                            <ng-template let-option pTemplate="selectedItem">
+                              <div *ngIf="option" class="flex items-center gap-1.5 truncate max-w-full">
+                                <ng-container *ngIf="getLocationOption(option?.value ?? option) as opt">
+                                  <span *ngIf="opt.sequenceCode"
+                                    class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 shadow-2xs"
+                                    [ngClass]="{
+                                      'bg-emerald-600 text-white': opt.sequenceCode === 'S',
+                                      'bg-rose-600 text-white': opt.sequenceCode === 'D',
+                                      'bg-sky-500 text-white': opt.sequenceCode !== 'S' && opt.sequenceCode !== 'D'
+                                    }">
+                                    {{ opt.sequenceCode }}
+                                  </span>
+                                  <span class="text-xs text-gray-800 truncate" [title]="opt.label">{{ opt.label }}</span>
+                                </ng-container>
+                              </div>
+                            </ng-template>
+                            <ng-template let-option pTemplate="item">
+                              <div class="flex items-start gap-2 py-0.5 w-full max-w-[230px]">
+                                <span *ngIf="option.sequenceCode"
+                                  class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-2xs"
+                                  [ngClass]="{
+                                    'bg-emerald-600 text-white': option.sequenceCode === 'S',
+                                    'bg-rose-600 text-white': option.sequenceCode === 'D',
+                                    'bg-sky-500 text-white': option.sequenceCode !== 'S' && option.sequenceCode !== 'D'
+                                  }">
+                                  {{ option.sequenceCode }}
+                                </span>
+                                <span class="text-xs text-gray-800 leading-tight whitespace-normal break-words flex-1">
+                                  {{ option.label }}
+                                </span>
+                              </div>
+                            </ng-template>
                           </p-dropdown>
                           <div class="text-red-500 text-xs mt-1 leading-tight"
                             *ngIf="!row.get('location')?.value && row.get('location')?.touched">
@@ -1075,8 +1141,41 @@
                         <td class="px-3 py-2">
                           <p-dropdown [options]="locationOptions" [readonly]="readOnly" [disabled]="readOnly"
                             formControlName="location" optionLabel="label" optionValue="value"
-                            placeholder="Select Location" [showClear]="!readOnly" [filter]="true" [appendTo]="'body'"
-                            styleClass="w-full min-w-[160px]">
+                            placeholder="{{ t('placeholder.selectLocation', 'Select Location') }}" [showClear]="!readOnly" [filter]="true" [appendTo]="'body'"
+                            styleClass="w-full min-w-[160px] max-w-[220px]"
+                            panelStyleClass="location-dropdown-panel" [panelStyle]="{ 'width': '260px', 'max-width': '260px' }">
+                            <ng-template let-option pTemplate="selectedItem">
+                              <div *ngIf="option" class="flex items-center gap-1.5 truncate max-w-full">
+                                <ng-container *ngIf="getLocationOption(option?.value ?? option) as opt">
+                                  <span *ngIf="opt.sequenceCode"
+                                    class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 shadow-2xs"
+                                    [ngClass]="{
+                                      'bg-emerald-600 text-white': opt.sequenceCode === 'S',
+                                      'bg-rose-600 text-white': opt.sequenceCode === 'D',
+                                      'bg-sky-500 text-white': opt.sequenceCode !== 'S' && opt.sequenceCode !== 'D'
+                                    }">
+                                    {{ opt.sequenceCode }}
+                                  </span>
+                                  <span class="text-xs text-gray-800 truncate" [title]="opt.label">{{ opt.label }}</span>
+                                </ng-container>
+                              </div>
+                            </ng-template>
+                            <ng-template let-option pTemplate="item">
+                              <div class="flex items-start gap-2 py-0.5 w-full max-w-[230px]">
+                                <span *ngIf="option.sequenceCode"
+                                  class="w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-2xs"
+                                  [ngClass]="{
+                                    'bg-emerald-600 text-white': option.sequenceCode === 'S',
+                                    'bg-rose-600 text-white': option.sequenceCode === 'D',
+                                    'bg-sky-500 text-white': option.sequenceCode !== 'S' && option.sequenceCode !== 'D'
+                                  }">
+                                  {{ option.sequenceCode }}
+                                </span>
+                                <span class="text-xs text-gray-800 leading-tight whitespace-normal break-words flex-1">
+                                  {{ option.label }}
+                                </span>
+                              </div>
+                            </ng-template>
                           </p-dropdown>
                           <div class="text-red-500 text-xs mt-1 leading-tight"
                             *ngIf="!row.get('location')?.value && row.get('location')?.touched">
