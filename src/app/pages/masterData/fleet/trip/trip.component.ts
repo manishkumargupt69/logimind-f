@@ -430,9 +430,6 @@ export class TripComponent implements OnInit, OnDestroy {
         }
         if (saved?.selectedRow) {
           this.targetTripId = saved.selectedRow.id || '';
-          if (!this.targetTripNumber && (saved.selectedRow.tripNumber || saved.selectedRow.tripNo)) {
-            this.targetTripNumber = (saved.selectedRow.tripNumber || saved.selectedRow.tripNo).toString().trim();
-          }
         }
       }
     });
