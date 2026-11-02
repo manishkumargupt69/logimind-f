@@ -473,7 +473,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "departure": "Departure",
         "load": "Load",
         "unload": "Unload",
-        "remarksOptional": "Remarks (Optional)"
+        "remarksOptional": "Remarks (Optional)",
+        "editLocationDetails": "Edit Location Details"
     },
     "tabs": {
         "mechanicAssign": "Mechanic Assign",
@@ -520,6 +521,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "freightConversion": "Freight Conversion",
         "freightConsolidation": "Freight Consolidation",
         "bayTransfer": "Bay Transfer",
+        "bayMaster": "Bay Master",
         "collectionSummary": "Collection Summary",
         "failedDelivery": "Failed Delivery",
         "fieldVisibilityRules": "Field Visibility Rules",
@@ -3312,6 +3314,19 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "advanceCostHeads": "Advance Heads Breakdown",
         "categories": "Categories",
         "deleteMessage": "Delete message",
+        "rowFrom": "Row From",
+        "rowTo": "Row To",
+        "columnFrom": "Column From",
+        "columnTo": "Column To",
+        "heightFrom": "Height From",
+        "heightTo": "Height To",
+        "bayLocationSelection": "Bay Location Selection",
+        "selectedLocation": "Selected Location",
+        "column": "Column",
+        "locationType": "Location Type",
+        "regular": "Regular",
+        "short": "Short",
+        "bayMaster": "Bay Master",
 
     },
 
@@ -3907,7 +3922,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "assignedToRequired": "Assigned To is required",
         "appEnvironmentRequired": "App Environment is required when Application is selected",
         "appUrlRequired": "App URL is required when Application is selected",
-        "failedToLoadDashboard": "Failed to load ticket dashboard."
+        "failedToLoadDashboard": "Failed to load ticket dashboard.",
+        "errorUpdatingBayLocation": "Error updating Bay Location.",
+        "errorSavingBayLocation": "Error saving Bay Location."
     },
     "common": {
         "fetchingTripTelemetry": "Fetching live trip telemetry & milestones...",
@@ -4328,7 +4345,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "excelPartialImportHint": "You can import verified rows now. Fix any invalid rows below and validate them to import.",
         "excelFooterHint": "Select rows, click Validate, then Import.",
         "validatedSuccessfully": "Validated successfully",
-        "noDataRowsFound": "No data rows found in the uploaded file."
+        "noDataRowsFound": "No data rows found in the uploaded file.",
+        "bayMasterSubtitle": "Configure bay locations and capacities",
+        "doubleClickInstruction": "*(Double click on a cell to edit its location type and volume.)"
     },
     "meta": {
         "lang": "en",

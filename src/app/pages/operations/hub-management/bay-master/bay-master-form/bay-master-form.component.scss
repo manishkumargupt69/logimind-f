@@ -1,0 +1,258 @@
+:host {
+  display: block;
+}
+
+.form-page {
+  padding: 5px;
+  background: var(--surface-card, #ffffff);
+  min-height: 80%;
+  display: flex;
+  flex-direction: column;
+}
+
+.bay-form__card {
+  width: 100%;
+}
+
+.bay-form__loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem 0;
+  color: var(--primary-color, #1976d2);
+}
+
+// ── Section Title ────────────────────────────────────────────
+.section-header {
+  margin-bottom: 0.75rem;
+}
+
+.section-title {
+  font-size: 0.925rem;
+  font-weight: 700;
+  color: var(--text-color, #1e293b);
+  display: inline-flex;
+  align-items: center;
+}
+
+// ── Responsive Form Grid ─────────────────────────────────────
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  row-gap: 0.6rem;
+  column-gap: 0.9rem;
+
+  .form-field {
+    grid-column: span 12;
+
+    @media (min-width: 768px) {
+      grid-column: span 3;
+    }
+  }
+}
+
+// ── Form Label & Error ───────────────────────────────────────
+.form-label {
+  display: block;
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: var(--text-color, #334155);
+  margin-bottom: 3.5px;
+  margin-top: 0;
+}
+
+.form-error {
+  color: #dc2626 !important;
+  font-size: 0.775rem;
+  font-weight: 500;
+  margin-top: 0.2rem;
+  display: block;
+}
+
+// ── Controls sizing ──────────────────────────────────────────
+input.p-inputtext,
+p-inputNumber,
+app-lazy-dropdown,
+app-lazy-multiselect-dropdown {
+  width: 100%;
+  height: 32px;
+  font-size: 0.85rem;
+}
+
+::ng-deep {
+
+  .p-inputnumber,
+  .p-inputnumber-input {
+    width: 100%;
+    height: 32px;
+    font-size: 0.85rem;
+  }
+
+  .p-divider {
+    margin: 1rem 0 0.85rem 0 !important;
+  }
+}
+
+// ── Racks Table Styles ───────────────────────────────────────
+.racks-table-container {
+  border: 1px solid var(--surface-border, #e2e8f0);
+  border-radius: 6px;
+  overflow: hidden;
+
+  .active-rack-row {
+    background-color: #f0f7ff !important;
+  }
+}
+
+// ═════════════════════════════════════════════════════════════
+// ── MINIMALISTIC RACK REPRESENTATION STYLES ──────────────────
+// ═════════════════════════════════════════════════════════════
+.rack-viewer-card {
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--surface-border, #cbd5e1);
+  border-radius: 6px;
+  padding: 0.85rem 1rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.rack-perspective-note {
+  background: #f0f7ff;
+  border-radius: 4px;
+  padding: 0.35rem 0.65rem;
+  border-left: 3px solid var(--primary-color, #1976d2);
+}
+
+.rack-canvas-box {
+  background: var(--surface-50, #f8fafc);
+  border: 1px solid var(--surface-border, #e2e8f0);
+  border-radius: 4px;
+  padding: 0.75rem;
+  overflow: auto;
+  max-height: 420px;
+}
+
+// ── Clean Rack Grid Table ────────────────────────────────────
+.rack-grid-table {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.rack-row-header {
+  display: flex;
+  background: var(--surface-100, #f1f5f9);
+  border-bottom: 1.5px solid #cbd5e1;
+
+  .rack-corner-cell {
+    width: 80px;
+    min-width: 80px;
+    padding: 0.4rem 0.3rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #64748b;
+    text-align: center;
+    border-right: 1.5px solid #cbd5e1;
+  }
+
+  .rack-col-cell {
+    flex: 1;
+    min-width: 58px;
+    padding: 0.4rem 0.25rem;
+    font-size: 0.725rem;
+    font-weight: 700;
+    color: var(--primary-color, #0284c7);
+    text-align: center;
+    border-right: 1px solid #e2e8f0;
+
+    &:last-child {
+      border-right: none;
+    }
+  }
+}
+
+.rack-grid-row {
+  display: flex;
+  border-bottom: 1px solid #e2e8f0;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.rack-height-cell {
+  width: 80px;
+  min-width: 80px;
+  padding: 0.4rem 0.3rem;
+  font-size: 0.725rem;
+  font-weight: 700;
+  color: var(--text-color, #1e293b);
+  background: var(--surface-100, #f1f5f9);
+  border-right: 1.5px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rack-slot-cell {
+  flex: 1;
+  min-width: 58px;
+  min-height: 38px;
+  background: #ffffff;
+  border-right: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  transition: background 0.15s ease;
+
+  &:last-child {
+    border-right: none;
+  }
+
+  &:hover {
+    background: #e0f2fe;
+
+    .slot-text {
+      color: #0284c7;
+      font-weight: 700;
+    }
+  }
+
+  .slot-text {
+    font-size: 0.7rem;
+    color: #334155;
+    font-weight: 600;
+  }
+}
+
+// ── Minimalist 3D Isometric SVG ──────────────────────────────
+.minimal-iso-svg {
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  max-height: 380px;
+}
+
+// ── Sticky Action Bar ─────────────────────────────────────────
+.dynamic-form-sticky-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+  background: var(--topbar-bg, #ffffff);
+  padding: 0.5rem 1rem;
+  border-top: 1px solid #e5e7eb;
+  border-radius: 0 0 0.5rem 0.5rem;
+
+  button,
+  p-button {
+    color: var(--topbar-menu-button-text-color);
+    background: var(--topbar-menu-button-bg);
+    border: 1px solid var(--topbar-menu-button-bg);
+    margin-left: 0.25rem;
+    margin-right: 0.25rem;
+  }
+}
