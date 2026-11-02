@@ -402,7 +402,7 @@ export class MasterFieldConfigService {
               {
                 name: 'mandatory',
                 label: 'label.mandatory',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -412,7 +412,7 @@ export class MasterFieldConfigService {
               {
                 name: 'repeat',
                 label: 'label.repeat',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -422,7 +422,7 @@ export class MasterFieldConfigService {
               {
                 name: 'multiUser',
                 label: 'label.multiUser',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -432,7 +432,7 @@ export class MasterFieldConfigService {
               {
                 name: 'taskActions',
                 label: 'label.actions',
-                colClass: 'col-span-12',
+                colClass: 'col-span-22',
                 config: {
                   type: 'tabular',
                   editable: true,
@@ -478,7 +478,7 @@ export class MasterFieldConfigService {
                       {
                         name: 'mandatory',
                         label: 'label.mandatory',
-                        colClass: 'col-span-1',
+                        colClass: 'col-span-2',
                         type: 'checkbox',
                         config: {
                           type: 'checkbox',
@@ -501,7 +501,7 @@ export class MasterFieldConfigService {
               {
                 name: 'taskInstructions',
                 label: 'label.instructions',
-                colClass: 'col-span-12',
+                colClass: 'col-span-22',
                 config: {
                   type: 'tabular',
                   editable: true,
@@ -772,7 +772,7 @@ export class MasterFieldConfigService {
               {
                 name: 'area',
                 label: 'label.postalCodeArea',
-                colClass: 'col-span-12',
+                colClass: 'col-span-22',
                 config: {
                   type: 'tabular',
                   editable: true,
@@ -1350,7 +1350,7 @@ export class MasterFieldConfigService {
               {
                 name: 'gstDetail',
                 label: 'label.gstDetails',
-                colClass: 'col-span-12',
+                colClass: 'col-span-22',
                 config: {
                   type: 'tabular',
                   editable: true,
@@ -1935,7 +1935,7 @@ export class MasterFieldConfigService {
               {
                 name: 'admin',
                 label: 'label.admin',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 defaultValue: false,
                 config: {
                   type: 'checkbox',
@@ -2455,7 +2455,7 @@ export class MasterFieldConfigService {
               {
                 name: 'ghu',
                 label: 'label.ghu',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -2467,7 +2467,7 @@ export class MasterFieldConfigService {
               {
                 name: 'serialNumber',
                 label: 'label.serialNo',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
                 config: {
                   type: 'checkbox',
@@ -2861,7 +2861,7 @@ export class MasterFieldConfigService {
               {
                 name: 'used',
                 label: 'label.used',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -2910,7 +2910,7 @@ export class MasterFieldConfigService {
               {
                 name: 'invTracking',
                 label: 'label.invTracking',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -3235,7 +3235,7 @@ export class MasterFieldConfigService {
               {
                 name: 'isFixedAsset',
                 label: 'label.isFixedAsset',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true
@@ -3411,7 +3411,7 @@ export class MasterFieldConfigService {
               {
                 name: 'reUsable',
                 label: 'label.reusable',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true
@@ -3460,7 +3460,7 @@ export class MasterFieldConfigService {
               {
                 name: 'checkWeightConstraints',
                 label: 'label.checkWeightConstraints',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -3470,7 +3470,7 @@ export class MasterFieldConfigService {
               {
                 name: 'checkVolumeConstraints',
                 label: 'label.checkVolumeConstraints',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true
@@ -3479,7 +3479,7 @@ export class MasterFieldConfigService {
               {
                 name: 'equipment',
                 label: 'label.handlingEquipments',
-                colClass: 'col-span-12',
+                colClass: 'col-span-22',
                 config: {
                   type: 'tabular',
                   editable: true,
@@ -3541,7 +3541,7 @@ export class MasterFieldConfigService {
               {
                 name: 'incompatibility',
                 label: 'label.tripIncompatibility',
-                colClass: 'col-span-12',
+                colClass: 'col-span-22',
                 config: {
                   type: 'tabular',
                   editable: true,
@@ -4445,7 +4445,7 @@ export class MasterFieldConfigService {
               {
                 name: 'contacts',
                 label: 'label.contactDetails',
-                colClass: 'col-span-12',
+                colClass: 'col-span-22',
                 config: {
                   type: 'tabular',
                   editable: true,
@@ -4783,7 +4783,7 @@ export class MasterFieldConfigService {
               {
                 name: 'gstDetail',
                 label: 'label.gstDetails',
-                colClass: 'col-span-12',
+                colClass: 'col-span-22',
                 config: {
                   type: 'tabular',
                   editable: true,
@@ -4890,7 +4890,7 @@ export class MasterFieldConfigService {
               {
                 name: 'customerAddress',
                 label: 'label.customer',
-                colClass: 'col-span-12',
+                colClass: 'col-span-22',
                 config: {
                   type: 'tabular',
                   editable: true,
@@ -5217,20 +5217,7 @@ export class MasterFieldConfigService {
                     required: false
                   }
                 }
-              },
-              {
-                name: 'prePrinted',
-                label: 'label.prePrintedLabel',
-                colClass: 'col-span-2',
-                config: {
-                  type: 'checkbox',
-                  editable: true,
-                  defaultValue: false,
-                  validations: {
-                    required: false
-                  }
-                }
-              },
+              }
             ]
           }
         ];
@@ -5243,7 +5230,7 @@ export class MasterFieldConfigService {
               {
                 name: 'autoCodeGenerated',
                 label: 'label.autoCodeGenerated',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 defaultValue: true,
                 config: {
                   type: 'checkbox',
@@ -5629,7 +5616,7 @@ export class MasterFieldConfigService {
               {
                 name: 'panVerified',
                 label: 'label.panVerified',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true
@@ -5689,7 +5676,7 @@ export class MasterFieldConfigService {
               {
                 name: 'aadharPanLinked',
                 label: 'label.aadharPanLinked',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true
@@ -5733,7 +5720,7 @@ export class MasterFieldConfigService {
               {
                 name: 'tdsApplicable',
                 label: 'label.tdsApplicable',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true
@@ -5742,7 +5729,7 @@ export class MasterFieldConfigService {
               {
                 name: 'bankDetails',
                 label: 'label.bankDetails',
-                colClass: 'col-span-12',
+                colClass: 'col-span-22',
                 config: {
                   type: 'tabular',
                   editable: true,
@@ -5830,7 +5817,7 @@ export class MasterFieldConfigService {
               {
                 name: 'vendorBranches',
                 label: 'label.vendorBranches',
-                colClass: 'col-span-12',
+                colClass: 'col-span-22',
                 config: {
                   type: 'tabular',
                   editable: true,
@@ -5940,7 +5927,7 @@ export class MasterFieldConfigService {
                       {
                         name: 'gstVerified',
                         label: 'label.gstVerified',
-                        colClass: 'col-span-1',
+                        colClass: 'col-span-2',
                         type: 'checkbox',
                         config: {
                           editable: true
@@ -6850,7 +6837,7 @@ export class MasterFieldConfigService {
               {
                 name: 'billingPartyWithhold',
                 label: 'label.billingPartyWithhold',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -7073,7 +7060,7 @@ export class MasterFieldConfigService {
               {
                 name: 'gstRegistered',
                 label: 'label.gstRegistered',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -7399,7 +7386,7 @@ export class MasterFieldConfigService {
               {
                 name: 'julianDate',
                 label: 'label.julianDate',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -7444,7 +7431,7 @@ export class MasterFieldConfigService {
               {
                 name: 'branch',
                 label: 'label.branch',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -8452,7 +8439,7 @@ export class MasterFieldConfigService {
               {
                 name: 'isServiceable',
                 label: 'label.isServiceable',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true
@@ -8461,7 +8448,7 @@ export class MasterFieldConfigService {
               {
                 name: 'requiresApproval',
                 label: 'label.requiresApproval',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true
@@ -8704,7 +8691,7 @@ export class MasterFieldConfigService {
               {
                 name: 'autoCodeGenerated',
                 label: 'label.autoCodeGenerated',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 defaultValue: true,
                 config: {
                   type: 'checkbox',
@@ -10027,7 +10014,7 @@ export class MasterFieldConfigService {
               {
                 name: 'isSystem',
                 label: 'Is System',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -10037,7 +10024,7 @@ export class MasterFieldConfigService {
               {
                 name: 'isActive',
                 label: 'label.active',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -10047,7 +10034,7 @@ export class MasterFieldConfigService {
               {
                 name: 'apis',
                 label: 'API Details',
-                colClass: 'col-span-12',
+                colClass: 'col-span-22',
                 config: {
                   type: 'tabular',
                   editable: true,
@@ -10278,7 +10265,7 @@ export class MasterFieldConfigService {
                       {
                         name: 'isSchedulable',
                         label: 'Is Schedulable',
-                        colClass: 'col-span-1',
+                        colClass: 'col-span-2',
                         type: 'checkbox',
                         config: {
                           type: 'checkbox',
@@ -10289,7 +10276,7 @@ export class MasterFieldConfigService {
                       {
                         name: 'allowClientOverride',
                         label: 'Allow Client Override',
-                        colClass: 'col-span-1',
+                        colClass: 'col-span-2',
                         type: 'checkbox',
                         config: {
                           type: 'checkbox',
@@ -11262,7 +11249,7 @@ export class MasterFieldConfigService {
               {
                 name: 'documents',
                 label: 'label.documents',
-                colClass: 'col-span-12',
+                colClass: 'col-span-22',
                 config: {
                   type: 'file-upload',
                   editable: true,
@@ -11807,7 +11794,7 @@ export class MasterFieldConfigService {
               {
                 name: 'addBlue',
                 label: 'label.addBlue',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -12679,7 +12666,7 @@ export class MasterFieldConfigService {
               {
                 name: 'serialNumber',
                 label: 'label.serialNo',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
                 config: {
                   type: 'checkbox',
@@ -13081,7 +13068,7 @@ export class MasterFieldConfigService {
               {
                 name: 'used',
                 label: 'label.used',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -13135,7 +13122,7 @@ export class MasterFieldConfigService {
               {
                 name: 'invTracking',
                 label: 'label.invTracking',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -13466,7 +13453,7 @@ export class MasterFieldConfigService {
               {
                 name: 'isFixedAsset',
                 label: 'label.isFixedAsset',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true
@@ -14088,7 +14075,7 @@ export class MasterFieldConfigService {
               {
                 name: 'saleable',
                 label: 'label.saleable',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -14098,7 +14085,7 @@ export class MasterFieldConfigService {
               {
                 name: 'usable',
                 label: 'label.usable',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -14168,7 +14155,7 @@ export class MasterFieldConfigService {
               {
                 name: 'availableForAllocation',
                 label: 'label.availableForAllocation',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -14178,7 +14165,7 @@ export class MasterFieldConfigService {
               {
                 name: 'availableForDispatch',
                 label: 'label.availableForDispatch',
-                colClass: 'col-span-1',
+                colClass: 'col-span-2',
                 config: {
                   type: 'checkbox',
                   editable: true,
