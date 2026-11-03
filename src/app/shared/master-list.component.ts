@@ -3587,12 +3587,17 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         this.page = 1;
         this.selectedRow = null;
         this.listStateService.clear(this.tableKey);
-        if (this.gridApi) {
-            this.gridApi.setFilterModel(null);
-            this.gridApi.onFilterChanged();
+        this.suppressFilterEmit = true;
+        try {
+            if (this.gridApi) {
+                this.gridApi.setFilterModel(null);
+                this.gridApi.onFilterChanged();
+            }
+        } finally {
+            this.suppressFilterEmit = false;
         }
-        this.emitPayload({});
         this.clearFilters.emit();
+        this.emitPayload({});
         this.clearUrlFilterParams();
     }
 

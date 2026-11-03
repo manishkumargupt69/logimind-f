@@ -483,21 +483,7 @@ export class TransportJobPlanningComponent implements OnInit {
   isEditMode = false;
   editTripId = '';
 
-  openAllocateResourceDialog(): void {
-    if (!this.editTripId) {
-      this.utilityService.showWarn('Trip ID is required to allocate resources.');
-      return;
-    }
-    this.route.navigate(['/masterData/fleet/trip'], {
-      state: {
-        info: {
-          tripId: this.editTripId,
-          openResourceAllocation: true,
-          returnUrl: this.route.url,
-        }
-      }
-    });
-  }
+
 
   tripNumber = '';
   isSaving = false;
@@ -3893,7 +3879,7 @@ export class TransportJobPlanningComponent implements OnInit {
     }
   }
 
-  onFormSubmit() {
+  onFormSubmit(openResourceAllocation: boolean = false) {
     if (this.isSaving) {
       return;
     }
@@ -4005,25 +3991,25 @@ export class TransportJobPlanningComponent implements OnInit {
         message: `Planned Max Load (${maxLoadStr} ${this.weightUomLabel}) exceeds Vehicle Capacity (${capStr} ${this.weightUomLabel}) by ${diffKg} ${this.weightUomLabel}. Do you want to proceed?`,
         icon: 'pi pi-exclamation-triangle',
         accept: () => {
-          this.executeTripSave(Payload);
+          this.executeTripSave(Payload, openResourceAllocation);
         }
       });
       return;
     }
 
-    this.executeTripSave(Payload);
+    this.executeTripSave(Payload, openResourceAllocation);
   }
 
-  private executeTripSave(payload: any = {}): void {
+  private executeTripSave(payload: any = {}, openResourceAllocation: boolean = false): void {
     if (this.isEditMode && this.editTripId) {
-      this.updateTripPlanning(this.editTripId, payload);
+      this.updateTripPlanning(this.editTripId, payload, openResourceAllocation);
       return;
     }
-    this.allocate(payload);
+    this.allocate(payload, openResourceAllocation);
   }
 
 
-  private navigateToTripListAfterSave(response: any, fallbackId?: string): void {
+  private navigateToTripListAfterSave(response: any, fallbackId?: string, openResourceAllocation: boolean = false): void {
     const candidates = [
       response?.data?.data,
       response?.data?.trip,
@@ -4065,11 +4051,19 @@ export class TransportJobPlanningComponent implements OnInit {
     this.route.navigate(['/masterData/fleet/trip'], {
       queryParams: {
         ...(tripNo ? { tripNumber: tripNo, search: tripNo } : {}),
-        ...(tripId ? { tripId } : {})
+        ...(tripId ? { tripId } : {}),
+        ...(openResourceAllocation ? { openResourceAllocation: 'true' } : {})
+      },
+      state: {
+        info: {
+          tripId: tripId,
+          openResourceAllocation: openResourceAllocation,
+          returnUrl: this.route.url
+        }
       }
     });
   }
-  private updateTripPlanning(tripId: string, payload: any = {}): void {
+  private updateTripPlanning(tripId: string, payload: any = {}, openResourceAllocation: boolean = false): void {
     const endpoint = `${environment.baseUrls.api}${TRIP_ENDPOINTS.UPDATE}/${tripId}`;
     this.isSaving = true;
     this.commonFunctionService.putApi(endpoint, payload)
@@ -4078,14 +4072,14 @@ export class TransportJobPlanningComponent implements OnInit {
         this.utilityService.showSuccess(response?.message || this.t('info.tripUpdatedSuccess', 'Trip updated successfully'), this.t('buttons.close', 'Close'));
         this.saveSuccess.emit(response);
         if (!this.isDialog) {
-          this.navigateToTripListAfterSave(response, tripId);
+          this.navigateToTripListAfterSave(response, tripId, openResourceAllocation);
         }
       }, () => {
         this.isSaving = false;
       });
   }
 
-  private allocate(payload: any = {}): void {
+  private allocate(payload: any = {}, openResourceAllocation: boolean = false): void {
     const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.ALLOCATE_BOOKINGJOBS;
     this.isSaving = true;
     this.commonFunctionService.postApi(endpoint, payload)
@@ -4094,7 +4088,7 @@ export class TransportJobPlanningComponent implements OnInit {
         this.utilityService.showSuccess(response?.message || this.t('info.tripAllocatedSuccess', 'Trip allocated successfully'), this.t('buttons.close', 'Close'));
         this.saveSuccess.emit(response);
         if (!this.isDialog) {
-          this.navigateToTripListAfterSave(response);
+          this.navigateToTripListAfterSave(response, undefined, openResourceAllocation);
         }
       }, (error: any) => {
         this.isSaving = false;
