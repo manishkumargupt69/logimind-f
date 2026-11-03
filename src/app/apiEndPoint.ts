@@ -1520,9 +1520,9 @@ export const STANDARD_API = {
 }
 
 export const BAY_MASTER_ENDPOINT = {
-    GET_ALL: 'gsrnReturn/search-gsrn-return',
-    ADD: 'gsrnReturn/add-gsrn-return',
-    UPDATE: 'gsrnReturn/update-gsrn-return',
-    DELETE: 'gsrnReturn/delete-gsrn-return',
-    GET_DETAIL: 'gsrnReturn/details-gsrn-return'
+    GET_ALL: 'bayMaster/search-bayMaster',
+    ADD: 'bayMaster/add-bayMaster',
+    UPDATE: 'bayMaster/update-bayMaster',
+    DELETE: 'bayMaster/delete-bayMaster',
+    GET_DETAIL: 'bayMaster/details-bayMaster'
 }
