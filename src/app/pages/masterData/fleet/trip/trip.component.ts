@@ -1855,7 +1855,6 @@ export class TripComponent implements OnInit, OnDestroy {
     };
     this.clearUrlQueryParams();
     this.listStateService.clear('TRIP');
-    this.getData(this.lastPayload);
   }
 
   openInspectionForm(row: any): void {
