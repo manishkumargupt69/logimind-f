@@ -528,6 +528,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tabVisibilityRules": "Tab Visibility Rules"
     },
     "buttons": {
+        "addAndAllocate": "Add & Allocate",
+        "updateAndAllocate": "Update & Allocate",
         "dueTrip": "Due Trip",
         "executionPlan": "Execution Plan",
         "cnList": "CN List",
