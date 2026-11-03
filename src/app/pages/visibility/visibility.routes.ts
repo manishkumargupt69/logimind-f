@@ -51,5 +51,13 @@ export const VISIBILITY_ROUTES: Routes = [
             import('./booking-tracking/booking-tracking.component').then(
                 (m) => m.BookingTrackingComponent
             )
+    },
+    {
+        path: 'resource-visibility',
+        data: { breadcrumb: 'Resource Visibility' },
+        loadComponent: () =>
+            import('./resource-visibility/resource-visibility.component').then(
+                (m) => m.ResourceVisibilityComponent
+            )
     }
 ];
