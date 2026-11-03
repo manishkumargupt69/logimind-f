@@ -109,6 +109,7 @@ export const BOOKING_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   // CN page fields
   { key: 'gcTypeId', visible: true },
   { key: 'gcDate', visible: true },
+  { key: 'gcNumber', visible: true },
   { key: 'gcStatusId', visible: true },
 ];
 

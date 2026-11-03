@@ -189,6 +189,18 @@
                 </div>
               </div>
 
+              <div class="form-field" *ngIf="isFieldVisible('gcNumber') && cnPrePrinted && fromPage==='CN'">
+                <label for="gcNumber">
+                  {{ t('label.cnNumber', 'CN Number') }} <span class="required" *ngIf="isFieldRequired('gcNumber')">*</span>
+                </label>
+                <input pInputText id="gcNumber" [disabled]="isReadOnly" [readonly]="isReadOnly"
+                  formControlName="gcNumber" [placeholder]="t('placeholder.enterCnNumber', 'Enter CN Number')" class="w-full" />
+                <div class="error-message"
+                  *ngIf="bookingForm.get('gcNumber')?.invalid && bookingForm.get('gcNumber')?.touched">
+                  {{ t('errorMessages.cnNumberRequired', 'CN Number is required') }}
+                </div>
+              </div>
+
 
               <div class="form-field" *ngIf="isFieldVisible('customerPRRef') && fromPage==='BR'">
                 <label for="customerPRRef">
@@ -1022,12 +1034,12 @@
                           (click)="openGhuLabelsDialog()"
                           [class.serial-trigger-field--filled]="currentLabelSerials.length > 0">
                           <span class="serial-trigger-field__text" style="display: flex; align-items: center; justify-content: center; gap: 6px;">
-                            <i *ngIf="prePrinted" class="pi pi-barcode" style="font-size: 1.15rem; color: #0284c7;" [pTooltip]="t('tooltips.scanGhuLabels', 'Scan GHU Labels')" tooltipPosition="top"></i>
+                            <i *ngIf="ghuPrePrinted" class="pi pi-barcode" style="font-size: 1.15rem; color: #0284c7;" [pTooltip]="t('tooltips.scanGhuLabels', 'Scan GHU Labels')" tooltipPosition="top"></i>
                             <ng-container *ngIf="currentLabelSerials.length === 0">
-                              {{ prePrinted ? t('placeholder.clickToScanLabels', 'Click to scan labels') : t('label.generatedOnSubmit', 'Generated on Submit') }}
+                              {{ ghuPrePrinted ? t('placeholder.clickToScanLabels', 'Click to scan labels') : t('label.generatedOnSubmit', 'Generated on Submit') }}
                             </ng-container>
                             <ng-container *ngIf="currentLabelSerials.length > 0 && currentLabelSerials.length === serialDialogQty">
-                              {{ currentLabelSerials.length }} {{ prePrinted ? t('label.labelsScanned', 'labels scanned ✓') : t('label.labelsEntered', 'labels entered ✓') }}
+                              {{ currentLabelSerials.length }} {{ ghuPrePrinted ? t('label.labelsScanned', 'labels scanned ✓') : t('label.labelsEntered', 'labels entered ✓') }}
                             </ng-container>
                             <ng-container *ngIf="currentLabelSerials.length > 0 && currentLabelSerials.length !== serialDialogQty">
                               {{ currentLabelSerials.length }} / {{ serialDialogQty }} {{ t('label.labels', 'labels') }}
@@ -1147,10 +1159,10 @@
                       </button>
                       <i class="pi pi-print" style="cursor: pointer; color: #3b82f6; font-size: 1.15rem;" (click)="openPrintAllLabelsDialog(shipment?.get ? shipment.value : shipment)" [pTooltip]="t('buttons.print', 'Print')"></i>
                     </ng-container>
-                    <i *ngIf="prePrinted && !isReadOnly" class="pi pi-barcode" style="cursor: pointer; color: #0284c7; font-size: 1.25rem;" (click)="openScanForShipmentRow(origIdx)" [pTooltip]="t('tooltips.scanGhuLabels', 'Scan GHU Labels')"></i>
-                    <span *ngIf="!(shipment?.labelSerials?.length > 0) && !(shipment?.get && shipment.get('labelSerials')?.value?.length > 0) && (!prePrinted || isReadOnly)">
-                      <span *ngIf="!prePrinted" style="color: #64748b; font-size: 12px; font-style: italic; cursor: pointer;" (click)="openViewGhuLabelsDialog(shipment)" [pTooltip]="'View Status'" tooltipPosition="top">{{ t('label.generatedOnSubmit', 'Generated on Submit') }}</span>
-                      <span *ngIf="prePrinted">—</span>
+                    <i *ngIf="ghuPrePrinted && !isReadOnly" class="pi pi-barcode" style="cursor: pointer; color: #0284c7; font-size: 1.25rem;" (click)="openScanForShipmentRow(origIdx)" [pTooltip]="t('tooltips.scanGhuLabels', 'Scan GHU Labels')"></i>
+                    <span *ngIf="!(shipment?.labelSerials?.length > 0) && !(shipment?.get && shipment.get('labelSerials')?.value?.length > 0) && (!ghuPrePrinted || isReadOnly)">
+                      <span *ngIf="!ghuPrePrinted" style="color: #64748b; font-size: 12px; font-style: italic; cursor: pointer;" (click)="openViewGhuLabelsDialog(shipment)" [pTooltip]="'View Status'" tooltipPosition="top">{{ t('label.generatedOnSubmit', 'Generated on Submit') }}</span>
+                      <span *ngIf="ghuPrePrinted">—</span>
                     </span>
                   </div>
                 </ng-template>
@@ -2291,8 +2303,8 @@
   [title]="'GHU Labels'"
   [serialQty]="currentShipmentQty"
   [initialSerials]="currentLabelSerials"
-  [prePrinted]="prePrinted"
-  [readonly]="isReadOnly || !prePrinted"
+  [prePrinted]="ghuPrePrinted"
+  [readonly]="isReadOnly || !ghuPrePrinted"
   [printData]="currentPrintData"
   (onClose)="onGhuLabelsDialogClose()"
   (onSave)="saveGhuLabels($event)">
@@ -2326,7 +2338,7 @@
   [serialQty]="viewGhuLabelsQty"
   [initialSerials]="viewGhuLabelsData"
   [readonly]="true"
-  [prePrinted]="prePrinted"
+  [prePrinted]="ghuPrePrinted"
   [printData]="currentPrintData"
   (onClose)="closeViewGhuLabelsDialog()">
 </app-ghu-labels-dialog>
