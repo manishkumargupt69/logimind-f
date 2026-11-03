@@ -59,6 +59,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   private config_Service = inject(ConfigService);
   private roleManagementService = inject(RoleManagementService);
   private masterDataService = inject(MasterDataService);
+  private bookingService = inject(BookingService);
   private translationService = inject(TranslationService);
   private cnManagementService = inject(cnManagementService);
   private ghuLabelPrintService = inject(GhuLabelPrintService);
@@ -101,6 +102,12 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   selectedExistingTripData: any = null;
   selectedCnsForExistingTrip: any[] = [];
   isAddingToTrip = false;
+  showConfirmCnDialog = false;
+  selectedRowForConfirm: any = null;
+  confirmCnGcNumber = '';
+  isConfirmingCn = false;
+  isCnPrePrinted = false;
+  isCheckingPrePrinted = false;
 
   tripSearchEndpoint = TRIP_ENDPOINTS.GET_ALL;
   tripSearchPayload: any = {
@@ -240,6 +247,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
         vehicleType: { select: { vehicleType: true } },
         customer: {
           select: {
+            id: true,
             nameCode: true
           }
         },
@@ -1175,21 +1183,107 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       queryParams: { fromPage: 'CN' }
     });
   }
-  async confirmCn(row: any) {
-    if (!row) {
+  confirmCn(row: any) {
+    const target = row !== undefined && row !== null ? row : this.selectedRow;
+    if (!target || (Array.isArray(target) && target.length === 0)) {
       this.utilityService.showWarn(this.t('errorMessages.selectRowToConfirm', 'Please select a row to confirm.'));
       return;
     }
-    if (Array.isArray(row) && row.length > 1) {
+    if (Array.isArray(target) && target.length > 1) {
       this.utilityService.showWarn(this.t('errorMessages.selectSingleRecordOnly', 'Please Select Single record only.'));
       return;
     }
-    // Before calling api, resolve your options:
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.masterDataService.confirmCn(selected?.id).subscribe(response => {
-      if (response && response['status'] === 'success') {
-        this.utilityService.showSuccess(this.t('successMessages.cnConfirmedSuccess', 'CN confirmed successfully.'));
-        this.getData(this.lastPayload);
+    const selected = Array.isArray(target) ? target[0] : target;
+    this.selectedRowForConfirm = selected;
+    this.confirmCnGcNumber = selected?.gcNumber || selected?.docNumber || selected?.cnNo || '';
+    this.isCnPrePrinted = false;
+    this.showConfirmCnDialog = true;
+
+    const customerId = selected?.customerId || selected?.customer?.id;
+    const rawDate = selected?.gcDate || selected?.createdAt || new Date();
+    const formattedDate = this.formatDateToYMD(rawDate);
+
+    if (customerId && formattedDate) {
+      this.isCheckingPrePrinted = true;
+      this.bookingService.checkPrePrinted({ customerId, date: formattedDate })
+        .pipe(
+          finalize(() => {
+            this.isCheckingPrePrinted = false;
+          }),
+          takeUntil(this.destroy$)
+        )
+        .subscribe({
+          next: (res: any) => {
+            const data = res?.data;
+            if (data && typeof data === 'object') {
+              if (typeof data.cn === 'boolean') {
+                this.isCnPrePrinted = data.cn;
+              } else if (typeof data.cnPrePrinted === 'boolean') {
+                this.isCnPrePrinted = data.cnPrePrinted;
+              } else if (typeof data.prePrinted === 'boolean') {
+                this.isCnPrePrinted = data.prePrinted;
+              } else {
+                this.isCnPrePrinted = false;
+              }
+            } else if (typeof res?.prePrinted === 'boolean') {
+              this.isCnPrePrinted = res.prePrinted;
+            } else {
+              this.isCnPrePrinted = false;
+            }
+          },
+          error: () => {
+            this.isCnPrePrinted = false;
+          }
+        });
+    }
+  }
+
+  closeConfirmCnDialog() {
+    this.showConfirmCnDialog = false;
+    this.selectedRowForConfirm = null;
+    this.confirmCnGcNumber = '';
+    this.isConfirmingCn = false;
+    this.isCheckingPrePrinted = false;
+    this.isCnPrePrinted = false;
+  }
+
+  private formatDateToYMD(date: any): string | null {
+    if (!date) return null;
+    if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date.trim())) {
+      return date.trim();
+    }
+    const d = date instanceof Date ? date : new Date(date);
+    if (isNaN(d.getTime())) return null;
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return year + '-' + month + '-' + day;
+  }
+
+  submitConfirmCn() {
+    if (!this.selectedRowForConfirm?.id) {
+      return;
+    }
+    if (!this.confirmCnGcNumber?.trim()) {
+      this.utilityService.showWarn(this.t('errorMessages.cnNumberRequired', 'CN Number is required'));
+      return;
+    }
+    this.isConfirmingCn = true;
+    const payload = { gcNumber: this.confirmCnGcNumber.trim() };
+    this.masterDataService.confirmCn(this.selectedRowForConfirm.id, payload).subscribe({
+      next: (response) => {
+        this.isConfirmingCn = false;
+        if (response && (response['status'] === 'success' || response['success'])) {
+          this.utilityService.showSuccess(this.t('info.cnConfirmedSuccess', 'CN confirmed successfully.'));
+          this.closeConfirmCnDialog();
+          this.getData(this.lastPayload);
+        } else {
+          this.utilityService.showError(response?.message || this.t('errorMessages.failedToConfirmCn', 'Failed to confirm CN.'));
+        }
+      },
+      error: (error) => {
+        this.isConfirmingCn = false;
+        this.utilityService.showError(error?.error?.message || error?.message || this.t('errorMessages.failedToConfirmCn', 'Failed to confirm CN.'));
       }
     });
   }

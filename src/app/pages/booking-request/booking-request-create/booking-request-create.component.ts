@@ -1005,7 +1005,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   // Service Jobs properties
   serviceJobsData: any[] = [];
 
-  prePrinted: boolean = false;
+  cnPrePrinted: boolean = false;
+  ghuPrePrinted: boolean = false;
+  get prePrinted(): boolean {
+    return this.ghuPrePrinted;
+  }
+  set prePrinted(val: boolean) {
+    this.ghuPrePrinted = val;
+  }
   private lastPrePrintedCheckKey: string | null = null;
   private chargeTypeNameMap = new Map<string, string>();
   private pendingChargeTypeLookups = new Set<string>();
@@ -1916,7 +1923,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   }
 
   saveGhuLabels(event: { serials: string[], prePrinted: boolean }) {
-    if (!this.prePrinted) {
+    if (!this.ghuPrePrinted) {
       this.showGhuLabelsDialog = false;
       return;
     }
@@ -2187,6 +2194,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   }
 
   isFieldVisible(fieldKey: string): boolean {
+    if (fieldKey === 'gcNumber' && (this.fromPage !== 'CN' || !this.cnPrePrinted)) {
+      return false;
+    }
 
     // Check API-driven field configs
     const apiFieldConfigs = this.formConfigs.filter(
@@ -2775,6 +2785,23 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     if (this.selectedData?.id) {
       this.isEditMode = true;
       this.bookingId = this.selectedData.id;
+      if (typeof this.selectedData?.cnPrePrinted === 'boolean') {
+        this.cnPrePrinted = this.selectedData.cnPrePrinted;
+      } else if (typeof this.selectedData?.cn === 'boolean') {
+        this.cnPrePrinted = this.selectedData.cn;
+      } else if (typeof this.selectedData?.prePrinted === 'boolean') {
+        this.cnPrePrinted = this.selectedData.prePrinted;
+      }
+      if (typeof this.selectedData?.ghuPrePrinted === 'boolean') {
+        this.ghuPrePrinted = this.selectedData.ghuPrePrinted;
+      } else if (typeof this.selectedData?.ghu === 'boolean') {
+        this.ghuPrePrinted = this.selectedData.ghu;
+      } else if (typeof this.selectedData?.prePrinted === 'boolean') {
+        this.ghuPrePrinted = this.selectedData.prePrinted;
+      }
+      if (this.selectedData?.gcNumber) {
+        this.currentGcNumber = this.selectedData.gcNumber;
+      }
     }
 
     if (this.prefillBookingRequest?.id) {
@@ -3076,7 +3103,23 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         this.transportServiceNetwork.id = mockBookingData?.serviceNetworkId || null;
         this.consignorId = consignorId || null;
         this.consigneeId = consigneeId || null;
-        this.prePrinted = mockBookingData?.customer?.prePrinted ?? mockBookingData?.prePrinted ?? false;
+        const customerObj = mockBookingData?.customer || mockBookingData?.booking?.customer;
+        this.cnPrePrinted =
+          customerObj?.cnPrePrinted ??
+          customerObj?.cn ??
+          mockBookingData?.cnPrePrinted ??
+          mockBookingData?.cn ??
+          customerObj?.prePrinted ??
+          mockBookingData?.prePrinted ??
+          false;
+        this.ghuPrePrinted =
+          customerObj?.ghuPrePrinted ??
+          customerObj?.ghu ??
+          mockBookingData?.ghuPrePrinted ??
+          mockBookingData?.ghu ??
+          customerObj?.prePrinted ??
+          mockBookingData?.prePrinted ??
+          false;
         const editCustomerId = customerId || mockBookingData?.customer?.id;
         const editDate = mockBookingData?.gcDate || mockBookingData?.brDateTime || (this.fromPage === 'BR' ? this.bookingForm.get('brDateTime')?.value : this.bookingForm.get('gcDate')?.value);
         if (editCustomerId && editDate) {
@@ -3297,8 +3340,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
             }
           }
         });
+        const existingGcNumber =
+          mockBookingData?.gcNumber ||
+          (Array.isArray(mockBookingData?.gcs) && mockBookingData.gcs.length > 0 ? mockBookingData.gcs[0]?.gcNumber : '') ||
+          mockBookingData?.gc?.gcNumber ||
+          this.currentGcNumber;
+        if (existingGcNumber) {
+          patchedFields['gcNumber'] = existingGcNumber;
+        }
         // Patch all other fields first
         this.bookingForm.patchValue(patchedFields);
+        if (existingGcNumber) {
+          this.bookingForm.get('gcNumber')?.setValue(existingGcNumber, { emitEvent: false });
+        }
         // Ensure selectedBookingService is set after patching form
         if (patchedFields['BookingService'] && Array.isArray(patchedFields['BookingService'])) {
           // this.selectedBookingService = this.BookingServiceOptions.filter(opt => patchedFields['BookingService'].includes(opt.value));
@@ -3686,6 +3740,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         bookingRequestId: [''], // CN add-only: selected booking to prefill from
         gcTypeId: [null, this.fromPage === 'CN' ? Validators.required : []], // CN Type for CN page
         gcDate: [new Date(), this.fromPage === 'CN' ? Validators.required : []],// for CN page
+        gcNumber: [''],
         customerPRRef: [''], // Should be Unique for same customer
         brDateTime: [new Date(), this.fromPage === 'BR' ? Validators.required : []], // Default System Date
         loadWeightUom: ['KG'],
@@ -3779,6 +3834,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
     // Ensure the selected value is persisted (prefill logic may patch the form)
     this.bookingForm.patchValue({ bookingRequestId }, { emitEvent: false });
+    if (this.prefillBookingRequest?.gcNumber) {
+      this.currentGcNumber = this.prefillBookingRequest.gcNumber;
+      this.bookingForm.patchValue({ gcNumber: this.prefillBookingRequest.gcNumber }, { emitEvent: false });
+    }
     this.prefillCnFromBookingRequest(bookingRequestId);
   }
 
@@ -5404,6 +5463,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       payload.submit = true;
     }
 
+    if (this.fromPage === 'CN' && this.cnPrePrinted) {
+      const enteredGc = formValueWithDates.gcNumber ?? rawForm.gcNumber;
+      if (enteredGc !== null && enteredGc !== undefined && enteredGc !== '') {
+        payload.gcNumber = enteredGc;
+      }
+    } else {
+      delete payload.gcNumber;
+    }
+
     if (this.fromPage === 'CN') {
       delete payload.brStatusId;
       delete payload.customerPRRef;
@@ -5813,6 +5881,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       brDateTime: this.t('label.bookingRequestDate', 'Booking Request Date'),
       gcDate: this.t('label.cnDate', 'CN Date'),
       gcTypeId: this.t('label.cnType', 'CN Type'),
+      gcNumber: this.t('label.cnNumber', 'CN Number'),
       customerId: this.t('label.customer', 'Customer'),
       transportServiceTypeId: this.t('label.transportServiceType', 'Transport Service Type'),
       transportSubService: this.t('label.transportSubService', 'Transport Sub Service'),
@@ -7637,7 +7706,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
   onCustomerOptionSelect(item: any): void {
     if (!item) {
-      this.prePrinted = false;
+      this.cnPrePrinted = false;
+      this.ghuPrePrinted = false;
       this.lastPrePrintedCheckKey = null;
       this.cdr.markForCheck();
       return;
@@ -7651,6 +7721,20 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     this.onConsignorChange({ value: null });
     this.onConsigneeChange({ value: null });
     this.selectedCustomerOption = item;
+    if (typeof item?.cnPrePrinted === 'boolean') {
+      this.cnPrePrinted = item.cnPrePrinted;
+    } else if (typeof item?.cn === 'boolean') {
+      this.cnPrePrinted = item.cn;
+    } else if (typeof item?.prePrinted === 'boolean') {
+      this.cnPrePrinted = item.prePrinted;
+    }
+    if (typeof item?.ghuPrePrinted === 'boolean') {
+      this.ghuPrePrinted = item.ghuPrePrinted;
+    } else if (typeof item?.ghu === 'boolean') {
+      this.ghuPrePrinted = item.ghu;
+    } else if (typeof item?.prePrinted === 'boolean') {
+      this.ghuPrePrinted = item.prePrinted;
+    }
     const bookingDate = this.fromPage === 'BR' ? this.bookingForm.get('brDateTime')?.value : this.bookingForm.get('gcDate')?.value;
     this.fetchPrePrintedStatus(item?.id, bookingDate, true);
     if (this.editingShipmentIndex !== null) {
@@ -7669,7 +7753,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   fetchPrePrintedStatus(customerId?: string | null, dateVal?: any, force: boolean = false): void {
     const cId = customerId || this.bookingForm?.get('customerId')?.value;
     if (!cId) {
-      this.prePrinted = false;
+      this.cnPrePrinted = false;
+      this.ghuPrePrinted = false;
       this.lastPrePrintedCheckKey = null;
       this.cdr.markForCheck();
       return;
@@ -7687,14 +7772,37 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     }
     this.lastPrePrintedCheckKey = checkKey;
 
-    this.bookingService.checkPrePrinted({ customerId: cId, date: formattedDate, docType: 'GHULabel' })
+    this.bookingService.checkPrePrinted({ customerId: cId, date: formattedDate })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res: any) => {
-          if (res?.data && typeof res.data.prePrinted === 'boolean') {
-            this.prePrinted = res.data.prePrinted;
+          const data = res?.data;
+          if (data && typeof data === 'object') {
+            if (typeof data.cn === 'boolean') {
+              this.cnPrePrinted = data.cn;
+            } else if (typeof data.cnPrePrinted === 'boolean') {
+              this.cnPrePrinted = data.cnPrePrinted;
+            } else if (typeof data.prePrinted === 'boolean') {
+              this.cnPrePrinted = data.prePrinted;
+            } else {
+              this.cnPrePrinted = false;
+            }
+
+            if (typeof data.ghu === 'boolean') {
+              this.ghuPrePrinted = data.ghu;
+            } else if (typeof data.ghuPrePrinted === 'boolean') {
+              this.ghuPrePrinted = data.ghuPrePrinted;
+            } else if (typeof data.prePrinted === 'boolean') {
+              this.ghuPrePrinted = data.prePrinted;
+            } else {
+              this.ghuPrePrinted = false;
+            }
           } else if (res && typeof res.prePrinted === 'boolean') {
-            this.prePrinted = res.prePrinted;
+            this.cnPrePrinted = res.prePrinted;
+            this.ghuPrePrinted = res.prePrinted;
+          } else {
+            this.cnPrePrinted = false;
+            this.ghuPrePrinted = false;
           }
           this.cdr.markForCheck();
         },

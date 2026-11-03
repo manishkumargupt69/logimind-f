@@ -13,7 +13,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 
 import { ButtonModule } from 'primeng/button';
@@ -28,12 +28,10 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { DropdownModule } from 'primeng/dropdown';
 
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { LazyMultiselectDropdownComponent } from '@/shared/lazy-multiselect-dropdown/lazy-multiselect-dropdown.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { HubManagementService } from '../../hub.service';
 import {
-  BAY_TRANSFER_ENDPOINTS,
   LOCATION_ENDPOINTS,
   QUICK_CODE_ENDPOINTS,
 } from '@/apiEndPoint';
@@ -72,7 +70,6 @@ export type CadViewMode = 'front' | 'top' | 'side' | 'isometric';
     CheckboxModule,
     DropdownModule,
     LazyDropdownComponent,
-    LazyMultiselectDropdownComponent,
   ],
   templateUrl: './bay-master-form.component.html',
   styleUrls: ['./bay-master-form.component.scss'],
@@ -80,9 +77,11 @@ export type CadViewMode = 'front' | 'top' | 'side' | 'isometric';
 export class BayMasterFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private cdr = inject(ChangeDetectorRef);
   private utilityService = inject(UtilityService);
   private translationService = inject(TranslationService);
+  private hubService = inject(HubManagementService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
   bayForm!: FormGroup;
@@ -100,8 +99,7 @@ export class BayMasterFormComponent implements OnInit {
   selectedBayTypeOption: any = null;
   selectedStatusOption: any = null;
   selectedTempRangeOption: any = null;
-  selectedAssignedDocksOptions: any[] = [];
-  selectedRestrictionsOptions: any[] = [];
+  selectedRestrictionOption: any = null;
 
   // API Endpoints
   readonly endpoints = {
@@ -109,7 +107,6 @@ export class BayMasterFormComponent implements OnInit {
     bayType: QUICK_CODE_ENDPOINTS.GET_ALL,
     status: QUICK_CODE_ENDPOINTS.GET_ALL,
     tempRange: QUICK_CODE_ENDPOINTS.GET_ALL,
-    assignedDock: BAY_TRANSFER_ENDPOINTS.GET_ALL,
     restrictions: QUICK_CODE_ENDPOINTS.GET_ALL,
   };
 
@@ -158,11 +155,6 @@ export class BayMasterFormComponent implements OnInit {
     sortOrder: 'asc',
   };
 
-  readonly assignedDockPayload = {
-    sortBy: 'branchCode',
-    sortOrder: 'asc',
-  };
-
   // Racks in Bay State
   racksList: RackConfig[] = [];
 
@@ -186,7 +178,7 @@ export class BayMasterFormComponent implements OnInit {
 
   private readonly navigationInfo: any;
 
-  constructor(private hubService: HubManagementService) {
+  constructor() {
     const nav = this.router.getCurrentNavigation();
     this.navigationInfo =
       nav?.extras?.info ||
@@ -207,25 +199,26 @@ export class BayMasterFormComponent implements OnInit {
       next: (res: any) => {
         const list = res?.data?.data || res?.data || [];
         const activeStatus = list.find((s: any) => s.codeValue?.toLowerCase() === 'active') || list[0];
-        if (activeStatus && !this.bayForm.get('statusId')?.value) {
-          this.selectedStatusOption = { id: activeStatus.id, codeValue: activeStatus.codeValue };
-          this.bayForm.patchValue({ statusId: activeStatus.id });
-          this.cdr.markForCheck();
-        }
+        const statusVal = activeStatus?.codeValue || 'Active';
+        this.selectedStatusOption = { id: statusVal, codeValue: statusVal };
+        this.bayForm.patchValue({ status: statusVal });
+        this.cdr.markForCheck();
       },
-      error: () => {},
+      error: () => {
+        this.selectedStatusOption = { id: 'Active', codeValue: 'Active' };
+        this.bayForm.patchValue({ status: 'Active' });
+      },
     });
   }
 
   private buildForm(): void {
     this.bayForm = this.fb.group({
       bayId: [{ value: '', disabled: true }],
-      hubId: [null, [Validators.required]],
-      bayType: [null, [Validators.required]],
-      assignedDocks: [[]], // Optional
-      restrictions: [[]],
-      tempRangeId: [null], // Quick code single key
-      statusId: [null, [Validators.required]],
+      branchId: [null, [Validators.required]],
+      typeId: [null, [Validators.required]],
+      restrictionId: [null],
+      tempRangeId: [null],
+      status: ['Active', [Validators.required]],
     });
   }
 
@@ -257,9 +250,12 @@ export class BayMasterFormComponent implements OnInit {
       window.history.state?.row ||
       {};
 
-    this.isReadOnly = !!info['viewOnly'];
+    const queryParamId = this.route.snapshot.queryParams['id'];
+    const queryParamMode = this.route.snapshot.queryParams['mode'];
+
+    this.isReadOnly = !!info['viewOnly'] || queryParamMode === 'view';
     this.returnUrl = info['returnUrl'] || this.returnUrl;
-    this.bayId = initialValue?.id || null;
+    this.bayId = initialValue?.id || queryParamId || null;
     this.addEditType = this.bayId ? 'Update' : 'Save';
 
     if (this.bayId) {
@@ -274,10 +270,12 @@ export class BayMasterFormComponent implements OnInit {
         hub: { select: { id: true, branchCode: true, branchName: true } },
         branch: { select: { id: true, branchCode: true, branchName: true } },
         bayType: { select: { id: true, codeValue: true } },
+        type: { select: { id: true, codeValue: true } },
         status: { select: { id: true, codeValue: true } },
         tempRange: { select: { id: true, codeValue: true } },
-        assignedDocks: true,
-        restrictions: true,
+        restriction: { select: { id: true, codeValue: true } },
+        BayMasterDetail: true,
+        bayMasterDetail: true,
         racks: true,
       },
     };
@@ -300,66 +298,83 @@ export class BayMasterFormComponent implements OnInit {
   private patchForm(data: any): void {
     if (!data || Object.keys(data).length === 0) return;
 
-    const hubId = data.hubId || data.branchId || data.hub?.id || data.branch?.id || null;
-    const bayType = data.bayTypeId || data.bayType?.id || null;
-    const statusId = data.statusId || data.status?.id || null;
+    const branchId = data.branchId || data.hubId || data.branch?.id || data.hub?.id || null;
+    const typeId = data.typeId || data.bayTypeId || data.type?.id || data.bayType?.id || null;
+    const restrictionId =
+      data.restrictionId ||
+      data.restriction?.id ||
+      (Array.isArray(data.restrictions) ? (data.restrictions[0]?.id || data.restrictions[0]) : null) ||
+      null;
     const tempRangeId = data.tempRangeId || data.tempRange?.id || null;
 
-    const assignedDocks: string[] = Array.isArray(data.assignedDocks)
-      ? data.assignedDocks.map((d: any) => d?.id || d).filter(Boolean)
-      : [];
-
-    const restrictions: string[] = Array.isArray(data.restrictions)
-      ? data.restrictions.map((r: any) => r?.id || r).filter(Boolean)
-      : [];
-
-    const branchObj = data.hub || data.branch;
+    const branchObj = data.branch || data.hub;
     if (branchObj) {
       this.selectedHubOption = {
-        id: hubId,
-        nameCode: branchObj.nameCode || branchObj.branchCode || branchObj.branchName || hubId,
+        id: branchId,
+        nameCode: branchObj.nameCode || branchObj.branchCode || branchObj.branchName || branchId,
       };
-    }
-    if (data.bayType) {
-      this.selectedBayTypeOption = { id: bayType, codeValue: data.bayType.codeValue };
-    }
-    if (data.status) {
-      this.selectedStatusOption = { id: statusId, codeValue: data.status.codeValue };
-    }
-    if (data.tempRange) {
-      this.selectedTempRangeOption = { id: tempRangeId, codeValue: data.tempRange.codeValue };
-    }
-    if (Array.isArray(data.assignedDocks)) {
-      this.selectedAssignedDocksOptions = data.assignedDocks;
-    }
-    if (Array.isArray(data.restrictions)) {
-      this.selectedRestrictionsOptions = data.restrictions;
+    } else if (branchId) {
+      this.selectedHubOption = { id: branchId, nameCode: branchId };
     }
 
-    if (Array.isArray(data.racks) && data.racks.length > 0) {
-      this.racksList = data.racks.map((r: any, idx: number) => ({
-        id: r.id || `rack-${idx + 1}`,
-        rackName: r.rackName || `RACK-${idx + 1}`,
-        seriesType: r.seriesType || (typeof r.rowFrom === 'string' && isNaN(Number(r.rowFrom)) ? 'alpha' : 'numeric'),
-        rowFrom: r.rowFrom ?? 'A',
-        rowTo: r.rowTo ?? 'E',
-        columnFrom: Number(r.columnFrom) || 1,
-        columnTo: Number(r.columnTo) || 10,
-        heightFrom: Number(r.heightFrom) || 1,
-        heightTo: Number(r.heightTo) || 3,
-        isAssigned: r.isAssigned !== undefined ? !!r.isAssigned : true,
-      }));
+    const typeObj = data.type || data.bayType;
+    if (typeObj) {
+      this.selectedBayTypeOption = { id: typeId, codeValue: typeObj.codeValue || typeId };
+    } else if (typeId) {
+      this.selectedBayTypeOption = { id: typeId, codeValue: typeId };
+    }
+
+    const restrictionObj = data.restriction;
+    if (restrictionObj) {
+      this.selectedRestrictionOption = { id: restrictionId, codeValue: restrictionObj.codeValue || restrictionId };
+    } else if (Array.isArray(data.restrictions) && data.restrictions.length > 0) {
+      const first = data.restrictions[0];
+      this.selectedRestrictionOption = typeof first === 'object' ? first : { id: first, codeValue: first };
+    } else if (restrictionId) {
+      this.selectedRestrictionOption = { id: restrictionId, codeValue: restrictionId };
+    }
+
+    if (data.tempRange) {
+      this.selectedTempRangeOption = { id: tempRangeId, codeValue: data.tempRange.codeValue || tempRangeId };
+    } else if (tempRangeId) {
+      this.selectedTempRangeOption = { id: tempRangeId, codeValue: tempRangeId };
+    }
+
+    const statusVal = typeof data.status === 'string'
+      ? data.status
+      : (data.status?.codeValue || 'Active');
+    this.selectedStatusOption = { id: statusVal, codeValue: statusVal };
+
+    const detailList = data.BayMasterDetail || data.bayMasterDetail || data.racks || [];
+    if (Array.isArray(detailList) && detailList.length > 0) {
+      this.racksList = detailList.map((r: any, idx: number) => {
+        const rowFrom = r.rowFrom !== undefined && r.rowFrom !== null ? String(r.rowFrom) : 'A';
+        const rowTo = r.rowTo !== undefined && r.rowTo !== null ? String(r.rowTo) : 'A';
+        const seriesType = r.seriesType || (isNaN(Number(rowFrom)) ? 'alpha' : 'numeric');
+        return {
+          id: r.id || `rack-${idx + 1}`,
+          rackName: r.bayCode || r.rackName || `BAY-${idx + 1}`,
+          seriesType,
+          rowFrom,
+          rowTo,
+          columnFrom: Number(r.columnFrom) || 1,
+          columnTo: Number(r.columnTo) || 1,
+          heightFrom: Number(r.heightFrom) || 1,
+          heightTo: Number(r.heightTo) || 1,
+          isAssigned: r.isAssigned !== undefined ? !!r.isAssigned : true,
+        };
+      });
+      this.activeRackIndex = 0;
     }
 
     this.bayForm.patchValue(
       {
-        bayId: data.bayId || data.bayCode || '',
-        hubId,
-        bayType,
-        assignedDocks,
-        restrictions,
+        bayId: data.bayCode || data.bayId || data.id || '',
+        branchId,
+        typeId,
+        restrictionId,
         tempRangeId,
-        statusId,
+        status: statusVal,
       },
       { emitEvent: false }
     );
@@ -367,6 +382,15 @@ export class BayMasterFormComponent implements OnInit {
     if (this.isReadOnly) {
       this.bayForm.disable({ emitEvent: false });
     }
+  }
+
+  // Rack Capacity Helper
+  getRackCapacity(rack: RackConfig): number {
+    if (!rack) return 0;
+    const rows = this.generateRows(rack.seriesType, rack.rowFrom, rack.rowTo).length;
+    const cols = this.generateColumns(rack.columnFrom, rack.columnTo).length;
+    const heights = this.generateHeights(rack.heightFrom, rack.heightTo).length;
+    return rows * cols * heights;
   }
 
   // Active Rack Getters & Dimension Helpers
@@ -680,26 +704,43 @@ export class BayMasterFormComponent implements OnInit {
       return;
     }
 
+    const assignedRacks = this.racksList.filter((r) => r.isAssigned !== false);
+    if (!this.racksList.length || !assignedRacks.length) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.atLeastOneRackRequired', 'Please add and assign at least one rack configuration before saving.')
+      );
+      return;
+    }
+
     const raw = this.bayForm.getRawValue();
+
+    const bayMasterDetail = assignedRacks.map((r) => {
+      const rowCount = this.generateRows(r.seriesType, r.rowFrom, r.rowTo).length || 1;
+      const colCount = this.generateColumns(r.columnFrom, r.columnTo).length || 1;
+      const heightCount = this.generateHeights(r.heightFrom, r.heightTo).length || 1;
+      const totalSlots = rowCount * colCount * heightCount;
+
+      return {
+        bayCode: r.rackName || '',
+        rowFrom: String(r.rowFrom ?? ''),
+        rowTo: String(r.rowTo ?? ''),
+        columnFrom: String(r.columnFrom ?? ''),
+        columnTo: String(r.columnTo ?? ''),
+        heightFrom: String(r.heightFrom ?? ''),
+        heightTo: String(r.heightTo ?? ''),
+        totalSlots: String(totalSlots),
+      };
+    });
+
+    const statusValue = this.selectedStatusOption?.codeValue || (typeof raw.status === 'string' ? raw.status : 'Active');
+
     const payload: any = {
-      hubId: raw.hubId,
-      branchId: raw.hubId, // Hub is Branch
-      bayTypeId: raw.bayType,
-      assignedDocks: raw.assignedDocks ?? [],
-      restrictions: raw.restrictions ?? [],
-      tempRangeId: raw.tempRangeId ?? null,
-      statusId: raw.statusId,
-      racks: this.racksList.map((r) => ({
-        rackName: r.rackName,
-        seriesType: r.seriesType,
-        rowFrom: r.rowFrom,
-        rowTo: r.rowTo,
-        columnFrom: r.columnFrom,
-        columnTo: r.columnTo,
-        heightFrom: r.heightFrom,
-        heightTo: r.heightTo,
-        isAssigned: r.isAssigned,
-      })),
+      branchId: raw.branchId,
+      typeId: raw.typeId,
+      restrictionId: raw.restrictionId || null,
+      tempRangeId: raw.tempRangeId || null,
+      status: statusValue,
+      BayMasterDetail: bayMasterDetail,
     };
 
     this.submitting = true;
@@ -724,7 +765,7 @@ export class BayMasterFormComponent implements OnInit {
         this.cdr.markForCheck();
         this.utilityService.showError(
           err?.error?.message ||
-            this.t('errorMessages.saveFailed', 'Failed to save bay. Please try again.')
+          this.t('errorMessages.saveFailed', 'Failed to save bay. Please try again.')
         );
       },
     });

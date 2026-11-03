@@ -1,55 +1,47 @@
-.job-form-sticky-actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 100;
-  background: #F1F5F9;
-  /* Light background for contrast */
-  padding: 0rem;
-  /* Add left and right padding */
-
-  button,
-  p-button {
-    margin-left: 0.25rem;
-    margin-right: 0.25rem;
-  }
-}
-
+.form-grid,
 .form-group {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem 0.9rem;
+  margin-bottom: 1.25rem;
   width: 100%;
+
+  @media (min-width: 1440px) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.7rem 1.05rem;
+  }
+
+  @media (max-width: 991px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem 0.8rem;
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 0.7rem;
+  }
+
+  @media (max-width: 440px) {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
 }
 
 .form-field {
   display: flex;
   flex-direction: column;
+  gap: 3.5px;
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-}
-
-.p-dropdown, .form-field input {
-  min-width: 0;
-  max-width: 100%;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.form-group label {
-  font-weight: 500;
-  min-width: 0;
-  align-self: flex-start;
-  margin-bottom: 0.5rem;
 }
 
 /* Equipment Details Section - Full Width Below Grid */
 .equipment-details-section {
   width: 100%;
-  margin-top: 2rem;
+  margin-top: 1.5rem;
   margin-bottom: 1.5rem;
-  grid-column: 1 / -1; /* Spans all columns if accidentally placed in grid */
+  grid-column: 1 / -1;
 }
 
 /* Custom Scrollbar Styling */
@@ -100,15 +92,6 @@
 }
 
 @media (max-width: 900px) {
-  .form-group {
-    grid-template-columns: 1fr;
-    gap: 0.5rem;
-  }
-  
-  .form-field {
-    width: 100%;
-  }
-
   .equipment-details-section {
     margin-top: 1.5rem;
   }
@@ -121,11 +104,4 @@
   .equipment-details-section input[type="text"] {
     min-width: 120px;
   }
-}
-
-/* Error text styling */
-.error-text {
-  color: #ef4444;
-  font-size: 0.875rem;
-  margin-top: 0.25rem;
 }

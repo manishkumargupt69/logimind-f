@@ -80,13 +80,14 @@ export interface InvoiceItem {
 export interface CheckPrePrintedPayload {
   customerId: string;
   date: string;
-  docType: string;
 }
 
 export interface CheckPrePrintedResponse {
   status: string;
   data: {
-    prePrinted: boolean;
+    cn?: boolean;
+    ghu?: boolean;
+    prePrinted?: boolean;
   };
 }
 
