@@ -115,8 +115,8 @@ export class MasterDataService {
   getConsignorConsignees(searchParams?: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}/${CONSIGNOR_CONSIGNEE_ENDPOINTS.GET_ALL}`, searchParams || {});
   }
-  confirmCn(id: string): Observable<any> {
-    return this.http.put<any>(`${environment.baseUrls.api}${GN.CONFIRM}/${id}`, {});
+  confirmCn(id: string, payload: any = {}): Observable<any> {
+    return this.http.put<any>(`${environment.baseUrls.api}${GN.CONFIRM}/${id}`, payload);
   }
 
 
