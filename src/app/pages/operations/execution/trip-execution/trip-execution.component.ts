@@ -213,7 +213,7 @@ export class TripExecutionComponent implements OnInit {
   rowData: any[] = [];
   totalItems = 0;
   lastPayload: any = {
-    page: 1, limit: 25, search: '', sortBy: '', sortOrder: '',
+    page: 1, limit: 25, search: '', sortBy: 'tripNumber', sortOrder: 'desc',
   };
 
   // ─── Module / Component ───────────────────────────────────────────────────────

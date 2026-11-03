@@ -172,7 +172,7 @@ export class TripComponent implements OnInit, OnDestroy {
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = {
-    page: 1, limit: 25, search: '', sortBy: 'tripNumber', sortOrder: 'asc',
+    page: 1, limit: 25, search: '', sortBy: 'tripNumber', sortOrder: 'desc',
   };
 
   // ─── Toolbar Permissions ──────────────────────────────────────────────────────
