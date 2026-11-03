@@ -23,6 +23,7 @@ export const CN_MANAGEMENT_FORM_VISIBILITY_CONFIG: FieldVisibilityConfig[] = [
   // Step 1: Basic Info
   { key: 'gcDate', visible: true },
   { key: 'gcTypeId', visible: true },
+  { key: 'gcNumber', visible: true },
   { key: 'customerId', visible: true },
   { key: 'transportServiceTypeId', visible: true },
  {

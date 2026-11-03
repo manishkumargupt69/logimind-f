@@ -4,34 +4,6 @@
     <!-- ───────────── Main Form Card ───────────── -->
     <div class="card w-full mt-1.5 p-4 bay-form__card">
 
-      <!-- Header & Navigation -->
-      <div class="flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-        <div class="flex align-items-center gap-2">
-          <button
-            pButton
-            type="button"
-            icon="pi pi-arrow-left"
-            class="p-button-text p-button-secondary p-button-sm"
-            [title]="t('buttons.back', 'Back')"
-            (click)="navigateBack()"
-          ></button>
-          <div>
-            <h2 class="text-xl font-bold m-0 text-900">
-              <ng-container *ngIf="isReadOnly">{{ t('tabs.viewBayMaster', 'View Bay') }}</ng-container>
-              <ng-container *ngIf="!isReadOnly && addEditType === 'Save'">{{ t('tabs.addBayMaster', 'Create Bay') }}</ng-container>
-              <ng-container *ngIf="!isReadOnly && addEditType === 'Update'">{{ t('tabs.editBayMaster', 'Edit Bay') }}</ng-container>
-            </h2>
-            <span class="text-xs text-500">{{ t('bay.subtitle', 'Configure bay attributes, branch assignment, docks, and rack layout') }}</span>
-          </div>
-        </div>
-
-        <div class="flex align-items-center gap-2" *ngIf="bayForm.get('bayId')?.value">
-          <span class="text-xs font-semibold px-2.5 py-1 bg-blue-50 text-blue-700 border-round">
-            {{ t('label.bayId', 'Bay ID') }}: {{ bayForm.get('bayId')?.value }}
-          </span>
-        </div>
-      </div>
-
       <!-- Loading overlay -->
       <div *ngIf="loadingDetail" class="bay-form__loading">
         <i class="pi pi-spin pi-spinner" style="font-size: 1.5rem"></i>
@@ -64,12 +36,12 @@
 
         <!-- Branch (Hub) -->
         <div class="form-field">
-          <label class="form-label" for="hubId">
+          <label class="form-label" for="branchId">
             {{ t('label.branchHub', 'Branch (Hub)') }}
             <span class="text-red-500">*</span>
           </label>
           <app-lazy-dropdown
-            formControlName="hubId"
+            formControlName="branchId"
             [endpoint]="endpoints.hub"
             [payload]="hubPayload"
             [responseTransform]="branchResponseTransform"
@@ -81,19 +53,19 @@
             [readonly]="isReadOnly"
             class="w-full"
           ></app-lazy-dropdown>
-          <div *ngIf="hasError('hubId', 'required')" class="form-error">
+          <div *ngIf="hasError('branchId', 'required')" class="form-error">
             {{ t('errorMessages.branchHubRequired', 'Branch (Hub) is required.') }}
           </div>
         </div>
 
         <!-- Bay Type -->
         <div class="form-field">
-          <label class="form-label" for="bayType">
+          <label class="form-label" for="typeId">
             {{ t('label.bayType', 'Bay Type') }}
             <span class="text-red-500">*</span>
           </label>
           <app-lazy-dropdown
-            formControlName="bayType"
+            formControlName="typeId"
             [endpoint]="endpoints.bayType"
             [payload]="bayTypePayload"
             optionLabel="codeValue"
@@ -104,22 +76,22 @@
             [readonly]="isReadOnly"
             class="w-full"
           ></app-lazy-dropdown>
-          <div *ngIf="hasError('bayType', 'required')" class="form-error">
+          <div *ngIf="hasError('typeId', 'required')" class="form-error">
             {{ t('errorMessages.bayTypeRequired', 'Please select a bay type.') }}
           </div>
         </div>
 
         <!-- Status (Read-Only) -->
         <div class="form-field">
-          <label class="form-label" for="statusId">
+          <label class="form-label" for="status">
             {{ t('label.status', 'Status') }}
           </label>
           <app-lazy-dropdown
-            formControlName="statusId"
+            formControlName="status"
             [endpoint]="endpoints.status"
             [payload]="statusPayload"
             optionLabel="codeValue"
-            optionValue="id"
+            optionValue="codeValue"
             labelField="codeValue"
             [placeholder]="t('placeholder.selectStatus', 'Select Status')"
             [selectedOptionData]="selectedStatusOption"
@@ -130,63 +102,41 @@
 
       </div>
 
-      <!-- ════════ Section 2: Dock, Restrictions & Temperature ════════ -->
+      <!-- ════════ Section 2: Restrictions & Temperature ════════ -->
       <p-divider></p-divider>
       <div class="section-header">
         <span class="section-title">
           <i class="pi pi-sliders-h mr-1 text-primary"></i>
-          {{ t('group.dockAndSpecs', 'Dock, Restrictions & Temperature') }}
+          {{ t('group.dockAndSpecs', 'Restrictions & Temperature') }}
         </span>
       </div>
 
       <div class="form-grid">
 
-        <!-- Assigned Dock (OPTIONAL) -->
+        <!-- Restrictions -->
         <div class="form-field">
           <div class="flex align-items-center justify-content-between">
-            <label class="form-label" for="assignedDocks">
-              {{ t('label.assignedDock', 'Assigned Dock') }}
-            </label>
-            <span class="text-xs text-400 font-normal">({{ t('common.optional', 'Optional') }})</span>
-          </div>
-          <app-lazy-multiselect-dropdown
-            formControlName="assignedDocks"
-            [endpoint]="endpoints.assignedDock"
-            [payload]="assignedDockPayload"
-            optionLabel="branchCode"
-            optionValue="id"
-            labelField="branchCode"
-            [placeholder]="t('placeholder.selectAssignedDock', 'Select Assigned Docks')"
-            [selectedOptionsData]="selectedAssignedDocksOptions"
-            [readonly]="isReadOnly"
-            class="w-full"
-          ></app-lazy-multiselect-dropdown>
-        </div>
-
-        <!-- Restrictions (Multi-select from Quick Code) -->
-        <div class="form-field">
-          <div class="flex align-items-center justify-content-between">
-            <label class="form-label" for="restrictions">
+            <label class="form-label" for="restrictionId">
               {{ t('label.restrictions', 'Restrictions') }}
             </label>
             <span class="text-xs text-400 font-normal">({{ t('common.optional', 'Optional') }})</span>
           </div>
-          <app-lazy-multiselect-dropdown
-            formControlName="restrictions"
+          <app-lazy-dropdown
+            formControlName="restrictionId"
             [endpoint]="endpoints.restrictions"
             [payload]="restrictionsPayload"
             optionLabel="codeValue"
             optionValue="id"
             labelField="codeValue"
             [placeholder]="t('placeholder.selectRestrictions', 'Select Restrictions')"
-            [selectedOptionsData]="selectedRestrictionsOptions"
+            [selectedOptionData]="selectedRestrictionOption"
             [readonly]="isReadOnly"
             class="w-full"
-          ></app-lazy-multiselect-dropdown>
+          ></app-lazy-dropdown>
         </div>
 
-        <!-- Temperature Range (Single key tempRangeId from Quick Code) -->
-        <div class="form-field col-span-12 md:col-span-6">
+        <!-- Temperature Range -->
+        <div class="form-field">
           <div class="flex align-items-center justify-content-between">
             <label class="form-label" for="tempRangeId">
               {{ t('label.tempRange', 'Temperature Range') }}
@@ -292,7 +242,7 @@
               </td>
               <td>
                 <span class="font-semibold text-900">
-                  {{ activeRows.length * activeColumns.length * activeHeights.length }} {{ t('racks.slots', 'slots') }}
+                  {{ getRackCapacity(rack) }} {{ t('racks.slots', 'slots') }}
                 </span>
               </td>
               <td>
