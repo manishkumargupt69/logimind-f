@@ -53,6 +53,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   @Input() bookingJobs: any[] = [];
   @Input() isConfirmed: boolean = false;
   @Input() targetBookingId: string | null = null;
+  @Input() isReadOnly: boolean = false;
   @Output() navigateToStep = new EventEmitter<number>();
   @Output() bookingJobsChange = new EventEmitter<any[]>();
   @Output() refreshJobDetails = new EventEmitter<void>();
@@ -73,6 +74,10 @@ readonly t = this.translationService.translate.bind(this.translationService);
   initialStatusesByIndex: string[] = [];
 
   ngOnInit(): void {
+    if (this.isReadOnly) {
+      this.bookingJobsTable = this.bookingJobs.length > 0 ? this.bookingJobs : [];
+      return;
+    }
     this.bookingJobsTable = this.bookingJobs.length > 0 ? this.bookingJobs : [];
     this.captureInitialStatuses();
     this.loadGeoTypeOptions();
@@ -89,6 +94,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   canShuffleJob(row: any): boolean {
+    if (this.isReadOnly) return false;
     if (!row || !row.status) return true;
     const status = (row.status || '').toString().trim();
     return status === 'Due' || status === 'Not_Due';
@@ -123,6 +129,12 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (this.isReadOnly) {
+      if (changes['bookingJobs']) {
+        this.bookingJobsTable = this.bookingJobs.length > 0 ? this.bookingJobs : [];
+      }
+      return;
+    }
     if (changes['bookingJobs']) {
       this.bookingJobsTable = this.bookingJobs.length > 0 ? this.bookingJobs : [];
       if (changes['bookingJobs'].firstChange || !this.initialStatusesByIndex.length) {
@@ -528,6 +540,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   get dynamicActionsColWidth(): string {
+    if (this.isReadOnly) {
+      return this.hasAnyRowTasks ? '5.5rem' : '0rem';
+    }
     return this.hasAnyRowTasks ? '12rem' : '5.5rem';
   }
 

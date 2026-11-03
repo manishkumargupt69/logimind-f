@@ -266,7 +266,8 @@ export const GN = {
     UPDATE: `gc/update-gc`,
     DELETE: `gc/delete-gc`,
     GET_DETAIL: `gc/details-gc`,
-    CONFIRM: `gc/confirm`
+    CONFIRM: `gc/confirm`,
+    CHECK_PRE_PRINTED: `gc/check-pre-printed`
 
 };
 export const DYNAMIC_FORM_CONFIG_ENDPOINTS = {
@@ -552,6 +553,7 @@ export const BOOKING_ENDPOINTS = {
     UPDATE_BOOKING_JOBS: 'bookingJob/update-sequence',
     DELETE_BOOKING_JOBS: 'bookingJob/delete-job',
     ADD_BOOKING_JOBS: 'bookingJob/add-bookingJob',
+    CHECK_PRE_PRINTED: 'gc/check-pre-printed',
 };
 export const PACKING_MATERIAL_ISSUE_ENDPOINTS = {
     ADD: 'packingMaterialIssueagainstjob/add-packing-material-issue',
@@ -1515,4 +1517,12 @@ export const STANDARD_API = {
     GET_ALL: 'standardApi/search-standardApiTemp',
     GET_DETAIL: 'standardApi/details-standardApiTemp',
     UPDATE: 'standardApi/resubmit-standardApiTemp'
+}
+
+export const BAY_MASTER_ENDPOINT = {
+    GET_ALL: 'bayMaster/search-bayMaster',
+    ADD: 'bayMaster/add-bayMaster',
+    UPDATE: 'bayMaster/update-bayMaster',
+    DELETE: 'bayMaster/delete-bayMaster',
+    GET_DETAIL: 'bayMaster/details-bayMaster'
 }

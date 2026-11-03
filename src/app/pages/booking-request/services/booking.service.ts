@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environment/environment';
-import { BOOKING_ENDPOINTS, PACKING_MATERIAL_ISSUE_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '../../../apiEndPoint';
+import { BOOKING_ENDPOINTS, GN, PACKING_MATERIAL_ISSUE_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '../../../apiEndPoint';
 import { ApiClientService } from '../../../core/api/api-client.service';
 
 export interface BookingRequest {
@@ -77,6 +77,20 @@ export interface InvoiceItem {
   expiryDate: string;
 }
 
+export interface CheckPrePrintedPayload {
+  customerId: string;
+  date: string;
+}
+
+export interface CheckPrePrintedResponse {
+  status: string;
+  data: {
+    cn?: boolean;
+    ghu?: boolean;
+    prePrinted?: boolean;
+  };
+}
+
 export interface BookingResponse {
   [x: string]: any;
   success: boolean;
@@ -92,6 +106,10 @@ export class BookingService {
   private apiClient = inject(ApiClientService);
 
   constructor(private http: HttpClient) { }
+
+  checkPrePrinted(payload: CheckPrePrintedPayload): Observable<CheckPrePrintedResponse> {
+    return this.apiClient.post<CheckPrePrintedResponse>(GN.CHECK_PRE_PRINTED, payload);
+  }
 
   // Create new booking
 createBooking(bookingData: FormData): Observable<BookingResponse> {
@@ -143,6 +161,11 @@ completeBookingTaskAction(actionId: string, payload:any): Observable<BookingResp
   return this.http.put<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.ACTION_COMPLETE}/${actionId}`, payload || {});
 }
 
+
+  // Get booking details with payload
+  getBookingDetailsWithPayload(id: string, payload: any): Observable<BookingResponse> {
+    return this.apiClient.post<BookingResponse>(`${BOOKING_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+  }
 
   // Get booking by ID
   getBookingById(id: string,payload:any): Observable<BookingResponse> {

@@ -639,6 +639,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   }
 
   openReviewForSave(): void {
+    this.ensureChargeLabelsResolved();
     if (this.hasUnsavedRowEdit()) {
       this.confirmationService.confirm({
         message: this.t('dialogs.unsavedRowDataNavigateAway', 'Row data is not saved. Do you want to navigate away?'),
@@ -660,6 +661,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   }
 
   openReviewForSubmit(): void {
+    this.ensureChargeLabelsResolved();
     if (this.hasUnsavedRowEdit()) {
       this.confirmationService.confirm({
         message: this.t('dialogs.unsavedRowDataNavigateAway', 'Row data is not saved. Do you want to navigate away?'),
@@ -1003,7 +1005,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   // Service Jobs properties
   serviceJobsData: any[] = [];
 
-  prePrinted: boolean = false;
+  cnPrePrinted: boolean = false;
+  ghuPrePrinted: boolean = false;
+  get prePrinted(): boolean {
+    return this.ghuPrePrinted;
+  }
+  set prePrinted(val: boolean) {
+    this.ghuPrePrinted = val;
+  }
+  private lastPrePrintedCheckKey: string | null = null;
+  private chargeTypeNameMap = new Map<string, string>();
+  private pendingChargeTypeLookups = new Set<string>();
 
   showGhuLabelsDialog = false;
   currentLabelSerials: string[] = [];
@@ -1911,7 +1923,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   }
 
   saveGhuLabels(event: { serials: string[], prePrinted: boolean }) {
-    if (!this.prePrinted) {
+    if (!this.ghuPrePrinted) {
       this.showGhuLabelsDialog = false;
       return;
     }
@@ -2182,6 +2194,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   }
 
   isFieldVisible(fieldKey: string): boolean {
+    if (fieldKey === 'gcNumber' && (this.fromPage !== 'CN' || !this.cnPrePrinted)) {
+      return false;
+    }
 
     // Check API-driven field configs
     const apiFieldConfigs = this.formConfigs.filter(
@@ -2770,6 +2785,23 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     if (this.selectedData?.id) {
       this.isEditMode = true;
       this.bookingId = this.selectedData.id;
+      if (typeof this.selectedData?.cnPrePrinted === 'boolean') {
+        this.cnPrePrinted = this.selectedData.cnPrePrinted;
+      } else if (typeof this.selectedData?.cn === 'boolean') {
+        this.cnPrePrinted = this.selectedData.cn;
+      } else if (typeof this.selectedData?.prePrinted === 'boolean') {
+        this.cnPrePrinted = this.selectedData.prePrinted;
+      }
+      if (typeof this.selectedData?.ghuPrePrinted === 'boolean') {
+        this.ghuPrePrinted = this.selectedData.ghuPrePrinted;
+      } else if (typeof this.selectedData?.ghu === 'boolean') {
+        this.ghuPrePrinted = this.selectedData.ghu;
+      } else if (typeof this.selectedData?.prePrinted === 'boolean') {
+        this.ghuPrePrinted = this.selectedData.prePrinted;
+      }
+      if (this.selectedData?.gcNumber) {
+        this.currentGcNumber = this.selectedData.gcNumber;
+      }
     }
 
     if (this.prefillBookingRequest?.id) {
@@ -2817,6 +2849,20 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       this.getRDDMinDate(edd);
       if (edd) {
         this.bookingForm.get('rdd')?.setValue(edd, { emitEvent: false });
+      }
+    });
+
+    this.bookingForm.get('brDateTime')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
+      const custId = this.bookingForm.get('customerId')?.value;
+      if (custId && val && this.fromPage === 'BR') {
+        this.fetchPrePrintedStatus(custId, val);
+      }
+    });
+
+    this.bookingForm.get('gcDate')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
+      const custId = this.bookingForm.get('customerId')?.value;
+      if (custId && val && this.fromPage === 'CN') {
+        this.fetchPrePrintedStatus(custId, val);
       }
     });
 
@@ -2886,7 +2932,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     if (!idToLoad) return;
     let payload: any = {
       include: {
-        Charge: { include: { includingCharge: { include: { chargeType: { select: { nameCode: true, id: true } } } } } },
+        Charge: { include: { chargeType: { select: { nameCode: true, itemName: true, name: true, id: true } }, includingCharge: { include: { chargeType: { select: { nameCode: true, id: true } } } } } },
         instructions: true,
         shipmentDetails: {
           select: {
@@ -3057,7 +3103,28 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         this.transportServiceNetwork.id = mockBookingData?.serviceNetworkId || null;
         this.consignorId = consignorId || null;
         this.consigneeId = consigneeId || null;
-        this.prePrinted = mockBookingData?.customer?.prePrinted ?? mockBookingData?.prePrinted ?? false;
+        const customerObj = mockBookingData?.customer || mockBookingData?.booking?.customer;
+        this.cnPrePrinted =
+          customerObj?.cnPrePrinted ??
+          customerObj?.cn ??
+          mockBookingData?.cnPrePrinted ??
+          mockBookingData?.cn ??
+          customerObj?.prePrinted ??
+          mockBookingData?.prePrinted ??
+          false;
+        this.ghuPrePrinted =
+          customerObj?.ghuPrePrinted ??
+          customerObj?.ghu ??
+          mockBookingData?.ghuPrePrinted ??
+          mockBookingData?.ghu ??
+          customerObj?.prePrinted ??
+          mockBookingData?.prePrinted ??
+          false;
+        const editCustomerId = customerId || mockBookingData?.customer?.id;
+        const editDate = mockBookingData?.gcDate || mockBookingData?.brDateTime || (this.fromPage === 'BR' ? this.bookingForm.get('brDateTime')?.value : this.bookingForm.get('gcDate')?.value);
+        if (editCustomerId && editDate) {
+          this.fetchPrePrintedStatus(editCustomerId, editDate, true);
+        }
 
         // mockBookingData?.bookingJobs?.sort((a: any, b: any) => (a?.sequence || 0) - (b?.sequence || 0));
 
@@ -3273,8 +3340,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
             }
           }
         });
+        const existingGcNumber =
+          mockBookingData?.gcNumber ||
+          (Array.isArray(mockBookingData?.gcs) && mockBookingData.gcs.length > 0 ? mockBookingData.gcs[0]?.gcNumber : '') ||
+          mockBookingData?.gc?.gcNumber ||
+          this.currentGcNumber;
+        if (existingGcNumber) {
+          patchedFields['gcNumber'] = existingGcNumber;
+        }
         // Patch all other fields first
         this.bookingForm.patchValue(patchedFields);
+        if (existingGcNumber) {
+          this.bookingForm.get('gcNumber')?.setValue(existingGcNumber, { emitEvent: false });
+        }
         // Ensure selectedBookingService is set after patching form
         if (patchedFields['BookingService'] && Array.isArray(patchedFields['BookingService'])) {
           // this.selectedBookingService = this.BookingServiceOptions.filter(opt => patchedFields['BookingService'].includes(opt.value));
@@ -3324,7 +3402,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
             chargeTypeId: [item.chargeTypeId],
             isAutoPopulated: [item.isAutoPopulated || false],
             chargeRate: [item.chargeRate],
-            chargeName: [item.chargeName],
+            chargeName: [item.chargeName || item?.chargeType?.nameCode || item?.chargeType?.itemName || item?.chargeType?.name || ''],
             chargeable: [item.chargeable],
             rateBasisCode: [item.rateBasisCode],
             rateBasisName: [item.rateBasisCode],
@@ -3662,6 +3740,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         bookingRequestId: [''], // CN add-only: selected booking to prefill from
         gcTypeId: [null, this.fromPage === 'CN' ? Validators.required : []], // CN Type for CN page
         gcDate: [new Date(), this.fromPage === 'CN' ? Validators.required : []],// for CN page
+        gcNumber: [''],
         customerPRRef: [''], // Should be Unique for same customer
         brDateTime: [new Date(), this.fromPage === 'BR' ? Validators.required : []], // Default System Date
         loadWeightUom: ['KG'],
@@ -3755,6 +3834,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
     // Ensure the selected value is persisted (prefill logic may patch the form)
     this.bookingForm.patchValue({ bookingRequestId }, { emitEvent: false });
+    if (this.prefillBookingRequest?.gcNumber) {
+      this.currentGcNumber = this.prefillBookingRequest.gcNumber;
+      this.bookingForm.patchValue({ gcNumber: this.prefillBookingRequest.gcNumber }, { emitEvent: false });
+    }
     this.prefillCnFromBookingRequest(bookingRequestId);
   }
 
@@ -4798,8 +4881,134 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     return this.bookingServiceLabelMap().get(String(value)) ?? this.getLabelFromOptions(value, this.BookingServiceOptions());
   }
 
-  getChargeTypeLabel(chargeTypeId: string): string {
-    return this.chargeTypeLabelMap().get(String(chargeTypeId)) ?? this.getLabelFromOptions(chargeTypeId, this.chargeTypeOptions());
+  isUuid(value: any): boolean {
+    return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.trim());
+  }
+
+  getChargeTypeLabel(chargeOrId: any): string {
+    if (!chargeOrId) return '';
+    let chargeTypeId = '';
+    let directName = '';
+
+    if (typeof chargeOrId === 'object') {
+      if (typeof chargeOrId.get === 'function') {
+        directName = chargeOrId.get('chargeName')?.value || '';
+        chargeTypeId = chargeOrId.get('chargeTypeId')?.value || '';
+      } else {
+        directName = chargeOrId.chargeName || chargeOrId.chargeType?.nameCode || chargeOrId.chargeType?.name || '';
+        chargeTypeId = chargeOrId.chargeTypeId || chargeOrId.id || '';
+      }
+    } else {
+      chargeTypeId = String(chargeOrId);
+    }
+
+    if (directName && directName.trim() && !this.isUuid(directName)) {
+      if (chargeTypeId) this.chargeTypeNameMap.set(chargeTypeId, directName.trim());
+      return directName.trim();
+    }
+
+    if (this.chargeTypeNameMap.has(chargeTypeId)) {
+      return this.chargeTypeNameMap.get(chargeTypeId)!;
+    }
+
+    // Try finding in ChargeArray controls
+    const formCharge = this.ChargeArray?.controls?.find(
+      (ctrl: any) => ctrl?.get('chargeTypeId')?.value === chargeTypeId && ctrl?.get('chargeName')?.value && !this.isUuid(ctrl?.get('chargeName')?.value)
+    );
+    if (formCharge) {
+      const name = formCharge.get('chargeName')?.value?.trim();
+      this.chargeTypeNameMap.set(chargeTypeId, name);
+      return name;
+    }
+
+    // Try finding in chargeTypeLabelMap
+    const fromMap = this.chargeTypeLabelMap().get(chargeTypeId);
+    if (fromMap && !this.isUuid(fromMap)) {
+      this.chargeTypeNameMap.set(chargeTypeId, fromMap);
+      return fromMap;
+    }
+
+    // Try finding in contractRateChartList / ntContractRateChartList
+    const fromChart = [...(this.contractRateChartList || []), ...(this.ntContractRateChartList || [])].find(
+      (c: any) => c?.chargeTypeId === chargeTypeId || c?.chargeType?.id === chargeTypeId
+    );
+    const chartName = fromChart?.chargeType?.nameCode || fromChart?.chargeType?.itemName || fromChart?.chargeType?.name || fromChart?.chargeName;
+    if (chartName && !this.isUuid(chartName)) {
+      this.chargeTypeNameMap.set(chargeTypeId, chartName);
+      return chartName;
+    }
+
+    // Try finding in chargeTypeOptions
+    const fromOptions = this.getLabelFromOptions(chargeTypeId, this.chargeTypeOptions());
+    if (fromOptions && fromOptions !== chargeTypeId && !this.isUuid(fromOptions)) {
+      this.chargeTypeNameMap.set(chargeTypeId, fromOptions);
+      return fromOptions;
+    }
+
+    // Try finding in selectedChargeTypeOption
+    if (this.selectedChargeTypeOption && (this.selectedChargeTypeOption.id === chargeTypeId || this.selectedChargeTypeOption.value === chargeTypeId)) {
+      const optLabel = this.selectedChargeTypeOption.nameCode || this.selectedChargeTypeOption.label || this.selectedChargeTypeOption.name;
+      if (optLabel && !this.isUuid(optLabel)) {
+        this.chargeTypeNameMap.set(chargeTypeId, optLabel);
+        return optLabel;
+      }
+    }
+
+    // Trigger async resolution if it's a UUID and missing
+    if (this.isUuid(chargeTypeId)) {
+      this.resolveMissingChargeTypeName(chargeTypeId);
+    }
+
+    return directName || chargeTypeId;
+  }
+
+  resolveMissingChargeTypeName(chargeTypeId: string): void {
+    if (!chargeTypeId || !this.isUuid(chargeTypeId) || this.chargeTypeNameMap.has(chargeTypeId) || this.pendingChargeTypeLookups.has(chargeTypeId)) {
+      return;
+    }
+    this.pendingChargeTypeLookups.add(chargeTypeId);
+    const endpoint = environment.baseUrls.api + this.endpoints.item;
+    const payload = {
+      page: 1,
+      limit: 1,
+      filters: { id: chargeTypeId },
+      select: { id: true, nameCode: true, itemName: true, name: true }
+    };
+    this.commonFunctionService.postApi(endpoint, payload).subscribe({
+      next: (res: any) => {
+        const item = (res?.data?.data || [])[0] || (Array.isArray(res?.data) ? res?.data[0] : null);
+        const name = item?.nameCode || item?.itemName || item?.name;
+        if (name) {
+          this.chargeTypeNameMap.set(chargeTypeId, name);
+          (this.ChargeArray?.controls || []).forEach((ctrl: any) => {
+            if (ctrl.get('chargeTypeId')?.value === chargeTypeId && (!ctrl.get('chargeName')?.value || this.isUuid(ctrl.get('chargeName')?.value))) {
+              ctrl.patchValue({ chargeName: name }, { emitEvent: false });
+            }
+          });
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => {
+        this.pendingChargeTypeLookups.delete(chargeTypeId);
+      }
+    });
+  }
+
+  ensureChargeLabelsResolved(): void {
+    (this.ChargeArray?.controls || []).forEach((ctrl: any) => {
+      const cId = ctrl.get('chargeTypeId')?.value;
+      const cName = ctrl.get('chargeName')?.value;
+      if (cId) {
+        if (!cName || this.isUuid(cName)) {
+          const resolved = this.getChargeTypeLabel(ctrl);
+          if (resolved && !this.isUuid(resolved)) {
+            ctrl.patchValue({ chargeName: resolved }, { emitEvent: false });
+          } else {
+            this.resolveMissingChargeTypeName(cId);
+          }
+        }
+      }
+    });
   }
 
   getArticleTypeLabel(articleId: string): string {
@@ -5254,6 +5463,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       payload.submit = true;
     }
 
+    if (this.fromPage === 'CN' && this.cnPrePrinted) {
+      const enteredGc = formValueWithDates.gcNumber ?? rawForm.gcNumber;
+      if (enteredGc !== null && enteredGc !== undefined && enteredGc !== '') {
+        payload.gcNumber = enteredGc;
+      }
+    } else {
+      delete payload.gcNumber;
+    }
+
     if (this.fromPage === 'CN') {
       delete payload.brStatusId;
       delete payload.customerPRRef;
@@ -5663,6 +5881,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       brDateTime: this.t('label.bookingRequestDate', 'Booking Request Date'),
       gcDate: this.t('label.cnDate', 'CN Date'),
       gcTypeId: this.t('label.cnType', 'CN Type'),
+      gcNumber: this.t('label.cnNumber', 'CN Number'),
       customerId: this.t('label.customer', 'Customer'),
       transportServiceTypeId: this.t('label.transportServiceType', 'Transport Service Type'),
       transportSubService: this.t('label.transportSubService', 'Transport Sub Service'),
@@ -6698,7 +6917,24 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         const includingChargeDetails = Array.isArray(charge.includingChargeDetails) ? charge.includingChargeDetails : [];
         this.editingChargeIndex = -1;
 
-        const chargeName = charge.chargeName || charge.chargeType?.codeValue || '';
+        const matchedRateChart = [...(this.contractRateChartList || []), ...(this.ntContractRateChartList || [])].find(
+          (rc: any) => rc?.chargeTypeId === chargeTypeId || rc?.id === charge?.id || rc?.chargeType?.id === chargeTypeId
+        );
+        const chargeName = charge.chargeName
+          || charge.chargeTypeName
+          || charge.chargeType?.nameCode
+          || charge.chargeType?.itemName
+          || charge.chargeType?.name
+          || charge.chargeType?.codeValue
+          || matchedRateChart?.chargeType?.nameCode
+          || matchedRateChart?.chargeType?.itemName
+          || matchedRateChart?.chargeType?.name
+          || matchedRateChart?.chargeName
+          || this.chargeTypeLabelMap().get(chargeTypeId)
+          || '';
+        if (chargeTypeId && chargeName && !this.isUuid(chargeName)) {
+          this.chargeTypeNameMap.set(chargeTypeId, chargeName);
+        }
         this.selectedChargeTypeOption = { id: chargeTypeId, nameCode: chargeName };
 
         this.tempChargeForm.patchValue({
@@ -7052,6 +7288,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   loadChargeTypeOptions(searchTerm: string = ''): void {
     const endpoint = environment.baseUrls.api + this.endpoints.item;
     const payload: any = {
+      page: 1,
+      limit: 200,
       sortBy: 'nameCode',
       sortOrder: 'asc',
       filters: { 'goodsService': { 'codeValue': 'Services' }, itemType: { codeValue: 'Service' } },
@@ -7467,7 +7705,13 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   // These receive the raw API item object (not the PrimeNG {value} wrapper).
 
   onCustomerOptionSelect(item: any): void {
-    if (!item) return;
+    if (!item) {
+      this.cnPrePrinted = false;
+      this.ghuPrePrinted = false;
+      this.lastPrePrintedCheckKey = null;
+      this.cdr.markForCheck();
+      return;
+    }
     this.bookingForm.controls['consignorId'].reset();
     this.bookingForm.controls['consignorAddress'].reset();
     this.bookingForm.controls['consigneeId'].reset();
@@ -7477,7 +7721,22 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     this.onConsignorChange({ value: null });
     this.onConsigneeChange({ value: null });
     this.selectedCustomerOption = item;
-    this.prePrinted = item?.prePrinted || false;
+    if (typeof item?.cnPrePrinted === 'boolean') {
+      this.cnPrePrinted = item.cnPrePrinted;
+    } else if (typeof item?.cn === 'boolean') {
+      this.cnPrePrinted = item.cn;
+    } else if (typeof item?.prePrinted === 'boolean') {
+      this.cnPrePrinted = item.prePrinted;
+    }
+    if (typeof item?.ghuPrePrinted === 'boolean') {
+      this.ghuPrePrinted = item.ghuPrePrinted;
+    } else if (typeof item?.ghu === 'boolean') {
+      this.ghuPrePrinted = item.ghu;
+    } else if (typeof item?.prePrinted === 'boolean') {
+      this.ghuPrePrinted = item.prePrinted;
+    }
+    const bookingDate = this.fromPage === 'BR' ? this.bookingForm.get('brDateTime')?.value : this.bookingForm.get('gcDate')?.value;
+    this.fetchPrePrintedStatus(item?.id, bookingDate, true);
     if (this.editingShipmentIndex !== null) {
       this.currentLabelSerials = [];
       this.tempShipmentForm?.patchValue({ labelSerials: [] }, { emitEvent: false });
@@ -7489,6 +7748,81 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     else this.customerOptions[idx] = optObj;
     // Run full customer-change side-effects
     this.onCustomerChange({ value: item.id });
+  }
+
+  fetchPrePrintedStatus(customerId?: string | null, dateVal?: any, force: boolean = false): void {
+    const cId = customerId || this.bookingForm?.get('customerId')?.value;
+    if (!cId) {
+      this.cnPrePrinted = false;
+      this.ghuPrePrinted = false;
+      this.lastPrePrintedCheckKey = null;
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const rawDate = dateVal ?? (this.fromPage === 'BR' ? this.bookingForm?.get('brDateTime')?.value : this.bookingForm?.get('gcDate')?.value);
+    const formattedDate = this.formatDateToYMD(rawDate);
+    if (!formattedDate) {
+      return;
+    }
+
+    const checkKey = `${cId}_${formattedDate}`;
+    if (!force && this.lastPrePrintedCheckKey === checkKey) {
+      return;
+    }
+    this.lastPrePrintedCheckKey = checkKey;
+
+    this.bookingService.checkPrePrinted({ customerId: cId, date: formattedDate })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          const data = res?.data;
+          if (data && typeof data === 'object') {
+            if (typeof data.cn === 'boolean') {
+              this.cnPrePrinted = data.cn;
+            } else if (typeof data.cnPrePrinted === 'boolean') {
+              this.cnPrePrinted = data.cnPrePrinted;
+            } else if (typeof data.prePrinted === 'boolean') {
+              this.cnPrePrinted = data.prePrinted;
+            } else {
+              this.cnPrePrinted = false;
+            }
+
+            if (typeof data.ghu === 'boolean') {
+              this.ghuPrePrinted = data.ghu;
+            } else if (typeof data.ghuPrePrinted === 'boolean') {
+              this.ghuPrePrinted = data.ghuPrePrinted;
+            } else if (typeof data.prePrinted === 'boolean') {
+              this.ghuPrePrinted = data.prePrinted;
+            } else {
+              this.ghuPrePrinted = false;
+            }
+          } else if (res && typeof res.prePrinted === 'boolean') {
+            this.cnPrePrinted = res.prePrinted;
+            this.ghuPrePrinted = res.prePrinted;
+          } else {
+            this.cnPrePrinted = false;
+            this.ghuPrePrinted = false;
+          }
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          console.error('Failed to check pre-printed status', err);
+        }
+      });
+  }
+
+  private formatDateToYMD(date: any): string | null {
+    if (!date) return null;
+    if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date.trim())) {
+      return date.trim();
+    }
+    const d = date instanceof Date ? date : new Date(date);
+    if (isNaN(d.getTime())) return null;
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   onGcTypeOptionSelect(item: any): void {

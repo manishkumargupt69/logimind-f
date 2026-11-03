@@ -200,250 +200,259 @@ export class HtmlTooltipComponent {
                     >
                         <i class="pi pi-chevron-left" aria-hidden="true"></i>
                     </button>
-                    <div
-                        #actionsBar
-                        class="master-list-actions-bar"
-                        (scroll)="onActionsScroll()"
-                    >
+                    <div #actionsBar class="master-list-actions-bar" (scroll)="onActionsScroll()">
                         <app-action-toolbar
-                        *ngIf="showActionToolbar"
-                        [showAdd]="showAdd"
-                        [showEdit]="showEdit"
-                        [showDelete]="showDelete"
-                        [showView]="showView"
-                        [showAddLabel]="showAddLabel"
-                        [showEditLabel]="showEditLabel"
-                        [showDeleteLabel]="showDeleteLabel"
-                        [showViewLabel]="showViewLabel"
-                        [enableAdd]="true"
-                        [enableView]="enableView"
-                        [enableDelete]="selectedRow"
-                        [enableCustomize]="!isReadOnlySettings"
-                        [showCustomize]="isOwner"
-                        [showClearFilters]="true"
-                        [enableClearFilters]="true"
-                        [enableEdit]="enableEdit"
-                        [showAddRfq]="showAddRfq"
-                        [enableAddRfq]="enableAddRfq"
-                        (addRfq)="addRfq.emit()"
-                        [showAddPo]="showAddPo"
-                        [enableAddPo]="enableAddPo"
-                        (addPo)="addPo.emit()"
-                        [showAddApproval]="tableKey === 'APPROVAL' ? showAddApproval : false"
-                        [enableAddApproval]="tableKey === 'APPROVAL' ? enableAddApproval : false"
-                        (addApproval)="addApproval.emit()"
-                        [showAddCodeType]="showAddCodeType"
-                        [enableAddCodeType]="showAddCodeType"
-                        [showDispatch]="tableKey === 'PENDING-DISPATCH' || tableKey === 'REPAIR-ORDER'"
-                        [showReceive]="tableKey === 'ISTN-RECEIVE'"
-                        [enableDispatch]="tableKey === 'PENDING-DISPATCH' || tableKey === 'REPAIR-ORDER' ? (tableKey === 'REPAIR-ORDER' ? !!selectedRow : enableDispatch) : !!selectedRow"
-                        [enableReceive]="tableKey === 'ISTN-RECEIVE' ? enableReceive : !!selectedRow"
-                        [showRetry]="tableKey === 'NOTIFICATION'"
-                        [enableRetry]="enableRetry"
-                        (retry)="onRetryClicked()"
-                        (add)="add.emit()"
-                        [showUpsert]="(tableKey === 'SERVICE' || tableKey === 'JOB' || tableKey === 'JOB-MASTER') && showUpsert"
-                        [enableUpsert]="!!selectedRow"
-                        [upsertButtonLabel]="upsertButtonLabel"
-                        [upsertButtonIcon]="upsertButtonIcon"
-                        (upsert)="upsert.emit(selectedRow)"
-                        [button1Show]="
-                            (tableKey === 'BR-EXECUTION-PLAN' ||
-                                tableKey === 'ON-HAND-INVENTORY' ||
-                                tableKey === 'CONSIGNMENT-NOTE' ||
-                                tableKey === 'QUESTIONARY-CONFIG' ||
-                                tableKey === 'TRIP' ||
-                                tableKey === 'PROCESS' ||
-                                tableKey === 'VEHICLE_EVENT' ||
-                                tableKey === 'TRIP' ||
-                                tableKey === 'API-MODULE' ||
-                                tableKey === 'FIXED-ASSET' ||
-                                tableKey === 'CLIENT' ||
-                                tableKey === 'UOM' ||
-                                tableKey === 'AUTO-MAIL' ||
-                                tableKey === 'BULK-UPLOAD' ||
-                                tableKey === 'TRIP-ADVANCE-MASTER' ||
-                                tableKey === 'TRIP-ADVANCE-REQUEST' ||
-                                tableKey === 'ITEM_GROUP' ||
-                                tableKey === 'MATERIAL-AGAINST-JS' ||
-                                tableKey === 'MATERIAL-AGAINST-JS-PENDING' ||
-                                tableKey === 'OEM' ||
-                                tableKey === 'TRIP-BUDGET-ASSIGNMENT' ||
-                                tableKey === 'EMPTY-TRIP' ||
-                                tableKey === 'SUPPORT-TICKET' ||
-                                tableKey === 'BIDDING_LIST' ||
-                                tableKey === 'USER' ||
-                                tableKey === 'STATUS' ||
-                                tableKey === 'QUICK-CODE' ||
-                                tableKey === 'ACCESS-MANAGEMENT' ||
-                                tableKey === 'VENDOR' ||
-                                tableKey === 'CITY' ||
-                                tableKey === 'MODULE' ||
-                                tableKey === 'POSTAL-CODE' ||
-                                tableKey === 'SUBURB' ||
-                                tableKey === 'ITEM-WORK-GROUP' ||
-                                tableKey === 'TRIP-ADVANCE-DISBURSE' ||
-                                tableKey === 'MECHANIC-WORK' ||
-                                tableKey === 'JOBSHEET-WORK-ITEM' ||
-                                tableKey === 'JOBSHEET-WORK-REASSIGN' ||
-                                tableKey === 'VEHICLE' ||
-                                tableKey === 'JOB-SHEET' ||
-                                tableKey === 'TYRE-FLEET-ORDER-BILL' ||
-                                tableKey === 'PM-SCHEDULE-MASTER' ||
-                                tableKey === 'TRIPSHEET' ||
-                                tableKey === 'TYRE' ||
-                                tableKey === 'VOICE-CALL-LOG' ||
-                                tableKey === 'AI-DOCUMENT-TYPE' ||
-                                tableKey === 'WORK-ITEM-SKILL-MAPPING' ||
-                                tableKey === 'ORM' ||
-                                tableKey === 'STANDARD-API-TEMP' ||
-                                tableKey === 'EMPLOYEE' ||
-                                tableKey === 'STATIONARY-UNUSED' ||
-                                tableKey === 'STATIONARY' ||
-                                tableKey === 'BOOKING-REQUEST') &&
-                            button1Show
-                        "
-                        [button1Label]="button1Label"
-                        [button1Icon]="button1Icon"
-                        [button1Tooltip]="button1Tooltip"
-                        [button1Enable]="button1Enable"
-                        (button1Function)="button1Function.emit(selectedRow)"
-                        [button2Show]="
-                            (tableKey === 'BR-EXECUTION-PLAN' ||
-                                tableKey === 'BIDDING_LIST' ||
-                                tableKey === 'QUESTIONARY-CONFIG' ||
-                                tableKey === 'EMPTY-TRIP' ||
-                                tableKey === 'CONSIGNMENT-NOTE' ||
-                                tableKey === 'CLIENT' ||
-                                tableKey === 'ON-HAND-INVENTORY' ||
-                                tableKey === 'TRIP' ||
-                                tableKey === 'SUPPORT-TICKET' ||
-                                tableKey === 'API-MODULE' ||
-                                tableKey === 'USER' ||
-                                tableKey === 'TRIP-ADVANCE-DISBURSE' ||
-                                tableKey === 'MECHANIC-WORK' ||
-                                tableKey === 'TRIPSHEET' ||
-                                tableKey === 'JOB-SHEET' ||
-                                tableKey === 'TYRE' ||
-                                tableKey === 'MATERIAL-AGAINST-JS' ||
-                                tableKey === 'JOBSHEET-WORK-REASSIGN' ||
-                                tableKey === 'VEHICLE' ||
-                                tableKey === 'STATIONARY') &&
-                            button2Show
-                        "
-                        [button2Label]="button2Label"
-                        [button2Icon]="button2Icon"
-                        [button2Tooltip]="button2Tooltip"
-                        [button2Enable]="button2Enable"
-                        (button2Function)="button2Function.emit(selectedRow)"
-                        [button3Show]="
-                            (tableKey === 'TRIP' ||
-                                tableKey === 'QUESTIONARY-CONFIG' ||
-                                tableKey === 'API-MODULE' ||
-                                tableKey === 'SUPPORT-TICKET' ||
-                                tableKey === 'CLIENT' ||
-                                tableKey === 'TRIP-ADVANCE-DISBURSE' ||
-                                tableKey === 'MECHANIC-WORK' ||
-                                tableKey === 'CONSIGNMENT-NOTE' ||
-                                tableKey === 'TRIPSHEET' ||
-                                tableKey === 'JOB-SHEET') &&
-                            button3Show
-                        "
-                        [button3Label]="button3Label"
-                        [button3Icon]="button3Icon"
-                        [button3Tooltip]="button3Tooltip"
-                        [button3Enable]="button3Enable"
-                        (button3Function)="button3Function.emit(selectedRow)"
-                        [button4Show]="(tableKey === 'SUPPORT-TICKET' || tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'CLIENT' || tableKey === 'TRIPSHEET' || tableKey === 'CONSIGNMENT-NOTE') && button4Show"
-                        [button4Label]="button4Label"
-                        [button4Icon]="button4Icon"
-                        [button4Tooltip]="button4Tooltip"
-                        [button4Enable]="button4Enable"
-                        (button4Function)="button4Function.emit(selectedRow)"
-                        [button5Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'CONSIGNMENT-NOTE' || tableKey === 'STATIONARY-USED') && button5Show"
-                        [button5Label]="button5Label"
-                        [button5Icon]="button5Icon"
-                        [button5Tooltip]="button5Tooltip"
-                        [button5Enable]="tableKey === 'STATIONARY-USED' ? button5Enable : (button5Enable || !!selectedRow)"
-                        (button5Function)="button5Function.emit(selectedRow)"
-                        [button6Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'CONSIGNMENT-NOTE' || tableKey === 'STATIONARY-USED') && button6Show"
-                        [button6Label]="button6Label"
-                        [button6Icon]="button6Icon"
-                        [button6Tooltip]="button6Tooltip"
-                        [button6Enable]="tableKey === 'CONSIGNMENT-NOTE' || tableKey === 'STATIONARY-USED' ? button6Enable : (button6Enable || !!selectedRow)"
-                        (button6Function)="button6Function.emit(selectedRow)"
-                        [button7Show]="tableKey === 'TRIP' && button7Show"
-                        [button7Label]="button7Label"
-                        [button7Icon]="button7Icon"
-                        [button7Tooltip]="button7Tooltip"
-                        [button7Enable]="button7Enable || !!selectedRow"
-                        (button7Function)="button7Function.emit(selectedRow)"
-                        [button8Show]="tableKey === 'TRIP' && button8Show"
-                        [button8Label]="button8Label"
-                        [button8Icon]="button8Icon"
-                        [button8Tooltip]="button8Tooltip"
-                        [button8Enable]="button8Enable || !!selectedRow"
-                        (button8Function)="button8Function.emit(selectedRow)"
-                        [button9Show]="tableKey === 'TRIP' && button9Show"
-                        [button9Label]="button9Label"
-                        [button9Icon]="button9Icon"
-                        [button9Tooltip]="button9Tooltip"
-                        [button9Enable]="button9Enable || !!selectedRow"
-                        (button9Function)="button9Function.emit(selectedRow)"
-                        [button10Show]="tableKey === 'TEST' && button10Show"
-                        [button10Label]="button10Label"
-                        [button10Icon]="button10Icon"
-                        [button10Tooltip]="button10Tooltip"
-                        [button10Enable]="button10Enable || !!selectedRow"
-                        (button10Function)="button10Function.emit(selectedRow)"
-                        (edit)="edit.emit(selectedRow)"
-                        (view)="view.emit(selectedRow)"
-                        (customize)="openColumnSettings()"
-                        (delete)="emitSelectedIdsForDelete()"
-                        (clearFilters)="onClearFilters()"
-                        (dispatch)="dispatch.emit(selectedRow)"
-                        (receive)="receive.emit(selectedRow)"
-                        [showRejectApproval]="tableKey === 'APPROVAL' ? showRejectApproval : false"
-                        [enableRejectApproval]="tableKey === 'APPROVAL' ? enableRejectApproval : false"
-                        (rejectApproval)="rejectApproval.emit()"
-                        [showConfirmBr]="showConfirmBr"
-                        [enableConfirmBr]="enableConfirmBr"
-                        (confirmBr)="confirmBr.emit(selectedRow)"
-                        [showResponse]="showResponse"
-                        [enableResponse]="enableResponse"
-                        (response)="response.emit()"
-                        [showConfirmCn]="showConfirmCn"
-                        [enableConfirmCn]="enableConfirmCn"
-                        (confirmCn)="confirmCn.emit(selectedRow)"
-                        (addCodeType)="addCodeType.emit()"
-                    ></app-action-toolbar>
-                    @if (approvalHistoryConfig) {
-                        <button
-                            pButton
-                            type="button"
-                            icon="pi pi-history"
-                            class="p-button-sm master-list-approval-history-btn"
-                            [pTooltip]="t('tooltips.approvalHistory', 'Approval History')"
-                            tooltipPosition="top"
-                            [disabled]="!isSingleRowSelected"
-                            (click)="openApprovalHistory()"
-                            aria-label="Open approval history"
-                            id="btn-approval-history"
-                        ></button>
-                    }
-                    @if (printConfig) {
-                        <button
-                            pButton
-                            type="button"
-                            icon="pi pi-print"
-                            class="p-button-sm master-list-preview-btn"
-                            pTooltip="Print Preview"
-                            tooltipPosition="top"
-                            [disabled]="!selectedRow"
-                            (click)="showPrintPreviewDialog = true"
-                            aria-label="Open print preview"
-                        ></button>
-                    }
+                            *ngIf="showActionToolbar"
+                            [showAdd]="showAdd"
+                            [showEdit]="showEdit"
+                            [showDelete]="showDelete"
+                            [showView]="showView"
+                            [showAddLabel]="showAddLabel"
+                            [showEditLabel]="showEditLabel"
+                            [showDeleteLabel]="showDeleteLabel"
+                            [showViewLabel]="showViewLabel"
+                            [enableAdd]="true"
+                            [enableView]="enableView"
+                            [enableDelete]="selectedRow"
+                            [enableCustomize]="!isReadOnlySettings"
+                            [showCustomize]="isOwner"
+                            [showClearFilters]="true"
+                            [enableClearFilters]="true"
+                            [enableEdit]="enableEdit"
+                            [showAddRfq]="showAddRfq"
+                            [enableAddRfq]="enableAddRfq"
+                            (addRfq)="addRfq.emit()"
+                            [showAddPo]="showAddPo"
+                            [enableAddPo]="enableAddPo"
+                            (addPo)="addPo.emit()"
+                            [showAddApproval]="tableKey === 'APPROVAL' ? showAddApproval : false"
+                            [enableAddApproval]="tableKey === 'APPROVAL' ? enableAddApproval : false"
+                            (addApproval)="addApproval.emit()"
+                            [showAddCodeType]="showAddCodeType"
+                            [enableAddCodeType]="showAddCodeType"
+                            [showDispatch]="tableKey === 'PENDING-DISPATCH' || tableKey === 'REPAIR-ORDER'"
+                            [showReceive]="tableKey === 'ISTN-RECEIVE'"
+                            [enableDispatch]="tableKey === 'PENDING-DISPATCH' || tableKey === 'REPAIR-ORDER' ? (tableKey === 'REPAIR-ORDER' ? !!selectedRow : enableDispatch) : !!selectedRow"
+                            [enableReceive]="tableKey === 'ISTN-RECEIVE' ? enableReceive : !!selectedRow"
+                            [showRetry]="tableKey === 'NOTIFICATION'"
+                            [enableRetry]="enableRetry"
+                            (retry)="onRetryClicked()"
+                            (add)="add.emit()"
+                            [showUpsert]="(tableKey === 'SERVICE' || tableKey === 'JOB' || tableKey === 'JOB-MASTER') && showUpsert"
+                            [enableUpsert]="!!selectedRow"
+                            [upsertButtonLabel]="upsertButtonLabel"
+                            [upsertButtonIcon]="upsertButtonIcon"
+                            (upsert)="upsert.emit(selectedRow)"
+                            [button1Show]="
+                                (tableKey === 'BR-EXECUTION-PLAN' ||
+                                    tableKey === 'ON-HAND-INVENTORY' ||
+                                    tableKey === 'CONSIGNMENT-NOTE' ||
+                                    tableKey === 'QUESTIONARY-CONFIG' ||
+                                    tableKey === 'TRIP' ||
+                                    tableKey === 'PROCESS' ||
+                                    tableKey === 'VEHICLE_EVENT' ||
+                                    tableKey === 'TRIP' ||
+                                    tableKey === 'API-MODULE' ||
+                                    tableKey === 'FIXED-ASSET' ||
+                                    tableKey === 'CLIENT' ||
+                                    tableKey === 'UOM' ||
+                                    tableKey === 'AUTO-MAIL' ||
+                                    tableKey === 'BULK-UPLOAD' ||
+                                    tableKey === 'TRIP-ADVANCE-MASTER' ||
+                                    tableKey === 'TRIP-ADVANCE-REQUEST' ||
+                                    tableKey === 'ITEM_GROUP' ||
+                                    tableKey === 'MATERIAL-AGAINST-JS' ||
+                                    tableKey === 'MATERIAL-AGAINST-JS-PENDING' ||
+                                    tableKey === 'OEM' ||
+                                    tableKey === 'TRIP-BUDGET-ASSIGNMENT' ||
+                                    tableKey === 'EMPTY-TRIP' ||
+                                    tableKey === 'SUPPORT-TICKET' ||
+                                    tableKey === 'BIDDING_LIST' ||
+                                    tableKey === 'USER' ||
+                                    tableKey === 'STATUS' ||
+                                    tableKey === 'QUICK-CODE' ||
+                                    tableKey === 'ACCESS-MANAGEMENT' ||
+                                    tableKey === 'VENDOR' ||
+                                    tableKey === 'CITY' ||
+                                    tableKey === 'MODULE' ||
+                                    tableKey === 'POSTAL-CODE' ||
+                                    tableKey === 'SUBURB' ||
+                                    tableKey === 'ITEM-WORK-GROUP' ||
+                                    tableKey === 'TRIP-ADVANCE-DISBURSE' ||
+                                    tableKey === 'MECHANIC-WORK' ||
+                                    tableKey === 'JOBSHEET-WORK-ITEM' ||
+                                    tableKey === 'JOBSHEET-WORK-REASSIGN' ||
+                                    tableKey === 'VEHICLE' ||
+                                    tableKey === 'JOB-SHEET' ||
+                                    tableKey === 'TYRE-FLEET-ORDER-BILL' ||
+                                    tableKey === 'PM-SCHEDULE-MASTER' ||
+                                    tableKey === 'TRIPSHEET' ||
+                                    tableKey === 'TYRE' ||
+                                    tableKey === 'VOICE-CALL-LOG' ||
+                                    tableKey === 'AI-DOCUMENT-TYPE' ||
+                                    tableKey === 'WORK-ITEM-SKILL-MAPPING' ||
+                                    tableKey === 'ORM' ||
+                                    tableKey === 'STANDARD-API-TEMP' ||
+                                    tableKey === 'EMPLOYEE' ||
+                                    tableKey === 'STATIONARY-UNUSED' ||
+                                    tableKey === 'STATIONARY' ||
+                                    tableKey === 'BOOKING-REQUEST') &&
+                                button1Show
+                            "
+                            [button1Label]="button1Label"
+                            [button1Icon]="button1Icon"
+                            [button1Tooltip]="button1Tooltip"
+                            [button1Enable]="button1Enable"
+                            (button1Function)="button1Function.emit(selectedRow)"
+                            [button2Show]="
+                                (tableKey === 'BR-EXECUTION-PLAN' ||
+                                    tableKey === 'BIDDING_LIST' ||
+                                    tableKey === 'QUESTIONARY-CONFIG' ||
+                                    tableKey === 'EMPTY-TRIP' ||
+                                    tableKey === 'CONSIGNMENT-NOTE' ||
+                                    tableKey === 'CLIENT' ||
+                                    tableKey === 'ON-HAND-INVENTORY' ||
+                                    tableKey === 'TRIP' ||
+                                    tableKey === 'SUPPORT-TICKET' ||
+                                    tableKey === 'API-MODULE' ||
+                                    tableKey === 'USER' ||
+                                    tableKey === 'TRIP-ADVANCE-DISBURSE' ||
+                                    tableKey === 'MECHANIC-WORK' ||
+                                    tableKey === 'TRIPSHEET' ||
+                                    tableKey === 'JOB-SHEET' ||
+                                    tableKey === 'TYRE' ||
+                                    tableKey === 'MATERIAL-AGAINST-JS' ||
+                                    tableKey === 'JOBSHEET-WORK-REASSIGN' ||
+                                    tableKey === 'VEHICLE' ||
+                                    tableKey === 'STATIONARY' ||
+                                    tableKey === 'BOOKING-REQUEST') &&
+                                button2Show
+                            "
+                            [button2Label]="button2Label"
+                            [button2Icon]="button2Icon"
+                            [button2Tooltip]="button2Tooltip"
+                            [button2Enable]="button2Enable"
+                            (button2Function)="button2Function.emit(selectedRow)"
+                            [button3Show]="
+                                (tableKey === 'TRIP' ||
+                                    tableKey === 'QUESTIONARY-CONFIG' ||
+                                    tableKey === 'API-MODULE' ||
+                                    tableKey === 'SUPPORT-TICKET' ||
+                                    tableKey === 'CLIENT' ||
+                                    tableKey === 'TRIP-ADVANCE-DISBURSE' ||
+                                    tableKey === 'MECHANIC-WORK' ||
+                                    tableKey === 'CONSIGNMENT-NOTE' ||
+                                    tableKey === 'TRIPSHEET' ||
+                                    tableKey === 'JOB-SHEET' ||
+                                    tableKey === 'BOOKING-REQUEST') &&
+                                button3Show
+                            "
+                            [button3Label]="button3Label"
+                            [button3Icon]="button3Icon"
+                            [button3Tooltip]="button3Tooltip"
+                            [button3Enable]="button3Enable"
+                            (button3Function)="button3Function.emit(selectedRow)"
+                            [button4Show]="
+                                (tableKey === 'SUPPORT-TICKET' ||
+                                    tableKey === 'TRIP' ||
+                                    tableKey === 'TRIP-ADVANCE-DISBURSE' ||
+                                    tableKey === 'MECHANIC-WORK' ||
+                                    tableKey === 'CLIENT' ||
+                                    tableKey === 'TRIPSHEET' ||
+                                    tableKey === 'CONSIGNMENT-NOTE' ||
+                                    tableKey === 'BOOKING-REQUEST') &&
+                                button4Show
+                            "
+                            [button4Label]="button4Label"
+                            [button4Icon]="button4Icon"
+                            [button4Tooltip]="button4Tooltip"
+                            [button4Enable]="button4Enable"
+                            (button4Function)="button4Function.emit(selectedRow)"
+                            [button5Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'CONSIGNMENT-NOTE' || tableKey === 'STATIONARY-USED') && button5Show"
+                            [button5Label]="button5Label"
+                            [button5Icon]="button5Icon"
+                            [button5Tooltip]="button5Tooltip"
+                            [button5Enable]="tableKey === 'STATIONARY-USED' ? button5Enable : button5Enable || !!selectedRow"
+                            (button5Function)="button5Function.emit(selectedRow)"
+                            [button6Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'CONSIGNMENT-NOTE' || tableKey === 'STATIONARY-USED') && button6Show"
+                            [button6Label]="button6Label"
+                            [button6Icon]="button6Icon"
+                            [button6Tooltip]="button6Tooltip"
+                            [button6Enable]="tableKey === 'CONSIGNMENT-NOTE' || tableKey === 'STATIONARY-USED' ? button6Enable : button6Enable || !!selectedRow"
+                            (button6Function)="button6Function.emit(selectedRow)"
+                            [button7Show]="(tableKey === 'TRIP' || tableKey === 'CONSIGNMENT-NOTE') && button7Show"
+                            [button7Label]="button7Label"
+                            [button7Icon]="button7Icon"
+                            [button7Tooltip]="button7Tooltip"
+                            [button7Class]="button7Class"
+                            [button7Enable]="tableKey === 'CONSIGNMENT-NOTE' ? button7Enable : button7Enable || !!selectedRow"
+                            (button7Function)="button7Function.emit(selectedRow)"
+                            [button8Show]="tableKey === 'TRIP' && button8Show"
+                            [button8Label]="button8Label"
+                            [button8Icon]="button8Icon"
+                            [button8Tooltip]="button8Tooltip"
+                            [button8Enable]="button8Enable || !!selectedRow"
+                            (button8Function)="button8Function.emit(selectedRow)"
+                            [button9Show]="tableKey === 'TRIP' && button9Show"
+                            [button9Label]="button9Label"
+                            [button9Icon]="button9Icon"
+                            [button9Tooltip]="button9Tooltip"
+                            [button9Enable]="button9Enable || !!selectedRow"
+                            (button9Function)="button9Function.emit(selectedRow)"
+                            [button10Show]="tableKey === 'TEST' && button10Show"
+                            [button10Label]="button10Label"
+                            [button10Icon]="button10Icon"
+                            [button10Tooltip]="button10Tooltip"
+                            [button10Enable]="button10Enable || !!selectedRow"
+                            (button10Function)="button10Function.emit(selectedRow)"
+                            (edit)="edit.emit(selectedRow)"
+                            (view)="view.emit(selectedRow)"
+                            (customize)="openColumnSettings()"
+                            (delete)="emitSelectedIdsForDelete()"
+                            (clearFilters)="onClearFilters()"
+                            (dispatch)="dispatch.emit(selectedRow)"
+                            (receive)="receive.emit(selectedRow)"
+                            [showRejectApproval]="tableKey === 'APPROVAL' ? showRejectApproval : false"
+                            [enableRejectApproval]="tableKey === 'APPROVAL' ? enableRejectApproval : false"
+                            (rejectApproval)="rejectApproval.emit()"
+                            [showConfirmBr]="showConfirmBr"
+                            [enableConfirmBr]="enableConfirmBr"
+                            (confirmBr)="confirmBr.emit(selectedRow)"
+                            [showResponse]="showResponse"
+                            [enableResponse]="enableResponse"
+                            (response)="response.emit()"
+                            [showConfirmCn]="showConfirmCn"
+                            [enableConfirmCn]="enableConfirmCn"
+                            (confirmCn)="confirmCn.emit(selectedRow)"
+                            (addCodeType)="addCodeType.emit()"
+                        ></app-action-toolbar>
+                        @if (approvalHistoryConfig) {
+                            <button
+                                pButton
+                                type="button"
+                                icon="pi pi-history"
+                                class="p-button-sm master-list-approval-history-btn"
+                                [pTooltip]="t('tooltips.approvalHistory', 'Approval History')"
+                                tooltipPosition="top"
+                                [disabled]="!isSingleRowSelected"
+                                (click)="openApprovalHistory()"
+                                aria-label="Open approval history"
+                                id="btn-approval-history"
+                            ></button>
+                        }
+                        @if (printConfig) {
+                            <button
+                                pButton
+                                type="button"
+                                icon="pi pi-print"
+                                class="p-button-sm master-list-preview-btn"
+                                pTooltip="Print Preview"
+                                tooltipPosition="top"
+                                [disabled]="!selectedRow"
+                                (click)="showPrintPreviewDialog = true"
+                                aria-label="Open print preview"
+                            ></button>
+                        }
                     </div>
                     <button
                         *ngIf="canScrollActionsRight"
@@ -497,11 +506,7 @@ export class HtmlTooltipComponent {
             <app-column-settings [visible]="showColumnSettings" [columnSettings]="columnSettings" [tableName]="tableKey" (save)="applyColumnSettings($event)" (close)="onColumnSettingsClose()"> </app-column-settings>
 
             <!-- Grid container -->
-            <div
-                class="master-list-grid"
-                [style.height]="effectiveGridHeight"
-                [style.flex]="effectiveGridHeight ? '0 0 ' + effectiveGridHeight : null"
-            >
+            <div class="master-list-grid" [style.height]="effectiveGridHeight" [style.flex]="effectiveGridHeight ? '0 0 ' + effectiveGridHeight : null">
                 <ag-grid-angular
                     *ngIf="isSettingsLoaded"
                     class="master-list-grid-table"
@@ -665,7 +670,10 @@ export class HtmlTooltipComponent {
                 font-size: 13px;
                 flex-shrink: 0;
                 cursor: pointer;
-                transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+                transition:
+                    background-color 0.15s ease,
+                    color 0.15s ease,
+                    transform 0.1s ease;
                 z-index: 2;
                 box-sizing: border-box;
                 margin: 0;
@@ -1341,7 +1349,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     @Input() button2Label: string = '';
     @Input() button2Icon: string = '';
     @Input() button2Tooltip: string = '';
-    @Output() button2Function = new EventEmitter<void>();
+    @Output() button2Function = new EventEmitter<any>();
 
     // --- button3 ---
     private _button3Enable: boolean | null | undefined = undefined;
@@ -1356,7 +1364,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     @Input() button3Label: string = '';
     @Input() button3Icon: string = '';
     @Input() button3Tooltip: string = '';
-    @Output() button3Function = new EventEmitter<void>();
+    @Output() button3Function = new EventEmitter<any>();
 
     // --- button4 ---
     private _button4Enable: boolean | null | undefined = undefined;
@@ -1371,7 +1379,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     @Input() button4Label: string = '';
     @Input() button4Icon: string = '';
     @Input() button4Tooltip: string = '';
-    @Output() button4Function = new EventEmitter<void>();
+    @Output() button4Function = new EventEmitter<any>();
 
     // --- button5 ---
     @Input() button5Enable: boolean = false;
@@ -1395,6 +1403,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     @Input() button7Label: string = '';
     @Input() button7Icon: string = '';
     @Input() button7Tooltip: string = '';
+    @Input() button7Class: string = '';
     @Output() button7Function = new EventEmitter<void>();
 
     // --- button8 ---
@@ -1806,6 +1815,11 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 ...def,
                 suppressMenu: this.isReadOnlySettings
             };
+            const isDateDef = !!((def as any)?.isDate || (def as any)?.isDateTime || def.filter === 'agDateColumnFilter' || (def as any)?.filterType?.toLowerCase() === 'date' || (def as any)?.filterType?.toLowerCase() === 'datetime');
+            if (isDateDef && def.filter !== false) {
+                updatedDef.filter = 'agDateColumnFilter';
+                updatedDef.filterParams = this.getDateFilterParams();
+            }
             delete updatedDef.tooltipField;
             if ((def as any)?.['masked']) {
                 const baseFormatter = def.valueFormatter;
@@ -1890,6 +1904,10 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         this.gridOptions = {
             ...this.gridOptions,
             enableRtl: document.documentElement.dir === 'rtl',
+            localeText: {
+                inRange: 'Between',
+                ...(this.gridOptions?.localeText || {})
+            },
             rowHeight: 28,
             headerHeight: 22,
             tooltipShowDelay: this.tooltipShowDelay,
@@ -1978,11 +1996,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         const canLeft = hasOverflow && scrollLeft > 2;
         const canRight = hasOverflow && scrollLeft + clientWidth < scrollWidth - 2;
 
-        if (
-            this.actionsHasOverflow !== hasOverflow ||
-            this.canScrollActionsLeft !== canLeft ||
-            this.canScrollActionsRight !== canRight
-        ) {
+        if (this.actionsHasOverflow !== hasOverflow || this.canScrollActionsLeft !== canLeft || this.canScrollActionsRight !== canRight) {
             this.actionsHasOverflow = hasOverflow;
             this.canScrollActionsLeft = canLeft;
             this.canScrollActionsRight = canRight;
@@ -2267,14 +2281,195 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         return result;
     }
 
+    private getDateFilterParams(): any {
+        return {
+            comparator: (filterLocalDateAtMidnight: Date, cellValue: any) => {
+                if (!cellValue) return -1;
+                const cellDate = new Date(cellValue);
+                if (isNaN(cellDate.getTime())) return -1;
+                const cellLocalDateAtMidnight = new Date(cellDate.getFullYear(), cellDate.getMonth(), cellDate.getDate());
+                if (cellLocalDateAtMidnight.getTime() === filterLocalDateAtMidnight.getTime()) return 0;
+                if (cellLocalDateAtMidnight < filterLocalDateAtMidnight) return -1;
+                return 1;
+            },
+            browserDatePicker: true,
+            inRangeInclusive: true
+        };
+    }
+
+    private parseDateInputToIso(val: any, endOfDay: boolean = false): string | null {
+        if (!val) return null;
+        if (val instanceof Date) {
+            if (isNaN(val.getTime())) return null;
+            if (endOfDay) {
+                const d = new Date(val);
+                d.setHours(23, 59, 59, 999);
+                return d.toISOString();
+            }
+            return val.toISOString();
+        }
+        const str = String(val).trim();
+        const matchYmd = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(str);
+        if (matchYmd) {
+            const year = parseInt(matchYmd[1], 10);
+            const month = parseInt(matchYmd[2], 10) - 1;
+            const day = parseInt(matchYmd[3], 10);
+            const hasSpecificTime = matchYmd[4] !== undefined && !(matchYmd[4] === '00' && matchYmd[5] === '00' && (!matchYmd[6] || matchYmd[6] === '00'));
+            const hour = endOfDay ? (hasSpecificTime ? parseInt(matchYmd[4], 10) : 23) : hasSpecificTime ? parseInt(matchYmd[4], 10) : 0;
+            const minute = endOfDay ? (hasSpecificTime ? parseInt(matchYmd[5], 10) : 59) : hasSpecificTime ? parseInt(matchYmd[5], 10) : 0;
+            const second = endOfDay ? (hasSpecificTime && matchYmd[6] ? parseInt(matchYmd[6], 10) : 59) : hasSpecificTime && matchYmd[6] ? parseInt(matchYmd[6], 10) : 0;
+            const millisecond = endOfDay ? 999 : 0;
+            const d = new Date(year, month, day, hour, minute, second, millisecond);
+            return !isNaN(d.getTime()) ? d.toISOString() : str;
+        }
+        const matchDmy = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(str);
+        if (matchDmy) {
+            const day = parseInt(matchDmy[1], 10);
+            const month = parseInt(matchDmy[2], 10) - 1;
+            const year = parseInt(matchDmy[3], 10);
+            const hasSpecificTime = matchDmy[4] !== undefined && !(matchDmy[4] === '00' && matchDmy[5] === '00' && (!matchDmy[6] || matchDmy[6] === '00'));
+            const hour = endOfDay ? (hasSpecificTime ? parseInt(matchDmy[4], 10) : 23) : hasSpecificTime ? parseInt(matchDmy[4], 10) : 0;
+            const minute = endOfDay ? (hasSpecificTime ? parseInt(matchDmy[5], 10) : 59) : hasSpecificTime ? parseInt(matchDmy[5], 10) : 0;
+            const second = endOfDay ? (hasSpecificTime && matchDmy[6] ? parseInt(matchDmy[6], 10) : 59) : hasSpecificTime && matchDmy[6] ? parseInt(matchDmy[6], 10) : 0;
+            const millisecond = endOfDay ? 999 : 0;
+            const d = new Date(year, month, day, hour, minute, second, millisecond);
+            return !isNaN(d.getTime()) ? d.toISOString() : str;
+        }
+        const d = new Date(str);
+        if (!isNaN(d.getTime())) {
+            if (endOfDay) {
+                d.setHours(23, 59, 59, 999);
+            }
+            return d.toISOString();
+        }
+        return str;
+    }
+
+    private isDateField(field?: string, cond?: any): boolean {
+        if (cond?.filterType === 'date' || cond?.dateFrom !== undefined || cond?.dateTo !== undefined) {
+            return true;
+        }
+        if (!field) return false;
+        const normalizedField = field.split('.').pop();
+        const colSetting = this.columnSettings?.find((s) => s.field === field || s.field === normalizedField);
+        const colDef = this.columnDefs?.find((c) => c.field === field || c.field === normalizedField);
+        return !!(
+            colSetting?.isDate ||
+            colSetting?.isDateTime ||
+            (colDef as any)?.isDate ||
+            (colDef as any)?.isDateTime ||
+            colSetting?.filter === 'agDateColumnFilter' ||
+            colDef?.filter === 'agDateColumnFilter' ||
+            colSetting?.filterType?.toLowerCase() === 'date' ||
+            colSetting?.filterType?.toLowerCase() === 'datetime'
+        );
+    }
+
+    private parseConditionObject(cond: any, field?: string): any {
+        if (!cond || typeof cond !== 'object') {
+            return cond != null && cond !== '' ? { equals: cond } : null;
+        }
+
+        if (cond.type === 'blank') {
+            return { blank: true };
+        }
+        if (cond.type === 'notBlank') {
+            return { blank: false };
+        }
+
+        if ('value' in cond && cond.type === undefined) {
+            return cond.value != null && cond.value !== '' ? { equals: cond.value } : null;
+        }
+
+        const condType = (cond.type || '').trim();
+        const typeLower = condType.toLowerCase();
+        const isDate = this.isDateField(field, cond);
+
+        if (typeLower === 'inrange' || typeLower === 'between') {
+            const fromRaw = cond.dateFrom ?? cond.filter ?? cond.from ?? (Array.isArray(cond.values) ? cond.values[0] : cond.value);
+            const toRaw = cond.dateTo ?? cond.filterTo ?? cond.to ?? (Array.isArray(cond.values) ? cond.values[1] : undefined);
+
+            if (isDate) {
+                const fromIso = fromRaw ? this.parseDateInputToIso(fromRaw, false) : null;
+                const toIso = toRaw ? this.parseDateInputToIso(toRaw, true) : null;
+                if (fromIso && toIso) {
+                    return { gte: fromIso, lte: toIso };
+                } else if (fromIso) {
+                    return { gte: fromIso };
+                } else if (toIso) {
+                    return { lte: toIso };
+                }
+                return null;
+            } else {
+                if (fromRaw != null && fromRaw !== '' && toRaw != null && toRaw !== '') {
+                    return { gte: fromRaw, lte: toRaw };
+                } else if (fromRaw != null && fromRaw !== '') {
+                    return { gte: fromRaw };
+                } else if (toRaw != null && toRaw !== '') {
+                    return { lte: toRaw };
+                }
+                return null;
+            }
+        }
+
+        const rawVal = cond.dateFrom ?? cond.filter ?? cond.value;
+        if (rawVal == null || rawVal === '') {
+            return null;
+        }
+
+        if (isDate) {
+            if (typeLower === 'equals' || typeLower === 'equal') {
+                return { equals: this.parseDateInputToIso(rawVal, false) };
+            }
+            if (typeLower === 'greaterthan' || typeLower === 'gt') {
+                return { gt: this.parseDateInputToIso(rawVal, false) };
+            }
+            if (typeLower === 'greaterthanorequal' || typeLower === 'gte') {
+                return { gte: this.parseDateInputToIso(rawVal, false) };
+            }
+            if (typeLower === 'lessthan' || typeLower === 'lt') {
+                return { lt: this.parseDateInputToIso(rawVal, false) };
+            }
+            if (typeLower === 'lessthanorequal' || typeLower === 'lte') {
+                return { lte: this.parseDateInputToIso(rawVal, true) };
+            }
+            if (typeLower === 'notequal' || typeLower === 'notequals') {
+                return { not: this.parseDateInputToIso(rawVal, false) };
+            }
+            return { [cond.type || 'equals']: this.parseDateInputToIso(rawVal, false) };
+        }
+
+        if (typeLower === 'greaterthan' || typeLower === 'gt') {
+            return { gt: rawVal };
+        }
+        if (typeLower === 'greaterthanorequal' || typeLower === 'gte') {
+            return { gte: rawVal };
+        }
+        if (typeLower === 'lessthan' || typeLower === 'lt') {
+            return { lt: rawVal };
+        }
+        if (typeLower === 'lessthanorequal' || typeLower === 'lte') {
+            return { lte: rawVal };
+        }
+        if (typeLower === 'notequal' || typeLower === 'notequals') {
+            return { not: rawVal };
+        }
+        if (typeLower === 'equals' || typeLower === 'equal') {
+            return { equals: rawVal };
+        }
+
+        return { [cond.type || 'contains']: rawVal };
+    }
+
     parseFilterModel(model: any): any {
         const parsed: any = {};
         for (const field in model) {
             const f = model[field];
+            if (!f) continue;
             const nestedFields = this.getNestedHeaderFields(field);
 
             if (nestedFields.length > 0) {
-                if (f && typeof f === 'object' && 'value' in f) {
+                if (f && typeof f === 'object' && 'value' in f && !f.type && !f.operator) {
                     if (f.value) {
                         const orConditions = nestedFields.map((childField) => this.buildNestedCondition(childField, { equals: f.value }));
                         parsed[field] = { some: { OR: orConditions } };
@@ -2283,55 +2478,61 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 }
 
                 if (f.operator) {
+                    const rawConditions = Array.isArray(f.conditions) ? f.conditions : [f.condition1, f.condition2].filter(Boolean);
                     if (f.operator.toUpperCase() === 'OR') {
                         const orConditions: any[] = [];
-                        for (const cond of f.conditions) {
-                            const condObj = cond.type === 'blank' ? { blank: true } : cond.type === 'notBlank' ? { blank: false } : { [cond.type || 'contains']: cond.filter };
+                        for (const cond of rawConditions) {
+                            const condObj = this.parseConditionObject(cond, field);
+                            if (!condObj) continue;
                             for (const childField of nestedFields) {
                                 orConditions.push(this.buildNestedCondition(childField, condObj));
                             }
                         }
-                        parsed[field] = { some: { OR: orConditions } };
+                        if (orConditions.length > 0) {
+                            parsed[field] = { some: { OR: orConditions } };
+                        }
                     } else {
-                        const andConditions = f.conditions.map((cond: any) => {
-                            const condObj = cond.type === 'blank' ? { blank: true } : cond.type === 'notBlank' ? { blank: false } : { [cond.type || 'contains']: cond.filter };
-                            return {
-                                OR: nestedFields.map((childField) => this.buildNestedCondition(childField, condObj))
-                            };
-                        });
-                        parsed[field] = { some: { AND: andConditions } };
+                        const andConditions = rawConditions
+                            .map((cond: any) => {
+                                const condObj = this.parseConditionObject(cond, field);
+                                if (!condObj) return null;
+                                return {
+                                    OR: nestedFields.map((childField) => this.buildNestedCondition(childField, condObj))
+                                };
+                            })
+                            .filter(Boolean);
+                        if (andConditions.length > 0) {
+                            parsed[field] = { some: { AND: andConditions } };
+                        }
                     }
                 } else {
-                    let condObj: any;
-                    if (f.type === 'blank') {
-                        condObj = { blank: true };
-                    } else if (f.type === 'notBlank') {
-                        condObj = { blank: false };
-                    } else {
-                        condObj = { [f.type || 'contains']: f.filter };
+                    const condObj = this.parseConditionObject(f, field);
+                    if (condObj) {
+                        const orConditions = nestedFields.map((childField) => this.buildNestedCondition(childField, condObj));
+                        parsed[field] = { some: { OR: orConditions } };
                     }
-                    const orConditions = nestedFields.map((childField) => this.buildNestedCondition(childField, condObj));
-                    parsed[field] = { some: { OR: orConditions } };
                 }
                 continue;
             }
 
-            if (f && typeof f === 'object' && 'value' in f) {
-                if (f.value) {
+            if (f && typeof f === 'object' && 'value' in f && !f.type && !f.operator) {
+                if (f.value != null && f.value !== '') {
                     parsed[field] = { equals: f.value };
                 }
                 continue;
             }
+
             if (f.operator) {
-                const conditions = f.conditions.map((cond: any) => {
-                    if (cond.type === 'notBlank') return { blank: false };
-                    return { [cond.type]: cond.filter };
-                });
-                parsed[field] = { mode: f.operator.toUpperCase(), conditions };
+                const rawConditions = Array.isArray(f.conditions) ? f.conditions : [f.condition1, f.condition2].filter(Boolean);
+                const conditions = rawConditions.map((cond: any) => this.parseConditionObject(cond, field)).filter((c: any) => c != null && Object.keys(c).length > 0);
+                if (conditions.length > 0) {
+                    parsed[field] = { mode: f.operator.toUpperCase(), conditions };
+                }
             } else {
-                if (f.type === 'blank') parsed[field] = { blank: true };
-                else if (f.type === 'notBlank') parsed[field] = { blank: false };
-                else parsed[field] = { [f.type]: f.filter };
+                const condObj = this.parseConditionObject(f, field);
+                if (condObj && Object.keys(condObj).length > 0) {
+                    parsed[field] = condObj;
+                }
             }
         }
         return parsed;
@@ -2784,6 +2985,16 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             }
 
             const isNestedCol = setting.isNested ?? (col as any)?.['isNested'] ?? (setting.nestedHeaders && setting.nestedHeaders.length > 0) ?? (col as any)?.['nestedHeaders']?.length > 0;
+            const isDateCol = !!(
+                setting.isDate ||
+                setting.isDateTime ||
+                (col as any)?.isDate ||
+                (col as any)?.isDateTime ||
+                col.filter === 'agDateColumnFilter' ||
+                setting.filter === 'agDateColumnFilter' ||
+                setting.filterType?.toLowerCase() === 'date' ||
+                setting.filterType?.toLowerCase() === 'datetime'
+            );
 
             defs.push({
                 ...col,
@@ -2792,6 +3003,9 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 editable: setting.isEditable ?? false,
                 textAlign: setting.textAlign ?? (col as any)?.['textAlign'] ?? 'Left',
                 cellStyle: this.getCellStyle(setting, col),
+                isDate: setting.isDate ?? (col as any)?.isDate ?? false,
+                isDateTime: setting.isDateTime ?? (col as any)?.isDateTime ?? false,
+                ...(isDateCol && col.filter !== false && setting.filter !== false ? { filter: 'agDateColumnFilter', filterParams: this.getDateFilterParams() } : {}),
                 ...(setting.isEditable && (setting.isDate || setting.isDateTime)
                     ? {
                           cellEditor: 'dateCellEditor',
@@ -3054,6 +3268,16 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                     return this.maskValue(val);
                 };
             }
+            const isDateCol = !!(
+                match?.isDate ||
+                match?.isDateTime ||
+                (col as any)?.isDate ||
+                (col as any)?.isDateTime ||
+                col.filter === 'agDateColumnFilter' ||
+                match?.filter === 'agDateColumnFilter' ||
+                match?.filterType?.toLowerCase() === 'date' ||
+                match?.filterType?.toLowerCase() === 'datetime'
+            );
             return {
                 ...col,
                 headerName: match?.headerName || col.headerName,
@@ -3064,7 +3288,10 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 isHtml: match?.isHtml ?? false,
                 nestedHeaders: match?.nestedHeaders ?? (col as any)['nestedHeaders'],
                 masked: isMasked,
-                ...(valFormatter ? { valueFormatter: valFormatter } : {})
+                isDate: match?.isDate ?? (col as any)?.isDate ?? false,
+                isDateTime: match?.isDateTime ?? (col as any)?.isDateTime ?? false,
+                ...(valFormatter ? { valueFormatter: valFormatter } : {}),
+                ...(isDateCol && col.filter !== false && match?.filter !== false ? { filter: 'agDateColumnFilter', filterParams: this.getDateFilterParams() } : {})
             };
         });
 
@@ -3196,7 +3423,18 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                     };
                 }
 
-                let filter: boolean | undefined = typeof setting.filter === 'boolean' ? setting.filter : undefined;
+                const isDateColumn = !!(
+                    setting.isDate ||
+                    setting.isDateTime ||
+                    (matchedColDef as any)?.isDate ||
+                    (matchedColDef as any)?.isDateTime ||
+                    setting.filter === 'agDateColumnFilter' ||
+                    (matchedColDef as any)?.filter === 'agDateColumnFilter' ||
+                    setting.filterType?.toLowerCase() === 'date' ||
+                    setting.filterType?.toLowerCase() === 'datetime'
+                );
+
+                let filter: any = typeof setting.filter === 'boolean' ? setting.filter : undefined;
                 let filterComponent = undefined;
                 let filterParams = undefined;
                 if (setting.filter === 'customFilter' && setting.filterType === 'dropdown' && Array.isArray(setting.filterValues)) {
@@ -3205,6 +3443,11 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                     filter = undefined;
                 } else if (setting.filter === 'customFilter') {
                     console.warn('[ColDef Mapping][Warning] customFilter specified but filterType or filterValues missing:', setting);
+                } else if (isDateColumn && setting.filter !== false) {
+                    filter = 'agDateColumnFilter';
+                    filterParams = this.getDateFilterParams();
+                } else if (typeof setting.filter === 'string') {
+                    filter = setting.filter;
                 }
 
                 const isNestedCol = setting.isNested || (setting.nestedHeaders && setting.nestedHeaders.length > 0) || (matchedColDef as any)?.nestedHeaders?.length > 0 || (matchedColDef as any)?.isNested;
@@ -3215,6 +3458,8 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                     hide: !setting.visible,
                     sortable: setting.sortable,
                     textAlign: setting.textAlign || (matchedColDef as any)?.['textAlign'] || 'Left',
+                    isDate: setting.isDate ?? (matchedColDef as any)?.isDate ?? false,
+                    isDateTime: setting.isDateTime ?? (matchedColDef as any)?.isDateTime ?? false,
                     ...(setting.masked ? ({ masked: true } as any) : {}),
                     ...(filter !== undefined ? { filter } : {}),
                     ...(filterComponent ? { filter: filterComponent } : {}),
@@ -3583,12 +3828,17 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         this.page = 1;
         this.selectedRow = null;
         this.listStateService.clear(this.tableKey);
-        if (this.gridApi) {
-            this.gridApi.setFilterModel(null);
-            this.gridApi.onFilterChanged();
+        this.suppressFilterEmit = true;
+        try {
+            if (this.gridApi) {
+                this.gridApi.setFilterModel(null);
+                this.gridApi.onFilterChanged();
+            }
+        } finally {
+            this.suppressFilterEmit = false;
         }
-        this.emitPayload({});
         this.clearFilters.emit();
+        this.emitPayload({});
         this.clearUrlFilterParams();
     }
 
