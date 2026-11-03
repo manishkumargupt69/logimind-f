@@ -692,17 +692,17 @@
 </div>
 
 <!-- Form Action Buttons -->
-<div class="job-form-sticky-actions mt-8 flex justify-between items-center gap-4" *ngIf="!viewOnly">
-  <div class="flex gap-2">
-    <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" class="p-button-primary"
+<div *ngIf="!viewOnly" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-4 flex justify-between items-center gap-4">
+  <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
+    <button pButton type="button" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" class="p-button"
       (click)="cancelEdit()"></button>
-    <button pButton type="button" [label]="t('buttons.reset', 'Reset')" icon="pi pi-refresh" class="p-button-primary"
+    <button pButton type="button" [label]="t('buttons.reset', 'Reset')" icon="pi pi-refresh" class="p-button"
       (click)="resetForm()"></button>
   </div>
-  <div>
+  <div class="sticky-actions-right flex gap-2 justify-end">
     <button pButton type="button" [disabled]="isSubmitDisabled()" [label]="addEditType === 'Update' ? t('buttons.update', 'Update') : t('buttons.save', 'Save')" icon="pi pi-save"
-      class="p-button-primary" (click)="saveJob(false)"></button>
+      class="p-button" (click)="saveJob(false)"></button>
     <button pButton type="button" [disabled]="isSubmitDisabled()" [label]="addEditType === 'Update' ? t('buttons.updateAndExit', 'Update & Exit') : t('buttons.saveAndExit', 'Save & Exit')" icon="pi pi-save"
-      class="p-button-primary" (click)="saveJob(true)"></button>
+      class="p-button" (click)="saveJob(true)"></button>
   </div>
 </div>

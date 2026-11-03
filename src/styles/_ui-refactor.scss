@@ -751,10 +751,12 @@ body .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-inf
    hover is visibly different from the bar’s own topbar-bg background. */
 .dynamic-form-sticky-actions .p-button:not(:disabled):hover,
 .transport-route-form-sticky-actions .p-button:not(:disabled):hover,
+.job-form-sticky-actions .p-button:not(:disabled):hover,
 .sticky-form-actions .p-button:not(:disabled):hover,
 .form-actions .p-button:not(:disabled):hover,
 .dynamic-form-sticky-actions button:not(:disabled):hover,
 .transport-route-form-sticky-actions button:not(:disabled):hover,
+.job-form-sticky-actions button:not(:disabled):hover,
 .sticky-form-actions button:not(:disabled):hover,
 .form-actions button:not(:disabled):hover {
   background: var(--topbar-item-hover-bg) !important;
@@ -769,6 +771,9 @@ body .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-inf
 .transport-route-form-sticky-actions .p-button:not(:disabled):hover i,
 .transport-route-form-sticky-actions .p-button:not(:disabled):hover .p-button-icon,
 .transport-route-form-sticky-actions .p-button:not(:disabled):hover .p-button-label,
+.job-form-sticky-actions .p-button:not(:disabled):hover i,
+.job-form-sticky-actions .p-button:not(:disabled):hover .p-button-icon,
+.job-form-sticky-actions .p-button:not(:disabled):hover .p-button-label,
 .sticky-form-actions .p-button:not(:disabled):hover i,
 .sticky-form-actions .p-button:not(:disabled):hover .p-button-icon,
 .sticky-form-actions .p-button:not(:disabled):hover .p-button-label,
@@ -1018,6 +1023,7 @@ body .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-inf
 
 .dynamic-form-sticky-actions,
 .transport-route-form-sticky-actions,
+.job-form-sticky-actions,
 .sticky-form-actions {
   position: sticky;
   bottom: 0;
@@ -1034,6 +1040,7 @@ body .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-inf
 
 .dynamic-form-sticky-actions>div,
 .transport-route-form-sticky-actions>div,
+.job-form-sticky-actions>div,
 .sticky-form-actions>div {
   display: flex;
   flex-wrap: wrap;
@@ -1042,6 +1049,7 @@ body .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-inf
 
 .dynamic-form-sticky-actions .p-button,
 .transport-route-form-sticky-actions .p-button,
+.job-form-sticky-actions .p-button,
 .sticky-form-actions .p-button {
   background: var(--topbar-menu-button-bg) !important;
   border-color: var(--topbar-menu-button-bg) !important;
@@ -1050,6 +1058,7 @@ body .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-inf
 
 .dynamic-form-sticky-actions .p-button.p-button-outlined,
 .transport-route-form-sticky-actions .p-button.p-button-outlined,
+.job-form-sticky-actions .p-button.p-button-outlined,
 .sticky-form-actions .p-button.p-button-outlined {
   background: color-mix(in srgb, var(--topbar-menu-button-bg) 8%, #ffffff 92%) !important;
   border-color: var(--topbar-menu-button-bg) !important;
@@ -1136,6 +1145,7 @@ body .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-inf
 
   .dynamic-form-sticky-actions,
   .transport-route-form-sticky-actions,
+  .job-form-sticky-actions,
   .sticky-form-actions {
     gap: 0.45rem;
     padding: 0.25rem 0.5rem;
