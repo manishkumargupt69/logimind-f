@@ -240,6 +240,7 @@ export class TripComponent implements OnInit, OnDestroy {
   selectedTrip: any = {};
   resourceAllocationForm!: FormGroup;
   openResourceAllocationDialog = false;
+  openResourceAllocationPending = false;
   isEditableV = false;
   isEditableH = false;
   isEditableE = false;
@@ -443,16 +444,24 @@ export class TripComponent implements OnInit, OnDestroy {
     this.setToolbarPermissions();
 
     const navInfo = this.pendingNavInfo || window.history.state?.['info'] || {};
-    if (navInfo?.openResourceAllocation && navInfo?.tripId) {
-      this.fleetService.getTrip({
-        page: 1, limit: 1, filters: { id: navInfo.tripId },
-        include: this.buildPayload().include
-      }).subscribe((res: any) => {
-        const trip = res?.data?.data?.[0];
-        if (trip) {
-          this.openAllocateResourceDialog(trip);
-        }
-      });
+    const qp = this.route.snapshot.queryParams;
+    const shouldOpenAllocation = navInfo?.openResourceAllocation === true || qp['openResourceAllocation'] === 'true';
+    const targetAllocationId = navInfo?.tripId || qp['tripId'] || qp['id'] || '';
+
+    if (shouldOpenAllocation) {
+      this.openResourceAllocationPending = true;
+      if (targetAllocationId) {
+        this.fleetService.getTrip({
+          page: 1, limit: 1, filters: { id: targetAllocationId },
+          include: this.buildPayload().include
+        }).subscribe((res: any) => {
+          const trip = res?.data?.data?.[0];
+          if (trip) {
+            this.openResourceAllocationPending = false;
+            this.openAllocateResourceDialog(trip);
+          }
+        });
+      }
     }
 
     this.getData(this.lastPayload);
@@ -1788,6 +1797,10 @@ export class TripComponent implements OnInit, OnDestroy {
       if (this.selectedRow?.status?.codeValue && !this.isSelectedRowCancelled) {
         this.enableReleaseButton = true;
       }
+      if (this.openResourceAllocationPending && !this.openResourceAllocationDialog) {
+        this.openResourceAllocationPending = false;
+        this.openAllocateResourceDialog(matched);
+      }
     }
   }
   clearUrlQueryParams(): void {
@@ -1796,7 +1809,8 @@ export class TripComponent implements OnInit, OnDestroy {
       currentParams['tripNumber'] ||
       currentParams['search'] ||
       currentParams['tripId'] ||
-      currentParams['id']
+      currentParams['id'] ||
+      currentParams['openResourceAllocation']
     ) {
       this.router.navigate([], {
         relativeTo: this.route,
@@ -1804,7 +1818,8 @@ export class TripComponent implements OnInit, OnDestroy {
           tripNumber: null,
           search: null,
           tripId: null,
-          id: null
+          id: null,
+          openResourceAllocation: null
         },
         queryParamsHandling: 'merge',
         replaceUrl: true
