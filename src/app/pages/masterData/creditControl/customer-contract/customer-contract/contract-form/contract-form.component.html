@@ -31,7 +31,7 @@
                 optionLabel="label"
                 optionValue="value"
                 [filter]="true"
-                (onFilter)="onCustomerDropdownTypeahead($event)"
+                filterBy="label" [resetFilterOnHide]="true" (onChange)="onCustomerChange($event)" (onFilter)="onCustomerDropdownTypeahead($event)"
                 placeholder="{{ t('placeholder.selectCustomer', 'Select Customer') }}"
             ></p-dropdown>
         </div>
@@ -577,7 +577,7 @@
                     </p-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.includingChargeType', 'Services Included') }} <span class="required-mark">*</span></label>
+                    <label class="form-label">{{ t('label.includingChargeType', 'Services Included') }}</label>
                     <p-multi-select
                         formControlName="includingChargeType"
                         [appendTo]="'body'"

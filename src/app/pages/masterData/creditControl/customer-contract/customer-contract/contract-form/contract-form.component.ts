@@ -166,6 +166,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     readonly translationService = inject(TranslationService);
     readonly t = this.translationService.translate.bind(this.translationService);
 
+    private customerSearch$ = new Subject<string>();
     private chargeTypeSearch$ = new Subject<string>();
     chargeTypePage = 1;
     chargeTypeLimit = 20;
@@ -1209,7 +1210,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
                 baseValue: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
                 incrementRate: [0, [Validators.pattern(/^\d*\.?\d+$/)]],
                 baseUom: [null],
-                includingChargeType: [[], Validators.required],
+                includingChargeType: [[]],
                 reverse: [false]
             },
             {
@@ -1352,6 +1353,26 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     ngOnInit(): void {
+        this.customerSearch$.pipe(debounceTime(300), distinctUntilChanged()).subscribe((query: string) => {
+            const filter = query?.trim() || '';
+            if (!filter) return;
+            this.commonFunctionService
+                .typeaheadDropdown(environment.baseUrls.api + CUSTOMER_ENDPOINTS.GET_ALL, filter, 'nameCode', {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc'
+                })
+                .subscribe((res: any) => {
+                    const arr = res?.data?.data || [];
+                    if (arr.length > 0) {
+                        const newOptions = arr.map((item: any) => ({ label: item.nameCode, value: item.id, nameCode: item.nameCode }));
+                        const map = new Map(this.customers.map((c: any) => [c.value, c]));
+                        newOptions.forEach((item: any) => map.set(item.value, item));
+                        this.customers = Array.from(map.values());
+                        this.cdr.markForCheck();
+                    }
+                });
+        });
+
         this.chargeTypeSearch$.pipe(debounceTime(300), distinctUntilChanged()).subscribe((query) => {
             this.loadChargeTypes(query);
         });
@@ -1596,7 +1617,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         }
 
         if (initialValue.customerId && initialValue.customer) {
-            const custOption = { label: initialValue.customer.nameCode, value: initialValue.customerId };
+            const custOption = { label: initialValue.customer.nameCode, value: initialValue.customerId, nameCode: initialValue.customer.nameCode };
             if (!this.customers.some((o: any) => o.value === initialValue.customerId)) {
                 this.customers = [custOption, ...this.customers];
             }
@@ -2109,7 +2130,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         this.contractForm = this.fb.group(
             {
                 customerProjectName: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9\s\._\/-]+$/)]],
-                contractName: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9\s\._\/-]+$/)]],
+                contractName: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9!@#$%^&*()_\-={}[\]|:;"'<>,.?/~\s+`\\/–—‘’“”]+$/)]],
                 contractDescription: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9\s\._\/-]+$/)]],
                 rfpNumber: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9!@#$%^&*()_\-={}[\]|:;"'<>,.?/~\s]+$/)]],
                 rfpDate: ['', Validators.required],
@@ -2244,17 +2265,12 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
             });
     }
 
-    onCustomerDropdownTypeahead(event: { filter: string }) {
-        this.commonFunctionService
-            .typeaheadDropdown(environment.baseUrls.api + CUSTOMER_ENDPOINTS.GET_ALL, event.filter, 'nameCode', {
-                sortBy: 'nameCode',
-                sortOrder: 'asc'
-            })
-            .subscribe((res: any) => {
-                const arr = res?.data?.data || [];
-                this.customers = arr.map((item: any) => ({ label: item.nameCode, value: item.id }));
-                this.cdr.markForCheck();
-            });
+    onCustomerDropdownTypeahead(event: any) {
+        const query = typeof event === 'string' ? event : (event?.filter ?? event?.query ?? '');
+        if (!query || query.trim().length < 2) {
+            return;
+        }
+        this.customerSearch$.next(query.trim());
     }
 
     onServiceDropdownTypeahead(event: { filter: string }) {
@@ -2578,6 +2594,39 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         }
     }
 
+    onCustomerChange(event: any): void {
+        const customerId = event?.value ?? this.contractForm.get('customerId')?.value;
+        if (!customerId || !this.isTypeSell() || this.isReadOnly) {
+            return;
+        }
+        const selectedCust = this.customers.find((c: any) => String(c.value) === String(customerId));
+        const nameCode = selectedCust?.nameCode || selectedCust?.label;
+        if (nameCode) {
+            this.contractForm.patchValue({ contractName: nameCode });
+            this.contractForm.get('contractName')?.updateValueAndValidity();
+            this.contractForm.get('contractName')?.markAsDirty();
+            this.contractForm.get('contractName')?.markAsTouched();
+            this.cdr.markForCheck();
+        } else {
+            this.creditControlService.getCustomer({ filters: { id: customerId }, select: { id: true, nameCode: true } }).subscribe({
+                next: (res: any) => {
+                    const item = res?.data?.data?.[0];
+                    const code = item?.nameCode || item?.name;
+                    if (code) {
+                        this.contractForm.patchValue({ contractName: code });
+                        this.contractForm.get('contractName')?.updateValueAndValidity();
+                        this.contractForm.get('contractName')?.markAsDirty();
+                        this.contractForm.get('contractName')?.markAsTouched();
+                        if (!this.customers.some((c: any) => String(c.value) === String(item.id))) {
+                            this.customers = [{ label: code, value: item.id, nameCode: code }, ...this.customers];
+                        }
+                        this.cdr.markForCheck();
+                    }
+                }
+            });
+        }
+    }
+
     onChangeType() {
         this.contractForm.patchValue({
             customerId: null,
@@ -2676,8 +2725,13 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
         const filters: any = customerId ? { id: customerId } : {};
 
-        this.creditControlService.getCustomer({ filters, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' }).subscribe((res: any) => {
-            this.customers = (res?.data?.data || []).map((item: any) => ({ label: item.nameCode, value: item.id }));
+        this.creditControlService.getCustomer({ filters, limit: 1000, select: { id: true, nameCode: true }, sortBy: 'nameCode', sortOrder: 'asc' }).subscribe((res: any) => {
+            const arr = res?.data?.data || [];
+            const mapped = arr.map((item: any) => ({ label: item.nameCode, value: item.id, nameCode: item.nameCode }));
+            const map = new Map(this.customers.map((c: any) => [String(c.value), c]));
+            mapped.forEach((item: any) => map.set(String(item.value), item));
+            this.customers = Array.from(map.values());
+            this.cdr.markForCheck();
         });
     }
     loadCityOptions() {
@@ -3286,6 +3340,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
+        this.customerSearch$.complete();
         this.chargeTypeSearch$.complete();
         if (this.boundChargeTypeScrollHandler) {
             const wrapper = document.querySelector('.p-multiselect-items-wrapper, .p-multiselect-list-container, .p-select-list-container');
@@ -3446,7 +3501,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
                 baseValue: [null, [Validators.pattern(/^\d*\.?\d+$/)]],
                 incrementRate: [null, [Validators.pattern(/^\d*\.?\d+$/)]],
                 baseUom: [null],
-                includingChargeType: [[], Validators.required]
+                includingChargeType: [[]]
             },
             { validators: this.dateRangeValidator('startDate', 'endDate') }
         );
@@ -3491,7 +3546,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
                 baseValue: [val.baseValue ?? null, [Validators.pattern(/^\d*\.?\d+$/)]],
                 incrementRate: [val.incrementRate ?? null, [Validators.pattern(/^\d*\.?\d+$/)]],
                 baseUom: [val.baseUom || null],
-                includingChargeType: [val.includingChargeType || [], Validators.required],
+                includingChargeType: [val.includingChargeType || []],
                 reverse: [val.reverse || false]
             },
             { validators: this.dateRangeValidator('startDate', 'endDate') }
@@ -4079,7 +4134,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
                 baseValue: [null, [Validators.pattern(/^\d*\.?\d+$/)]],
                 incrementRate: [null, [Validators.pattern(/^\d*\.?\d+$/)]],
                 baseUom: [null],
-                includingChargeType: [[], Validators.required]
+                includingChargeType: [[]]
             },
             { validators: this.dateRangeValidator('startDate', 'endDate') }
         );
