@@ -931,6 +931,11 @@ export class TripExecutionComponent implements OnInit {
     return this.tripExecutionActionForm.controls.remarks.hasValidator(Validators.required);
   }
 
+  hasCnGhuList(cnNumber: string): boolean {
+    const ghus = this.availableGhusByCn.get(cnNumber) || [];
+    return ghus.length > 0;
+  }
+
   isTripExecutionQtyMismatch(): boolean {
     const action = this.currentAction();
     if (action !== 'LOAD' && action !== 'UNLOAD') return false;
@@ -943,27 +948,18 @@ export class TripExecutionComponent implements OnInit {
       return true;
     }
     const rows = this.getRowsToSubmit(action);
-    if (!rows.length) {
-      if (this.executionItems.length === 0) return false;
-      for (let i = 0; i < this.executionItems.length; i++) {
-        const item = this.executionItems.at(i);
-        const total = action === 'LOAD'
-          ? (item.controls.totalPackages.value != null ? Number(item.controls.totalPackages.value) : null)
-          : (this.getLoadedQtyForCn(item.controls.cnNumber.value) ?? (item.controls.totalPackages.value != null ? Number(item.controls.totalPackages.value) : null));
-        const selected = action === 'LOAD'
-          ? (item.controls.loadQty.value != null ? Number(item.controls.loadQty.value) : null)
-          : (item.controls.unloadQty.value != null ? Number(item.controls.unloadQty.value) : null);
-        if (total == null || selected == null || isNaN(total) || isNaN(selected) || total !== selected) {
-          return false;
-        }
-      }
-      return true;
-    }
+    const targetRows = rows.length > 0 ? rows : this.executionItems.controls;
+    if (!targetRows.length) return false;
 
-    for (const item of rows) {
+    for (const item of targetRows) {
+      const cnNumber = item.controls.cnNumber.value;
+      const hasGhus = this.hasCnGhuList(cnNumber);
+      if (hasGhus) {
+        continue;
+      }
       const total = action === 'LOAD'
         ? (item.controls.totalPackages.value != null ? Number(item.controls.totalPackages.value) : null)
-        : (this.getLoadedQtyForCn(item.controls.cnNumber.value) ?? (item.controls.totalPackages.value != null ? Number(item.controls.totalPackages.value) : null));
+        : (this.getLoadedQtyForCn(cnNumber) ?? (item.controls.totalPackages.value != null ? Number(item.controls.totalPackages.value) : null));
       const selected = action === 'LOAD'
         ? (item.controls.loadQty.value != null ? Number(item.controls.loadQty.value) : null)
         : (item.controls.unloadQty.value != null ? Number(item.controls.unloadQty.value) : null);
@@ -1505,7 +1501,21 @@ export class TripExecutionComponent implements OnInit {
     }
 
     if (cnActionType === 'LOAD' || cnActionType === 'UNLOAD') {
-      if (!this.isTotalAndSelectedQtyEqual()) {
+      const mismatchedNoGhuRow = rowsToSubmit.find((itemForm) => {
+        const cnNumber = itemForm.controls.cnNumber.value;
+        const hasGhus = this.hasCnGhuList(cnNumber);
+        if (!hasGhus) {
+          const total = cnActionType === 'LOAD'
+            ? (itemForm.controls.totalPackages.value != null ? Number(itemForm.controls.totalPackages.value) : null)
+            : (this.getLoadedQtyForCn(cnNumber) ?? (itemForm.controls.totalPackages.value != null ? Number(itemForm.controls.totalPackages.value) : null));
+          const values = this.getActionRowValues(itemForm, cnActionType);
+          const selected = values.qtyValue != null ? Number(values.qtyValue) : null;
+          return total == null || selected == null || total !== selected;
+        }
+        return false;
+      });
+
+      if (mismatchedNoGhuRow) {
         this.utilityService.showWarn(
           this.t('errorMessages.qtyMismatchLoadUnload', 'Total quantity and selected quantity must be equal to load or unload.')
         );
