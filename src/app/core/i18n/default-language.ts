@@ -3835,6 +3835,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "onlyApprovedOrmCanBeCompleted": "Only ORM with status Approved can be completed.",
         "failedToCompleteORM": "Failed to complete ORM.",
         "qtyCannotBeLessThanSelectedGhus": "Selected quantity cannot be less than selected GHUs ({count}). For shortage, please unselect GHUs.",
+        "qtyMismatchLoadUnload": "Total quantity and selected quantity must be equal to load or unload.",
         "podDocumentRequired": "POD document is mandatory. Please upload at least one document.",
         "podMissingBeforeDeparture": "Departure cannot proceed. Please upload POD for all unloaded consignments: {cns}",
         "podStatusRequired": "Please select POD Status (OK or NOT OK).",

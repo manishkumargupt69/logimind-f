@@ -931,6 +931,61 @@ export class TripExecutionComponent implements OnInit {
     return this.tripExecutionActionForm.controls.remarks.hasValidator(Validators.required);
   }
 
+  isTripExecutionQtyMismatch(): boolean {
+    const action = this.currentAction();
+    if (action !== 'LOAD' && action !== 'UNLOAD') return false;
+    return !this.isTotalAndSelectedQtyEqual();
+  }
+
+  isTotalAndSelectedQtyEqual(): boolean {
+    const action = this.currentAction();
+    if (action !== 'LOAD' && action !== 'UNLOAD') {
+      return true;
+    }
+    const rows = this.getRowsToSubmit(action);
+    if (!rows.length) {
+      if (this.executionItems.length === 0) return false;
+      for (let i = 0; i < this.executionItems.length; i++) {
+        const item = this.executionItems.at(i);
+        const total = action === 'LOAD'
+          ? (item.controls.totalPackages.value != null ? Number(item.controls.totalPackages.value) : null)
+          : (this.getLoadedQtyForCn(item.controls.cnNumber.value) ?? (item.controls.totalPackages.value != null ? Number(item.controls.totalPackages.value) : null));
+        const selected = action === 'LOAD'
+          ? (item.controls.loadQty.value != null ? Number(item.controls.loadQty.value) : null)
+          : (item.controls.unloadQty.value != null ? Number(item.controls.unloadQty.value) : null);
+        if (total == null || selected == null || isNaN(total) || isNaN(selected) || total !== selected) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    for (const item of rows) {
+      const total = action === 'LOAD'
+        ? (item.controls.totalPackages.value != null ? Number(item.controls.totalPackages.value) : null)
+        : (this.getLoadedQtyForCn(item.controls.cnNumber.value) ?? (item.controls.totalPackages.value != null ? Number(item.controls.totalPackages.value) : null));
+      const selected = action === 'LOAD'
+        ? (item.controls.loadQty.value != null ? Number(item.controls.loadQty.value) : null)
+        : (item.controls.unloadQty.value != null ? Number(item.controls.unloadQty.value) : null);
+      if (total == null || selected == null || isNaN(total) || isNaN(selected) || total !== selected) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  isTripExecutionActionSubmitDisabled(): boolean {
+    if (this.loading()) return true;
+    if (this.tripExecutionActionForm.invalid && !this.tripExecutionActionForm.disabled) return true;
+    const action = this.currentAction();
+    if (action === 'LOAD' || action === 'UNLOAD') {
+      if (!this.isTotalAndSelectedQtyEqual()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   submitTripExecutionAction(): void {
     const actionInput = this.getTripExecutionActionDialogInput();
 
@@ -1447,6 +1502,15 @@ export class TripExecutionComponent implements OnInit {
         this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
       );
       return false;
+    }
+
+    if (cnActionType === 'LOAD' || cnActionType === 'UNLOAD') {
+      if (!this.isTotalAndSelectedQtyEqual()) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.qtyMismatchLoadUnload', 'Total quantity and selected quantity must be equal to load or unload.')
+        );
+        return false;
+      }
     }
 
     if (cnActionType === 'LOAD') {

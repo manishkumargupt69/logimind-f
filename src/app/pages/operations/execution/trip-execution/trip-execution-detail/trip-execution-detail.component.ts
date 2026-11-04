@@ -3044,6 +3044,67 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       this.executionItems.length === 0;
   }
 
+  isTripExecutionQtyMismatch(): boolean {
+    const action = this.currentAction();
+    if (action !== 'LOAD' && action !== 'UNLOAD') {
+      return false;
+    }
+    return !this.isTotalAndSelectedQtyEqual();
+  }
+
+  isTotalAndSelectedQtyEqual(): boolean {
+    const action = this.currentAction();
+    if (action !== 'LOAD' && action !== 'UNLOAD') {
+      return true;
+    }
+
+    if (this.isBulkGhuAction()) {
+      const totalRaw = this.getBulkGhuTotalQty();
+      if (totalRaw === '-' || totalRaw == null) return false;
+      const total = Number(totalRaw);
+      const selected = Number(this.tripExecutionActionForm.controls.bulkQty.value);
+      if (isNaN(total) || isNaN(selected)) return false;
+      return total === selected;
+    }
+
+    // CN-wise action
+    if (!this.executionItems || this.executionItems.length === 0) {
+      return false;
+    }
+
+    for (let i = 0; i < this.executionItems.length; i++) {
+      const itemForm = this.executionItems.at(i);
+      const total = itemForm.controls.totalPackages.value != null ? Number(itemForm.controls.totalPackages.value) : null;
+      const selected = action === 'LOAD'
+        ? (itemForm.controls.loadQty.value != null ? Number(itemForm.controls.loadQty.value) : null)
+        : (itemForm.controls.unloadQty.value != null ? Number(itemForm.controls.unloadQty.value) : null);
+
+      if (total == null || selected == null || isNaN(total) || isNaN(selected) || total !== selected) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  isTripExecutionActionSubmitDisabled(): boolean {
+    if (this.loading()) return true;
+
+    const action = this.currentAction();
+    if (action === 'LOAD' || action === 'UNLOAD') {
+      if (!this.isTotalAndSelectedQtyEqual()) {
+        return true;
+      }
+      if (this.excessGhuRows().length > 0) {
+        const hasInvalidExcess = this.excessGhuRows().some(
+          r => !r.ghuSl?.trim() || (!r.ghuName?.trim() && !r.ghuId) || this.isDuplicateGhuSl(r)
+        );
+        if (hasInvalidExcess) return true;
+      }
+    }
+    return false;
+  }
+
   openBulkGhuActionDialog(actionType: 'LOAD' | 'UNLOAD'): void {
     this.maxDate = new Date();
     const tripId = this.selectedTrip?.id;
@@ -3544,7 +3605,13 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     actionType: TripExecutionActionType
   ): TripExecutionItemFormGroup {
     const cnNumber = this.getConsignmentNumber(consignment);
-    const totalPackages = this.getConsignmentTotalPackages(consignment);
+    let totalPackages = this.getConsignmentTotalPackages(consignment);
+    if (totalPackages == null && cnNumber) {
+      const cnRec = this.getConsignmentByNumber(cnNumber);
+      if (cnRec) {
+        totalPackages = this.getConsignmentTotalPackages(cnRec);
+      }
+    }
     const existingEvent = this.getExistingEventForCn(routeSegment, actionType, cnNumber);
     const alreadySaved = !!existingEvent;
 
@@ -4369,6 +4436,15 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       return true;
     }
 
+    if (actionInput.actionType === 'LOAD' || actionInput.actionType === 'UNLOAD') {
+      if (!this.isTotalAndSelectedQtyEqual()) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.qtyMismatchLoadUnload', 'Total quantity and selected quantity must be equal to load or unload.')
+        );
+        return false;
+      }
+    }
+
     if (this.excessGhuRows().length > 0) {
       const emptyExcess = this.excessGhuRows().find(r => !r.ghuSl?.trim() || (!r.ghuName?.trim() && !r.ghuId));
       if (emptyExcess) {
@@ -4520,13 +4596,28 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       return false;
     }
 
+    const zeroQtyRow = rowsToSubmit.find((itemForm) => {
+      const values = this.getActionRowValues(itemForm, cnActionType);
+      return values.qtyValue == null || Number(values.qtyValue) <= 0;
+    });
+
+    if (zeroQtyRow) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.qtyMustBePositive', 'Quantity must be greater than 0')
+      );
+      return false;
+    }
+
     const missingGhuRow = rowsToSubmit.find((itemForm) => {
       const cnNumber = itemForm.controls.cnNumber.value;
-      const selectedGhus = this.selectedGhusByCn.get(cnNumber);
-      const excessRows = this.excessGhuRows().filter(e => e.cnNumber === cnNumber);
-      const totalGhus = (selectedGhus ? selectedGhus.size : 0) + excessRows.length;
-      const values = this.getActionRowValues(itemForm, cnActionType);
-      return totalGhus === 0 || values.qtyValue == null || Number(values.qtyValue) <= 0;
+      const availableGhus = this.availableGhusByCn.get(cnNumber) || [];
+      if (availableGhus.length > 0) {
+        const selectedGhus = this.selectedGhusByCn.get(cnNumber);
+        const excessRows = this.excessGhuRows().filter(e => e.cnNumber === cnNumber);
+        const totalGhus = (selectedGhus ? selectedGhus.size : 0) + excessRows.length;
+        return totalGhus === 0;
+      }
+      return false;
     });
 
     if (missingGhuRow) {
