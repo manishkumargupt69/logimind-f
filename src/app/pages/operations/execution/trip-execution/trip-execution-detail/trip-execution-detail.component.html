@@ -703,6 +703,9 @@
               (blur)="onBulkQtyChangeOrBlur($any($event.target).value)" />
           </ng-container>
         </div>
+        <small class="text-red-500 font-medium block -mt-1 col-span-2" *ngIf="isTripExecutionQtyMismatch()">
+          {{ t('errorMessages.qtyMismatchLoadUnload', 'Total quantity and selected quantity must be equal to load or unload.') }}
+        </small>
       </div>
 
 
@@ -856,6 +859,9 @@
               </ng-container>
             </div>
           </div>
+          <small class="text-red-500 font-medium block -mt-1" *ngIf="isTripExecutionQtyMismatch()">
+            {{ t('errorMessages.qtyMismatchLoadUnload', 'Total quantity and selected quantity must be equal to load or unload.') }}
+          </small>
 
         </div>
       </div>
@@ -964,6 +970,9 @@
         [disabled]="loading()" (onClick)="closeTripExecutionActionDialog()">
       </p-button>
       <p-button type="submit" [label]="currentAction() === 'LOAD' ? t('buttons.load', 'Load') : (currentAction() === 'UNLOAD' ? t('buttons.unload', 'Unload') : (currentAction() === 'SKIP' ? t('buttons.skip', 'Skip') : t('buttons.save', 'Save')))" icon="pi pi-check" [loading]="loading()"
+        [disabled]="isTripExecutionActionSubmitDisabled()"
+        [pTooltip]="isTripExecutionQtyMismatch() ? t('errorMessages.qtyMismatchLoadUnload', 'Total quantity and selected quantity must be equal to load or unload.') : undefined"
+        tooltipPosition="top"
         (onClick)="submitTripExecutionAction()">
       </p-button>
     </div>

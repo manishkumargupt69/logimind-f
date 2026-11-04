@@ -254,7 +254,9 @@
       </p-button>
       <p-button *ngIf="!isTripExecutionActionReadOnly" [label]="t('buttons.submit', 'Submit')" icon="pi pi-check"
         [loading]="loading()"
-        [disabled]="(tripExecutionActionForm.invalid && !tripExecutionActionForm.disabled) || loading()"
+        [disabled]="isTripExecutionActionSubmitDisabled()"
+        [pTooltip]="isTripExecutionQtyMismatch() ? t('errorMessages.qtyMismatchLoadUnload', 'Total quantity and selected quantity must be equal to load or unload.') : undefined"
+        tooltipPosition="top"
         (onClick)="submitTripExecutionAction()">
       </p-button>
     </div>
