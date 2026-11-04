@@ -1,6 +1,6 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject, signal, computed, ViewChild, effect, untracked, Input } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject, signal, computed, ViewChild, effect, untracked, Input, HostListener } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
@@ -296,24 +296,37 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   showLeftPane = signal<boolean>(true);
   selectedCnForRightPane = signal<any>(null);
 
-  // Resizable pane widths (in pixels)
-  leftPaneWidth = signal<number>(200);
-  rightPaneWidth = signal<number>(290);
+  // Resizable pane widths (in pixels, null by default to maintain responsive 20% / 40% / 40% layout)
+  leftPaneWidth = signal<number | null>(null);
+  rightPaneWidth = signal<number | null>(null);
   private isDraggingLeft = false;
   private isDraggingRight = false;
   private startX = 0;
   private initialWidth = 0;
 
+  @HostListener('window:resize')
+  onWindowResize() {
+    this.resetPaneWidths();
+  }
+
+  resetPaneWidths() {
+    this.leftPaneWidth.set(null);
+    this.rightPaneWidth.set(null);
+    this.cdr.markForCheck();
+  }
+
   startResizeLeft(event: MouseEvent) {
     event.preventDefault();
     this.isDraggingLeft = true;
     this.startX = event.clientX;
-    this.initialWidth = this.leftPaneWidth();
+    const splitter = event.target as HTMLElement;
+    const leftPane = splitter.previousElementSibling as HTMLElement;
+    this.initialWidth = leftPane ? leftPane.offsetWidth : (this.leftPaneWidth() || 250);
 
     const onMouseMove = (e: MouseEvent) => {
       if (!this.isDraggingLeft) return;
       const delta = e.clientX - this.startX;
-      const newWidth = Math.max(160, Math.min(450, this.initialWidth + delta));
+      const newWidth = Math.max(160, Math.min(800, this.initialWidth + delta));
       this.leftPaneWidth.set(newWidth);
       this.cdr.markForCheck();
     };
@@ -332,12 +345,14 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     event.preventDefault();
     this.isDraggingRight = true;
     this.startX = event.clientX;
-    this.initialWidth = this.rightPaneWidth();
+    const splitter = event.target as HTMLElement;
+    const rightPane = splitter.nextElementSibling as HTMLElement;
+    this.initialWidth = rightPane ? rightPane.offsetWidth : (this.rightPaneWidth() || 400);
 
     const onMouseMove = (e: MouseEvent) => {
       if (!this.isDraggingRight) return;
       const delta = this.startX - e.clientX; // dragging left increases right pane width
-      const newWidth = Math.max(220, Math.min(550, this.initialWidth + delta));
+      const newWidth = Math.max(220, Math.min(1200, this.initialWidth + delta));
       this.rightPaneWidth.set(newWidth);
       this.cdr.markForCheck();
     };
