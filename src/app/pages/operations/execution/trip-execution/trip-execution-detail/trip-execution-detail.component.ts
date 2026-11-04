@@ -3044,9 +3044,35 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       this.executionItems.length === 0;
   }
 
+  hasCurrentCnGhuList(): boolean {
+    if (this.isBulkGhuAction()) {
+      return true;
+    }
+    if (this.availableGhusForCurrentCn().length > 0) {
+      return true;
+    }
+    const targetCn = this.currentGhuCnNumber();
+    if (targetCn) {
+      const ghus = this.availableGhusByCn.get(targetCn) || [];
+      if (ghus.length > 0) return true;
+    }
+    if (this.executionItems && this.executionItems.length > 0) {
+      for (let i = 0; i < this.executionItems.length; i++) {
+        const cnNum = this.executionItems.at(i).controls.cnNumber.value;
+        const ghus = this.availableGhusByCn.get(cnNum) || [];
+        if (ghus.length > 0) return true;
+      }
+    }
+    return false;
+  }
+
   isTripExecutionQtyMismatch(): boolean {
     const action = this.currentAction();
     if (action !== 'LOAD' && action !== 'UNLOAD') {
+      return false;
+    }
+    // Quantity equality is only required when there is NO GHU list
+    if (this.hasCurrentCnGhuList()) {
       return false;
     }
     return !this.isTotalAndSelectedQtyEqual();
@@ -3059,12 +3085,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     }
 
     if (this.isBulkGhuAction()) {
-      const totalRaw = this.getBulkGhuTotalQty();
-      if (totalRaw === '-' || totalRaw == null) return false;
-      const total = Number(totalRaw);
-      const selected = Number(this.tripExecutionActionForm.controls.bulkQty.value);
-      if (isNaN(total) || isNaN(selected)) return false;
-      return total === selected;
+      return true;
     }
 
     // CN-wise action
@@ -3074,6 +3095,12 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
     for (let i = 0; i < this.executionItems.length; i++) {
       const itemForm = this.executionItems.at(i);
+      const cnNumber = itemForm.controls.cnNumber.value;
+      const hasGhus = (this.availableGhusByCn.get(cnNumber) || []).length > 0;
+      // If this CN has a GHU list, can load/unload less (equality not required)
+      if (hasGhus) {
+        continue;
+      }
       const total = itemForm.controls.totalPackages.value != null ? Number(itemForm.controls.totalPackages.value) : null;
       const selected = action === 'LOAD'
         ? (itemForm.controls.loadQty.value != null ? Number(itemForm.controls.loadQty.value) : null)
@@ -3092,8 +3119,11 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
     const action = this.currentAction();
     if (action === 'LOAD' || action === 'UNLOAD') {
-      if (!this.isTotalAndSelectedQtyEqual()) {
-        return true;
+      // When there is NO GHU list, do not allow load/unload if quantities do not match
+      if (!this.hasCurrentCnGhuList()) {
+        if (!this.isTotalAndSelectedQtyEqual()) {
+          return true;
+        }
       }
       if (this.excessGhuRows().length > 0) {
         const hasInvalidExcess = this.excessGhuRows().some(
@@ -4437,11 +4467,13 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     }
 
     if (actionInput.actionType === 'LOAD' || actionInput.actionType === 'UNLOAD') {
-      if (!this.isTotalAndSelectedQtyEqual()) {
-        this.utilityService.showWarn(
-          this.t('errorMessages.qtyMismatchLoadUnload', 'Total quantity and selected quantity must be equal to load or unload.')
-        );
-        return false;
+      if (!this.hasCurrentCnGhuList()) {
+        if (!this.isTotalAndSelectedQtyEqual()) {
+          this.utilityService.showWarn(
+            this.t('errorMessages.qtyMismatchLoadUnload', 'Total quantity and selected quantity must be equal to load or unload.')
+          );
+          return false;
+        }
       }
     }
 
@@ -4604,6 +4636,25 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     if (zeroQtyRow) {
       this.utilityService.showWarn(
         this.t('errorMessages.qtyMustBePositive', 'Quantity must be greater than 0')
+      );
+      return false;
+    }
+
+    const mismatchedNoGhuRow = rowsToSubmit.find((itemForm) => {
+      const cnNumber = itemForm.controls.cnNumber.value;
+      const availableGhus = this.availableGhusByCn.get(cnNumber) || [];
+      if (availableGhus.length === 0) {
+        const total = itemForm.controls.totalPackages.value != null ? Number(itemForm.controls.totalPackages.value) : null;
+        const values = this.getActionRowValues(itemForm, cnActionType);
+        const selected = values.qtyValue != null ? Number(values.qtyValue) : null;
+        return total == null || selected == null || total !== selected;
+      }
+      return false;
+    });
+
+    if (mismatchedNoGhuRow) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.qtyMismatchLoadUnload', 'Total quantity and selected quantity must be equal to load or unload.')
       );
       return false;
     }
