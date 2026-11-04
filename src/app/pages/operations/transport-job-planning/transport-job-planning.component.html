@@ -776,7 +776,7 @@
   [(visible)]="openBookingDialog" [modal]="true" appendTo="body" [style]="{width: '100vw', height: '100vh'}" [draggable]="true"
   [keepInViewport]="false" [resizable]="true" [maximizable]="true" styleClass="booking-dialog">
   <div class="dialog-body" *ngIf="selectedBookingRequest">
-    <app-booking-request-create [selectedData]="selectedBookingRequest" [fromPage]="fromPage" [isViewMode]="true">
+    <app-booking-request-create [selectedData]="selectedBookingRequest" [fromPage]="fromPage" [isViewMode]="true" [isPopup]="true">
     </app-booking-request-create>
   </div>
   <ng-template pTemplate="footer">

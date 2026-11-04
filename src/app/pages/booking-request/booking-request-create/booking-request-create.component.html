@@ -73,7 +73,7 @@
             <span class="font-medium text-gray-600">{{ t('label.totalWt', 'Total Wt.') }}:</span>
             <span class="font-bold text-blue-900">{{ getTotalWeightTonSummary() }} Ton</span>
           </div>
-          <button *ngIf="isViewMode && !isBookingConfirmed" pButton type="button"
+          <button *ngIf="isViewMode && !isBookingConfirmed && !isPopupMode" pButton type="button"
             [label]="t('buttons.edit', 'Edit')" icon="pi pi-pencil"
             class="p-button-sm p-button-outlined p-button-primary"
             (click)="switchToEditMode()"></button>
@@ -1701,7 +1701,7 @@
         (click)="openReviewForSubmit()"></button>
     </div>
 
-    <div *ngIf="isViewMode && !isBookingConfirmed" class="flex gap-2 justify-center flex-grow">
+    <div *ngIf="isViewMode && !isBookingConfirmed && !isPopupMode" class="flex gap-2 justify-center flex-grow">
       <button pButton type="button" [label]="t('buttons.edit', 'Edit')" icon="pi pi-pencil"
         class="p-button p-button-primary" (click)="switchToEditMode()"></button>
     </div>
@@ -2078,7 +2078,7 @@
     [draggable]="true" [resizable]="true" [maximizable]="true" styleClass="booking-dialog">
     <div class="dialog-body" *ngIf="selectedRelatedBrCn">
       <app-booking-request-create [selectedData]="selectedRelatedBrCn" [fromPage]="relatedDialogFromPage"
-        [isViewMode]="true" [embeddedMode]="true">
+        [isViewMode]="true" [embeddedMode]="true" [isPopup]="true">
       </app-booking-request-create>
     </div>
     <ng-template pTemplate="footer">
