@@ -9317,7 +9317,7 @@ export class MasterFieldConfigService {
                 label: 'label.fuelAvgKmPerLtr',
                 colClass: 'col-span-3',
                 config: {
-                  type: 'number',
+                  type: 'text',
                   step: 'any',
                   editable: true,
                   validations: {
@@ -9339,7 +9339,7 @@ export class MasterFieldConfigService {
                 label: 'label.cashPerKm',
                 colClass: 'col-span-3',
                 config: {
-                  type: 'number',
+                  type: 'text',
                   step: 'any',
                   editable: true,
                   validations: {
@@ -9361,7 +9361,7 @@ export class MasterFieldConfigService {
                 label: 'label.additionalFuelAvgKmPerLtr',
                 colClass: 'col-span-3',
                 config: {
-                  type: 'number',
+                  type: 'text',
                   step: 'any',
                   editable: true,
                   validations: {
