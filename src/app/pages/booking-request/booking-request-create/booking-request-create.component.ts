@@ -329,6 +329,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   @Input() isViewMode: boolean = false;
   @Input() embeddedMode: boolean = false;
   @Input() prefillBookingRequest: any = null;
+  @Input() isPopup: boolean = false;
+
+  get isPopupMode(): boolean {
+    return this.isPopup || this.embeddedMode || Boolean(this.selectedData);
+  }
   @Output() submitSuccess = new EventEmitter<any>();
 
 
@@ -2753,6 +2758,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   }
 
   ngOnInit(): void {
+    if (this.isViewMode || this.isPopup) {
+      this.isViewMode = true;
+      this.isReadOnly = true;
+    }
     this.initSortableTableColumns();
     // Check for edit mode from query parameters
     this.loadRoleBasedSecuTypeOptions();
@@ -6674,7 +6683,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   }
 
   switchToEditMode(): void {
-    if (this.isBookingConfirmed) {
+    if (this.isBookingConfirmed || this.isPopupMode) {
       return;
     }
     this.isViewMode = false;

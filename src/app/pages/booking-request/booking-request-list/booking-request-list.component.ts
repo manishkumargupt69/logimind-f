@@ -770,7 +770,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     if (rawTrips.length > 0) {
       return rawTrips.map((t: any) => ({
         id: t.id,
-        tripNumber: t.tripNumber || t.tripNo || t.number || t.docNumber || t.id || '—',
+        tripNumber: t.tripNumber || t.tripNo ||  '',
         from: t.from || t.source || t.fromBranch?.branchName || t.fromBranch?.nameCode || t.fromBranch || '—',
         to: t.to || t.destination || t.toBranch?.branchName || t.toBranch?.nameCode || t.toBranch || '—',
         vehicleNumber: t.vehicleNumber || t.vehicle?.vehicleNumber || t.vehicle?.vehicleType || t.vehicleType?.vehicleType || '—',
@@ -790,7 +790,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
         if (tripId && !tripsMap.has(tripId)) {
           tripsMap.set(tripId, {
             id: tripId,
-            tripNumber: t.tripNumber || t.tripNo || t.number || tripId,
+            tripNumber: t.tripNumber || t.tripNo || t.number || '',
             from: t.from || t.source || job.from || '—',
             to: t.to || t.destination || job.to || '—',
             vehicleNumber: t.vehicleNumber || t.vehicle?.vehicleNumber || '—',
@@ -804,7 +804,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
         if (!tripsMap.has(job.tripId)) {
           tripsMap.set(job.tripId, {
             id: job.tripId,
-            tripNumber: job.tripNumber || job.tripNo || job.tripId,
+            tripNumber: job.tripNumber || job.tripNo || '',
             from: job.from || '—',
             to: job.to || '—',
             vehicleNumber: job.vehicleNumber || '—',
