@@ -164,58 +164,62 @@
   line-height: 1.2;
 }
 
-/* ── Table & Toolbar ───────────────────────────────────────────────────── */
+/* ── Table & Internal Scrolling ────────────────────────────────────────── */
 .rv-table-wrapper {
   width: 100%;
-}
-
-.rv-table-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  padding: 0.35rem 0.15rem 0.5rem 0.15rem;
-}
-
-.rv-search-input {
-  width: 240px;
-  height: 32px;
-  font-size: 0.8rem;
-}
-
-.rv-code-pill {
-  display: inline-block;
-  padding: 0.15rem 0.45rem;
-  border-radius: 4px;
-  background: var(--surface-100, #f1f5f9);
-  color: var(--text-color, #1e293b);
-  font-family: monospace;
-  font-size: 0.75rem;
-  font-weight: 600;
-  border: 1px solid var(--surface-border, #e2e8f0);
-}
-
-.rv-vehicle-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.15rem 0.45rem;
-  border-radius: 4px;
-  background: var(--blue-50, #eff6ff);
-  color: var(--blue-700, #1d4ed8);
-  border: 1px solid var(--blue-200, #bfdbfe);
-  font-size: 0.75rem;
-  font-weight: 600;
-  font-family: monospace;
-}
-
-.rv-empty-state {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 2.5rem 1rem;
-  text-align: center;
-  color: var(--text-color-secondary, #64748b);
+
+  ::ng-deep {
+    .sft-container {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+
+      .sft-scroll {
+        max-height: calc(100vh - 225px);
+        min-height: 250px;
+        overflow-y: auto !important;
+        overflow-x: auto !important;
+
+        /* Slim sleek scrollbars */
+        &::-webkit-scrollbar {
+          width: 6px;
+          height: 6px;
+        }
+        &::-webkit-scrollbar-track {
+          background: #f1f5f9;
+          border-radius: 4px;
+        }
+        &::-webkit-scrollbar-thumb {
+          background: #cbd5e1;
+          border-radius: 4px;
+          &:hover {
+            background: #94a3b8;
+          }
+        }
+      }
+
+      .sft-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+
+      .sft-paginator-wrapper {
+        flex-shrink: 0;
+        border-top: 1px solid var(--surface-border, #e2e8f0);
+        background: var(--surface-card, #ffffff);
+      }
+    }
+  }
+}
+
+.rv-stacked-view {
+  gap: 0.5rem;
+
+  .rv-table-wrapper ::ng-deep .sft-scroll {
+    max-height: 400px;
+    min-height: 180px;
+  }
 }

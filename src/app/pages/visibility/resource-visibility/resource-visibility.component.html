@@ -172,42 +172,52 @@
 
   <!-- ─── Template 1: Vehicle Table ────────────────────────── -->
   <ng-template #vehicleTableTpl>
-    <app-sortable-filter-table [data]="vehicles()" [columns]="vehicleColumns" [paginator]="true" [rows]="10"
-      [download]="true" exportFileName="vehicles"
-      [emptyMessage]="selectedBranchId() ? t('label.noVehiclesFound', 'No vehicles found for this location.') : t('label.selectBranchPrompt', 'Select a branch to view allocated vehicles.')">
-    </app-sortable-filter-table>
+    <div class="rv-table-wrapper">
+      <app-sortable-filter-table [data]="vehicles()" [columns]="vehicleColumns" [paginator]="true" [rows]="10"
+        [download]="true" exportFileName="vehicles"
+        [emptyMessage]="selectedBranchId() ? t('label.noVehiclesFound', 'No vehicles found for this location.') : t('label.selectBranchPrompt', 'Select a branch to view allocated vehicles.')">
+      </app-sortable-filter-table>
+    </div>
   </ng-template>
 
   <!-- ─── Template 2: Driver Table ─────────────────────────── -->
   <ng-template #driverTableTpl>
-    <app-sortable-filter-table [data]="drivers()" [columns]="driverColumns" [paginator]="true" [rows]="10"
-      [download]="true" exportFileName="drivers"
-      [emptyMessage]="selectedBranchId() ? t('label.noDriversFound', 'No drivers found for this location.') : t('label.selectBranchPrompt', 'Select a branch to view allocated drivers.')">
-    </app-sortable-filter-table>
+    <div class="rv-table-wrapper">
+      <app-sortable-filter-table [data]="drivers()" [columns]="driverColumns" [paginator]="true" [rows]="10"
+        [download]="true" exportFileName="drivers"
+        [emptyMessage]="selectedBranchId() ? t('label.noDriversFound', 'No drivers found for this location.') : t('label.selectBranchPrompt', 'Select a branch to view allocated drivers.')">
+      </app-sortable-filter-table>
+    </div>
   </ng-template>
 
   <!-- ─── Template 3: Handler Table ────────────────────────── -->
   <ng-template #handlerTableTpl>
-    <app-sortable-filter-table [data]="handlers()" [columns]="handlerColumns" [paginator]="true" [rows]="10"
-      [download]="true" exportFileName="handlers"
-      [emptyMessage]="selectedBranchId() ? t('label.noHandlersFound', 'No handlers found for this location.') : t('label.selectBranchPrompt', 'Select a branch to view allocated handlers.')">
-    </app-sortable-filter-table>
+    <div class="rv-table-wrapper">
+      <app-sortable-filter-table [data]="handlers()" [columns]="handlerColumns" [paginator]="true" [rows]="10"
+        [download]="true" exportFileName="handlers"
+        [emptyMessage]="selectedBranchId() ? t('label.noHandlersFound', 'No handlers found for this location.') : t('label.selectBranchPrompt', 'Select a branch to view allocated handlers.')">
+      </app-sortable-filter-table>
+    </div>
   </ng-template>
 
   <!-- ─── Template 4: Equipment Table ──────────────────────── -->
   <ng-template #equipmentTableTpl>
-    <app-sortable-filter-table [data]="equipments()" [columns]="equipmentColumns" [paginator]="true" [rows]="10"
-      [download]="true" exportFileName="equipments"
-      [emptyMessage]="selectedBranchId() ? t('label.noEquipmentsFound', 'No equipment found for this location.') : t('label.selectBranchPrompt', 'Select a branch to view allocated equipment.')">
-    </app-sortable-filter-table>
+    <div class="rv-table-wrapper">
+      <app-sortable-filter-table [data]="equipments()" [columns]="equipmentColumns" [paginator]="true" [rows]="10"
+        [download]="true" exportFileName="equipments"
+        [emptyMessage]="selectedBranchId() ? t('label.noEquipmentsFound', 'No equipment found for this location.') : t('label.selectBranchPrompt', 'Select a branch to view allocated equipment.')">
+      </app-sortable-filter-table>
+    </div>
   </ng-template>
 
   <!-- ─── Template 5: GHU Table ────────────────────────────── -->
   <ng-template #ghuTableTpl>
-    <app-sortable-filter-table [data]="ghus()" [columns]="ghuColumns" [paginator]="true" [rows]="10" [download]="true"
-      exportFileName="ghus"
-      [emptyMessage]="selectedBranchId() ? t('label.noGhusFound', 'No GHUs found for this location.') : t('label.selectBranchPrompt', 'Select a branch to view allocated GHUs.')">
-    </app-sortable-filter-table>
+    <div class="rv-table-wrapper">
+      <app-sortable-filter-table [data]="ghus()" [columns]="ghuColumns" [paginator]="true" [rows]="10" [download]="true"
+        exportFileName="ghus"
+        [emptyMessage]="selectedBranchId() ? t('label.noGhusFound', 'No GHUs found for this location.') : t('label.selectBranchPrompt', 'Select a branch to view allocated GHUs.')">
+      </app-sortable-filter-table>
+    </div>
   </ng-template>
 
 </div>
