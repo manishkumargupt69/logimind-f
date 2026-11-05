@@ -264,10 +264,16 @@ label:not(.checkbox-label):not(.p-checkbox-label):not(.form-check-label):not(.ra
 
   .required,
   .required-mark,
-  .text-red-500:not(.error-message):not(div) {
-    color: #dc3545 !important;
+  .text-red-500:not(.error-message):not(div),
+  span:not(.p-dropdown-label) {
+    color: inherit;
     font-weight: bold !important;
     margin-left: 2px !important;
+    display: inline !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
   }
 }
 
@@ -279,8 +285,11 @@ small.p-error,
 .form-field .error,
 .form-field .error-text,
 .form-section .error,
-.dynamic-form-field .text-red-500,
-form .text-red-500.text-sm {
+.dynamic-form-field .error-message,
+.dynamic-form-field div.text-red-500,
+.dynamic-form-field small.text-red-500,
+.dynamic-form-field .text-red-500:not(label):not(label *):not(.required):not(.required-mark),
+form .text-red-500.text-sm:not(label):not(label *) {
   color: #dc3545 !important;
   font-size: 0.7rem !important;
   font-weight: 500 !important;
