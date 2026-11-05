@@ -52,7 +52,7 @@
   <div
     *ngIf="isOpen"
     #panelRef
-    class="lms-panel"
+    class="lms-panel lazy-dropdown-panel"
     [class.open-above]="openAbove"
     [ngStyle]="appendToBody ? panelPosition : {}">
 
@@ -62,7 +62,6 @@
       <input
         #searchInput
         type="text"
-        [(ngModel)]="searchText"
         (input)="onSearch($event)"
         (paste)="onPaste($event)"
         placeholder="Search..."

@@ -17,7 +17,17 @@ export class ClickOutsideDirective {
     }
 
     const isInside = this.elementRef.nativeElement.contains(target);
-    const isDropdownPanel = target instanceof HTMLElement && target.closest('.lazy-dropdown-panel');
+    const isDropdownPanel =
+      target instanceof HTMLElement &&
+      Boolean(
+        target.closest('.lazy-dropdown-panel') ||
+        target.closest('.lms-panel') ||
+        target.closest('.p-dropdown-panel') ||
+        target.closest('.p-multiselect-panel') ||
+        target.closest('.p-overlaypanel') ||
+        target.closest('.p-autocomplete-panel') ||
+        target.closest('.p-datepicker')
+      );
 
     if (!isInside && !isDropdownPanel) {
       this.clickOutside.emit();
