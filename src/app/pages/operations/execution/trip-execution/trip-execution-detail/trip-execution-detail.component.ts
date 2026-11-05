@@ -292,6 +292,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   showVehicleBalanceDialog = signal<boolean>(false);
   vehicleBalanceItems = signal<any[]>([]);
+  vehicleBalanceCount = computed(() => this.vehicleBalanceItems().length);
   showMapViewDialog = signal<boolean>(false);
   showLeftPane = signal<boolean>(true);
   selectedCnForRightPane = signal<any>(null);
@@ -606,6 +607,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     }
 
     this.applyTranshipmentStateToSegments();
+    this.calculateVehicleBalance();
     this.buildLocationOptions();
     this.cdr.markForCheck();
 
@@ -1751,6 +1753,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
           this.selectedTrip = tripData;
           this.applyTranshipmentStateToSegments();
           this.hydrateLoadedCnState();
+          this.calculateVehicleBalance();
           this.buildLocationOptions();
           this.setDefaultSelectedLocation();
         } else {
@@ -5485,20 +5488,21 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
     const loadedGhus = new Map<string, any>();
 
-    const segments = [...this.selectedTrip.routeSegment].sort((a: any, b: any) => a.sequence - b.sequence);
+    const segments = [...this.selectedTrip.routeSegment].sort((a: any, b: any) => (a.sequence || 0) - (b.sequence || 0));
 
     for (const segment of segments) {
       const events = segment.operationEvents || segment.events || [];
       const sortedEvents = [...events].sort((a: any, b: any) => new Date(a.eventDateTime).getTime() - new Date(b.eventDateTime).getTime());
 
       for (const event of sortedEvents) {
-        if (event.eventType === 'LOAD' && event.cnNumber) {
-          let cnDetails: any = (segment.loadCnsDetails || []).find((cn: any) => this.getConsignmentNumber(cn) === event.cnNumber);
+        const eventCnNumber = event.cnNumber || event.consignmentNumber || (typeof event.consignment === 'object' ? this.getConsignmentNumber(event.consignment) : event.consignment);
+        if (event.eventType === 'LOAD' && eventCnNumber) {
+          let cnDetails: any = (segment.loadCnsDetails || []).find((cn: any) => this.getConsignmentNumber(cn) === eventCnNumber);
           if (!cnDetails) {
-            cnDetails = (segment.loadCns || []).find((cn: any) => this.getConsignmentNumber(cn) === event.cnNumber);
+            cnDetails = (segment.loadCns || []).find((cn: any) => this.getConsignmentNumber(cn) === eventCnNumber);
           }
           if (!cnDetails) {
-            cnDetails = this.getConsignmentByNumber(event.cnNumber);
+            cnDetails = this.getConsignmentByNumber(eventCnNumber);
           }
 
           const ghuObjs = cnDetails ? this.getGhuObjectsForConsignment(cnDetails, segment) : [];
@@ -5510,38 +5514,60 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
             for (const g of ghuObjs) {
               if (g.number && g.number !== '-') {
                 if (eventGhuSerials.length === 0 || eventGhuSerials.includes(g.number)) {
-                  const key = `${event.cnNumber}_${g.number}`;
+                  const key = `${eventCnNumber}_${g.number}`;
                   loadedGhus.set(key, {
-                    cnNumber: event.cnNumber,
+                    cnNumber: eventCnNumber,
                     ghuSl: g.number,
                     ghuNumber: g.number,
                     ghuName: g.nameCode || g.name
                   });
                 }
               } else {
-                const key = `${event.cnNumber}_${g.id || g.nameCode || 'ghu'}_${loadedGhus.size}`;
+                const key = `${eventCnNumber}_${g.id || g.nameCode || 'ghu'}_${loadedGhus.size}`;
                 loadedGhus.set(key, {
-                  cnNumber: event.cnNumber,
+                  cnNumber: eventCnNumber,
                   ghuSl: '-',
                   ghuNumber: '-',
                   ghuName: g.nameCode || g.name
                 });
               }
             }
+          } else {
+            const eventGhuSerials: string[] = (event.ghus || event.serialDetails || [])
+              .map((g: any) => typeof g === 'string' ? g : (g?.serialNo || g?.serialNumber || g?.ghuNumber || g?.number))
+              .filter(Boolean);
+
+            if (eventGhuSerials.length > 0) {
+              for (const s of eventGhuSerials) {
+                loadedGhus.set(`${eventCnNumber}_${s}`, {
+                  cnNumber: eventCnNumber,
+                  ghuSl: s,
+                  ghuNumber: s,
+                  ghuName: '-'
+                });
+              }
+            } else {
+              loadedGhus.set(`${eventCnNumber}`, {
+                cnNumber: eventCnNumber,
+                ghuSl: '-',
+                ghuNumber: '-',
+                ghuName: '-'
+              });
+            }
           }
-        } else if (event.eventType === 'UNLOAD' && event.cnNumber) {
+        } else if (event.eventType === 'UNLOAD' && eventCnNumber) {
           const eventGhuSerials: string[] = (event.ghus || event.serialDetails || [])
             .map((g: any) => typeof g === 'string' ? g : (g?.serialNo || g?.serialNumber || g?.ghuNumber || g?.number))
             .filter(Boolean);
 
           if (eventGhuSerials.length > 0) {
             for (const s of eventGhuSerials) {
-              loadedGhus.delete(`${event.cnNumber}_${s}`);
+              loadedGhus.delete(`${eventCnNumber}_${s}`);
             }
           } else {
             const keysToDelete: string[] = [];
             loadedGhus.forEach((value, key) => {
-              if (value.cnNumber === event.cnNumber) {
+              if (value.cnNumber === eventCnNumber) {
                 keysToDelete.push(key);
               }
             });
