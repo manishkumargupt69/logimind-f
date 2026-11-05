@@ -85,8 +85,13 @@ export class LazyMultiselectDropdownComponent
 
   @ViewChild('panelRef') set panelRef(element: ElementRef | undefined) {
     if (element && this.appendToBody) {
+      if (this.teleportedPanel === element.nativeElement && element.nativeElement.parentNode === document.body) {
+        return;
+      }
       this.teleportedPanel = element.nativeElement;
-      document.body.appendChild(element.nativeElement);
+      if (element.nativeElement.parentNode !== document.body) {
+        document.body.appendChild(element.nativeElement);
+      }
     }
   }
 
@@ -388,7 +393,12 @@ export class LazyMultiselectDropdownComponent
         this.applyClientFilter();
         this.cdr.markForCheck();
       }
-      setTimeout(() => this.searchInput?.nativeElement?.focus(), 0);
+      setTimeout(() => {
+        if (this.searchInput?.nativeElement) {
+          this.searchInput.nativeElement.value = this.searchText || '';
+          this.searchInput.nativeElement.focus();
+        }
+      }, 0);
     } else {
       this.cleanupTeleport();
     }
@@ -397,6 +407,10 @@ export class LazyMultiselectDropdownComponent
   closeDropdown(): void {
     this.cleanupTeleport();
     this.isOpen = false;
+    this.searchText = '';
+    if (this.searchInput?.nativeElement) {
+      this.searchInput.nativeElement.value = '';
+    }
   }
 
   // ===========================================================
@@ -404,7 +418,8 @@ export class LazyMultiselectDropdownComponent
   // ===========================================================
 
   onSearch(event: any): void {
-    this.searchText = event.target.value;
+    const input = event.target as HTMLInputElement;
+    this.searchText = input ? input.value : (event?.target?.value || '');
     this.applyClientFilter();
     this.cdr.markForCheck();
     this.searchSubject.next(this.searchText);
@@ -485,9 +500,18 @@ export class LazyMultiselectDropdownComponent
         this.page++;
         this.isLoading = false;
 
+        const inputEl = this.searchInput?.nativeElement as HTMLInputElement | undefined;
+        const isFocused = !!(inputEl && document.activeElement === inputEl);
+        const selStart = isFocused ? inputEl.selectionStart : null;
+        const selEnd = isFocused ? inputEl.selectionEnd : null;
+
         this.applyClientFilter();
         this.syncSelectedOptions();
         this.cdr.detectChanges();
+
+        if (isFocused && inputEl && document.activeElement === inputEl && selStart !== null && selEnd !== null) {
+          inputEl.setSelectionRange(selStart, selEnd);
+        }
       },
       error: () => {
         if (activeVersion !== this.requestVersion) return;
