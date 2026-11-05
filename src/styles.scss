@@ -1246,16 +1246,29 @@ app-tracking {
 }
 
 .p-tooltip {
-  max-width: 400px !important;
+  max-width: 360px !important;
+  width: max-content !important;
+  pointer-events: none;
 }
 
 .p-tooltip .p-tooltip-text {
   white-space: normal !important;
-  word-break: break-word !important;
-  max-width: 400px !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  min-width: 60px !important;
+  max-width: 360px !important;
+  width: max-content !important;
   font-size: 0.75rem !important;
   line-height: 1.4 !important;
-  padding: 0.4rem 0.6rem !important;
+  padding: 0.35rem 0.65rem !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16) !important;
+}
+
+.p-tooltip-left .p-tooltip-text,
+.p-tooltip-right .p-tooltip-text {
+  white-space: nowrap !important;
+  max-width: 360px !important;
+  width: auto !important;
 }
 
 // If you used tooltipStyleClass="error-tooltip"

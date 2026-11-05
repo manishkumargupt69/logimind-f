@@ -1280,4 +1280,61 @@ body .p-button:not(.p-button-secondary):not(.p-button-success):not(.p-button-inf
 .lazy-multiselect-panel.open-above {
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12) !important;
 }
-
+/* ===== Global Excel Upload Bar Buttons (Standardized) ===== */
+.excel-upload-bar__btn-sample,
+.excel-upload-bar__btn-upload,
+label.excel-upload-bar__btn-upload,
+button.excel-upload-bar__btn-upload {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.4rem !important;
+  height: 1.875rem !important;
+  padding: 0 1.15rem !important;
+  font-size: 0.8rem !important;
+  font-weight: 500 !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  user-select: none !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  outline: none !important;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+
+  .pi {
+    font-size: 0.75rem !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+}
+
+.excel-upload-bar__btn-upload,
+label.excel-upload-bar__btn-upload,
+button.excel-upload-bar__btn-upload {
+  background: #fff !important;
+  color: #2563eb !important;
+  border: 1.5px solid #2563eb !important;
+  min-width: 120px !important;
+  justify-content: center !important;
+
+  &:hover {
+    background: #2563eb !important;
+    color: #fff !important;
+  }
+}
+
+.excel-upload-bar__btn-sample,
+button.excel-upload-bar__btn-sample {
+  background: #fff !important;
+  color: #374151 !important;
+  border: 1.5px solid #d1d5db !important;
+
+  &:hover {
+    background: #f3f4f6 !important;
+    border-color: #9ca3af !important;
+    color: #111827 !important;
+  }
+}
