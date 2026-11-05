@@ -76,6 +76,8 @@ export class LazyMultiselectDropdownComponent
   @Input() clientFilterFn?: (option: any, searchTerm: string) => boolean;
   @Input() appendToBody: boolean = true;
   @Input() showClear: boolean = true;
+  @Input() maxSelectedLabels: number = 1;
+  @Input() selectedItemsLabel: string = '{0} selected';
   /** Maximum chips shown in the trigger before "+N more" badge. 0 = unlimited. */
   @Input() maxVisibleChips: number = 3;
 
@@ -595,6 +597,34 @@ export class LazyMultiselectDropdownComponent
   // ===========================================================
   // Template helpers
   // ===========================================================
+
+  getDisplayLabel(): string {
+    if (!this.selectedOptions.length) {
+      return this.placeholder;
+    }
+    if (this.selectedOptions.length <= this.maxSelectedLabels) {
+      const labels = this.selectedOptions
+        .map((o) => this.getLabel(o))
+        .filter(Boolean);
+      if (labels.length) {
+        return labels.join(', ');
+      }
+      return this.placeholder;
+    }
+    return (this.selectedItemsLabel || '{0} selected').replace(
+      '{0}',
+      String(this.selectedOptions.length)
+    );
+  }
+
+  getDisplayTitle(): string {
+    if (!this.selectedOptions.length) return '';
+    return this.selectedOptions
+      .map((o) => this.getLabel(o))
+      .filter(Boolean)
+      .join(', ');
+  }
+
 
   getLabel(option: any): string {
     if (!option) return '';
