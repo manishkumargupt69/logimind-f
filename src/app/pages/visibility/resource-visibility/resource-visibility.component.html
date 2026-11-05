@@ -4,133 +4,34 @@
        1. TOP FILTER & CONTROL BAR
   ══════════════════════════════════════════════════════════════ -->
   <header class="rv-header-card">
-    <div class="rv-header-main">
-      <div class="rv-title-group">
-        <div class="rv-icon-circle">
-          <i class="pi pi-compass text-primary text-xl"></i>
-        </div>
-        <div>
-          <h1 class="rv-title">{{ t('label.resourceVisibility', 'Resource Visibility') }}</h1>
-          <p class="rv-subtitle">
-            {{ t('label.branchResourceVisibility', 'Track & monitor Vehicles, Drivers, Handlers, Equipments, and GHUs by branch') }}
-          </p>
-        </div>
-      </div>
-
-      <!-- Right controls: Mode Switcher & Refresh -->
-      <div class="rv-controls-group">
-        <!-- View Mode Switcher -->
-        <div class="rv-mode-toggle" role="group" aria-label="Layout mode">
-          <button
-            pButton
-            type="button"
-            class="p-button-sm rv-mode-btn"
-            [class.rv-mode-active]="layoutMode() === 'tabs'"
-            icon="pi pi-folder"
-            [label]="t('label.tabView', 'Tab View')"
-            (click)="setLayoutMode('tabs')"
-            [pTooltip]="t('tooltips.tabView', 'Switch to Tabbed View')">
-          </button>
-          <button
-            pButton
-            type="button"
-            class="p-button-sm rv-mode-btn"
-            [class.rv-mode-active]="layoutMode() === 'list'"
-            icon="pi pi-list"
-            [label]="t('label.listView', 'List View')"
-            (click)="setLayoutMode('list')"
-            [pTooltip]="t('tooltips.listView', 'Switch to Stacked List View')">
-          </button>
-        </div>
-
-        <!-- Refresh Button -->
-        <button
-          pButton
-          type="button"
-          icon="pi pi-refresh"
-          class="p-button-outlined p-button-sm p-button-secondary rv-refresh-btn"
-          [pTooltip]="t('buttons.refresh', 'Refresh All')"
-          (click)="loadAllResources()">
-        </button>
-      </div>
-    </div>
-
-    <!-- Filter & Summary Bar -->
-    <div class="rv-filter-bar">
-      <!-- Branch Lazy Dropdown Selector -->
+    <div class="rv-header-bar">
+      <!-- Branch Lazy Dropdown Selector (Shifted where Resource Visibility label was) -->
       <div class="rv-branch-selector">
         <label class="rv-field-label">
           <i class="pi pi-building text-primary"></i>
           <span>{{ t('label.branch', 'Branch') }} / {{ t('label.location', 'Location') }}</span>
         </label>
-        <app-lazy-dropdown
-          id="rv-branch-dd"
-          [endpoint]="locationEndpoint"
-          [payload]="branchPayload"
-          optionLabel="nameCode"
-          optionValue="id"
-          labelField="nameCode"
-          [placeholder]="t('placeholder.selectBranch', 'Select Branch / Location')"
-          [showClear]="true"
-          [value]="selectedBranchId()"
-          [selectedOptionData]="selectedBranchData()"
-          (optionSelect)="onBranchSelect($event)"
-          (onChange)="onBranchSelect($event)">
+        <app-lazy-dropdown id="rv-branch-dd" [endpoint]="locationEndpoint" [payload]="branchPayload"
+          optionLabel="nameCode" optionValue="id" labelField="nameCode"
+          [placeholder]="t('placeholder.selectBranch', 'Select Branch / Location')" [showClear]="true"
+          [value]="selectedBranchId()" [selectedOptionData]="selectedBranchData()"
+          (optionSelect)="onBranchSelect($event)" (onChange)="onBranchSelect($event)">
         </app-lazy-dropdown>
       </div>
 
-      <!-- Quick Metrics Summary Chips -->
-      <div class="rv-metrics-row">
-        <!-- Branch Indicator -->
-        <div class="rv-metric-chip" [class.rv-metric-active]="selectedBranchId()">
-          <i class="pi pi-map-marker text-xs"></i>
-          <span class="rv-metric-label">{{ t('label.location', 'Location') }}:</span>
-          <span class="rv-metric-value font-semibold">
-            {{ selectedBranchData()?.nameCode || selectedBranchData()?.branchName || (selectedBranchId() ? 'Selected' : t('common.all', 'All Locations')) }}
-          </span>
-          <button
-            *ngIf="selectedBranchId()"
-            type="button"
-            class="rv-clear-chip-btn"
-            (click)="onBranchClear()"
-            [pTooltip]="t('buttons.clear', 'Clear Filter')">
-            <i class="pi pi-times"></i>
+
+      <!-- Right controls: Mode Switcher -->
+      <div class="rv-controls-group">
+        <!-- View Mode Switcher -->
+        <div class="rv-mode-toggle" role="group" aria-label="Layout mode">
+          <button pButton type="button" class="p-button-sm rv-mode-btn" [class.rv-mode-active]="layoutMode() === 'tabs'"
+            icon="pi pi-folder" [label]="t('label.tab', 'Tab')" (click)="setLayoutMode('tabs')"
+            [pTooltip]="t('tooltips.tabView', 'Switch to Tabbed View')">
           </button>
-        </div>
-
-        <!-- Vehicle Count -->
-        <div class="rv-metric-chip" (click)="activeTab.set('0')">
-          <i class="pi pi-truck text-purple-600"></i>
-          <span class="rv-metric-label">{{ t('label.vehicles', 'Vehicles') }}</span>
-          <p-badge [value]="vehicleCount()" severity="secondary" class="ml-1"></p-badge>
-        </div>
-
-        <!-- Drivers Count -->
-        <div class="rv-metric-chip" (click)="activeTab.set('1')">
-          <i class="pi pi-id-card text-blue-600"></i>
-          <span class="rv-metric-label">{{ t('label.drivers', 'Drivers') }}</span>
-          <p-badge [value]="driverCount()" severity="info" class="ml-1"></p-badge>
-        </div>
-
-        <!-- Handler Count -->
-        <div class="rv-metric-chip" (click)="activeTab.set('2')">
-          <i class="pi pi-users text-teal-600"></i>
-          <span class="rv-metric-label">{{ t('label.handlers', 'Handlers') }}</span>
-          <p-badge [value]="handlerCount()" severity="success" class="ml-1"></p-badge>
-        </div>
-
-        <!-- Equipment Count -->
-        <div class="rv-metric-chip" (click)="activeTab.set('3')">
-          <i class="pi pi-wrench text-amber-600"></i>
-          <span class="rv-metric-label">{{ t('label.equipment', 'Equipment') }}</span>
-          <p-badge [value]="equipmentCount()" severity="warn" class="ml-1"></p-badge>
-        </div>
-
-        <!-- GHU Count -->
-        <div class="rv-metric-chip" (click)="activeTab.set('4')">
-          <i class="pi pi-box text-emerald-600"></i>
-          <span class="rv-metric-label">{{ t('label.ghu', 'GHU') }}</span>
-          <p-badge [value]="ghuCount()" severity="success" class="ml-1"></p-badge>
+          <button pButton type="button" class="p-button-sm rv-mode-btn" [class.rv-mode-active]="layoutMode() === 'list'"
+            icon="pi pi-list" [label]="t('label.list', 'List')" (click)="setLayoutMode('list')"
+            [pTooltip]="t('tooltips.listView', 'Switch to Stacked List View')">
+          </button>
         </div>
       </div>
     </div>
@@ -179,7 +80,7 @@
           </p-tab>
         </p-tablist>
 
-        <p-tabpanels class="p-3">
+        <p-tabpanels class="p-2">
           <p-tabpanel value="0">
             <ng-container *ngTemplateOutlet="vehicleTableTpl"></ng-container>
           </p-tabpanel>
@@ -271,64 +172,39 @@
 
   <!-- ─── Template 1: Vehicle Table ────────────────────────── -->
   <ng-template #vehicleTableTpl>
-    <app-sortable-filter-table
-      [data]="vehicles()"
-      [columns]="vehicleColumns"
-      [paginator]="true"
-      [rows]="10"
-      [download]="true"
-      exportFileName="vehicles"
+    <app-sortable-filter-table [data]="vehicles()" [columns]="vehicleColumns" [paginator]="true" [rows]="10"
+      [download]="true" exportFileName="vehicles"
       [emptyMessage]="selectedBranchId() ? t('label.noVehiclesFound', 'No vehicles found for this location.') : t('label.selectBranchPrompt', 'Select a branch to view allocated vehicles.')">
     </app-sortable-filter-table>
   </ng-template>
 
   <!-- ─── Template 2: Driver Table ─────────────────────────── -->
   <ng-template #driverTableTpl>
-    <app-sortable-filter-table
-      [data]="drivers()"
-      [columns]="driverColumns"
-      [paginator]="true"
-      [rows]="10"
-      [download]="true"
-      exportFileName="drivers"
+    <app-sortable-filter-table [data]="drivers()" [columns]="driverColumns" [paginator]="true" [rows]="10"
+      [download]="true" exportFileName="drivers"
       [emptyMessage]="selectedBranchId() ? t('label.noDriversFound', 'No drivers found for this location.') : t('label.selectBranchPrompt', 'Select a branch to view allocated drivers.')">
     </app-sortable-filter-table>
   </ng-template>
 
   <!-- ─── Template 3: Handler Table ────────────────────────── -->
   <ng-template #handlerTableTpl>
-    <app-sortable-filter-table
-      [data]="handlers()"
-      [columns]="handlerColumns"
-      [paginator]="true"
-      [rows]="10"
-      [download]="true"
-      exportFileName="handlers"
+    <app-sortable-filter-table [data]="handlers()" [columns]="handlerColumns" [paginator]="true" [rows]="10"
+      [download]="true" exportFileName="handlers"
       [emptyMessage]="selectedBranchId() ? t('label.noHandlersFound', 'No handlers found for this location.') : t('label.selectBranchPrompt', 'Select a branch to view allocated handlers.')">
     </app-sortable-filter-table>
   </ng-template>
 
   <!-- ─── Template 4: Equipment Table ──────────────────────── -->
   <ng-template #equipmentTableTpl>
-    <app-sortable-filter-table
-      [data]="equipments()"
-      [columns]="equipmentColumns"
-      [paginator]="true"
-      [rows]="10"
-      [download]="true"
-      exportFileName="equipments"
+    <app-sortable-filter-table [data]="equipments()" [columns]="equipmentColumns" [paginator]="true" [rows]="10"
+      [download]="true" exportFileName="equipments"
       [emptyMessage]="selectedBranchId() ? t('label.noEquipmentsFound', 'No equipment found for this location.') : t('label.selectBranchPrompt', 'Select a branch to view allocated equipment.')">
     </app-sortable-filter-table>
   </ng-template>
 
   <!-- ─── Template 5: GHU Table ────────────────────────────── -->
   <ng-template #ghuTableTpl>
-    <app-sortable-filter-table
-      [data]="ghus()"
-      [columns]="ghuColumns"
-      [paginator]="true"
-      [rows]="10"
-      [download]="true"
+    <app-sortable-filter-table [data]="ghus()" [columns]="ghuColumns" [paginator]="true" [rows]="10" [download]="true"
       exportFileName="ghus"
       [emptyMessage]="selectedBranchId() ? t('label.noGhusFound', 'No GHUs found for this location.') : t('label.selectBranchPrompt', 'Select a branch to view allocated GHUs.')">
     </app-sortable-filter-table>
