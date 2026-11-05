@@ -82,6 +82,7 @@ export class LazyMultiselectDropdownComponent
   // --------------------------------------------------------------- view refs
   @ViewChild('triggerRef') triggerRef!: ElementRef;
   @ViewChild('searchInput') searchInput!: ElementRef;
+  @ViewChild('chipsArea') chipsAreaRef!: ElementRef<HTMLElement>;
 
   @ViewChild('panelRef') set panelRef(element: ElementRef | undefined) {
     if (element && this.appendToBody) {
@@ -530,6 +531,16 @@ export class LazyMultiselectDropdownComponent
     this.cdr.markForCheck();
   }
 
+  onChipsWheel(event: WheelEvent, el?: HTMLElement): void {
+    const target = el || this.chipsAreaRef?.nativeElement;
+    if (target && target.scrollWidth > target.clientWidth) {
+      const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+      target.scrollLeft += delta;
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
   // ===========================================================
   // Selection
   // ===========================================================
@@ -555,6 +566,12 @@ export class LazyMultiselectDropdownComponent
     this.applyClientFilter();
     this.emitChange();
     this.cdr.markForCheck();
+
+    setTimeout(() => {
+      if (this.chipsAreaRef?.nativeElement) {
+        this.chipsAreaRef.nativeElement.scrollLeft = 0;
+      }
+    }, 0);
   }
 
   removeChip(chipValue: any, event: Event): void {
