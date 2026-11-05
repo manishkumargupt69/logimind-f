@@ -1,147 +1,483 @@
-<form [formGroup]="bayTransferForm" class="bay-transfer-form">
+<p-confirmDialog></p-confirmDialog>
 
-  <div class="bay-header">
-    <div class="bay-header-content">
-      <div class="bay-title-section">
-        <div class="bay-main-title">
-          <i class="pi pi-share-alt"></i>
-          <span>{{ t('bayTransfer.title', 'Bay Transfer') }}</span>
-        </div>
-        <div class="bay-subtitle">{{ t('bayTransfer.subtitle', 'Select bay locations and assign consignments') }}</div>
+<div class="form-page">
+  <form [formGroup]="bayTransferForm" (ngSubmit)="onSubmitTransfer()" autocomplete="off">
+
+    <!-- ───────────── Main Form Card ───────────── -->
+    <div class="card w-full mt-1.5 p-4 bay-form__card">
+
+      <!-- Loading overlay -->
+      <div *ngIf="isLoadingDetail" class="bay-form__loading">
+        <i class="pi pi-spin pi-spinner" style="font-size: 1.5rem"></i>
       </div>
-    </div>
-  </div>
-  <div class="form-grid bay-form-grid-responsive">
-    <div class="form-field bay-form-field-responsive">
-      <label style="margin-bottom: 0.18rem; display: block;">{{ t('bayTransfer.branchName', 'Branch Name') }}</label>
-      <p-dropdown
-        [options]="branchOptions"
-        formControlName="branchId"
-        [style]="{width: '100%'}"
-        [showClear]="false"
-        [placeholder]="t('bayTransfer.selectBranch', 'Select Branch')"
-        optionLabel="label"
-        [ngStyle]="{'font-size':'1.01rem'}"
-      ></p-dropdown>
-    </div>
-    <div class="form-field bay-form-field-responsive">
-      <label>{{ t('bayTransfer.rowFrom', 'Row From') }}</label>
-      <p-dropdown [options]="allRows" formControlName="rowFrom" [placeholder]="t('common.from', 'From')" [style]="{width: '100%'}"></p-dropdown>
-    </div>
-    <div class="form-field bay-form-field-responsive">
-      <label>{{ t('bayTransfer.rowTo', 'Row To') }}</label>
-      <p-dropdown [options]="allRows" formControlName="rowTo" [placeholder]="t('common.to', 'To')" [style]="{width: '100%'}"></p-dropdown>
-    </div>
-    <div class="form-field bay-form-field-responsive">
-      <label>{{ t('bayTransfer.columnFrom', 'Column From') }}</label>
-      <input type="number" min="1" max="10" formControlName="columnFrom" class="p-inputtext p-component" style="width: 100%;" />
-    </div>
-    <div class="form-field bay-form-field-responsive">
-      <label>{{ t('bayTransfer.columnTo', 'Column To') }}</label>
-      <input type="number" min="1" max="10" formControlName="columnTo" class="p-inputtext p-component" style="width: 100%;" />
-    </div>
-    <div class="form-field bay-form-field-responsive">
-      <label>{{ t('bayTransfer.heightFrom', 'Height From') }}</label>
-      <input type="number" min="1" max="3" formControlName="heightFrom" class="p-inputtext p-component" style="width: 100%;" />
-    </div>
-    <div class="form-field bay-form-field-responsive">
-      <label>{{ t('bayTransfer.heightTo', 'Height To') }}</label>
-      <input type="number" min="1" max="3" formControlName="heightTo" class="p-inputtext p-component" style="width: 100%;" />
-    </div>
-  </div>
-  <div class="form-group bay-form-group-responsive">
-    <div  style="display: flex;width: 100%; gap: 1rem;">
- <label>{{ t('bayTransfer.bayLocationSelection', 'Bay Location Selection') }}</label>
-    <p class="bay-location-instruction" style="justify-content: end;" *ngIf="isEditMode">{{ t('bayTransfer.doubleClickInstruction', '*(Double click on a cell to edit its location type and volume.)') }}</p>
-    </div>
-   
-    <ng-container *ngIf="bayTransferForm.get('rowFrom')?.value && bayTransferForm.get('rowTo')?.value && bayTransferForm.get('columnFrom')?.value && bayTransferForm.get('columnTo')?.value && bayTransferForm.get('heightFrom')?.value && bayTransferForm.get('heightTo')?.value">
-      <div style="overflow-x: auto; max-width: 100%;">
-        <div style="max-height: 480px; overflow-y: auto;">
-          <div class="bay-excel-grid">
-        <div class="excel-row excel-header-row">
-          <div class="excel-cell excel-corner"></div>
-          <div *ngFor="let col of columns" class="excel-cell excel-header">
-            <span style="font-size: 15px; font-weight: 700; color: #1976d2; letter-spacing: 1px;">{{col}}</span>
-          </div>
+
+      <!-- ════════ Section 1: Basic Information & Routing ════════ -->
+      <div class="section-header">
+        <span class="section-title">
+          <i class="pi pi-sliders-h mr-2 text-primary"></i>
+          {{ t('group.basicInformation', 'Basic Information') }}
+        </span>
+      </div>
+
+      <div class="form-grid">
+        <!-- 1. Transfer ID (Coming from backend, initially empty) -->
+        <div class="form-field">
+          <label class="form-label" for="transferId">
+            {{ t('label.transferId', 'Transfer ID') }}
+          </label>
+          <input
+            id="transferId"
+            type="text"
+            pInputText
+            formControlName="transferId"
+            class="p-inputtext-sm font-semibold"
+            [placeholder]="t('placeholder.autoGeneratedOnSave', 'Auto-generated on Save')"
+            readonly />
         </div>
-        <div *ngFor="let row of rows" class="excel-row">
-          <div class="excel-cell excel-header">
-            <span style="font-size: 15px; font-weight: 700; color: #1976d2; letter-spacing: 1px;">{{row}}</span>
-          </div>
-          <div *ngFor="let col of columns" class="excel-cell">
-            <div class="excel-cell-stack">
-                 <button type="button" *ngFor="let h of heights"
-                   [ngClass]="['height-btn', 'height-' + h, isMiniCellSelected(row, col, h) ? 'selected' : '']"
-                   [attr.disabled]="!isEditMode ? true : null"
-                   (click)="isEditMode && toggleMiniCell(row, col, h)"
-                   (dblclick)="isEditMode ? handleMiniCellDblClick(row, col, h) : null"
-                   [ngStyle]="{
-                     'margin': '8px 0',
-                     'min-width': '48px',
-                     'min-height': '48px',
-                     'border-radius': '8px',
-                     'border': '2px solid #bbb',
-                     'font-size': '15px',
-                     'cursor': isEditMode ? 'pointer' : 'default',
-                     'width': '56px',
-                     'display': 'flex',
-                     'align-items': 'center',
-                     'justify-content': 'center',
-                     'gap': '6px'
-                   }"
-                   (mousedown)="$event.preventDefault()"
-                 >
-                   <span style="display: flex; align-items: center; gap: 4px;">
-                     <i class="pi pi-box" style="font-size: 1.1em; color: inherit;"></i>
-                     H{{h}}
-                   </span>
-                 </button>
+
+        <!-- 2. Hub / Facility -->
+        <div class="form-field">
+          <label class="form-label" for="hubId">
+            {{ t('tabs.branchHub', 'Branch (Hub)') }} <span class="required">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="hubId"
+            formControlName="hubId"
+            [endpoint]="endpoints.hub"
+            [payload]="hubPayload"
+            optionLabel="nameCode"
+            optionValue="id"
+            labelField="nameCode"
+            [placeholder]="t('placeholder.selectBranchHub', 'Select Branch (Hub)')"
+            [selectedOptionData]="selectedHubOption"
+            [responseTransform]="branchResponseTransform"
+            (optionSelect)="onHubSelect($event)"
+            [disabled]="isReadOnly">
+          </app-lazy-dropdown>
+          <small class="form-error" *ngIf="bayTransferForm.get('hubId')?.touched && bayTransferForm.get('hubId')?.errors?.['required']">
+            {{ t('errorMessages.hubRequired', 'HUB is required.') }}
+          </small>
+        </div>
+
+        <!-- 3. Source Bay (From) -->
+        <div class="form-field">
+          <label class="form-label" for="sourceBayId">
+            {{ t('label.sourceBay', 'Source Bay (From)') }} <span class="required">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="sourceBayId"
+            formControlName="sourceBayId"
+            [endpoint]="endpoints.bay"
+            [payload]="sourceBayPayload"
+            optionLabel="bayCode"
+            optionValue="id"
+            [placeholder]="t('placeholder.selectSourceBay', 'Select Source Bay')"
+            [selectedOptionData]="selectedSourceBayOption"
+            [responseTransform]="bayResponseTransform"
+            (optionSelect)="onSourceBaySelect($event)"
+            [disabled]="isReadOnly || !bayTransferForm.get('hubId')?.value">
+          </app-lazy-dropdown>
+          <small class="form-error" *ngIf="bayTransferForm.get('sourceBayId')?.touched && bayTransferForm.get('sourceBayId')?.errors?.['required']">
+            {{ t('errorMessages.fillRequiredFields', 'Source bay is required.') }}
+          </small>
+        </div>
+
+        <!-- 4. Destination Bay (To) -->
+        <div class="form-field">
+          <label class="form-label" for="destinationBayId">
+            {{ t('label.destinationBay', 'Destination Bay (To)') }} <span class="required">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="destinationBayId"
+            formControlName="destinationBayId"
+            [endpoint]="endpoints.bay"
+            [payload]="destinationBayPayload"
+            optionLabel="bayCode"
+            optionValue="id"
+            [placeholder]="t('placeholder.selectDestinationBay', 'Select Destination Bay')"
+            [selectedOptionData]="selectedDestBayOption"
+            [responseTransform]="bayResponseTransform"
+            (optionSelect)="onDestBaySelect($event)"
+            [disabled]="isReadOnly || !bayTransferForm.get('hubId')?.value">
+          </app-lazy-dropdown>
+          <small class="form-error" *ngIf="bayTransferForm.get('destinationBayId')?.touched && bayTransferForm.get('destinationBayId')?.errors?.['required']">
+            {{ t('errorMessages.fillRequiredFields', 'Destination bay is required.') }}
+          </small>
+          <!-- Same Bay Inline Warning -->
+          <small class="form-error" *ngIf="isSameBay">
+            {{ t('errorMessages.sourceAndDestCannotBeSame', 'Source Bay and Destination Bay cannot be identical.') }}
+          </small>
+          <!-- Blocked Destination Bay Inline Warning -->
+          <small class="form-error" *ngIf="isDestinationBlocked">
+            {{ t('errorMessages.destinationBayBlocked', 'Destination bay is currently blocked or inactive.') }}
+          </small>
+        </div>
+
+        <!-- 5. Transfer Reason -->
+        <div class="form-field">
+          <label class="form-label" for="transferReason">
+            {{ t('label.transferReason', 'Transfer Reason') }} <span class="required">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="transferReason"
+            formControlName="transferReason"
+            [endpoint]="endpoints.quickCode"
+            [payload]="transferReasonPayload"
+            optionLabel="codeValue"
+            optionValue="codeValue"
+            [placeholder]="t('placeholder.selectTransferReason', 'Select Transfer Reason')"
+            [selectedOptionData]="selectedReasonOption"
+            [items]="predefinedReasons"
+            (optionSelect)="onReasonSelect($event)"
+            [disabled]="isReadOnly">
+          </app-lazy-dropdown>
+          <small class="form-error" *ngIf="bayTransferForm.get('transferReason')?.touched && bayTransferForm.get('transferReason')?.errors?.['required']">
+            {{ t('errorMessages.fillRequiredFields', 'Transfer reason is required.') }}
+          </small>
+        </div>
+
+        <!-- 6. Transfer Date & Time -->
+        <div class="form-field">
+          <label class="form-label" for="transferDate">
+            {{ t('label.transferDateTime', 'Transfer Date & Time') }} <span class="required">*</span>
+          </label>
+          <p-datepicker
+            id="transferDate"
+            formControlName="transferDate"
+            [showTime]="true"
+            [hourFormat]="'12'"
+            [showIcon]="true"
+            [showOnFocus]="false"
+            dateFormat="dd-M-yy"
+            appendTo="body"
+            class="w-full"
+            [placeholder]="t('placeholder.selectDateTime', 'Select date & time')"
+            [disabled]="isReadOnly">
+          </p-datepicker>
+          <small class="form-error" *ngIf="bayTransferForm.get('transferDate')?.touched && bayTransferForm.get('transferDate')?.errors?.['required']">
+            {{ t('errorMessages.fillRequiredFields', 'Transfer date is required.') }}
+          </small>
+        </div>
+
+        <!-- 7. Operator / Handler ID -->
+        <div class="form-field">
+          <label class="form-label" for="operatorId">
+            {{ t('label.operatorHandler', 'Operator / Handler') }} <span class="required">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="operatorId"
+            formControlName="operatorId"
+            [endpoint]="endpoints.user"
+            [payload]="userPayload"
+            optionLabel="fullName"
+            optionValue="id"
+            [placeholder]="t('placeholder.selectOperator', 'Select Operator / Handler')"
+            [selectedOptionData]="selectedOperatorOption"
+            [responseTransform]="userResponseTransform"
+            (optionSelect)="onOperatorSelect($event)"
+            [disabled]="isReadOnly">
+          </app-lazy-dropdown>
+          <small class="form-error" *ngIf="bayTransferForm.get('operatorId')?.touched && bayTransferForm.get('operatorId')?.errors?.['required']">
+            {{ t('errorMessages.fillRequiredFields', 'Operator is required.') }}
+          </small>
+        </div>
+
+        <!-- 8. Remarks / Floor Notes (Shifted up with other fields) -->
+        <div class="form-field">
+          <label class="form-label" for="remarks">
+            {{ t('label.remarks', 'Remarks / Handling Notes') }}
+          </label>
+          <input
+            id="remarks"
+            type="text"
+            pInputText
+            formControlName="remarks"
+            class="p-inputtext-sm"
+            [placeholder]="t('placeholder.enterTransferRemarks', 'Enter remarks or instructions...')"
+            [readonly]="isReadOnly" />
+        </div>
+      </div>
+
+      <!-- Environmental Safeguard Alerts (Cold Chain / Hazmat Conflict) -->
+      <div class="guardrail-alerts-container mt-2" *ngIf="hasColdChainConflict || hasHazmatConflict">
+        <div *ngIf="hasColdChainConflict" class="guardrail-alert warning-alert">
+          <i class="pi pi-snowflake alert-icon"></i>
+          <span class="alert-text">
+            {{ t('errorMessages.coldChainIncompatibility', 'Cold-Chain Incompatibility: Destination Bay lacks required temperature control for selected cargo.') }}
+          </span>
+        </div>
+        <div *ngIf="hasHazmatConflict" class="guardrail-alert error-alert">
+          <i class="pi pi-exclamation-triangle alert-icon"></i>
+          <span class="alert-text">
+            {{ t('errorMessages.hazmatIncompatibility', 'Hazmat Incompatibility: Destination Bay is not certified to handle hazardous materials.') }}
+          </span>
+        </div>
+      </div>
+
+      <!-- ════════ Section 2: Items / Consignments to Transfer ════════ -->
+      <p-divider></p-divider>
+      <div class="section-header flex justify-between items-center flex-wrap gap-2">
+        <div class="flex items-center gap-2">
+          <span class="section-title">
+            <i class="pi pi-box mr-2 text-primary"></i>
+            {{ t('label.itemsConsignmentsToTransfer', 'Items / Consignments to Transfer') }}
+          </span>
+          <span *ngIf="transferCargoItems.length > 0" class="items-count-badge">
+            {{ transferCargoItems.length }} {{ t('common.items', 'item(s)') }}
+          </span>
+        </div>
+
+        <!-- Quick Toolbar: Add All Staged / Clear Table -->
+        <div class="flex items-center gap-2" *ngIf="!isReadOnly">
+          <button
+            pButton
+            type="button"
+            icon="pi pi-download"
+            class="p-button-text p-button-sm text-xs"
+            [label]="t('buttons.addAllFromBay', 'Add All from Source Bay')"
+            (click)="addAllStagedItemsToTable()"
+            [disabled]="!stagedCargoItems.length || !bayTransferForm.get('sourceBayId')?.value"
+            [pTooltip]="t('tooltips.addAllStagedCargo', 'Add all items currently staged at the selected source bay')">
+          </button>
+          <button
+            *ngIf="transferCargoItems.length > 0"
+            pButton
+            type="button"
+            icon="pi pi-times"
+            class="p-button-text p-button-secondary p-button-sm text-xs"
+            [label]="t('label.clearSelection', 'Clear Table')"
+            (click)="clearTransferTable()">
+          </button>
+        </div>
+      </div>
+
+      <!-- Simple Mini-Form: Select By ('CN' vs 'GHU'), Multi-Select Dropdown, Add Button -->
+      <div *ngIf="!isReadOnly" class="transfer-selection-bar mt-2 p-2.5">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+
+          <!-- 1. Option: Select by CN or GHU -->
+          <div class="md:col-span-3 flex flex-col gap-1">
+            <label class="form-label text-xs font-semibold">
+              {{ t('label.selectBy', 'Select By') }}
+            </label>
+            <div class="flex items-center gap-4 h-8 px-2 bg-white border-1 surface-border border-round">
+              <div class="flex items-center gap-1.5 cursor-pointer" (click)="onSelectByTypeChange('CN')">
+                <p-radioButton
+                  name="selectByType"
+                  value="CN"
+                  [(ngModel)]="selectByType"
+                  [ngModelOptions]="{standalone: true}"
+                  inputId="scopeCn"
+                  (onClick)="onSelectByTypeChange('CN')">
+                </p-radioButton>
+                <label for="scopeCn" class="cursor-pointer select-none text-xs font-bold text-700">
+                  {{ t('label.consignmentCn', 'CN (Consignment)') }}
+                </label>
+              </div>
+
+              <div class="flex items-center gap-1.5 cursor-pointer" (click)="onSelectByTypeChange('GHU')">
+                <p-radioButton
+                  name="selectByType"
+                  value="GHU"
+                  [(ngModel)]="selectByType"
+                  [ngModelOptions]="{standalone: true}"
+                  inputId="scopeGhu"
+                  (onClick)="onSelectByTypeChange('GHU')">
+                </p-radioButton>
+                <label for="scopeGhu" class="cursor-pointer select-none text-xs font-bold text-700">
+                  {{ t('label.ghuPallet', 'GHU / Pallet') }}
+                </label>
+              </div>
             </div>
           </div>
-        </div>
-          </div>
-        </div>
-      </div>
-    </ng-container>
-  </div>
-  <div class="p-mt-3" style="display: flex; justify-content: flex-end; width: 100%; gap: 1rem;">
-    <button pButton type="button" [label]="t('button.reset', 'Reset')" icon="pi pi-refresh" class="p-button-secondary" (click)="resetSelectedLocations()" [disabled]="selectedLocations.length === 0"></button>
-  <button *ngIf="!isEditMode" pButton type="button" [label]="t('button.save', 'Save')" icon="pi pi-save" class="p-button-primary" (click)="saveBayTransfer()" [disabled]="selectedLocations.length === 0 || bayTransferForm.invalid || (isEditMode && !hasNewLocations)"></button>
-  </div>
-  </form>
 
-  <p-dialog [header]="t('bayTransfer.editLocationDetails', 'Edit Location Details')" [(visible)]="showLocationPopup" [modal]="true" [closable]="false" [style]="{width: '350px'}">
-    <div *ngIf="editLocationData">
-      <div class="form-field bay-form-field-responsive" style="margin-bottom: 0.5rem;">
-        <label style="display: block; font-weight: 600;">{{ t('bayTransfer.selectedLocation', 'Selected Location') }}</label>
-        <div style="display: flex; gap: 1rem;">
-          <span><b>{{ t('bayTransfer.row', 'Row') }}:</b> {{editLocationData.row}}</span>
-          <span><b>{{ t('bayTransfer.column', 'Column') }}:</b> {{editLocationData.column}}</span>
-          <span><b>{{ t('bayTransfer.height', 'Height') }}:</b> {{editLocationData.height}}</span>
+          <!-- 2. Multi-Select Lazy Dropdown (CN or GHU) -->
+          <div class="md:col-span-7 flex flex-col gap-1">
+            <label class="form-label text-xs font-semibold">
+              <span *ngIf="selectByType === 'CN'">
+                <i class="pi pi-file mr-1 text-primary"></i>
+                {{ t('label.selectConsignments', 'Select Consignment(s)') }}
+              </span>
+              <span *ngIf="selectByType === 'GHU'">
+                <i class="pi pi-box mr-1 text-primary"></i>
+                {{ t('label.selectGhus', 'Select GHU(s)') }}
+              </span>
+            </label>
+
+            <!-- Dropdown for CN -->
+            <app-lazy-multiselect-dropdown
+              *ngIf="selectByType === 'CN'"
+              id="selectedCnDropdown"
+              [endpoint]="endpoints.hubInventory"
+              [payload]="cnMultiselectPayload"
+              optionLabel="consignmentNo"
+              optionValue="consignmentNo"
+              labelField="consignmentNo"
+              [placeholder]="t('placeholder.selectConsignments', 'Select Consignment(s) to transfer...')"
+              [(value)]="selectedCnValues"
+              [selectedOptionsData]="selectedCnOptions"
+              [responseTransform]="cnResponseTransform"
+              (optionSelect)="onCnOptionSelect($event)"
+              [disabled]="isReadOnly || !bayTransferForm.get('sourceBayId')?.value"
+              class="w-full">
+            </app-lazy-multiselect-dropdown>
+
+            <!-- Dropdown for GHU -->
+            <app-lazy-multiselect-dropdown
+              *ngIf="selectByType === 'GHU'"
+              id="selectedGhuDropdown"
+              [endpoint]="endpoints.ghu"
+              [payload]="ghuMultiselectPayload"
+              optionLabel="code"
+              optionValue="code"
+              labelField="code"
+              [placeholder]="t('placeholder.selectGhu', 'Select GHU(s) to transfer...')"
+              [(value)]="selectedGhuValues"
+              [selectedOptionsData]="selectedGhuOptions"
+              [responseTransform]="ghuResponseTransform"
+              (optionSelect)="onGhuOptionSelect($event)"
+              [disabled]="isReadOnly || !bayTransferForm.get('sourceBayId')?.value"
+              class="w-full">
+            </app-lazy-multiselect-dropdown>
+          </div>
+
+          <!-- 3. Add to Transfer Button -->
+          <div class="md:col-span-2 flex justify-end">
+            <button
+              pButton
+              type="button"
+              icon="pi pi-plus"
+              [label]="t('buttons.add', 'Add to Transfer')"
+              class="p-button-primary p-button-sm w-full h-8"
+              (click)="addSelectedItemsToTable()"
+              [disabled]="isReadOnly || (!selectedCnValues.length && !selectedGhuValues.length) || !bayTransferForm.get('sourceBayId')?.value">
+            </button>
+          </div>
+
         </div>
       </div>
-      <div class="form-field bay-form-field-responsive">
-        <label style="margin-bottom: 0.18rem; display: block;" for="locationType">{{ t('bayTransfer.locationType', 'Location Type') }}</label>
-        <p-dropdown
-          id="locationType"
-          [options]="locationTypes"
-          [(ngModel)]="editLocationData.typeId"
-          [ngModelOptions]="{standalone: true}"
-          optionLabel="label"
-          optionValue="value"
-          [style]="{width: '100%'}"
-          [ngStyle]="{'font-size':'1.01rem'}"
-          [placeholder]="t('bayTransfer.selectType', 'Select Type')">
-        </p-dropdown>
+
+      <!-- Quick Metrics Summary Bar (shown when table has items) -->
+      <div *ngIf="transferCargoItems.length > 0" class="transfer-metrics-bar mt-2">
+        <div class="metric-chip highlight">
+          <span class="metric-label">{{ t('label.itemsToTransfer', 'Items to Transfer') }}</span>
+          <span class="metric-value">{{ transferCargoItems.length }}</span>
+        </div>
+        <div class="metric-chip">
+          <span class="metric-label">{{ t('label.totalTransferWeight', 'Transfer Weight') }}</span>
+          <span class="metric-value">{{ totalSelectedWeight.toFixed(2) }} kg</span>
+        </div>
+        <div class="metric-chip">
+          <span class="metric-label">{{ t('label.totalTransferVolume', 'Transfer Volume') }}</span>
+          <span class="metric-value">{{ totalSelectedVolume.toFixed(2) }} CFT</span>
+        </div>
       </div>
-      <div class="form-field bay-form-field-responsive">
-        <label style="margin-bottom: 0.18rem; display: block;" for="volume">{{ t('bayTransfer.volume', 'Volume') }}</label>
-        <input id="volume" type="number" pInputText [(ngModel)]="capacityVolume" [ngModelOptions]="{standalone: true}" min="0" style="width: 100%; font-size: 1.01rem;" />
+
+      <!-- Table of items to transfer -->
+      <div class="cargo-table-container mt-2">
+        <app-sortable-filter-table
+          [data]="transferCargoItems"
+          [columns]="transferColumns"
+          [rowsVisible]="6"
+          [emptyMessage]="bayTransferForm.get('sourceBayId')?.value ? t('label.noItemsAddedToTransfer', 'No items added to transfer. Select by CN or GHU above and click Add to Transfer.') : t('label.selectSourceBayFirst', 'Select a Source Bay first to begin adding items.')"
+          [cellTemplates]="{
+            ghuCode: cellGhuTpl,
+            tags: cellTagsTpl,
+            actions: cellActionsTpl
+          }">
+        </app-sortable-filter-table>
+
+        <!-- Cell GHU Code Template -->
+        <ng-template #cellGhuTpl let-row>
+          <div class="flex items-center gap-2">
+            <i class="pi pi-box text-primary font-bold"></i>
+            <span class="font-bold text-gray-800">{{ row.ghuCode }}</span>
+          </div>
+        </ng-template>
+
+        <!-- Cell Special Handling Tags Template -->
+        <ng-template #cellTagsTpl let-row>
+          <div class="flex items-center gap-1 flex-wrap">
+            <span *ngIf="row.isColdChain" class="tag-pill cold-chain-pill">
+              <i class="pi pi-snowflake"></i> {{ t('label.coldChain', 'Cold Chain') }}
+            </span>
+            <span *ngIf="row.isHazmat" class="tag-pill hazmat-pill">
+              <i class="pi pi-exclamation-triangle"></i> {{ t('label.hazmat', 'Hazmat') }}
+            </span>
+            <span *ngIf="row.isFragile" class="tag-pill fragile-pill">
+              <i class="pi pi-shield"></i> {{ t('label.fragile', 'Fragile') }}
+            </span>
+            <span *ngIf="!row.isColdChain && !row.isHazmat && !row.isFragile" class="text-xs text-500">
+              -
+            </span>
+          </div>
+        </ng-template>
+
+        <!-- Cell Remove Action Template -->
+        <ng-template #cellActionsTpl let-row let-rowIndex="rowIndex">
+          <button
+            *ngIf="!isReadOnly"
+            pButton
+            type="button"
+            icon="pi pi-trash"
+            class="p-button-text p-button-danger p-button-sm p-0 w-7 h-7"
+            (click)="removeTransferItem(rowIndex)"
+            [pTooltip]="t('buttons.delete', 'Remove')">
+          </button>
+        </ng-template>
       </div>
-      <div class="p-dialog-footer" style="display: flex; justify-content: flex-end; gap: 1rem;">
-        <button pButton type="button" [label]="t('button.cancel', 'Cancel')" class="p-button-secondary" (click)="onPopupCancel()"></button>
-        <button pButton type="button" [label]="t('button.saveChanges', 'Save Changes')" class="p-button-primary" (click)="onPopupSave()"></button>
+
+    </div> <!-- End .card -->
+
+    <!-- ───────────── Sticky Action Bar (Standardized) ───────────── -->
+    <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions" *ngIf="!isReadOnly">
+      <div class="sticky-actions-left flex gap-2">
+        <button
+          pButton
+          type="button"
+          icon="pi pi-times"
+          class="p-button-text p-button-secondary"
+          [label]="t('buttons.cancel', 'Cancel')"
+          (click)="onCancel()"
+          [disabled]="isSubmitting || isSavingDraft"
+        ></button>
+      </div>
+
+      <div class="sticky-actions-right flex gap-2">
+        <button
+          pButton
+          type="button"
+          icon="pi pi-save"
+          class="p-button-outlined"
+          [label]="isEditMode ? t('buttons.update', 'Update') : t('buttons.save', 'Save')"
+          (click)="onSaveDraft()"
+          [loading]="isSavingDraft"
+          [disabled]="isSubmitting || isSavingDraft || bayTransferForm.invalid || isSameBay || isDestinationBlocked"
+        ></button>
+        <button
+          pButton
+          type="submit"
+          icon="pi pi-check"
+          [label]="t('buttons.submit', 'Submit')"
+          [loading]="isSubmitting"
+          [disabled]="isSubmitting || isSavingDraft || bayTransferForm.invalid || isSameBay || isDestinationBlocked || hasColdChainConflict || hasHazmatConflict || transferCargoItems.length === 0"
+        ></button>
       </div>
     </div>
-  </p-dialog>
+
+    <!-- View Mode Back Button -->
+    <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions" *ngIf="isReadOnly">
+      <div class="sticky-actions-left flex">
+        <button
+          pButton
+          type="button"
+          icon="pi pi-arrow-left"
+          class="p-button-text p-button-secondary"
+          [label]="t('buttons.back', 'Back')"
+          (click)="onCancel()"
+        ></button>
+      </div>
+    </div>
+
+  </form>
+</div>

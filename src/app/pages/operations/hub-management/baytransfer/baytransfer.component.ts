@@ -170,6 +170,27 @@ export class BayTransferListComponent implements OnDestroy {
       }
     });
   }
+
+  viewData(row: any) {
+    if (!row) {
+      this.getData(this.lastPayload);
+      return;
+    }
+    const selected = Array.isArray(row) ? row[0] : row;
+    this.router.navigate(['/operations/hub-management/bay-transfer/bay-transfer-form'], {
+      info: {
+        master: 'baytransfer',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly: true
+      },
+      queryParams: {
+        mode: 'view',
+        id: selected.id
+      }
+    });
+  }
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
