@@ -19,14 +19,15 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { HubManagementService } from '../../hub.service';
 import { of, Subject, Subscription } from 'rxjs';
-import { catchError, debounceTime, distinctUntilChanged, finalize, map, switchMap, takeUntil } from 'rxjs/operators';
+import { catchError, debounceTime, delay, distinctUntilChanged, finalize, map, switchMap, takeUntil } from 'rxjs/operators';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
 import { ScannerService } from '@/core/services/scanner.service';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { LazyMultiselectDropdownComponent } from '@/shared/lazy-multiselect-dropdown/lazy-multiselect-dropdown.component';
 import { SimpleDocumentUploadComponent } from '@/shared/components/simple-document-upload/simple-document-upload.component';
 import { FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
-import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { LOCATION_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
 export interface FreightGhuRow {
   id: string;
@@ -77,6 +78,7 @@ export interface DamageDialogData {
     ConfirmDialogModule,
     SortableFilterTableComponent,
     LazyDropdownComponent,
+    LazyMultiselectDropdownComponent,
     SimpleDocumentUploadComponent,
     primeNgModules
   ],
@@ -99,6 +101,38 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
 
   consolidateForm!: FormGroup;
 
+  readonly locationEndpoint = LOCATION_ENDPOINTS.GET_ALL;
+  readonly branchPayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc'
+  };
+  selectedBranchData: any = null;
+
+  onBranchSelect(option: any): void {
+    this.selectedBranchData = option || null;
+    const branchId = option?.id || '';
+    this.consolidateForm.patchValue({ branchId });
+    if (option) {
+      this.branchOptions = [option];
+    }
+  }
+
+  private loadInitialBranch(branchId: string): void {
+    if (!branchId) return;
+    this.adminService.getLocation({ page: 1, limit: 10, filters: { id: branchId } }).subscribe({
+      next: (res: any) => {
+        const match = res?.data?.data?.[0];
+        if (match) {
+          this.selectedBranchData = match;
+          this.branchOptions = [match];
+        }
+      },
+      error: (err: any) => {
+        console.error('Branch load error:', err);
+      }
+    });
+  }
+
   branchOptions: any[] = [];
   nextLocationOptions: any[] = [];
 
@@ -119,6 +153,7 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
 
   scannedItems: FreightGhuRow[] = [];
   selectedScannedItem: FreightGhuRow | null = null;
+  selectedScannedItems: FreightGhuRow[] = [];
 
   private destroy$ = new Subject<void>();
   private branchTypeahead$ = new Subject<string>();
@@ -230,7 +265,9 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
 
     this.initTypeahead();
 
-    this.loadBranchOptions(storedBranchId);
+    if (storedBranchId) {
+      this.loadInitialBranch(storedBranchId);
+    }
     this.loadNextLocations();
 
     this.consolidateForm.get('scanInput')?.valueChanges
@@ -364,6 +401,7 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
     this.selectedEligibleItems = [];
     this.scannedItems = [];
     this.selectedScannedItem = null;
+    this.selectedScannedItems = [];
     this.eligibleHeaderChecked = false;
     this.isScannedHeaderChecked = false;
     this.lastScannedGhu.set(null);
@@ -499,24 +537,73 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
 
   toggleAllScanned(checked: boolean): void {
     this.isScannedHeaderChecked = checked;
-    if (checked && this.scannedItems.length > 0) {
-      this.selectedScannedItem = this.scannedItems[0];
+    if (checked) {
+      this.selectedScannedItems = [...this.scannedItems];
     } else {
-      this.selectedScannedItem = null;
+      this.selectedScannedItems = [];
     }
+    this.selectedScannedItem = this.selectedScannedItems[0] || null;
   }
 
   isScannedSelected(row: FreightGhuRow): boolean {
-    return this.selectedScannedItem?.id === row.id;
+    return this.selectedScannedItems.some(r => r.id === row.id);
   }
 
   toggleScannedRow(row: FreightGhuRow): void {
-    if (this.selectedScannedItem?.id === row.id) {
-      this.selectedScannedItem = null;
+    const idx = this.selectedScannedItems.findIndex(r => r.id === row.id);
+    if (idx >= 0) {
+      this.selectedScannedItems = this.selectedScannedItems.filter(r => r.id !== row.id);
     } else {
-      this.selectedScannedItem = row;
+      this.selectedScannedItems = [...this.selectedScannedItems, row];
     }
-    this.isScannedHeaderChecked = Boolean(this.selectedScannedItem);
+    this.selectedScannedItem = this.selectedScannedItems[0] || null;
+    this.isScannedHeaderChecked = this.scannedItems.length > 0 && this.selectedScannedItems.length === this.scannedItems.length;
+  }
+
+  onUndoScanned(targetRow?: FreightGhuRow, event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
+
+    let itemsToUndo: FreightGhuRow[] = [];
+    if (targetRow) {
+      itemsToUndo = [targetRow];
+    } else if (this.selectedScannedItems.length > 0) {
+      itemsToUndo = [...this.selectedScannedItems];
+    } else if (this.selectedScannedItem) {
+      itemsToUndo = [this.selectedScannedItem];
+    }
+
+    if (itemsToUndo.length === 0) {
+      this.utilityService.showWarn(this.t('errorMessages.selectItemsToUndo', 'Please select at least one scanned item to undo.'));
+      return;
+    }
+
+    const undoIds = new Set(itemsToUndo.map(i => i.id));
+
+    // Dummy API simulation (ready to be bound to backend undo API endpoint)
+    of({ success: true, message: 'Scan undone successfully.' })
+      .pipe(delay(150), takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          this.scannedItems = this.scannedItems.filter(item => !undoIds.has(item.id));
+          const restored = itemsToUndo.map(item => ({ ...item, isScanned: false, status: 'Pending' }));
+          this.eligibleItems = [...restored, ...this.eligibleItems];
+          this.filterEligible(this.consolidateForm?.get('scanInput')?.value || '');
+
+          this.selectedScannedItems = this.selectedScannedItems.filter(item => !undoIds.has(item.id));
+          if (this.selectedScannedItem && undoIds.has(this.selectedScannedItem.id)) {
+            this.selectedScannedItem = this.selectedScannedItems[0] || null;
+          }
+          this.isScannedHeaderChecked = false;
+
+          this.utilityService.showSuccess(res?.message || this.t('info.scanUndoneSuccessfully', 'Scan undone successfully.'));
+          this.cdr.markForCheck();
+        },
+        error: (err: any) => {
+          this.utilityService.showError(err?.message || 'Failed to undo scan.');
+        }
+      });
   }
 
   // --- DEPS Dialog Implementation (same as hub-loading / trip execution) ---
@@ -864,10 +951,10 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
 
     const payload: any = {
       page: 1,
-      limit: 100,
+      limit: 1000,
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      ...(selectedBranchId ? { filters: { id: selectedBranchId } } : {})
+
     };
 
     this.adminService.getLocation(payload).subscribe({
@@ -932,8 +1019,8 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
   getSelectedNextLocationIds(): string[] {
     const raw = this.consolidateForm.get('nextLocationIds')?.value;
     if (!raw) return [];
-    if (Array.isArray(raw)) return raw.filter(Boolean);
-    return [raw].filter(Boolean);
+    const list = Array.isArray(raw) ? raw : [raw];
+    return list.map(item => typeof item === 'object' && item !== null ? (item.id || item.value) : item).filter(Boolean);
   }
 
   private filterEligible(term: string): void {
@@ -1016,7 +1103,7 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
 
   private mapBranchGcsResponseToEligibleAndScanned(res: any): { eligible: FreightGhuRow[]; scanned: FreightGhuRow[] } {
     const selectedBranchId = (this.consolidateForm.get('branchId')?.value as string) || '';
-    const selectedBranch = (this.branchOptions || []).find((b: any) => b?.id === selectedBranchId);
+    const selectedBranch = (this.branchOptions || []).find((b: any) => b?.id === selectedBranchId) || this.selectedBranchData;
     const branchName =
       selectedBranch?.nameCode
       || selectedBranch?.branch?.nameCode
