@@ -14,7 +14,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.25rem 0.5rem;
+  padding: 0.15rem 0.45rem;
   border: 1px solid #d1d5db;
   border-radius: var(--app-radius-sm, 6px);
   background: white;
@@ -69,20 +69,32 @@
 .lms-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  background: transparent;
-  color: #111827;
+  gap: 0.35rem;
+  background: #f8fafc;
+  color: var(--text-color, #374151);
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  padding: 2px 8px;
   font-size: 12px;
   font-weight: 400;
   line-height: 1.25;
   white-space: nowrap;
   flex-shrink: 0;
   user-select: none;
+  box-sizing: border-box;
+  max-height: 25px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    border-color: #64748b;
+    background: #f1f5f9;
+  }
 }
 
 .lms-chip-label {
-  color: #111827;
+  color: var(--text-color, #374151);
   font-size: 12px;
+  font-weight: 400;
   line-height: 1.25;
   white-space: nowrap;
 }
@@ -92,7 +104,7 @@
   color: #6b7280;
   cursor: pointer;
   flex-shrink: 0;
-  margin-left: 1px;
+  margin-left: 2px;
   transition: color 0.15s;
 
   &:hover {
@@ -101,15 +113,17 @@
 }
 
 .lms-chip-more {
-  background: #f3f4f6;
-  color: #4b5563;
-  border: 1px solid #e5e7eb;
-  border-radius: 3px;
-  padding: 0.05rem 0.35rem;
+  background: #f1f5f9;
+  color: var(--text-color-secondary, #6b7280);
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  padding: 2px 8px;
   font-size: 11px;
-  font-weight: 500;
-  line-height: 1.2;
+  font-weight: 400;
+  line-height: 1.25;
   flex-shrink: 0;
+  box-sizing: border-box;
+  max-height: 25px;
 }
 
 /* ===== Icons ===== */
