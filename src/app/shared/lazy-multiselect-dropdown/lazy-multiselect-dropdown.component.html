@@ -14,17 +14,19 @@
     <div
       #chipsArea
       class="lms-chips-area">
-      <ng-container *ngIf="selectedOptions.length; else placeholderTpl">
-        <span
-          *ngFor="let chip of visibleChips"
-          class="lms-chip">
-          <span class="lms-chip-label">{{ getLabel(chip) || getValueByPath(chip, optionValue) }}</span>
-          <i
-            *ngIf="!disabled && !readonly"
-            class="pi pi-times lms-chip-remove"
-            (click)="removeChip(getValueByPath(chip, optionValue), $event)">
-          </i>
-        </span>
+      <ng-container *ngIf="visibleChips.length; else placeholderTpl">
+        <ng-container *ngFor="let chip of visibleChips">
+          <span
+            *ngIf="getLabel(chip)"
+            class="lms-chip">
+            <span class="lms-chip-label">{{ getLabel(chip) }}</span>
+            <i
+              *ngIf="!disabled && !readonly"
+              class="pi pi-times lms-chip-remove"
+              (click)="removeChip(getValueByPath(chip, optionValue), $event)">
+            </i>
+          </span>
+        </ng-container>
         <span *ngIf="maxVisibleChips > 0 && hiddenChipsCount > 0" class="lms-chip lms-chip-more">
           +{{ hiddenChipsCount }} more
         </span>

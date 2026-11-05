@@ -597,16 +597,39 @@ export class LazyMultiselectDropdownComponent
   // ===========================================================
 
   getLabel(option: any): string {
-    return this.getValueByPath(option, this.optionLabel) || '';
+    if (!option) return '';
+    const label = this.getValueByPath(option, this.optionLabel);
+    if (label !== null && label !== undefined && String(label).trim().length > 0) {
+      return String(label);
+    }
+    if (this.optionLabel && this.optionLabel.includes('.')) {
+      const parts = this.optionLabel.split('.');
+      const lastKey = parts[parts.length - 1];
+      const leafVal = option?.[lastKey];
+      if (leafVal !== null && leafVal !== undefined && String(leafVal).trim().length > 0) {
+        return String(leafVal);
+      }
+    }
+    if (option?.nameCode) return String(option.nameCode);
+    if (option?.name) return String(option.name);
+    if (option?.label) return String(option.label);
+    if (option?.code) return String(option.code);
+    const val = this.getValueByPath(option, this.optionValue);
+    if (val !== null && val !== undefined && String(val).trim().length > 0 && String(val) !== '0') {
+      return String(val);
+    }
+    return '';
   }
 
   get visibleChips(): any[] {
-    if (!this.maxVisibleChips) return this.selectedOptions;
-    return this.selectedOptions.slice(0, this.maxVisibleChips);
+    const valid = this.selectedOptions.filter((o) => !!this.getLabel(o));
+    if (!this.maxVisibleChips) return valid;
+    return valid.slice(0, this.maxVisibleChips);
   }
 
   get hiddenChipsCount(): number {
+    const valid = this.selectedOptions.filter((o) => !!this.getLabel(o));
     if (!this.maxVisibleChips) return 0;
-    return Math.max(0, this.selectedOptions.length - this.maxVisibleChips);
+    return Math.max(0, valid.length - this.maxVisibleChips);
   }
 }
