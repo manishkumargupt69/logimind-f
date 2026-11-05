@@ -2065,9 +2065,10 @@ hr.section-divider,
 .excel-upload-bar__btn-upload {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: center;
+  gap: 0.4rem;
   height: 1.875rem;
-  padding: 0 0.7rem;
+  padding: 0 1.15rem;
   font-size: 0.8rem;
   font-weight: 500;
   border-radius: 6px;
@@ -2075,9 +2076,17 @@ hr.section-divider,
   line-height: 1;
   white-space: nowrap;
   user-select: none;
+  box-sizing: border-box;
+  margin: 0;
+  outline: none;
   transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 
-  .pi { font-size: 0.72rem; }
+  .pi {
+    font-size: 0.75rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+  }
 }
 
 /* Download Sample — neutral gray outlined */
@@ -2098,6 +2107,8 @@ hr.section-divider,
   background: #fff;
   color: #2563eb;
   border: 1.5px solid #2563eb;
+  min-width: 120px;
+  justify-content: center;
 
   &:hover {
     background: #2563eb;
