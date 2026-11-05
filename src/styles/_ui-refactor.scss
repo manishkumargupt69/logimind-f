@@ -239,17 +239,17 @@ form.grid {
 }
 
 /* ── Global Form Labels Spacing & Typography ── */
-label,
+label:not(.checkbox-label):not(.p-checkbox-label):not(.form-check-label):not(.radio-label):not(.p-radiobutton-label),
 .form-label,
 .form-field-label,
 .dynamic-form-label,
 .p-floatlabel label,
-.p-field label,
+.p-field label:not(.checkbox-label):not(.p-checkbox-label):not(.radio-label):not(.p-radiobutton-label),
 .col-form-label,
-.form-field label,
-.field label,
-.form-section label,
-.form-group label {
+.form-field label:not(.checkbox-label):not(.p-checkbox-label):not(.radio-label):not(.p-radiobutton-label),
+.field label:not(.checkbox-label):not(.p-checkbox-label):not(.radio-label):not(.p-radiobutton-label),
+.form-section label:not(.checkbox-label):not(.p-checkbox-label):not(.radio-label):not(.p-radiobutton-label),
+.form-group label:not(.checkbox-label):not(.p-checkbox-label):not(.radio-label):not(.p-radiobutton-label) {
   display: block;
   font-weight: 600 !important;
   color: #374151 !important;
@@ -317,7 +317,7 @@ form .text-red-500.text-sm {
 .dynamic-form-field,
 .field,
 .form-group {
-  input,
+  input:not([type="checkbox"]):not([type="radio"]),
   .p-inputtext,
   .p-dropdown,
   .p-select,
@@ -382,7 +382,7 @@ form .text-red-500.text-sm {
     overflow: hidden !important;
     transition: border-color 0.15s ease !important;
 
-    input,
+    input:not([type="checkbox"]):not([type="radio"]),
     .p-inputtext,
     .p-datepicker-input {
       flex: 1 1 auto !important;
@@ -452,7 +452,7 @@ form .text-red-500.text-sm {
       opacity: 0.9 !important;
       cursor: not-allowed !important;
 
-      input,
+      input:not([type="checkbox"]):not([type="radio"]),
       .p-inputtext,
       .p-datepicker-input {
         background: transparent !important;
@@ -508,6 +508,15 @@ form .text-red-500.text-sm {
     margin-top: 1px !important;
     display: inline-flex;
     align-items: center;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: auto !important;
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+    flex: 0 0 auto !important;
   }
 }
 
