@@ -622,3 +622,17 @@ label {
 		padding: 0.6rem 0.5rem;
 	}
 }
+
+:host ::ng-deep {
+  .trip-planning-modal-dialog {
+    .p-dialog-content {
+      padding: 0.25rem !important;
+    }
+
+    .trip-planning-page {
+      box-shadow: none !important;
+      border: none !important;
+      background: transparent !important;
+    }
+  }
+}
