@@ -4,10 +4,11 @@
   <!-- Header / Top Bar -->
   <div class="flex items-center justify-between gap-3 mb-2 pb-2 border-b border-gray-200">
     <div class="flex items-center gap-3 flex-nowrap shrink-0">
-      <div class="p-1.5 bg-green-100 rounded-lg text-green-700 flex items-center justify-center cursor-pointer"
+      <div class="px-2 py-1.5 bg-green-100 hover:bg-green-200 rounded-lg text-green-700 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
            (click)="openVehicleBalance()"
            [pTooltip]="t('buttons.vehicleBalance', 'Vehicle Balance')">
         <i class="pi pi-truck text-lg"></i>
+        <span class="text-xs font-bold leading-none">({{ vehicleBalanceCount() }})</span>
       </div>
       <div>
         <h2 class="text-base font-bold text-gray-800 m-0 whitespace-nowrap">

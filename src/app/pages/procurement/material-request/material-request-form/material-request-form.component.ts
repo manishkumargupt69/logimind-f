@@ -59,6 +59,9 @@ interface MaterialRequest {
     storeId: string | null;
     vehicleId?: string | null;
     employeeId?: string | null;
+    jobSheetId?: string | null;
+    jobSheet?: { jobSheetNumber?: string };
+    jobSheetNumber?: string | null;
     remarks: string | null;
     materialRequestDetails?: Detail[];
     branch?: Option;
@@ -146,6 +149,7 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
         storeId: [null as string | null, Validators.required],
         vehicleId: [null as string | null],
         employeeId: [null as string | null],
+        jobSheetNumber: [null as string | null],
         remarks: [''],
         materialRequestDetails: this.fb.array<FormGroup>([])
     });
@@ -182,6 +186,7 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
     readonly minDate = new Date();
     requestId: string | null = null;
     editingDetailIndex: number | null = null;
+    jobSheetNumber: string | null = null;
     private returnUrl = '/procurement/material-request';
 
     selected = {
@@ -586,6 +591,7 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
                 storeId: null,
                 vehicleId: null,
                 employeeId: null,
+                jobSheetNumber: null,
                 remarks: ''
             },
             { emitEvent: false }
@@ -795,6 +801,7 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
         if (key.includes('store')) return this.t('label.store', 'Store');
         if (key.includes('employee')) return this.t('label.employee', 'Employee');
         if (key.includes('vehicle')) return this.t('label.vehicle', 'Vehicle');
+        if (key.includes('jobsheet')) return this.t('label.jobSheetNumber', 'Job Sheet Number');
         if (key.includes('stockstatus') || key.includes('stock_status')) return this.t('label.stockStatus', 'Stock Status');
         if (key.includes('inventorystatus') || key.includes('inventory_status')) return this.t('label.inventoryStatus', 'Inventory Status');
         if (key.includes('subgroup')) return this.t('label.itemSubGroup', 'Item Sub Group');
@@ -954,6 +961,11 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
         this.service
             .detailMaterialRequest(id, {
                 include: {
+                    jobSheet: {
+                        select: {
+                            jobSheetNumber: true
+                        }
+                    },
                     branch: { select: { id: true, nameCode: true } },
                     location: { select: { id: true, nameCode: true } },
                     department: { select: { id: true, nameCode: true, name: true } },
@@ -1063,6 +1075,8 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
         vehicleControl?.updateValueAndValidity({ emitEvent: false });
         employeeControl?.updateValueAndValidity({ emitEvent: false });
 
+        this.jobSheetNumber = data?.jobSheet?.jobSheetNumber || data?.jobsheet?.jobSheetNumber || data?.jobSheetNumber || null;
+
         this.selected = {
             branch: branchOption,
             store: storeOption,
@@ -1078,6 +1092,7 @@ export class MaterialRequestFormComponent implements OnInit, OnChanges {
                 storeId: data.storeId || data.store?.id || null,
                 vehicleId: data.vehicleId || data.vehicle?.id || null,
                 employeeId: data.employeeId || data.employee?.id || null,
+                jobSheetNumber: this.jobSheetNumber,
                 remarks: data.remarks || ''
             },
             { emitEvent: false }

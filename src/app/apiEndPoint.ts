@@ -260,6 +260,14 @@ export const LOCATION_ENDPOINTS = {
     DELETE: `location/delete-location`,
     GET_DETAIL: `location/details-location`
 };
+
+export const BRANCH_ENDPOINTS = {
+    ADD: 'branch/add-branch',
+    GET_ALL: 'branch/search-branch',
+    UPDATE: 'branch/update-branch',
+    DELETE: 'branch/delete-branch',
+    GET_DETAIL: 'branch/details-branch'
+};
 export const GN = {
     ADD: `gc/add-gc`,
     GET_ALL: `gc/search-gc`,
