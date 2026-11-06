@@ -919,6 +919,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "executeTransfer": "Execute Bay Transfer"
     },
     "placeholder": {
+        "searchBranch": "Search branch...",
+        "searchLanguage": "Search language...",
+        "searchFinancialYear": "Search financial year...",
+        "searchCompany": "Search company...",
+        "searchRole": "Search role...",
         "selectFc": "Select FC",
         "searchDrivers": "Search drivers by name, code, mobile...",
         "searchGhu": "Search GHUs by code, name, type...",
@@ -4112,6 +4117,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "materialRequestSubmitted": "Material Request Form Submitted Successfully.",
         "yes": "Yes",
         "no": "No",
+        "noResults": "No results found",
         "noDataFound": "No data found",
         "today": "Today",
         "yesterday": "Yesterday",
