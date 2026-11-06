@@ -11,9 +11,9 @@ import { ChatWidgetComponent } from './chat-widget/chat-widget.component';
     imports: [CommonModule, ChatWidgetComponent],
     template: ` 
       <span class="app-footer__text font-md text-md text-secondary-color">
-        © {{ currentYear }} {{ projectName() }}. All Rights Reserved. &nbsp; &nbsp;&nbsp;  Contact: Mr. Manish Gupta&nbsp;
-        <a href="mailto:manish.gupta@jivonex.com">
-          &nbsp;✉️ manish.gupta&#64;jivonex.com
+        © {{ currentYear }} {{ projectName() }}. All Rights Reserved. &nbsp; &nbsp;&nbsp;  Contact:&nbsp;
+        <a href="mailto:support@jivonex.com">
+          &nbsp;✉️ support&#64;jivonex.com
         </a>
       </span>
       <div class="app-footer__actions">

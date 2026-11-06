@@ -76,12 +76,15 @@ export class LazyMultiselectDropdownComponent
   @Input() clientFilterFn?: (option: any, searchTerm: string) => boolean;
   @Input() appendToBody: boolean = true;
   @Input() showClear: boolean = true;
+  @Input() maxSelectedLabels: number = 1;
+  @Input() selectedItemsLabel: string = '{0} selected';
   /** Maximum chips shown in the trigger before "+N more" badge. 0 = unlimited. */
   @Input() maxVisibleChips: number = 3;
 
   // --------------------------------------------------------------- view refs
   @ViewChild('triggerRef') triggerRef!: ElementRef;
   @ViewChild('searchInput') searchInput!: ElementRef;
+  @ViewChild('chipsArea') chipsAreaRef!: ElementRef<HTMLElement>;
 
   @ViewChild('panelRef') set panelRef(element: ElementRef | undefined) {
     if (element && this.appendToBody) {
@@ -530,6 +533,16 @@ export class LazyMultiselectDropdownComponent
     this.cdr.markForCheck();
   }
 
+  onChipsWheel(event: WheelEvent, el?: HTMLElement): void {
+    const target = el || this.chipsAreaRef?.nativeElement;
+    if (target && target.scrollWidth > target.clientWidth) {
+      const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+      target.scrollLeft += delta;
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
   // ===========================================================
   // Selection
   // ===========================================================
@@ -555,6 +568,12 @@ export class LazyMultiselectDropdownComponent
     this.applyClientFilter();
     this.emitChange();
     this.cdr.markForCheck();
+
+    setTimeout(() => {
+      if (this.chipsAreaRef?.nativeElement) {
+        this.chipsAreaRef.nativeElement.scrollLeft = 0;
+      }
+    }, 0);
   }
 
   removeChip(chipValue: any, event: Event): void {
@@ -579,17 +598,68 @@ export class LazyMultiselectDropdownComponent
   // Template helpers
   // ===========================================================
 
+  getDisplayLabel(): string {
+    if (!this.selectedOptions.length) {
+      return this.placeholder;
+    }
+    if (this.selectedOptions.length <= this.maxSelectedLabels) {
+      const labels = this.selectedOptions
+        .map((o) => this.getLabel(o))
+        .filter(Boolean);
+      if (labels.length) {
+        return labels.join(', ');
+      }
+      return this.placeholder;
+    }
+    return (this.selectedItemsLabel || '{0} selected').replace(
+      '{0}',
+      String(this.selectedOptions.length)
+    );
+  }
+
+  getDisplayTitle(): string {
+    if (!this.selectedOptions.length) return '';
+    return this.selectedOptions
+      .map((o) => this.getLabel(o))
+      .filter(Boolean)
+      .join(', ');
+  }
+
+
   getLabel(option: any): string {
-    return this.getValueByPath(option, this.optionLabel) || '';
+    if (!option) return '';
+    const label = this.getValueByPath(option, this.optionLabel);
+    if (label !== null && label !== undefined && String(label).trim().length > 0) {
+      return String(label);
+    }
+    if (this.optionLabel && this.optionLabel.includes('.')) {
+      const parts = this.optionLabel.split('.');
+      const lastKey = parts[parts.length - 1];
+      const leafVal = option?.[lastKey];
+      if (leafVal !== null && leafVal !== undefined && String(leafVal).trim().length > 0) {
+        return String(leafVal);
+      }
+    }
+    if (option?.nameCode) return String(option.nameCode);
+    if (option?.name) return String(option.name);
+    if (option?.label) return String(option.label);
+    if (option?.code) return String(option.code);
+    const val = this.getValueByPath(option, this.optionValue);
+    if (val !== null && val !== undefined && String(val).trim().length > 0 && String(val) !== '0') {
+      return String(val);
+    }
+    return '';
   }
 
   get visibleChips(): any[] {
-    if (!this.maxVisibleChips) return this.selectedOptions;
-    return this.selectedOptions.slice(0, this.maxVisibleChips);
+    const valid = this.selectedOptions.filter((o) => !!this.getLabel(o));
+    if (!this.maxVisibleChips) return valid;
+    return valid.slice(0, this.maxVisibleChips);
   }
 
   get hiddenChipsCount(): number {
+    const valid = this.selectedOptions.filter((o) => !!this.getLabel(o));
     if (!this.maxVisibleChips) return 0;
-    return Math.max(0, this.selectedOptions.length - this.maxVisibleChips);
+    return Math.max(0, valid.length - this.maxVisibleChips);
   }
 }

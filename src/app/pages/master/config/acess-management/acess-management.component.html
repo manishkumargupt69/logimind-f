@@ -49,14 +49,14 @@
         <div *ngIf="columns.length > 0" class="select-all-container">
           <label class="checkbox-label">
             <input type="checkbox" [checked]="areAllColumnsSelected()" (change)="toggleSelectAllColumns($event)" />
-            {{ t('label.selectAll', 'Select All') }}
+            <span>{{ t('label.selectAll', 'Select All') }}</span>
           </label>
         </div>
         <div class="columns-list" *ngIf="columns.length > 0">
           <label *ngFor="let col of columns" class="checkbox-label">
             <input type="checkbox" [(ngModel)]="col.selected" name="column_{{ col.field }}"
               (change)="validateColumns()" />
-            {{ col.headerName }}
+            <span>{{ col.headerName }}</span>
           </label>
         </div>
         <div class="error-message" *ngIf="columnsError">
