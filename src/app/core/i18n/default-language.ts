@@ -920,6 +920,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "executeTransfer": "Execute Bay Transfer"
     },
     "placeholder": {
+        "searchBranch": "Search branch...",
+        "searchLanguage": "Search language...",
+        "searchFinancialYear": "Search financial year...",
+        "searchCompany": "Search company...",
+        "searchRole": "Search role...",
         "selectBay": "Select Bay",
         "selectDestinationBranch": "Select Destination (Branch)",
         "selectFc": "Select FC",
@@ -4121,6 +4126,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "materialRequestSubmitted": "Material Request Form Submitted Successfully.",
         "yes": "Yes",
         "no": "No",
+        "noResults": "No results found",
         "noDataFound": "No data found",
         "today": "Today",
         "yesterday": "Yesterday",
