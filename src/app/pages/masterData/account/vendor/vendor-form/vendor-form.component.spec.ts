@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { VendorFormComponent } from './vendor-form.component';
 
 describe('VendorFormComponent', () => {
@@ -66,6 +66,15 @@ describe('VendorFormComponent', () => {
 
     expect(component.vendorBranchesList[0].gstNo).toBe('07ABCDE1234F1Z5');
   });
+
+  it('should have returnUrl configured as /masterData/account/vendor', () => {
+    expect(component.returnUrl).toBe('/masterData/account/vendor');
+  });
+
+  it('should navigate to /masterData/account/vendor on cancel', () => {
+    const router = TestBed.inject(Router);
+    const navigateSpy = spyOn(router, 'navigate');
+    component.onCancel();
+    expect(navigateSpy).toHaveBeenCalledWith(['/masterData/account/vendor']);
+  });
 });
-
-
