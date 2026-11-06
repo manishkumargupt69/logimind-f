@@ -111,24 +111,36 @@ export function formatMasterListNumber(value: any, format: string = DEFAULT_NUMB
     if (typeof value !== 'number' && typeof value !== 'string') {
         return value;
     }
-    if (typeof value === 'string' && (value.trim() === '' || isNaN(Number(value)))) {
-        return value;
+
+    let num: number;
+    if (typeof value === 'number') {
+        num = value;
+    } else {
+        const str = String(value).trim();
+        if (str === '') return '';
+        const uncomma = str.replace(/,/g, '');
+        if (isNaN(Number(uncomma))) {
+            return value;
+        }
+        num = Number(uncomma);
     }
 
-    const num = typeof value === 'number' ? value : Number(value);
     if (!Number.isFinite(num)) {
         return value;
     }
 
-    const cleanFormat = rawFormat.replace(/^["']|["']$/g, '');
+    // Convert underscore to comma so patterns like "00_000.00" or "00_000" map to "00,000.00" and "00,000"
+    const cleanFormat = rawFormat.replace(/^["']|["']$/g, '').replace(/_/g, ',').trim();
     const hasComma = cleanFormat.includes(',');
     const parts = cleanFormat.split('.');
     const decimalPlaces = parts.length > 1 ? parts[1].length : 0;
     const minDec = decimalPlaces;
     const maxDec = decimalPlaces;
 
+    const roundedNum = decimalPlaces === 0 ? Math.round(num) : num;
+
     if (!hasComma) {
-        return num.toLocaleString('en-US', {
+        return roundedNum.toLocaleString('en-US', {
             minimumFractionDigits: minDec,
             maximumFractionDigits: maxDec,
             useGrouping: false
@@ -136,10 +148,10 @@ export function formatMasterListNumber(value: any, format: string = DEFAULT_NUMB
     }
 
     const intPart = parts[0] || '';
-    const isWesternGrouping = /000,000|###,###|\\d{3},\\d{3}/.test(intPart);
+    const isWesternGrouping = /(?:000,000|###,###|\d{3},\d{3})/.test(intPart);
     const locale = isWesternGrouping ? 'en-US' : 'en-IN';
 
-    return num.toLocaleString(locale, {
+    return roundedNum.toLocaleString(locale, {
         minimumFractionDigits: minDec,
         maximumFractionDigits: maxDec,
         useGrouping: true
@@ -1768,6 +1780,22 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         return formatMasterListNumber(value, effectiveFormat);
     }
 
+    isNumericValue(val: any): boolean {
+        if (val === null || val === undefined || val === '' || typeof val === 'boolean') {
+            return false;
+        }
+        if (typeof val === 'number') {
+            return Number.isFinite(val);
+        }
+        if (typeof val === 'string') {
+            const str = val.trim();
+            if (str === '') return false;
+            const uncomma = str.replace(/,/g, '');
+            return !isNaN(Number(uncomma)) && Number.isFinite(Number(uncomma));
+        }
+        return false;
+    }
+
     maskValue(val: any): string {
         if (val == null || val === '') return '';
         const str = String(val);
@@ -1883,7 +1911,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 if (numFormat) {
                     return this.formatNumber(params?.value, numFormat);
                 }
-                if (typeof params?.value === 'number') {
+                if (this.isNumericValue(params?.value)) {
                     return this.formatNumber(params?.value, effectiveFormat);
                 }
                 return params?.value;
@@ -1904,7 +1932,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                     if (numFormat) {
                         return this.formatNumber(params.value, numFormat);
                     }
-                    if (typeof params.value === 'number') {
+                    if (this.isNumericValue(params.value)) {
                         return this.formatNumber(params.value, effectiveFormat);
                     }
                     return String(params.value);
@@ -1957,7 +1985,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 };
             } else if (!existingFormatter) {
                 updatedDef.valueFormatter = (params: any) => {
-                    if (typeof params.value === 'number') {
+                    if (this.isNumericValue(params.value)) {
                         return this.formatNumber(params.value, effectiveFormat);
                     }
                     return params.value;
@@ -3075,6 +3103,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 nestedHeaders: previousSetting?.nestedHeaders ?? (col as any)?.['nestedHeaders'] ?? [],
                 isDate: previousSetting?.isDate ?? (col as any)?.['isDate'] ?? false,
                 isHtml: previousSetting?.isHtml ?? (col as any)?.['isHtml'] ?? false,
+                numberFormat: previousSetting?.numberFormat ?? (col as any)?.['numberFormat'] ?? '#',
                 isDateTime: previousSetting?.isDateTime ?? (col as any)?.['isDateTime'] ?? false,
                 isEditable: previousSetting?.isEditable ?? (col as any)?.['editable'] ?? false,
                 masked: previousSetting?.masked ?? (col as any)?.['masked'] ?? false
@@ -3133,7 +3162,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 };
             } else if (!valFormatter) {
                 valFormatter = (params: any) => {
-                    if (typeof params.value === 'number') {
+                    if (this.isNumericValue(params.value)) {
                         return this.formatNumber(params.value, effectiveFormat);
                     }
                     return params.value;
@@ -3166,6 +3195,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 editable: setting.isEditable ?? false,
                 textAlign: setting.textAlign ?? (col as any)?.['textAlign'] ?? 'Left',
                 numberFormat: numFormat,
+                ...(valFormatter ? { valueFormatter: valFormatter } : {}),
                 cellStyle: this.getCellStyle(setting, col),
                 isDate: setting.isDate ?? (col as any)?.isDate ?? false,
                 isDateTime: setting.isDateTime ?? (col as any)?.isDateTime ?? false,
@@ -3231,6 +3261,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 visible: !state.hide,
                 order: index,
                 width: state.width ?? null,
+                numberFormat: prevSetting?.numberFormat ?? (colDef as any)?.['numberFormat'] ?? '#',
                 textAlign: prevSetting?.textAlign ?? (colDef as any)?.['textAlign'] ?? 'Left',
                 isNested: (colDef as any)?.['isNested'] ?? false,
                 nestedHeaders: (colDef as any)?.['nestedHeaders'] ?? [],
@@ -3441,7 +3472,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 };
             } else if (!valFormatter) {
                 valFormatter = (params: any) => {
-                    if (typeof params.value === 'number') {
+                    if (this.isNumericValue(params.value)) {
                         return this.formatNumber(params.value, effectiveFormat);
                     }
                     return params.value;
@@ -3474,7 +3505,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 isHtml: match?.isHtml ?? false,
                 nestedHeaders: match?.nestedHeaders ?? (col as any)['nestedHeaders'],
                 masked: isMasked,
-                numberFormat: numFormat,
+                numberFormat: numFormat || '#',
                 isDate: match?.isDate ?? (col as any)?.isDate ?? false,
                 isDateTime: match?.isDateTime ?? (col as any)?.isDateTime ?? false,
                 ...(valFormatter ? { valueFormatter: valFormatter } : {}),
@@ -3615,14 +3646,14 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                     const baseFmt = matchedColDef.valueFormatter;
                     valueFormatter = (params: any) => {
                         const res = typeof baseFmt === 'function' ? baseFmt(params) : params.value;
-                        if (typeof res === 'number') {
+                        if (this.isNumericValue(res)) {
                             return this.formatNumber(res, effectiveFormat);
                         }
                         return res;
                     };
                 } else {
                     valueFormatter = (params: any) => {
-                        if (typeof params.value === 'number') {
+                        if (this.isNumericValue(params.value)) {
                             return this.formatNumber(params.value, effectiveFormat);
                         }
                         return params.value;
@@ -3781,7 +3812,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                                 }
                                 return this.formatNumber(params.value, numFormat);
                             }
-                            if (typeof params.value === 'number') {
+                            if (this.isNumericValue(params.value)) {
                                 return this.formatNumber(params.value, this.defaultNumberFormat || DEFAULT_NUMBER_FORMAT);
                             }
                             return String(params.value);
@@ -4015,7 +4046,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                         if (nhNumFormat) {
                             return this.formatNumber(val, nhNumFormat);
                         }
-                        if (typeof val === 'number') return this.formatNumber(val, effectiveFormat);
+                        if (this.isNumericValue(val)) return this.formatNumber(val, effectiveFormat);
                         return val;
                     }
                 };
@@ -4039,7 +4070,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                         const val = this.resolveNestedValue(row, key);
                         const effectiveDefaultFormat = (this.defaultNumberFormat || DEFAULT_NUMBER_FORMAT || '').trim();
                         if (effectiveDefaultFormat.includes('#')) return val;
-                        if (typeof val === 'number') return this.formatNumber(val, effectiveDefaultFormat);
+                        if (this.isNumericValue(val)) return this.formatNumber(val, effectiveDefaultFormat);
                         return val;
                     }
                 };

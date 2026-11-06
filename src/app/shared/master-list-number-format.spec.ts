@@ -97,4 +97,38 @@ describe('formatMasterListNumber', () => {
         expect(formatMasterListNumber(undefined, '0.00')).toBe('');
         expect(formatMasterListNumber('', '0.00')).toBe('');
     });
+    it('should handle "00,000" format: round to whole number with Indian comma grouping', () => {
+        expect(formatMasterListNumber(10494.59, '00,000')).toBe('10,495');
+        expect(formatMasterListNumber('10,494.59', '00,000')).toBe('10,495');
+        expect(formatMasterListNumber(1.37, '00,000')).toBe('1');
+        expect(formatMasterListNumber(1.95, '00,000')).toBe('2');
+        expect(formatMasterListNumber(16.46, '00,000')).toBe('16');
+        expect(formatMasterListNumber(32.56, '00,000')).toBe('33');
+        expect(formatMasterListNumber(22, '00,000')).toBe('22');
+        expect(formatMasterListNumber(1029.36, '00,000')).toBe('1,029');
+        expect(formatMasterListNumber('1,029.36', '00,000')).toBe('1,029');
+        expect(formatMasterListNumber(1234567, '00,000')).toBe('12,34,567');
+        expect(formatMasterListNumber(1234567.89, '00,000')).toBe('12,34,568');
+        expect(formatMasterListNumber(0, '00,000')).toBe('0');
+        expect(formatMasterListNumber(-10494.59, '00,000')).toBe('-10,495');
+    });
+
+    it('should handle "000,000" format: round to whole number with Western comma grouping', () => {
+        expect(formatMasterListNumber(10494.59, '000,000')).toBe('10,495');
+        expect(formatMasterListNumber(1234567.89, '000,000')).toBe('1,234,568');
+    });
+
+    it('should handle underscore formats like "00_000" and "00_000.00" by converting to commas', () => {
+        expect(formatMasterListNumber(10494.59, '00_000')).toBe('10,495');
+        expect(formatMasterListNumber('10,494.59', '00_000')).toBe('10,495');
+        expect(formatMasterListNumber(1.37, '00_000')).toBe('1');
+        expect(formatMasterListNumber(1.95, '00_000')).toBe('2');
+        expect(formatMasterListNumber(1234567.89, '00_000')).toBe('12,34,568');
+        expect(formatMasterListNumber(5, '00_000.00')).toBe('5.00');
+        expect(formatMasterListNumber(1234567.89, '00_000.00')).toBe('12,34,567.89');
+        expect(formatMasterListNumber(100000, '00_000.00')).toBe('1,00,000.00');
+        expect(formatMasterListNumber('1234567.89', '00_000.00')).toBe('12,34,567.89');
+        expect(formatMasterListNumber(10494.59, '000_000')).toBe('10,495');
+        expect(formatMasterListNumber(1234567.89, '000_000.000')).toBe('1,234,567.890');
+    });
 });
