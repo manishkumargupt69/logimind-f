@@ -25,7 +25,9 @@ import { ScannerService } from '@/core/services/scanner.service';
 import { SimpleDocumentUploadComponent } from '@/shared/components/simple-document-upload/simple-document-upload.component';
 import { FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { VENDOR_ENDPOINTS, VEHICLE_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { BAY_MASTER_ENDPOINT, LOCATION_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { TransportJobPlanningComponent } from '@/pages/operations/transport-job-planning/transport-job-planning.component';
+import { OperationsService } from '../../operations.service';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 
 export interface HubConsignmentRow {
@@ -85,6 +87,7 @@ export interface DamageDialogData {
     SimpleDocumentUploadComponent,
     LazyDropdownComponent,
     SortableFilterTableComponent,
+    TransportJobPlanningComponent,
     primeNgModules
   ],
   providers: [ConfirmationService],
@@ -100,29 +103,125 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
   private scannerService = inject(ScannerService);
   private confirmationService = inject(ConfirmationService);
   private translationService = inject(TranslationService);
+  private operationsService = inject(OperationsService);
   private cdr = inject(ChangeDetectorRef);
 
   hubLoadingForm!: FormGroup;
 
   branchOptions: any[] = [];
-  ownershipOptions: any[] = [];
-  vehicleOptions: any[] = [];
-  driverOptions: any[] = [];
 
-  selectedVehicleCapacity: number | null = null;
-
-  // Endpoint definitions for lazy dropdowns
-  VEHICLE_ENDPOINTS = VEHICLE_ENDPOINTS;
-  DRIVER_MASTER_ENDPOINTS = DRIVER_MASTER_ENDPOINTS;
+  readonly LOCATION_ENDPOINTS = LOCATION_ENDPOINTS;
+  BAY_MASTER_ENDPOINT = BAY_MASTER_ENDPOINT;
   quickCodeUrl = QUICK_CODE_ENDPOINTS.GET_ALL;
 
-  get vehiclePayload(): any {
-    const ownershipType = this.hubLoadingForm.get('ownershipType')?.value;
-    if (ownershipType === 'Own') {
-      return { filters: { ownershipType: 'Own' } };
+  readonly branchPayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: {
+      id: true,
+      nameCode: true,
+      branchName: true,
+      branchCode: true
     }
-    return {};
+  };
+
+  private getInitialBranchData(): any {
+    const storedBranchId = localStorage.getItem('selectBranchId') || '';
+    const storedBranchCode = localStorage.getItem('selectedBranch') || '';
+
+    if (!storedBranchId) {
+      return null;
+    }
+
+    let matchedBranch: any = null;
+    try {
+      const loginInfo = JSON.parse(localStorage.getItem('loginInfo') || '{}');
+      const userCompanies = loginInfo?.userData?.userCompany || [];
+      const userBranches = userCompanies.flatMap((c: any) => c.userBranch || []);
+      const foundUb = userBranches.find((ub: any) => ub?.branchId === storedBranchId || ub?.branch?.id === storedBranchId);
+      if (foundUb?.branch) {
+        matchedBranch = foundUb.branch;
+      }
+    } catch {
+      matchedBranch = null;
+    }
+
+    const branchName = matchedBranch?.branchName || matchedBranch?.name || '';
+    const branchCode = matchedBranch?.branchCode || matchedBranch?.code || storedBranchCode;
+    const computedNameCode = matchedBranch?.nameCode ||
+      (branchCode && branchName ? `${branchCode} - ${branchName}` : (branchName || branchCode || storedBranchCode));
+
+    return {
+      ...(matchedBranch || {}),
+      id: storedBranchId,
+      branchId: storedBranchId,
+      branchName: branchName || storedBranchCode,
+      branchCode: branchCode || storedBranchCode,
+      nameCode: computedNameCode || storedBranchCode || storedBranchId,
+      label: computedNameCode || storedBranchCode || storedBranchId,
+      name: computedNameCode || storedBranchCode || storedBranchId
+    };
   }
+
+  branchResponseTransform = (res: any) => {
+    const list = res?.data?.data || res?.data || [];
+    return list.map((b: any) => {
+      const nameCode = b.nameCode
+        || (b.branchCode && b.branchName ? `${b.branchCode} - ${b.branchName}` : null)
+        || b.branchName
+        || b.branchCode
+        || b.name
+        || b.id;
+      return {
+        ...b,
+        nameCode,
+        label: nameCode,
+        name: nameCode
+      };
+    });
+  };
+
+  selectedLocationBranchData: any = this.getInitialBranchData();
+  selectedDestBranchData: any = null;
+
+  onLocationBranchSelect(option: any): void {
+    this.selectedLocationBranchData = option || null;
+    if (option && !this.branchOptions.some((b: any) => b.id === option.id)) {
+      this.branchOptions.push(option);
+    }
+  }
+
+  onDestBranchSelect(option: any): void {
+    this.selectedDestBranchData = option || null;
+    if (option && !this.branchOptions.some((b: any) => b.id === option.id)) {
+      this.branchOptions.push(option);
+    }
+  }
+
+  get bayPayload(): any {
+    const branchId = this.hubLoadingForm?.get('branchId')?.value;
+    return {
+      sortOrder: 'asc',
+      sortBy: 'bayCode',
+      limit: 100,
+      filters: {
+        ...(branchId ? { branchId } : {})
+      }
+    };
+  }
+
+  bayResponseTransform = (res: any) => {
+    const list = res?.data?.data || res?.data || [];
+    return list.map((b: any) => ({
+      ...b,
+      bayCode: b.bayCode || b.bayName || b.name || b.id
+    }));
+  };
+
+  showTripPlanningPopup = false;
+  tripPlanningJobs: any[] = [];
+  tripPlanningFilters: any = null;
+  isFetchingTripJobs = false;
 
   hasSearched = false;
   isSearching = false;
@@ -232,8 +331,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.initColumns();
     this.initForm();
-    this.loadBranches({ reloadTripsAfterLoad: false });
-    this.loadOwnershipTypes();
+    this.loadBranches();
 
     this.scannerSubscription = this.scannerService.getScanObservable().subscribe(serial => {
       this.handleScan(serial);
@@ -376,22 +474,29 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
   }
 
   private resetToInitialState(): void {
-    const storedBranchId = localStorage.getItem('selectBranchId') || '';
+    const initialBranch = this.getInitialBranchData();
+    const storedBranchId = initialBranch?.id || localStorage.getItem('selectBranchId') || '';
 
     this.hubLoadingForm.reset(
       {
         branchId: storedBranchId,
+        bayId: '',
         destinationBranchId: '',
-        ownershipType: '',
-        vehicleId: '',
-        driverId: '',
         dateTime: new Date(),
         scanInput: ''
       },
       { emitEvent: false }
     );
 
-    this.selectedVehicleCapacity = null;
+    this.selectedDestBranchData = null;
+    this.selectedLocationBranchData = initialBranch;
+    if (initialBranch) {
+      this.branchOptions = [initialBranch];
+      this.loadInitialBranch(storedBranchId);
+    } else {
+      this.selectedLocationBranchData = null;
+    }
+
     this.hasSearched = false;
     this.eligibleConsignments = [];
     this.filteredEligibleConsignments = [];
@@ -401,17 +506,22 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.lastScannedGhu.set('');
 
     this.closeDamageDialog();
+    this.cdr.markForCheck();
   }
 
   private initForm(): void {
-    const storedBranchId = localStorage.getItem('selectBranchId') || '';
+    const initialBranch = this.getInitialBranchData();
+    const storedBranchId = initialBranch?.id || localStorage.getItem('selectBranchId') || '';
+
+    this.selectedLocationBranchData = initialBranch;
+    if (initialBranch) {
+      this.branchOptions = [initialBranch];
+    }
 
     this.hubLoadingForm = this.fb.group({
       branchId: [storedBranchId, Validators.required],
+      bayId: ['', Validators.required],
       destinationBranchId: ['', Validators.required],
-      ownershipType: ['', Validators.required],
-      vehicleId: ['', Validators.required],
-      driverId: ['', Validators.required],
       dateTime: [new Date(), Validators.required],
       scanInput: ['']
     });
@@ -419,6 +529,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.hubLoadingForm.get('branchId')?.valueChanges
       .pipe(takeUntil(this.destroy$))
       .subscribe((branchId: string) => {
+        this.hubLoadingForm.patchValue({ bayId: '' }, { emitEvent: false });
         this.onBranchChanged(branchId || '');
       });
 
@@ -432,13 +543,6 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.hubLoadingForm.get('ownershipType')?.valueChanges
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => {
-        this.hubLoadingForm.patchValue({ vehicleId: '' }, { emitEvent: false });
-        this.selectedVehicleCapacity = null;
-      });
-
     this.hubLoadingForm.get('scanInput')?.valueChanges
       .pipe(takeUntil(this.destroy$))
       .subscribe((text: string) => {
@@ -446,31 +550,21 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       });
   }
 
-  loadOwnershipTypes(): void {
-    this.hubService.getQuickCodes('OwnershipType').subscribe({
-      next: (res: any) => {
-        this.ownershipOptions = res?.data?.data || [];
-      },
-      error: (err: any) => {
-        console.error('Failed to load ownership types', err);
+  private onBranchChanged(branchId: string): void {
+    if (!branchId) {
+      this.selectedLocationBranchData = null;
+    } else if (!this.selectedLocationBranchData || this.selectedLocationBranchData.id !== branchId) {
+      const existing = (this.branchOptions || []).find((b: any) => b.id === branchId);
+      if (existing) {
+        this.selectedLocationBranchData = existing;
+      } else {
+        this.loadInitialBranch(branchId);
       }
-    });
-  }
-
-  onVehicleSelected(option: any): void {
-    if (!option) {
-      this.selectedVehicleCapacity = null;
-      return;
     }
-    this.selectedVehicleCapacity = option?.vehicleType?.capacity || option?.capacityRcTon || null;
-  }
 
-  onDriverSelected(_option: any): void {}
-
-  private onBranchChanged(_branchId: string): void {
-    this.selectedVehicleCapacity = null;
     this.hubLoadingForm.patchValue(
       {
+        bayId: '',
         scanInput: ''
       },
       { emitEvent: false }
@@ -483,22 +577,52 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.scannedConsignments = [];
     this.selectedScannedConsignment = null;
     this.lastScannedGhu.set('');
+    this.cdr.markForCheck();
   }
 
-  private loadBranches(options?: { reloadTripsAfterLoad?: boolean }): void {
-    this.adminService.getLocation({ page: 1, limit: 1000, sortBy: 'nameCode', sortOrder: 'asc' }).subscribe({
+  private loadInitialBranch(branchId: string): void {
+    if (!branchId) return;
+    this.adminService.getLocation({
+      page: 1,
+      limit: 10,
+      filters: { id: branchId },
+      select: { id: true, nameCode: true, branchName: true, branchCode: true }
+    }).subscribe({
       next: (res: any) => {
-        this.branchOptions = res?.data?.data || [];
-        const branchId = (this.hubLoadingForm.get('branchId')?.value as string) || '';
-        if (options?.reloadTripsAfterLoad && branchId) {
-          // Additional logic if any
+        const match = res?.data?.data?.[0];
+        if (match) {
+          const nameCode = match.nameCode
+            || (match.branchCode && match.branchName ? `${match.branchCode} - ${match.branchName}` : null)
+            || match.branchName
+            || match.branchCode
+            || match.name
+            || this.selectedLocationBranchData?.nameCode
+            || match.id;
+
+          const updatedBranch = {
+            ...match,
+            nameCode,
+            label: nameCode,
+            name: nameCode
+          };
+          this.selectedLocationBranchData = updatedBranch;
+          if (!this.branchOptions.some((b: any) => b.id === updatedBranch.id)) {
+            this.branchOptions.push(updatedBranch);
+          }
+          this.cdr.markForCheck();
         }
       },
       error: (err: any) => {
-        console.error('Branch load error:', err);
-        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToLoadBranch', 'Failed to load branch.'));
+        console.error('Error fetching initial branch:', err);
       }
     });
+  }
+
+  private loadBranches(): void {
+    const branchId = (this.hubLoadingForm?.get('branchId')?.value as string) || localStorage.getItem('selectBranchId') || '';
+    if (branchId) {
+      this.loadInitialBranch(branchId);
+    }
   }
 
   searchInventory(): void {
@@ -1095,11 +1219,25 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
   }
 
   onLoadTrip(): void {
-    if (this.isLoadingTrip) return;
+    if (this.isFetchingTripJobs) return;
 
     const branchId = (this.hubLoadingForm.get('branchId')?.value as string) || '';
     if (!branchId) {
       this.utilityService.showWarn(this.t('errorMessages.locationBranchRequired', 'Location (Branch) is required.'));
+      return;
+    }
+
+    const bayId = this.hubLoadingForm.get('bayId')?.value;
+    if (!bayId) {
+      this.utilityService.showWarn(this.t('errorMessages.bayRequired', 'Bay is required.'));
+      this.hubLoadingForm.get('bayId')?.markAsTouched();
+      return;
+    }
+
+    const destinationBranchId = this.hubLoadingForm.get('destinationBranchId')?.value;
+    if (!destinationBranchId) {
+      this.utilityService.showWarn(this.t('errorMessages.destinationBranchRequired', 'Destination (Branch) is required.'));
+      this.hubLoadingForm.get('destinationBranchId')?.markAsTouched();
       return;
     }
 
@@ -1108,45 +1246,144 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.hubLoadingForm.invalid) {
-      this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields.'));
-      this.hubLoadingForm.markAllAsTouched();
-      return;
-    }
+    const sourceBranch = (this.branchOptions || []).find((b: any) => b.id === branchId) || this.selectedLocationBranchData;
+    const destBranch = (this.branchOptions || []).find((b: any) => b.id === destinationBranchId) || this.selectedDestBranchData;
 
-    const dateTime = this.hubLoadingForm.get('dateTime')?.value;
-    const loadingDate = dateTime ? new Date(dateTime).toISOString() : new Date().toISOString();
+    const sourceBranchName = sourceBranch?.nameCode || sourceBranch?.branchName || '';
+    const destBranchName = destBranch?.nameCode || destBranch?.branchName || '';
 
-    const payload: any = {
-      branchId,
-      destinationBranchId: this.hubLoadingForm.get('destinationBranchId')?.value,
-      ownershipType: this.hubLoadingForm.get('ownershipType')?.value,
-      vehicleId: this.hubLoadingForm.get('vehicleId')?.value,
-      driverId: this.hubLoadingForm.get('driverId')?.value,
-      loadingDate,
-      totalWeight: this.totalWeight,
-      totalVolume: this.totalVolume,
-      details: this.scannedConsignments.map(row => ({
-        gcId: (row.id || '').toString(),
-        docType: (row.docType || '').toString(),
-        docNumber: (row.docNumber || '').toString(),
-        weight: Number(row.weight ?? 0),
-        volume: Number(row.volume ?? 0),
-        destination: (row.nextLocationNameCode || '').toString(),
-        damaged: Boolean(row.damage ?? row.damaged ?? false)
-      }))
+    // Collect unique CN IDs
+    const uniqueCnIds = Array.from(
+      new Set(
+        this.scannedConsignments
+          .map((row: any) => row.cnId || row.id)
+          .filter(Boolean)
+      )
+    );
+
+    // Build fallback jobs directly from scanned consignments grouped by CN
+    const cnMap = new Map<string, any>();
+    this.scannedConsignments.forEach((row: HubConsignmentRow) => {
+      const key = (row.cnId || row.id || '').toString();
+      if (!key) return;
+      if (!cnMap.has(key)) {
+        cnMap.set(key, {
+          id: key,
+          bookingJobId: key,
+          cnId: key,
+          cnNumber: row.docNumber,
+          jobName: row.docNumber,
+          mode: 'Road',
+          from: row.sourceBranchName || sourceBranchName,
+          to: row.destinationBranchName || destBranchName,
+          source: row.sourceBranchName || sourceBranchName,
+          destination: row.destinationBranchName || destBranchName,
+          legBehavior: 'Line Haul',
+          totalWeight: 0,
+          totalVolume: 0,
+          loadWeightUom: 'KG',
+          loadVolumeUom: 'CFT',
+          customer: row.customerName,
+          consignor: row.consignorName,
+          consignee: row.consigneeName,
+          packageNumber: row.packageNumber || row.ghuNumber,
+          bookingRequest: {
+            bookingNo: row.docNumber,
+            gcNumber: row.docNumber,
+            cnType: row.docType,
+            customerName: row.customerName,
+            consignorName: row.consignorName,
+            consigneeName: row.consigneeName,
+            totalWeight: 0,
+            totalVolume: 0,
+            consignor: {
+              name: row.consignorName,
+              locationName: row.sourceBranchName || sourceBranchName
+            },
+            consignee: {
+              name: row.consigneeName,
+              locationName: row.destinationBranchName || destBranchName
+            }
+          },
+          goodsConsignment: {
+            id: key,
+            docNumber: row.docNumber,
+            cnType: row.docType,
+            customerName: row.customerName,
+            consignorName: row.consignorName,
+            consigneeName: row.consigneeName
+          }
+        });
+      }
+      const existing = cnMap.get(key);
+      const wt = Number(row.weight || 0);
+      const vol = Number(row.volume || 0);
+      existing.totalWeight += wt;
+      existing.totalVolume += vol;
+      existing.bookingRequest.totalWeight += wt;
+      existing.bookingRequest.totalVolume += vol;
+    });
+
+    const fallbackJobs = Array.from(cnMap.values());
+
+    const filters = {
+      mode: 'Road',
+      source: sourceBranchName,
+      from: sourceBranchName,
+      destination: destBranchName,
+      to: destBranchName,
+      legBehavior: 'Line Haul',
+      bayId: bayId,
+      cnIds: uniqueCnIds
     };
 
-    this.isLoadingTrip = true;
-    this.hubService.hubLoading(payload).pipe(finalize(() => (this.isLoadingTrip = false))).subscribe({
-      next: (res: any) => {
-        this.utilityService.showSuccess(res?.message || this.t('successMessages.hubLoadingSavedSuccessfully', 'Hub loading saved successfully.'));
-        this.resetToInitialState();
-      },
-      error: (err: any) => {
-        console.error('Hub loading error:', err);
-        this.utilityService.showError(err?.error?.message || this.t('errorMessages.failedToLoadTrip', 'Failed to load trip.'));
-      }
-    });
+    if (uniqueCnIds.length > 0) {
+      this.isFetchingTripJobs = true;
+      this.operationsService.fetchTripJobs({ cnIds: uniqueCnIds })
+        .pipe(
+          finalize(() => {
+            this.isFetchingTripJobs = false;
+            this.cdr.markForCheck();
+          }),
+          takeUntil(this.destroy$)
+        )
+        .subscribe({
+          next: (response: any) => {
+            const rawJobs = response?.data?.data || response?.data || response?.jobs || [];
+            const jobs = Array.isArray(rawJobs) && rawJobs.length > 0 ? rawJobs : fallbackJobs;
+            this.tripPlanningJobs = jobs;
+            this.tripPlanningFilters = filters;
+            this.showTripPlanningPopup = true;
+            this.cdr.markForCheck();
+          },
+          error: (_err: any) => {
+            this.tripPlanningJobs = fallbackJobs;
+            this.tripPlanningFilters = filters;
+            this.showTripPlanningPopup = true;
+            this.cdr.markForCheck();
+          }
+        });
+    } else {
+      this.tripPlanningJobs = fallbackJobs;
+      this.tripPlanningFilters = filters;
+      this.showTripPlanningPopup = true;
+      this.cdr.markForCheck();
+    }
+  }
+
+  closeTripPlanningDialog(): void {
+    this.showTripPlanningPopup = false;
+    this.tripPlanningJobs = [];
+    this.tripPlanningFilters = null;
+  }
+
+  onTripPlanningSaved(_result: any): void {
+    this.showTripPlanningPopup = false;
+    this.tripPlanningJobs = [];
+    this.tripPlanningFilters = null;
+    this.utilityService.showSuccess(
+      this.t('info.tripPlannedSuccess', 'Trip planned successfully.')
+    );
+    this.resetToInitialState();
   }
 }
