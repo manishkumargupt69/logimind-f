@@ -106,7 +106,7 @@ export class VendorFormComponent implements OnInit, OnDestroy {
   isViewMode = false;
   isSubmitting = false;
   editId: string | null = null;
-  returnUrl = '/masterData/account/vendor';
+  readonly returnUrl = '/masterData/account/vendor';
 
   // Bank details & Vendor branches state
   bankDetailsList: VendorBankDetail[] = [];
@@ -260,7 +260,7 @@ export class VendorFormComponent implements OnInit, OnDestroy {
   private determineModeAndId(): void {
     const info = this.navigationInfo || {};
     this.isViewMode = !!info.viewOnly;
-    this.returnUrl = info.returnUrl || '/masterData/account/vendor';
+
 
     const paramId = this.activatedRoute.snapshot.paramMap.get('id');
     const queryMode = this.activatedRoute.snapshot.queryParamMap.get('mode');
