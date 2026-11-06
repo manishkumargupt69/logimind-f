@@ -83,7 +83,7 @@ export class CustomerComponent implements OnInit, OnDestroy {
         accountManager: { select: { nameCode: true } },
         salesPerson: { select: { nameCode: true } },
         LOB: { select: { codeValue: true } },
-        customerGroup: { select: { customerGroup: true } },
+        customerGroup: { select: { customerGroup: true, code:true } },
         companyType: { select: { codeValue: true } },
         category: { select: { codeValue: true } },
         country: { select: { nameCode: true } },

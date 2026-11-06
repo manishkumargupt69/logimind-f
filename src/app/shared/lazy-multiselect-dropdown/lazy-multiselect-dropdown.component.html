@@ -7,30 +7,15 @@
     [class.disabled]="disabled"
     [class.readonly]="readonly"
     [class.open]="isOpen"
-    (click)="toggleDropdown()">
+    (click)="toggleDropdown()"
+    [title]="getDisplayTitle()">
 
-    <!-- Chips + placeholder -->
-    <div class="lms-chips-area">
-      <ng-container *ngIf="selectedOptions.length; else placeholderTpl">
-        <span
-          *ngFor="let chip of visibleChips"
-          class="lms-chip"
-          (click)="$event.stopPropagation()">
-          <span class="lms-chip-label">{{ getLabel(chip) || getValueByPath(chip, optionValue) }}</span>
-          <i
-            *ngIf="!disabled && !readonly"
-            class="pi pi-times lms-chip-remove"
-            (click)="removeChip(getValueByPath(chip, optionValue), $event)">
-          </i>
-        </span>
-        <span *ngIf="hiddenChipsCount > 0" class="lms-chip lms-chip-more">
-          +{{ hiddenChipsCount }} more
-        </span>
-      </ng-container>
-      <ng-template #placeholderTpl>
-        <span class="lms-placeholder">{{ placeholder }}</span>
-      </ng-template>
-    </div>
+    <!-- Selected Value Display -->
+    <span
+      class="lms-value"
+      [class.placeholder]="!selectedOptions.length">
+      {{ getDisplayLabel() }}
+    </span>
 
     <!-- Icons -->
     <div class="lms-icons">
@@ -52,7 +37,7 @@
   <div
     *ngIf="isOpen"
     #panelRef
-    class="lms-panel"
+    class="lms-panel lazy-dropdown-panel"
     [class.open-above]="openAbove"
     [ngStyle]="appendToBody ? panelPosition : {}">
 
@@ -62,7 +47,6 @@
       <input
         #searchInput
         type="text"
-        [(ngModel)]="searchText"
         (input)="onSearch($event)"
         (paste)="onPaste($event)"
         placeholder="Search..."

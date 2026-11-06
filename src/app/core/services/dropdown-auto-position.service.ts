@@ -1,6 +1,7 @@
 import { Injectable, inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { DomHandler } from 'primeng/dom';
+import { Tooltip } from 'primeng/tooltip';
 
 export interface EffectiveBoundaries {
   top: number;
@@ -78,6 +79,7 @@ export class DropdownAutoPositionService {
     }
     this.initialized = true;
     this.patchDomHandler();
+    this.patchTooltip();
   }
 
   private patchDomHandler(): void {
@@ -333,5 +335,71 @@ export class DropdownAutoPositionService {
       }
     }
   }
-}
 
+  private patchTooltip(): void {
+    if (typeof Tooltip === 'undefined' || !Tooltip.prototype) {
+      return;
+    }
+
+    const originalAlign = Tooltip.prototype.align;
+
+    Tooltip.prototype.align = function (): void {
+      const target = this.el?.nativeElement;
+      if (!target || typeof target.getBoundingClientRect !== 'function') {
+        return originalAlign.call(this);
+      }
+
+      const rect = target.getBoundingClientRect();
+      const viewportWidth = window.innerWidth || document.documentElement.clientWidth || 0;
+      const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+
+      const spaceRight = viewportWidth - rect.right;
+      const spaceLeft = rect.left;
+      const spaceTop = rect.top;
+      const spaceBottom = viewportHeight - rect.bottom;
+
+      // Ensure tooltip text container has fit-content so it doesn't artificially collapse into a sliver
+      if (this.container) {
+        this.container.style.width = 'max-content';
+        const textEl = this.container.querySelector('.p-tooltip-text') as HTMLElement;
+        if (textEl) {
+          textEl.style.width = 'max-content';
+        }
+      }
+
+      const neededWidth = Math.max(140, this.container?.offsetWidth || 0);
+
+      let position = this.getOption('tooltipPosition') || 'right';
+
+      // Auto-adjust position based on available viewport space:
+      // If position is 'right' (or default) but right side space is limited,
+      // flip to 'left' if left has more space.
+      if (position === 'right' && (spaceRight < neededWidth + 24 || (spaceRight < 180 && spaceLeft > spaceRight))) {
+        position = 'left';
+      } else if (position === 'left' && (spaceLeft < neededWidth + 24 || (spaceLeft < 180 && spaceRight > spaceLeft))) {
+        position = 'right';
+      } else if (position === 'top' && spaceTop < 55 && spaceBottom > spaceTop) {
+        position = 'bottom';
+      } else if (position === 'bottom' && spaceBottom < 55 && spaceTop > spaceBottom) {
+        position = 'top';
+      }
+
+      const positionPriority: Record<string, Array<() => void>> = {
+        top: [this.alignTop, this.alignBottom, this.alignLeft, this.alignRight],
+        bottom: [this.alignBottom, this.alignTop, this.alignLeft, this.alignRight],
+        left: [this.alignLeft, this.alignRight, this.alignTop, this.alignBottom],
+        right: [this.alignRight, this.alignLeft, this.alignTop, this.alignBottom],
+      };
+
+      const priorities = positionPriority[position] || positionPriority['right'];
+
+      for (let i = 0; i < priorities.length; i++) {
+        priorities[i].call(this);
+        if (!this.isOutOfBounds()) {
+          break;
+        }
+      }
+    };
+  }
+
+}

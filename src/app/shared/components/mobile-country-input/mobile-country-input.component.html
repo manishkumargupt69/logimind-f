@@ -1,7 +1,6 @@
 <div class="form-field mobile-country-field">
-  <label [attr.for]="inputId" class="form-label">
-    {{ t(labelKey, labelFallback) }}
-    <span *ngIf="required" class="required text-red-500">*</span>
+  <label [attr.for]="inputId" class="form-label dynamic-form-label">
+    {{ t(labelKey, labelFallback) }} <span *ngIf="required">*</span>
   </label>
 
   <div [class]="surfaceClass">

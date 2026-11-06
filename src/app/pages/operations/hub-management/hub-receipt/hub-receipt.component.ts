@@ -340,10 +340,10 @@ export class HubReceiptComponent implements OnInit, OnDestroy {
 
     const payload: any = {
       page: 1,
-      limit: 100,
+      limit: 1000,
       sortBy: 'nameCode',
       sortOrder: 'asc',
-      ...(selectedBranchId ? { filters: { id: selectedBranchId } } : {})
+
     };
 
     this.adminService.getLocation(payload).subscribe({
