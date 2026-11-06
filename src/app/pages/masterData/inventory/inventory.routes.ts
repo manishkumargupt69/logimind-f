@@ -108,4 +108,9 @@ export const INVENTORY_ROUTES: Routes = [
     loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
     canActivate: [FormAccessGuard]
   },
+  {
+    path: 'dashboard',
+    data: { breadcrumb: 'Inventory Dashboard' },
+    loadComponent: () => import('./inventory-dashboard/inventory-dashboard.component').then((m) => m.InventoryDashboardComponent)
+  },
 ];
