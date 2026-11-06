@@ -1,0 +1,97 @@
+import { formatMasterListNumber, formatNumber, DEFAULT_NUMBER_FORMAT } from './master-list.component';
+
+describe('formatMasterListNumber', () => {
+    it('should have top-level variable DEFAULT_NUMBER_FORMAT configured as "00,000.00"', () => {
+        expect(DEFAULT_NUMBER_FORMAT).toBe('00,000.00');
+    });
+
+    it('should format whole numbers without decimals and with Indian commas by default', () => {
+        expect(formatMasterListNumber(1234567)).toBe('12,34,567');
+        expect(formatMasterListNumber(1000)).toBe('1,000');
+        expect(formatMasterListNumber(0)).toBe('0');
+        expect(formatMasterListNumber(50)).toBe('50');
+        expect(formatNumber(1234567)).toBe('12,34,567');
+    });
+
+    it('should format numbers with decimal parts using 2 decimal places and Indian commas by default', () => {
+        expect(formatMasterListNumber(1234567.89)).toBe('12,34,567.89');
+        expect(formatMasterListNumber(1234.5)).toBe('1,234.50');
+        expect(formatMasterListNumber(0.5)).toBe('0.50');
+        expect(formatNumber(1234567.89)).toBe('12,34,567.89');
+    });
+
+    it('should handle "0" format: whole number rounded to nearest integer with no commas', () => {
+        expect(formatMasterListNumber(1234.4, '0')).toBe('1234');
+        expect(formatMasterListNumber(1234.5, '0')).toBe('1235');
+        expect(formatMasterListNumber(1234567.89, '0')).toBe('1234568');
+        expect(formatMasterListNumber(0, '0')).toBe('0');
+        expect(formatMasterListNumber(50, '0')).toBe('50');
+    });
+
+    it('should handle "0.0" format: decimals shown when decimal part exists, no decimals when whole', () => {
+        expect(formatMasterListNumber(1234.56, '0.0')).toBe('1234.6');
+        expect(formatMasterListNumber(1234.5, '0.0')).toBe('1234.5');
+        expect(formatMasterListNumber(50, '0.0')).toBe('50');
+        expect(formatMasterListNumber(0, '0.0')).toBe('0');
+    });
+
+    it('should handle "0.00" format: 2 decimals when decimal part exists, no decimals when whole', () => {
+        expect(formatMasterListNumber(1234.5, '0.00')).toBe('1234.50');
+        expect(formatMasterListNumber(1234567.891, '0.00')).toBe('1234567.89');
+        expect(formatMasterListNumber(50, '0.00')).toBe('50');
+        expect(formatMasterListNumber(1000, '0.00')).toBe('1000');
+    });
+
+    it('should handle "0.000" format: 3 decimals when decimal part exists, no decimals when whole', () => {
+        expect(formatMasterListNumber(1234.5, '0.000')).toBe('1234.500');
+        expect(formatMasterListNumber(1234567.8916, '0.000')).toBe('1234567.892');
+        expect(formatMasterListNumber(50, '0.000')).toBe('50');
+    });
+
+    it('should handle "00,000.00" format: Indian commas with 2 decimals for fractions, no decimals for whole', () => {
+        expect(formatMasterListNumber(1234567.89, '00,000.00')).toBe('12,34,567.89');
+        expect(formatMasterListNumber(1234567, '00,000.00')).toBe('12,34,567');
+        expect(formatMasterListNumber(100000, '00,000.00')).toBe('1,00,000');
+        expect(formatMasterListNumber(100000.5, '00,000.00')).toBe('1,00,000.50');
+        expect(formatMasterListNumber(10000000, '00,000.00')).toBe('1,00,00,000');
+    });
+
+    it('should handle "000,000.000" format: International currency format with commas and 3 decimals for fractions', () => {
+        expect(formatMasterListNumber(1234567.89, '000,000.000')).toBe('1,234,567.890');
+        expect(formatMasterListNumber(1234567, '000,000.000')).toBe('1,234,567');
+        expect(formatMasterListNumber(1234.5, '000,000.000')).toBe('1,234.500');
+    });
+
+    it('should handle negative numbers', () => {
+        expect(formatMasterListNumber(-1234567.89, '00,000.00')).toBe('-12,34,567.89');
+        expect(formatMasterListNumber(-1234567, '00,000.00')).toBe('-12,34,567');
+        expect(formatMasterListNumber(-1234.5, '0')).toBe('-1235');
+    });
+
+    it('should handle numeric strings', () => {
+        expect(formatMasterListNumber('1234567.89', '00,000.00')).toBe('12,34,567.89');
+        expect(formatMasterListNumber('1234567', '00,000.00')).toBe('12,34,567');
+        expect(formatMasterListNumber('1234.5', '0.00')).toBe('1234.50');
+    });
+
+    it('should return non-numeric strings as is', () => {
+        expect(formatMasterListNumber('TRIP-001', '00,000.00')).toBe('TRIP-001');
+        expect(formatMasterListNumber('hello')).toBe('hello');
+    });
+
+    it('should not apply any formatting and return value as is when format contains #', () => {
+        expect(formatMasterListNumber(1234567.89, '#')).toBe(1234567.89);
+        expect(formatMasterListNumber('1234567.89', '#')).toBe('1234567.89');
+        expect(formatMasterListNumber(50, '#')).toBe(50);
+        expect(formatMasterListNumber('00123', '#')).toBe('00123');
+        expect(formatMasterListNumber(0, '#')).toBe(0);
+        expect(formatMasterListNumber(1234567.89, '#,##,##0')).toBe(1234567.89);
+        expect(formatNumber(1234567.89, '#')).toBe(1234567.89);
+    });
+
+    it('should return empty string for null, undefined, and empty string', () => {
+        expect(formatMasterListNumber(null)).toBe('');
+        expect(formatMasterListNumber(undefined)).toBe('');
+        expect(formatMasterListNumber('')).toBe('');
+    });
+});
