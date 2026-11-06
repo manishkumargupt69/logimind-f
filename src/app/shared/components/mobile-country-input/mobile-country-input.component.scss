@@ -167,3 +167,24 @@
   display: inline-block;
   width: fit-content;
 }
+
+.mobile-country-field {
+  label,
+  .form-label {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    span {
+      display: inline !important;
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      margin-left: 2px !important;
+      box-shadow: none !important;
+      animation: none !important;
+    }
+  }
+}

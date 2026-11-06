@@ -52,8 +52,13 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
 
   @ViewChild('panelRef') set panelRef(element: ElementRef | undefined) {
     if (element && this.appendToBody) {
+      if (this.teleportedPanel === element.nativeElement && element.nativeElement.parentNode === document.body) {
+        return;
+      }
       this.teleportedPanel = element.nativeElement;
-      document.body.appendChild(element.nativeElement);
+      if (element.nativeElement.parentNode !== document.body) {
+        document.body.appendChild(element.nativeElement);
+      }
     }
   }
   // ControlValueAccessor Callbacks
@@ -496,7 +501,12 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
         this.applyClientFilter();
         this.cdr.markForCheck();
       }
-      setTimeout(() => this.searchInput?.nativeElement?.focus(), 0);
+      setTimeout(() => {
+        if (this.searchInput?.nativeElement) {
+          this.searchInput.nativeElement.value = this.searchText || '';
+          this.searchInput.nativeElement.focus();
+        }
+      }, 0);
     } else {
       this.cleanupTeleport();
     }
@@ -505,14 +515,17 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   closeDropdown(): void {
     this.cleanupTeleport();
     this.isOpen = false;
+    this.searchText = '';
+    if (this.searchInput?.nativeElement) {
+      this.searchInput.nativeElement.value = '';
+    }
   }
 
   onSearch(event: any): void {
-    this.searchText = event.target.value;
-    // Instantly filter already-loaded options for immediate feedback
+    const input = event.target as HTMLInputElement;
+    this.searchText = input ? input.value : (event?.target?.value || '');
     this.applyClientFilter();
     this.cdr.markForCheck();
-    // Also fire backend search after debounce to fetch more results
     if (this.endpoint && !this.items) {
       this.searchSubject.next(this.searchText);
     }
@@ -591,6 +604,12 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
         this.isLoading = false;
 
         // Re-apply client filter so options reflects the freshly merged cache
+        // Re-apply client filter so options reflects the freshly merged cache
+        const inputEl = this.searchInput?.nativeElement as HTMLInputElement | undefined;
+        const isFocused = !!(inputEl && document.activeElement === inputEl);
+        const selStart = isFocused ? inputEl.selectionStart : null;
+        const selEnd = isFocused ? inputEl.selectionEnd : null;
+
         this.applyClientFilter(true);
 
         if (this.hasValue(this.value)) {
@@ -599,6 +618,10 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
           this.selectedOption = null;
         }
         this.cdr.detectChanges();
+
+        if (isFocused && inputEl && document.activeElement === inputEl && selStart !== null && selEnd !== null) {
+          inputEl.setSelectionRange(selStart, selEnd);
+        }
       },
       error: () => {
         if (activeRequestVersion !== this.requestVersion) {

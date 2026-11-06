@@ -9,7 +9,7 @@
           <label for="branchId">{{ t('label.locationBranch', 'Location (Branch)') }}</label>
           <p-dropdown id="branchId" formControlName="branchId" [options]="branchOptions" optionLabel="nameCode"
             optionValue="id" [placeholder]="t('placeholder.selectLocation', 'Select Location')" [filter]="true" filterBy="nameCode" appendTo="body"
-            (onFilter)="onBranchTypeahead($event.filter)">
+            [filterMatchMode]="'contains'" [resetFilterOnHide]="true">
           </p-dropdown>
         </div>
 

@@ -357,10 +357,10 @@
                     <button type="button" class="excel-upload-bar__btn-sample" pTooltip="{{ t('tooltips.downloadSampleExcel', 'Download sample Excel with instructions') }}" (click)="downloadTransportSample()">
                         <i class="pi pi-download"></i> Download Sample
                     </button>
-                    <label class="excel-upload-bar__btn-upload" pTooltip="Upload filled Excel to bulk-add rows">
+                    <button type="button" class="excel-upload-bar__btn-upload" pTooltip="Upload filled Excel to bulk-add rows" (click)="transportFileInput.click()">
                         <i class="pi pi-upload"></i> Upload Excel
-                        <input type="file" accept=".xlsx,.xls" style="display: none" (change)="onTransportExcelUpload($event)" />
-                    </label>
+                    </button>
+                    <input #transportFileInput type="file" accept=".xlsx,.xls" style="display: none" (change)="onTransportExcelUpload($event)" />
                 </div>
             </div>
 
@@ -636,10 +636,10 @@
                 <div *ngIf="!isReadOnly" class="tabular-section-header__actions">
                     <span *ngIf="ntRateCharts.length > 0" class="excel-upload-bar__count"> {{ ntRateCharts.length }} record(s) </span>
                     <button type="button" class="excel-upload-bar__btn-sample" pTooltip="Download sample Excel with instructions" (click)="downloadNtSample()"><i class="pi pi-download"></i> Download Sample</button>
-                    <label class="excel-upload-bar__btn-upload" pTooltip="Upload filled Excel to bulk-add rows">
+                    <button type="button" class="excel-upload-bar__btn-upload" pTooltip="Upload filled Excel to bulk-add rows" (click)="ntFileInput.click()">
                         <i class="pi pi-upload"></i> Upload Excel
-                        <input type="file" accept=".xlsx,.xls" style="display: none" (change)="onNtExcelUpload($event)" />
-                    </label>
+                    </button>
+                    <input #ntFileInput type="file" accept=".xlsx,.xls" style="display: none" (change)="onNtExcelUpload($event)" />
                 </div>
             </div>
 

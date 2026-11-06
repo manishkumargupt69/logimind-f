@@ -106,6 +106,10 @@ export class ResourceVisibilityComponent implements OnInit {
     // ─── Branch Selection Handlers ──────────────────────────────────────────
 
     onBranchSelect(event: any): void {
+        if (!event) {
+            this.onBranchClear();
+            return;
+        }
         const branch = event?.data || event;
         const branchId = branch?.id || (typeof event === 'string' ? event : null);
 

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
@@ -7,14 +7,27 @@ import { DropdownModule } from 'primeng/dropdown';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
 import { TextareaModule } from 'primeng/textarea';
+import { DatePickerModule } from 'primeng/datepicker';
+import { TooltipModule } from 'primeng/tooltip';
+import { TagModule } from 'primeng/tag';
+import { CheckboxModule } from 'primeng/checkbox';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmationService } from 'primeng/api';
 import { primeNgModules } from '@/importPrimeNg';
 import { UtilityService } from '@/layout/service/utility.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { HubManagementService } from '../../hub.service';
-import { of, Subject } from 'rxjs';
-import { catchError, debounceTime, distinctUntilChanged, finalize, map, switchMap, takeUntil } from 'rxjs/operators';
+import { of, Subject, Subscription } from 'rxjs';
+import { catchError, delay, distinctUntilChanged, finalize, map, takeUntil } from 'rxjs/operators';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
+import { ScannerService } from '@/core/services/scanner.service';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { SimpleDocumentUploadComponent } from '@/shared/components/simple-document-upload/simple-document-upload.component';
+import { FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
+import { LOCATION_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
-interface FreightGhuRow {
+export interface FreightGhuRow {
   id: string;
   gcId: string;
   docNumber: string;
@@ -33,10 +46,11 @@ interface FreightGhuRow {
   isScanned?: boolean;
 }
 
-interface DamageDialogData {
+export interface DamageDialogData {
   damageRemark: string;
   damageType: string;
   damageSeverity: string;
+  incidentDateTime?: Date | null;
 }
 
 @Component({
@@ -52,13 +66,63 @@ interface DamageDialogData {
     InputTextModule,
     DialogModule,
     TextareaModule,
+    DatePickerModule,
+    TooltipModule,
+    TagModule,
+    CheckboxModule,
+    ConfirmDialogModule,
+    SortableFilterTableComponent,
+    LazyDropdownComponent,
+    SimpleDocumentUploadComponent,
     primeNgModules
   ],
+  providers: [ConfirmationService],
   templateUrl: './freight-deconsolidate.component.html',
   styleUrls: ['./freight-deconsolidate.component.scss']
 })
 export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
+  private fb = inject(FormBuilder);
+  private hubService = inject(HubManagementService);
+  private adminService = inject(AdminService);
+  private utilityService = inject(UtilityService);
+  private translationService = inject(TranslationService);
+  private scannerService = inject(ScannerService);
+  private cdr = inject(ChangeDetectorRef);
+  private confirmationService = inject(ConfirmationService);
+
+  readonly t = this.translationService.translate.bind(this.translationService);
+  quickCodeUrl = QUICK_CODE_ENDPOINTS.GET_ALL;
+
   deconsolidateForm!: FormGroup;
+
+  readonly locationEndpoint = LOCATION_ENDPOINTS.GET_ALL;
+  readonly branchPayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc'
+  };
+  selectedBranchData: any = null;
+
+  onBranchSelect(option: any): void {
+    this.selectedBranchData = option || null;
+    const branchId = option?.id || '';
+    this.deconsolidateForm.patchValue({ branchId });
+  }
+
+  private loadInitialBranch(branchId: string): void {
+    if (!branchId) return;
+    this.adminService.getLocation({ page: 1, limit: 10, filters: { id: branchId } }).subscribe({
+      next: (res: any) => {
+        const match = res?.data?.data?.[0];
+        if (match) {
+          this.selectedBranchData = match;
+          this.branchOptions = [match];
+        }
+      },
+      error: (err: any) => {
+        console.error('Failed to load initial branch:', err);
+      }
+    });
+  }
 
   branchOptions: any[] = [];
   fcOptions: any[] = [];
@@ -70,38 +134,94 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
   isSaving = false;
   layoutMode: 'side' | 'list' = 'side';
 
+  toggleLayoutMode(): void {
+    this.layoutMode = this.layoutMode === 'side' ? 'list' : 'side';
+  }
+
   eligibleItems: FreightGhuRow[] = [];
   filteredEligibleItems: FreightGhuRow[] = [];
   selectedEligibleItems: FreightGhuRow[] = [];
 
   scannedItems: FreightGhuRow[] = [];
   selectedScannedItem: FreightGhuRow | null = null;
+  selectedScannedItems: FreightGhuRow[] = [];
 
   private destroy$ = new Subject<void>();
-  private branchTypeahead$ = new Subject<string>();
-  private fcTypeahead$ = new Subject<string>();
 
-  showDamageDialog = false;
+  // Scanner state (matching consolidate / trip-transhipment)
+  isScanningActive = signal<boolean>(false);
+  scannerStatus = signal<'Stopped' | 'Ready' | 'Processing'>('Stopped');
+  lastScannedGhu = signal<string | null>(null);
+  scannerBuffer = signal<string>('');
+  isScannerAttached = signal<boolean>(false);
+
+  private scanQueue: string[] = [];
+  private isProcessingScan = false;
+  private scannerSubscription: Subscription | null = null;
+  private bufferSubscription: Subscription | null = null;
+  private deviceAttachedSubscription: Subscription | null = null;
+
+  // Table columns for SortableFilterTable
+  tableColumnsEligible: SortableFilterColumn[] = [
+    { key: 'select', header: '', sortable: false, filterable: false, width: '40px', minWidth: '40px', type: 'checkbox', showHeaderCheckbox: true, align: 'center' },
+    { key: 'gcNumber', header: 'CN Number', sortable: true, filterable: true, minWidth: '120px' },
+    { key: 'ghuSrNo', header: 'GHU Sr No', sortable: true, filterable: true, minWidth: '110px' },
+    { key: 'ghuName', header: 'GHU Name', sortable: true, filterable: true, minWidth: '140px' },
+    { key: 'quantity', header: 'Qty', sortable: true, filterable: false, width: '65px', minWidth: '55px', align: 'right' },
+    { key: 'totalVolume', header: 'Vol', sortable: true, filterable: false, width: '70px', minWidth: '60px', align: 'right' },
+    { key: 'totalWeight', header: 'Wt', sortable: true, filterable: false, width: '70px', minWidth: '60px', align: 'right' },
+    { key: 'nextLocationName', header: 'Next Location', sortable: true, filterable: true, minWidth: '130px' },
+    { key: 'status', header: 'Status', sortable: true, filterable: true, width: '90px', minWidth: '80px', align: 'center' }
+  ];
+
+  tableColumnsScanned: SortableFilterColumn[] = [
+    { key: 'select', header: '', sortable: false, filterable: false, width: '40px', minWidth: '40px', type: 'checkbox', showHeaderCheckbox: true, align: 'center' },
+    { key: 'action', header: 'Action', sortable: false, filterable: false, width: '50px', minWidth: '45px', align: 'center' },
+    { key: 'gcNumber', header: 'CN Number', sortable: true, filterable: true, minWidth: '120px' },
+    { key: 'ghuSrNo', header: 'GHU Sr No', sortable: true, filterable: true, minWidth: '110px' },
+    { key: 'ghuName', header: 'GHU Name', sortable: true, filterable: true, minWidth: '140px' },
+    { key: 'quantity', header: 'Qty', sortable: true, filterable: false, width: '65px', minWidth: '55px', align: 'right' },
+    { key: 'totalVolume', header: 'Vol', sortable: true, filterable: false, width: '70px', minWidth: '60px', align: 'right' },
+    { key: 'totalWeight', header: 'Wt', sortable: true, filterable: false, width: '70px', minWidth: '60px', align: 'right' },
+    { key: 'nextLocationName', header: 'Next Location', sortable: true, filterable: true, minWidth: '130px' },
+    { key: 'status', header: 'Status', sortable: true, filterable: true, width: '90px', minWidth: '80px', align: 'center' }
+  ];
+
+  eligibleHeaderChecked = false;
+  isScannedHeaderChecked = false;
+
+  // DEPS Dialog State
+  showDepsDialog = signal<boolean>(false);
+  selectedGhuForDamage = signal<string>('');
+  isGhuFieldDisabled = signal<boolean>(true);
+  selectedCnForDamage = signal<string>('');
+  selectedCnIdForDamage = signal<string>('');
+  depsType = signal<'Damage' | 'Pilferage'>('Damage');
+  depsImages = signal<UploadedFile[]>([]);
+  maxDate = new Date();
+  loadingGhuHistory = signal<boolean>(false);
+  ghuHistoryList = signal<any[]>([]);
+  activeHistoryImage = signal<string | null>(null);
   isMarkingDamage = false;
+
   damageDialogData: DamageDialogData = {
     damageRemark: '',
     damageType: '',
-    damageSeverity: ''
+    damageSeverity: '',
+    incidentDateTime: new Date()
   };
 
-  damageTypeOptions = [
-    { label: 'Package', value: 'Package' },
-    { label: 'CN', value: 'CN' }
-  ];
+  depsSeverityPayload = { filters: { codeType: 'DEPSDamageSeverity' } };
+  depsTypePayload = computed(() => ({
+    filters: { codeType: this.depsType() === 'Damage' ? 'DEPSDamageType' : 'DEPSPilferageType' }
+  }));
 
-  damageSeverityOptions = [
-    { label: 'Minor', value: 'Minor' },
-    { label: 'Major', value: 'Major' }
-  ];
-
-  get canMarkDamage(): boolean {
-    return Boolean(this.selectedScannedItem);
-  }
+  imageUploadConfig: FileUploadConfig = {
+    maxFileSize: 5,
+    allowedFileTypes: ['.jpg', '.jpeg', '.png'],
+    multipleFiles: true,
+    showPreview: true
+  };
 
   get canDeconsolidate(): boolean {
     return this.hasSearched && this.scannedItems.length > 0 && this.eligibleItems.length === 0;
@@ -123,13 +243,6 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     return this.scannedItems.reduce((sum, c) => sum + (c.totalVolume || 0), 0);
   }
 
-  constructor(
-    private fb: FormBuilder,
-    private hubService: HubManagementService,
-    private adminService: AdminService,
-    private utilityService: UtilityService
-  ) { }
-
   ngOnInit(): void {
     const storedBranchId = localStorage.getItem('selectBranchId') || '';
 
@@ -139,8 +252,9 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       scanInput: ['']
     });
 
-    this.initTypeahead();
-    this.loadBranchOptions(storedBranchId);
+    if (storedBranchId) {
+      this.loadInitialBranch(storedBranchId);
+    }
     this.loadFcOptions(storedBranchId || '');
 
     this.deconsolidateForm.get('scanInput')?.valueChanges
@@ -158,19 +272,108 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       .subscribe((branchId: string) => {
         this.onBranchChanged(branchId);
       });
+
+    // Scanner subscriptions
+    this.scannerSubscription = this.scannerService.getScanObservable().subscribe(data => {
+      if (data && this.isScanningActive()) {
+        this.handleScan(data);
+      }
+    });
+
+    this.bufferSubscription = this.scannerService.getBufferObservable().subscribe(buf => {
+      this.scannerBuffer.set(buf);
+      this.cdr.markForCheck();
+    });
+
+    this.deviceAttachedSubscription = this.scannerService.getDeviceAttachedObservable().subscribe(attached => {
+      this.isScannerAttached.set(attached);
+      if (!attached && this.isScanningActive()) {
+        this.isScanningActive.set(false);
+        this.scannerStatus.set('Stopped');
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    if (this.scannerSubscription) {
+      this.scannerSubscription.unsubscribe();
+    }
+    if (this.bufferSubscription) {
+      this.bufferSubscription.unsubscribe();
+    }
+    if (this.deviceAttachedSubscription) {
+      this.deviceAttachedSubscription.unsubscribe();
+    }
+    this.scannerService.stop();
   }
 
-  onBranchTypeahead(searchText: string): void {
-    this.branchTypeahead$.next(searchText || '');
+  // --- Scanner Control ---
+  async toggleScanner(): Promise<void> {
+    if (this.isScanningActive()) {
+      this.scannerService.stop();
+      this.isScanningActive.set(false);
+      this.scannerStatus.set('Stopped');
+      this.cdr.markForCheck();
+
+      if (this.isScannerAttached()) {
+        this.confirmationService.confirm({
+          key: 'deconsolidateConfirm',
+          message: this.t('dialogs.confirmDisconnectScanner', 'Do you also want to disconnect the scanner device?'),
+          header: this.t('dialogs.disconnectScanner', 'Disconnect Scanner'),
+          icon: 'pi pi-exclamation-triangle',
+          accept: async () => {
+            await this.scannerService.disconnectScanner();
+            this.cdr.markForCheck();
+          }
+        });
+      }
+    } else {
+      if (!this.isScannerAttached()) {
+        const granted = await this.scannerService.requestScannerPermission();
+        if (!granted) {
+          this.utilityService.showWarn(this.t('errorMessages.scannerNotConnected', 'Scanner is not connected. Please connect a scanner first.'));
+          return;
+        }
+      }
+      this.scannerService.start();
+      this.isScanningActive.set(true);
+      this.scannerStatus.set('Ready');
+      this.cdr.markForCheck();
+    }
   }
 
-  onFcTypeahead(searchText: string): void {
-    this.fcTypeahead$.next(searchText || '');
+  private handleScan(serial: string): void {
+    if (!serial) return;
+    this.scanQueue.push(serial.trim());
+    if (!this.isProcessingScan) {
+      this.processNextScan();
+    }
+  }
+
+  private async processNextScan(): Promise<void> {
+    if (this.scanQueue.length === 0) {
+      this.isProcessingScan = false;
+      this.scannerStatus.set('Ready');
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.isProcessingScan = true;
+    this.scannerStatus.set('Processing');
+    this.cdr.markForCheck();
+
+    const input = this.scanQueue.shift();
+    if (input) {
+      this.lastScannedGhu.set(input);
+      this.deconsolidateForm.get('scanInput')?.setValue(input);
+      this.onScan();
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 300));
+    this.processNextScan();
   }
 
   onClearFilters(): void {
@@ -180,6 +383,13 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       fcaNumber: '',
       scanInput: ''
     });
+    if (storedBranchId) {
+      this.loadInitialBranch(storedBranchId);
+      this.loadFcOptions(storedBranchId);
+    } else {
+      this.selectedBranchData = null;
+      this.fcOptions = [];
+    }
 
     this.hasSearched = false;
     this.eligibleItems = [];
@@ -187,6 +397,10 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     this.selectedEligibleItems = [];
     this.scannedItems = [];
     this.selectedScannedItem = null;
+    this.selectedScannedItems = [];
+    this.eligibleHeaderChecked = false;
+    this.isScannedHeaderChecked = false;
+    this.lastScannedGhu.set(null);
   }
 
   onSearch(): void {
@@ -205,6 +419,8 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     this.hasSearched = true;
     this.selectedEligibleItems = [];
     this.selectedScannedItem = null;
+    this.eligibleHeaderChecked = false;
+    this.isScannedHeaderChecked = false;
 
     this.refreshFcaItems({ mode: 'search', clearScanInput: true });
   }
@@ -241,7 +457,28 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (scanTargets.length === 0 || this.isScanning) return;
+    if (scanTargets.length === 0) {
+      const scanVal = (this.deconsolidateForm.get('scanInput')?.value || '').trim();
+      if (!scanVal) {
+        this.utilityService.showWarn(this.t('errorMessages.selectItemsToScan', 'Please select at least one eligible item or enter a GHU/CN number to scan.'));
+        return;
+      }
+      if (scanVal) {
+        const alreadyScanned = this.scannedItems.some(row => {
+          const ghuSrNo = (row.ghuSrNo || row.packageNumber || '').toString().toLowerCase();
+          const gcNumber = (row.gcNumber || row.docNumber || '').toString().toLowerCase();
+          return ghuSrNo === scanVal.toLowerCase() || gcNumber === scanVal.toLowerCase();
+        });
+        if (alreadyScanned) {
+          this.utilityService.showWarn(`Item ${scanVal} is already scanned.`);
+        } else {
+          this.utilityService.showWarn(`Item ${scanVal} not found in eligible list.`);
+        }
+      }
+      return;
+    }
+
+    if (this.isScanning) return;
 
     this.isScanning = true;
 
@@ -257,6 +494,9 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         this.utilityService.showSuccess(res?.message || 'GHU(s) scanned successfully.');
         this.selectedEligibleItems = [];
+        this.selectedScannedItem = null;
+        this.eligibleHeaderChecked = false;
+        this.isScannedHeaderChecked = false;
         this.deconsolidateForm.get('scanInput')?.setValue('');
         this.filterEligible('');
         this.isScanning = false;
@@ -270,50 +510,292 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     });
   }
 
-  onMarkDamage(): void {
-    if (this.isMarkingDamage || !this.selectedScannedItem) return;
-    this.damageDialogData = { damageRemark: '', damageType: '', damageSeverity: '' };
-    this.showDamageDialog = true;
+  // --- Selection helpers for SortableFilterTable ---
+  toggleAllEligible(checked: boolean): void {
+    this.eligibleHeaderChecked = checked;
+    if (checked) {
+      this.selectedEligibleItems = [...this.filteredEligibleItems];
+    } else {
+      this.selectedEligibleItems = [];
+    }
   }
 
-  onCancelDamage(): void {
-    this.showDamageDialog = false;
-    this.damageDialogData = { damageRemark: '', damageType: '', damageSeverity: '' };
+  isEligibleSelected(row: FreightGhuRow): boolean {
+    return this.selectedEligibleItems.some(r => r.id === row.id);
   }
 
-  onConfirmDamage(): void {
-    const row = this.selectedScannedItem;
-    if (!row) return;
+  toggleEligibleRow(row: FreightGhuRow): void {
+    const idx = this.selectedEligibleItems.findIndex(r => r.id === row.id);
+    if (idx >= 0) {
+      this.selectedEligibleItems = this.selectedEligibleItems.filter(r => r.id !== row.id);
+    } else {
+      this.selectedEligibleItems = [...this.selectedEligibleItems, row];
+    }
+    this.eligibleHeaderChecked =
+      this.selectedEligibleItems.length === this.filteredEligibleItems.length && this.filteredEligibleItems.length > 0;
+  }
 
-    if (!this.damageDialogData.damageRemark || !this.damageDialogData.damageType || !this.damageDialogData.damageSeverity) {
+  toggleAllScanned(checked: boolean): void {
+    this.isScannedHeaderChecked = checked;
+    if (checked) {
+      this.selectedScannedItems = [...this.scannedItems];
+    } else {
+      this.selectedScannedItems = [];
+    }
+    this.selectedScannedItem = this.selectedScannedItems[0] || null;
+  }
+
+  isScannedSelected(row: FreightGhuRow): boolean {
+    return this.selectedScannedItems.some(r => r.id === row.id);
+  }
+
+  toggleScannedRow(row: FreightGhuRow): void {
+    const idx = this.selectedScannedItems.findIndex(r => r.id === row.id);
+    if (idx >= 0) {
+      this.selectedScannedItems = this.selectedScannedItems.filter(r => r.id !== row.id);
+    } else {
+      this.selectedScannedItems = [...this.selectedScannedItems, row];
+    }
+    this.selectedScannedItem = this.selectedScannedItems[0] || null;
+    this.isScannedHeaderChecked = this.scannedItems.length > 0 && this.selectedScannedItems.length === this.scannedItems.length;
+  }
+
+  onUndoScanned(targetRow?: FreightGhuRow, event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
+
+    let itemsToUndo: FreightGhuRow[] = [];
+    if (targetRow) {
+      itemsToUndo = [targetRow];
+    } else if (this.selectedScannedItems.length > 0) {
+      itemsToUndo = [...this.selectedScannedItems];
+    } else if (this.selectedScannedItem) {
+      itemsToUndo = [this.selectedScannedItem];
+    }
+
+    if (itemsToUndo.length === 0) {
+      this.utilityService.showWarn(this.t('errorMessages.selectItemsToUndo', 'Please select at least one scanned item to undo.'));
       return;
     }
 
-    this.isMarkingDamage = true;
+    const undoIds = new Set(itemsToUndo.map(i => i.id));
 
-    const payload: any = {
-      damagePurpose: 'deconsolidation',
-      docNumber: row.gcNumber,
-      damageRemark: this.damageDialogData.damageRemark,
-      damageType: this.damageDialogData.damageType,
-      damageSeverity: this.damageDialogData.damageSeverity
+    // Dummy API simulation (ready to be bound to backend undo API endpoint)
+    of({ success: true, message: 'Scan undone successfully.' })
+      .pipe(delay(150), takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          this.scannedItems = this.scannedItems.filter(item => !undoIds.has(item.id));
+          const restored = itemsToUndo.map(item => ({ ...item, isScanned: false, status: 'Pending' }));
+          this.eligibleItems = [...restored, ...this.eligibleItems];
+          this.filterEligible(this.deconsolidateForm?.get('scanInput')?.value || '');
+
+          this.selectedScannedItems = this.selectedScannedItems.filter(item => !undoIds.has(item.id));
+          if (this.selectedScannedItem && undoIds.has(this.selectedScannedItem.id)) {
+            this.selectedScannedItem = this.selectedScannedItems[0] || null;
+          }
+          this.isScannedHeaderChecked = false;
+
+          this.utilityService.showSuccess(res?.message || this.t('info.scanUndoneSuccessfully', 'Scan undone successfully.'));
+          this.cdr.markForCheck();
+        },
+        error: (err: any) => {
+          this.utilityService.showError(err?.message || 'Failed to undo scan.');
+        }
+      });
+  }
+
+  // --- DEPS Dialog Implementation ---
+  isGhuNumberBlank(ghu?: string | null): boolean {
+    if (ghu === null || ghu === undefined) return true;
+    const trimmed = String(ghu).trim();
+    return trimmed === '' || trimmed === '-' || trimmed.toLowerCase() === 'unknown' || trimmed.toLowerCase() === 'null';
+  }
+
+  openDepsDialog(row: FreightGhuRow, event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.updateMaxDate();
+    const rawGhu = row.ghuSrNo || row.packageNumber || '';
+    const isBlank = this.isGhuNumberBlank(rawGhu);
+    const cleanGhu = isBlank ? '' : String(rawGhu).trim();
+    this.selectedGhuForDamage.set(cleanGhu);
+    this.isGhuFieldDisabled.set(!isBlank);
+    this.selectedCnForDamage.set(row.docNumber || row.gcNumber || '');
+    this.selectedCnIdForDamage.set(row.gcId || row.id || '');
+    this.depsType.set('Damage');
+    this.depsRemarkReset();
+    this.depsImages.set([]);
+    this.showDepsDialog.set(true);
+    this.fetchGhuDepsHistory(cleanGhu || null, this.selectedCnIdForDamage());
+    this.cdr.markForCheck();
+  }
+
+  updateMaxDate(): void {
+    this.maxDate = new Date();
+  }
+
+  private depsRemarkReset(): void {
+    this.damageDialogData = {
+      damageRemark: '',
+      damageType: '',
+      damageSeverity: '',
+      incidentDateTime: this.maxDate
     };
+  }
 
-    if (row.packageNumber) {
-      payload.packageNumber = row.packageNumber;
+  onDepsTypeChange(newType: 'Damage' | 'Pilferage'): void {
+    this.depsType.set(newType);
+    this.damageDialogData.damageType = '';
+    this.damageDialogData.damageSeverity = '';
+    this.cdr.markForCheck();
+  }
+
+  onDepsImagesChange(files: UploadedFile[]): void {
+    this.depsImages.set([...files]);
+    this.cdr.markForCheck();
+  }
+
+  closeDamageDialog(): void {
+    this.showDepsDialog.set(false);
+    this.selectedGhuForDamage.set('');
+    this.selectedCnForDamage.set('');
+    this.selectedCnIdForDamage.set('');
+    this.depsImages.set([]);
+    this.isGhuFieldDisabled.set(true);
+    this.depsRemarkReset();
+    this.cdr.markForCheck();
+  }
+
+  fetchGhuDepsHistory(ghu: string | null, cnId: string): void {
+    this.loadingGhuHistory.set(true);
+    this.ghuHistoryList.set([]);
+    this.cdr.markForCheck();
+
+    const payload = ghu ? { ghuSerialNo: ghu } : {};
+
+    this.hubService.getGhuDepsHistory(cnId, payload).pipe(
+      finalize(() => {
+        this.loadingGhuHistory.set(false);
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: (res: any) => {
+        const data = res?.data?.data || res?.data || res || [];
+        const rawList = Array.isArray(data) ? data : (data && typeof data === 'object' ? [data] : []);
+        const flattenedList: any[] = [];
+        rawList.forEach(item => {
+          if (!item) return;
+          const incidents = Array.isArray(item.incidents) ? item.incidents : [];
+          incidents.forEach((inc: any) => {
+            if (!inc) return;
+            flattenedList.push({
+              caseId: item.id,
+              depsCaseNumber: item.depsCaseNumber,
+              createdAt: item.createdAt || inc.createdAt || inc.incidentDateTime,
+              totalClaimAmount: item.totalClaimAmount,
+              incidentId: inc.id,
+              depsIncidentNumber: inc.depsIncidentNumber,
+              incidentLocation: inc.incidentLocation,
+              incidentEvent: inc.incidentEvent,
+              incidentDateTime: inc.incidentDateTime,
+              incidentReportingDateTime: inc.incidentReportingDateTime,
+              damageType: inc.damageType,
+              damageSeverity: inc.damageSeverity,
+              damageRemark: inc.damageRemark,
+              depsType: inc.depsType,
+              images: Array.isArray(inc.photosVideos)
+                ? inc.photosVideos.map((img: any) => img.signedUrl || img.url)
+                : (Array.isArray(inc.images) ? inc.images : [])
+            });
+          });
+        });
+        this.ghuHistoryList.set(flattenedList);
+      },
+      error: (err: any) => {
+        console.error('Fetch GHU history error:', err);
+      }
+    });
+  }
+
+  confirmDepsSubmit(): void {
+    const cnNumber = this.selectedCnForDamage();
+    const ghu = this.selectedGhuForDamage()?.trim();
+    const type = this.depsType();
+
+    if (this.isGhuNumberBlank(ghu)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.ghuNumberRequired', 'GHU Number is required to save DEPS case.')
+      );
+      return;
+    }
+    if (!cnNumber) return;
+
+    if (
+      !this.damageDialogData.damageRemark ||
+      !this.damageDialogData.damageType ||
+      !this.damageDialogData.damageSeverity ||
+      !this.damageDialogData.incidentDateTime
+    ) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.requiredValidation', 'Please fill all required fields.')
+      );
+      return;
     }
 
-    this.hubService.hubReceiptDamage(payload).subscribe({
-      next: (res: any) => {
-        this.utilityService.showSuccess(res?.message || 'Damage marked successfully.');
+    if (this.depsImages().length === 0) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.depsImageRequired', 'Please upload at least one document.')
+      );
+      return;
+    }
+
+    const payloadData = {
+      cnId: this.selectedCnIdForDamage() || '',
+      damagePurpose: 'deconsolidation',
+      docNumber: cnNumber,
+      packageNumber: ghu,
+      damageRemark: this.damageDialogData.damageRemark,
+      damageType: this.damageDialogData.damageType,
+      damageSeverity: this.damageDialogData.damageSeverity,
+      incidentDateTime: this.damageDialogData.incidentDateTime
+        ? new Date(this.damageDialogData.incidentDateTime).toISOString()
+        : null,
+      depsType: type
+    };
+
+    this.isMarkingDamage = true;
+    this.cdr.markForCheck();
+
+    const formData = new FormData();
+    formData.append('data', JSON.stringify(payloadData));
+
+    this.depsImages().forEach(file => {
+      if (file.originalFile instanceof File) {
+        formData.append('files', file.originalFile, file.name);
+      }
+    });
+
+    this.hubService.markGhuDeps(formData).pipe(
+      finalize(() => {
         this.isMarkingDamage = false;
-        this.showDamageDialog = false;
+        this.cdr.markForCheck();
+      })
+    ).subscribe({
+      next: (res: any) => {
+        this.utilityService.showSuccess(
+          res?.message || this.t('info.depsMarkedSuccessfully', 'Case marked successfully.')
+        );
+        this.closeDamageDialog();
         this.refreshFcaItems({ mode: 'refresh' });
       },
       error: (err: any) => {
-        this.isMarkingDamage = false;
-        console.error('Deconsolidate mark damage error:', err);
-        this.utilityService.showError(err?.error?.message || 'Failed to mark damage.');
+        console.error('Mark DEPS error:', err);
+        this.utilityService.showError(
+          err?.error?.message || this.t('errorMessages.failedToMarkDeps', 'Failed to mark case.')
+        );
       }
     });
   }
@@ -352,7 +834,6 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     }
 
     const payload: any = {
-      // API expects fcNumber + branchId
       branchId,
       fcNumber,
     };
@@ -375,45 +856,14 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       });
   }
 
-  private initTypeahead(): void {
-    this.branchTypeahead$
-      .pipe(
-        debounceTime(300),
-        map(v => (v || '').trim()),
-        distinctUntilChanged(),
-        switchMap((term) => this.fetchBranchOptions(term).pipe(catchError(() => of([])))),
-        takeUntil(this.destroy$)
-      )
-      .subscribe((options) => {
-        if (options && options.length) {
-          this.branchOptions = options;
-        } else {
-          this.loadBranchOptions();
-        }
-      });
-
-    this.fcTypeahead$
-      .pipe(
-        debounceTime(300),
-        map(v => (v || '').trim()),
-        distinctUntilChanged(),
-        switchMap((term) => this.hubService.searchFcNumbers({ search: term, branchId: this.getSelectedBranchId() }).pipe(catchError(() => of([])))),
-        takeUntil(this.destroy$)
-      )
-      .subscribe((options: any[]) => {
-        this.fcOptions = options || [];
-      });
-  }
-
   private loadBranchOptions(branchId?: string): void {
     const selectedBranchId = (branchId || (this.deconsolidateForm.get('branchId')?.value as string) || '').toString();
 
     const payload: any = {
       page: 1,
-      limit: 100,
+      limit: 1000,
       sortBy: 'nameCode',
-      sortOrder: 'asc',
-      ...(selectedBranchId ? { filters: { id: selectedBranchId } } : {})
+      sortOrder: 'asc'
     };
 
     this.adminService.getLocation(payload).subscribe({
@@ -431,10 +881,6 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
         this.utilityService.showError(err?.error?.message || 'Failed to load branch.');
       }
     });
-  }
-
-  private getSelectedBranchId(): string {
-    return ((this.deconsolidateForm.get('branchId')?.value as string) || '').toString();
   }
 
   private getSelectedFcNumber(): string {
@@ -456,6 +902,8 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     this.selectedEligibleItems = [];
     this.scannedItems = [];
     this.selectedScannedItem = null;
+    this.eligibleHeaderChecked = false;
+    this.isScannedHeaderChecked = false;
 
     this.loadFcOptions(b);
   }
@@ -481,21 +929,6 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       });
   }
 
-  private fetchBranchOptions(term: string) {
-    const search = (term || '').trim();
-    if (!search || search.length < 2) {
-      return of([]);
-    }
-    const payload: any = {
-      page: 1,
-      limit: 50,
-      sortBy: 'nameCode',
-      sortOrder: 'asc',
-      search: { name: search }
-    };
-    return this.adminService.getLocation(payload).pipe(map((res: any) => res?.data?.data || []));
-  }
-
   private filterEligible(term: string): void {
     const t = (term || '').toString().trim().toLowerCase();
     if (!t) {
@@ -518,7 +951,6 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
 
     const rows: FreightGhuRow[] = [];
     list.forEach((item: any) => {
-      // New backend response (details-fc/:id) provides flat rows under `data.details` with `scan` + `damage`.
       if (item && typeof item === 'object' && ('scan' in item || 'ghuNumber' in item || 'cnNumber' in item)) {
         const damaged = Boolean(item?.damage ?? false);
         const isScanned = Boolean(item?.scan ?? false);

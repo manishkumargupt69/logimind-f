@@ -803,11 +803,12 @@
                     [pTooltip]="t('tooltips.downloadSampleExcel', 'Download sample Excel with instructions')" (click)="downloadArticleSample()">
                     <i class="pi pi-download"></i> {{ t('buttons.downloadSample', 'Download Sample') }}
                   </button>
-                  <label class="excel-upload-bar__btn-upload ml-2">
+                  <button type="button" class="excel-upload-bar__btn-upload ml-2"
+                    [pTooltip]="t('buttons.uploadExcel', 'Upload Excel')" (click)="articleFileInput.click()">
                     <i class="pi pi-upload"></i> {{ t('buttons.uploadExcel', 'Upload Excel') }}
-                    <input type="file" accept=".xlsx,.xls" style="display:none"
-                      (change)="onArticleExcelUpload($event)" />
-                  </label>
+                  </button>
+                  <input #articleFileInput type="file" accept=".xlsx,.xls" style="display:none"
+                    (change)="onArticleExcelUpload($event)" />
                   <button pButton type="button" [label]="t('buttons.addArticle', 'Add Article')" icon="pi pi-plus"
                     class="p-button-success p-button-sm ml-2" (click)="addArticle()"></button>
                 </div>
