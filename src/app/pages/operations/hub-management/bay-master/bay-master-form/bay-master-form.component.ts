@@ -182,7 +182,7 @@ export class BayMasterFormComponent implements OnInit {
     const nav = this.router.getCurrentNavigation();
     this.navigationInfo =
       nav?.extras?.info ||
-      (window.history.state?.info ?? window.history.state) ||
+      window.history.state?.info ||
       {};
   }
 
@@ -254,7 +254,15 @@ export class BayMasterFormComponent implements OnInit {
     const queryParamMode = this.route.snapshot.queryParams['mode'];
 
     this.isReadOnly = !!info['viewOnly'] || queryParamMode === 'view';
-    this.returnUrl = info['returnUrl'] || this.returnUrl;
+    const incomingReturnUrl = info['returnUrl'] || window.history.state?.info?.returnUrl;
+    if (
+      typeof incomingReturnUrl === 'string' &&
+      incomingReturnUrl.startsWith('/operations/hub-management/bay-master')
+    ) {
+      this.returnUrl = incomingReturnUrl;
+    } else {
+      this.returnUrl = '/operations/hub-management/bay-master';
+    }
     this.bayId = initialValue?.id || queryParamId || null;
     this.addEditType = this.bayId ? 'Update' : 'Save';
 
@@ -772,6 +780,12 @@ export class BayMasterFormComponent implements OnInit {
   }
 
   navigateBack(): void {
-    this.router.navigate([this.returnUrl]);
+    const targetUrl =
+      this.returnUrl &&
+      typeof this.returnUrl === 'string' &&
+      this.returnUrl.startsWith('/operations/hub-management/bay-master')
+        ? this.returnUrl
+        : '/operations/hub-management/bay-master';
+    this.router.navigateByUrl(targetUrl);
   }
 }

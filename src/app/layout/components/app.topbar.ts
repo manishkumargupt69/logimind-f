@@ -123,31 +123,56 @@ import { SessionContextService } from '@/core/session/session-context.service';
 
                                 <!-- Language Dropdown -->
                                 <li>
-                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2 dropdown-menu-item">
+                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2 dropdown-menu-item" (click)="langOverlay.toggle($event)">
                                         <span class="menu-icon-badge icon-lang mr-2">
                                             <i class="pi pi-globe"></i>
                                         </span>
                                         <span>{{ tr('languageTheme.language', 'Language') }}</span>
-                                        <span #langTarget class="ml-auto flex items-center" (click)="langOverlay.toggle($event)">
+                                        <span #langTarget class="ml-auto flex items-center">
                                             <span class="fi fi-{{ selectedLanguage?.flag }} mr-2"></span>
                                             {{ selectedLanguage?.name }}
                                         </span>
                                     </button>
 
-                                    <p-overlayPanel #langOverlay [showCloseIcon]="false" appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }" styleClass="custom-language-panel">
-                                        <div class="w-48 max-h-60 overflow-y-auto py-2">
-                                            <div
-                                                *ngFor="let lang of quickCode"
-                                                class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
-                                                [ngClass]="{
-                                                    'bg-gray-100 text-primary font-semibold': selectedLanguage?.code === lang.code,
-                                                    'hover:bg-gray-50 cursor-pointer': selectedLanguage?.code !== lang.code
-                                                }"
-                                                (click)="selectLanguage(lang); langOverlay.hide()"
-                                            >
-                                                <span class="fi fi-{{ lang.flag }}"></span>
-                                                <span>{{ lang.name }}</span>
-                                                <i *ngIf="selectedLanguage?.code === lang.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+                                    <p-overlayPanel #langOverlay [showCloseIcon]="false" appendTo="body" [style]="{ minWidth: '220px', maxWidth: '280px' }" styleClass="custom-language-panel" (onShow)="languageSearchQuery = ''">
+                                        <div class="w-full py-2">
+                                            <!-- Local search input -->
+                                            <div class="px-3 mb-2" (click)="$event.stopPropagation()">
+                                                <div class="flex items-center border border-gray-300 rounded-md px-2 py-1 gap-2 bg-white focus-within:border-blue-400 transition-colors">
+                                                    <i class="pi pi-search text-gray-400 text-sm flex-shrink-0"></i>
+                                                    <input
+                                                        type="text"
+                                                        [(ngModel)]="languageSearchQuery"
+                                                        [placeholder]="tr('placeholder.searchLanguage', 'Search language...')"
+                                                        class="w-full border-none outline-none text-sm bg-transparent"
+                                                        autocomplete="off"
+                                                        (click)="$event.stopPropagation()" />
+                                                    <i *ngIf="languageSearchQuery"
+                                                       class="pi pi-times text-gray-400 text-xs cursor-pointer flex-shrink-0"
+                                                       (click)="languageSearchQuery = ''"></i>
+                                                </div>
+                                            </div>
+
+                                            <div class="max-h-56 overflow-y-auto">
+                                                <div
+                                                    *ngFor="let lang of filteredLanguages"
+                                                    class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
+                                                    [ngClass]="{
+                                                        'bg-gray-100 text-primary font-semibold': selectedLanguage?.code === lang.code,
+                                                        'hover:bg-gray-50 cursor-pointer': selectedLanguage?.code !== lang.code
+                                                    }"
+                                                    (click)="selectLanguage(lang); langOverlay.hide()"
+                                                >
+                                                    <span class="fi fi-{{ lang.flag }}"></span>
+                                                    <span>{{ lang.name }}</span>
+                                                    <i *ngIf="selectedLanguage?.code === lang.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+                                                </div>
+
+                                                <!-- No results message -->
+                                                <div *ngIf="filteredLanguages.length === 0"
+                                                     class="px-4 py-3 text-sm text-gray-400 text-center">
+                                                    {{ tr('common.noResults', 'No results found') }}
+                                                </div>
                                             </div>
                                         </div>
                                     </p-overlayPanel>
@@ -163,19 +188,44 @@ import { SessionContextService } from '@/core/session/session-context.service';
                                         <span class="ml-auto">{{ selectedYear }}</span>
                                     </button>
 
-                                    <p-overlayPanel #fyOverlay appendTo="body" [style]="{ minWidth: '200px', maxWidth: '250px' }">
-                                        <div class="w-48 max-h-60 overflow-y-auto py-2">
-                                            <div
-                                                *ngFor="let y of year"
-                                                class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
-                                                [ngClass]="{
-                                                    'bg-gray-100 text-primary font-semibold': selectedYear === y.code,
-                                                    'hover:bg-gray-50 cursor-pointer': selectedYear !== y.code
-                                                }"
-                                                (click)="selectYear(y); fyOverlay.hide()"
-                                            >
-                                                <span>{{ y.label }}</span>
-                                                <i *ngIf="selectedYear === y.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+                                    <p-overlayPanel #fyOverlay appendTo="body" [style]="{ minWidth: '220px', maxWidth: '280px' }" (onShow)="yearSearchQuery = ''">
+                                        <div class="w-full py-2">
+                                            <!-- Local search input -->
+                                            <div class="px-3 mb-2" (click)="$event.stopPropagation()">
+                                                <div class="flex items-center border border-gray-300 rounded-md px-2 py-1 gap-2 bg-white focus-within:border-blue-400 transition-colors">
+                                                    <i class="pi pi-search text-gray-400 text-sm flex-shrink-0"></i>
+                                                    <input
+                                                        type="text"
+                                                        [(ngModel)]="yearSearchQuery"
+                                                        [placeholder]="tr('placeholder.searchFinancialYear', 'Search financial year...')"
+                                                        class="w-full border-none outline-none text-sm bg-transparent"
+                                                        autocomplete="off"
+                                                        (click)="$event.stopPropagation()" />
+                                                    <i *ngIf="yearSearchQuery"
+                                                       class="pi pi-times text-gray-400 text-xs cursor-pointer flex-shrink-0"
+                                                       (click)="yearSearchQuery = ''"></i>
+                                                </div>
+                                            </div>
+
+                                            <div class="max-h-56 overflow-y-auto">
+                                                <div
+                                                    *ngFor="let y of filteredYears"
+                                                    class="flex items-center gap-2 px-3 py-2 transition-all duration-150"
+                                                    [ngClass]="{
+                                                        'bg-gray-100 text-primary font-semibold': selectedYear === y.code,
+                                                        'hover:bg-gray-50 cursor-pointer': selectedYear !== y.code
+                                                    }"
+                                                    (click)="selectYear(y); fyOverlay.hide()"
+                                                >
+                                                    <span>{{ y.label }}</span>
+                                                    <i *ngIf="selectedYear === y.code" class="pi pi-check-circle text-green-500 ml-auto text-lg"></i>
+                                                </div>
+
+                                                <!-- No results message -->
+                                                <div *ngIf="filteredYears.length === 0"
+                                                     class="px-4 py-3 text-sm text-gray-400 text-center">
+                                                    {{ tr('common.noResults', 'No results found') }}
+                                                </div>
                                             </div>
                                         </div>
                                     </p-overlayPanel>
@@ -193,7 +243,7 @@ import { SessionContextService } from '@/core/session/session-context.service';
                                         </span>
                                     </button>
 
-                                    <p-overlayPanel *ngIf="company.length" #companyOverlay appendTo="body" [style]="{ minWidth: '260px', maxWidth: '300px' }">
+                                    <p-overlayPanel *ngIf="company.length" #companyOverlay appendTo="body" [style]="{ minWidth: '300px', maxWidth: '340px' }" (onShow)="companySearchQuery = ''">
                                         <div class="w-full py-2">
 
                                             <!-- Header row -->
@@ -204,41 +254,68 @@ import { SessionContextService } from '@/core/session/session-context.service';
                                                 </div>
                                             </div>
 
-                                            <div
-                                                *ngFor="let c of company"
-                                                class="flex items-stretch gap-2 px-3 py-2 transition-all duration-150"
-                                                [ngClass]="{
-                                                    'opacity-50 cursor-not-allowed': isDefaultCompanyUpdating,
-                                                    'hover:bg-gray-50': !isDefaultCompanyUpdating
-                                                }">
-
-                                                <!-- Company name — click to select/switch -->
-                                                <div
-                                                    class="flex-1 flex items-center rounded px-2 py-1"
-                                                    [ngClass]="{
-                                                        'bg-gray-100 text-primary font-semibold': selectedCompany === c.company?.name,
-                                                        'cursor-pointer': !isDefaultCompanyUpdating,
-                                                        'cursor-not-allowed': isDefaultCompanyUpdating
-                                                    }"
-                                                    (click)="!isDefaultCompanyUpdating && onCompanySelect(c); companyOverlay.hide()">
-                                                    <span>{{ c.company?.name }}</span>
-                                                    <i *ngIf="selectedCompany === c.company?.name && !isDefaultCompanyUpdating"
-                                                       class="pi pi-check-circle text-green-500 ml-2 text-lg"></i>
-                                                    <i *ngIf="selectedCompany === c.company?.name && isDefaultCompanyUpdating"
-                                                       class="pi pi-spinner pi-spin ml-2 text-lg"></i>
-                                                </div>
-
-                                                <!-- Default checkbox -->
-                                                <div class="w-[90px] flex justify-center items-center">
+                                            <!-- Local search input -->
+                                            <div class="px-3 mb-2" (click)="$event.stopPropagation()">
+                                                <div class="flex items-center border border-gray-300 rounded-md px-2 py-1 gap-2 bg-white focus-within:border-blue-400 transition-colors">
+                                                    <i class="pi pi-search text-gray-400 text-sm flex-shrink-0"></i>
                                                     <input
-                                                        type="checkbox"
-                                                        class="round-checkbox"
-                                                        [checked]="defaultCompanyId === c.companyId"
-                                                        [disabled]="isDefaultCompanyUpdating"
-                                                        (click)="$event.stopPropagation()"
-                                                        (change)="onDefaultCompanyChange(c)" />
-                                                    <i *ngIf="isDefaultCompanyUpdating && defaultCompanyId === c.companyId"
-                                                       class="pi pi-spinner pi-spin ml-1 text-sm"></i>
+                                                        type="text"
+                                                        [(ngModel)]="companySearchQuery"
+                                                        [placeholder]="tr('placeholder.searchCompany', 'Search company...')"
+                                                        class="w-full border-none outline-none text-sm bg-transparent"
+                                                        autocomplete="off"
+                                                        (click)="$event.stopPropagation()" />
+                                                    <i *ngIf="companySearchQuery"
+                                                       class="pi pi-times text-gray-400 text-xs cursor-pointer flex-shrink-0"
+                                                       (click)="companySearchQuery = ''"></i>
+                                                </div>
+                                            </div>
+
+                                            <!-- Filtered company list with default checkbox -->
+                                            <div class="max-h-48 overflow-y-auto">
+                                                <ng-container *ngFor="let c of filteredCompanies">
+                                                    <div
+                                                        class="flex items-stretch gap-2 px-3 py-2 transition-all duration-150"
+                                                        [ngClass]="{
+                                                            'opacity-50 cursor-not-allowed': isDefaultCompanyUpdating,
+                                                            'hover:bg-gray-50': !isDefaultCompanyUpdating
+                                                        }">
+
+                                                        <!-- Company name — click to select/switch -->
+                                                        <div
+                                                            class="flex-1 flex items-center rounded px-2 py-1"
+                                                            [ngClass]="{
+                                                                'bg-gray-100 text-primary font-semibold': selectedCompany === c.company?.name,
+                                                                'cursor-pointer': !isDefaultCompanyUpdating,
+                                                                'cursor-not-allowed': isDefaultCompanyUpdating
+                                                            }"
+                                                            (click)="!isDefaultCompanyUpdating && onCompanySelect(c); companyOverlay.hide()">
+                                                            <span>{{ c.company?.name }}</span>
+                                                            <i *ngIf="selectedCompany === c.company?.name && !isDefaultCompanyUpdating"
+                                                               class="pi pi-check-circle text-green-500 ml-2 text-lg"></i>
+                                                            <i *ngIf="selectedCompany === c.company?.name && isDefaultCompanyUpdating"
+                                                               class="pi pi-spinner pi-spin ml-2 text-lg"></i>
+                                                        </div>
+
+                                                        <!-- Default checkbox -->
+                                                        <div class="w-[90px] flex justify-center items-center">
+                                                            <input
+                                                                type="checkbox"
+                                                                class="round-checkbox"
+                                                                [checked]="defaultCompanyId === c.companyId"
+                                                                [disabled]="isDefaultCompanyUpdating"
+                                                                (click)="$event.stopPropagation()"
+                                                                (change)="onDefaultCompanyChange(c)" />
+                                                            <i *ngIf="isDefaultCompanyUpdating && defaultCompanyId === c.companyId"
+                                                               class="pi pi-spinner pi-spin ml-1 text-sm"></i>
+                                                        </div>
+                                                    </div>
+                                                </ng-container>
+
+                                                <!-- No results message -->
+                                                <div *ngIf="filteredCompanies.length === 0"
+                                                     class="px-4 py-3 text-sm text-gray-400 text-center">
+                                                    {{ tr('common.noResults', 'No results found') }}
                                                 </div>
                                             </div>
 
@@ -273,7 +350,7 @@ import { SessionContextService } from '@/core/session/session-context.service';
                                             </div>
 
                                             <!-- Local search input -->
-                                            <div class="px-3 mb-2">
+                                            <div class="px-3 mb-2" (click)="$event.stopPropagation()">
                                                 <div class="flex items-center border border-gray-300 rounded-md px-2 py-1 gap-2 bg-white focus-within:border-blue-400 transition-colors">
                                                     <i class="pi pi-search text-gray-400 text-sm flex-shrink-0"></i>
                                                     <input
@@ -281,7 +358,8 @@ import { SessionContextService } from '@/core/session/session-context.service';
                                                         [(ngModel)]="branchSearchQuery"
                                                         [placeholder]="tr('placeholder.searchBranch', 'Search branch...')"
                                                         class="w-full border-none outline-none text-sm bg-transparent"
-                                                        autocomplete="off" />
+                                                        autocomplete="off"
+                                                        (click)="$event.stopPropagation()" />
                                                     <i *ngIf="branchSearchQuery"
                                                        class="pi pi-times text-gray-400 text-xs cursor-pointer flex-shrink-0"
                                                        (click)="branchSearchQuery = ''"></i>
@@ -332,7 +410,7 @@ import { SessionContextService } from '@/core/session/session-context.service';
                                                 <!-- No results message -->
                                                 <div *ngIf="filteredBranches.length === 0"
                                                      class="px-4 py-3 text-sm text-gray-400 text-center">
-                                                    {{ tr('common.noResults', 'No branches found') }}
+                                                    {{ tr('common.noResults', 'No results found') }}
                                                 </div>
                                             </div>
 
@@ -351,39 +429,65 @@ import { SessionContextService } from '@/core/session/session-context.service';
                                         <i *ngIf="isRoleSwitching" class="pi pi-spinner pi-spin ml-2"></i>
                                     </button>
 
-                                    <p-overlayPanel #roleDropdown appendTo="body" [style]="{ minWidth: '250px', maxWidth: '300px' }">
-                                        <div class="w-56 max-h-60 overflow-y-auto py-2">
-                                            <div class="px-2 font-semibold text-base mb-2 flex">
+                                    <p-overlayPanel #roleDropdown appendTo="body" [style]="{ minWidth: '300px', maxWidth: '340px' }" (onShow)="roleSearchQuery = ''">
+                                        <div class="w-full py-2">
+                                            <div class="px-2 font-semibold text-base mb-2 flex border-b pb-2">
                                                 <div class="flex-1">{{ tr('common.switchRole', 'Switch role') }}</div>
-                                                <div class="w-[90px] text-center">{{ tr('common.setDefault', 'Set default') }}</div>
+                                                <div class="w-[90px] text-center text-sm">{{ tr('common.setDefault', 'Set default') }}</div>
                                             </div>
 
-                                            <div
-                                                *ngFor="let role of availableRoles"
-                                                class="flex items-stretch gap-2 px-3 py-2 transition-all duration-150"
-                                                [ngClass]="{
-                                                    'hover:bg-gray-50': currentRole !== role.roleName,
-                                                    'opacity-50 cursor-not-allowed': isRoleSwitching || isDefaultRoleUpdating,
-                                                    'cursor-pointer': !(isRoleSwitching || isDefaultRoleUpdating)
-                                                }"
-                                                (click)="!isRoleSwitching && selectRole(role.roleName); roleDropdown.hide()"
-                                                [title]="currentRole === role.roleName ? tr('common.currentlyActiveRole', 'Currently active role') : tr('common.clickToSwitchRole', 'Click to switch role')"
-                                            >
-                                                <div
-                                                    class="flex-1 flex items-center rounded px-2 py-1"
-                                                    [ngClass]="{
-                                                        'bg-gray-100 text-primary font-semibold': currentRole === role.roleName
-                                                    }"
-                                                >
-                                                    <span>{{ role.roleName }}</span>
-                                                    <i *ngIf="currentRole === role.roleName && !isRoleSwitching" class="pi pi-check-circle text-green-500 ml-2 text-lg"></i>
-                                                    <i *ngIf="currentRole === role.roleName && isRoleSwitching" class="pi pi-spinner pi-spin ml-2 text-lg"></i>
-                                                    <i *ngIf="currentRole !== role.roleName" class="pi pi-exchange text-gray-400 ml-2 text-sm" [title]="tr('common.clickToSwitchThisRole', 'Click to switch to this role')"></i>
+                                            <!-- Local search input -->
+                                            <div class="px-3 mb-2" (click)="$event.stopPropagation()">
+                                                <div class="flex items-center border border-gray-300 rounded-md px-2 py-1 gap-2 bg-white focus-within:border-blue-400 transition-colors">
+                                                    <i class="pi pi-search text-gray-400 text-sm flex-shrink-0"></i>
+                                                    <input
+                                                        type="text"
+                                                        [(ngModel)]="roleSearchQuery"
+                                                        [placeholder]="tr('placeholder.searchRole', 'Search role...')"
+                                                        class="w-full border-none outline-none text-sm bg-transparent"
+                                                        autocomplete="off"
+                                                        (click)="$event.stopPropagation()" />
+                                                    <i *ngIf="roleSearchQuery"
+                                                       class="pi pi-times text-gray-400 text-xs cursor-pointer flex-shrink-0"
+                                                       (click)="roleSearchQuery = ''"></i>
                                                 </div>
+                                            </div>
 
-                                                <div class="w-[90px] flex justify-center items-center">
-                                                    <input type="checkbox" class="round-checkbox" [checked]="isRoleDefault(role.roleName)" [disabled]="isDefaultRoleUpdating" (click)="$event.stopPropagation()" (change)="onDefaultRoleChange(role)" />
-                                                    <i *ngIf="isDefaultRoleUpdating && isRoleDefault(role.roleName)" class="pi pi-spinner pi-spin ml-1"></i>
+                                            <div class="max-h-48 overflow-y-auto">
+                                                <ng-container *ngFor="let role of filteredRoles">
+                                                    <div
+                                                        class="flex items-stretch gap-2 px-3 py-2 transition-all duration-150"
+                                                        [ngClass]="{
+                                                            'hover:bg-gray-50': currentRole !== role.roleName,
+                                                            'opacity-50 cursor-not-allowed': isRoleSwitching || isDefaultRoleUpdating,
+                                                            'cursor-pointer': !(isRoleSwitching || isDefaultRoleUpdating)
+                                                        }"
+                                                        (click)="!isRoleSwitching && selectRole(role.roleName); roleDropdown.hide()"
+                                                        [title]="currentRole === role.roleName ? tr('common.currentlyActiveRole', 'Currently active role') : tr('common.clickToSwitchRole', 'Click to switch role')"
+                                                    >
+                                                        <div
+                                                            class="flex-1 flex items-center rounded px-2 py-1"
+                                                            [ngClass]="{
+                                                                'bg-gray-100 text-primary font-semibold': currentRole === role.roleName
+                                                            }"
+                                                        >
+                                                            <span>{{ role.roleName }}</span>
+                                                            <i *ngIf="currentRole === role.roleName && !isRoleSwitching" class="pi pi-check-circle text-green-500 ml-2 text-lg"></i>
+                                                            <i *ngIf="currentRole === role.roleName && isRoleSwitching" class="pi pi-spinner pi-spin ml-2 text-lg"></i>
+                                                            <i *ngIf="currentRole !== role.roleName" class="pi pi-exchange text-gray-400 ml-2 text-sm" [title]="tr('common.clickToSwitchThisRole', 'Click to switch to this role')"></i>
+                                                        </div>
+
+                                                        <div class="w-[90px] flex justify-center items-center">
+                                                            <input type="checkbox" class="round-checkbox" [checked]="isRoleDefault(role.roleName)" [disabled]="isDefaultRoleUpdating" (click)="$event.stopPropagation()" (change)="onDefaultRoleChange(role)" />
+                                                            <i *ngIf="isDefaultRoleUpdating && isRoleDefault(role.roleName)" class="pi pi-spinner pi-spin ml-1"></i>
+                                                        </div>
+                                                    </div>
+                                                </ng-container>
+
+                                                <!-- No results message -->
+                                                <div *ngIf="filteredRoles.length === 0"
+                                                     class="px-4 py-3 text-sm text-gray-400 text-center">
+                                                    {{ tr('common.noResults', 'No results found') }}
                                                 </div>
                                             </div>
                                         </div>
@@ -914,6 +1018,10 @@ export class AppTopbar implements OnInit, OnDestroy {
     isDefaultBranchUpdating: boolean = false;
 
     branchSearchQuery: string = '';
+    languageSearchQuery: string = '';
+    yearSearchQuery: string = '';
+    companySearchQuery: string = '';
+    roleSearchQuery: string = '';
 
     // ─── Switch User Feature ───────────────────────────────────────────────────
     readonly switchUserList: { id: string; password: string }[] = [
@@ -1461,6 +1569,51 @@ export class AppTopbar implements OnInit, OnDestroy {
         });
     }
 
+    get filteredLanguages(): any[] {
+        const query = (this.languageSearchQuery || '').trim().toLowerCase();
+
+        if (!query) {
+            return this.quickCode || [];
+        }
+
+        return (this.quickCode || []).filter((lang: any) => {
+            const name = lang?.name?.toLowerCase() || '';
+            const code = lang?.code?.toLowerCase() || '';
+
+            return name.includes(query) || code.includes(query);
+        });
+    }
+
+    get filteredYears(): any[] {
+        const query = (this.yearSearchQuery || '').trim().toLowerCase();
+
+        if (!query) {
+            return this.year || [];
+        }
+
+        return (this.year || []).filter((y: any) => {
+            const label = y?.label?.toLowerCase() || '';
+            const code = y?.code?.toLowerCase() || '';
+
+            return label.includes(query) || code.includes(query);
+        });
+    }
+
+    get filteredCompanies(): any[] {
+        const query = (this.companySearchQuery || '').trim().toLowerCase();
+
+        if (!query) {
+            return this.company || [];
+        }
+
+        return (this.company || []).filter((c: any) => {
+            const name = c?.company?.name?.toLowerCase() || c?.name?.toLowerCase() || '';
+            const code = c?.company?.companyCode?.toLowerCase() || c?.companyCode?.toLowerCase() || '';
+
+            return name.includes(query) || code.includes(query);
+        });
+    }
+
     get filteredBranches(): any[] {
         const query = (this.branchSearchQuery || '').trim().toLowerCase();
 
@@ -1476,6 +1629,20 @@ export class AppTopbar implements OnInit, OnDestroy {
                 branchCode.includes(query) ||
                 branchName.includes(query)
             );
+        });
+    }
+
+    get filteredRoles(): any[] {
+        const query = (this.roleSearchQuery || '').trim().toLowerCase();
+
+        if (!query) {
+            return this.availableRoles || [];
+        }
+
+        return (this.availableRoles || []).filter((role: any) => {
+            const roleName = role?.roleName?.toLowerCase() || '';
+
+            return roleName.includes(query);
         });
     }
 
@@ -1516,7 +1683,13 @@ export class AppTopbar implements OnInit, OnDestroy {
         const clickedInsideMenu = this.userMenuDropdown?.nativeElement?.contains(target);
         const clickedMobileTrigger = this.mobileUserButton?.nativeElement?.contains(target);
         const clickedDesktopTrigger = this.desktopUserTrigger?.nativeElement?.contains(target);
-        const clickedInsideOverlay = !!target.closest('.p-overlaypanel') || !!target.closest('.p-component-overlay');
+        const clickedInsideOverlay =
+            !!target.closest('.p-popover') ||
+            !!target.closest('.p-overlaypanel') ||
+            !!target.closest('.p-component-overlay') ||
+            !!target.closest('.p-overlay') ||
+            !!target.closest('.p-overlay-mask') ||
+            !!target.closest('.custom-language-panel');
 
         if (!clickedInsideMenu && !clickedMobileTrigger && !clickedDesktopTrigger && !clickedInsideOverlay) {
             this.isUserMenuOpen = false;
