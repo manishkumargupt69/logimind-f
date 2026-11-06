@@ -1,0 +1,410 @@
+<div class="inventory-dashboard-wrapper p-3 sm:p-4 flex flex-col gap-3.5">
+  <!-- Loading State Skeleton -->
+  <div *ngIf="isLoading()" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <div *ngFor="let i of [1, 2, 3, 4]" class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col gap-2">
+      <div class="flex justify-between items-center">
+        <p-skeleton width="100px" height="12px"></p-skeleton>
+        <p-skeleton width="45px" height="14px" borderRadius="4px"></p-skeleton>
+      </div>
+      <p-skeleton width="100%" height="36px" borderRadius="6px"></p-skeleton>
+      <p-skeleton width="100%" height="4px"></p-skeleton>
+      <p-skeleton width="100%" height="12px"></p-skeleton>
+    </div>
+  </div>
+
+  <!-- Live Content Container -->
+  <ng-container *ngIf="!isLoading() && dashboardData() as data">
+
+    <!-- ========================================== -->
+    <!-- 2. MINIMALISTIC & CONCISE KPI SCORECARDS   -->
+    <!-- ========================================== -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+
+      <!-- CARD 1: INBOUND & OUTBOUND UNITS -->
+      <div
+        class="kpi-card bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-between shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer border-t-2 border-t-[#0f8f8e]"
+        (click)="navigateTo('/inventory/inventory-transaction')"
+        [pTooltip]="t('tooltips.inboundOutboundTooltip', 'Total inbound receipts vs outbound dispatches in the selected period')"
+        tooltipPosition="top">
+
+        <!-- Top Header -->
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <span class="text-xs font-bold text-[#0c3155] uppercase tracking-wide truncate">
+            <i class="pi pi-arrow-right-arrow-left text-[#0f8f8e] text-[11px] mr-1"></i>
+            {{ t('label.inboundOutboundMovement', 'Inbound & Outbound') }}
+          </span>
+          <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-teal-50 text-teal-800 border border-teal-200 shrink-0">
+            {{ (data.kpis.netUnitsMovement > 0 ? '+' : '') + (data.kpis.netUnitsMovement | number) }} Net
+          </span>
+        </div>
+
+        <!-- Metric Split: Inbound vs Outbound -->
+        <div class="grid grid-cols-2 gap-1.5 my-1">
+          <!-- Inbound -->
+          <div class="bg-emerald-50/60 rounded-lg p-1.5 border border-emerald-100">
+            <div class="text-[10px] font-semibold text-emerald-800 flex items-center justify-between">
+              <span>{{ t('label.inboundUnits', 'Inbound') }}</span>
+              <span class="text-[9px] font-bold text-emerald-600">+{{ data.kpis.inboundUnitsChangePct }}%</span>
+            </div>
+            <div class="text-base font-black text-emerald-700 leading-tight mt-0.5">
+              {{ data.kpis.inboundUnits | number }}
+            </div>
+          </div>
+
+          <!-- Outbound -->
+          <div class="bg-slate-50 rounded-lg p-1.5 border border-slate-200">
+            <div class="text-[10px] font-semibold text-slate-700 flex items-center justify-between">
+              <span>{{ t('label.outboundUnits', 'Outbound') }}</span>
+              <span class="text-[9px] font-bold text-blue-600">+{{ data.kpis.outboundUnitsChangePct }}%</span>
+            </div>
+            <div class="text-base font-black text-[#0c3155] leading-tight mt-0.5">
+              {{ data.kpis.outboundUnits | number }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Micro Progress Bar -->
+        <div class="w-full h-1 bg-slate-100 rounded-full overflow-hidden flex my-1">
+          <div class="bg-emerald-500 h-full" [style.width.%]="data.kpis.inboundRatioPct"></div>
+          <div class="bg-[#0c3155] h-full" [style.width.%]="data.kpis.outboundRatioPct"></div>
+        </div>
+
+        <!-- Concise Footer -->
+        <div class="flex items-center justify-between text-[10.5px] text-slate-500 pt-1 border-t border-slate-100">
+          <span class="truncate">Pending ASN: <strong class="text-amber-700">{{ data.kpis.pendingInboundAsn }}</strong></span>
+          <span class="truncate">Pick: <strong class="text-indigo-700">{{ data.kpis.pendingOutboundPick }}</strong></span>
+        </div>
+      </div>
+
+      <!-- CARD 2: TOTAL ON-HAND STOCK -->
+      <div
+        class="kpi-card bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-between shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer border-t-2 border-t-[#0c3155]"
+        (click)="navigateTo('/inventory/onhand')">
+
+        <!-- Top Header -->
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <span class="text-xs font-bold text-[#0c3155] uppercase tracking-wide truncate">
+            <i class="pi pi-box text-[#0c3155] text-[11px] mr-1"></i>
+            {{ t('label.totalOnHandStock', 'On-Hand Stock') }}
+          </span>
+          <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-blue-50 text-[#0c3155] border border-blue-200 shrink-0">
+            {{ formatCurrency(data.kpis.totalValuationAmount) }}
+          </span>
+        </div>
+
+        <!-- Metric Box -->
+        <div class="bg-slate-50/80 rounded-lg p-1.5 border border-slate-100 my-1">
+          <div class="flex items-baseline justify-between">
+            <div class="text-base font-black text-[#0c3155] leading-tight">
+              {{ data.kpis.totalStockUnits | number }}
+              <span class="text-[10px] font-bold text-slate-400 uppercase">Units</span>
+            </div>
+            <span class="text-[10px] font-semibold text-slate-500">
+              {{ data.kpis.totalActiveSkus | number }} SKUs
+            </span>
+          </div>
+        </div>
+
+        <!-- Micro Bar -->
+        <div class="w-full h-1 bg-slate-100 rounded-full overflow-hidden flex my-1">
+          <div class="bg-[#0c3155] h-full" style="width: 72%;"></div>
+        </div>
+
+        <!-- Concise Footer -->
+        <div class="flex items-center justify-between text-[10.5px] text-slate-500 pt-1 border-t border-slate-100">
+          <span class="text-emerald-700 font-semibold">{{ data.kpis.fastMovingSkus }} Fast</span>
+          <span class="text-amber-700 font-semibold">{{ data.kpis.slowMovingSkus }} Slow</span>
+          <span class="text-slate-400">{{ data.kpis.deadStockSkus }} Dead</span>
+        </div>
+      </div>
+
+      <!-- CARD 3: STOCK AVAILABILITY & HEALTH -->
+      <div
+        class="kpi-card bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-between shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer border-t-2 border-t-emerald-600"
+        (click)="navigateTo('/inventory/onhand')"
+        [pTooltip]="t('tooltips.stockHealthTooltip', 'Percentage of stock in healthy, available operational state')"
+        tooltipPosition="top">
+
+        <!-- Top Header -->
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <span class="text-xs font-bold text-[#0c3155] uppercase tracking-wide truncate">
+            <i class="pi pi-shield text-emerald-600 text-[11px] mr-1"></i>
+            {{ t('label.stockAvailability', 'Stock Availability') }}
+          </span>
+          <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
+            {{ data.kpis.operationalHealthPct }}% Health
+          </span>
+        </div>
+
+        <!-- Metric Box -->
+        <div class="bg-emerald-50/50 rounded-lg p-1.5 border border-emerald-100/70 my-1">
+          <div class="flex items-baseline justify-between">
+            <div class="text-base font-black text-emerald-700 leading-tight">
+              {{ data.kpis.availableUnits | number }}
+              <span class="text-[10px] font-bold text-emerald-600 uppercase">Available</span>
+            </div>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100/80 px-1 py-0.2 rounded">
+              {{ data.kpis.availablePct }}%
+            </span>
+          </div>
+        </div>
+
+        <!-- Micro Bar -->
+        <div class="w-full h-1 bg-slate-100 rounded-full overflow-hidden flex my-1">
+          <div class="bg-emerald-500 h-full" [style.width.%]="data.kpis.availablePct"></div>
+        </div>
+
+        <!-- Concise Footer -->
+        <div class="flex items-center justify-between text-[10.5px] text-slate-500 pt-1 border-t border-slate-100">
+          <span>Alloc: <strong class="text-amber-700">{{ data.kpis.allocatedUnits | number }}</strong></span>
+          <span>Transit: <strong class="text-indigo-700">{{ data.kpis.inTransitUnits | number }}</strong></span>
+          <span>Quar: <strong class="text-rose-700">{{ data.kpis.damagedQuarantineUnits | number }}</strong></span>
+        </div>
+      </div>
+
+      <!-- CARD 4: CRITICAL STOCK ALERTS & REORDERS -->
+      <div
+        class="kpi-card bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-between shadow-xs hover:shadow-md transition-all duration-200 cursor-pointer border-t-2 border-t-rose-500"
+        (click)="setTab('alerts')"
+        [pTooltip]="t('tooltips.reorderUrgentTooltip', 'Items currently at or below minimum safety stock buffer threshold')"
+        tooltipPosition="top">
+
+        <!-- Top Header -->
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <span class="text-xs font-bold text-[#0c3155] uppercase tracking-wide truncate">
+            <i class="pi pi-exclamation-triangle text-rose-500 text-[11px] mr-1"></i>
+            {{ t('label.criticalStockAlerts', 'Critical Alerts') }}
+          </span>
+          <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-rose-50 text-rose-800 border border-rose-200 shrink-0">
+            {{ data.kpis.criticalAlertsCount }} SKUs
+          </span>
+        </div>
+
+        <!-- Metric Box -->
+        <div class="bg-rose-50/50 rounded-lg p-1.5 border border-rose-100/70 my-1">
+          <div class="flex items-baseline justify-between">
+            <div class="text-base font-black text-rose-700 leading-tight">
+              {{ data.kpis.outOfStockCount }}
+              <span class="text-[10px] font-bold text-rose-600 uppercase">Out of Stock</span>
+            </div>
+            <span class="text-[10px] font-semibold text-amber-700">
+              {{ data.kpis.belowSafetyStockCount }} Low
+            </span>
+          </div>
+        </div>
+
+        <!-- Micro Bar -->
+        <div class="w-full h-1 bg-slate-100 rounded-full overflow-hidden flex my-1">
+          <div class="bg-rose-500 h-full" style="width: 25%;"></div>
+          <div class="bg-amber-400 h-full" style="width: 75%;"></div>
+        </div>
+
+        <!-- Concise Footer -->
+        <div class="flex items-center justify-between text-[10.5px] text-slate-500 pt-1 border-t border-slate-100">
+          <span class="text-rose-700 font-medium">Reorder Required</span>
+          <span class="text-amber-700 font-bold flex items-center gap-0.5">
+            Review <i class="pi pi-arrow-right text-[9px]"></i>
+          </span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. VISUAL ANALYTICS & CHARTS (ROW 2)       -->
+    <!-- ========================================== -->
+    <div class="grid grid-cols-12 gap-3.5">
+
+      <!-- LEFT: INBOUND VS OUTBOUND THROUGHPUT TREND (8 Cols) -->
+      <div class="col-span-12 lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-col justify-between">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <i class="pi pi-chart-bar text-[#0c3155] text-base"></i>
+              <h2 class="text-base font-bold text-[#0c3155] m-0">
+                {{ t('label.inboundVsOutboundTrend', 'Inbound vs Outbound Movement Trend') }}
+              </h2>
+            </div>
+            <p class="text-xs text-slate-500 m-0 mt-0.5">
+              {{ t('label.inboundVsOutboundTrendSub', 'Daily units received vs dispatched & net flow trajectory') }}
+            </p>
+          </div>
+
+          <!-- Time Granularity Selector -->
+          <div class="flex items-center bg-slate-100 p-1 rounded-lg text-xs font-semibold shrink-0">
+            <button
+              type="button"
+              (click)="setTrendGranularity('day')"
+              class="px-2.5 py-1 rounded transition-all cursor-pointer border-0"
+              [ngClass]="trendGranularity() === 'day' ? 'bg-white text-[#0c3155] shadow-xs' : 'text-slate-600 hover:text-slate-900 bg-transparent'">
+              {{ t('buttons.dayWise', 'Daily') }}
+            </button>
+            <button
+              type="button"
+              (click)="setTrendGranularity('week')"
+              class="px-2.5 py-1 rounded transition-all cursor-pointer border-0"
+              [ngClass]="trendGranularity() === 'week' ? 'bg-white text-[#0c3155] shadow-xs' : 'text-slate-600 hover:text-slate-900 bg-transparent'">
+              {{ t('buttons.weekWise', 'Weekly') }}
+            </button>
+            <button
+              type="button"
+              (click)="setTrendGranularity('month')"
+              class="px-2.5 py-1 rounded transition-all cursor-pointer border-0"
+              [ngClass]="trendGranularity() === 'month' ? 'bg-white text-[#0c3155] shadow-xs' : 'text-slate-600 hover:text-slate-900 bg-transparent'">
+              {{ t('buttons.monthWise', 'Monthly') }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Chart Container -->
+        <div class="py-3" style="height: 280px;">
+          <p-chart
+            *ngIf="throughputChartData() as chartData"
+            type="bar"
+            [data]="chartData"
+            [options]="throughputChartOptions"
+            height="280px">
+          </p-chart>
+        </div>
+
+        <!-- Bottom Stats Ribbon -->
+        <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
+          <div class="bg-emerald-50/60 border border-emerald-100 rounded-lg p-2">
+            <div class="text-[11px] text-emerald-800 font-semibold">{{ t('label.peakInbound', 'Peak Inbound Day') }}</div>
+            <div class="text-sm font-black text-emerald-900 mt-0.5">1,120 Units (Friday)</div>
+          </div>
+          <div class="bg-blue-50/60 border border-blue-100 rounded-lg p-2">
+            <div class="text-[11px] text-blue-800 font-semibold">{{ t('label.peakOutbound', 'Peak Outbound Day') }}</div>
+            <div class="text-sm font-black text-blue-900 mt-0.5">840 Units (Friday)</div>
+          </div>
+          <div class="bg-amber-50/60 border border-amber-100 rounded-lg p-2">
+            <div class="text-[11px] text-amber-800 font-semibold">{{ t('label.avgThroughput', 'Avg Daily Throughput') }}</div>
+            <div class="text-sm font-black text-amber-900 mt-0.5">1,210 Units / Day</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: STOCK BY CATEGORY & VALUATION DOUGHNUT (4 Cols) -->
+      <div class="col-span-12 lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-col justify-between">
+        <!-- Header -->
+        <div class="pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-chart-pie text-[#0f8f8e] text-base"></i>
+            <h2 class="text-base font-bold text-[#0c3155] m-0">
+              {{ t('label.stockByCategory', 'Stock by Category') }}
+            </h2>
+          </div>
+          <p class="text-xs text-slate-500 m-0 mt-0.5">
+            {{ t('label.stockByCategorySub', 'Item group volume & monetary distribution') }}
+          </p>
+        </div>
+
+        <!-- Donut & Legend -->
+        <div class="py-2 flex flex-col items-center justify-center">
+          <div style="height: 170px; width: 170px;" class="relative flex items-center justify-center">
+            <p-chart
+              *ngIf="categoryDoughnutData() as catData"
+              type="doughnut"
+              [data]="catData"
+              [options]="categoryDoughnutOptions"
+              height="170px">
+            </p-chart>
+            <!-- Center Total Metric -->
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span class="text-xs font-semibold text-slate-500">Total Units</span>
+              <span class="text-base font-black text-[#0c3155]">68.4K</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Items List -->
+        <div class="flex flex-col gap-1.5 pt-2 border-t border-slate-100">
+          <div
+            *ngFor="let cat of data.categories"
+            class="flex items-center justify-between py-1 px-2 rounded-lg hover:bg-slate-50 transition-colors text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" [style.background]="cat.color"></span>
+              <span class="font-semibold text-slate-700 truncate max-w-[140px]" [title]="cat.categoryName">
+                {{ cat.categoryName }}
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-[#0c3155]">{{ cat.units | number }}</span>
+              <span class="text-[10px] font-semibold text-slate-400 bg-slate-100 px-1.5 py-0.2 rounded">
+                {{ cat.sharePct }}%
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </ng-container>
+
+  <!-- ========================================== -->
+  <!-- 6. ITEM QUICK VIEW MODAL DIALOG           -->
+  <!-- ========================================== -->
+  <p-dialog
+    [(visible)]="showItemDialog"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [header]="t('label.stockDetails', 'Item Stock Quick View')"
+    [style]="{ width: '560px', maxWidth: '95vw' }">
+
+    <div *ngIf="selectedItemDetail() as item" class="flex flex-col gap-3 py-2 text-xs">
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <div class="flex items-center justify-between">
+          <span class="font-mono font-bold text-[#0c3155] text-sm">{{ item.sku || item.txNumber }}</span>
+          <p-tag [value]="item.type || item.urgency || 'ACTIVE'" severity="info" class="text-[10px] font-bold"></p-tag>
+        </div>
+        <h4 class="text-sm font-bold text-slate-800 m-0 mt-1">{{ item.itemName }}</h4>
+        <p class="text-slate-500 m-0 mt-0.5">{{ item.category || item.sourceStore }}</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
+          <span class="text-slate-400 block text-[11px]">{{ t('label.currentStock', 'Current Stock / Qty') }}</span>
+          <span class="text-base font-black text-[#0c3155] mt-0.5 block">
+            {{ (item.currentStock || item.quantity || 120) | number }} Units
+          </span>
+        </div>
+        <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
+          <span class="text-slate-400 block text-[11px]">{{ t('label.minSafetyStock', 'Safety Stock / Buffer') }}</span>
+          <span class="text-base font-black text-amber-700 mt-0.5 block">
+            {{ item.minSafetyStock || 30 }} Units
+          </span>
+        </div>
+      </div>
+
+      <div class="p-3 bg-teal-50/50 rounded-xl border border-teal-100 flex items-center justify-between">
+        <div>
+          <span class="font-bold text-teal-900 block">{{ t('label.serialLotDetails', 'Lot & Serial Tracking') }}</span>
+          <span class="text-[11px] text-teal-700">Batch # LOT-2026-X94 • Expiry: 12/2028</span>
+        </div>
+        <i class="pi pi-qrcode text-2xl text-teal-700"></i>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button
+          pButton
+          type="button"
+          label="Close"
+          (click)="closeItemQuickView()"
+          class="p-button-text p-button-secondary p-button-sm">
+        </button>
+        <button
+          pButton
+          type="button"
+          icon="pi pi-box"
+          label="View On-Hand"
+          (click)="closeItemQuickView(); navigateTo('/inventory/onhand')"
+          class="p-button-sm"
+          style="background: #0c3155; border-color: #0c3155;">
+        </button>
+      </div>
+    </div>
+  </p-dialog>
+
+</div>
