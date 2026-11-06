@@ -5,10 +5,10 @@ import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
 import { InputTextModule } from 'primeng/inputtext';
-import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { environment } from 'src/environment/environment';
 import { UtilityService } from 'src/app/layout/service/utility.service';
+import { ConfigService } from '@/pages/master/config/config.service';
+import { IndexedDbStoreService } from '@/core/i18n/indexeddb-store.service';
 
 @Component({
   selector: 'app-table-setting-form',
@@ -18,16 +18,17 @@ import { UtilityService } from 'src/app/layout/service/utility.service';
     ReactiveFormsModule,
     ButtonModule,
     TextareaModule,
-    InputTextModule],
+    InputTextModule
+  ],
   templateUrl: './table-setting-form.component.html',
   styleUrl: './table-setting-form.component.scss'
 })
-
-export class TableSettingFormComponent {
-readonly translationService = inject(TranslationService);
-readonly t = this.translationService.translate.bind(this.translationService);
+export class TableSettingFormComponent implements OnInit {
+  readonly translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private fb = inject(FormBuilder);
-  private http = inject(HttpClient);
+  private configService = inject(ConfigService);
+  private indexedDbStoreService = inject(IndexedDbStoreService);
   private utilityService = inject(UtilityService);
   private router = inject(Router);
 
@@ -47,6 +48,29 @@ readonly t = this.translationService.translate.bind(this.translationService);
     });
   }
 
+  /**
+   * Safely parses JSON with tolerance for common human syntax mistakes like
+   * trailing commas before } or ] (e.g. `"masked": false, }` or `[ 1, 2, ]`).
+   */
+  private parseLenientJson(raw: string): any {
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      let prev = '';
+      let cleaned = raw;
+      while (cleaned !== prev) {
+        prev = cleaned;
+        cleaned = cleaned.replace(/,\s*([}\]])/g, '$1');
+      }
+      try {
+        return JSON.parse(cleaned);
+      } catch {
+        return (new Function(`return (${cleaned})`))();
+      }
+    }
+  }
+
   // JSON validate karo — error message set karo
   validateJson(): boolean {
     const raw = this.form.get('settings')?.value?.trim();
@@ -55,10 +79,10 @@ readonly t = this.translationService.translate.bind(this.translationService);
       return false;
     }
     try {
-      JSON.parse(raw);
+      this.parseLenientJson(raw);
       this.jsonError = '';
       return true;
-    } catch (e: any) {
+    } catch {
       this.jsonError = this.t('errorMessages.invalidJsonFormat', 'Invalid JSON — please check the format.');
       return false;
     }
@@ -79,29 +103,29 @@ readonly t = this.translationService.translate.bind(this.translationService);
     let parsedSettings: any;
 
     try {
-      parsedSettings = JSON.parse(raw);
+      parsedSettings = this.parseLenientJson(raw);
     } catch {
       this.utilityService.showWarn(this.t('errorMessages.invalidJsonFormat', 'Invalid JSON format.'));
       return;
     }
 
-    // Payload mein settings object as-is bhejo — string nahi
     const payload = {
       tableName: this.form.get('tableName')?.value?.trim(),
-      settings: parsedSettings  // ✅ object, string nahi
+      settings: parsedSettings
     };
 
     this.isSubmitting = true;
-    this.http.post<any>(
-      `${environment.baseUrls.api}tableSetting/save-tableSetting`,
-      payload
-    ).subscribe({
-      next: () => {
+    this.configService.saveTableSetting(payload).subscribe({
+      next: (res: any) => {
         this.isSubmitting = false;
+        void this.indexedDbStoreService.clearAllTableSettings();
+        this.utilityService.showSuccess(res?.message || this.t('messages.tableSettingSavedSuccess', 'Table setting saved successfully.'));
         this.router.navigate(['/master/config/master-configs']);
       },
-      error: () => {
+      error: (err: any) => {
         this.isSubmitting = false;
+        const msg = err?.error?.message || this.t('errorMessages.errorSavingTableSetting', 'Error saving table setting.');
+        this.utilityService.showError(msg);
       }
     });
   }
@@ -119,8 +143,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
   formatJson(): void {
     const raw = this.form.get('settings')?.value?.trim();
     if (!raw) return;
+
     try {
-      const parsed = JSON.parse(raw);
+      const parsed = this.parseLenientJson(raw);
       this.form.get('settings')?.setValue(
         JSON.stringify(parsed, null, 2),
         { emitEvent: false }
@@ -131,7 +156,3 @@ readonly t = this.translationService.translate.bind(this.translationService);
     }
   }
 }
-
-
-
-
