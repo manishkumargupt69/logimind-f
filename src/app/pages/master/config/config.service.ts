@@ -15,6 +15,7 @@ export interface ColumnSettingDto {
   width?: number | null;
   textAlign?: string | null;
   masked?: boolean | null;
+  numberFormat?: string | null;
 }
 
 

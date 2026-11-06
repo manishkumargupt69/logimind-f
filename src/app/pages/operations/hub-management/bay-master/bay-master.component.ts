@@ -91,7 +91,27 @@ export class BayMasterComponent implements OnInit, OnDestroy {
       ...(this.lastPayload.sortOrder ? { sortOrder: this.lastPayload.sortOrder } : {}),
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       include: {
-        branch: true
+        branch: {
+          select: {
+            branchCode: true,
+            branchName: true
+          }
+        },
+        restriction: {
+          select: {
+            codeValue: true
+          }
+        },
+        type: {
+          select: {
+            codeValue: true
+          }
+        },
+        tempRange: {
+          select: {
+            codeValue: true
+          }
+        }
       },
       ...extra
     };
