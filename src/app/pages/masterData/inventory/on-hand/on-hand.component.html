@@ -36,31 +36,21 @@
     <ng-container *ngTemplateOutlet="viewToggleTpl"></ng-container>
 
     <div class="on-hand-summary-strip">
-      @if (summaryCompany(); as company) {
-      <div class="summary-chip">
-        <span class="summary-chip__label">{{ t('label.company', 'Company') }}:</span>
-        <span class="summary-chip__value">{{ company.companyName }}</span>
-      </div>
-      }
       @if (summaryTotals(); as totals) {
       <div class="summary-chip">
         <span class="summary-chip__label">{{ t('label.totalItems', 'Total Items') }}:</span>
         <span class="summary-chip__value">{{ totals.totalItems | number }}</span>
       </div>
       <div class="summary-chip">
-        <span class="summary-chip__label">{{ t('label.totalBranches', 'Total Branches') }}:</span>
-        <span class="summary-chip__value">{{ totals.totalBranches | number }}</span>
-      </div>
-      <div class="summary-chip">
-        <span class="summary-chip__label">{{ t('label.totalStockQty', 'Total Stock Qty') }}:</span>
+        <span class="summary-chip__label">{{ t('label.totalQuantity', 'Total Qty') }}:</span>
         <span class="summary-chip__value">{{ totals.totalStockQty | number }}</span>
       </div>
       <div class="summary-chip">
-        <span class="summary-chip__label">{{ t('label.totalStockValue', 'Total Stock Value') }}:</span>
+        <span class="summary-chip__label">{{ t('label.totalValue', 'Total Value') }}:</span>
         <span class="summary-chip__value">{{ totals.totalStockValue | number:'1.2-2' }}</span>
       </div>
       }
-      <button pButton type="button" icon="pi pi-refresh" class="p-button-sm p-button-outlined p-button-secondary"
+      <button pButton type="button" icon="pi pi-refresh" class="p-button-sm p-button-outlined p-button-secondary on-hand-refresh-btn"
         [loading]="summaryLoading()"
         [pTooltip]="t('tooltips.refreshInventorySummary', 'Refresh inventory stock summary')" tooltipPosition="bottom"
         (click)="refreshInventoryStockSummary()">

@@ -154,6 +154,7 @@ describe('OnHandComponent', () => {
     expect(bottomBar).toBeTruthy();
     expect(bottomBar.querySelector('.sft-download-btn')).toBeTruthy();
     expect(bottomBar.querySelector('p-paginator')).toBeTruthy();
+    expect(fixture.nativeElement.querySelectorAll('.on-hand-topbar .summary-chip').length).toBe(3);
   });
 
   it('should build dynamic branch columns and resolve branch qty/value row-wise in branch view', () => {
@@ -178,6 +179,15 @@ describe('OnHandComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('th.sft-th--frozen-left').length).toBe(2);
     expect(fixture.nativeElement.querySelector('.on-hand-summary-strip')?.textContent).not.toContain('₹');
     expect(fixture.nativeElement.querySelector('.on-hand-summary-table')?.textContent).not.toContain('₹');
+
+    const summaryChips = fixture.nativeElement.querySelectorAll('.on-hand-topbar .summary-chip');
+    expect(summaryChips.length).toBe(3);
+    expect(summaryChips[0].textContent).toContain('Total Items:');
+    expect(summaryChips[0].textContent).toContain('125');
+    expect(summaryChips[1].textContent).toContain('Total Qty:');
+    expect(summaryChips[1].textContent).toContain('12,500');
+    expect(summaryChips[2].textContent).toContain('Total Value:');
+    expect(summaryChips[2].textContent).toContain('4,500,000.00');
 
     const gurgaonCol = branchCols.find((col) => col.key === 'branch_BR001');
     const delhiCol = branchCols.find((col) => col.key === 'branch_BR002');
