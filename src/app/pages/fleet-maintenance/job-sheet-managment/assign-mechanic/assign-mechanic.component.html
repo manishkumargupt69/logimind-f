@@ -20,7 +20,7 @@
 
       <div *ngIf="selectedWorkItemId" class="mt-4">
         <app-master-list tableKey="JOBSHEET-WORK-ITEM" [rowData]="rowData" [columnDefs]="columnDefs"
-          [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page"
+          [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [rowSelection]="'multiple'" [totalItems]="totalItems" [page]="lastPayload.page"
           [limit]="lastPayload.limit" [showActionToolbar]="true" [showAdd]="false" [showEdit]="false" [showDelete]="false"
           [showView]="false" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true"
           [button1Show]="true" [button1Label]="actionButtonLabel" [button1Icon]="actionButtonIcon"
@@ -51,7 +51,7 @@
 
       <div *ngIf="selectedWorkItemId" class="mt-4">
         <app-master-list tableKey="JOBSHEET-WORK-REASSIGN" [rowData]="rowData" [columnDefs]="columnDefs"
-          [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page"
+          [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [rowSelection]="'multiple'" [totalItems]="totalItems" [page]="lastPayload.page"
           [limit]="lastPayload.limit" [showActionToolbar]="true" [showAdd]="false" [showEdit]="false" [showDelete]="false"
           [showView]="false" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true"
           [button1Show]="true" [button1Label]="actionButtonLabel" [button1Icon]="actionButtonIcon"

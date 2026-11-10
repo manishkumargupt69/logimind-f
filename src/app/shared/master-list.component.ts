@@ -80,6 +80,12 @@ export interface NestedTooltipParams {
 export const DEFAULT_NUMBER_FORMAT = '#';
 export const DEFAULT_MASTER_LIST_NUMBER_FORMAT = DEFAULT_NUMBER_FORMAT;
 
+export type MasterListRowSelection = 'single' | 'multiple';
+export type MasterListSelectionMode = 'radio' | 'single' | 'multiple';
+
+/** Default row selection mode for all master list tables ('single' = single-row radio behavior) */
+export const DEFAULT_ROW_SELECTION: MasterListRowSelection = 'single';
+
 /**
  * Formats a number or numeric string according to the specified format pattern.
  *
@@ -272,7 +278,7 @@ export class HtmlTooltipComponent {
         <div class="master-list-shell" [style.height]="effectiveShellHeight">
             <!-- Toolbar -->
             <div class="master-list-toolbar">
-                <div #actionsWrapper class="master-list-actions-wrapper" *ngIf="showActionToolbar || approvalHistoryConfig || printConfig">
+                <div #actionsWrapper class="master-list-actions-wrapper" *ngIf="showActionToolbar || approvalHistoryConfig || printConfig || extraActionsTemplate">
                     <button
                         *ngIf="canScrollActionsLeft"
                         type="button"
@@ -510,6 +516,9 @@ export class HtmlTooltipComponent {
                             (confirmCn)="confirmCn.emit(selectedRow)"
                             (addCodeType)="addCodeType.emit()"
                         ></app-action-toolbar>
+                        @if (extraActionsTemplate) {
+                            <ng-container *ngTemplateOutlet="extraActionsTemplate"></ng-container>
+                        }
                         @if (approvalHistoryConfig) {
                             <button
                                 pButton
@@ -1327,13 +1336,41 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     @Input() columnDefs: ColDef[] = [];
     @Input() defaultColDef: ColDef = {};
     @Input() gridOptions: any;
-    @Input() rowSelection: 'single' | 'multiple' | undefined = 'multiple';
+    private _rowSelection: MasterListRowSelection = DEFAULT_ROW_SELECTION;
+
+    @Input()
+    set rowSelection(value: MasterListSelectionMode | undefined | null) {
+        this._rowSelection = value === 'multiple' ? 'multiple' : DEFAULT_ROW_SELECTION;
+    }
+    get rowSelection(): MasterListRowSelection {
+        return this._rowSelection;
+    }
+
+    /** Optional config alias: 'radio' | 'single' (default) or 'multiple' (multi-select checkboxes) */
+    @Input()
+    set selectionMode(value: MasterListSelectionMode | undefined | null) {
+        if (value === 'multiple') {
+            this._rowSelection = 'multiple';
+        } else if (value === 'single' || value === 'radio') {
+            this._rowSelection = 'single';
+        } else if (value === undefined || value === null) {
+            this._rowSelection = DEFAULT_ROW_SELECTION;
+        }
+    }
+    get selectionMode(): 'radio' | 'multiple' {
+        return this._rowSelection === 'multiple' ? 'multiple' : 'radio';
+    }
+
+    get isMultipleSelection(): boolean {
+        return this._rowSelection === 'multiple';
+    }
     @Input() page: number = 1;
     @Input() limit: number = 10;
     @Input() showActionToolbar: boolean = true;
     @Input() showGlobalSearch: boolean = true;
     @Input() showExportButtons: boolean = true;
     @Input() showPagination: boolean = true;
+    @Input() extraActionsTemplate: TemplateRef<unknown> | null = null;
     /**
      * Dynamic height for app-master-list.
      * Can be a number (e.g. 500 -> '500px') or string (e.g. '500px', 'calc(100dvh - 12rem)', '100%').
@@ -1724,10 +1761,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             this.settingId = null;
             this.hasAppliedSavedSettings = false;
             this.isSettingsLoaded = false;
-            this.gridOptions = {
-                ...this.gridOptions,
-                enableRtl: document.documentElement.dir === 'rtl'
-            };
+            this.gridOptions = this.buildMasterGridOptions(this.gridOptions);
             this.loadTableSettings();
 
             if (this.gridApi) {
@@ -1894,6 +1928,58 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         return `${activeLanguage}::${this.tableKey}`;
     }
 
+    private getSelectionColProps(isFirstVisible: boolean): Pick<ColDef, 'checkboxSelection' | 'headerCheckboxSelection'> {
+        return {
+            checkboxSelection: isFirstVisible,
+            headerCheckboxSelection: isFirstVisible && this.isMultipleSelection
+        };
+    }
+
+    private applySelectionPropsToColumnDefs(defs: ColDef[]): ColDef[] {
+        if (!Array.isArray(defs) || defs.length === 0) {
+            return defs;
+        }
+        const firstVisibleIndex = defs.findIndex((col) => !col.hide);
+        return defs.map((col, index) => ({
+            ...col,
+            ...this.getSelectionColProps(index === firstVisibleIndex)
+        }));
+    }
+
+    private buildMasterGridOptions(baseOptions: any = this.gridOptions): any {
+        const { rowSelection: _ignoredRowSelection, ...rest } = baseOptions || {};
+        return {
+            ...rest,
+            rowSelection: this.rowSelection,
+            enableRtl: document.documentElement.dir === 'rtl',
+            localeText: {
+                inRange: 'Between',
+                ...(rest?.localeText || {})
+            },
+            rowHeight: 28,
+            headerHeight: 22,
+            tooltipShowDelay: this.tooltipShowDelay,
+            tooltipHideDelay: 2147483647,
+            tooltipInteraction: true,
+            popupParent: document.body,
+            alwaysMultiSort: rest?.alwaysMultiSort ?? true,
+            suppressMultiSort: rest?.suppressMultiSort ?? false,
+            enableBrowserTooltips: false,
+            enableCellTextSelection: rest?.enableCellTextSelection ?? true,
+            ensureDomOrder: rest?.ensureDomOrder ?? true,
+            suppressMovableColumns: this.isReadOnlySettings,
+            suppressColumnMoveAnimation: this.isReadOnlySettings,
+            suppressDragLeaveHidesColumns: this.isReadOnlySettings,
+            suppressMakeColumnVisibleAfterUnGroup: this.isReadOnlySettings,
+            components: {
+                ...(rest?.components || {}),
+                sortAlwaysHeader: SortAlwaysHeaderComponent,
+                htmlTooltip: HtmlTooltipComponent,
+                dateCellEditor: DateCellEditor
+            }
+        };
+    }
+
     private finishInit() {
         this.defaultColDef = {
             ...this.defaultColDef,
@@ -1947,18 +2033,14 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             }
         };
 
-        this.gridOptions = {
-            ...this.gridOptions,
-            suppressMovableColumns: this.isReadOnlySettings,
-            suppressColumnMoveAnimation: this.isReadOnlySettings,
-            suppressDragLeaveHidesColumns: this.isReadOnlySettings,
-            suppressMakeColumnVisibleAfterUnGroup: this.isReadOnlySettings
-        };
+        this.gridOptions = this.buildMasterGridOptions(this.gridOptions);
 
-        this.columnDefs = this.columnDefs.map((def) => {
+        const firstVisibleColIndex = this.columnDefs.findIndex((def) => !def.hide);
+        this.columnDefs = this.columnDefs.map((def, index) => {
             let updatedDef: any = {
                 ...def,
-                suppressMenu: this.isReadOnlySettings
+                suppressMenu: this.isReadOnlySettings,
+                ...this.getSelectionColProps(index === firstVisibleColIndex)
             };
             const isDateDef = !!((def as any)?.isDate || (def as any)?.isDateTime || def.filter === 'agDateColumnFilter' || (def as any)?.filterType?.toLowerCase() === 'date' || (def as any)?.filterType?.toLowerCase() === 'datetime');
             if (isDateDef && def.filter !== false) {
@@ -2071,31 +2153,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             }
         }
 
-        this.gridOptions = {
-            ...this.gridOptions,
-            enableRtl: document.documentElement.dir === 'rtl',
-            localeText: {
-                inRange: 'Between',
-                ...(this.gridOptions?.localeText || {})
-            },
-            rowHeight: 28,
-            headerHeight: 22,
-            tooltipShowDelay: this.tooltipShowDelay,
-            tooltipHideDelay: 2147483647,
-            tooltipInteraction: true,
-            popupParent: document.body,
-            alwaysMultiSort: this.gridOptions?.alwaysMultiSort ?? true,
-            suppressMultiSort: this.gridOptions?.suppressMultiSort ?? false,
-            enableBrowserTooltips: false,
-            enableCellTextSelection: this.gridOptions?.enableCellTextSelection ?? true,
-            ensureDomOrder: this.gridOptions?.ensureDomOrder ?? true,
-            components: {
-                ...(this.gridOptions?.components || {}),
-                sortAlwaysHeader: SortAlwaysHeaderComponent,
-                htmlTooltip: HtmlTooltipComponent,
-                dateCellEditor: DateCellEditor
-            }
-        };
+        this.gridOptions = this.buildMasterGridOptions(this.gridOptions);
 
         this.isMultiSortEnabled = (this.gridOptions?.alwaysMultiSort ?? true) && !(this.gridOptions?.suppressMultiSort ?? false);
 
@@ -2283,12 +2341,40 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             this.applyToolbarPermissionsFromStore();
         }
 
+        if (changes['gridOptions'] && !changes['gridOptions'].firstChange) {
+            this.gridOptions = this.buildMasterGridOptions(changes['gridOptions'].currentValue);
+        }
+
+        if ((changes['rowSelection'] || changes['selectionMode']) && this.hasInitializedGrid) {
+            this.gridOptions = this.buildMasterGridOptions(this.gridOptions);
+            if (this.columnDefs?.length) {
+                this.columnDefs = this.applySelectionPropsToColumnDefs(this.columnDefs);
+            }
+            if (this.gridApi) {
+                (this.gridApi as any).setGridOption?.('rowSelection', this.rowSelection);
+                if (!this.isMultipleSelection) {
+                    const selectedNodes = this.gridApi.getSelectedNodes?.() || [];
+                    if (selectedNodes.length > 1) {
+                        selectedNodes.slice(1).forEach((node) => node.setSelected(false));
+                    }
+                }
+                if (this.columnDefs?.length) {
+                    (this.gridApi as any).setGridOption?.('columnDefs', this.columnDefs);
+                }
+                this.gridApi.refreshHeader();
+                this.gridApi.refreshCells({ force: true });
+            }
+            this.cdr.markForCheck();
+        }
+
         if (changes['columnDefs'] && this.columnDefs?.length && this.isSettingsLoaded) {
             this.syncHeaderNamesFromColumnDefs();
 
             if (!this.hasAppliedSavedSettings) {
                 this.applySettingsToGrid(this.columnSettings);
                 this.hasAppliedSavedSettings = true;
+            } else if (!this.columnSettings?.length) {
+                this.columnDefs = this.applySelectionPropsToColumnDefs(this.columnDefs);
             }
         }
     }
@@ -2718,6 +2804,9 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     }
 
     onRowClicked(event: any) {
+        if (event?.node && event.node.selectable === false) {
+            return;
+        }
         this.printService.cleanup();
         this.selectedRow = event.data;
         this._enableResponse = !!this.selectedRow;
@@ -2782,11 +2871,11 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         const enableMultiSort = !this.isMultiSortEnabled;
 
         this.isMultiSortEnabled = enableMultiSort;
-        this.gridOptions = {
+        this.gridOptions = this.buildMasterGridOptions({
             ...this.gridOptions,
             alwaysMultiSort: enableMultiSort,
             suppressMultiSort: !enableMultiSort
-        };
+        });
 
         if (this.gridApi) {
             (this.gridApi as any).setGridOption?.('alwaysMultiSort', enableMultiSort);
@@ -3233,7 +3322,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             return !normalizedSettings.some((setting) => setting.field === col.field);
         });
 
-        this.columnDefs = [...updatedDefs, ...missingDefs];
+        this.columnDefs = this.applySelectionPropsToColumnDefs([...updatedDefs, ...missingDefs]);
         this.columnSettings = normalizedSettings;
         this.cdr.detectChanges();
 
@@ -3513,7 +3602,17 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             };
         });
 
-        this.columnDefs = [...updatedDefs];
+        const firstVisibleSettingField = sortedSettings.find((s) => s.visible)?.field;
+        const fallbackVisibleIndex = updatedDefs.findIndex((c) => !c.hide);
+        this.columnDefs = updatedDefs.map((col, index) => {
+            const isFirstVisible = firstVisibleSettingField
+                ? col.field === firstVisibleSettingField
+                : index === fallbackVisibleIndex;
+            return {
+                ...col,
+                ...this.getSelectionColProps(isFirstVisible)
+            };
+        });
         this.columnSettings = settings;
         this.cdr.detectChanges();
 
@@ -3606,16 +3705,16 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 };
             });
 
+            const firstVisibleIndex = this.columnSettings.findIndex((s) => s.visible);
             this.columnDefs = this.columnSettings.map((setting, index) => {
                 const isFirstColumn = index === 0;
                 const headerTextLength = (setting.headerName || setting.field || '').length;
                 const approxCharWidth = 8;
                 const iconSpace = 48;
                 const padding = 20;
-                const firstVisibleIndex = this.columnSettings.findIndex((s) => s.visible);
 
                 const minWidth = Math.max(headerTextLength * approxCharWidth + iconSpace + padding, 120);
-                const showCheckboxes = this.rowSelection === 'multiple' && index === firstVisibleIndex;
+                const isFirstVisible = index === firstVisibleIndex;
 
                 const matchedColDef = currentColumnDefs.find((col) => col.field === setting.field);
                 let valueFormatter: ((params: any) => any) | undefined = undefined;
@@ -3822,10 +3921,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
 
                     cellStyle: this.getCellStyle(setting, matchedColDef),
 
-                    ...(showCheckboxes && {
-                        checkboxSelection: true,
-                        headerCheckboxSelection: true
-                    }),
+                    ...this.getSelectionColProps(isFirstVisible),
 
                     ...(isNestedCol && {
                         cellRenderer: () => {
