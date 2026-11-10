@@ -278,7 +278,7 @@ export class HtmlTooltipComponent {
         <div class="master-list-shell" [style.height]="effectiveShellHeight">
             <!-- Toolbar -->
             <div class="master-list-toolbar">
-                <div #actionsWrapper class="master-list-actions-wrapper" *ngIf="showActionToolbar || approvalHistoryConfig || printConfig">
+                <div #actionsWrapper class="master-list-actions-wrapper" *ngIf="showActionToolbar || approvalHistoryConfig || printConfig || extraActionsTemplate">
                     <button
                         *ngIf="canScrollActionsLeft"
                         type="button"
@@ -516,6 +516,9 @@ export class HtmlTooltipComponent {
                             (confirmCn)="confirmCn.emit(selectedRow)"
                             (addCodeType)="addCodeType.emit()"
                         ></app-action-toolbar>
+                        @if (extraActionsTemplate) {
+                            <ng-container *ngTemplateOutlet="extraActionsTemplate"></ng-container>
+                        }
                         @if (approvalHistoryConfig) {
                             <button
                                 pButton
@@ -1367,6 +1370,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     @Input() showGlobalSearch: boolean = true;
     @Input() showExportButtons: boolean = true;
     @Input() showPagination: boolean = true;
+    @Input() extraActionsTemplate: TemplateRef<unknown> | null = null;
     /**
      * Dynamic height for app-master-list.
      * Can be a number (e.g. 500 -> '500px') or string (e.g. '500px', 'calc(100dvh - 12rem)', '100%').
