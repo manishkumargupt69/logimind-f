@@ -789,7 +789,8 @@ export const ON_HAND_INVENTORY_ENDPOINTS = {
     GET_ALL: 'onHandInventory/search-OnHandInventory',
     GET_DETAIL: 'onHandInventory/details-OnHandInventory',
     GET_CO_ITEM: 'onHandInventory/item-inventory-by-company',
-    DOWN_REPORT: 'onHandInventory/qty-match-report'
+    DOWN_REPORT: 'onHandInventory/qty-match-report',
+    STOCK_SUMMARY: 'onHandInventory/inventory-stock-summary'
 };
 export const WORK_ENGINE_ENDPOINTS = {
     GET_ALL: 'WorkEngine/search-WorkEngine',

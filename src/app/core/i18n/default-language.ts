@@ -555,7 +555,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "collectionSummary": "Collection Summary",
         "failedDelivery": "Failed Delivery",
         "fieldVisibilityRules": "Field Visibility Rules",
-        "tabVisibilityRules": "Tab Visibility Rules"
+        "tabVisibilityRules": "Tab Visibility Rules",
+        "companyWiseView": "Company Wise View",
+        "branchWiseView": "Branch Wise View",
+        "refreshInventorySummary": "Refresh inventory stock summary"
     },
     "buttons": {
         "transferWork": "Transfer Work",
@@ -877,7 +880,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "skipNext": "Skip",
         "skip": "Skip",
         "backToList": "Back to List",
-        "resubmitAndNext": "Resubmit & Next"
+        "resubmitAndNext": "Resubmit & Next",
+        "companyWise": "Company Wise",
+        "branchWise": "Branch Wise"
     },
     "group": {
         "tyres": "Tyres",
@@ -3536,7 +3541,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "itemsReadyToTransfer": "item(s) selected for bay transfer",
         "coldChain": "Cold Chain",
         "hazmat": "Hazmat",
-        "bayTransferSubtitle": "Internal movement of cargo, GHUs, or vehicles between bays within the hub"
+        "bayTransferSubtitle": "Internal movement of cargo, GHUs, or vehicles between bays within the hub",
+        "totalItems": "Total Items",
+        "totalBranches": "Total Branches",
+        "totalStockQty": "Total Stock Qty",
+        "totalStockValue": "Total Stock Value",
+        "inventoryStockSummary": "Inventory Stock Summary"
     },
 
     "errorMessages": {
@@ -4150,7 +4160,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "bayTypeRequired": "Please select a bay type.",
         "rackNameRequired": "Rack name is required.",
         "atLeastOneRackRequired": "Please add and assign at least one rack configuration before saving.",
-        "pleaseFixValidationErrors": "Please fix the validation errors before saving."
+        "pleaseFixValidationErrors": "Please fix the validation errors before saving.",
+        "failedToLoadInventorySummary": "Failed to load inventory stock summary."
     },
     "common": {
         "fetchingTripTelemetry": "Fetching live trip telemetry & milestones...",
@@ -4600,7 +4611,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "bayTransferSavedSuccess": "Bay transfer saved successfully.",
         "itemsAddedSuccess": "{count} item(s) added to transfer list.",
         "allStagedItemsAdded": "All {count} staged item(s) added to transfer.",
-        "itemSelectedSuccess": "Item selected successfully."
+        "itemSelectedSuccess": "Item selected successfully.",
+        "loadingInventorySummary": "Loading inventory stock summary..."
     },
     "meta": {
         "lang": "en",
