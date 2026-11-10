@@ -34,6 +34,9 @@ import {
   InventoryDashboardData,
   InventoryDashboardFilter
 } from './inventory-dashboard.service';
+import { InventoryStockSummaryItem } from '../inventory.service';
+
+export type DashboardTabType = 'stockSummary' | 'movements' | 'alerts' | 'transfers' | 'fsn';
 
 @Component({
   selector: 'app-inventory-dashboard',
@@ -72,7 +75,7 @@ export class InventoryDashboardComponent implements OnInit, OnDestroy {
   // Reactive State Signals
   readonly isLoading = signal<boolean>(true);
   readonly isExporting = signal<boolean>(false);
-  readonly activeTab = signal<'movements' | 'alerts' | 'transfers' | 'fsn'>('movements');
+  readonly activeTab = signal<DashboardTabType>('stockSummary');
   readonly trendGranularity = signal<'day' | 'week' | 'month'>('day');
   readonly searchFilter = signal<string>('');
 
@@ -82,6 +85,36 @@ export class InventoryDashboardComponent implements OnInit, OnDestroy {
   // Quick View Dialog
   readonly showItemDialog = signal<boolean>(false);
   readonly selectedItemDetail = signal<any>(null);
+
+  // Filtered stock items from inventory-stock-summary
+  readonly filteredStockItems = computed<InventoryStockSummaryItem[]>(() => {
+    const list = this.dashboardData()?.items || [];
+    const search = this.searchFilter().trim().toLowerCase();
+    if (!search) return list;
+    return list.filter(
+      item =>
+        (item.itemName && item.itemName.toLowerCase().includes(search)) ||
+        (item.itemCode && item.itemCode.toLowerCase().includes(search)) ||
+        (item.itemGroupName && item.itemGroupName.toLowerCase().includes(search)) ||
+        (item.itemSubGroupName && item.itemSubGroupName.toLowerCase().includes(search)) ||
+        (item.uom && item.uom.toLowerCase().includes(search))
+    );
+  });
+
+  // Filtered movements based on search keyword
+  readonly filteredMovements = computed(() => {
+    const list = this.dashboardData()?.movements || [];
+    const search = this.searchFilter().trim().toLowerCase();
+    if (!search) return list;
+    return list.filter(
+      m =>
+        m.itemName.toLowerCase().includes(search) ||
+        m.sku.toLowerCase().includes(search) ||
+        m.txNumber.toLowerCase().includes(search) ||
+        m.sourceStore.toLowerCase().includes(search) ||
+        m.destStore.toLowerCase().includes(search)
+    );
+  });
 
   // Computed Chart.js Data: Inbound vs Outbound Throughput Trend
   readonly throughputChartData = computed(() => {
@@ -171,7 +204,7 @@ export class InventoryDashboardComponent implements OnInit, OnDestroy {
   // Computed Chart.js Data: Category Distribution & Valuation Doughnut
   readonly categoryDoughnutData = computed(() => {
     const data = this.dashboardData();
-    if (!data?.categories) return null;
+    if (!data?.categories || data.categories.length === 0) return null;
 
     return {
       labels: data.categories.map(c => c.categoryName),
@@ -203,27 +236,12 @@ export class InventoryDashboardComponent implements OnInit, OnDestroy {
           label: (context: any) => {
             const label = context.label || '';
             const value = context.raw || 0;
-            return ` ${label}: ${value.toLocaleString()} Units`;
+            return ` ${label}: ${Number(value).toLocaleString()} Units`;
           }
         }
       }
     }
   };
-
-  // Filtered movements based on search keyword
-  readonly filteredMovements = computed(() => {
-    const list = this.dashboardData()?.movements || [];
-    const search = this.searchFilter().trim().toLowerCase();
-    if (!search) return list;
-    return list.filter(
-      m =>
-        m.itemName.toLowerCase().includes(search) ||
-        m.sku.toLowerCase().includes(search) ||
-        m.txNumber.toLowerCase().includes(search) ||
-        m.sourceStore.toLowerCase().includes(search) ||
-        m.destStore.toLowerCase().includes(search)
-    );
-  });
 
   ngOnInit(): void {
     this.loadDashboard();
@@ -257,43 +275,13 @@ export class InventoryDashboardComponent implements OnInit, OnDestroy {
       });
   }
 
-  setTab(tab: 'movements' | 'alerts' | 'transfers' | 'fsn'): void {
+  setTab(tab: DashboardTabType): void {
     this.activeTab.set(tab);
   }
 
   setTrendGranularity(granularity: 'day' | 'week' | 'month'): void {
     this.trendGranularity.set(granularity);
     this.loadDashboard();
-  }
-
-  exportReport(): void {
-    this.isExporting.set(true);
-    this.dashboardService
-      .downloadReport()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (response) => {
-          this.isExporting.set(false);
-          const url = response?.fileUrl;
-          if (url) {
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `inventory-report-${Date.now()}.xlsx`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            this.utilityService.showSuccess(this.t('info.downloadStarted', 'Inventory report downloaded successfully.'));
-          } else {
-            this.utilityService.showSuccess(this.t('info.downloadStarted', 'Inventory report generation initiated.'));
-          }
-          this.cdr.markForCheck();
-        },
-        error: (err) => {
-          this.isExporting.set(false);
-          this.utilityService.showError(err?.message || this.t('errorMessages.failedToDownload', 'Failed to export inventory report.'));
-          this.cdr.markForCheck();
-        }
-      });
   }
 
   openItemQuickView(item: any): void {
@@ -366,12 +354,13 @@ export class InventoryDashboardComponent implements OnInit, OnDestroy {
   }
 
   formatCurrency(value: number): string {
+    if (!value || isNaN(value)) return '₹ 0';
     if (value >= 10000000) {
       return `₹ ${(value / 10000000).toFixed(2)} Cr`;
     }
     if (value >= 100000) {
       return `₹ ${(value / 100000).toFixed(2)} Lakh`;
     }
-    return `₹ ${value.toLocaleString()}`;
+    return `₹ ${Math.round(value).toLocaleString()}`;
   }
 }
