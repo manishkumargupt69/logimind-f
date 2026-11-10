@@ -44,10 +44,13 @@
             [style.min-width]="column.minWidth"
             [style.width]="column.width"
             [style.max-width]="column.maxWidth"
+            [style.left]="isFrozenLeft(column) ? getFrozenLeftOffset(column.key) : null"
             [class.sft-th--checkbox]="column.type === 'checkbox'"
             [class.sft-th--center]="column.align === 'center'"
             [class.sft-th--right]="column.align === 'right'"
             [class.sft-th--sortable]="column.sortable !== false"
+            [class.sft-th--frozen-left]="isFrozenLeft(column)"
+            [class.sft-th--frozen-left-edge]="isLastFrozenLeft(column)"
             (click)="column.sortable !== false ? toggleSort(column.key, $event) : null">
 
             <!-- Label + sort icon + filter icon — all in one flex row -->
@@ -135,10 +138,13 @@
                 [style.min-width]="column.minWidth"
                 [style.width]="column.width"
                 [style.max-width]="column.maxWidth"
+                [style.left]="isFrozenLeft(column) ? getFrozenLeftOffset(column.key) : null"
                 [class.sft-td--checkbox]="column.type === 'checkbox'"
                 [class.sft-td--center]="column.align === 'center'"
                 [class.sft-td--right]="column.align === 'right'"
-                [class.sft-td--nowrap]="column.wrap === false">
+                [class.sft-td--nowrap]="column.wrap === false"
+                [class.sft-td--frozen-left]="isFrozenLeft(column)"
+                [class.sft-td--frozen-left-edge]="isLastFrozenLeft(column)">
                 <div class="sft-cell-content"
                   [class.sft-cell-content--checkbox]="column.type === 'checkbox'"
                   [style.max-width]="getCellContentMaxWidth(column)">
@@ -182,17 +188,20 @@
     </table>
   </div>
 
-  <!-- ── Local Pagination bar ── -->
-  <div class="sft-paginator-wrapper flex items-center justify-between" *ngIf="isPaginator && processedData.length">
+  <!-- ── Local / Server Pagination bar ── -->
+  <div class="sft-paginator-wrapper flex items-center justify-between"
+    *ngIf="isPaginator && (processedData.length || hasActiveFilters || (serverSidePagination && paginatorTotalRecords > 0))">
     <div class="flex items-center gap-2 pl-3">
       <ng-container *ngTemplateOutlet="actionButtons"></ng-container>
     </div>
     <div class="flex-1 flex justify-end">
       <p-paginator
         [rows]="currentRows"
-        [totalRecords]="processedData.length"
-        [first]="first"
+        [totalRecords]="paginatorTotalRecords"
+        [first]="paginatorFirst"
         [rowsPerPageOptions]="rowsPerPageOptions"
+        [showCurrentPageReport]="showCurrentPageReport"
+        [currentPageReportTemplate]="currentPageReportTemplate"
         dropdownAppendTo="body"
         (onPageChange)="onPageChange($event)">
       </p-paginator>

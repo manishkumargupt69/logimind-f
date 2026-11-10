@@ -1,16 +1,145 @@
 <p-confirmDialog></p-confirmDialog>
 
-<app-master-list [tableKey]="'ON-HAND-INVENTORY'" [rowData]="rowData" [columnDefs]="columnDefs"
-  [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page"
-  [limit]="lastPayload.limit" [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true"
-  [exportFn]="exportFn" [showPagination]="true" (payloadChange)="onTablePayload($event)" [showAdd]=false
-  [showEdit]=false [showDelete]="false" [showView]="false" [moduleName]="moduleName" [componentName]="componentName"
-  [button1Show]="showItemCoInventory" [button1Label]="t('buttons.coInventory', 'Co. Inventory')"
-  [button1Icon]="'pi pi-calendar-times'" [button1Tooltip]="t('tooltips.itemCompanyInventory', 'Item Company Inventory')"
-  (button1Function)="onShowItemCoInventory($event)" [button2Show]="showDownloadReport"
-  [button2Label]="t('buttons.downloadReport', 'Download Report')" [button2Icon]="'pi pi-upload'"
-  [button2Tooltip]="t('tooltips.downloadReport', 'Download Report')" (button2Function)="downloadReport($event)">
-</app-master-list>
+<div class="on-hand-page">
+  <!-- Shared 3-Mode View Toggle (List / Company Wise / Branch Wise) -->
+  <ng-template #viewToggleTpl>
+    <div class="on-hand-view-box">
+      <p-selectbutton [options]="viewOptions()" [ngModel]="viewMode()" (ngModelChange)="onViewModeChange($event)"
+        optionLabel="label" optionValue="value" [allowEmpty]="false" styleClass="on-hand-view-toggle">
+        <ng-template #item let-option>
+          <span class="on-hand-view-option" [pTooltip]="option.tooltip" tooltipPosition="top">
+            <i [class]="option.icon"></i>
+            <span>{{ option.label }}</span>
+          </span>
+        </ng-template>
+      </p-selectbutton>
+    </div>
+  </ng-template>
+
+  <!-- 1. Default List View (Toggle rendered inline next to Download Report) -->
+  @if (viewMode() === 'list') {
+  <app-master-list [tableKey]="'ON-HAND-INVENTORY'" [rowData]="rowData" [columnDefs]="columnDefs"
+    [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page"
+    [limit]="lastPayload.limit" [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true"
+    [exportFn]="exportFn" [showPagination]="true" (payloadChange)="onTablePayload($event)" [showAdd]="false"
+    [showEdit]="false" [showDelete]="false" [showView]="false" [moduleName]="moduleName" [componentName]="componentName"
+    [extraActionsTemplate]="viewToggleTpl" [button1Show]="showItemCoInventory"
+    [button1Label]="t('buttons.coInventory', 'Co. Inventory')" [button1Icon]="'pi pi-calendar-times'"
+    [button1Tooltip]="t('tooltips.itemCompanyInventory', 'Item Company Inventory')"
+    (button1Function)="onShowItemCoInventory($event)" [button2Show]="showDownloadReport"
+    [button2Label]="t('buttons.download', 'Download')" [button2Icon]="'pi pi-upload'"
+    [button2Tooltip]="t('tooltips.downloadReport', 'Download Report')" (button2Function)="downloadReport($event)">
+  </app-master-list>
+  } @else {
+  <!-- Top View Switcher & Summary Strip for Summary Views -->
+  <div class="on-hand-topbar">
+    <ng-container *ngTemplateOutlet="viewToggleTpl"></ng-container>
+
+    <div class="on-hand-summary-strip">
+      @if (summaryTotals(); as totals) {
+      <div class="summary-chip">
+        <span class="summary-chip__label">{{ t('label.totalItems', 'Total Items') }}:</span>
+        <span class="summary-chip__value">{{ totals.totalItems | number }}</span>
+      </div>
+      <div class="summary-chip">
+        <span class="summary-chip__label">{{ t('label.totalQuantity', 'Total Qty') }}:</span>
+        <span class="summary-chip__value">{{ totals.totalStockQty | number }}</span>
+      </div>
+      <div class="summary-chip">
+        <span class="summary-chip__label">{{ t('label.totalValue', 'Total Value') }}:</span>
+        <span class="summary-chip__value">{{ totals.totalStockValue | number:'1.2-2' }}</span>
+      </div>
+      }
+      <button pButton type="button" icon="pi pi-refresh" class="p-button-sm p-button-outlined p-button-secondary on-hand-refresh-btn"
+        [loading]="summaryLoading()"
+        [pTooltip]="t('tooltips.refreshInventorySummary', 'Refresh inventory stock summary')" tooltipPosition="bottom"
+        (click)="refreshInventoryStockSummary()">
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Company Wise & 3. Branch Wise Sortable Tables -->
+  <div class="on-hand-summary-card">
+    @if (summaryLoading() && !summaryLoaded()) {
+    <div class="on-hand-summary-skeleton">
+      @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+      <p-skeleton height="2.2rem" styleClass="w-full"></p-skeleton>
+      }
+    </div>
+    } @else {
+    <div class="on-hand-summary-table">
+      @if (viewMode() === 'company') {
+      <app-sortable-filter-table
+        [data]="summaryItems()"
+        [columns]="companyColumns()"
+        [cellTemplates]="companyCellTemplates()"
+        [rowsVisible]="0"
+        [paginator]="true"
+        [rows]="summaryLimit()"
+        [rowsPerPageOptions]="[10, 25, 50, 100]"
+        [serverSidePagination]="true"
+        [totalRecords]="summaryTotalRecords()"
+        [firstIndex]="(summaryPage() - 1) * summaryLimit()"
+        [showCurrentPageReport]="true"
+        [download]="true"
+        exportFileName="on-hand-inventory-company-wise"
+        (pageChange)="onSummaryPageChange($event)"
+        [emptyMessage]="summaryLoading() ? t('info.loadingInventorySummary', 'Loading inventory stock summary...') : t('common.noDataFound', 'No data found')">
+      </app-sortable-filter-table>
+      } @else {
+      <app-sortable-filter-table
+        [data]="summaryItems()"
+        [columns]="branchColumns()"
+        [cellTemplates]="branchCellTemplates()"
+        [rowsVisible]="0"
+        [paginator]="true"
+        [rows]="summaryLimit()"
+        [rowsPerPageOptions]="[10, 25, 50, 100]"
+        [serverSidePagination]="true"
+        [totalRecords]="summaryTotalRecords()"
+        [firstIndex]="(summaryPage() - 1) * summaryLimit()"
+        [showCurrentPageReport]="true"
+        [download]="true"
+        exportFileName="on-hand-inventory-branch-wise"
+        (pageChange)="onSummaryPageChange($event)"
+        [emptyMessage]="summaryLoading() ? t('info.loadingInventorySummary', 'Loading inventory stock summary...') : t('common.noDataFound', 'No data found')">
+      </app-sortable-filter-table>
+      }
+    </div>
+    }
+  </div>
+  }
+</div>
+
+<!-- Shared Cell Templates for Sortable Filter Tables -->
+<ng-template #qtyCellTpl let-row let-key="key">
+  <span class="font-semibold">{{ (row?.[key] ?? 0) | number }}</span>
+</ng-template>
+
+<ng-template #valueCellTpl let-row let-key="key">
+  <span class="font-semibold">{{ (row?.[key] ?? 0) | number:'1.2-2' }}</span>
+</ng-template>
+
+<ng-template #branchStockCellTpl let-row let-key="key">
+  @if (getBranchMetric(row, key); as metric) {
+  <div class="branch-stock-cell">
+    <div class="branch-stock-row">
+      <span class="branch-stock-label">{{ t('label.qty', 'Qty') }}:</span>
+      <span class="branch-stock-qty" [class.branch-stock-zero]="!metric.stockQty">
+        {{ metric.stockQty | number }}
+      </span>
+    </div>
+    <div class="branch-stock-row">
+      <span class="branch-stock-label">{{ t('label.value', 'Value') }}:</span>
+      <span class="branch-stock-val" [class.branch-stock-zero]="!metric.stockValue">
+        {{ metric.stockValue | number:'1.2-2' }}
+      </span>
+    </div>
+  </div>
+  } @else {
+  <span class="branch-stock-empty">-</span>
+  }
+</ng-template>
 
 <!-- Inventory Details Dialog -->
 <p-dialog [(visible)]="showInventoryDialog" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
@@ -182,7 +311,7 @@
   </div>
 
   <ng-template pTemplate="footer">
-    <button pButton label="t('buttons.close', 'Close')" icon="pi pi-times" (click)="closeInventoryDialog()"
+    <button pButton [label]="t('buttons.close', 'Close')" icon="pi pi-times" (click)="closeInventoryDialog()"
       class="p-button-secondary"></button>
   </ng-template>
 </p-dialog>
