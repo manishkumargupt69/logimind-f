@@ -135,7 +135,7 @@ export class SlaMasterComponent implements OnInit, OnDestroy {
   }
 
   onSelectionChange(rows: any[]) {
-    this.lastSelectedRows = rows || [];
+    this.lastSelectedRows = Array.isArray(rows) ? rows : (rows ? [rows] : []);
   }
 
   setToolbarPermissions() {

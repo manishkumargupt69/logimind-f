@@ -9,7 +9,7 @@
 
   <app-master-list [printConfig]="printConfig" [tableKey]="'CONSIGNMENT-NOTE'" [rowData]="rowData"
     [tableHeight]="'calc(100dvh - 11rem)'"
-    [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems"
+    [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [rowSelection]="'multiple'" [totalItems]="totalItems"
     [page]="lastPayload.page" [limit]="lastPayload.limit" [showActionToolbar]="true" [showGlobalSearch]="true"
     [showExportButtons]="true" [showPagination]="true" [exportFn]="exportFn" (payloadChange)="onTablePayload($event)"
     (selectionChange)="onSelectionChange($event)" [showView]="showView" [showAdd]="showAdd" [showEdit]="showEdit"
