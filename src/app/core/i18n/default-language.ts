@@ -951,6 +951,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "executeTransfer": "Execute Bay Transfer"
     },
     "placeholder": {
+        "searchItems": "Search items by name, code, group...",
         "filterTasks": "Filter / Search tasks...",
         "selectSourceMechanic": "Select Mechanic whose work to transfer",
         "selectTargetMechanic": "Select Mechanic to transfer to (Optional)",
@@ -3546,7 +3547,23 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "totalBranches": "Total Branches",
         "totalStockQty": "Total Stock Qty",
         "totalStockValue": "Total Stock Value",
-        "inventoryStockSummary": "Inventory Stock Summary"
+        "inventoryStockSummary": "Inventory Stock Summary",
+        "branchWiseMatrix": "Branch Matrix",
+        "onlyBranchesWithStock": "Active Stock Only",
+        "allBranches": "All Branches",
+        "branchDistribution": "Branch Stock Distribution",
+        "noItemsFound": "No items found matching the filter.",
+        "timestamp": "Timestamp",
+        "itemAndSku": "Item and SKU",
+        "destStore": "Destination Store",
+        "urgency": "Urgency",
+        "transferNumber": "Transfer #",
+        "totalUnits": "Total Units",
+        "dispatchedAt": "Dispatched At",
+        "consumedUnits": "Units Consumed",
+        "turnoverRatio": "Turnover Ratio",
+        "onHand": "On-Hand Stock",
+        "classification": "FSN Classification"
     },
 
     "errorMessages": {

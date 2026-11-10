@@ -18,9 +18,10 @@ import {
 export interface InventoryStockSummaryRequest {
   page: number;
   limit: number;
-  sortBy: string;
-  sortOrder: 'asc' | 'desc';
-  filters: Record<string, unknown>;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  filters?: Record<string, unknown>;
+  search?: string;
 }
 
 export interface InventoryStockSummaryCompany {
