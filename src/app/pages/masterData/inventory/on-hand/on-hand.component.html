@@ -311,7 +311,7 @@
   </div>
 
   <ng-template pTemplate="footer">
-    <button pButton label="t('buttons.close', 'Close')" icon="pi pi-times" (click)="closeInventoryDialog()"
+    <button pButton [label]="t('buttons.close', 'Close')" icon="pi pi-times" (click)="closeInventoryDialog()"
       class="p-button-secondary"></button>
   </ng-template>
 </p-dialog>
