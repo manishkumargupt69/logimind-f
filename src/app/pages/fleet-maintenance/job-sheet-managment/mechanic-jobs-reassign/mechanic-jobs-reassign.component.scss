@@ -1,0 +1,231 @@
+// --- Header Banner Styles ---
+.hub-header {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  color: white;
+  padding: 0.5rem 0;
+  margin-bottom: 0.75rem;
+  border-radius: 8px;
+}
+
+.hub-header-content {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.hub-title-section {
+  flex: 1;
+  text-align: left;
+}
+
+.hub-main-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  i {
+    color: #fde047;
+    font-size: 1.1rem;
+  }
+}
+
+.hub-subtitle {
+  font-size: 0.82rem;
+  margin: 0;
+  font-weight: 400;
+  opacity: 0.9;
+}
+
+// --- Card ---
+.p-card {
+  margin: 0.5rem auto;
+  max-width: 1340px;
+  border-radius: 8px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+  padding: 0.75rem 1rem;
+  background: #fff;
+}
+
+// --- Form Grid ---
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.65rem;
+  padding: 0.25rem 0.25rem 0.5rem 0.25rem;
+}
+
+@media (max-width: 1000px) {
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5px;
+  font-size: 0.82rem;
+
+  label {
+    font-size: 11px;
+    color: #1e1e1e;
+    font-weight: 500;
+    display: block;
+    margin: 0;
+  }
+}
+
+// --- Action Bar ---
+.eligible-action-bar {
+  display: flex;
+  flex-direction: row;
+  gap: 0.45rem;
+  align-items: center;
+  background: #f8f9fa;
+  border-radius: 7px;
+  padding: 0.35rem 0.6rem;
+  margin-bottom: 0.6rem;
+  border: 1px solid #e2e8f0;
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.modern-scan-input-group {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  padding: 0.2rem 0.45rem;
+  flex: 0 0 200px;
+  width: 200px;
+  min-width: 160px;
+  max-width: 240px;
+  gap: 0.35rem;
+
+  input {
+    border: none;
+    background: transparent;
+    flex: 1;
+    font-size: 0.8rem;
+    outline: none;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .scan-icon {
+    color: #6366f1;
+    font-size: 0.85rem;
+  }
+}
+
+// --- Dual Tables Layout ---
+.hub-tables-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+  margin-bottom: 0.6rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+}
+
+.hub-layout-toggle-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.35rem 0.75rem;
+  background: rgba(248, 249, 250, 0.8);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.hub-layout-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hub-list-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.85rem;
+  background: rgba(248, 249, 250, 0.6);
+  border-bottom: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.consignment-flex-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  padding: 0.6rem;
+  width: 100%;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .consignment-flex-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.consignment-list {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 0.5rem;
+  overflow: hidden;
+}
+
+.consignment-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.4rem;
+}
+
+.consignment-title {
+  white-space: nowrap;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.consignment-metrics {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.consignment-metrics .metric {
+  font-size: 11px;
+  color: #374151;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
