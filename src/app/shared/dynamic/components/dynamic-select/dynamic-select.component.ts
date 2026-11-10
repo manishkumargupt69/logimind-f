@@ -38,6 +38,7 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
   private _lastSelectedOptionStr: string = '';
   private _cachedSelectedOption: any = null;
   private _userSelectedOption: any = null;
+  private _lastParentValue: any = null;
 
   onOptionSelect(option: any): void {
     this._userSelectedOption = option;
@@ -70,6 +71,9 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
     if (changes['initialValue']) {
       this._lastSelectedOptionStr = '';
       this._cachedSelectedOption = null;
+      if (this.isDependent && this.form && this.parentFieldName) {
+        this._lastParentValue = this.normalizeParentValue(this.form.get(this.parentFieldName)?.value);
+      }
       this.cdr.markForCheck();
     }
   }
@@ -79,9 +83,13 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
     this.destroy$.complete();
   }
 
+  private normalizeParentValue(value: any): any {
+    return value === undefined || value === '' ? null : value;
+  }
+
   /**
    * For dependent dropdowns, watch parent control valueChanges.
-   * Clears child control on parent change and triggers CDR.
+   * Clears child control only when the parent value actually changes and triggers CDR.
    */
   private setupDependentWatcher(): void {
     if (!this.isDependent || !this.form) return;
@@ -90,7 +98,13 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
 
     const parentControl = this.form.get(parentFieldName);
     if (parentControl) {
-      parentControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      this._lastParentValue = this.normalizeParentValue(parentControl.value);
+      parentControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((newVal) => {
+        const normalizedNewVal = this.normalizeParentValue(newVal);
+        if (normalizedNewVal === this._lastParentValue) {
+          return;
+        }
+        this._lastParentValue = normalizedNewVal;
         this._userSelectedOption = null;
         if (this.control && this.control.value !== null && this.control.value !== undefined) {
           this.control.setValue(null);
