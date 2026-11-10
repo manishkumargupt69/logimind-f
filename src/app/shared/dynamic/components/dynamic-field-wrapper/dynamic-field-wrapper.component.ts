@@ -1,7 +1,7 @@
 import { Component, Input, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectorRef, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Subscription, merge } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { DynamicField } from '../../models/dynamic-form.model';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { FormErrorPipe } from '../../../form-error.pipe';
@@ -40,10 +40,7 @@ export class DynamicFieldWrapperComponent implements OnInit, OnChanges, OnDestro
   private subscribeToControl(): void {
     this.statusSub?.unsubscribe();
     if (this.control) {
-      this.statusSub = merge(
-        this.control.statusChanges,
-        this.control.valueChanges
-      ).subscribe(() => {
+      this.statusSub = this.control.events.subscribe(() => {
         this.cdr.markForCheck();
       });
     }
