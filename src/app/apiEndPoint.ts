@@ -1535,3 +1535,11 @@ export const BAY_MASTER_ENDPOINT = {
     DELETE: 'bayMaster/delete-bayMaster',
     GET_DETAIL: 'bayMaster/details-bayMaster'
 }
+
+
+export const MECHANIC_JOBS_REASSIGN_TRANSFER = {
+    GET_ALL_MECHNAIC_TASKS: 'jobSheetWorkItems/mechanic-tasks',
+    TRANSFER_MECHNAIC_TASKS: 'jobSheetWorkItems/bulk-reassign-mechanic',
+    GET_ALL_MECHANIC_TASKS: 'jobSheetWorkItems/mechanic-tasks',
+    TRANSFER_MECHANIC_TASKS: 'jobSheetWorkItems/bulk-reassign-mechanic'
+};
