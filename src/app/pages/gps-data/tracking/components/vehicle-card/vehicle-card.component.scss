@@ -13,7 +13,7 @@
   --vc-trip: linear-gradient(90deg, #fef9c3 0%, #fff7ed 100%);
 }
 
-// ── ORIGINAL VCARD STYLES (NO CHANGES) ───────────────────────────
+// ── VCARD STYLES ──────────────────────────────────────────────────
 .vcard {
   display: flex;
   background: var(--vc-surface);
@@ -22,8 +22,8 @@
   margin: 0.25rem 0.35rem;
   cursor: pointer;
   transition: all 0.15s ease;
-  // Fixed height contract for CDK virtual scroll (itemSize=320, margin=8px total)
-  height: 310px;
+  height: auto;
+  line-height: 1.35;
   box-sizing: border-box;
   overflow: hidden;
 
@@ -34,19 +34,20 @@
 
   &__content {
     flex: 1; min-width: 0; padding: 0.35rem 0.5rem;
-    display: flex; flex-direction: column; gap: 0.1rem;
+    display: flex; flex-direction: column; gap: 0.08rem;
   }
 
   &__header { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; }
-  &__header-main { display: flex; align-items: center; gap: 0.3rem; min-width: 0; }
-  &__header-actions { display: flex; align-items: center; gap: 0.2rem; }
+  &__header-main { display: flex; align-items: center; gap: 0.3rem; min-width: 0; overflow: hidden; }
+  &__header-actions { display: flex; align-items: center; gap: 0.2rem; flex-shrink: 0; }
 
   &__vno {
     font-size: 0.85rem; font-weight: 800; font-family: 'Roboto Mono', monospace; color: var(--vc-text);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
 
   &__divider {
-    display: flex; align-items: center; gap: 0.4rem; margin: 0.18rem 0 0.08rem;
+    display: flex; align-items: center; gap: 0.4rem; margin: 0.14rem 0 0.06rem;
     &::after { content: ''; flex: 1; height: 1px; background: #94a3b8; }
     &--vehicle::before,
     &--gps::before,
@@ -61,25 +62,27 @@
 
   &__divider-lbl {
     font-size: 0.55rem; font-weight: 800; text-transform: uppercase; color: var(--vc-text-muted); letter-spacing: 0.04rem;
+    line-height: 1.2;
   }
 
   &__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-    gap: 0.1rem 0.4rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.08rem 0.4rem;
   }
 
   &__field {
-    display: flex; align-items: flex-start; gap: 0.3rem; min-width: 0;
-    padding: 0.12rem 0;
+    display: flex; align-items: center; gap: 0.3rem; min-width: 0;
+    padding: 0.11rem 0;
     border-bottom: 1px dashed #cbd5e1;
     &--full { grid-column: 1 / -1; }
   }
 
-  &__lbl { font-size: 0.64rem; font-weight: 650; color: #475569; white-space: nowrap; flex-shrink: 0; }
+  &__lbl { font-size: 0.64rem; font-weight: 650; color: #475569; white-space: nowrap; flex-shrink: 0; line-height: 1.35; }
 
   &__val {
     font-size: 0.71rem; font-weight: 600; color: #0b132b;
+    line-height: 1.35;
     overflow: auto;
     text-overflow: unset;
     white-space: nowrap;
@@ -107,13 +110,14 @@
   &__poi-badge {
     background: #dbeafe; color: #1d4ed8; font-size: 0.55rem;
     font-weight: 800; padding: 0.02rem 0.2rem; border: 1px solid #93c5fd; border-radius: 2px;
+    flex-shrink: 0;
   }
 
   &__alert-btn {
     display: flex; align-items: center; gap: 0.1rem;
     background: #fef2f2; border: 1px solid #fca5a5; color: #dc2626;
     font-size: 0.6rem; font-weight: 800; padding: 0.05rem 0.25rem; border-radius: 4px;
-    cursor: pointer;
+    cursor: pointer; flex-shrink: 0;
   }
 
   &__icon-btn.p-button {
@@ -211,6 +215,6 @@
     }
   }
 
-  .vcard-tag { font-size: 0.6rem !important; padding: 0.05rem 0.3rem !important; height: auto !important; }
+  .vcard-tag { font-size: 0.6rem !important; padding: 0.05rem 0.3rem !important; height: auto !important; white-space: nowrap !important; flex-shrink: 0; }
   .vcard-tag--xs { font-size: 0.55rem !important; padding: 0.02rem 0.2rem !important; }
 }
