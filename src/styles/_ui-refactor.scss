@@ -519,8 +519,8 @@ form .text-red-500.text-sm:not(label):not(label *) {
     align-items: center;
   }
 
-  input[type="checkbox"],
-  input[type="radio"] {
+  input[type="checkbox"]:not(.p-checkbox-input):not(.p-toggleswitch-input),
+  input[type="radio"]:not(.p-radiobutton-input) {
     width: auto !important;
     height: auto !important;
     min-height: auto !important;
