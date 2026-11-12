@@ -121,7 +121,8 @@ export class TripComponent implements OnInit, OnDestroy {
       filters: {
         itemType: { codeValue: 'Equipment' },
         serialNumber: true
-      }
+      },
+      select: { itemCode: true, id: true, nameCode: true }
     };
   }
 
@@ -1740,17 +1741,41 @@ export class TripComponent implements OnInit, OnDestroy {
 
   // ─── Equipment Events ─────────────────────────────────────────────────────────
 
+  private resolveEquipmentCode(item: any): string {
+    return item?.equipment?.itemId
+      || item?.itemId
+      || item?.equipment?.itemCode
+      || item?.itemCode
+      || item?.equipmentCode
+      || '';
+  }
+
+  onEquipmentOptionSelect(event: any, index: number): void {
+    const item = event?.data || event || null;
+    const selectedEquipmentId = item
+      ? (item.equipmentId || item.id || this.equipments.at(index)?.get('equipmentId')?.value || null)
+      : null;
+    this.onEquipmentChange({ value: selectedEquipmentId, data: item }, index);
+  }
+
   onEquipmentChange(event: any, index: number): void {
     const equipmentGroup = this.equipments.at(index) as FormGroup;
     const selectedEquipmentId = event?.value;
 
     equipmentGroup.patchValue({ equipmentCode: '', quantity: '' });
     const selectedEquipment = this.equipmentOptions.find((o) => o.value === selectedEquipmentId);
-    const equipData = selectedEquipment?.data || (selectedEquipmentId ? { id: selectedEquipmentId, nameCode: selectedEquipment?.label || '' } : null);
-    if (selectedEquipment?.data) {
+    const existingEquipData = equipmentGroup.get('equipmentData')?.value;
+    const matchingExistingData =
+      existingEquipData && selectedEquipmentId
+        && (existingEquipData.equipmentId === selectedEquipmentId || existingEquipData.id === selectedEquipmentId)
+        ? existingEquipData
+        : null;
+    const selectedData = event?.data || selectedEquipment?.data || matchingExistingData || null;
+    const equipData = selectedData || (selectedEquipmentId ? { id: selectedEquipmentId, nameCode: selectedEquipment?.label || '' } : null);
+    if (selectedData) {
       equipmentGroup.patchValue({
-        equipmentId: selectedEquipment?.data?.equipmentId || selectedEquipment?.data?.id || '',
-        equipmentCode: selectedEquipment?.data?.equipment?.itemId || selectedEquipment?.data?.itemId || '',
+        equipmentId: selectedData?.equipmentId || selectedData?.id || selectedEquipmentId || '',
+        equipmentCode: this.resolveEquipmentCode(selectedData),
         equipmentData: equipData,
         quantity: 1,
       });
@@ -2037,7 +2062,7 @@ export class TripComponent implements OnInit, OnDestroy {
             details: {
               include: {
                 equipment: {
-                  select: { id: true, itemId: true, nameCode: true }
+                  select: { id: true, itemId: true, itemCode: true, nameCode: true }
                 },
                 equipmentInfo: {
                   select: {
@@ -2957,7 +2982,7 @@ export class TripComponent implements OnInit, OnDestroy {
               equipmentId: [det.equipmentId || '', Validators.required],
               equipmentData: [det.equipment || (det.equipmentId ? { id: det.equipmentId, nameCode: det.equipment?.nameCode || '' } : null)],
               id: [det.id || ''],
-              equipmentCode: [det.equipment?.itemId || ''],
+              equipmentCode: [det.equipmentCode || this.resolveEquipmentCode(det.equipment)],
               quantity: [det.quantity ?? 1, [Validators.required, Validators.min(1)]],
               askingPrice: [det.askingPrice ?? null],
               timeFrom: [this.parseDate(det.timeFrom), Validators.required],
@@ -3070,7 +3095,7 @@ export class TripComponent implements OnInit, OnDestroy {
               equipmentId: [det.equipmentId || '', Validators.required],
               equipmentData: [det.equipment || (det.equipmentId ? { id: det.equipmentId, nameCode: det.equipment?.nameCode || '' } : null)],
               id: [det.id || ''],
-              equipmentCode: [det.equipment?.itemId || ''],
+              equipmentCode: [det.equipmentCode || this.resolveEquipmentCode(det.equipment)],
               quantity: [det.quantity ?? 1, [Validators.required, Validators.min(1)]],
               askingPrice: [this.equipmentOwnershipType === 'Contracted' ? null : (det.askingPrice ?? null)],
               timeFrom: [this.parseDate(det.timeFrom), Validators.required],
