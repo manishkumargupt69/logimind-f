@@ -3337,15 +3337,19 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   // Row-level CN Load / Unload visibility
   isCnRowActionVisible(cnItem: TripExecutionConsignment, actionType: 'LOAD' | 'UNLOAD'): boolean {
+    if (!this.isCurrentLocationSelected()) return false;
     const seg = this.selectedSegment();
     if (!seg) return false;
     if (this.isSegmentTranshipped(seg) || this.isTripTranshipped) return false;
 
+    const events: any[] = seg.operationEvents || [];
+    const hasDeparted = !!seg.vehicleDepartedAt || events.some(e => e.eventType === 'DEPARTURE');
+    if (hasDeparted) return false;
+
     // Load action is only enabled/visible if vehicle has arrived at current segment
-    const hasArrived = !!seg.vehicleArrivedAt || (seg.operationEvents || []).some(e => e.eventType === 'ARRIVE');
+    const hasArrived = !!seg.vehicleArrivedAt || events.some(e => e.eventType === 'ARRIVE');
     if (!hasArrived) return false;
 
-    const events: any[] = seg.operationEvents || [];
     const hasPostArrivalSkipped = hasArrived && events.some(e => e.eventType === 'SKIP');
     if (hasPostArrivalSkipped) return false;
 
