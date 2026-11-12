@@ -1061,8 +1061,8 @@
                             [disabled]="readOnly" [value]="row.get('equipmentId')?.value" [appendToBody]="true"
                             [selectedOptionData]="getSelectedEquipmentData(i)"
                             placeholder="Select Equipment"
-                            (optionSelect)="row.get('equipmentData')?.setValue($event?.data || $event)"
-                            (valueChange)="row.get('equipmentId')?.setValue($event); onEquipmentChange({ value: $event }, i)">
+                            (optionSelect)="onEquipmentOptionSelect($event, i)"
+                            (valueChange)="row.get('equipmentId')?.setValue($event)">
                           </app-lazy-dropdown>
                           <div class="text-red-500 text-xs mt-1 leading-tight"
                             *ngIf="!row.get('equipmentId')?.value && row.get('equipmentId')?.touched">

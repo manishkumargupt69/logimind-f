@@ -1,4 +1,4 @@
-﻿<div
+<div
   class="vcard"
   [class.vcard--selected]="selected"
   [class.vcard--running]="vehicle.gpsStatus === 'Running'"
@@ -81,7 +81,7 @@
       <div class="vcard__field"><span class="vcard__lbl">Loc Time:</span><span class="vcard__val vcard__val--loctime">{{ vehicle.lastLocationTime }}</span></div>
       
       <div class="vcard__field vcard__field--full">
-        <span class="vcard__lbl"> Address:</span>
+        <span class="vcard__lbl">Address:</span>
         <span class="vcard__val vcard__val--address" [pTooltip]="vehicle.address">{{ vehicle.address }}</span>
       </div>
     </div>
@@ -98,9 +98,9 @@
       <div class="vcard__field"><span class="vcard__lbl">Run:</span><span class="vcard__val vcard__val--run">{{ vehicle.runningTime || '0h' }}</span></div>
 
       @if (vehicle.stoppedSince && vehicle.status !== 'Running') {
-        <div class="vcard__field vcard__field--full">
+        <div class="vcard__field">
           <span class="vcard__lbl">Stopped Since:</span>
-          <span class="vcard__val vcard__val--danger">{{ vehicle.stoppedSince }}</span>
+          <span class="vcard__val vcard__val--danger" [pTooltip]="vehicle.stoppedSince">{{ vehicle.stoppedSince }}</span>
         </div>
       }
     </div>
