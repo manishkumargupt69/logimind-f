@@ -3086,7 +3086,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   isTripExecutionQtyMismatch(): boolean {
     const action = this.currentAction();
-    if (action !== 'LOAD' && action !== 'UNLOAD') {
+    if (action !== 'LOAD') {
       return false;
     }
     // Quantity equality is only required when there is NO GHU list
@@ -3098,7 +3098,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   isTotalAndSelectedQtyEqual(): boolean {
     const action = this.currentAction();
-    if (action !== 'LOAD' && action !== 'UNLOAD') {
+    if (action !== 'LOAD') {
       return true;
     }
 
@@ -3120,9 +3120,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         continue;
       }
       const total = itemForm.controls.totalPackages.value != null ? Number(itemForm.controls.totalPackages.value) : null;
-      const selected = action === 'LOAD'
-        ? (itemForm.controls.loadQty.value != null ? Number(itemForm.controls.loadQty.value) : null)
-        : (itemForm.controls.unloadQty.value != null ? Number(itemForm.controls.unloadQty.value) : null);
+      const selected = itemForm.controls.loadQty.value != null ? Number(itemForm.controls.loadQty.value) : null;
 
       if (total == null || selected == null || isNaN(total) || isNaN(selected) || total !== selected) {
         return false;
@@ -3137,8 +3135,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
     const action = this.currentAction();
     if (action === 'LOAD' || action === 'UNLOAD') {
-      // When there is NO GHU list, do not allow load/unload if quantities do not match
-      if (!this.hasCurrentCnGhuList()) {
+      // When there is NO GHU list on LOAD, do not allow load if quantities do not match
+      if (action === 'LOAD' && !this.hasCurrentCnGhuList()) {
         if (!this.isTotalAndSelectedQtyEqual()) {
           return true;
         }
@@ -4488,7 +4486,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       return true;
     }
 
-    if (actionInput.actionType === 'LOAD' || actionInput.actionType === 'UNLOAD') {
+    if (actionInput.actionType === 'LOAD') {
       if (!this.hasCurrentCnGhuList()) {
         if (!this.isTotalAndSelectedQtyEqual()) {
           this.utilityService.showWarn(
@@ -4662,23 +4660,25 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       return false;
     }
 
-    const mismatchedNoGhuRow = rowsToSubmit.find((itemForm) => {
-      const cnNumber = itemForm.controls.cnNumber.value;
-      const availableGhus = this.availableGhusByCn.get(cnNumber) || [];
-      if (availableGhus.length === 0) {
-        const total = itemForm.controls.totalPackages.value != null ? Number(itemForm.controls.totalPackages.value) : null;
-        const values = this.getActionRowValues(itemForm, cnActionType);
-        const selected = values.qtyValue != null ? Number(values.qtyValue) : null;
-        return total == null || selected == null || total !== selected;
-      }
-      return false;
-    });
+    if (cnActionType === 'LOAD') {
+      const mismatchedNoGhuRow = rowsToSubmit.find((itemForm) => {
+        const cnNumber = itemForm.controls.cnNumber.value;
+        const availableGhus = this.availableGhusByCn.get(cnNumber) || [];
+        if (availableGhus.length === 0) {
+          const total = itemForm.controls.totalPackages.value != null ? Number(itemForm.controls.totalPackages.value) : null;
+          const values = this.getActionRowValues(itemForm, cnActionType);
+          const selected = values.qtyValue != null ? Number(values.qtyValue) : null;
+          return total == null || selected == null || total !== selected;
+        }
+        return false;
+      });
 
-    if (mismatchedNoGhuRow) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.qtyMismatchLoadUnload', 'Total quantity and selected quantity must be equal to load or unload.')
-      );
-      return false;
+      if (mismatchedNoGhuRow) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.qtyMismatchLoadUnload', 'Total quantity and selected quantity must be equal to load or unload.')
+        );
+        return false;
+      }
     }
 
     const missingGhuRow = rowsToSubmit.find((itemForm) => {
