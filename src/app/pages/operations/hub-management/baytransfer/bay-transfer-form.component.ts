@@ -14,14 +14,14 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { forkJoin, Observable } from 'rxjs';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { RadioButtonModule } from 'primeng/radiobutton';
 import { TooltipModule } from 'primeng/tooltip';
 import { DividerModule } from 'primeng/divider';
-import { DatePickerModule } from 'primeng/datepicker';
+import { CheckboxModule } from 'primeng/checkbox';
 
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { LazyMultiselectDropdownComponent } from '@/shared/lazy-multiselect-dropdown/lazy-multiselect-dropdown.component';
@@ -33,48 +33,20 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { HubManagementService } from '../hub.service';
 import {
-  BRANCH_ENDPOINTS,
-  LOCATION_ENDPOINTS,
   BAY_MASTER_ENDPOINT,
-  QUICK_CODE_ENDPOINTS,
-  USER_ENDPOINTS,
-  HUB_INVENTORY_ENDPOINTS,
-  GHU_ENDPOINTS,
+  GN,
 } from '@/apiEndPoint';
 
-export interface StagedCargoItem {
+export interface TransferGhuItem {
   id: string;
-  ghuCode: string;
-  consignmentNo: string;
-  article: string;
+  cnId: string;
+  gcNumber: string;
+  ghuName: string;
+  ghuDescription: string;
   quantity: number;
-  uom: string;
   weight: number;
-  volume: number;
-  isColdChain: boolean;
-  isHazmat: boolean;
-  isFragile: boolean;
-  requiredTempMin?: number;
-  requiredTempMax?: number;
-  hazardClass?: string;
-  status: string;
-  selected?: boolean;
-}
-
-export interface BaySummary {
-  id: string;
-  bayCode: string;
-  locationName: string;
-  branchId: string;
-  bayType?: string;
-  dockDoor?: string;
-  restrictions?: string;
-  tempRange?: string;
-  status?: string;
-  isTemperatureControlled?: boolean;
-  isHazmatAllowed?: boolean;
-  occupancyCount?: number;
-  occupancyWeight?: number;
+  goodsValue: number;
+  selected: boolean;
 }
 
 @Component({
@@ -87,10 +59,9 @@ export interface BaySummary {
     ConfirmDialogModule,
     ButtonModule,
     InputTextModule,
-    RadioButtonModule,
     TooltipModule,
     DividerModule,
-    DatePickerModule,
+    CheckboxModule,
     LazyDropdownComponent,
     LazyMultiselectDropdownComponent,
     SortableFilterTableComponent,
@@ -112,7 +83,7 @@ export class BayTransferFormComponent implements OnInit {
 
   readonly t = this.translationService.translate.bind(this.translationService);
 
-  // Form
+  // Form (only toBayId and remarks in basic info header)
   bayTransferForm!: FormGroup;
 
   isReadOnly = false;
@@ -120,205 +91,129 @@ export class BayTransferFormComponent implements OnInit {
   isSubmitting = false;
   isSavingDraft = false;
   isLoadingDetail = false;
-  isLoadingCargo = false;
   transferId: string | null = null;
   returnUrl = '/operations/hub-management/bay-transfer';
 
-  // Selection Mode: 'CN' vs 'GHU'
-  selectByType: 'CN' | 'GHU' = 'CN';
+  // Consignments (CN/GC) Multi-Select State
   selectedCnValues: string[] = [];
   selectedCnOptions: any[] = [];
-  selectedGhuValues: string[] = [];
-  selectedGhuOptions: any[] = [];
 
-  // Transfer Items (Items added to the transfer list)
-  transferCargoItems: StagedCargoItem[] = [];
+  // GHU Items from selected CNs
+  transferGhuList: TransferGhuItem[] = [];
 
-  // Available staged items loaded for the chosen Source Bay
-  stagedCargoItems: StagedCargoItem[] = [];
-
-  // Dropdown selected options
-  selectedHubOption: any = null;
-  selectedReasonOption: any = null;
-  selectedOperatorOption: any = null;
-  selectedSourceBayOption: any = null;
+  // Destination Bay selection
   selectedDestBayOption: any = null;
-
-  // Bay Summaries
-  sourceBayDetails: BaySummary | null = null;
-  destBayDetails: BaySummary | null = null;
 
   // API Endpoints
   readonly endpoints = {
-    hub: LOCATION_ENDPOINTS.GET_ALL,
     bay: BAY_MASTER_ENDPOINT.GET_ALL,
-    quickCode: QUICK_CODE_ENDPOINTS.GET_ALL,
-    user: USER_ENDPOINTS.GET_ALL,
-    hubInventory: HUB_INVENTORY_ENDPOINTS.GET_ALL,
-    ghu: GHU_ENDPOINTS.GET_ALL,
+    gc: GN.GET_ALL, // 'gc/search-gc'
   };
 
   // Payloads
-  readonly hubPayload = {
+  readonly destinationBayPayload = {
     sortOrder: 'asc',
-    sortBy: 'branchName',
-    select: { nameCode: true, id: true },
-    page: 1,
-    limit: 10,
+    sortBy: 'bayCode',
+    limit: 100,
   };
 
-  readonly transferReasonPayload = {
+  readonly cnSearchPayload = {
     page: 1,
     limit: 50,
-    filters: { group: 'TRANSFER_REASON' },
+    select: {
+      gcNumber: true,
+      id: true,
+      shipmentDetails: {
+        select: {
+          id: true,
+          ghuName: true,
+          ghuDescription: true,
+          quantity: true,
+          goodsValue: true,
+          weight: true,
+        },
+      },
+    },
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
+    filters: {},
   };
 
-  readonly userPayload = {
-    sortOrder: 'asc',
-    sortBy: 'fullName',
-    limit: 50,
-  };
-
-  get sourceBayPayload(): any {
-    const hubId = this.bayTransferForm?.get('hubId')?.value;
-    return {
-      sortOrder: 'asc',
-      sortBy: 'bayCode',
-      limit: 100,
-      filters: { ...(hubId ? { branchId: hubId } : {}) },
-    };
-  }
-
-  get destinationBayPayload(): any {
-    const hubId = this.bayTransferForm?.get('hubId')?.value;
-    return {
-      sortOrder: 'asc',
-      sortBy: 'bayCode',
-      limit: 100,
-      filters: {
-        ...(hubId ? { branchId: hubId } : {}),
-      },
-    };
-  }
-
-  get cnMultiselectPayload(): any {
-    const hubId = this.bayTransferForm?.get('hubId')?.value;
-    const sourceBayId = this.bayTransferForm?.get('sourceBayId')?.value;
-    return {
-      page: 1,
-      limit: 50,
-      sortOrder: 'asc',
-      sortBy: 'consignmentNo',
-      filters: {
-        ...(hubId ? { branchId: hubId } : {}),
-        ...(sourceBayId ? { bayId: sourceBayId } : {}),
-      },
-    };
-  }
-
-  get ghuMultiselectPayload(): any {
-    const hubId = this.bayTransferForm?.get('hubId')?.value;
-    const sourceBayId = this.bayTransferForm?.get('sourceBayId')?.value;
-    return {
-      page: 1,
-      limit: 50,
-      sortOrder: 'asc',
-      sortBy: 'code',
-      filters: {
-        ...(hubId ? { branchId: hubId } : {}),
-        ...(sourceBayId ? { bayId: sourceBayId } : {}),
-      },
-    };
-  }
-
-  // Predefined reason fallback
-  readonly predefinedReasons = [
-    { id: '1', codeValue: 'Staging to Outbound Loading' },
-    { id: '2', codeValue: 'Cross-Dock Dispatch' },
-    { id: '3', codeValue: 'Temperature / Cold-Chain Realignment' },
-    { id: '4', codeValue: 'Bay Maintenance / Repair' },
-    { id: '5', codeValue: 'Floor Congestion Relief' },
-    { id: '6', codeValue: 'Damaged Bay Relocation' },
-  ];
-
-  // Transfer Table Columns
+  // Table Columns
   readonly transferColumns: SortableFilterColumn[] = [
     {
-      key: 'ghuCode',
-      header: this.t('label.ghuCode', 'GHU Code'),
+      key: 'selected',
+      header: '',
+      width: '50px',
+      type: 'checkbox',
+      showHeaderCheckbox: true,
+      align: 'center',
+    },
+    {
+      key: 'gcNumber',
+      header: this.t('label.consignmentNo', 'Consignment / CN#'),
       sortable: true,
       filterable: true,
       width: '160px',
     },
     {
-      key: 'consignmentNo',
-      header: this.t('label.consignmentNo', 'Consignment / GR#'),
+      key: 'ghuName',
+      header: this.t('label.ghuName', 'GHU Name / Code'),
       sortable: true,
       filterable: true,
-      width: '160px',
+      width: '200px',
     },
     {
-      key: 'article',
-      header: this.t('label.articleDescription', 'Article / Item'),
+      key: 'ghuDescription',
+      header: this.t('label.description', 'Description'),
       sortable: true,
       filterable: true,
     },
     {
       key: 'quantity',
-      header: this.t('label.quantity', 'Qty / UoM'),
+      header: this.t('label.quantity', 'Quantity'),
       sortable: true,
-      width: '120px',
-      getValue: (row: StagedCargoItem) => `${row.quantity} ${row.uom || ''}`,
+      width: '100px',
+      align: 'right',
+      getValue: (row: TransferGhuItem) => String(row.quantity ?? 1),
     },
     {
       key: 'weight',
-      header: this.t('label.weight', 'Weight (kg)'),
+      header: this.t('label.weightKg', 'Weight (kg)'),
       sortable: true,
       width: '120px',
-      getValue: (row: StagedCargoItem) => `${row.weight} kg`,
+      align: 'right',
+      getValue: (row: TransferGhuItem) => `${row.weight ?? 0} kg`,
     },
     {
-      key: 'volume',
-      header: this.t('label.volume', 'Volume (CFT)'),
+      key: 'goodsValue',
+      header: this.t('label.goodsValue', 'Goods Value'),
       sortable: true,
       width: '120px',
-      getValue: (row: StagedCargoItem) => `${row.volume} CFT`,
+      align: 'right',
+      getValue: (row: TransferGhuItem) => `₹${row.goodsValue ?? 0}`,
     },
     {
-      key: 'tags',
-      header: this.t('label.specialHandling', 'Special Handling'),
-      width: '170px',
+      key: 'status',
+      header: this.t('label.status', 'Status'),
+      width: '110px',
+      align: 'center',
     },
     {
       key: 'actions',
       header: this.t('label.action', 'Action'),
-      width: '80px',
+      width: '70px',
+      align: 'center',
     },
   ];
 
   // Response Transforms
-  branchResponseTransform = (res: any) => {
+  bayResponseTransform = (res: any) => {
     const list = res?.data?.data || res?.data || res || [];
     const arr = Array.isArray(list) ? list : typeof list === 'object' ? [list] : [];
-    return arr.map((b: any) => ({
-      ...b,
-      id: b.id || b._id,
-      nameCode: b.nameCode || b.branchName || b.name || b.id,
-    }));
-  };
-
-  userResponseTransform = (res: any) => {
-    const list = res?.data?.data || res?.data || [];
-    return list.map((u: any) => ({
-      ...u,
-      fullName: u.fullName || `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.username || u.id,
-    }));
-  };
-
-  bayResponseTransform = (res: any) => {
-    const list = res?.data?.data || res?.data || [];
-    return list.map((bay: any) => ({
+    return arr.map((bay: any) => ({
       ...bay,
+      id: bay.id || bay._id,
       bayCode: bay.bayCode || bay.name || bay.locationName || bay.id,
     }));
   };
@@ -326,53 +221,29 @@ export class BayTransferFormComponent implements OnInit {
   cnResponseTransform = (res: any): any[] => {
     const data = res?.data?.data ?? res?.data ?? res ?? [];
     const list = Array.isArray(data) ? data : data && typeof data === 'object' ? [data] : [];
-    if (list.length > 0) {
-      return list.map((item: any, idx: number) => ({
-        id: item.id || `cn-${idx}`,
-        consignmentNo: item.consignmentNo || item.cnNumber || item.docNumber || item.bookingNo || `CN-${1000 + idx}`,
-        ghuCode: item.ghuCode || item.ghuNumber || item.palletCode || `GHU-${100 + idx}`,
-        article: item.article || item.articleDescription || item.itemDescription || 'Standard Cargo',
-        quantity: Number(item.quantity || item.pieces || item.qty || 1),
-        uom: item.uom || 'Cartons',
-        weight: Number(item.weight || item.actualWeight || 25),
-        volume: Number(item.volume || item.cft || 2.5),
-        isColdChain: Boolean(item.isColdChain || item.temperatureControlled),
-        isHazmat: Boolean(item.isHazmat || item.hazmat),
-        isFragile: Boolean(item.isFragile || item.fragile),
-        status: item.status || 'Staged',
-      }));
-    }
-    return this.stagedCargoItems.map((item) => ({
-      ...item,
+    return list.map((item: any) => ({
       id: item.id,
-      consignmentNo: item.consignmentNo,
+      gcNumber: item.gcNumber || item.cnNumber || item.docNumber || item.id,
+      shipmentDetails: Array.isArray(item.shipmentDetails)
+        ? item.shipmentDetails.map((s: any, idx: number) => ({
+            id: s.id || `${item.id}-ghu-${idx}`,
+            ghuName: s.ghuName || 'GHU',
+            ghuDescription: s.ghuDescription || '',
+            quantity: Number(s.quantity ?? 1),
+            goodsValue: Number(s.goodsValue ?? 0),
+            weight: Number(s.weight ?? 0),
+          }))
+        : [],
     }));
   };
 
-  ghuResponseTransform = (res: any): any[] => {
-    const data = res?.data?.data ?? res?.data ?? res ?? [];
-    const list = Array.isArray(data) ? data : data && typeof data === 'object' ? [data] : [];
-    if (list.length > 0) {
-      return list.map((item: any, idx: number) => ({
-        id: item.id || `ghu-${idx}`,
-        code: item.code || item.ghuCode || item.name || `GHU-${100 + idx}`,
-        consignmentNo: item.consignmentNo || item.cnNumber || `CN-${2000 + idx}`,
-        article: item.article || item.articleDescription || 'General Cargo',
-        quantity: Number(item.quantity || item.qty || 1),
-        uom: item.uom || 'Units',
-        weight: Number(item.weight || 50),
-        volume: Number(item.volume || 5),
-        isColdChain: Boolean(item.isColdChain || item.tempControlled),
-        isHazmat: Boolean(item.isHazmat),
-        isFragile: Boolean(item.isFragile),
-        status: item.status || 'Staged',
-      }));
-    }
-    return this.stagedCargoItems.map((item) => ({
-      ...item,
-      id: item.id,
-      code: item.ghuCode,
-    }));
+  customCnSearchFilter = (searchTerm: string) => {
+    return {
+      gcNumber: {
+        contains: searchTerm,
+        mode: 'insensitive',
+      },
+    };
   };
 
   private readonly navigationInfo: any;
@@ -391,39 +262,10 @@ export class BayTransferFormComponent implements OnInit {
   }
 
   private buildForm(): void {
-    const now = new Date();
-
     this.bayTransferForm = this.fb.group({
-      transferId: [{ value: '', disabled: true }],
-      hubId: [null, [Validators.required]],
-      sourceBayId: [null, [Validators.required]],
-      destinationBayId: [null, [Validators.required]],
-      transferReason: [null, [Validators.required]],
-      transferDate: [now, [Validators.required]],
-      operatorId: [null, [Validators.required]],
+      toBayId: [null, [Validators.required]],
       remarks: [''],
-      equipmentId: [null],
     });
-
-    // Listen to Source Bay changes
-    this.bayTransferForm.get('sourceBayId')?.valueChanges.subscribe(() => {
-      this.cdr.markForCheck();
-    });
-
-    // Listen to Destination Bay changes
-    this.bayTransferForm.get('destinationBayId')?.valueChanges.subscribe(() => {
-      this.cdr.markForCheck();
-    });
-  }
-
-  private formatDateForInput(d: Date): string {
-    const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
-    const y = d.getFullYear();
-    const m = pad(d.getMonth() + 1);
-    const day = pad(d.getDate());
-    const h = pad(d.getHours());
-    const min = pad(d.getMinutes());
-    return `${y}-${m}-${day}T${h}:${min}`;
   }
 
   private hydrateFromNavigation(): void {
@@ -434,7 +276,15 @@ export class BayTransferFormComponent implements OnInit {
 
     this.isReadOnly = !!info['viewOnly'] || queryParamMode === 'view';
     this.isEditMode = queryParamMode === 'edit';
-    this.returnUrl = info['returnUrl'] || this.returnUrl;
+    const incomingReturnUrl = info['returnUrl'] || window.history.state?.info?.returnUrl;
+    if (
+      typeof incomingReturnUrl === 'string' &&
+      incomingReturnUrl.startsWith('/operations/hub-management/bay-transfer')
+    ) {
+      this.returnUrl = incomingReturnUrl;
+    } else {
+      this.returnUrl = '/operations/hub-management/bay-transfer';
+    }
     this.transferId = initialValue?.id || queryParamId || null;
 
     if (this.transferId) {
@@ -473,45 +323,40 @@ export class BayTransferFormComponent implements OnInit {
     if (!data) return;
 
     this.bayTransferForm.patchValue({
-      transferId: data.transferId || data.transferNo || `BT-${data.id?.slice(0, 8)}`,
-      hubId: data.branchId || data.hubId,
-      sourceBayId: data.sourceBayId || data.fromBayId,
-      destinationBayId: data.destinationBayId || data.toBayId,
-      transferReason: data.transferReason || data.reason,
-      transferDate: data.transferDate ? new Date(data.transferDate) : this.bayTransferForm.get('transferDate')?.value,
-      operatorId: data.operatorId || data.userId,
+      toBayId: data.toBayId || data.destinationBayId,
       remarks: data.remarks || '',
-      equipmentId: data.equipmentId || null,
     });
 
-    if (data.sourceBay) {
-      this.selectedSourceBayOption = data.sourceBay;
-      this.sourceBayDetails = this.parseBayRecord(data.sourceBay);
-    }
-    if (data.destinationBay) {
-      this.selectedDestBayOption = data.destinationBay;
-      this.destBayDetails = this.parseBayRecord(data.destinationBay);
+    if (data.toBay || data.destinationBay) {
+      this.selectedDestBayOption = data.toBay || data.destinationBay;
     }
 
     if (data.items && Array.isArray(data.items)) {
-      this.transferCargoItems = data.items.map((it: any, idx: number) => ({
-        id: it.id || `item-${idx}`,
-        ghuCode: it.ghuCode || it.code || `GHU-${100 + idx}`,
-        consignmentNo: it.consignmentNo || it.cnNumber || `CN-${1000 + idx}`,
-        article: it.article || 'General Cargo',
-        quantity: it.quantity || 1,
-        uom: it.uom || 'Cartons',
-        weight: it.weight || 10,
-        volume: it.volume || 1,
-        isColdChain: Boolean(it.isColdChain),
-        isHazmat: Boolean(it.isHazmat),
-        isFragile: Boolean(it.isFragile),
-        requiredTempMin: it.requiredTempMin,
-        requiredTempMax: it.requiredTempMax,
-        hazardClass: it.hazardClass,
-        status: it.status || 'Transferred',
-        selected: true,
+      this.transferGhuList = data.items.map((it: any, idx: number) => ({
+        id: it.id || it.ghuId || `ghu-${idx}`,
+        cnId: it.cnId || it.consignmentId || '',
+        gcNumber: it.gcNumber || it.consignmentNo || it.cnNumber || '',
+        ghuName: it.ghuName || it.ghuCode || it.code || `GHU-${idx + 1}`,
+        ghuDescription: it.ghuDescription || it.article || '',
+        quantity: Number(it.quantity ?? 1),
+        weight: Number(it.weight ?? 0),
+        goodsValue: Number(it.goodsValue ?? 0),
+        selected: it.selected !== false,
       }));
+
+      // Populate selected CNs from items
+      const uniqueCns = new Map<string, any>();
+      this.transferGhuList.forEach((it) => {
+        const cnKey = it.gcNumber || it.cnId;
+        if (cnKey && !uniqueCns.has(cnKey)) {
+          uniqueCns.set(cnKey, {
+            id: it.cnId || it.gcNumber,
+            gcNumber: it.gcNumber || it.cnId,
+          });
+        }
+      });
+      this.selectedCnOptions = Array.from(uniqueCns.values());
+      this.selectedCnValues = this.selectedCnOptions.map((c) => c.id);
     }
 
     if (this.isReadOnly) {
@@ -519,453 +364,159 @@ export class BayTransferFormComponent implements OnInit {
     }
   }
 
-  // -------------------------------------------------------------
-  // Dropdown Selection Handlers
-  // -------------------------------------------------------------
-  onHubSelect(hub: any): void {
-    this.selectedHubOption = hub;
-    this.bayTransferForm.patchValue({
-      sourceBayId: null,
-      destinationBayId: null,
-    });
-    this.selectedSourceBayOption = null;
-    this.selectedDestBayOption = null;
-    this.sourceBayDetails = null;
-    this.destBayDetails = null;
-    this.stagedCargoItems = [];
-    this.transferCargoItems = [];
-    this.cdr.markForCheck();
-  }
-
-  onReasonSelect(reason: any): void {
-    this.selectedReasonOption = reason;
-  }
-
-  onOperatorSelect(op: any): void {
-    this.selectedOperatorOption = op;
-  }
-
-  onSourceBaySelect(bay: any): void {
-    this.selectedSourceBayOption = bay;
-    this.sourceBayDetails = this.parseBayRecord(bay);
-
-    const sourceBayId = bay?.id || bay?.bayCode;
-    const hubId = this.bayTransferForm.get('hubId')?.value;
-
-    this.selectedCnValues = [];
-    this.selectedCnOptions = [];
-    this.selectedGhuValues = [];
-    this.selectedGhuOptions = [];
-    this.transferCargoItems = [];
-
-    if (sourceBayId && hubId) {
-      this.loadStagedCargo(sourceBayId, hubId);
-    } else {
-      this.stagedCargoItems = [];
-    }
-    this.cdr.markForCheck();
-  }
-
+  // Dropdown Selection Handler
   onDestBaySelect(bay: any): void {
     this.selectedDestBayOption = bay;
-    this.destBayDetails = this.parseBayRecord(bay);
     this.cdr.markForCheck();
   }
 
   // -------------------------------------------------------------
-  // Staged Cargo Loader & Parsing
+  // CN & GHU Multi-Selection Logic
   // -------------------------------------------------------------
-  private loadStagedCargo(sourceBayId: string, hubId: string): void {
-    this.isLoadingCargo = true;
-    this.hubService.geteligibleCnList({ filters: { bayId: sourceBayId, branchId: hubId } }).subscribe({
-      next: (res: any) => {
-        this.isLoadingCargo = false;
-        const mapped = this.mapInventoryToCargoItems(res);
-        if (mapped.length > 0) {
-          this.stagedCargoItems = mapped;
-        } else {
-          this.stagedCargoItems = this.getSampleStagedItems(sourceBayId);
-        }
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.isLoadingCargo = false;
-        this.stagedCargoItems = this.getSampleStagedItems(sourceBayId);
-        this.cdr.markForCheck();
-      },
-    });
-  }
-
-  private mapInventoryToCargoItems(res: any): StagedCargoItem[] {
-    const data = res?.data?.data ?? res?.data ?? res ?? [];
-    const list = Array.isArray(data) ? data : data && typeof data === 'object' ? [data] : [];
-    if (!list.length) return [];
-
-    return list.map((item: any, idx: number) => ({
-      id: item.id || `item-${idx}`,
-      ghuCode: item.ghuCode || item.palletCode || item.code || `PLT-${7000 + idx}`,
-      consignmentNo: item.docNumber || item.cnNumber || item.cnNo || `CN-${20261100 + idx}`,
-      article: item.article || item.articleName || item.itemName || 'Industrial Cargo',
-      quantity: Number(item.quantity || item.pieces || item.qty || 1),
-      uom: item.uom || 'Cartons',
-      weight: Number(item.weight || item.grossWeight || 25),
-      volume: Number(item.volume || item.cft || 2.5),
-      isColdChain: Boolean(item.isColdChain || item.tempControlRequired),
-      isHazmat: Boolean(item.isHazmat || item.hazmat),
-      isFragile: Boolean(item.isFragile || item.fragile),
-      requiredTempMin: item.requiredTempMin != null ? Number(item.requiredTempMin) : undefined,
-      requiredTempMax: item.requiredTempMax != null ? Number(item.requiredTempMax) : undefined,
-      hazardClass: item.hazardClass || undefined,
-      status: item.status || 'Staged',
-      selected: false,
-    }));
-  }
-
-  private getSampleStagedItems(sourceBayId: string): StagedCargoItem[] {
-    return [
-      {
-        id: 'staged-1',
-        ghuCode: 'PLT-9042',
-        consignmentNo: 'CN-882194',
-        article: 'Vaccines & Biologics (Cold Chain)',
-        quantity: 12,
-        uom: 'Crates',
-        weight: 180,
-        volume: 6.2,
-        isColdChain: true,
-        isHazmat: false,
-        isFragile: true,
-        requiredTempMin: -4,
-        requiredTempMax: 2,
-        status: 'Staged',
-        selected: false,
-      },
-      {
-        id: 'staged-2',
-        ghuCode: 'PLT-9045',
-        consignmentNo: 'CN-882205',
-        article: 'Solvent Cleaning Drums (Hazmat Class 3)',
-        quantity: 4,
-        uom: 'Drums',
-        weight: 420,
-        volume: 14.0,
-        isColdChain: false,
-        isHazmat: true,
-        isFragile: false,
-        hazardClass: 'Class 3 Flammable',
-        status: 'Staged',
-        selected: false,
-      },
-      {
-        id: 'staged-3',
-        ghuCode: 'CAG-3011',
-        consignmentNo: 'CN-882219',
-        article: 'Precision Electronic Sensors',
-        quantity: 35,
-        uom: 'Boxes',
-        weight: 87.5,
-        volume: 3.8,
-        isColdChain: false,
-        isHazmat: false,
-        isFragile: true,
-        status: 'Staged',
-        selected: false,
-      },
-      {
-        id: 'staged-4',
-        ghuCode: 'BIN-1088',
-        consignmentNo: 'CN-882230',
-        article: 'Automotive Fasteners & Bolts',
-        quantity: 80,
-        uom: 'Cartons',
-        weight: 250,
-        volume: 5.5,
-        isColdChain: false,
-        isHazmat: false,
-        isFragile: false,
-        status: 'Staged',
-        selected: false,
-      },
-    ];
-  }
-
-  private parseBayRecord(bay: any): BaySummary {
-    if (!bay) {
-      return {
-        id: '',
-        bayCode: '',
-        locationName: '',
-        branchId: '',
-      };
-    }
-
-    const typeVal =
-      bay.bayType?.codeValue ||
-      bay.type?.codeValue ||
-      bay.bayType ||
-      bay.type ||
-      '';
-    const dockVal =
-      bay.dockMaster?.dockCode ||
-      bay.dockCode ||
-      bay.assignedDock ||
-      bay.dockDoor ||
-      'Dock 1';
-    const restrictionVal =
-      bay.restrictions?.codeValue ||
-      bay.restrictions ||
-      (bay.isHazmatAllowed
-        ? 'Hazmat Allowed'
-        : bay.isTemperatureControlled
-        ? 'Temperature Controlled'
-        : 'Standard');
-    const tempRangeVal =
-      bay.tempRange ||
-      (bay.isTemperatureControlled ? '-5°C to 5°C' : 'Ambient');
-    const statusVal =
-      bay.status?.codeValue ||
-      bay.status ||
-      (bay.isBlocked ? 'Blocked' : 'Active');
-
-    const isTemp = Boolean(
-      bay.isTemperatureControlled ||
-        restrictionVal.toLowerCase().includes('temp') ||
-        typeVal.toLowerCase().includes('cold') ||
-        typeVal.toLowerCase().includes('temp')
-    );
-
-    const isHaz = Boolean(
-      restrictionVal.toLowerCase().includes('haz') ||
-        restrictionVal.toLowerCase().includes('allow') ||
-        typeVal.toLowerCase().includes('haz')
-    );
-
-    return {
-      id: bay.id || '',
-      bayCode: bay.bayCode || bay.locationName || bay.name || `BAY-${bay.id?.slice(0, 6)}`,
-      locationName: bay.locationName || bay.bayCode || '',
-      branchId: bay.branchId || bay.hubId || '',
-      bayType: typeVal || 'Standard Floor Bay',
-      dockDoor: dockVal,
-      restrictions: restrictionVal || 'Standard Goods',
-      tempRange: tempRangeVal || 'Ambient (15°C to 25°C)',
-      status: statusVal,
-      isTemperatureControlled: isTemp,
-      isHazmatAllowed: isHaz,
-      occupancyCount: bay.occupancyCount || 4,
-      occupancyWeight: bay.occupancyWeight || 937.5,
-    };
-  }
-
-  // -------------------------------------------------------------
-  // Items Selection Management (Select by CN vs GHU, Add, Remove)
-  // -------------------------------------------------------------
-  onSelectByTypeChange(type: 'CN' | 'GHU'): void {
-    this.selectByType = type;
-    this.selectedCnValues = [];
-    this.selectedCnOptions = [];
-    this.selectedGhuValues = [];
-    this.selectedGhuOptions = [];
-    this.cdr.markForCheck();
-  }
-
-  onCnOptionSelect(options: any[]): void {
+  onCnOptionsSelected(options: any[]): void {
     this.selectedCnOptions = options || [];
-    this.cdr.markForCheck();
+    this.syncGhuItemsFromSelectedCns();
   }
 
-  onGhuOptionSelect(options: any[]): void {
-    this.selectedGhuOptions = options || [];
-    this.cdr.markForCheck();
-  }
-
-  addSelectedItemsToTable(): void {
-    if (this.isReadOnly) return;
-    const newItems: StagedCargoItem[] = [];
-
-    if (this.selectByType === 'CN') {
-      const selectedCodes = new Set(this.selectedCnValues.map((v) => (v || '').toLowerCase()));
-      // 1. From staged cargo items
-      this.stagedCargoItems.forEach((staged) => {
-        if (selectedCodes.has((staged.consignmentNo || '').toLowerCase())) {
-          newItems.push({ ...staged });
-        }
-      });
-      // 2. From selected options
-      this.selectedCnOptions.forEach((opt: any) => {
-        const cn = opt.consignmentNo || opt.code || opt.id;
-        if (cn && selectedCodes.has(cn.toLowerCase())) {
-          const alreadyFound = newItems.some(
-            (it) => (it.consignmentNo || '').toLowerCase() === cn.toLowerCase()
-          );
-          if (!alreadyFound) {
-            newItems.push({
-              id: opt.id || `cn-${cn}`,
-              ghuCode: opt.ghuCode || `GHU-${cn.slice(-4)}`,
-              consignmentNo: cn,
-              article: opt.article || 'Standard Cargo',
-              quantity: Number(opt.quantity || 1),
-              uom: opt.uom || 'Cartons',
-              weight: Number(opt.weight || 25),
-              volume: Number(opt.volume || 2.5),
-              isColdChain: Boolean(opt.isColdChain),
-              isHazmat: Boolean(opt.isHazmat),
-              isFragile: Boolean(opt.isFragile),
-              status: 'Staged',
-            });
-          }
-        }
-      });
-    } else {
-      // GHU
-      const selectedCodes = new Set(this.selectedGhuValues.map((v) => (v || '').toLowerCase()));
-      this.stagedCargoItems.forEach((staged) => {
-        if (selectedCodes.has((staged.ghuCode || '').toLowerCase())) {
-          newItems.push({ ...staged });
-        }
-      });
-      this.selectedGhuOptions.forEach((opt: any) => {
-        const code = opt.code || opt.ghuCode || opt.id;
-        if (code && selectedCodes.has(code.toLowerCase())) {
-          const alreadyFound = newItems.some(
-            (it) => (it.ghuCode || '').toLowerCase() === code.toLowerCase()
-          );
-          if (!alreadyFound) {
-            newItems.push({
-              id: opt.id || `ghu-${code}`,
-              ghuCode: code,
-              consignmentNo: opt.consignmentNo || `CN-${code.slice(-4)}`,
-              article: opt.article || 'General Cargo',
-              quantity: Number(opt.quantity || 1),
-              uom: opt.uom || 'Units',
-              weight: Number(opt.weight || 50),
-              volume: Number(opt.volume || 5),
-              isColdChain: Boolean(opt.isColdChain),
-              isHazmat: Boolean(opt.isHazmat),
-              isFragile: Boolean(opt.isFragile),
-              status: 'Staged',
-            });
-          }
-        }
-      });
+  onCnValueChange(values: any[]): void {
+    this.selectedCnValues = values || [];
+    if (!this.selectedCnValues.length) {
+      this.transferGhuList = [];
+      this.cdr.markForCheck();
     }
+  }
 
-    let addedCount = 0;
-    newItems.forEach((item) => {
-      const exists = this.transferCargoItems.some(
-        (existing) =>
-          existing.id === item.id ||
-          (existing.ghuCode && item.ghuCode && existing.ghuCode.toLowerCase() === item.ghuCode.toLowerCase()) ||
-          (existing.consignmentNo && item.consignmentNo && existing.consignmentNo.toLowerCase() === item.consignmentNo.toLowerCase())
-      );
-      if (!exists) {
-        this.transferCargoItems.push({ ...item, selected: true });
-        addedCount++;
-      }
+  syncGhuItemsFromSelectedCns(): void {
+    const existingMap = new Map<string, TransferGhuItem>();
+    this.transferGhuList.forEach((it) => {
+      existingMap.set(it.id, it);
     });
 
-    if (addedCount > 0) {
-      this.utilityService.showSuccess(
-        this.t('info.itemsAddedSuccess', '{count} item(s) added to transfer list.', { count: addedCount })
-      );
-    } else {
-      this.utilityService.showWarn(
-        this.t('errorMessages.itemsAlreadyAdded', 'Selected item(s) are already in the transfer table.')
-      );
-    }
+    const newGhuList: TransferGhuItem[] = [];
 
-    // Reset dropdown selection
-    this.selectedCnValues = [];
-    this.selectedCnOptions = [];
-    this.selectedGhuValues = [];
-    this.selectedGhuOptions = [];
-    this.cdr.markForCheck();
-  }
+    this.selectedCnOptions.forEach((cn: any) => {
+      const cnId = cn.id;
+      const gcNumber = cn.gcNumber || cn.cnNumber || cn.docNumber || cnId;
+      const shipmentDetails = Array.isArray(cn.shipmentDetails) ? cn.shipmentDetails : [];
 
-  addAllStagedItemsToTable(): void {
-    if (this.isReadOnly) return;
-    if (!this.stagedCargoItems.length) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.noStagedItemsAvailable', 'No staged items available at this bay.')
-      );
-      return;
-    }
-    let addedCount = 0;
-    this.stagedCargoItems.forEach((item) => {
-      const exists = this.transferCargoItems.some(
-        (existing) =>
-          existing.id === item.id ||
-          (existing.ghuCode && item.ghuCode && existing.ghuCode.toLowerCase() === item.ghuCode.toLowerCase())
-      );
-      if (!exists) {
-        this.transferCargoItems.push({ ...item, selected: true });
-        addedCount++;
-      }
+      shipmentDetails.forEach((ghu: any, idx: number) => {
+        const ghuId = ghu.id || `${cnId}-ghu-${idx}`;
+        const existing = existingMap.get(ghuId);
+
+        if (existing) {
+          newGhuList.push({
+            ...existing,
+            cnId,
+            gcNumber,
+          });
+        } else {
+          newGhuList.push({
+            id: ghuId,
+            cnId,
+            gcNumber,
+            ghuName: ghu.ghuName || `GHU-${idx + 1}`,
+            ghuDescription: ghu.ghuDescription || '',
+            quantity: Number(ghu.quantity ?? 1),
+            weight: Number(ghu.weight ?? 0),
+            goodsValue: Number(ghu.goodsValue ?? 0),
+            selected: true,
+          });
+        }
+      });
     });
 
-    if (addedCount > 0) {
-      this.utilityService.showSuccess(
-        this.t('info.allStagedItemsAdded', 'All {count} staged item(s) added to transfer.', { count: addedCount })
-      );
-    }
+    this.transferGhuList = newGhuList;
     this.cdr.markForCheck();
   }
 
-  removeTransferItem(index: number): void {
+  toggleSelectAllGhus(selected: boolean): void {
     if (this.isReadOnly) return;
-    this.transferCargoItems.splice(index, 1);
+    this.transferGhuList.forEach((it) => (it.selected = selected));
+    this.cdr.markForCheck();
+  }
+
+  toggleSelectGhusForCn(gcNumber: string, selected: boolean): void {
+    if (this.isReadOnly) return;
+    this.transferGhuList.forEach((it) => {
+      if (it.gcNumber === gcNumber) {
+        it.selected = selected;
+      }
+    });
+    this.cdr.markForCheck();
+  }
+
+  isAllGhusSelectedForCn(gcNumber: string): boolean {
+    const items = this.transferGhuList.filter((it) => it.gcNumber === gcNumber);
+    return items.length > 0 && items.every((it) => it.selected);
+  }
+
+  getSelectedGhuCountForCn(gcNumber: string): number {
+    return this.transferGhuList.filter((it) => it.gcNumber === gcNumber && it.selected).length;
+  }
+
+  getTotalGhuCountForCn(gcNumber: string): number {
+    return this.transferGhuList.filter((it) => it.gcNumber === gcNumber).length;
+  }
+
+  onGhuSelectionChange(): void {
+    this.cdr.markForCheck();
+  }
+
+  removeGhuItem(index: number): void {
+    if (this.isReadOnly) return;
+    this.transferGhuList.splice(index, 1);
     this.cdr.markForCheck();
   }
 
   clearTransferTable(): void {
     if (this.isReadOnly) return;
-    this.transferCargoItems = [];
+    this.transferGhuList = [];
+    this.selectedCnValues = [];
+    this.selectedCnOptions = [];
     this.cdr.markForCheck();
   }
 
-  get selectedCargoItems(): StagedCargoItem[] {
-    return this.transferCargoItems;
+  get isAllGhusSelected(): boolean {
+    return (
+      this.transferGhuList.length > 0 &&
+      this.transferGhuList.every((it) => it.selected)
+    );
+  }
+
+  get selectedGhuItems(): TransferGhuItem[] {
+    return this.transferGhuList.filter((item) => item.selected);
   }
 
   get totalSelectedWeight(): number {
-    return this.transferCargoItems.reduce(
+    return this.selectedGhuItems.reduce(
       (sum, item) => sum + (Number(item.weight) || 0),
       0
     );
   }
 
-  get totalSelectedVolume(): number {
-    return this.transferCargoItems.reduce(
-      (sum, item) => sum + (Number(item.volume) || 0),
+  get totalSelectedQuantity(): number {
+    return this.selectedGhuItems.reduce(
+      (sum, item) => sum + (Number(item.quantity) || 0),
       0
     );
   }
 
-  // -------------------------------------------------------------
-  // Guardrails & Safeguard Validations
-  // -------------------------------------------------------------
-  get isSameBay(): boolean {
-    const src = this.bayTransferForm?.get('sourceBayId')?.value;
-    const dst = this.bayTransferForm?.get('destinationBayId')?.value;
-    return Boolean(src && dst && src === dst);
+  get totalSelectedGoodsValue(): number {
+    return this.selectedGhuItems.reduce(
+      (sum, item) => sum + (Number(item.goodsValue) || 0),
+      0
+    );
   }
 
-  get isDestinationBlocked(): boolean {
-    if (!this.destBayDetails) return false;
-    const status = (this.destBayDetails.status || '').toLowerCase();
-    return status === 'blocked' || status === 'inactive' || status === 'maintenance';
-  }
-
-  get hasColdChainConflict(): boolean {
-    if (!this.destBayDetails) return false;
-    const hasColdCargo = this.transferCargoItems.some((item) => item.isColdChain);
-    return hasColdCargo && !this.destBayDetails.isTemperatureControlled;
-  }
-
-  get hasHazmatConflict(): boolean {
-    if (!this.destBayDetails) return false;
-    const hasHazmatCargo = this.transferCargoItems.some((item) => item.isHazmat);
-    return hasHazmatCargo && !this.destBayDetails.isHazmatAllowed;
+  extractGhuCode(item: TransferGhuItem): string {
+    if (item.ghuName) {
+      const match = item.ghuName.match(/\(([^)]+)\)/);
+      if (match && match[1]) {
+        return match[1].trim();
+      }
+      return item.ghuName.trim();
+    }
+    return item.id;
   }
 
   // -------------------------------------------------------------
@@ -977,26 +528,6 @@ export class BayTransferFormComponent implements OnInit {
         this.t('errorMessages.fillRequiredFields', 'Please fill all required fields.')
       );
       this.bayTransferForm.markAllAsTouched();
-      return;
-    }
-
-    if (this.isSameBay) {
-      this.utilityService.showError(
-        this.t(
-          'errorMessages.sourceAndDestCannotBeSame',
-          'Source Bay and Destination Bay cannot be identical within the same hub.'
-        )
-      );
-      return;
-    }
-
-    if (this.isDestinationBlocked) {
-      this.utilityService.showError(
-        this.t(
-          'errorMessages.destinationBayBlocked',
-          'Destination bay is currently blocked or inactive. Please choose an active bay.'
-        )
-      );
       return;
     }
 
@@ -1012,67 +543,26 @@ export class BayTransferFormComponent implements OnInit {
       return;
     }
 
-    if (this.isSameBay) {
-      this.utilityService.showError(
-        this.t(
-          'errorMessages.sourceAndDestCannotBeSame',
-          'Source Bay and Destination Bay cannot be identical within the same hub.'
-        )
-      );
-      return;
-    }
-
-    if (this.isDestinationBlocked) {
-      this.utilityService.showError(
-        this.t(
-          'errorMessages.destinationBayBlocked',
-          'Destination bay is currently blocked or inactive. Please choose an active bay.'
-        )
-      );
-      return;
-    }
-
-    if (this.transferCargoItems.length === 0) {
+    if (this.selectedGhuItems.length === 0) {
       this.utilityService.showWarn(
         this.t(
-          'errorMessages.atLeastOneCargoItemSelected',
-          'Please select at least one cargo item to transfer.'
-        )
-      );
-      return;
-    }
-
-    if (this.hasColdChainConflict) {
-      this.utilityService.showError(
-        this.t(
-          'errorMessages.coldChainIncompatibility',
-          'Cold-Chain Incompatibility: Destination Bay lacks required temperature control for selected cargo.'
-        )
-      );
-      return;
-    }
-
-    if (this.hasHazmatConflict) {
-      this.utilityService.showError(
-        this.t(
-          'errorMessages.hazmatIncompatibility',
-          'Hazmat Incompatibility: Destination Bay is not certified to handle hazardous materials.'
+          'errorMessages.selectAtLeastOneGhu',
+          'Please select at least one GHU item to transfer.'
         )
       );
       return;
     }
 
     const formValue = this.bayTransferForm.getRawValue();
-    const count = this.transferCargoItems.length;
-    const fromCode = this.sourceBayDetails?.bayCode || 'Source Bay';
-    const toCode = this.destBayDetails?.bayCode || 'Destination Bay';
+    const count = this.selectedGhuItems.length;
+    const destCode = this.selectedDestBayOption?.bayCode || 'Destination Bay';
 
     this.confirmationService.confirm({
       header: this.t('dialogs.confirmBayTransfer', 'Confirm Bay Transfer'),
       message: this.t(
         'dialogs.confirmBayTransferMsg',
-        `Are you sure you want to submit and execute transfer of ${count} item(s) from ${fromCode} to ${toCode}?`,
-        { count, fromBay: fromCode, toBay: toCode }
+        `Are you sure you want to submit and execute transfer of ${count} GHU item(s) to ${destCode}?`,
+        { count, toBay: destCode }
       ),
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: this.t('buttons.submit', 'Submit'),
@@ -1083,10 +573,6 @@ export class BayTransferFormComponent implements OnInit {
     });
   }
 
-  confirmExecuteTransfer(): void {
-    this.onSubmitTransfer();
-  }
-
   private executeTransfer(formValue: any, actionStatus: 'Draft' | 'Submitted'): void {
     if (actionStatus === 'Draft') {
       this.isSavingDraft = true;
@@ -1095,56 +581,39 @@ export class BayTransferFormComponent implements OnInit {
     }
     this.cdr.markForCheck();
 
-    const payload = {
-      ...(this.transferId ? { id: this.transferId, transferId: formValue.transferId } : {}),
-      hubId: formValue.hubId,
-      branchId: formValue.hubId,
-      sourceBayId: formValue.sourceBayId,
-      destinationBayId: formValue.destinationBayId,
-      sourceBayCode: this.sourceBayDetails?.bayCode,
-      destinationBayCode: this.destBayDetails?.bayCode,
-      transferReason: formValue.transferReason,
-      transferDate:
-        formValue.transferDate instanceof Date
-          ? formValue.transferDate.toISOString()
-          : (formValue.transferDate || new Date().toISOString()),
-      operatorId: formValue.operatorId,
-      remarks: formValue.remarks,
-      equipmentId: formValue.equipmentId || null,
-      status: actionStatus,
-      totalItems: this.transferCargoItems.length,
-      totalWeight: this.totalSelectedWeight,
-      totalVolume: this.totalSelectedVolume,
-      items: this.transferCargoItems.map((item) => ({
-        ghuCode: item.ghuCode,
-        consignmentNo: item.consignmentNo,
-        article: item.article,
-        quantity: item.quantity,
-        uom: item.uom,
-        weight: item.weight,
-        volume: item.volume,
-        isColdChain: item.isColdChain,
-        isHazmat: item.isHazmat,
-        isFragile: item.isFragile,
-        requiredTempMin: item.requiredTempMin,
-        requiredTempMax: item.requiredTempMax,
-        hazardClass: item.hazardClass,
-      })),
-      BayMasterDetail: [
-        {
-          bayCode: this.destBayDetails?.bayCode,
-          locationName: this.destBayDetails?.locationName,
-          capacityVolume: this.totalSelectedVolume,
-        },
-      ],
-    };
+    const selectedItems = this.selectedGhuItems;
 
-    const request$ =
-      this.isEditMode && this.transferId
-        ? this.hubService.updateBaytransfer(payload, this.transferId)
-        : this.hubService.addBaytransfer(payload);
+    // Group selected GHUs by Consignment (cnNumber)
+    const ghuByCn = new Map<string, string[]>();
+    selectedItems.forEach((item) => {
+      const cn = item.gcNumber || item.cnId;
+      const ghuCode = this.extractGhuCode(item);
+      if (!ghuByCn.has(cn)) {
+        ghuByCn.set(cn, []);
+      }
+      ghuByCn.get(cn)!.push(ghuCode);
+    });
 
-    request$.subscribe({
+    // Payloads strictly matching the required API structure:
+    // {
+    //   "toBayId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    //   "ghuList": ["GHU001", "GHU002"],
+    //   "cnNumber": "CN-2026-0001",
+    //   "remarks": "Shifted to Staging Bay"
+    // }
+    const payloads = Array.from(ghuByCn.entries()).map(([cnNumber, ghuList]) => ({
+      toBayId: formValue.toBayId,
+      ghuList: ghuList,
+      cnNumber: cnNumber,
+      remarks: formValue.remarks || '',
+    }));
+
+    const requests$: Observable<any> =
+      payloads.length === 1
+        ? this.hubService.bayToBayTransfer(payloads[0])
+        : forkJoin(payloads.map((p) => this.hubService.bayToBayTransfer(p)));
+
+    requests$.subscribe({
       next: () => {
         this.isSavingDraft = false;
         this.isSubmitting = false;
@@ -1153,7 +622,7 @@ export class BayTransferFormComponent implements OnInit {
             ? this.t('info.bayTransferSavedSuccess', 'Bay transfer saved successfully.')
             : this.t('info.bayTransferSuccess', 'Bay Transfer submitted and executed successfully.');
         this.utilityService.showSuccess(msg);
-        this.router.navigate([this.returnUrl]);
+        this.navigateBack();
       },
       error: (err: any) => {
         this.isSavingDraft = false;
@@ -1169,7 +638,17 @@ export class BayTransferFormComponent implements OnInit {
     });
   }
 
+  navigateBack(): void {
+    const targetUrl =
+      this.returnUrl &&
+      typeof this.returnUrl === 'string' &&
+      this.returnUrl.startsWith('/operations/hub-management/bay-transfer')
+        ? this.returnUrl
+        : '/operations/hub-management/bay-transfer';
+    this.router.navigateByUrl(targetUrl);
+  }
+
   onCancel(): void {
-    this.router.navigate([this.returnUrl]);
+    this.navigateBack();
   }
 }
