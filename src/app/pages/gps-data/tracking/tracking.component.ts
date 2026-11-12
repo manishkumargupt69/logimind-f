@@ -47,8 +47,8 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly trackingFacade = inject(TrackingFacade);
   private readonly mapService = inject(TrackingMapService);
   private readonly destroy$ = new Subject<void>();
-  // Fixed item height for CDK virtual scroll — must match rendered card height
-  readonly VEHICLE_CARD_HEIGHT = 320;
+  // Virtual scroll item height matching natural dynamic card height (~285px card + 7px margin)
+  readonly VEHICLE_CARD_HEIGHT = 292;
 
   private hasCenteredOnce = false;
   private mapRefreshTimer: ReturnType<typeof setTimeout> | null = null;
