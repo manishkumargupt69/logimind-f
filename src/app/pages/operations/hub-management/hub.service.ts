@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { of } from 'rxjs';
 import { delay, map } from 'rxjs/operators';
 import { environment } from 'src/environment/environment';
-import { BAY_MASTER_ENDPOINT, BAY_TRANSFER_ENDPOINTS, HUB_FREIGHT_CONSOLIDATE_ENDPOINTS, HUB_INVENTORY_ENDPOINTS, HUB_LOADING_ENDPOINTS, HUB_RECEIPT_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { BAY_MASTER_ENDPOINT, BAY_TO_BAY_TRANSFER, BAY_TRANSFER_ENDPOINTS, HUB_FREIGHT_CONSOLIDATE_ENDPOINTS, HUB_INVENTORY_ENDPOINTS, HUB_LOADING_ENDPOINTS, HUB_RECEIPT_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
 @Injectable({
   providedIn: 'root'
@@ -55,7 +55,7 @@ export class HubManagementService {
 
   // bay transfer
   getBaytransfer(payload: any): Observable<any> {
-    return this.http.post(`${environment.baseUrls.api}${BAY_TRANSFER_ENDPOINTS['GET_ALL']}`, payload);
+    return this.http.post(`${environment.baseUrls.api}${BAY_TO_BAY_TRANSFER['GET_ALL']}`, payload);
   }
 
   deleteBaytransfer(ids: string[]): Observable<{ status: string; data: any }> {
@@ -68,6 +68,13 @@ export class HubManagementService {
     );
   }
 
+  bayToBayTransfer(data: any): Observable<{ status: string; data: any }> {
+    return this.http.post<{ status: string; data: any }>(
+      `${environment.baseUrls.api}${BAY_MASTER_ENDPOINT.BAY_TO_BAY_TRANSFER}`,
+      data
+    );
+  }
+
   addBaytransfer(data: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
       `${environment.baseUrls.api}${BAY_TRANSFER_ENDPOINTS['ADD']}`, data
@@ -76,7 +83,7 @@ export class HubManagementService {
 
   getBaytransferDetail(id: string, payload: any): Observable<{ status: string; data: any }> {
     return this.http.post<{ status: string; data: any }>(
-      `${environment.baseUrls.api}${BAY_TRANSFER_ENDPOINTS['GET_DETAIL']}/${id}`, payload
+      `${environment.baseUrls.api}${BAY_TO_BAY_TRANSFER['GET_DETAIL']}/${id}`, payload
     );
   }
   updateBaytransfer(data: any, id: any): Observable<{ status: string; data: any }> {

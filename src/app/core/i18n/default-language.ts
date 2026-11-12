@@ -948,9 +948,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "driverFleetInformation": "Driver & Fleet Information",
         "paymentInformation": "Payment Information",
         "remarksAndComments": "Remarks & Comments",
-        "executeTransfer": "Execute Bay Transfer"
+        "executeTransfer": "Execute Bay Transfer",
+        "selectAllGhus": "Select All GHUs"
     },
     "placeholder": {
+        "searchSelectCn": "Search and select Consignment(s) (CN / GC)...",
         "searchItems": "Search items by name, code, group...",
         "filterTasks": "Filter / Search tasks...",
         "selectSourceMechanic": "Select Mechanic whose work to transfer",
@@ -1546,7 +1548,6 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noGhusFound": "No GHUs found for this location.",
         "noEquipmentsFound": "No equipment found for this location.",
         "totalDrivers": "Total Drivers",
-        "totalGhus": "Total GHUs",
         "totalEquipments": "Total Equipments",
         "tabView": "Tab View",
         "listView": "List View",
@@ -1586,7 +1587,6 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "pickupAndInward": "Pickup & Inward",
         "linehaulTransit": "Linehaul / Transit",
         "outForDelivery": "Out for Delivery",
-        "totalCns": "Total CNs",
         "inTransit": "In Transit / Active",
         "pendingDue": "Pending / Scheduled",
         "cnsCount": "CNs attached",
@@ -2564,7 +2564,6 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "admin": "Admin",
         "location": "Location",
         "tyres": "Tyres",
-        "weightKg": "Weight (kg)",
         "pieces": "Pieces",
         "skills": "Skills",
         "length": "Length",
@@ -3543,6 +3542,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "coldChain": "Cold Chain",
         "hazmat": "Hazmat",
         "bayTransferSubtitle": "Internal movement of cargo, GHUs, or vehicles between bays within the hub",
+        "selectedGhus": "Selected GHUs",
+        "totalCns": "Total CNs",
+        "totalGhus": "Total GHUs",
+        "filterByCn": "By CN:",
+        "consignmentsSelected": "Consignment(s) selected",
+        "unselected": "Excluded",
+        "weightKg": "Weight (kg)",
         "totalItems": "Total Items",
         "totalBranches": "Total Branches",
         "totalStockQty": "Total Stock Qty",
@@ -4341,7 +4347,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "errorFetchingBayDetails": "Error loading Bay details.",
         "itemNotFoundInBay": "Item not found staged in the selected source bay.",
         "itemsAlreadyAdded": "Selected item(s) are already in the transfer table.",
-        "noStagedItemsAvailable": "No staged items available at this bay."
+        "noStagedItemsAvailable": "No staged items available at this bay.",
+        "selectAtLeastOneGhu": "Please select at least one GHU item to transfer.",
+        "noGhusFoundForSelectedCns": "No GHU shipment details found for the selected Consignment(s)."
     },
     "auth": {
         "verify": "VERIFY NOW",
