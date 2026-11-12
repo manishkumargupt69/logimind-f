@@ -196,11 +196,15 @@
             formControlName="bayId"
             [endpoint]="BAY_MASTER_ENDPOINT.GET_ALL"
             [payload]="bayPayload"
-            optionLabel="bayCode"
+            optionLabel="bayNumber"
             optionValue="id"
+            labelField="bayNumber"
             [responseTransform]="bayResponseTransform"
+            [selectedOptionData]="selectedBayData"
             [placeholder]="t('placeholder.selectBay', 'Select Bay')"
             [disabled]="!hubLoadingForm.get('branchId')?.value"
+            [showClear]="true"
+            (optionSelect)="onBaySelect($event)"
             class="w-full">
           </app-lazy-dropdown>
           <small class="text-red-500 text-xs mt-0.5 block" *ngIf="hubLoadingForm.get('bayId')?.touched && hubLoadingForm.get('bayId')?.invalid">
