@@ -801,7 +801,7 @@ export const WORK_ENGINE_ENDPOINTS = {
 };
 export const BAY_TRANSFER_ENDPOINTS = {
     ADD: 'bayMaster/add-bayMaster',
-    GET_ALL: 'bayMaster/search-bayMaster',
+    GET_ALL: 'hubCNInvTransaction/search-hub-cn-inv-transaction',
     UPDATE: 'bayMaster/update-bayMaster',
     DELETE: 'bayMaster/delete-bayMaster',
     GET_DETAIL: 'bayMaster/details-bayMaster'
@@ -1533,7 +1533,13 @@ export const BAY_MASTER_ENDPOINT = {
     ADD: 'bayMaster/add-bayMaster',
     UPDATE: 'bayMaster/update-bayMaster',
     DELETE: 'bayMaster/delete-bayMaster',
-    GET_DETAIL: 'bayMaster/details-bayMaster'
+    GET_DETAIL: 'bayMaster/details-bayMaster',
+    BAY_TO_BAY_TRANSFER: 'bayMaster/bay-to-bay-transfer'
+}
+
+export const BAY_TO_BAY_TRANSFER = {
+    GET_ALL: 'hubCNInvTransaction/search-hub-cn-inv-transaction',
+    GET_DETAIL: 'hubCNInvTransaction/details-hub-cn-inv-transaction'
 }
 
 
