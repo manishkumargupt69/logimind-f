@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { AccountService } from '../../account.service';
 import { VendorFormComponent } from './vendor-form.component';
 
 describe('VendorFormComponent', () => {
@@ -76,5 +78,89 @@ describe('VendorFormComponent', () => {
     const navigateSpy = spyOn(router, 'navigate');
     component.onCancel();
     expect(navigateSpy).toHaveBeenCalledWith(['/masterData/account/vendor']);
+  });
+
+  it('should default showSubmitButton to true', () => {
+    expect(component.showSubmitButton).toBeTrue();
+  });
+
+  it('should include submit: true in payload when submitting vendor', () => {
+    const accountService = TestBed.inject(AccountService);
+    const addSpy = spyOn(accountService, 'addVendor').and.returnValue(of({ data: { id: 'v1' } }));
+    const router = TestBed.inject(Router);
+    spyOn(router, 'navigate');
+
+    component.form.patchValue({
+      name: 'Test Vendor',
+      contactPerson: 'Ravi Kumar',
+      mobile: '9876543210',
+      email: 'vendor@example.com',
+      vendorTypes: ['vt1'],
+      paymentTermId: 'pt1',
+      roleId: 'r1',
+      associatedBranches: ['b1'],
+      address1: '123 Test St',
+      countryId: 'c1',
+      stateId: 's1',
+      cityId: 'ct1',
+      postalCodeId: 'p1',
+      panNo: 'ABCDE1234F',
+      tanNo: 'ABCD12345E'
+    });
+
+    component.bankDetailsList = [
+      {
+        bankNameId: 'bn1',
+        ifscCode: 'SBIN0001234',
+        accountNumber: '123456789012',
+        branchName: 'Main Branch'
+      }
+    ];
+
+    component.onSubmit(true);
+
+    expect(addSpy).toHaveBeenCalled();
+    const payload = addSpy.calls.mostRecent().args[0];
+    expect(payload.submit).toBeTrue();
+  });
+
+  it('should not include submit in payload when saving without submit flag', () => {
+    const accountService = TestBed.inject(AccountService);
+    const addSpy = spyOn(accountService, 'addVendor').and.returnValue(of({ data: { id: 'v1' } }));
+    const router = TestBed.inject(Router);
+    spyOn(router, 'navigate');
+
+    component.form.patchValue({
+      name: 'Test Vendor',
+      contactPerson: 'Ravi Kumar',
+      mobile: '9876543210',
+      email: 'vendor@example.com',
+      vendorTypes: ['vt1'],
+      paymentTermId: 'pt1',
+      roleId: 'r1',
+      associatedBranches: ['b1'],
+      address1: '123 Test St',
+      countryId: 'c1',
+      stateId: 's1',
+      cityId: 'ct1',
+      postalCodeId: 'p1',
+      panNo: 'ABCDE1234F',
+      tanNo: 'ABCD12345E'
+    });
+
+    component.bankDetailsList = [
+      {
+        bankNameId: 'bn1',
+        ifscCode: 'SBIN0001234',
+        accountNumber: '123456789012',
+        branchName: 'Main Branch'
+      }
+    ];
+
+    component.onSubmit(false);
+
+    expect(addSpy).toHaveBeenCalled();
+    const payload = addSpy.calls.mostRecent().args[0];
+    expect(payload.submit).toBeUndefined();
   });
 });
