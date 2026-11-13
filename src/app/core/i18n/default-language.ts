@@ -3573,6 +3573,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "articleRequired": "Article is required.",
+        "articleQuantityRequired": "Article Quantity is required.",
+        "fillAllRequiredArticleFields": "Please fill all required article fields before saving.",
+        "duplicateArticleEntryNotAllowed": "Duplicate article entry not allowed.",
         "sourceMechanicRequired": "Please select a mechanic whose work needs to be transferred",
         "targetMechanicRequired": "Please select a destination mechanic to transfer the work to",
         "sameMechanicError": "Source and destination mechanic cannot be the same",
