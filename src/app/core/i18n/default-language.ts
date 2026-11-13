@@ -3262,6 +3262,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "nonTransport": "NON_TRANSPORT",
         "delivery": "Delivery",
         "pickup": "Pickup",
+        "linehaul": "Linehaul",
+        "pickupAndDelivery": "Pickup and Delivery",
         "equipmentItem": "Equipment",
         "uomHeader": "UOM",
         "pre": "PRE",

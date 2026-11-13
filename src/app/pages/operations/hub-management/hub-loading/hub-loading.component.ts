@@ -1243,6 +1243,25 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     });
   }
 
+  private normalizeLegBehavior(val: any): string {
+    const pickupLabel = this.t('label.pickup', 'Pickup');
+    if (!val) return pickupLabel;
+    const s = String(typeof val === 'string' ? val : (val?.label || val?.value || '')).trim().toLowerCase();
+    if (s.includes('pickup and delivery') || s.includes('pickup & delivery') || s.includes('pickupanddelivery')) {
+      return this.t('label.pickupAndDelivery', 'Pickup and Delivery');
+    }
+    if (s.includes('pickup')) {
+      return pickupLabel;
+    }
+    if (s.includes('linehaul')) {
+      return this.t('label.linehaul', 'Linehaul');
+    }
+    if (s.includes('delivery')) {
+      return this.t('label.delivery', 'Delivery');
+    }
+    return pickupLabel;
+  }
+
   onLoadTrip(): void {
     if (this.isFetchingTripJobs) return;
 
@@ -1274,8 +1293,15 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     const sourceBranch = (this.branchOptions || []).find((b: any) => b.id === branchId) || this.selectedLocationBranchData;
     const destBranch = (this.branchOptions || []).find((b: any) => b.id === destinationBranchId) || this.selectedDestBranchData;
 
-    const sourceBranchName = sourceBranch?.nameCode || sourceBranch?.branchName || '';
-    const destBranchName = destBranch?.nameCode || destBranch?.branchName || '';
+    const sourceBranchName = sourceBranch?.branchName || sourceBranch?.nameCode || '';
+    const destBranchName = destBranch?.branchName || destBranch?.nameCode || '';
+
+    const pickupLabel = this.t('label.pickup', 'Pickup');
+
+    const sLat = Number(sourceBranch?.latitude ?? sourceBranch?.lat ?? 0);
+    const sLng = Number(sourceBranch?.longitude ?? sourceBranch?.lng ?? 0);
+    const dLat = Number(destBranch?.latitude ?? destBranch?.lat ?? 0);
+    const dLng = Number(destBranch?.longitude ?? destBranch?.lng ?? 0);
 
     // Collect unique CN IDs
     const uniqueCnIds = Array.from(
@@ -1303,7 +1329,15 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
           to: destBranchName || row.destinationBranchName,
           source: sourceBranchName || row.sourceBranchName,
           destination: destBranchName || row.destinationBranchName,
-          legBehavior: 'Linehaul',
+          sourceLatitude: sLat || undefined,
+          sourceLongitude: sLng || undefined,
+          pickupLatitude: sLat || undefined,
+          pickupLongitude: sLng || undefined,
+          sourceLat: sLat || undefined,
+          sourceLng: sLng || undefined,
+          destinationLatitude: dLat || undefined,
+          destinationLongitude: dLng || undefined,
+          legBehavior: pickupLabel,
           totalWeight: 0,
           totalVolume: 0,
           loadWeightUom: 'KG',
@@ -1323,11 +1357,15 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
             totalVolume: 0,
             consignor: {
               name: row.consignorName,
-              locationName: sourceBranchName || row.sourceBranchName
+              locationName: sourceBranchName || row.sourceBranchName,
+              latitude: sLat || undefined,
+              longitude: sLng || undefined
             },
             consignee: {
               name: row.consigneeName,
-              locationName: destBranchName || row.destinationBranchName
+              locationName: destBranchName || row.destinationBranchName,
+              latitude: dLat || undefined,
+              longitude: dLng || undefined
             }
           },
           goodsConsignment: {
@@ -1357,7 +1395,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       from: sourceBranchName,
       destination: destBranchName,
       to: destBranchName,
-      legBehavior: 'Linehaul',
+      legBehavior: [pickupLabel],
       bayId: bayId,
       cnIds: uniqueCnIds
     };
@@ -1365,13 +1403,21 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     const normalizeHubTripJobs = (jobsList: any[]): any[] => {
       return (jobsList || []).map((job: any) => {
         const cnNum = job?.cnNumber || job?.bookingRequest?.gcNumber || job?.bookingRequest?.bookingNo || job?.goodsConsignment?.docNumber || job?.jobName;
+        const rawLegBehavior = job?.legBehavior || job?.bookingJob?.legBehavior || job?.bookingRequest?.legBehavior;
+        const jobLegBehavior = rawLegBehavior ? this.normalizeLegBehavior(rawLegBehavior) : pickupLabel;
         return {
           ...job,
           from: sourceBranchName || job.from,
           to: destBranchName || job.to,
           source: sourceBranchName || job.source,
           destination: destBranchName || job.destination,
-          legBehavior: 'Linehaul',
+          sourceLatitude: sLat || job.sourceLatitude || job.sourceLat,
+          sourceLongitude: sLng || job.sourceLongitude || job.sourceLng,
+          pickupLatitude: sLat || job.pickupLatitude || job.sourceLat,
+          pickupLongitude: sLng || job.pickupLongitude || job.sourceLng,
+          destinationLatitude: dLat || job.destinationLatitude,
+          destinationLongitude: dLng || job.destinationLongitude,
+          legBehavior: jobLegBehavior,
           cnNumber: cnNum || job.cnNumber
         };
       });
