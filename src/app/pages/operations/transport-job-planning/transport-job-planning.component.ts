@@ -101,6 +101,7 @@ interface bookingJob {
     loadWeightUom?: string;
     loadVolumeUom?: string;
     volumeUom?: string;
+    docNumber?: string;
   };
   bookingRequest?: {
     bookingNo?: string;
@@ -109,6 +110,7 @@ interface bookingJob {
     loadWeightUom?: string;
     loadVolumeUom?: string;
     volumeUom?: string;
+    docNumber?: string;
     totalWeight?: number;
     totalVolume?: number;
     totalDistance?: number;
@@ -117,6 +119,7 @@ interface bookingJob {
       loadWeightUom?: string;
       loadVolumeUom?: string;
       volumeUom?: string;
+    docNumber?: string;
     };
     consignor?: {
       name?: string;
@@ -3171,16 +3174,17 @@ export class TransportJobPlanningComponent implements OnInit {
       const jobDestPoint = this.extractPointFromJob(job, 'to');
 
       if (behavior === 'pickup') {
-        const pPoint = jobSourcePoint;
+        const pPoint = findMatchingPoint(jobSourcePoint?.location, allTopLevelSources, sourcePoint, jobSourcePoint, true);
+        const mergedPPoint = pPoint ? mergePointCoords(pPoint, jobSourcePoint) : null;
         const dPoint = findMatchingPoint(jobDestPoint?.location, allTopLevelDestinations, destinationPoint, jobDestPoint, true);
         const mergedDPoint = dPoint ? mergePointCoords(dPoint, jobDestPoint) : null;
 
-        processPoint(pPoint, true, false, weight, cn);
+        processPoint(mergedPPoint, true, false, weight, cn);
         processPoint(mergedDPoint, false, true, weight, cn);
       } else if (behavior === 'linehaul') {
-        const pPoint = findMatchingPoint(jobSourcePoint?.location, allTopLevelSources, sourcePoint, jobSourcePoint);
+        const pPoint = findMatchingPoint(jobSourcePoint?.location, allTopLevelSources, sourcePoint, jobSourcePoint, true);
         const mergedPPoint = pPoint ? mergePointCoords(pPoint, jobSourcePoint) : null;
-        const dPoint = findMatchingPoint(jobDestPoint?.location, allTopLevelDestinations, destinationPoint, jobDestPoint);
+        const dPoint = findMatchingPoint(jobDestPoint?.location, allTopLevelDestinations, destinationPoint, jobDestPoint, true);
         const mergedDPoint = dPoint ? mergePointCoords(dPoint, jobDestPoint) : null;
 
         processPoint(mergedPPoint, true, false, weight, cn);
@@ -3193,13 +3197,19 @@ export class TransportJobPlanningComponent implements OnInit {
         processPoint(mergedPPoint, true, false, weight, cn);
         processPoint(dPoint, false, true, weight, cn);
       } else {
-        const pPoint = jobSourcePoint;
+        const pPoint = findMatchingPoint(jobSourcePoint?.location, allTopLevelSources, sourcePoint, jobSourcePoint, true);
+        const mergedPPoint = pPoint ? mergePointCoords(pPoint, jobSourcePoint) : null;
         const dPoint = jobDestPoint;
 
-        processPoint(pPoint, true, false, weight, cn);
+        processPoint(mergedPPoint, true, false, weight, cn);
         processPoint(dPoint, false, true, weight, cn);
       }
     });
+
+    sourcePoint.unloadCns = [];
+    sourcePoint.deliveryWeight = 0;
+    destinationPoint.loadCns = [];
+    destinationPoint.pickupWeight = 0;
 
     // Safety net: Guarantee all loaded CNs are unloaded, and all unloaded CNs are loaded.
     const allLoaded = new Set<string>();
@@ -3224,12 +3234,20 @@ export class TransportJobPlanningComponent implements OnInit {
       const weight = this.getJobWeightTon(job) || 0;
       if (!cn) return;
 
-      if (allLoaded.has(cn) && !allUnloaded.has(cn)) {
+      if (!allUnloaded.has(cn)) {
         destinationPoint.deliveryWeight = Number(destinationPoint.deliveryWeight || 0) + weight;
         destinationPoint.unloadCns = this.normalizeCnList([...(destinationPoint.unloadCns || []), cn]);
         allUnloaded.add(cn);
-      } else if (allUnloaded.has(cn) && !allLoaded.has(cn)) {
+      }
+      if (!allLoaded.has(cn)) {
         sourcePoint.pickupWeight = Number(sourcePoint.pickupWeight || 0) + weight;
+        sourcePoint.loadCns = this.normalizeCnList([...(sourcePoint.loadCns || []), cn]);
+        allLoaded.add(cn);
+      }
+    });
+
+    allUnloaded.forEach((cn) => {
+      if (!allLoaded.has(cn)) {
         sourcePoint.loadCns = this.normalizeCnList([...(sourcePoint.loadCns || []), cn]);
         allLoaded.add(cn);
       }
@@ -3243,6 +3261,8 @@ export class TransportJobPlanningComponent implements OnInit {
       job?.cnNumber ||
       job?.bookingRequest?.gcNumber ||
       job?.bookingRequest?.bookingNo ||
+      job?.goodsConsignment?.docNumber ||
+      job?.jobName ||
       ''
     );
   }
@@ -3668,7 +3688,8 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
   private getNormalizedLegBehavior(job: bookingJob): string {
-    const behavior = String(job?.legBehavior || '').trim().toLowerCase();
+    const raw = Array.isArray(job?.legBehavior) ? job.legBehavior.join(' ') : String(job?.legBehavior || '');
+    const behavior = raw.trim().toLowerCase().replace(/[\s\-_]+/g, '');
     const hasPickup = behavior.includes('pickup');
     const hasDelivery = behavior.includes('delivery');
     const hasLinehaul = behavior.includes('linehaul');
