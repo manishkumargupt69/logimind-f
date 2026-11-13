@@ -30,9 +30,9 @@
             formControlName="toBayId"
             [endpoint]="endpoints.bay"
             [payload]="destinationBayPayload"
-            optionLabel="bayCode"
+            optionLabel="bayNumber"
             optionValue="id"
-            labelField="bayCode"
+            labelField="bayNumber"
             [placeholder]="t('placeholder.selectDestinationBay', 'Select Destination Bay')"
             [selectedOptionData]="selectedDestBayOption"
             [responseTransform]="bayResponseTransform"
@@ -186,14 +186,14 @@
           [rowsVisible]="8"
           [emptyMessage]="selectedCnOptions.length > 0 ? t('errorMessages.noGhusFoundForSelectedCns', 'No GHU shipment details found for the selected Consignment(s).') : t('placeholder.searchSelectCn', 'Search and select Consignment(s) (CN / GC) to view and select GHUs to transfer.')"
           [headerTemplates]="{
-            selected: headerCheckboxTpl
+          selected: headerCheckboxTpl
           }"
           [cellTemplates]="{
-            selected: cellCheckboxTpl,
-            gcNumber: cellGcTpl,
-            ghuName: cellGhuTpl,
-            status: cellStatusTpl,
-            actions: cellActionsTpl
+          selected: cellCheckboxTpl,
+          gcNumber: cellGcTpl,
+          ghuName: cellGhuTpl,
+          status: cellStatusTpl,
+          actions: cellActionsTpl
           }">
         </app-sortable-filter-table>
 
