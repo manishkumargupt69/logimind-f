@@ -113,7 +113,17 @@ export class BayTransferFormComponent implements OnInit {
   // Payloads
   readonly destinationBayPayload = {
     sortOrder: 'asc',
-    sortBy: 'bayCode',
+    select: {
+      id: true,
+      bayNumber: true,
+      branch: {
+        select: {
+          id: true,
+          branchName: true,
+          bayNumber: true,
+        },
+      },
+    },
     limit: 100,
   };
 
@@ -213,8 +223,8 @@ export class BayTransferFormComponent implements OnInit {
     const arr = Array.isArray(list) ? list : typeof list === 'object' ? [list] : [];
     return arr.map((bay: any) => ({
       ...bay,
-      id: bay.id || bay._id,
-      bayCode: bay.bayCode || bay.name || bay.locationName || bay.id,
+      id: bay.id || bay.branch?.id || bay._id,
+      bayNumber: bay?.bayNumber ?? bay?.branch?.bayNumber ?? '',
     }));
   };
 
@@ -226,13 +236,13 @@ export class BayTransferFormComponent implements OnInit {
       gcNumber: item.gcNumber || item.cnNumber || item.docNumber || item.id,
       shipmentDetails: Array.isArray(item.shipmentDetails)
         ? item.shipmentDetails.map((s: any, idx: number) => ({
-            id: s.id || `${item.id}-ghu-${idx}`,
-            ghuName: s.ghuName || 'GHU',
-            ghuDescription: s.ghuDescription || '',
-            quantity: Number(s.quantity ?? 1),
-            goodsValue: Number(s.goodsValue ?? 0),
-            weight: Number(s.weight ?? 0),
-          }))
+          id: s.id || `${item.id}-ghu-${idx}`,
+          ghuName: s.ghuName || 'GHU',
+          ghuDescription: s.ghuDescription || '',
+          quantity: Number(s.quantity ?? 1),
+          goodsValue: Number(s.goodsValue ?? 0),
+          weight: Number(s.weight ?? 0),
+        }))
         : [],
     }));
   };
@@ -328,7 +338,11 @@ export class BayTransferFormComponent implements OnInit {
     });
 
     if (data.toBay || data.destinationBay) {
-      this.selectedDestBayOption = data.toBay || data.destinationBay;
+      const bayData = data.toBay || data.destinationBay;
+      this.selectedDestBayOption = {
+        ...bayData,
+        bayNumber: bayData?.bayNumber ?? bayData?.branch?.bayNumber ?? '',
+      };
     }
 
     if (data.items && Array.isArray(data.items)) {
@@ -555,7 +569,10 @@ export class BayTransferFormComponent implements OnInit {
 
     const formValue = this.bayTransferForm.getRawValue();
     const count = this.selectedGhuItems.length;
-    const destCode = this.selectedDestBayOption?.bayCode || 'Destination Bay';
+    const destCode =
+      this.selectedDestBayOption?.bayNumber ||
+      this.selectedDestBayOption?.branch?.bayNumber ||
+      'Destination Bay';
 
     this.confirmationService.confirm({
       header: this.t('dialogs.confirmBayTransfer', 'Confirm Bay Transfer'),
@@ -641,8 +658,8 @@ export class BayTransferFormComponent implements OnInit {
   navigateBack(): void {
     const targetUrl =
       this.returnUrl &&
-      typeof this.returnUrl === 'string' &&
-      this.returnUrl.startsWith('/operations/hub-management/bay-transfer')
+        typeof this.returnUrl === 'string' &&
+        this.returnUrl.startsWith('/operations/hub-management/bay-transfer')
         ? this.returnUrl
         : '/operations/hub-management/bay-transfer';
     this.router.navigateByUrl(targetUrl);
