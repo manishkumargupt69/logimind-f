@@ -4190,7 +4190,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "rackNameRequired": "Rack name is required.",
         "atLeastOneRackRequired": "Please add and assign at least one rack configuration before saving.",
         "pleaseFixValidationErrors": "Please fix the validation errors before saving.",
-        "failedToLoadInventorySummary": "Failed to load inventory stock summary."
+        "failedToLoadInventorySummary": "Failed to load inventory stock summary.",
+        "failedToAddVendor": "Failed to add vendor",
+        "failedToUpdateVendor": "Failed to update vendor",
+        "failedToSubmitVendor": "Failed to submit vendor"
     },
     "common": {
         "fetchingTripTelemetry": "Fetching live trip telemetry & milestones...",
@@ -4643,7 +4646,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "itemsAddedSuccess": "{count} item(s) added to transfer list.",
         "allStagedItemsAdded": "All {count} staged item(s) added to transfer.",
         "itemSelectedSuccess": "Item selected successfully.",
-        "loadingInventorySummary": "Loading inventory stock summary..."
+        "loadingInventorySummary": "Loading inventory stock summary...",
+        "vendorAdded": "Vendor added successfully",
+        "vendorUpdated": "Vendor updated successfully",
+        "vendorSubmitted": "Vendor submitted successfully"
     },
     "meta": {
         "lang": "en",
