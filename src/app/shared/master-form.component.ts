@@ -72,7 +72,9 @@ export class MasterFormComponent implements OnInit {
   @ViewChild(DynamicFormV2Component) dynamicFormV2Ref!: DynamicFormV2Component;
 
   isNewDynamicMaster(): boolean {
-    return NEW_DYNAMIC_MASTERS.includes(this.master);
+    const normalizeMaster = (master: string) => master.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+    const currentMaster = normalizeMaster(this.master);
+    return NEW_DYNAMIC_MASTERS.some(master => normalizeMaster(master) === currentMaster);
   }
 
   fields: any[] = [];

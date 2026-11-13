@@ -37,7 +37,8 @@ import {
   TRIP_ADVANCE_BUDGET_MATRIX_ENDPOINTS,
   PROBLEM_TYPE_ENDPOINTS,
   LEDGER_CONFIG_ENDPOINTS,
-  SLA_MASTER_ENDPOINTS
+  SLA_MASTER_ENDPOINTS,
+  ROLE_BASED_DATA_SECURITY_ENDPOINTS
 } from '@/apiEndPoint';
 
 export interface MasterDetailConfig {
@@ -701,6 +702,16 @@ export class MasterDetailConfigService {
         include: {
           carrierType: { select: { codeValue: true } },
           vehicleType: { select: { vehicleType: true } }
+        }
+      }
+    },
+    'roleBasedDataSecurity': {
+      endpoint: ROLE_BASED_DATA_SECURITY_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          roleIds: { select: { roleId: true, role: { select: { id: true, nameCode: true, roleName: true } } } },
+          process: { select: { componentName: true } },
+          subProcess: { select: { componentName: true } },
         }
       }
     }

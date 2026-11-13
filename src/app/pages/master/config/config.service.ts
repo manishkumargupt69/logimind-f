@@ -156,10 +156,7 @@ export class ConfigService {
   deleteRoleBasedDataSecurity(ids: string[]): Observable<{ status: string; data: any }> {
     return this.http.request<{ status: string; data: any }>(
       'delete',
-      `${environment.baseUrls.api}${ROLE_BASED_DATA_SECURITY_ENDPOINTS['DELETE']}`,
-      {
-        body: { ids }
-      }
+      `${environment.baseUrls.api}${ROLE_BASED_DATA_SECURITY_ENDPOINTS['DELETE']}/${ids}`
     );
   }
 
