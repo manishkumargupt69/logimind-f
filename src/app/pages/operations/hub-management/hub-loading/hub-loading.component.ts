@@ -712,7 +712,12 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
           const mapped = this.mapInventoryResponse(response);
           this.eligibleConsignments = mapped.eligible;
           this.scannedConsignments = mapped.scanned;
-          this.filteredEligibleConsignments = [...this.eligibleConsignments];
+          const currentFilter = (this.hubLoadingForm.get('scanInput')?.value || '').trim();
+          if (currentFilter) {
+            this.applyEligibleFilter(currentFilter);
+          } else {
+            this.filteredEligibleConsignments = [...this.eligibleConsignments];
+          }
           this.selectedConsignments = [];
           this.selectedScannedConsignment = null;
           this.hasSearched = true;
@@ -740,6 +745,8 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.scannedConsignments = [];
     this.selectedScannedConsignment = null;
     this.lastScannedGhu.set('');
+    this.hubLoadingForm.patchValue({ scanInput: '' }, { emitEvent: false });
+    this.cdr.markForCheck();
   }
 
   private applyEligibleFilter(text: string): void {
