@@ -1263,7 +1263,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet('Article List');
 
-    const headers = ['Category*', 'Article*', 'Location*', 'Quantity*', 'Unit Price*', 'Packing Required (Y/N)'];
+    const headers = ['Category*', 'Article*', 'Location*', 'Quantity*', 'Unit Price', 'Packing Required (Y/N)'];
     sheet.addRow(headers);
     sheet.addRow([this.articleCategoryOptions[0]?.label, this.articleTypeOptions[0]?.label, this.articleLocationOptions[0]?.label, 1, 5000, 'Y']);
 
@@ -4307,8 +4307,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   }
 
   calculateTotal(): void {
-    const quantity = this.tempArticleForm.get('quantity')?.value || 0;
-    const unitPrice = this.tempArticleForm.get('unitPrice')?.value || 0;
+    const qtyVal = this.tempArticleForm.get('quantity')?.value;
+    const priceVal = this.tempArticleForm.get('unitPrice')?.value;
+
+    if (priceVal === null || priceVal === undefined || priceVal === '' || qtyVal === null || qtyVal === undefined || qtyVal === '') {
+      this.tempArticleForm.patchValue({ totalPrice: '' }, { emitEvent: false });
+      return;
+    }
+
+    const quantity = Number(qtyVal) || 0;
+    const unitPrice = Number(priceVal) || 0;
     const totalPrice = quantity * unitPrice;
     this.tempArticleForm.patchValue({ totalPrice }, { emitEvent: false });
   }
@@ -4360,39 +4368,36 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     const locationSelected = this.tempArticleForm.get('articleLocationId')?.value;
     const locationOption = this.articleLocationOptions.find(option => option.value === locationSelected);
 
-    if (true) {
-      this.tempArticleForm.patchValue({
-        articleName: articleOption ? articleOption.label : '',
-        categoryName: categoryOption ? categoryOption.label : '',
-        locationName: locationOption ? locationOption.label : '',
-      });
-    }
+    this.tempArticleForm.patchValue({
+      articleName: articleOption ? articleOption.label : '',
+      categoryName: categoryOption ? categoryOption.label : '',
+      locationName: locationOption ? locationOption.label : '',
+    });
 
-    // Only rely on Validators.min(1) for all except taxRate
-    // taxRate can be 0 or more, but must not be null/undefined
-    if (this.tempArticleForm.get('articleId')?.value === null || this.tempArticleForm.get('articleId')?.value === undefined) {
-      this.showErrorMessage('Article is required.');
+    if (this.tempArticleForm.get('articleId')?.value === null || this.tempArticleForm.get('articleId')?.value === undefined || this.tempArticleForm.get('articleId')?.value === '') {
+      this.showErrorMessage(this.t('errorMessages.articleRequired', 'Article is required.'));
       return;
     }
-    // If taxValue is auto-calculated and present, do not show required error
-    if (this.tempArticleForm.get('quantity')?.value === null || this.tempArticleForm.get('quantity')?.value === undefined) {
-      this.showErrorMessage('Article Quantity is required.');
+    if (this.tempArticleForm.get('quantity')?.value === null || this.tempArticleForm.get('quantity')?.value === undefined || this.tempArticleForm.get('quantity')?.value === '') {
+      this.showErrorMessage(this.t('errorMessages.articleQuantityRequired', 'Article Quantity is required.'));
       return;
     }
     if (this.tempArticleForm.invalid) {
-      this.showErrorMessage('Please fill all required charge fields before saving.');
+      this.showErrorMessage(this.t('errorMessages.fillAllRequiredArticleFields', 'Please fill all required article fields before saving.'));
       return;
     }
     // Check for duplicate by all required fields
     const requiredFields = ['articleId'];
     if (this.isDuplicateEntry(this.ArticleArray, requiredFields, this.tempArticleForm.value, this.editingArticleIndex)) {
-      this.showErrorMessage('Duplicate charge entry not allowed.');
+      this.showErrorMessage(this.t('errorMessages.duplicateArticleEntryNotAllowed', 'Duplicate article entry not allowed.'));
       return;
     }
-    // Save the charge
+    // Save the article - unitPrice and totalPrice are non-mandatory
     const validators = {
-      articleId: [], quantity: [, Validators.min(1), Validators.pattern('^[0-9]*$')],
-      unitPrice: [, Validators.min(1)], totalPrice: [, Validators.min(1)]
+      articleId: [Validators.required],
+      quantity: [Validators.required, Validators.min(1), Validators.pattern('^[0-9]*$')],
+      unitPrice: [],
+      totalPrice: []
     };
     this.saveArrayItemGeneric(this.ArticleArray, this.tempArticleForm, this.editingArticleIndex, validators, 'Article', 'editingArticleIndex');
   }
@@ -5939,6 +5944,25 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       if (errs['email']) {
         errors.push({ field: label, errorType: 'Email', message: `${label} must be a valid email address` });
       }
+    }
+
+    // Check ArticleArray child items for validation errors
+    if (this.ArticleArray && this.ArticleArray.invalid) {
+      this.ArticleArray.controls.forEach((group, idx) => {
+        if (group.invalid && group instanceof FormGroup) {
+          Object.keys(group.controls).forEach(cKey => {
+            const c = group.get(cKey);
+            if (c && c.invalid && c.errors) {
+              const cName = cKey === 'quantity' ? this.t('label.quantity', 'Quantity') : cKey;
+              errors.push({
+                field: `${this.t('label.article', 'Article')} #${idx + 1} (${cName})`,
+                errorType: 'Invalid',
+                message: `${this.t('label.article', 'Article')} #${idx + 1}: ${cName} ${this.t('errorMessages.isInvalid', 'is invalid')}`
+              });
+            }
+          });
+        }
+      });
     }
 
     // Check service network separately (not a form control)
@@ -8653,7 +8677,16 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     if (formGroup?.valid) {
       if (editingIndex !== null && editingIndex >= 0) {
         // Update existing item
-        const control = array.at(editingIndex);
+        const control = array.at(editingIndex) as FormGroup;
+        if (control && validators && control instanceof FormGroup) {
+          Object.keys(validators).forEach(key => {
+            const ctrl = control.get(key);
+            if (ctrl) {
+              ctrl.setValidators(validators[key] || []);
+              ctrl.updateValueAndValidity({ emitEvent: false });
+            }
+          });
+        }
         control.patchValue(formGroup.value);
 
         // Update display array

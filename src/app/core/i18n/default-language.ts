@@ -3262,6 +3262,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "nonTransport": "NON_TRANSPORT",
         "delivery": "Delivery",
         "pickup": "Pickup",
+        "linehaul": "Linehaul",
+        "pickupAndDelivery": "Pickup and Delivery",
         "equipmentItem": "Equipment",
         "uomHeader": "UOM",
         "pre": "PRE",
@@ -3573,6 +3575,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "articleRequired": "Article is required.",
+        "articleQuantityRequired": "Article Quantity is required.",
+        "fillAllRequiredArticleFields": "Please fill all required article fields before saving.",
+        "duplicateArticleEntryNotAllowed": "Duplicate article entry not allowed.",
         "sourceMechanicRequired": "Please select a mechanic whose work needs to be transferred",
         "targetMechanicRequired": "Please select a destination mechanic to transfer the work to",
         "sameMechanicError": "Source and destination mechanic cannot be the same",
@@ -4184,7 +4190,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "rackNameRequired": "Rack name is required.",
         "atLeastOneRackRequired": "Please add and assign at least one rack configuration before saving.",
         "pleaseFixValidationErrors": "Please fix the validation errors before saving.",
-        "failedToLoadInventorySummary": "Failed to load inventory stock summary."
+        "failedToLoadInventorySummary": "Failed to load inventory stock summary.",
+        "failedToAddVendor": "Failed to add vendor",
+        "failedToUpdateVendor": "Failed to update vendor",
+        "failedToSubmitVendor": "Failed to submit vendor"
     },
     "common": {
         "fetchingTripTelemetry": "Fetching live trip telemetry & milestones...",
@@ -4637,7 +4646,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "itemsAddedSuccess": "{count} item(s) added to transfer list.",
         "allStagedItemsAdded": "All {count} staged item(s) added to transfer.",
         "itemSelectedSuccess": "Item selected successfully.",
-        "loadingInventorySummary": "Loading inventory stock summary..."
+        "loadingInventorySummary": "Loading inventory stock summary...",
+        "vendorAdded": "Vendor added successfully",
+        "vendorUpdated": "Vendor updated successfully",
+        "vendorSubmitted": "Vendor submitted successfully"
     },
     "meta": {
         "lang": "en",

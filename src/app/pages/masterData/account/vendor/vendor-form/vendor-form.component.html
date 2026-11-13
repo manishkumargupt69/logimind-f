@@ -1,42 +1,4 @@
 <div class="vendor-form-container">
-  <!-- Header Bar -->
-  <div class="form-header-bar">
-    <div class="flex items-center gap-3">
-      <button pButton type="button" icon="pi pi-arrow-left"
-        class="p-button-rounded p-button-text p-button-sm back-button"
-        (click)="onCancel()"
-        [pTooltip]="t('buttons.back', 'Back')" tooltipPosition="bottom">
-      </button>
-      <div>
-        <h2 class="form-title m-0">
-          <ng-container *ngIf="isViewMode">
-            {{ t('label.viewVendor', 'View Vendor') }}
-          </ng-container>
-          <ng-container *ngIf="!isViewMode && isEditMode">
-            {{ t('label.editVendor', 'Edit Vendor') }}
-          </ng-container>
-          <ng-container *ngIf="!isViewMode && !isEditMode">
-            {{ t('label.createVendor', 'Create New Vendor') }}
-          </ng-container>
-        </h2>
-        <span class="form-subtitle text-xs text-gray-500">
-          {{ isViewMode ? t('info.viewModeDesc', 'Viewing vendor details in read-only mode') : t('info.fillRequiredDetails', 'Please fill in the required vendor details below') }}
-        </span>
-      </div>
-    </div>
-
-    <div class="header-status-badge">
-      <span *ngIf="isViewMode" class="badge badge-view">
-        <i class="pi pi-eye mr-1 text-xs"></i>{{ t('label.viewOnly', 'View Only') }}
-      </span>
-      <span *ngIf="!isViewMode && isEditMode" class="badge badge-edit">
-        <i class="pi pi-pencil mr-1 text-xs"></i>{{ t('label.editMode', 'Edit Mode') }}
-      </span>
-      <span *ngIf="!isViewMode && !isEditMode" class="badge badge-new">
-        <i class="pi pi-plus mr-1 text-xs"></i>{{ t('label.new', 'New') }}
-      </span>
-    </div>
-  </div>
 
   <form [formGroup]="form" class="vendor-main-form" autocomplete="off">
     <!-- SECTION 1: BASIC INFORMATION -->
@@ -829,13 +791,13 @@
     </div>
 
     <div class="sticky-actions-right flex gap-2">
-      <button *ngIf="!isEditMode" pButton type="button" (click)="onSubmit(true)"
-        [label]="t('buttons.save', 'Save')" [disabled]="isSubmitting" [loading]="isSubmitting"
-        icon="pi pi-check" class="p-button"></button>
-
       <button pButton type="button" (click)="onSubmit(false)"
-        [label]="isEditMode ? t('buttons.update', 'Update') : t('buttons.saveAndExit', 'Save And Exit')"
+        [label]="isEditMode ? t('buttons.update', 'Update') : t('buttons.save', 'Save')"
         [disabled]="isSubmitting" [loading]="isSubmitting" icon="pi pi-save" class="p-button"></button>
+
+      <button *ngIf="showSubmitButton" pButton type="button" (click)="onSubmit(true)"
+        [label]="t('buttons.submit', 'Submit')"
+        [disabled]="isSubmitting" [loading]="isSubmitting" icon="pi pi-check" class="p-button"></button>
     </div>
   </div>
 
