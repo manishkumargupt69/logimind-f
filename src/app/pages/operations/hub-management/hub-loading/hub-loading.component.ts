@@ -183,6 +183,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
   selectedLocationBranchData: any = this.getInitialBranchData();
   selectedDestBranchData: any = null;
+  selectedBayData: any = null;
 
   onLocationBranchSelect(option: any): void {
     this.selectedLocationBranchData = option || null;
@@ -198,12 +199,30 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     }
   }
 
+  onBaySelect(option: any): void {
+    this.selectedBayData = option || null;
+  }
+
   get bayPayload(): any {
     const branchId = this.hubLoadingForm?.get('branchId')?.value;
     return {
-      sortOrder: 'asc',
-      sortBy: 'bayCode',
-      limit: 100,
+      page: 1,
+      limit: 25,
+      select: {
+        id: true,
+        bayNumber: true,
+        branch: {
+          select: {
+            id: true,
+            branchCode: true,
+            branchName: true,
+            bayNumber: true
+          }
+        }
+      },
+      search: '',
+      sortBy: '',
+      sortOrder: '',
       filters: {
         ...(branchId ? { branchId } : {})
       }
@@ -214,7 +233,10 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     const list = res?.data?.data || res?.data || [];
     return list.map((b: any) => ({
       ...b,
-      bayCode: b.bayCode || b.bayName || b.name || b.id
+      id: b.id,
+      value: b.id,
+      bayNumber: b.bayNumber ?? b.branch?.bayNumber ?? null,
+      label: b.bayNumber ?? b.branch?.bayNumber ?? null
     }));
   };
 
@@ -489,6 +511,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     );
 
     this.selectedDestBranchData = null;
+    this.selectedBayData = null;
     this.selectedLocationBranchData = initialBranch;
     if (initialBranch) {
       this.branchOptions = [initialBranch];
@@ -529,6 +552,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.hubLoadingForm.get('branchId')?.valueChanges
       .pipe(takeUntil(this.destroy$))
       .subscribe((branchId: string) => {
+        this.selectedBayData = null;
         this.hubLoadingForm.patchValue({ bayId: '' }, { emitEvent: false });
         this.onBranchChanged(branchId || '');
       });
@@ -562,6 +586,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       }
     }
 
+    this.selectedBayData = null;
     this.hubLoadingForm.patchValue(
       {
         bayId: '',
@@ -1274,11 +1299,11 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
           cnNumber: row.docNumber,
           jobName: row.docNumber,
           mode: 'Road',
-          from: row.sourceBranchName || sourceBranchName,
-          to: row.destinationBranchName || destBranchName,
-          source: row.sourceBranchName || sourceBranchName,
-          destination: row.destinationBranchName || destBranchName,
-          legBehavior: 'Line Haul',
+          from: sourceBranchName || row.sourceBranchName,
+          to: destBranchName || row.destinationBranchName,
+          source: sourceBranchName || row.sourceBranchName,
+          destination: destBranchName || row.destinationBranchName,
+          legBehavior: 'Linehaul',
           totalWeight: 0,
           totalVolume: 0,
           loadWeightUom: 'KG',
@@ -1298,11 +1323,11 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
             totalVolume: 0,
             consignor: {
               name: row.consignorName,
-              locationName: row.sourceBranchName || sourceBranchName
+              locationName: sourceBranchName || row.sourceBranchName
             },
             consignee: {
               name: row.consigneeName,
-              locationName: row.destinationBranchName || destBranchName
+              locationName: destBranchName || row.destinationBranchName
             }
           },
           goodsConsignment: {
@@ -1332,9 +1357,24 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       from: sourceBranchName,
       destination: destBranchName,
       to: destBranchName,
-      legBehavior: 'Line Haul',
+      legBehavior: 'Linehaul',
       bayId: bayId,
       cnIds: uniqueCnIds
+    };
+
+    const normalizeHubTripJobs = (jobsList: any[]): any[] => {
+      return (jobsList || []).map((job: any) => {
+        const cnNum = job?.cnNumber || job?.bookingRequest?.gcNumber || job?.bookingRequest?.bookingNo || job?.goodsConsignment?.docNumber || job?.jobName;
+        return {
+          ...job,
+          from: sourceBranchName || job.from,
+          to: destBranchName || job.to,
+          source: sourceBranchName || job.source,
+          destination: destBranchName || job.destination,
+          legBehavior: 'Linehaul',
+          cnNumber: cnNum || job.cnNumber
+        };
+      });
     };
 
     if (uniqueCnIds.length > 0) {
@@ -1350,21 +1390,21 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
         .subscribe({
           next: (response: any) => {
             const rawJobs = response?.data?.data || response?.data || response?.jobs || [];
-            const jobs = Array.isArray(rawJobs) && rawJobs.length > 0 ? rawJobs : fallbackJobs;
-            this.tripPlanningJobs = jobs;
+            const jobsList = Array.isArray(rawJobs) && rawJobs.length > 0 ? rawJobs : fallbackJobs;
+            this.tripPlanningJobs = normalizeHubTripJobs(jobsList);
             this.tripPlanningFilters = filters;
             this.showTripPlanningPopup = true;
             this.cdr.markForCheck();
           },
           error: (_err: any) => {
-            this.tripPlanningJobs = fallbackJobs;
+            this.tripPlanningJobs = normalizeHubTripJobs(fallbackJobs);
             this.tripPlanningFilters = filters;
             this.showTripPlanningPopup = true;
             this.cdr.markForCheck();
           }
         });
     } else {
-      this.tripPlanningJobs = fallbackJobs;
+      this.tripPlanningJobs = normalizeHubTripJobs(fallbackJobs);
       this.tripPlanningFilters = filters;
       this.showTripPlanningPopup = true;
       this.cdr.markForCheck();
