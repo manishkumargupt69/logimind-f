@@ -160,7 +160,7 @@ export class VendorComponent implements OnDestroy {
       info: {
         master: 'vendor',
         initialValue: {},
-        returnUrl: this.router.url,
+        returnUrl: '/masterData/account/vendor',
         options: { showSubmitButton: true }
       }
     });
@@ -193,7 +193,7 @@ export class VendorComponent implements OnDestroy {
       info: {
         master: 'vendor',
         initialValue: selected,
-        returnUrl: this.router.url,
+        returnUrl: '/masterData/account/vendor',
         viewOnly: true
       }
     });
@@ -219,7 +219,7 @@ export class VendorComponent implements OnDestroy {
       info: {
         master: 'vendor',
         initialValue: selected,
-        returnUrl: this.router.url,
+        returnUrl: '/masterData/account/vendor',
         options: { showSubmitButton: true }
       }
     });

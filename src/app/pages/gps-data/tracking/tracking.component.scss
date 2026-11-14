@@ -254,6 +254,7 @@
   flex-direction: column;
   flex: 1;
   min-width: 0;
+  min-height: 0;
   background: var(--trk-surface);
 }
 
@@ -486,10 +487,10 @@
   &::-webkit-scrollbar-thumb { background: var(--trk-border); border-radius: 2px; }
 }
 
-// Ensure each virtual-scroll item (the host element) has exact height
+// Let each virtual-scroll item size to its dynamic card content without clipping or extra bottom space
 .trk-vscroll app-vehicle-card {
-  display: block;
-  height: 320px;
+  display: flow-root;
+  height: auto;
   box-sizing: border-box;
   contain: layout style;  // CSS containment: prevent style/layout bleed between items
 }

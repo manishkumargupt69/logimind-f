@@ -76,6 +76,96 @@ export interface NestedTooltipParams {
     params?: any;
 }
 
+/** Default number formatting pattern for all master list tables */
+export const DEFAULT_NUMBER_FORMAT = '#';
+export const DEFAULT_MASTER_LIST_NUMBER_FORMAT = DEFAULT_NUMBER_FORMAT;
+
+export type MasterListRowSelection = 'single' | 'multiple';
+export type MasterListSelectionMode = 'radio' | 'single' | 'multiple';
+
+/** Default row selection mode for all master list tables ('single' = single-row radio behavior) */
+export const DEFAULT_ROW_SELECTION: MasterListRowSelection = 'single';
+
+/**
+ * Formats a number or numeric string according to the specified format pattern.
+ *
+ * Rules:
+ * - "0"           : whole number rounded to nearest integer (no commas, 0 decimals)
+ * - "0.0"         : 1 digit after decimal (no commas)
+ * - "0.00"        : 2 digits after decimal (no commas)
+ * - "0.000"       : 3 digits after decimal, and so on (no commas)
+ * - "00,000.00"   : Indian currency format with comma grouping (en-IN) and 2 decimal places (default)
+ * - "000,000.000" : Other/international currency format with comma grouping (en-US) and 3 decimal places (and so on)
+ *
+ * Default format: "#"
+ * if format has # then no formatting should be applied
+ */
+export function formatMasterListNumber(value: any, format: string = DEFAULT_NUMBER_FORMAT): any {
+    const rawFormat = (format !== undefined && format !== null && String(format).trim() !== '')
+        ? String(format).trim()
+        : (DEFAULT_NUMBER_FORMAT || '').trim();
+
+    if (!rawFormat || rawFormat.includes('#')) {
+        return value;
+    }
+    if (value === null || value === undefined || value === '') {
+        return '';
+    }
+    if (typeof value === 'boolean') {
+        return value;
+    }
+    if (typeof value !== 'number' && typeof value !== 'string') {
+        return value;
+    }
+
+    let num: number;
+    if (typeof value === 'number') {
+        num = value;
+    } else {
+        const str = String(value).trim();
+        if (str === '') return '';
+        const uncomma = str.replace(/,/g, '');
+        if (isNaN(Number(uncomma))) {
+            return value;
+        }
+        num = Number(uncomma);
+    }
+
+    if (!Number.isFinite(num)) {
+        return value;
+    }
+
+    // Convert underscore to comma so patterns like "00_000.00" or "00_000" map to "00,000.00" and "00,000"
+    const cleanFormat = rawFormat.replace(/^["']|["']$/g, '').replace(/_/g, ',').trim();
+    const hasComma = cleanFormat.includes(',');
+    const parts = cleanFormat.split('.');
+    const decimalPlaces = parts.length > 1 ? parts[1].length : 0;
+    const minDec = decimalPlaces;
+    const maxDec = decimalPlaces;
+
+    const roundedNum = decimalPlaces === 0 ? Math.round(num) : num;
+
+    if (!hasComma) {
+        return roundedNum.toLocaleString('en-US', {
+            minimumFractionDigits: minDec,
+            maximumFractionDigits: maxDec,
+            useGrouping: false
+        });
+    }
+
+    const intPart = parts[0] || '';
+    const isWesternGrouping = /(?:000,000|###,###|\d{3},\d{3})/.test(intPart);
+    const locale = isWesternGrouping ? 'en-US' : 'en-IN';
+
+    return roundedNum.toLocaleString(locale, {
+        minimumFractionDigits: minDec,
+        maximumFractionDigits: maxDec,
+        useGrouping: true
+    });
+}
+
+export { formatMasterListNumber as formatNumber };
+
 export interface NestedDialogState {
     visible: boolean;
     header: string;
@@ -188,7 +278,7 @@ export class HtmlTooltipComponent {
         <div class="master-list-shell" [style.height]="effectiveShellHeight">
             <!-- Toolbar -->
             <div class="master-list-toolbar">
-                <div #actionsWrapper class="master-list-actions-wrapper" *ngIf="showActionToolbar || approvalHistoryConfig || printConfig">
+                <div #actionsWrapper class="master-list-actions-wrapper" *ngIf="showActionToolbar || approvalHistoryConfig || printConfig || extraActionsTemplate">
                     <button
                         *ngIf="canScrollActionsLeft"
                         type="button"
@@ -426,6 +516,9 @@ export class HtmlTooltipComponent {
                             (confirmCn)="confirmCn.emit(selectedRow)"
                             (addCodeType)="addCodeType.emit()"
                         ></app-action-toolbar>
+                        @if (extraActionsTemplate) {
+                            <ng-container *ngTemplateOutlet="extraActionsTemplate"></ng-container>
+                        }
                         @if (approvalHistoryConfig) {
                             <button
                                 pButton
@@ -1223,6 +1316,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     };
     @Input() exportFn!: (payload: any) => Observable<any>;
     @Input() tableKey!: string;
+    @Input() defaultNumberFormat: string = DEFAULT_NUMBER_FORMAT;
     @Input() rowData: any[] = [];
 
     isInfiniteScroll: boolean = false;
@@ -1242,13 +1336,41 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     @Input() columnDefs: ColDef[] = [];
     @Input() defaultColDef: ColDef = {};
     @Input() gridOptions: any;
-    @Input() rowSelection: 'single' | 'multiple' | undefined = 'multiple';
+    private _rowSelection: MasterListRowSelection = DEFAULT_ROW_SELECTION;
+
+    @Input()
+    set rowSelection(value: MasterListSelectionMode | undefined | null) {
+        this._rowSelection = value === 'multiple' ? 'multiple' : DEFAULT_ROW_SELECTION;
+    }
+    get rowSelection(): MasterListRowSelection {
+        return this._rowSelection;
+    }
+
+    /** Optional config alias: 'radio' | 'single' (default) or 'multiple' (multi-select checkboxes) */
+    @Input()
+    set selectionMode(value: MasterListSelectionMode | undefined | null) {
+        if (value === 'multiple') {
+            this._rowSelection = 'multiple';
+        } else if (value === 'single' || value === 'radio') {
+            this._rowSelection = 'single';
+        } else if (value === undefined || value === null) {
+            this._rowSelection = DEFAULT_ROW_SELECTION;
+        }
+    }
+    get selectionMode(): 'radio' | 'multiple' {
+        return this._rowSelection === 'multiple' ? 'multiple' : 'radio';
+    }
+
+    get isMultipleSelection(): boolean {
+        return this._rowSelection === 'multiple';
+    }
     @Input() page: number = 1;
     @Input() limit: number = 10;
     @Input() showActionToolbar: boolean = true;
     @Input() showGlobalSearch: boolean = true;
     @Input() showExportButtons: boolean = true;
     @Input() showPagination: boolean = true;
+    @Input() extraActionsTemplate: TemplateRef<unknown> | null = null;
     /**
      * Dynamic height for app-master-list.
      * Can be a number (e.g. 500 -> '500px') or string (e.g. '500px', 'calc(100dvh - 12rem)', '100%').
@@ -1639,10 +1761,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             this.settingId = null;
             this.hasAppliedSavedSettings = false;
             this.isSettingsLoaded = false;
-            this.gridOptions = {
-                ...this.gridOptions,
-                enableRtl: document.documentElement.dir === 'rtl'
-            };
+            this.gridOptions = this.buildMasterGridOptions(this.gridOptions);
             this.loadTableSettings();
 
             if (this.gridApi) {
@@ -1681,6 +1800,34 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         this._showAdd = this.baseShowAdd && (permissions.includes('write') || permissions.includes('create'));
         this._showEdit = this.baseShowEdit && (permissions.includes('write') || permissions.includes('update'));
         this._showDelete = this.baseShowDelete && permissions.includes('delete');
+    }
+
+    formatNumber(value: any, format?: string): any {
+        const effectiveFormat = (format !== undefined && format !== null && String(format).trim() !== '')
+            ? String(format).trim()
+            : (this.defaultNumberFormat || DEFAULT_NUMBER_FORMAT || '').trim();
+
+        if (!effectiveFormat || effectiveFormat.includes('#')) {
+            return value;
+        }
+
+        return formatMasterListNumber(value, effectiveFormat);
+    }
+
+    isNumericValue(val: any): boolean {
+        if (val === null || val === undefined || val === '' || typeof val === 'boolean') {
+            return false;
+        }
+        if (typeof val === 'number') {
+            return Number.isFinite(val);
+        }
+        if (typeof val === 'string') {
+            const str = val.trim();
+            if (str === '') return false;
+            const uncomma = str.replace(/,/g, '');
+            return !isNaN(Number(uncomma)) && Number.isFinite(Number(uncomma));
+        }
+        return false;
     }
 
     maskValue(val: any): string {
@@ -1761,7 +1908,8 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 isHyperLink: match?.isHyperLink ?? false,
                 isHtml: match?.isHtml ?? false,
                 isEditable: match?.isEditable ?? (colDef as any)?.editable ?? false,
-                masked: setting.masked ?? match?.masked ?? (colDef as any)?.['masked'] ?? false
+                masked: setting.masked ?? match?.masked ?? (colDef as any)?.['masked'] ?? false,
+                numberFormat: setting.numberFormat ?? match?.numberFormat ?? (colDef as any)?.numberFormat ?? null
             };
         });
     }
@@ -1780,15 +1928,98 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         return `${activeLanguage}::${this.tableKey}`;
     }
 
+    private getSelectionColProps(isFirstVisible: boolean): Pick<ColDef, 'checkboxSelection' | 'headerCheckboxSelection'> {
+        return {
+            checkboxSelection: isFirstVisible,
+            headerCheckboxSelection: isFirstVisible && this.isMultipleSelection
+        };
+    }
+
+    private applySelectionPropsToColumnDefs(defs: ColDef[]): ColDef[] {
+        if (!Array.isArray(defs) || defs.length === 0) {
+            return defs;
+        }
+        const firstVisibleIndex = defs.findIndex((col) => !col.hide);
+        return defs.map((col, index) => ({
+            ...col,
+            ...this.getSelectionColProps(index === firstVisibleIndex)
+        }));
+    }
+
+    private buildMasterGridOptions(baseOptions: any = this.gridOptions): any {
+        const { rowSelection: _ignoredRowSelection, ...rest } = baseOptions || {};
+        return {
+            ...rest,
+            rowSelection: this.rowSelection,
+            enableRtl: document.documentElement.dir === 'rtl',
+            localeText: {
+                inRange: 'Between',
+                ...(rest?.localeText || {})
+            },
+            rowHeight: 28,
+            headerHeight: 22,
+            tooltipShowDelay: this.tooltipShowDelay,
+            tooltipHideDelay: 2147483647,
+            tooltipInteraction: true,
+            popupParent: document.body,
+            alwaysMultiSort: rest?.alwaysMultiSort ?? true,
+            suppressMultiSort: rest?.suppressMultiSort ?? false,
+            enableBrowserTooltips: false,
+            enableCellTextSelection: rest?.enableCellTextSelection ?? true,
+            ensureDomOrder: rest?.ensureDomOrder ?? true,
+            suppressMovableColumns: this.isReadOnlySettings,
+            suppressColumnMoveAnimation: this.isReadOnlySettings,
+            suppressDragLeaveHidesColumns: this.isReadOnlySettings,
+            suppressMakeColumnVisibleAfterUnGroup: this.isReadOnlySettings,
+            components: {
+                ...(rest?.components || {}),
+                sortAlwaysHeader: SortAlwaysHeaderComponent,
+                htmlTooltip: HtmlTooltipComponent,
+                dateCellEditor: DateCellEditor
+            }
+        };
+    }
+
     private finishInit() {
         this.defaultColDef = {
             ...this.defaultColDef,
             resizable: !this.isReadOnlySettings,
             sortable: true,
+            valueFormatter: (params) => {
+                const numFormat = (params?.colDef as any)?.numberFormat;
+                const effectiveFormat = (numFormat !== undefined && numFormat !== null && String(numFormat).trim() !== '')
+                    ? String(numFormat).trim()
+                    : (this.defaultNumberFormat || DEFAULT_NUMBER_FORMAT || '').trim();
+
+                if (effectiveFormat && effectiveFormat.includes('#')) {
+                    return params?.value;
+                }
+                if (numFormat) {
+                    return this.formatNumber(params?.value, numFormat);
+                }
+                if (this.isNumericValue(params?.value)) {
+                    return this.formatNumber(params?.value, effectiveFormat);
+                }
+                return params?.value;
+            },
             tooltipValueGetter: (params) => {
                 if (params.value != null) {
                     if (typeof params.value === 'object') {
                         return '';
+                    }
+                    const numFormat = (params?.colDef as any)?.numberFormat;
+                    const effectiveFormat = (numFormat !== undefined && numFormat !== null && String(numFormat).trim() !== '')
+                        ? String(numFormat).trim()
+                        : (this.defaultNumberFormat || DEFAULT_NUMBER_FORMAT || '').trim();
+
+                    if (effectiveFormat && effectiveFormat.includes('#')) {
+                        return String(params.value);
+                    }
+                    if (numFormat) {
+                        return this.formatNumber(params.value, numFormat);
+                    }
+                    if (this.isNumericValue(params.value)) {
+                        return this.formatNumber(params.value, effectiveFormat);
                     }
                     return String(params.value);
                 }
@@ -1802,18 +2033,14 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             }
         };
 
-        this.gridOptions = {
-            ...this.gridOptions,
-            suppressMovableColumns: this.isReadOnlySettings,
-            suppressColumnMoveAnimation: this.isReadOnlySettings,
-            suppressDragLeaveHidesColumns: this.isReadOnlySettings,
-            suppressMakeColumnVisibleAfterUnGroup: this.isReadOnlySettings
-        };
+        this.gridOptions = this.buildMasterGridOptions(this.gridOptions);
 
-        this.columnDefs = this.columnDefs.map((def) => {
+        const firstVisibleColIndex = this.columnDefs.findIndex((def) => !def.hide);
+        this.columnDefs = this.columnDefs.map((def, index) => {
             let updatedDef: any = {
                 ...def,
-                suppressMenu: this.isReadOnlySettings
+                suppressMenu: this.isReadOnlySettings,
+                ...this.getSelectionColProps(index === firstVisibleColIndex)
             };
             const isDateDef = !!((def as any)?.isDate || (def as any)?.isDateTime || def.filter === 'agDateColumnFilter' || (def as any)?.filterType?.toLowerCase() === 'date' || (def as any)?.filterType?.toLowerCase() === 'datetime');
             if (isDateDef && def.filter !== false) {
@@ -1821,6 +2048,31 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 updatedDef.filterParams = this.getDateFilterParams();
             }
             delete updatedDef.tooltipField;
+            const numFormat = (def as any)?.numberFormat;
+            const existingFormatter = def.valueFormatter;
+            const effectiveFormat = (numFormat !== undefined && numFormat !== null && String(numFormat).trim() !== '')
+                ? String(numFormat).trim()
+                : (this.defaultNumberFormat || DEFAULT_NUMBER_FORMAT || '').trim();
+
+            if (effectiveFormat.includes('#')) {
+                if (existingFormatter) {
+                    updatedDef.valueFormatter = existingFormatter;
+                } else {
+                    updatedDef.valueFormatter = (params: any) => params.value;
+                }
+            } else if (numFormat) {
+                updatedDef.valueFormatter = (params: any) => {
+                    const res = typeof existingFormatter === 'function' ? existingFormatter(params) : params.value;
+                    return this.formatNumber(res, numFormat);
+                };
+            } else if (!existingFormatter) {
+                updatedDef.valueFormatter = (params: any) => {
+                    if (this.isNumericValue(params.value)) {
+                        return this.formatNumber(params.value, effectiveFormat);
+                    }
+                    return params.value;
+                };
+            }
             if ((def as any)?.['masked']) {
                 const baseFormatter = def.valueFormatter;
                 updatedDef.valueFormatter = (params: any) => {
@@ -1901,31 +2153,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             }
         }
 
-        this.gridOptions = {
-            ...this.gridOptions,
-            enableRtl: document.documentElement.dir === 'rtl',
-            localeText: {
-                inRange: 'Between',
-                ...(this.gridOptions?.localeText || {})
-            },
-            rowHeight: 28,
-            headerHeight: 22,
-            tooltipShowDelay: this.tooltipShowDelay,
-            tooltipHideDelay: 2147483647,
-            tooltipInteraction: true,
-            popupParent: document.body,
-            alwaysMultiSort: this.gridOptions?.alwaysMultiSort ?? true,
-            suppressMultiSort: this.gridOptions?.suppressMultiSort ?? false,
-            enableBrowserTooltips: false,
-            enableCellTextSelection: this.gridOptions?.enableCellTextSelection ?? true,
-            ensureDomOrder: this.gridOptions?.ensureDomOrder ?? true,
-            components: {
-                ...(this.gridOptions?.components || {}),
-                sortAlwaysHeader: SortAlwaysHeaderComponent,
-                htmlTooltip: HtmlTooltipComponent,
-                dateCellEditor: DateCellEditor
-            }
-        };
+        this.gridOptions = this.buildMasterGridOptions(this.gridOptions);
 
         this.isMultiSortEnabled = (this.gridOptions?.alwaysMultiSort ?? true) && !(this.gridOptions?.suppressMultiSort ?? false);
 
@@ -2113,12 +2341,40 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             this.applyToolbarPermissionsFromStore();
         }
 
+        if (changes['gridOptions'] && !changes['gridOptions'].firstChange) {
+            this.gridOptions = this.buildMasterGridOptions(changes['gridOptions'].currentValue);
+        }
+
+        if ((changes['rowSelection'] || changes['selectionMode']) && this.hasInitializedGrid) {
+            this.gridOptions = this.buildMasterGridOptions(this.gridOptions);
+            if (this.columnDefs?.length) {
+                this.columnDefs = this.applySelectionPropsToColumnDefs(this.columnDefs);
+            }
+            if (this.gridApi) {
+                (this.gridApi as any).setGridOption?.('rowSelection', this.rowSelection);
+                if (!this.isMultipleSelection) {
+                    const selectedNodes = this.gridApi.getSelectedNodes?.() || [];
+                    if (selectedNodes.length > 1) {
+                        selectedNodes.slice(1).forEach((node) => node.setSelected(false));
+                    }
+                }
+                if (this.columnDefs?.length) {
+                    (this.gridApi as any).setGridOption?.('columnDefs', this.columnDefs);
+                }
+                this.gridApi.refreshHeader();
+                this.gridApi.refreshCells({ force: true });
+            }
+            this.cdr.markForCheck();
+        }
+
         if (changes['columnDefs'] && this.columnDefs?.length && this.isSettingsLoaded) {
             this.syncHeaderNamesFromColumnDefs();
 
             if (!this.hasAppliedSavedSettings) {
                 this.applySettingsToGrid(this.columnSettings);
                 this.hasAppliedSavedSettings = true;
+            } else if (!this.columnSettings?.length) {
+                this.columnDefs = this.applySelectionPropsToColumnDefs(this.columnDefs);
             }
         }
     }
@@ -2548,6 +2804,9 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     }
 
     onRowClicked(event: any) {
+        if (event?.node && event.node.selectable === false) {
+            return;
+        }
         this.printService.cleanup();
         this.selectedRow = event.data;
         this._enableResponse = !!this.selectedRow;
@@ -2612,11 +2871,11 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         const enableMultiSort = !this.isMultiSortEnabled;
 
         this.isMultiSortEnabled = enableMultiSort;
-        this.gridOptions = {
+        this.gridOptions = this.buildMasterGridOptions({
             ...this.gridOptions,
             alwaysMultiSort: enableMultiSort,
             suppressMultiSort: !enableMultiSort
-        };
+        });
 
         if (this.gridApi) {
             (this.gridApi as any).setGridOption?.('alwaysMultiSort', enableMultiSort);
@@ -2933,6 +3192,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 nestedHeaders: previousSetting?.nestedHeaders ?? (col as any)?.['nestedHeaders'] ?? [],
                 isDate: previousSetting?.isDate ?? (col as any)?.['isDate'] ?? false,
                 isHtml: previousSetting?.isHtml ?? (col as any)?.['isHtml'] ?? false,
+                numberFormat: previousSetting?.numberFormat ?? (col as any)?.['numberFormat'] ?? '#',
                 isDateTime: previousSetting?.isDateTime ?? (col as any)?.['isDateTime'] ?? false,
                 isEditable: previousSetting?.isEditable ?? (col as any)?.['editable'] ?? false,
                 masked: previousSetting?.masked ?? (col as any)?.['masked'] ?? false
@@ -2975,7 +3235,28 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             if (!col) return defs;
 
             const isMasked = setting.masked ?? (col as any)['masked'] ?? false;
+            const numFormat = setting.numberFormat ?? (col as any)?.numberFormat;
+            const effectiveFormat = (numFormat !== undefined && numFormat !== null && String(numFormat).trim() !== '')
+                ? String(numFormat).trim()
+                : (this.defaultNumberFormat || DEFAULT_NUMBER_FORMAT || '').trim();
             let valFormatter = col.valueFormatter;
+            if (effectiveFormat.includes('#')) {
+                const baseFmt = col.valueFormatter;
+                valFormatter = (params: any) => (typeof baseFmt === 'function' ? baseFmt(params) : params.value);
+            } else if (numFormat) {
+                const baseFmt = col.valueFormatter;
+                valFormatter = (params: any) => {
+                    const val = typeof baseFmt === 'function' ? baseFmt(params) : params.value;
+                    return this.formatNumber(val, numFormat);
+                };
+            } else if (!valFormatter) {
+                valFormatter = (params: any) => {
+                    if (this.isNumericValue(params.value)) {
+                        return this.formatNumber(params.value, effectiveFormat);
+                    }
+                    return params.value;
+                };
+            }
             if (isMasked) {
                 const baseFmt = col.valueFormatter;
                 valFormatter = (params: any) => {
@@ -3002,18 +3283,20 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 hide: !setting.visible,
                 editable: setting.isEditable ?? false,
                 textAlign: setting.textAlign ?? (col as any)?.['textAlign'] ?? 'Left',
+                numberFormat: numFormat,
+                ...(valFormatter ? { valueFormatter: valFormatter } : {}),
                 cellStyle: this.getCellStyle(setting, col),
                 isDate: setting.isDate ?? (col as any)?.isDate ?? false,
                 isDateTime: setting.isDateTime ?? (col as any)?.isDateTime ?? false,
                 ...(isDateCol && col.filter !== false && setting.filter !== false ? { filter: 'agDateColumnFilter', filterParams: this.getDateFilterParams() } : {}),
                 ...(setting.isEditable && (setting.isDate || setting.isDateTime)
                     ? {
-                          cellEditor: 'dateCellEditor',
-                          cellEditorParams: {
-                              isDateTime: !!setting.isDateTime,
-                              isDate: !!setting.isDate
-                          }
-                      }
+                        cellEditor: 'dateCellEditor',
+                        cellEditorParams: {
+                            isDateTime: !!setting.isDateTime,
+                            isDate: !!setting.isDate
+                        }
+                    }
                     : {}),
                 isNested: setting.isNested ?? (col as any)['isNested'],
                 isHyperLink: setting.isHyperLink ?? false,
@@ -3023,12 +3306,12 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 ...(valFormatter ? { valueFormatter: valFormatter } : {}),
                 ...(isNestedCol
                     ? {
-                          filterValueGetter: (params: any) => {
-                              const val = params.data ? this.getRawNestedValue(params.data, setting.field) : null;
-                              if (val == null) return '';
-                              return this.extractAllValuesAsString(val);
-                          }
-                      }
+                        filterValueGetter: (params: any) => {
+                            const val = params.data ? this.getRawNestedValue(params.data, setting.field) : null;
+                            if (val == null) return '';
+                            return this.extractAllValuesAsString(val);
+                        }
+                    }
                     : {})
             } as ColDef);
 
@@ -3039,7 +3322,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             return !normalizedSettings.some((setting) => setting.field === col.field);
         });
 
-        this.columnDefs = [...updatedDefs, ...missingDefs];
+        this.columnDefs = this.applySelectionPropsToColumnDefs([...updatedDefs, ...missingDefs]);
         this.columnSettings = normalizedSettings;
         this.cdr.detectChanges();
 
@@ -3067,6 +3350,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 visible: !state.hide,
                 order: index,
                 width: state.width ?? null,
+                numberFormat: prevSetting?.numberFormat ?? (colDef as any)?.['numberFormat'] ?? '#',
                 textAlign: prevSetting?.textAlign ?? (colDef as any)?.['textAlign'] ?? 'Left',
                 isNested: (colDef as any)?.['isNested'] ?? false,
                 nestedHeaders: (colDef as any)?.['nestedHeaders'] ?? [],
@@ -3217,7 +3501,8 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             field: col.field || '',
             headerName: col.headerName || col.field || '',
             visible: true,
-            textAlign: (col as any)?.['textAlign'] || 'Left'
+            textAlign: (col as any)?.['textAlign'] || 'Left',
+            numberFormat: (col as any)?.['numberFormat']
         }));
         this.applySettingsToGrid(this.columnSettings);
     }
@@ -3260,7 +3545,28 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         const updatedDefs = this.columnDefs.map((col) => {
             const match = settings.find((s) => s.field === col.field);
             const isMasked = match?.masked ?? (col as any)['masked'] ?? false;
+            const numFormat = match?.numberFormat ?? (col as any)?.numberFormat;
+            const effectiveFormat = (numFormat !== undefined && numFormat !== null && String(numFormat).trim() !== '')
+                ? String(numFormat).trim()
+                : (this.defaultNumberFormat || DEFAULT_NUMBER_FORMAT || '').trim();
             let valFormatter = col.valueFormatter;
+            if (effectiveFormat.includes('#')) {
+                const baseFmt = col.valueFormatter;
+                valFormatter = (params: any) => (typeof baseFmt === 'function' ? baseFmt(params) : params.value);
+            } else if (numFormat) {
+                const baseFmt = col.valueFormatter;
+                valFormatter = (params: any) => {
+                    const val = typeof baseFmt === 'function' ? baseFmt(params) : params.value;
+                    return this.formatNumber(val, numFormat);
+                };
+            } else if (!valFormatter) {
+                valFormatter = (params: any) => {
+                    if (this.isNumericValue(params.value)) {
+                        return this.formatNumber(params.value, effectiveFormat);
+                    }
+                    return params.value;
+                };
+            }
             if (isMasked) {
                 const baseFmt = col.valueFormatter;
                 valFormatter = (params: any) => {
@@ -3288,6 +3594,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 isHtml: match?.isHtml ?? false,
                 nestedHeaders: match?.nestedHeaders ?? (col as any)['nestedHeaders'],
                 masked: isMasked,
+                numberFormat: numFormat || '#',
                 isDate: match?.isDate ?? (col as any)?.isDate ?? false,
                 isDateTime: match?.isDateTime ?? (col as any)?.isDateTime ?? false,
                 ...(valFormatter ? { valueFormatter: valFormatter } : {}),
@@ -3295,7 +3602,17 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             };
         });
 
-        this.columnDefs = [...updatedDefs];
+        const firstVisibleSettingField = sortedSettings.find((s) => s.visible)?.field;
+        const fallbackVisibleIndex = updatedDefs.findIndex((c) => !c.hide);
+        this.columnDefs = updatedDefs.map((col, index) => {
+            const isFirstVisible = firstVisibleSettingField
+                ? col.field === firstVisibleSettingField
+                : index === fallbackVisibleIndex;
+            return {
+                ...col,
+                ...this.getSelectionColProps(isFirstVisible)
+            };
+        });
         this.columnSettings = settings;
         this.cdr.detectChanges();
 
@@ -3382,21 +3699,22 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                     isDateTime: s.isDateTime ?? (colDef as any)?.['isDateTime'] ?? false,
                     isEditable: s.isEditable ?? (colDef as any)?.['editable'] ?? (colDef as any)?.['isEditable'] ?? false,
                     masked: s.masked ?? (colDef as any)?.['masked'] ?? false,
+                    numberFormat: s.numberFormat ?? (colDef as any)?.['numberFormat'],
                     filterType: s.filterType,
                     filterValues: s.filterValues
                 };
             });
 
+            const firstVisibleIndex = this.columnSettings.findIndex((s) => s.visible);
             this.columnDefs = this.columnSettings.map((setting, index) => {
                 const isFirstColumn = index === 0;
                 const headerTextLength = (setting.headerName || setting.field || '').length;
                 const approxCharWidth = 8;
                 const iconSpace = 48;
                 const padding = 20;
-                const firstVisibleIndex = this.columnSettings.findIndex((s) => s.visible);
 
                 const minWidth = Math.max(headerTextLength * approxCharWidth + iconSpace + padding, 120);
-                const showCheckboxes = this.rowSelection === 'multiple' && index === firstVisibleIndex;
+                const isFirstVisible = index === firstVisibleIndex;
 
                 const matchedColDef = currentColumnDefs.find((col) => col.field === setting.field);
                 let valueFormatter: ((params: any) => any) | undefined = undefined;
@@ -3406,13 +3724,39 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                         return loc && loc.latitude && loc.longitude ? `${loc.latitude} - ${loc.longitude}` : '';
                     };
                 }
+                const numFormat = setting.numberFormat ?? (matchedColDef as any)?.numberFormat;
+                const effectiveFormat = (numFormat !== undefined && numFormat !== null && String(numFormat).trim() !== '')
+                    ? String(numFormat).trim()
+                    : (this.defaultNumberFormat || DEFAULT_NUMBER_FORMAT || '').trim();
                 if (setting.isDateTime) {
                     valueFormatter = (params: any) => this.tmsDatePipe.transform(params.value, 'datetime');
                 } else if (setting.isDate) {
                     valueFormatter = (params: any) => this.tmsDatePipe.transform(params.value, 'date');
+                } else if (effectiveFormat.includes('#')) {
+                    const baseFmt = matchedColDef?.valueFormatter;
+                    valueFormatter = (params: any) => (typeof baseFmt === 'function' ? baseFmt(params) : params.value);
+                } else if (numFormat) {
+                    const baseFmt = matchedColDef?.valueFormatter;
+                    valueFormatter = (params: any) => {
+                        const val = typeof baseFmt === 'function' ? baseFmt(params) : params.value;
+                        return this.formatNumber(val, numFormat);
+                    };
                 } else if (matchedColDef?.valueFormatter) {
                     const baseFmt = matchedColDef.valueFormatter;
-                    valueFormatter = (params: any) => (typeof baseFmt === 'function' ? baseFmt(params) : params.value);
+                    valueFormatter = (params: any) => {
+                        const res = typeof baseFmt === 'function' ? baseFmt(params) : params.value;
+                        if (this.isNumericValue(res)) {
+                            return this.formatNumber(res, effectiveFormat);
+                        }
+                        return res;
+                    };
+                } else {
+                    valueFormatter = (params: any) => {
+                        if (this.isNumericValue(params.value)) {
+                            return this.formatNumber(params.value, effectiveFormat);
+                        }
+                        return params.value;
+                    };
                 }
 
                 if (setting.masked) {
@@ -3460,6 +3804,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                     textAlign: setting.textAlign || (matchedColDef as any)?.['textAlign'] || 'Left',
                     isDate: setting.isDate ?? (matchedColDef as any)?.isDate ?? false,
                     isDateTime: setting.isDateTime ?? (matchedColDef as any)?.isDateTime ?? false,
+                    numberFormat: numFormat,
                     ...(setting.masked ? ({ masked: true } as any) : {}),
                     ...(filter !== undefined ? { filter } : {}),
                     ...(filterComponent ? { filter: filterComponent } : {}),
@@ -3467,23 +3812,22 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                     editable: setting.isEditable ?? false,
                     ...(isNestedCol
                         ? {
-                              filterValueGetter: (params: any) => {
-                                  const val = params.data ? this.getRawNestedValue(params.data, setting.field) : null;
-                                  if (val == null) return '';
-                                  return this.extractAllValuesAsString(val);
-                              }
-                          }
+                            filterValueGetter: (params: any) => {
+                                const val = params.data ? this.getRawNestedValue(params.data, setting.field) : null;
+                                if (val == null) return '';
+                                return this.extractAllValuesAsString(val);
+                            }
+                        }
                         : {}),
                     ...(setting.isEditable && (setting.isDate || setting.isDateTime)
                         ? {
-                              cellEditor: 'dateCellEditor',
-                              cellEditorParams: {
-                                  isDateTime: !!setting.isDateTime,
-                                  isDate: !!setting.isDate
-                              }
-                          }
+                            cellEditor: 'dateCellEditor',
+                            cellEditorParams: {
+                                isDateTime: !!setting.isDateTime,
+                                isDate: !!setting.isDate
+                            }
+                        }
                         : {}),
-                    ...(valueFormatter ? { valueFormatter } : {}),
                     width: setting.width ?? 250,
                     minWidth,
                     resizable: true,
@@ -3561,6 +3905,15 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                                 }
                                 return null;
                             }
+                            if (numFormat) {
+                                if (numFormat.includes('#')) {
+                                    return String(params.value);
+                                }
+                                return this.formatNumber(params.value, numFormat);
+                            }
+                            if (this.isNumericValue(params.value)) {
+                                return this.formatNumber(params.value, this.defaultNumberFormat || DEFAULT_NUMBER_FORMAT);
+                            }
                             return String(params.value);
                         }
                         return null;
@@ -3568,10 +3921,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
 
                     cellStyle: this.getCellStyle(setting, matchedColDef),
 
-                    ...(showCheckboxes && {
-                        checkboxSelection: true,
-                        headerCheckboxSelection: true
-                    }),
+                    ...this.getSelectionColProps(isFirstVisible),
 
                     ...(isNestedCol && {
                         cellRenderer: () => {
@@ -3624,7 +3974,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                         }
                     }),
 
-                    ...(valueFormatter && { valueFormatter })
+                    valueFormatter
                 };
 
                 return colDef;
@@ -3782,7 +4132,19 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                     header: nh.headerName || fieldKey,
                     sortable: true,
                     filterable: true,
-                    getValue: (row: any) => this.resolveNestedValue(row, fieldKey)
+                    getValue: (row: any) => {
+                        const val = this.resolveNestedValue(row, fieldKey);
+                        const nhNumFormat = nh?.numberFormat;
+                        const effectiveFormat = (nhNumFormat !== undefined && nhNumFormat !== null && String(nhNumFormat).trim() !== '')
+                            ? String(nhNumFormat).trim()
+                            : (this.defaultNumberFormat || DEFAULT_NUMBER_FORMAT || '').trim();
+                        if (effectiveFormat.includes('#')) return val;
+                        if (nhNumFormat) {
+                            return this.formatNumber(val, nhNumFormat);
+                        }
+                        if (this.isNumericValue(val)) return this.formatNumber(val, effectiveFormat);
+                        return val;
+                    }
                 };
             });
         } else if (rawData.length > 0) {
@@ -3800,7 +4162,13 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                     header: key.charAt(0).toUpperCase() + key.slice(1),
                     sortable: true,
                     filterable: true,
-                    getValue: (row: any) => this.resolveNestedValue(row, key)
+                    getValue: (row: any) => {
+                        const val = this.resolveNestedValue(row, key);
+                        const effectiveDefaultFormat = (this.defaultNumberFormat || DEFAULT_NUMBER_FORMAT || '').trim();
+                        if (effectiveDefaultFormat.includes('#')) return val;
+                        if (this.isNumericValue(val)) return this.formatNumber(val, effectiveDefaultFormat);
+                        return val;
+                    }
                 };
             });
         }

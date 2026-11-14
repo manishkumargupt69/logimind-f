@@ -789,7 +789,8 @@ export const ON_HAND_INVENTORY_ENDPOINTS = {
     GET_ALL: 'onHandInventory/search-OnHandInventory',
     GET_DETAIL: 'onHandInventory/details-OnHandInventory',
     GET_CO_ITEM: 'onHandInventory/item-inventory-by-company',
-    DOWN_REPORT: 'onHandInventory/qty-match-report'
+    DOWN_REPORT: 'onHandInventory/qty-match-report',
+    STOCK_SUMMARY: 'onHandInventory/inventory-stock-summary'
 };
 export const WORK_ENGINE_ENDPOINTS = {
     GET_ALL: 'WorkEngine/search-WorkEngine',
@@ -800,7 +801,7 @@ export const WORK_ENGINE_ENDPOINTS = {
 };
 export const BAY_TRANSFER_ENDPOINTS = {
     ADD: 'bayMaster/add-bayMaster',
-    GET_ALL: 'bayMaster/search-bayMaster',
+    GET_ALL: 'hubCNInvTransaction/search-hub-cn-inv-transaction',
     UPDATE: 'bayMaster/update-bayMaster',
     DELETE: 'bayMaster/delete-bayMaster',
     GET_DETAIL: 'bayMaster/details-bayMaster'
@@ -1532,5 +1533,19 @@ export const BAY_MASTER_ENDPOINT = {
     ADD: 'bayMaster/add-bayMaster',
     UPDATE: 'bayMaster/update-bayMaster',
     DELETE: 'bayMaster/delete-bayMaster',
-    GET_DETAIL: 'bayMaster/details-bayMaster'
+    GET_DETAIL: 'bayMaster/details-bayMaster',
+    BAY_TO_BAY_TRANSFER: 'bayMaster/bay-to-bay-transfer'
 }
+
+export const BAY_TO_BAY_TRANSFER = {
+    GET_ALL: 'hubCNInvTransaction/search-hub-cn-inv-transaction',
+    GET_DETAIL: 'hubCNInvTransaction/details-hub-cn-inv-transaction'
+}
+
+
+export const MECHANIC_JOBS_REASSIGN_TRANSFER = {
+    GET_ALL_MECHNAIC_TASKS: 'jobSheetWorkItems/mechanic-tasks',
+    TRANSFER_MECHNAIC_TASKS: 'jobSheetWorkItems/bulk-reassign-mechanic',
+    GET_ALL_MECHANIC_TASKS: 'jobSheetWorkItems/mechanic-tasks',
+    TRANSFER_MECHANIC_TASKS: 'jobSheetWorkItems/bulk-reassign-mechanic'
+};

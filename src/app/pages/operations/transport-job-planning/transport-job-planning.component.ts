@@ -302,7 +302,7 @@ export class TransportJobPlanningComponent implements OnInit {
       sortOrder: 'asc',
       include: {
         drivers: { select: { id: true, nameCode: true } },
-        currentGPSStatus:true,
+        currentGPSStatus: true,
         vehicleType: { select: { id: true, vehicleType: true, capacity: true, capacityUom: true } }
       },
       ...(this.vehicleOwnershipType ? { filters: { ownershipType: this.vehicleOwnershipType } } : {})
@@ -317,7 +317,7 @@ export class TransportJobPlanningComponent implements OnInit {
       sortOrder: 'asc',
       filters: { vehicle: { ownershipType: 'Own' }, status: { codeValue: 'Created' } },
       include: {
-        vehicle: { select: { vehicleNumber: true, id: true, currentGPSStatus:true, vehicleType: { select: { id: true, vehicleType: true, capacity: true, capacityUom: true } } } },
+        vehicle: { select: { vehicleNumber: true, id: true, currentGPSStatus: true, vehicleType: { select: { id: true, vehicleType: true, capacity: true, capacityUom: true } } } },
         driver: { select: { nameCode: true, id: true } },
         status: { select: { codeValue: true, id: true } },
         branch: { select: { nameCode: true, id: true } }
@@ -1095,7 +1095,7 @@ export class TransportJobPlanningComponent implements OnInit {
           }
         }
       },
-      error: () => {}
+      error: () => { }
     });
   }
 
@@ -3310,15 +3310,15 @@ export class TransportJobPlanningComponent implements OnInit {
             valid: false,
             message: cnStr
               ? this.t(
-                  'errorMessages.unloadingWithoutLoadingWithCn',
-                  `Without loading, unloading cannot be done at ${locationStr} for CN: ${cnStr}.`,
-                  { cn: cnStr, location: locationStr }
-                )
+                'errorMessages.unloadingWithoutLoadingWithCn',
+                `Without loading, unloading cannot be done at ${locationStr} for CN: ${cnStr}.`,
+                { cn: cnStr, location: locationStr }
+              )
               : this.t(
-                  'errorMessages.unloadingWithoutLoading',
-                  `Without loading, unloading cannot be done at ${locationStr}.`,
-                  { location: locationStr }
-                )
+                'errorMessages.unloadingWithoutLoading',
+                `Without loading, unloading cannot be done at ${locationStr}.`,
+                { location: locationStr }
+              )
           };
         }
 
@@ -3326,15 +3326,15 @@ export class TransportJobPlanningComponent implements OnInit {
           valid: false,
           message: cnStr
             ? this.t(
-                'errorMessages.balanceWeightNegativeWithCn',
-                `Balance weight cannot be negative (${weightStr}) at ${locationStr} for CN: ${cnStr}.`,
-                { cn: cnStr, weight: weightStr, location: locationStr }
-              )
+              'errorMessages.balanceWeightNegativeWithCn',
+              `Balance weight cannot be negative (${weightStr}) at ${locationStr} for CN: ${cnStr}.`,
+              { cn: cnStr, weight: weightStr, location: locationStr }
+            )
             : this.t(
-                'errorMessages.balanceWeightNegative',
-                `Balance weight cannot be negative (${weightStr}) at ${locationStr}.`,
-                { weight: weightStr, location: locationStr }
-              )
+              'errorMessages.balanceWeightNegative',
+              `Balance weight cannot be negative (${weightStr}) at ${locationStr}.`,
+              { weight: weightStr, location: locationStr }
+            )
         };
       }
     }

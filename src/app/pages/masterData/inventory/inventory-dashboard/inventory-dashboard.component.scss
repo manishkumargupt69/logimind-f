@@ -1,0 +1,41 @@
+.inventory-dashboard-wrapper {
+  min-height: 100%;
+  font-family: inherit;
+
+  .kpi-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  // PrimeNG table adjustments
+  ::ng-deep {
+    .p-datatable-sm {
+      .p-datatable-thead>tr>th {
+        background-color: #f8fafc;
+        color: #334155;
+        font-weight: 700;
+        font-size: 0.75rem;
+        padding: 0.65rem 0.75rem;
+        border-color: #f1f5f9;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+
+      .p-datatable-tbody>tr>td {
+        padding: 0.65rem 0.75rem;
+        font-size: 0.8125rem;
+        border-color: #f1f5f9;
+      }
+
+      .p-paginator {
+        padding: 0.5rem;
+        font-size: 0.8125rem;
+        background: transparent;
+        border: none;
+      }
+    }
+  }
+}

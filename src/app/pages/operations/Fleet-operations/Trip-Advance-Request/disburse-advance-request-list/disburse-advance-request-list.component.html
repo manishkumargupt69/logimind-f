@@ -2,7 +2,7 @@
 
 <div class="flex flex-col h-full">
     <app-master-list [tableKey]="'TRIP-ADVANCE-DISBURSE'" [rowData]="rowData" [columnDefs]="columnDefs"
-        [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page"
+        [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [rowSelection]="'multiple'" [totalItems]="totalItems" [page]="lastPayload.page"
         [limit]="lastPayload.limit" (view)="viewData($event)" [showActionToolbar]="true" [showGlobalSearch]="true"
         [showExportButtons]="true" [showPagination]="true" (payloadChange)="onTablePayload($event)"
         (selectionChange)="onSelectionChange($event)" [showAdd]="false" [showEdit]="false" [showDelete]="false"

@@ -223,14 +223,17 @@ export class DynamicFormBuilderService {
 
   /**
    * Marks all controls in a FormGroup as touched and dirty to trigger validation errors.
+   * Suppresses valueChanges/statusChanges emission during validity refresh so unchanged
+   * parent controls do not trigger dependent child watchers.
    */
   markAllAsTouched(form: FormGroup): void {
     if (!form) return;
     form.markAllAsTouched();
     Object.values(form.controls).forEach(control => {
       control.markAsDirty();
-      control.updateValueAndValidity({ emitEvent: true });
+      control.updateValueAndValidity({ onlySelf: true, emitEvent: false });
     });
+    form.updateValueAndValidity({ onlySelf: true, emitEvent: false });
   }
 
   /**

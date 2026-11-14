@@ -1,7 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { JobSheetFormService } from '../job-sheet-form.service';
@@ -13,9 +11,6 @@ import type { ColDef } from 'ag-grid-community';
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    LazyDropdownComponent,
     MasterListComponent
   ],
   templateUrl: './last-work-item-list.component.html',
@@ -29,24 +24,6 @@ export class LastWorkItemListComponent implements OnInit {
   readonly t = this.translationService.translate.bind(this.translationService);
   readonly tableKey = 'LAST-WORK-ITEM-LIST';
 
-  vehicleEndpoint = 'vehicle/search-vehicle';
-  vehiclePayload = {
-    page: 1,
-    limit: 100,
-    sortBy: 'createdAt',
-    sortOrder: 'desc',
-    select: {
-      id: true,
-      vehicleNumber: true,
-      ownershipType: true
-    },
-    filters: {
-      ownershipType: 'Own'
-    }
-  };
-
-  selectedVehicleId: string | null = null;
-  selectedVehicleOption: any = null;
   rowData: any[] = [];
   totalItems = 0;
   lastPayload: any = {
@@ -61,13 +38,31 @@ export class LastWorkItemListComponent implements OnInit {
 
   ngOnInit(): void {
     this.initColumns();
+    this.getData(this.lastPayload);
   }
 
   private initColumns(): void {
     this.columnDefs = [
       {
+        headerName: this.t('label.vehicleNumber', 'Vehicle Number'),
+        field: 'vehicleNumber',
+        valueGetter: (params: any) =>
+          params.data?.vehicleNumber ||
+          params.data?.vehicle?.vehicleNumber ||
+          params.data?.jobSheet?.vehicleNumber ||
+          params.data?.jobSheet?.vehicle?.vehicleNumber ||
+          '-',
+        sortable: true,
+        filter: true,
+        flex: 1
+      },
+      {
         headerName: this.t('label.jobSheetNo', 'Job Sheet No'),
         field: 'jobSheet.jobSheetNumber',
+        valueGetter: (params: any) =>
+          params.data?.jobSheet?.jobSheetNumber ||
+          params.data?.jobSheetNumber ||
+          '-',
         sortable: true,
         filter: true,
         flex: 1
@@ -75,6 +70,12 @@ export class LastWorkItemListComponent implements OnInit {
       {
         headerName: this.t('label.workItem', 'Work Item'),
         field: 'workItem.itemName',
+        valueGetter: (params: any) =>
+          params.data?.workItem?.itemName ||
+          params.data?.workItem?.nameCode ||
+          params.data?.workItemName ||
+          params.data?.itemName ||
+          '-',
         sortable: true,
         filter: true,
         flex: 1
@@ -117,40 +118,31 @@ export class LastWorkItemListComponent implements OnInit {
     ];
   }
 
-  vehicleResponseTransform = (res: any) => {
-    const data = res?.data?.data || [];
-    return data.map((item: any) => ({
-      ...item,
-      label: item.vehicleNumber || 'Unknown Vehicle',
-      value: item.id,
-      vehicle: item
-    }));
-  };
-
-  onVehicleOptionSelect(event: any): void {
-    this.selectedVehicleOption = event;
-    this.selectedVehicleId = event?.value || null;
-    this.rowData = [];
-    this.totalItems = 0;
-    this.lastPayload.page = 1;
-    if (this.selectedVehicleId) {
-      this.getData(this.lastPayload);
-    }
-  }
-
   onTablePayload(payload: any): void {
     this.lastPayload = { ...this.lastPayload, ...payload };
-    if (this.selectedVehicleId) {
-      this.getData(this.lastPayload);
+    this.getData(this.lastPayload);
+  }
+
+  private formatSearchPayload(search: any): { name: string } | undefined {
+    if (!search) return undefined;
+    const searchVal = typeof search === 'object' && search !== null && 'name' in search
+      ? search.name
+      : search;
+    if (typeof searchVal === 'string' && searchVal.trim().length > 0) {
+      return { name: searchVal.trim() };
     }
+    if (searchVal && typeof searchVal !== 'string') {
+      return { name: String(searchVal) };
+    }
+    return undefined;
   }
 
   exportFn = (payload: any) => {
-    const requestPayload = {
+    const requestPayload: any = {
       page: 1,
       limit: 1000,
-      sortBy: payload.sortBy || 'currentDate',
-      sortOrder: payload.sortOrder || 'desc',
+      sortBy: payload?.sortBy || 'currentDate',
+      sortOrder: payload?.sortOrder || 'desc',
       include: {
         jobSheet: {
           select: {
@@ -162,22 +154,27 @@ export class LastWorkItemListComponent implements OnInit {
             itemName: true
           }
         }
-      },
-      filters: {
-        vehicleId: this.selectedVehicleId
       }
     };
+
+    const searchObj = this.formatSearchPayload(payload?.search);
+    if (searchObj) {
+      requestPayload.search = searchObj;
+    }
+
+    if (payload?.filters && Object.keys(payload.filters).length > 0) {
+      requestPayload.filters = payload.filters;
+    }
+
     return this.jobSheetService.searchWorkItems(requestPayload);
   };
 
   getData(payload: any): void {
-    if (!this.selectedVehicleId) return;
-
-    const requestPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      sortBy: payload.sortBy || 'currentDate',
-      sortOrder: payload.sortOrder || 'desc',
+    const requestPayload: any = {
+      page: payload?.page || 1,
+      limit: payload?.limit || 10,
+      sortBy: payload?.sortBy || 'currentDate',
+      sortOrder: payload?.sortOrder || 'desc',
       include: {
         jobSheet: {
           select: {
@@ -189,11 +186,17 @@ export class LastWorkItemListComponent implements OnInit {
             itemName: true
           }
         }
-      },
-      filters: {
-        vehicleId: this.selectedVehicleId
       }
     };
+
+    const searchObj = this.formatSearchPayload(payload?.search);
+    if (searchObj) {
+      requestPayload.search = searchObj;
+    }
+
+    if (payload?.filters && Object.keys(payload.filters).length > 0) {
+      requestPayload.filters = payload.filters;
+    }
 
     this.jobSheetService.searchWorkItems(requestPayload).subscribe({
       next: (response) => {

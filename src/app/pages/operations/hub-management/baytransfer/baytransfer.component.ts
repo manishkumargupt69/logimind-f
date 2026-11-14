@@ -35,7 +35,16 @@ export class BayTransferListComponent implements OnDestroy {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
+  lastPayload: any = {
+    page: 1,
+    limit: 50,
+    search: '',
+    sortBy: 'eventDate',
+    sortOrder: 'desc',
+    filters: {
+      movementType: 'BAY_TRANSFER'
+    }
+  };
   showAdd = false;
   showEdit = false;
   showDelete = false;
@@ -62,7 +71,18 @@ export class BayTransferListComponent implements OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => this.hubService.getBaytransfer(payload);
+  exportFn = (payload: any) => {
+    const exportPayload = {
+      ...payload,
+      sortBy: payload?.sortBy || 'eventDate',
+      sortOrder: payload?.sortOrder || 'desc',
+      filters: {
+        ...(payload?.filters || {}),
+        movementType: 'BAY_TRANSFER'
+      }
+    };
+    return this.hubService.getBaytransfer(exportPayload);
+  };
 
   constructor(private route: ActivatedRoute) { }
 
@@ -83,34 +103,43 @@ export class BayTransferListComponent implements OnDestroy {
   }
 
   onTablePayload(payload: any) {
-    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.lastPayload = {
+      ...this.lastPayload,
+      ...payload,
+      filters: {
+        ...(this.lastPayload.filters || {}),
+        ...(payload?.filters || {}),
+        movementType: 'BAY_TRANSFER'
+      }
+    };
     this.getData(this.lastPayload);
   }
 
   setToolbarPermissions() {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
-    this.showView = permissions.includes('read');
+    this.showView = false;
     this.showAdd = permissions.includes('write');
-    this.showEdit = permissions.includes('write');
-    this.showDelete = permissions.includes('delete');
+    this.showEdit = false;
+    this.showDelete = false;
   }
 
   getData(payload: any) {
-
     const apiPayload = {
-      page: payload.page,
-      limit: payload.limit,
-      ...(payload.search ? { search: { name: payload.search } } : {}),
-      ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
-      ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
-      ...(payload.filters ? { filters: payload.filters } : {}),
-      "include": {
-        "branch": true
-      }
+      page: payload?.page || 1,
+      limit: payload?.limit || 50,
+      sortBy: payload?.sortBy || 'eventDate',
+      sortOrder: payload?.sortOrder || 'desc',
+      filters: {
+        ...(payload?.filters || {}),
+        movementType: 'BAY_TRANSFER'
+      },
+      ...(payload?.search
+        ? (typeof payload.search === 'object' ? { search: payload.search } : { search: { name: payload.search } })
+        : {})
     };
     this.hubService.getBaytransfer(apiPayload).subscribe((response: any) => {
       this.rowData = response?.data?.data || [];
-      this.totalItems = response?.data?.totalRecords || 0;
+      this.totalItems = response?.data?.totalRecords || response?.data?.totalCount || 0;
     });
   }
 

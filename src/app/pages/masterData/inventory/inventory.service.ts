@@ -15,6 +15,67 @@ import {
   STORE_ENDPOINTS
 } from '@/apiEndPoint';
 
+export interface InventoryStockSummaryRequest {
+  page: number;
+  limit: number;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  filters?: Record<string, unknown>;
+  search?: string;
+}
+
+export interface InventoryStockSummaryCompany {
+  companyId: string;
+  companyName: string;
+}
+
+export interface InventoryStockSummaryBranch {
+  branchId: string;
+  branchName: string;
+  branchCode: string;
+}
+
+export interface InventoryStockBranchMetric {
+  stockQty: number;
+  stockValue: number;
+}
+
+export interface InventoryStockSummaryTotals {
+  totalItems: number;
+  totalBranches: number;
+  totalStockQty: number;
+  totalStockValue: number;
+}
+
+export interface InventoryStockSummaryItem {
+  itemId: string;
+  itemCode: string;
+  itemName: string;
+  itemGroupName: string;
+  itemSubGroupName: string;
+  uom: string;
+  totalStockQty: number;
+  totalStockValue: number;
+  branches: Record<string, InventoryStockBranchMetric>;
+}
+
+export interface InventoryStockSummaryData {
+  company: InventoryStockSummaryCompany;
+  currentPage: number;
+  totalPages: number;
+  totalRecords: number;
+  branches: InventoryStockSummaryBranch[];
+  summary: InventoryStockSummaryTotals;
+  itemSummary: InventoryStockSummaryItem[];
+}
+
+export interface InventoryStockSummaryResponse {
+  success: boolean;
+  status: string;
+  message: string;
+  data: InventoryStockSummaryData;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -146,6 +207,10 @@ export class InventoryService {
 
   getInventoryItemByCompany(payload: any): Observable<any> {
     return this.apiClient.post(ON_HAND_INVENTORY_ENDPOINTS['GET_CO_ITEM'], payload);
+  }
+
+  getInventoryStockSummary(payload: InventoryStockSummaryRequest): Observable<InventoryStockSummaryResponse> {
+    return this.apiClient.post<InventoryStockSummaryResponse>(ON_HAND_INVENTORY_ENDPOINTS.STOCK_SUMMARY, payload);
   }
 
 }

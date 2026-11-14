@@ -474,6 +474,64 @@ thead th.sft-th--frozen-right,
   }
 }
 
+/* ── Frozen-left columns (Excel-style left freeze panes) ────────────────── */
+.sft-td--frozen-left,
+:host ::ng-deep .sft-td--frozen-left {
+  position: sticky !important;
+  z-index: 10 !important;
+  background-color: #ffffff !important;
+}
+
+thead th.sft-th--frozen-left,
+:host ::ng-deep thead th.sft-th--frozen-left {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 30 !important;
+  background-color: var(--topbar-bg, #1565C0) !important;
+  color: var(--topbar-item-text-color, #ffffff) !important;
+}
+
+.sft-table tbody tr:nth-child(even) td.sft-td--frozen-left,
+:host ::ng-deep .sft-table tbody tr:nth-child(even) td.sft-td--frozen-left {
+  background-color: #f9fafb !important;
+}
+
+.sft-table tbody tr:hover td.sft-td--frozen-left,
+:host ::ng-deep .sft-table tbody tr:hover td.sft-td--frozen-left {
+  background-color: #eff6ff !important;
+}
+
+.sft-table tbody tr.auto-populated td.sft-td--frozen-left,
+:host ::ng-deep .sft-table tbody tr.auto-populated td.sft-td--frozen-left {
+  background-color: #fffbeb !important;
+}
+
+.sft-table tbody tr.auto-populated:hover td.sft-td--frozen-left,
+:host ::ng-deep .sft-table tbody tr.auto-populated:hover td.sft-td--frozen-left {
+  background-color: #fef3c7 !important;
+}
+
+.sft-table tbody tr.inline-edit-row td.sft-td--frozen-left,
+:host ::ng-deep .sft-table tbody tr.inline-edit-row td.sft-td--frozen-left {
+  background-color: #f8fafc !important;
+}
+
+.sft-table tbody tr.inline-edit-row:hover td.sft-td--frozen-left,
+:host ::ng-deep .sft-table tbody tr.inline-edit-row:hover td.sft-td--frozen-left {
+  background-color: #f1f5f9 !important;
+}
+
+thead th.sft-th--frozen-left-edge,
+:host ::ng-deep thead th.sft-th--frozen-left-edge {
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12), 3px 0 6px -2px rgba(0, 0, 0, 0.16);
+}
+
+td.sft-td--frozen-left-edge,
+:host ::ng-deep td.sft-td--frozen-left-edge {
+  border-right: 1px solid #cbd5e1 !important;
+  box-shadow: 3px 0 6px -2px rgba(0, 0, 0, 0.12);
+}
+
 
 
 /* ── Empty state ───────────────────────────────────────────────────────────── */

@@ -1,7 +1,7 @@
 <p-confirmDialog></p-confirmDialog>
 
 <app-master-list
-  [tableKey]="'BAYTRANSFER'"
+  [tableKey]="'BAY-TRANSFER'"
   [rowData]="rowData"
   [columnDefs]="columnDefs"
   [defaultColDef]="defaultColDef"
@@ -20,9 +20,9 @@
   [exportFn]="exportFn"
   (payloadChange)="onTablePayload($event)"
   [showAdd]="showAdd"
-  [showEdit]="showEdit"
-  [showDelete]="showDelete"
-  [showView]="showView"
+  [showEdit]="false"
+  [showDelete]="false"
+  [showView]="false"
   [moduleName]="moduleName"
   [componentName]="componentName">
 </app-master-list>

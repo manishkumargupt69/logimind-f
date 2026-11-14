@@ -8,33 +8,14 @@
     [class.readonly]="readonly"
     [class.open]="isOpen"
     (click)="toggleDropdown()"
-    (wheel)="onChipsWheel($event, chipsArea)">
+    [title]="getDisplayTitle()">
 
-    <!-- Chips + placeholder -->
-    <div
-      #chipsArea
-      class="lms-chips-area">
-      <ng-container *ngIf="visibleChips.length; else placeholderTpl">
-        <ng-container *ngFor="let chip of visibleChips">
-          <span
-            *ngIf="getLabel(chip)"
-            class="lms-chip">
-            <span class="lms-chip-label">{{ getLabel(chip) }}</span>
-            <i
-              *ngIf="!disabled && !readonly"
-              class="pi pi-times lms-chip-remove"
-              (click)="removeChip(getValueByPath(chip, optionValue), $event)">
-            </i>
-          </span>
-        </ng-container>
-        <span *ngIf="maxVisibleChips > 0 && hiddenChipsCount > 0" class="lms-chip lms-chip-more">
-          +{{ hiddenChipsCount }} more
-        </span>
-      </ng-container>
-      <ng-template #placeholderTpl>
-        <span class="lms-placeholder">{{ placeholder }}</span>
-      </ng-template>
-    </div>
+    <!-- Selected Value Display -->
+    <span
+      class="lms-value"
+      [class.placeholder]="!selectedOptions.length">
+      {{ getDisplayLabel() }}
+    </span>
 
     <!-- Icons -->
     <div class="lms-icons">

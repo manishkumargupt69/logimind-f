@@ -39,6 +39,7 @@ interface ApiVehicle {
   address: string;
   driver: string;
   driverMobile: string;
+  tripNo?: string;
   tripStatus: string;
   lastUpdate: string;
   stoppedSince: string | null;
@@ -132,6 +133,7 @@ export class TrackingService {
       insidePoi:        v.insidePoi     ?? false,
       driver:           v.driver        || '',
       driverMobile:     v.driverMobile  || '',
+      tripNo:           v.tripNo        || '',
       tripStatus:       v.tripStatus    || '',
       lastUpdate:       v.lastUpdate,
       stoppedSince:     v.stoppedSince  ?? undefined,

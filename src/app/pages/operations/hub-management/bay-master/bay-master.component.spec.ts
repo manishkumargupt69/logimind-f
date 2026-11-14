@@ -32,4 +32,31 @@ describe('BayMasterComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should build payload with proper include structure for search-bayMaster', () => {
+    const payload = component.buildPayload();
+    expect(payload.include).toEqual({
+      branch: {
+        select: {
+          branchCode: true,
+          branchName: true
+        }
+      },
+      restriction: {
+        select: {
+          codeValue: true
+        }
+      },
+      type: {
+        select: {
+          codeValue: true
+        }
+      },
+      tempRange: {
+        select: {
+          codeValue: true
+        }
+      }
+    });
+  });
 });

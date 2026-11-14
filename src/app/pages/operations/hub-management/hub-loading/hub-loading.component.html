@@ -168,113 +168,156 @@
     <form [formGroup]="hubLoadingForm">
       <div class="form-grid">
         <div class="form-field">
-          <label for="branchId">{{ t('label.locationBranch', 'Location (Branch)') }}</label>
-          <p-dropdown id="branchId" formControlName="branchId" [options]="branchOptions" optionLabel="nameCode"
-            optionValue="id" [placeholder]="t('placeholder.selectLocation', 'Select Location')" [filter]="true" filterBy="nameCode" appendTo="body">
-          </p-dropdown>
+          <label for="branchId">{{ t('label.locationBranch', 'Location (Branch)') }} <span class="text-red-500">*</span></label>
+          <app-lazy-dropdown
+            id="branchId"
+            formControlName="branchId"
+            [endpoint]="LOCATION_ENDPOINTS.GET_ALL"
+            [payload]="branchPayload"
+            optionLabel="nameCode"
+            optionValue="id"
+            labelField="nameCode"
+            [responseTransform]="branchResponseTransform"
+            [selectedOptionData]="selectedLocationBranchData"
+            [placeholder]="t('placeholder.selectLocation', 'Select Location')"
+            [showClear]="true"
+            (optionSelect)="onLocationBranchSelect($event)"
+            class="w-full">
+          </app-lazy-dropdown>
+          <small class="text-red-500 text-xs mt-0.5 block" *ngIf="hubLoadingForm.get('branchId')?.touched && hubLoadingForm.get('branchId')?.invalid">
+            {{ t('errorMessages.locationBranchRequired', 'Location (Branch) is required.') }}
+          </small>
         </div>
+
         <div class="form-field">
-          <label for="destinationBranchId">{{ t('label.destinationBranch', 'Destination (Branch)') }}</label>
-          <p-dropdown id="destinationBranchId" formControlName="destinationBranchId" [options]="branchOptions" optionLabel="nameCode"
-            optionValue="id" [placeholder]="t('placeholder.selectDestination', 'Select Destination')" [filter]="true" filterBy="nameCode" appendTo="body">
-          </p-dropdown>
+          <label for="bayId">{{ t('label.bay', 'Bay') }} <span class="text-red-500">*</span></label>
+          <app-lazy-dropdown
+            id="bayId"
+            formControlName="bayId"
+            [endpoint]="BAY_MASTER_ENDPOINT.GET_ALL"
+            [payload]="bayPayload"
+            optionLabel="bayNumber"
+            optionValue="id"
+            labelField="bayNumber"
+            [responseTransform]="bayResponseTransform"
+            [selectedOptionData]="selectedBayData"
+            [placeholder]="t('placeholder.selectBay', 'Select Bay')"
+            [disabled]="!hubLoadingForm.get('branchId')?.value"
+            [showClear]="true"
+            (optionSelect)="onBaySelect($event)"
+            class="w-full">
+          </app-lazy-dropdown>
+          <small class="text-red-500 text-xs mt-0.5 block" *ngIf="hubLoadingForm.get('bayId')?.touched && hubLoadingForm.get('bayId')?.invalid">
+            {{ t('errorMessages.bayRequired', 'Bay is required.') }}
+          </small>
         </div>
+
         <div class="form-field">
-          <label for="ownershipType">{{ t('label.ownershipType', 'Ownership Type') }}</label>
-          <p-dropdown id="ownershipType" formControlName="ownershipType" [options]="ownershipOptions" optionLabel="codeValue"
-            optionValue="codeValue" [placeholder]="t('placeholder.selectOwnershipType', 'Select Ownership Type')" [filter]="true" filterBy="codeValue" appendTo="body">
-          </p-dropdown>
+          <label for="destinationBranchId">{{ t('label.destinationBranch', 'Destination (Branch)') }} <span class="text-red-500">*</span></label>
+          <app-lazy-dropdown
+            id="destinationBranchId"
+            formControlName="destinationBranchId"
+            [endpoint]="LOCATION_ENDPOINTS.GET_ALL"
+            [payload]="branchPayload"
+            optionLabel="nameCode"
+            optionValue="id"
+            labelField="nameCode"
+            [responseTransform]="branchResponseTransform"
+            [selectedOptionData]="selectedDestBranchData"
+            [placeholder]="t('placeholder.selectDestination', 'Select Destination')"
+            [showClear]="true"
+            (optionSelect)="onDestBranchSelect($event)"
+            class="w-full">
+          </app-lazy-dropdown>
+          <small class="text-red-500 text-xs mt-0.5 block" *ngIf="hubLoadingForm.get('destinationBranchId')?.touched && hubLoadingForm.get('destinationBranchId')?.invalid">
+            {{ t('errorMessages.destinationBranchRequired', 'Destination (Branch) is required.') }}
+          </small>
         </div>
-        <div class="form-field">
-          <label for="vehicleId">{{ t('label.vehicle', 'Vehicle') }}</label>
-          <app-lazy-dropdown id="vehicleId" formControlName="vehicleId" [endpoint]="VEHICLE_ENDPOINTS.GET_ALL" optionLabel="vehicleNumber" optionValue="id" [placeholder]="t('placeholder.selectVehicle', 'Select Vehicle')" [payload]="vehiclePayload" (onSelect)="onVehicleSelected($event)"></app-lazy-dropdown>
-        </div>
-        <div class="form-field">
-          <label for="driverId">{{ t('label.driver', 'Driver') }}</label>
-          <app-lazy-dropdown id="driverId" formControlName="driverId" [endpoint]="DRIVER_MASTER_ENDPOINTS.GET_ALL" optionLabel="nameCode" optionValue="id" [placeholder]="t('placeholder.selectDriver', 'Select Driver')" (onSelect)="onDriverSelected($event)"></app-lazy-dropdown>
-        </div>
+
         <div class="form-field">
           <label for="dateTime">{{ t('label.dateTime', 'Date & Time') }}</label>
           <p-datepicker id="dateTime" appendTo="body" formControlName="dateTime" dateFormat="dd-M-yy"
             [showTime]="true" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false" [placeholder]="t('placeholder.selectDateTime', 'Select date & time')">
           </p-datepicker>
         </div>
-        <div class="form-field" *ngIf="selectedVehicleCapacity !== null">
-          <label>{{ t('label.vehicleCapacity', 'Vehicle Capacity') }}</label>
-          <input pInputText [value]="selectedVehicleCapacity + ' kg'" [disabled]="true" />
-        </div>
       </div>
 
-      <!-- Action bar with HID Scanner controls (Single row layout, no wrapping) -->
-      <div class="eligible-action-bar" style="width: 100%; display: flex; flex-direction: row; flex-wrap: nowrap; gap: 0.4rem; align-items: center; background: #f4f6fa; border-radius: 6px; padding: 0.35rem 0.6rem; margin-bottom: 0.6rem; box-shadow: 0 1px 4px rgba(0,0,0,0.03); min-width: 0; overflow-x: auto;">
-        <p-button type="button" label="Search" icon="pi pi-search" size="small" styleClass="p-button-primary shrink-0"
-          (onClick)="searchInventory()" [disabled]="isSearching || hubLoadingForm.get('branchId')?.invalid">
-        </p-button>
-        <p-button type="button" label="Clear" icon="pi pi-filter-slash" size="small" styleClass="p-button-secondary shrink-0"
-          (onClick)="clearInventory()">
-        </p-button>
+      <!-- Bottom Card: Search/Clear, Scanner toolbar & view toggle always shown, tables shown on search -->
+      <div class="hub-tables-card">
 
-        <!-- Compact Search/Scan Input to prevent two-line wrapping -->
-        <div class="modern-scan-input-group shrink-0" style="display: flex; align-items: center; gap: 0.3rem; width: 150px; min-width: 125px; max-width: 160px;">
-          <span class="scan-icon"><i class="pi pi-barcode"></i></span>
-          <input pInputText id="scanInput" formControlName="scanInput" placeholder="Filter / Scan"
-            style="width: 100%; min-width: 0; font-size: 0.8rem; padding: 0.25rem 0.4rem;" (keydown.enter)="onManualScanInput($event)" />
-        </div>
-
-        <div class="flex items-center gap-2 shrink-0">
-          <!-- HID Scanner Controls -->
-          <p-button
-            [icon]="isScanningActive() ? 'pi pi-stop-circle' : 'pi pi-barcode'"
-            [severity]="isScanningActive() ? 'danger' : 'success'"
-            [label]="isScanningActive() ? t('buttons.stopScanning', 'Stop Scanning') : t('buttons.startScanning', 'Start Scanning')"
-            size="small"
-            styleClass="shrink-0"
-            (onClick)="toggleScanner()">
-          </p-button>
-
-          <p-tag 
-            [icon]="isScanningActive() ? 'pi pi-barcode' : ''"
-            [severity]="scannerStatus() === 'Processing' ? 'warning' : (scannerStatus() === 'Ready' ? 'success' : 'info')"
-            [value]="scannerStatus()" 
-            [rounded]="true"
-            styleClass="shrink-0">
-          </p-tag>
-
-          <span *ngIf="scannerBuffer() || lastScannedGhu()" class="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded whitespace-nowrap shrink-0">
-            {{ scannerBuffer() ? t('label.typing', 'Typing:') : t('label.lastScanned', 'Last Scanned:') }} <span class="font-bold text-gray-800">{{ scannerBuffer() || lastScannedGhu() }}</span>
-          </span>
-
-          <!-- Batch scan selected rows -->
-          <p-button *ngIf="selectedConsignments.length > 0"
-            type="button"
-            [label]="t('buttons.scanSelected', 'Scan Selected') + ' (' + selectedConsignments.length + ')'"
-            icon="pi pi-check"
-            size="small"
-            styleClass="p-button-outlined p-button-success shrink-0"
-            (onClick)="onScanSelected()"
-            [disabled]="isScanning">
-          </p-button>
-        </div>
-      </div>
-
-      <div class="hub-tables-card" *ngIf="hasSearched">
-
-        <!-- Layout toggle bar -->
+        <!-- Action bar with Search/Clear, HID Scanner controls, and View toggle -->
         <div class="hub-layout-toggle-bar">
-          <span class="hub-layout-label">View</span>
-          <div class="flex gap-1">
-            <button pButton type="button" pTooltip="Side by Side" tooltipPosition="top"
-              icon="pi pi-th-large" class="p-button-sm"
-              [class.p-button-outlined]="layoutMode !== 'side'"
-              (click)="layoutMode = 'side'">
-            </button>
-            <button pButton type="button" pTooltip="List View" tooltipPosition="top"
-              icon="pi pi-list" class="p-button-sm"
-              [class.p-button-outlined]="layoutMode !== 'list'"
-              (click)="layoutMode = 'list'">
-            </button>
+          <div class="hub-scan-controls">
+            <!-- Search & Clear Action Buttons -->
+            <p-button type="button" [label]="t('buttons.search', 'Search')" icon="pi pi-search" size="small" styleClass="p-button-primary shrink-0"
+              (onClick)="searchInventory()" [disabled]="isSearching || hubLoadingForm.get('branchId')?.invalid" [loading]="isSearching">
+            </p-button>
+            <p-button type="button" [label]="t('buttons.clear', 'Clear')" icon="pi pi-filter-slash" size="small" styleClass="p-button-secondary shrink-0"
+              (onClick)="clearInventory()">
+            </p-button>
+
+            <!-- Compact Search/Scan Input -->
+            <div class="modern-scan-input-group shrink-0">
+              <span class="scan-icon"><i class="pi pi-barcode"></i></span>
+              <input pInputText id="scanInput" formControlName="scanInput" [placeholder]="t('placeholder.filterScan', 'Filter / Scan')"
+                (keydown.enter)="onManualScanInput($event)" />
+            </div>
+
+            <!-- HID Scanner Controls -->
+            <p-button
+              [icon]="isScanningActive() ? 'pi pi-stop-circle' : 'pi pi-barcode'"
+              [severity]="isScanningActive() ? 'danger' : 'success'"
+              [label]="isScanningActive() ? t('buttons.stopScanning', 'Stop Scanning') : t('buttons.startScanning', 'Start Scanning')"
+              size="small"
+              styleClass="shrink-0"
+              (onClick)="toggleScanner()">
+            </p-button>
+
+            <!-- Scanner Status Tag: "Stopped" by default -->
+            <p-tag 
+              [icon]="isScanningActive() ? 'pi pi-barcode' : ''"
+              [severity]="scannerStatus() === 'Processing' ? 'warning' : (scannerStatus() === 'Ready' ? 'success' : 'info')"
+              [value]="scannerStatus()" 
+              [rounded]="true"
+              styleClass="shrink-0">
+            </p-tag>
+
+            <span *ngIf="scannerBuffer() || lastScannedGhu()" class="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded whitespace-nowrap shrink-0">
+              {{ scannerBuffer() ? t('label.typing', 'Typing:') : t('label.lastScanned', 'Last Scanned:') }} <span class="font-bold text-gray-800">{{ scannerBuffer() || lastScannedGhu() }}</span>
+            </span>
+
+            <!-- Batch scan selected rows -->
+            <p-button *ngIf="selectedConsignments.length > 0"
+              type="button"
+              [label]="t('buttons.scanSelected', 'Scan Selected') + ' (' + selectedConsignments.length + ')'"
+              icon="pi pi-check"
+              size="small"
+              styleClass="p-button-outlined p-button-success shrink-0"
+              (onClick)="onScanSelected()"
+              [disabled]="isScanning">
+            </p-button>
+          </div>
+
+          <!-- Layout toggle (Side by Side / List View) -->
+          <div class="hub-view-controls">
+            <span class="hub-layout-label">{{ t('label.view', 'View') }}</span>
+            <div class="flex gap-1">
+              <button pButton type="button" [pTooltip]="t('tooltips.sideBySide', 'Side by Side')" tooltipPosition="top"
+                icon="pi pi-th-large" class="p-button-sm"
+                [class.p-button-outlined]="layoutMode !== 'side'"
+                (click)="layoutMode = 'side'">
+              </button>
+              <button pButton type="button" [pTooltip]="t('tooltips.listView', 'List View')" tooltipPosition="top"
+                icon="pi pi-list" class="p-button-sm"
+                [class.p-button-outlined]="layoutMode !== 'list'"
+                (click)="layoutMode = 'list'">
+              </button>
+            </div>
           </div>
         </div>
+
+        <!-- Tables section shown once user clicks search -->
+        <div *ngIf="hasSearched">
 
         <!-- SIDE VIEW -->
         <div class="consignment-flex-row" *ngIf="layoutMode === 'side'">
@@ -387,6 +430,14 @@
 
         </div>
 
+        </div>
+
+        <!-- Placeholder before search is clicked -->
+        <div *ngIf="!hasSearched" class="hub-tables-placeholder">
+          <i class="pi pi-search"></i>
+          <span>{{ t('info.searchToViewConsignments', 'Select criteria and click Search to view consignments') }}</span>
+        </div>
+
         <!-- Shared Cell Templates for Sortable Filter Tables -->
         <ng-template #eligibleSelectTpl let-row>
           <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
@@ -412,10 +463,32 @@
         </ng-template>
       </div>
 
-      <div class="p-mt-3" style="display: flex; justify-content: flex-end; width: 100%;">
+      <div class="p-mt-3" *ngIf="hasSearched" style="display: flex; justify-content: flex-end; width: 100%;">
         <button pButton type="button" [label]="t('buttons.loadTrip', 'Load Trip')" icon="pi pi-save" class="p-button-primary"
-          (click)="onLoadTrip()" [disabled]="isLoadingTrip || scannedConsignments.length === 0 || hubLoadingForm.get('branchId')?.invalid">
+          (click)="onLoadTrip()" [disabled]="isFetchingTripJobs || scannedConsignments.length === 0 || hubLoadingForm.get('branchId')?.invalid || hubLoadingForm.get('bayId')?.invalid || hubLoadingForm.get('destinationBranchId')?.invalid">
         </button>
       </div>
     </form>
   </div>
+
+  <!-- Trip Planning Modal Dialog -->
+  <p-dialog
+    *ngIf="showTripPlanningPopup"
+    [(visible)]="showTripPlanningPopup"
+    [modal]="true"
+    appendTo="body"
+    [header]="t('dialogs.tripPlanning', 'Trip Planning')"
+    [style]="{ width: '95vw', maxWidth: '1680px', maxHeight: '94vh' }"
+    styleClass="trip-planning-modal-dialog"
+    [draggable]="false"
+    [resizable]="true"
+    [maximizable]="true"
+    (onHide)="closeTripPlanningDialog()">
+    <app-transport-job-planning
+      [isDialog]="true"
+      [initialJobs]="tripPlanningJobs"
+      [initialFilters]="tripPlanningFilters"
+      (saveSuccess)="onTripPlanningSaved($event)"
+      (cancel)="closeTripPlanningDialog()">
+    </app-transport-job-planning>
+  </p-dialog>

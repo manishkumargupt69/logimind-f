@@ -34,6 +34,8 @@ export interface SortableFilterColumn {
   wrap?: boolean;
   type?: 'text' | 'checkbox';
   showHeaderCheckbox?: boolean;
+  /** Pin this column to the left edge (Excel-style freeze pane). */
+  frozen?: boolean | 'left';
 }
 
 interface SortLevel {
@@ -105,11 +107,26 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   @Input() rows = 10;
   /** Options for rows per page dropdown. Default: [10, 20, 50, 100]. */
   @Input() rowsPerPageOptions: number[] = [10, 20, 50, 100];
+  /** Enables server-side pagination when [paginator]="true". Parent supplies [totalRecords], [firstIndex], and handles (pageChange). */
+  @Input() serverSidePagination = false;
+  @Input() totalRecords?: number;
+  @Input() firstIndex?: number;
+  @Input() showCurrentPageReport = false;
+  @Input() currentPageReportTemplate = '{first} - {last} of {totalRecords}';
+  @Output() pageChange = new EventEmitter<{ page?: number; first?: number; rows?: number; pageCount?: number }>();
   /** Controls whether multi-sort is enabled (allows sorting 2 or more columns simultaneously). Default: true. */
   @Input() multiSort = true;
 
   get isPaginator(): boolean {
     return this.paginator || this.isPagination;
+  }
+
+  get paginatorTotalRecords(): number {
+    return this.serverSidePagination ? (this.totalRecords ?? this.processedData.length) : this.processedData.length;
+  }
+
+  get paginatorFirst(): number {
+    return this.serverSidePagination && this.firstIndex !== undefined ? this.firstIndex : this.first;
   }
 
   /**
@@ -173,6 +190,18 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
 
   private readonly _firstRowIndex = signal<number>(0);
   private readonly _pageSize = signal<number>(10);
+  private readonly _frozenLeftOffsets = signal<Record<string, string>>({});
+  private headerResizeObserver?: ResizeObserver;
+
+  private readonly _lastFrozenLeftKey = computed<string | null>(() => {
+    let lastKey: string | null = null;
+    for (const column of this._columns()) {
+      if (this.isFrozenLeft(column)) {
+        lastKey = column.key;
+      }
+    }
+    return lastKey;
+  });
 
   // ── Private computed (not exposed directly to template) ─────────────────────
   private readonly _hasActiveFilters = computed(() =>
@@ -248,7 +277,7 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
 
   private readonly _paginatedRows = computed<ProcessedRow[]>(() => {
     const allProcessedRows = this._processedRows();
-    if (!this.isPaginator) return allProcessedRows;
+    if (!this.isPaginator || this.serverSidePagination) return allProcessedRows;
 
     const currentPageSize = this._pageSize();
     let startRowIndex = this._firstRowIndex();
@@ -282,11 +311,16 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
 
   ngOnInit(): void {
     this._pageSize.set(this.rows);
+    this.destroyRef.onDestroy(() => {
+      this.headerResizeObserver?.disconnect();
+    });
     this._columnFilterSubject.pipe(
       debounceTime(150),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(({ columnKey, filterValue }) => {
-      this._firstRowIndex.set(0);
+      if (!this.serverSidePagination) {
+        this._firstRowIndex.set(0);
+      }
       this._columnFilterMap.update(currentFilters => {
         if (!filterValue.trim()) {
           const updatedFilters = { ...currentFilters };
@@ -310,10 +344,14 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
     this._displayValueMatrix.set(precomputedMatrix);
     this._data.set(sourceData);
     this._columns.set(columnDefinitions);
+    this.seedFrozenLeftOffsets(columnDefinitions);
 
-    // Re-apply scroll height after Angular renders the new rows
+    // Re-apply scroll height & frozen column offsets after Angular renders the new rows
     this.ngZone.runOutsideAngular(() =>
-      requestAnimationFrame(() => this.applyScrollHeight())
+      requestAnimationFrame(() => {
+        this.applyScrollHeight();
+        this.measureFrozenLeftOffsets();
+      })
     );
   }
 
@@ -341,8 +379,13 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
     if (changes['rows'] && changes['rows'].currentValue) {
       this._pageSize.set(changes['rows'].currentValue);
     }
+    if (changes['firstIndex'] && this.firstIndex !== undefined) {
+      this._firstRowIndex.set(this.firstIndex);
+    }
     if (changes['data'] || changes['columns'] || changes['editingRowIndex']) {
-      this._firstRowIndex.set(0);
+      if (!this.serverSidePagination) {
+        this._firstRowIndex.set(0);
+      }
       this.recomputeData();
     }
   }
@@ -354,9 +397,17 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   }
 
   ngAfterViewInit(): void {
-    this.ngZone.runOutsideAngular(() =>
-      requestAnimationFrame(() => this.applyScrollHeight())
-    );
+    this.ngZone.runOutsideAngular(() => {
+      const headerRow = this.scrollContainer?.nativeElement?.querySelector('thead tr') as HTMLElement | null;
+      if (typeof ResizeObserver !== 'undefined' && headerRow) {
+        this.headerResizeObserver = new ResizeObserver(() => this.measureFrozenLeftOffsets());
+        this.headerResizeObserver.observe(headerRow);
+      }
+      requestAnimationFrame(() => {
+        this.applyScrollHeight();
+        this.measureFrozenLeftOffsets();
+      });
+    });
   }
 
   /**
@@ -386,10 +437,74 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   /** Alias for backward compatibility */
   trackByOrigIdx = this.trackByOriginalIndex;
 
-  onPageChange(event: { first?: number; rows?: number }): void {
+  onPageChange(event: { page?: number; first?: number; rows?: number; pageCount?: number }): void {
     this._firstRowIndex.set(event.first ?? 0);
     if (event.rows !== undefined && event.rows !== this._pageSize()) {
       this._pageSize.set(event.rows);
+    }
+    if (this.serverSidePagination) {
+      this.pageChange.emit(event);
+    }
+  }
+
+  isFrozenLeft(column: SortableFilterColumn): boolean {
+    return column.frozen === true || column.frozen === 'left';
+  }
+
+  isLastFrozenLeft(column: SortableFilterColumn): boolean {
+    return this._lastFrozenLeftKey() === column.key;
+  }
+
+  getFrozenLeftOffset(columnKey: string): string | null {
+    return this._frozenLeftOffsets()[columnKey] ?? null;
+  }
+
+  private parseColumnPixelWidth(column: SortableFilterColumn): number {
+    const raw = column.width || column.minWidth || '0';
+    const match = String(raw).trim().match(/^(\d+(?:\.\d+)?)/);
+    return match ? parseFloat(match[1]) : 0;
+  }
+
+  private seedFrozenLeftOffsets(columns: SortableFilterColumn[]): void {
+    let offset = 0;
+    const nextOffsets: Record<string, string> = {};
+    for (const col of columns) {
+      if (!this.isFrozenLeft(col)) continue;
+      nextOffsets[col.key] = `${Math.round(offset)}px`;
+      offset += this.parseColumnPixelWidth(col);
+    }
+    this._frozenLeftOffsets.set(nextOffsets);
+  }
+
+  private measureFrozenLeftOffsets(): void {
+    const cols = this._columns();
+    if (!cols.some(col => this.isFrozenLeft(col))) return;
+
+    const scrollEl = this.scrollContainer?.nativeElement as HTMLElement | undefined;
+    const thNodes = scrollEl?.querySelectorAll('thead tr th');
+    if (!thNodes || thNodes.length === 0) return;
+
+    let offset = 0;
+    const nextOffsets: Record<string, string> = {};
+    cols.forEach((col, index) => {
+      if (!this.isFrozenLeft(col)) return;
+      nextOffsets[col.key] = `${Math.round(offset)}px`;
+      const thEl = thNodes[index] as HTMLElement | undefined;
+      offset += thEl ? thEl.getBoundingClientRect().width : this.parseColumnPixelWidth(col);
+    });
+
+    const prevOffsets = this._frozenLeftOffsets();
+    const prevKeys = Object.keys(prevOffsets);
+    const nextKeys = Object.keys(nextOffsets);
+    const changed =
+      prevKeys.length !== nextKeys.length ||
+      nextKeys.some(key => prevOffsets[key] !== nextOffsets[key]);
+
+    if (changed) {
+      this.ngZone.run(() => {
+        this._frozenLeftOffsets.set(nextOffsets);
+        this.cdr.markForCheck();
+      });
     }
   }
 
@@ -429,7 +544,9 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   clearFilter(columnKey: string | null): void {
     if (!columnKey) return;
     this._pendingFilterValues.delete(columnKey);
-    this._firstRowIndex.set(0);
+    if (!this.serverSidePagination) {
+      this._firstRowIndex.set(0);
+    }
     this._columnFilterMap.update(currentFilters => {
       const updatedFilters = { ...currentFilters };
       delete updatedFilters[columnKey];
@@ -439,7 +556,9 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
 
   clearAllFilters(): void {
     this._pendingFilterValues.clear();
-    this._firstRowIndex.set(0);
+    if (!this.serverSidePagination) {
+      this._firstRowIndex.set(0);
+    }
     this._columnFilterMap.set({});
   }
 
@@ -707,6 +826,7 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
       this.resizingColumn.minWidth = `${newWidth}px`;
       this.resizingColumn.maxWidth = `${newWidth}px`;
       this._columns.set([...this.columns]);
+      this.seedFrozenLeftOffsets(this.columns);
       this.cdr.markForCheck();
     };
 
@@ -716,6 +836,7 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
       document.body.style.userSelect = '';
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
+      this.ngZone.runOutsideAngular(() => requestAnimationFrame(() => this.measureFrozenLeftOffsets()));
     };
 
     window.addEventListener('mousemove', onMouseMove);
@@ -729,6 +850,8 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
     delete column.minWidth;
     delete column.maxWidth;
     this._columns.set([...this.columns]);
+    this.seedFrozenLeftOffsets(this.columns);
     this.cdr.markForCheck();
+    this.ngZone.runOutsideAngular(() => requestAnimationFrame(() => this.measureFrozenLeftOffsets()));
   }
 }

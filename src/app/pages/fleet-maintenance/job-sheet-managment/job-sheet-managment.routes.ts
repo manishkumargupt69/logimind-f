@@ -19,5 +19,10 @@ export const JOB_SHEET_MANAGMENT_ROUTES: Routes = [
         path: 'last-work-item-list',
         data: { breadcrumb: 'Last Work Item List' },
         loadComponent: () => import('./last-work-item-list/last-work-item-list.component').then((m) => m.LastWorkItemListComponent)
+    },
+    {
+        path: 'mechanic-jobs-reassign',
+        data: { breadcrumb: 'Mechanic Jobs Reassign' },
+        loadComponent: () => import('./mechanic-jobs-reassign/mechanic-jobs-reassign.component').then((m) => m.MechanicJobsReassignComponent)
     }
 ];

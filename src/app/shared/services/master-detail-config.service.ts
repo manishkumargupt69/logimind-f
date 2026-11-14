@@ -105,6 +105,7 @@ export class MasterDetailConfigService {
       payload: {
         include: {
           oem: { select: { nameCode: true } },
+          make: { select: { nameCode: true } },
           goodsService: { select: { codeValue: true } },
           itemType: { select: { codeValue: true } },
           purpose: { select: { codeValue: true } },

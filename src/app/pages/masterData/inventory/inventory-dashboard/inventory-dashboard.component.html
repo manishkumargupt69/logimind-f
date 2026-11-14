@@ -1,0 +1,769 @@
+<div class="inventory-dashboard-wrapper p-3 sm:p-4 flex flex-col gap-3.5">
+  <!-- Loading State Skeleton -->
+  <div *ngIf="isLoading()" class="flex flex-col gap-3">
+    <!-- Header skeleton -->
+    <div class="bg-white border border-slate-200 rounded-xl p-3 flex justify-between items-center">
+      <div class="flex flex-col gap-1.5">
+        <p-skeleton width="220px" height="20px"></p-skeleton>
+        <p-skeleton width="320px" height="14px"></p-skeleton>
+      </div>
+    </div>
+    <!-- KPI skeletons -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div *ngFor="let i of [1, 2, 3, 4]" class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col gap-2">
+        <div class="flex justify-between items-center">
+          <p-skeleton width="100px" height="12px"></p-skeleton>
+          <p-skeleton width="45px" height="14px" borderRadius="4px"></p-skeleton>
+        </div>
+        <p-skeleton width="100%" height="36px" borderRadius="6px"></p-skeleton>
+        <p-skeleton width="100%" height="4px"></p-skeleton>
+        <p-skeleton width="100%" height="12px"></p-skeleton>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Content Container -->
+  <ng-container *ngIf="!isLoading() && dashboardData() as data">
+
+    <!-- ========================================== -->
+    <!-- 1. DASHBOARD HEADER TITLE BAR              -->
+    <!-- ========================================== -->
+    <!-- <div class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <i class="pi pi-th-large text-[#0c3155] text-base"></i>
+          <h1 class="text-base font-bold text-[#0c3155] m-0">
+            {{ t('label.inventoryDashboard', 'Inventory Dashboard') }}
+          </h1>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#0c3155] border border-blue-200">
+            {{ data.companyName }}
+          </span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <i class="pi pi-sitemap text-[10px] mr-1"></i>{{ data.summary.totalBranches }} {{ t('label.totalBranches', 'Branches') }}
+          </span>
+        </div>
+        <p class="text-xs text-slate-500 m-0 mt-0.5">
+          {{ t('label.inventoryDashboardSubtitle', 'Real-time stock levels, inbound & outbound movements, and warehouse throughput') }}
+        </p>
+      </div>
+    </div> -->
+
+    <!-- ========================================== -->
+    <!-- 2. REAL SUMMARY SCORECARDS (THE 4 CARDS)   -->
+    <!-- ========================================== -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+
+      <!-- CARD 1: TOTAL STOCK QTY (3,542) -->
+      <div
+        class="kpi-card bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-between shadow-xs hover:shadow-md transition-all duration-200 border-t-2 border-t-[#0f8f8e]"
+        [pTooltip]="t('tooltips.totalStockQtyTooltip', 'Total physical stock units held across all branches')"
+        tooltipPosition="top">
+
+        <!-- Top Header -->
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <span class="text-xs font-bold text-[#0c3155] uppercase tracking-wide truncate">
+            <i class="pi pi-box text-[#0f8f8e] text-[11px] mr-1"></i>
+            {{ t('label.totalStockQty', 'Total Stock Qty') }}
+          </span>
+          <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-teal-50 text-teal-800 border border-teal-200 shrink-0">
+            {{ t('label.onHand', 'On-Hand') }}
+          </span>
+        </div>
+
+        <!-- Big Primary Metric -->
+        <div class="bg-teal-50/50 rounded-lg p-2 border border-teal-100 my-1">
+          <div class="flex items-baseline justify-between">
+            <div class="text-2xl font-black text-[#0c3155] leading-tight tracking-tight">
+              {{ data.summary.totalStockQty | number }}
+              <span class="text-xs font-bold text-teal-700 uppercase ml-0.5">Units</span>
+            </div>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100/80 px-1.5 py-0.5 rounded">
+              {{ data.kpis.availablePct }}% Avail
+            </span>
+          </div>
+        </div>
+
+        <!-- Micro Bar -->
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden flex my-1">
+          <div class="bg-[#0f8f8e] h-full" [style.width.%]="data.kpis.availablePct"></div>
+          <div class="bg-amber-400 h-full" style="width: 8%;"></div>
+          <div class="bg-slate-300 h-full" style="width: 4%;"></div>
+        </div>
+
+        <!-- Concise Footer -->
+        <div class="flex items-center justify-between text-[10.5px] text-slate-500 pt-1 border-t border-slate-100">
+          <span>{{ t('label.availableUnits', 'Available') }}: <strong class="text-emerald-700">{{ data.kpis.availableUnits | number }}</strong></span>
+          <span>{{ t('label.allocatedUnits', 'Allocated') }}: <strong class="text-amber-700">{{ data.kpis.allocatedUnits | number }}</strong></span>
+        </div>
+      </div>
+
+      <!-- CARD 2: TOTAL STOCK VALUE (₹ 2,308,315.69) -->
+      <div
+        class="kpi-card bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-between shadow-xs hover:shadow-md transition-all duration-200 border-t-2 border-t-[#0c3155]"
+        [pTooltip]="t('tooltips.totalStockValueTooltip', 'Total monetary valuation of current on-hand inventory across all branches')"
+        tooltipPosition="top">
+
+        <!-- Top Header -->
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <span class="text-xs font-bold text-[#0c3155] uppercase tracking-wide truncate">
+            <i class="pi pi-dollar text-[#0c3155] text-[11px] mr-1"></i>
+            {{ t('label.totalStockValue', 'Total Stock Value') }}
+          </span>
+          <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-blue-50 text-[#0c3155] border border-blue-200 shrink-0">
+            {{ formatCurrency(data.summary.totalStockValue) }}
+          </span>
+        </div>
+
+        <!-- Big Primary Metric -->
+        <div class="bg-slate-50/90 rounded-lg p-2 border border-slate-200 my-1">
+          <div class="flex items-baseline justify-between">
+            <div class="text-xl font-black text-[#0c3155] leading-tight tracking-tight">
+              ₹ {{ data.summary.totalStockValue | number:'1.2-2' }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Micro Bar -->
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden flex my-1">
+          <div class="bg-[#0c3155] h-full" style="width: 100%;"></div>
+        </div>
+
+        <!-- Concise Footer -->
+        <div class="flex items-center justify-between text-[10.5px] text-slate-500 pt-1 border-t border-slate-100">
+          <span>Avg Value / Item: <strong class="text-[#0c3155]">₹ {{ (data.summary.totalStockValue / (data.summary.totalItems || 1)) | number:'1.0-0' }}</strong></span>
+          <span class="text-emerald-700 font-semibold">{{ data.categories.length }} Groups</span>
+        </div>
+      </div>
+
+      <!-- CARD 3: TOTAL ITEMS / SKUs (19) -->
+      <div
+        class="kpi-card bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-between shadow-xs hover:shadow-md transition-all duration-200 border-t-2 border-t-indigo-600"
+        [pTooltip]="t('tooltips.totalItemsTooltip', 'Total distinct inventory article item codes tracked across all branches')"
+        tooltipPosition="top">
+
+        <!-- Top Header -->
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <span class="text-xs font-bold text-[#0c3155] uppercase tracking-wide truncate">
+            <i class="pi pi-tags text-indigo-600 text-[11px] mr-1"></i>
+            {{ t('label.totalItems', 'Total Items') }}
+          </span>
+          <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 shrink-0">
+            {{ data.summary.totalItems }} SKUs
+          </span>
+        </div>
+
+        <!-- Big Primary Metric -->
+        <div class="bg-indigo-50/40 rounded-lg p-2 border border-indigo-100 my-1">
+          <div class="flex items-baseline justify-between">
+            <div class="text-2xl font-black text-indigo-900 leading-tight tracking-tight">
+              {{ data.summary.totalItems | number }}
+              <span class="text-xs font-bold text-indigo-700 uppercase ml-0.5">Articles</span>
+            </div>
+            <span class="text-[10px] font-semibold text-slate-500">
+              {{ (data.summary.totalStockQty / (data.summary.totalItems || 1)) | number:'1.0-0' }} Units / Item
+            </span>
+          </div>
+        </div>
+
+        <!-- Micro Bar -->
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden flex my-1">
+          <div class="bg-indigo-600 h-full" style="width: 78%;"></div>
+          <div class="bg-amber-400 h-full" style="width: 22%;"></div>
+        </div>
+
+        <!-- Concise Footer -->
+        <div class="flex items-center justify-between text-[10.5px] text-slate-500 pt-1 border-t border-slate-100">
+          <span class="text-emerald-700 font-semibold">{{ data.kpis.fastMovingSkus }} Active</span>
+          <span class="text-rose-600 font-semibold">{{ data.kpis.outOfStockCount }} OOS</span>
+          <span class="text-amber-700 font-semibold">{{ data.kpis.belowSafetyStockCount }} Low</span>
+        </div>
+      </div>
+
+      <!-- CARD 4: TOTAL BRANCHES (297) -->
+      <div
+        class="kpi-card bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-between shadow-xs hover:shadow-md transition-all duration-200 border-t-2 border-t-amber-500"
+        [pTooltip]="t('tooltips.totalBranchesTooltip', 'Total operating branches, regional hubs and workshops in the network')"
+        tooltipPosition="top">
+
+        <!-- Top Header -->
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <span class="text-xs font-bold text-[#0c3155] uppercase tracking-wide truncate">
+            <i class="pi pi-sitemap text-amber-600 text-[11px] mr-1"></i>
+            {{ t('label.totalBranches', 'Total Branches') }}
+          </span>
+          <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
+            Network
+          </span>
+        </div>
+
+        <!-- Big Primary Metric -->
+        <div class="bg-amber-50/40 rounded-lg p-2 border border-amber-100 my-1">
+          <div class="flex items-baseline justify-between">
+            <div class="text-2xl font-black text-amber-900 leading-tight tracking-tight">
+              {{ data.summary.totalBranches | number }}
+              <span class="text-xs font-bold text-amber-700 uppercase ml-0.5">Locations</span>
+            </div>
+            <span class="text-[10px] font-bold text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded">
+              Pan-India
+            </span>
+          </div>
+        </div>
+
+        <!-- Micro Bar -->
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden flex my-1">
+          <div class="bg-amber-500 h-full" style="width: 100%;"></div>
+        </div>
+
+        <!-- Concise Footer -->
+        <div class="flex items-center justify-between text-[10.5px] text-slate-500 pt-1 border-t border-slate-100">
+          <span class="text-[#0c3155] font-semibold">{{ data.summary.totalBranches }} Depots & Hubs</span>
+          <span class="text-slate-400">All India Network</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. VISUAL ANALYTICS & CHARTS (ROW 2)       -->
+    <!-- ========================================== -->
+    <div class="grid grid-cols-12 gap-3.5">
+
+      <!-- LEFT: INBOUND VS OUTBOUND THROUGHPUT TREND (8 Cols) -->
+      <div class="col-span-12 lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-col justify-between">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <i class="pi pi-chart-bar text-[#0c3155] text-base"></i>
+              <h2 class="text-base font-bold text-[#0c3155] m-0">
+                {{ t('label.inboundVsOutboundTrend', 'Inbound vs Outbound Movement Trend') }}
+              </h2>
+            </div>
+            <p class="text-xs text-slate-500 m-0 mt-0.5">
+              {{ t('label.inboundVsOutboundTrendSub', 'Daily units received vs dispatched & net flow trajectory') }}
+            </p>
+          </div>
+
+          <!-- Time Granularity Selector -->
+          <div class="flex items-center bg-slate-100 p-1 rounded-lg text-xs font-semibold shrink-0">
+            <button
+              type="button"
+              (click)="setTrendGranularity('day')"
+              class="px-2.5 py-1 rounded transition-all cursor-pointer border-0"
+              [ngClass]="trendGranularity() === 'day' ? 'bg-white text-[#0c3155] shadow-xs' : 'text-slate-600 hover:text-slate-900 bg-transparent'">
+              {{ t('buttons.dayWise', 'Daily') }}
+            </button>
+            <button
+              type="button"
+              (click)="setTrendGranularity('week')"
+              class="px-2.5 py-1 rounded transition-all cursor-pointer border-0"
+              [ngClass]="trendGranularity() === 'week' ? 'bg-white text-[#0c3155] shadow-xs' : 'text-slate-600 hover:text-slate-900 bg-transparent'">
+              {{ t('buttons.weekWise', 'Weekly') }}
+            </button>
+            <button
+              type="button"
+              (click)="setTrendGranularity('month')"
+              class="px-2.5 py-1 rounded transition-all cursor-pointer border-0"
+              [ngClass]="trendGranularity() === 'month' ? 'bg-white text-[#0c3155] shadow-xs' : 'text-slate-600 hover:text-slate-900 bg-transparent'">
+              {{ t('buttons.monthWise', 'Monthly') }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Chart Container -->
+        <div class="py-3" style="height: 280px;">
+          <p-chart
+            *ngIf="throughputChartData() as chartData"
+            type="bar"
+            [data]="chartData"
+            [options]="throughputChartOptions"
+            height="280px">
+          </p-chart>
+        </div>
+
+        <!-- Bottom Stats Ribbon -->
+        <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
+          <div class="bg-emerald-50/60 border border-emerald-100 rounded-lg p-2">
+            <div class="text-[11px] text-emerald-800 font-semibold">{{ t('label.peakInbound', 'Peak Inbound Day') }}</div>
+            <div class="text-sm font-black text-emerald-900 mt-0.5">1,120 Units (Friday)</div>
+          </div>
+          <div class="bg-blue-50/60 border border-blue-100 rounded-lg p-2">
+            <div class="text-[11px] text-blue-800 font-semibold">{{ t('label.peakOutbound', 'Peak Outbound Day') }}</div>
+            <div class="text-sm font-black text-blue-900 mt-0.5">840 Units (Friday)</div>
+          </div>
+          <div class="bg-amber-50/60 border border-amber-100 rounded-lg p-2">
+            <div class="text-[11px] text-amber-800 font-semibold">{{ t('label.avgThroughput', 'Avg Daily Throughput') }}</div>
+            <div class="text-sm font-black text-amber-900 mt-0.5">1,210 Units / Day</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: STOCK BY CATEGORY & VALUATION DOUGHNUT (4 Cols) -->
+      <div class="col-span-12 lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-col justify-between">
+        <!-- Header -->
+        <div class="pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-chart-pie text-[#0f8f8e] text-base"></i>
+            <h2 class="text-base font-bold text-[#0c3155] m-0">
+              {{ t('label.stockByCategory', 'Stock by Category') }}
+            </h2>
+          </div>
+          <p class="text-xs text-slate-500 m-0 mt-0.5">
+            {{ t('label.stockByCategorySub', 'Item group volume & monetary distribution') }}
+          </p>
+        </div>
+
+        <!-- Donut & Legend -->
+        <div class="py-2 flex flex-col items-center justify-center">
+          <div style="height: 170px; width: 170px;" class="relative flex items-center justify-center">
+            <p-chart
+              *ngIf="categoryDoughnutData() as catData"
+              type="doughnut"
+              [data]="catData"
+              [options]="categoryDoughnutOptions"
+              height="170px">
+            </p-chart>
+            <!-- Center Total Metric -->
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span class="text-[11px] font-semibold text-slate-500">Total Units</span>
+              <span class="text-base font-black text-[#0c3155]">
+                {{ (data.summary.totalStockQty >= 1000 ? (data.summary.totalStockQty / 1000 | number:'1.1-1') + 'K' : (data.summary.totalStockQty | number)) }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Items List -->
+        <div class="flex flex-col gap-1.5 pt-2 border-t border-slate-100 max-h-48 overflow-y-auto">
+          <div
+            *ngFor="let cat of data.categories"
+            class="flex items-center justify-between py-1 px-2 rounded-lg hover:bg-slate-50 transition-colors text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" [style.background]="cat.color"></span>
+              <span class="font-semibold text-slate-700 truncate max-w-[140px]" [title]="cat.categoryName">
+                {{ cat.categoryName }}
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-[#0c3155]">{{ cat.units | number }}</span>
+              <span class="text-[10px] font-semibold text-slate-400 bg-slate-100 px-1.5 py-0.2 rounded">
+                {{ cat.sharePct }}%
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 4. OPERATIONAL WORKSPACE & STOCK SUMMARY   -->
+    <!-- ========================================== -->
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden flex flex-col">
+      <!-- Tabs and Search Header Bar -->
+      <div class="p-3 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-2.5 bg-slate-50/50">
+        <!-- Tab Switcher -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+          <!-- Stock Summary Tab -->
+          <button
+            type="button"
+            (click)="setTab('stockSummary')"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border flex items-center gap-1.5 shrink-0"
+            [ngClass]="activeTab() === 'stockSummary' ? 'bg-[#0c3155] text-white border-[#0c3155] shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'">
+            <i class="pi pi-box text-xs"></i>
+            <span>{{ t('label.inventoryStockSummary', 'Stock Summary') }}</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded-full font-mono"
+              [ngClass]="activeTab() === 'stockSummary' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'">
+              {{ (data.items.length || data.summary.totalItems) | number }}
+            </span>
+          </button>
+
+          <!-- Movements Tab -->
+          <button
+            type="button"
+            (click)="setTab('movements')"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border flex items-center gap-1.5 shrink-0"
+            [ngClass]="activeTab() === 'movements' ? 'bg-[#0c3155] text-white border-[#0c3155] shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'">
+            <i class="pi pi-arrow-right-arrow-left text-xs"></i>
+            <span>{{ t('label.recentMovements', 'Movements') }}</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded-full font-mono"
+              [ngClass]="activeTab() === 'movements' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'">
+              {{ data.movements.length }}
+            </span>
+          </button>
+
+          <!-- Alerts Tab -->
+          <button
+            type="button"
+            (click)="setTab('alerts')"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border flex items-center gap-1.5 shrink-0"
+            [ngClass]="activeTab() === 'alerts' ? 'bg-rose-600 text-white border-rose-600 shadow-xs' : 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50'">
+            <i class="pi pi-exclamation-triangle text-xs"></i>
+            <span>{{ t('label.criticalStockAlerts', 'Critical Alerts') }}</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded-full font-mono"
+              [ngClass]="activeTab() === 'alerts' ? 'bg-white/20 text-white' : 'bg-rose-100 text-rose-800'">
+              {{ data.alerts.length }}
+            </span>
+          </button>
+
+          <!-- Transfers Tab -->
+          <button
+            type="button"
+            (click)="setTab('transfers')"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border flex items-center gap-1.5 shrink-0"
+            [ngClass]="activeTab() === 'transfers' ? 'bg-[#0c3155] text-white border-[#0c3155] shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'">
+            <i class="pi pi-truck text-xs"></i>
+            <span>{{ t('label.inTransitTransfers', 'In-Transit') }}</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded-full font-mono"
+              [ngClass]="activeTab() === 'transfers' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'">
+              {{ data.inTransit.length }}
+            </span>
+          </button>
+
+          <!-- FSN Tab -->
+          <button
+            type="button"
+            (click)="setTab('fsn')"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border flex items-center gap-1.5 shrink-0"
+            [ngClass]="activeTab() === 'fsn' ? 'bg-[#0c3155] text-white border-[#0c3155] shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'">
+            <i class="pi pi-sliders-h text-xs"></i>
+            <span>{{ t('label.fastSlowMovingAnalysis', 'FSN Analysis') }}</span>
+          </button>
+        </div>
+
+        <!-- Search Input Filter -->
+        <div class="relative w-full md:w-72 shrink-0">
+          <i class="pi pi-search absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+          <input
+            type="text"
+            pInputText
+            [(ngModel)]="searchFilter"
+            [placeholder]="t('placeholder.searchItems', 'Search items by name, code, group...')"
+            class="w-full !pl-8 !pr-2.5 !py-1.5 !text-xs !rounded-lg border-slate-300" />
+        </div>
+      </div>
+
+      <!-- Tab Content 1: STOCK SUMMARY TABLE -->
+      <div *ngIf="activeTab() === 'stockSummary'" class="p-2">
+        <p-table
+          [value]="filteredStockItems()"
+          [paginator]="true"
+          [rows]="10"
+          [rowsPerPageOptions]="[10, 25, 50]"
+          [showCurrentPageReport]="true"
+          currentPageReportTemplate="Showing {first} to {last} of {totalRecords} items"
+          styleClass="p-datatable-sm p-datatable-striped"
+          [rowHover]="true">
+          <ng-template pTemplate="header">
+            <tr>
+              <th pSortableColumn="itemCode" class="w-32">{{ t('label.itemCode', 'Item Code') }} <p-sortIcon field="itemCode"></p-sortIcon></th>
+              <th pSortableColumn="itemName">{{ t('label.itemName', 'Item Name') }} <p-sortIcon field="itemName"></p-sortIcon></th>
+              <th pSortableColumn="itemGroupName" class="w-36">{{ t('label.itemGroup', 'Item Group') }} <p-sortIcon field="itemGroupName"></p-sortIcon></th>
+              <th pSortableColumn="itemSubGroupName" class="w-36">{{ t('label.subItemGroup', 'Sub Group') }} <p-sortIcon field="itemSubGroupName"></p-sortIcon></th>
+              <th class="w-20 text-center">{{ t('label.uom', 'UOM') }}</th>
+              <th pSortableColumn="totalStockQty" class="w-28 text-right">{{ t('label.totalStockQty', 'Stock Qty') }} <p-sortIcon field="totalStockQty"></p-sortIcon></th>
+              <th pSortableColumn="totalStockValue" class="w-32 text-right">{{ t('label.totalStockValue', 'Valuation') }} <p-sortIcon field="totalStockValue"></p-sortIcon></th>
+              <th class="w-24 text-center">{{ t('label.actions', 'Action') }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-item>
+            <tr>
+              <td>
+                <span class="font-mono font-bold text-[#0c3155] text-xs">{{ item.itemCode || item.itemId }}</span>
+              </td>
+              <td>
+                <span class="font-semibold text-slate-800 text-xs">{{ item.itemName }}</span>
+              </td>
+              <td>
+                <span class="text-xs text-slate-600 bg-slate-100 px-2 py-0.5 rounded font-medium">{{ item.itemGroupName || '-' }}</span>
+              </td>
+              <td>
+                <span class="text-xs text-slate-500">{{ item.itemSubGroupName || '-' }}</span>
+              </td>
+              <td class="text-center">
+                <span class="text-[11px] font-bold text-slate-600">{{ item.uom || 'NOS' }}</span>
+              </td>
+              <td class="text-right">
+                <span class="font-bold text-xs" [ngClass]="(item.totalStockQty ?? 0) <= 0 ? 'text-rose-600' : (item.totalStockQty ?? 0) <= 10 ? 'text-amber-600' : 'text-emerald-700'">
+                  {{ (item.totalStockQty ?? 0) | number }}
+                </span>
+              </td>
+              <td class="text-right">
+                <span class="font-bold text-xs text-[#0c3155]">
+                  {{ formatCurrency(item.totalStockValue ?? 0) }}
+                </span>
+              </td>
+              <td class="text-center">
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-eye"
+                  [pTooltip]="t('tooltips.quickView', 'Quick View')"
+                  tooltipPosition="left"
+                  (click)="openItemQuickView(item)"
+                  class="p-button-text p-button-sm !p-1 !h-7 !w-7 text-slate-600 hover:text-[#0c3155]">
+                </button>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="8" class="text-center py-6 text-slate-400 text-xs">
+                <i class="pi pi-inbox text-2xl mb-1 block"></i>
+                {{ t('label.noItemsFound', 'No items found matching the filter.') }}
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <!-- Tab Content 2: MOVEMENTS TABLE -->
+      <div *ngIf="activeTab() === 'movements'" class="p-2">
+        <p-table
+          [value]="filteredMovements()"
+          [paginator]="true"
+          [rows]="10"
+          styleClass="p-datatable-sm p-datatable-striped"
+          [rowHover]="true">
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="w-32">{{ t('label.txNumber', 'Tx Number') }}</th>
+              <th class="w-32">{{ t('label.timestamp', 'Timestamp') }}</th>
+              <th>{{ t('label.itemAndSku', 'Item & SKU') }}</th>
+              <th class="w-28 text-center">{{ t('label.movementType', 'Type') }}</th>
+              <th class="w-24 text-right">{{ t('label.qty', 'Quantity') }}</th>
+              <th class="w-36">{{ t('label.sourceStore', 'Source') }}</th>
+              <th class="w-36">{{ t('label.destStore', 'Destination') }}</th>
+              <th class="w-24 text-center">{{ t('label.status', 'Status') }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-m>
+            <tr>
+              <td>
+                <span class="font-mono font-bold text-[#0c3155] text-xs">{{ m.txNumber }}</span>
+              </td>
+              <td class="text-slate-500 text-xs">{{ m.timestamp }}</td>
+              <td>
+                <div class="flex flex-col">
+                  <span class="font-semibold text-slate-800 text-xs">{{ m.itemName }}</span>
+                  <span class="font-mono text-[10px] text-slate-400">{{ m.sku }}</span>
+                </div>
+              </td>
+              <td class="text-center">
+                <p-tag [value]="m.type" [severity]="getMovementSeverity(m.type)" class="text-[10px] font-bold"></p-tag>
+              </td>
+              <td class="text-right">
+                <span class="font-bold text-xs text-[#0c3155]">{{ m.quantity | number }}</span>
+                <span class="text-[10px] text-slate-400 ml-1">{{ m.unit }}</span>
+              </td>
+              <td class="text-slate-600 text-xs">{{ m.sourceStore }}</td>
+              <td class="text-slate-600 text-xs">{{ m.destStore }}</td>
+              <td class="text-center">
+                <p-tag [value]="m.status" [severity]="getStatusSeverity(m.status)" class="text-[10px] font-bold"></p-tag>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <!-- Tab Content 3: ALERTS TABLE -->
+      <div *ngIf="activeTab() === 'alerts'" class="p-2">
+        <p-table
+          [value]="data.alerts"
+          [paginator]="true"
+          [rows]="10"
+          styleClass="p-datatable-sm p-datatable-striped"
+          [rowHover]="true">
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="w-32">{{ t('label.sku', 'SKU / Code') }}</th>
+              <th>{{ t('label.itemName', 'Item Name') }}</th>
+              <th class="w-36">{{ t('label.category', 'Category') }}</th>
+              <th class="w-28 text-right">{{ t('label.currentStock', 'Current Stock') }}</th>
+              <th class="w-28 text-right">{{ t('label.minSafetyStock', 'Safety Buffer') }}</th>
+              <th class="w-24 text-right">{{ t('label.daysOfSupply', 'Days Left') }}</th>
+              <th class="w-24 text-center">{{ t('label.urgency', 'Urgency') }}</th>
+              <th class="w-20 text-center">{{ t('label.actions', 'Action') }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-alert>
+            <tr>
+              <td>
+                <span class="font-mono font-bold text-[#0c3155] text-xs">{{ alert.sku }}</span>
+              </td>
+              <td>
+                <span class="font-semibold text-slate-800 text-xs">{{ alert.itemName }}</span>
+              </td>
+              <td>
+                <span class="text-xs text-slate-600 bg-slate-100 px-2 py-0.5 rounded">{{ alert.category }}</span>
+              </td>
+              <td class="text-right">
+                <span class="font-bold text-xs" [ngClass]="alert.currentStock === 0 ? 'text-rose-600' : 'text-amber-600'">
+                  {{ alert.currentStock | number }}
+                </span>
+              </td>
+              <td class="text-right">
+                <span class="text-xs text-slate-600">{{ alert.minSafetyStock }}</span>
+              </td>
+              <td class="text-right">
+                <span class="text-xs font-bold" [ngClass]="alert.daysOfSupplyLeft <= 2 ? 'text-rose-600' : 'text-amber-600'">
+                  {{ alert.daysOfSupplyLeft }}d
+                </span>
+              </td>
+              <td class="text-center">
+                <p-tag [value]="alert.urgency" [severity]="getUrgencySeverity(alert.urgency)" class="text-[10px] font-bold"></p-tag>
+              </td>
+              <td class="text-center">
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-eye"
+                  (click)="openItemQuickView(alert)"
+                  class="p-button-text p-button-sm !p-1 !h-7 !w-7 text-slate-600 hover:text-[#0c3155]">
+                </button>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <!-- Tab Content 4: IN-TRANSIT TABLE -->
+      <div *ngIf="activeTab() === 'transfers'" class="p-2">
+        <p-table
+          [value]="data.inTransit"
+          [paginator]="true"
+          [rows]="10"
+          styleClass="p-datatable-sm p-datatable-striped"
+          [rowHover]="true">
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="w-36">{{ t('label.transferNumber', 'Transfer #') }}</th>
+              <th>{{ t('label.fromStore', 'From') }}</th>
+              <th>{{ t('label.toStore', 'To') }}</th>
+              <th class="w-24 text-right">{{ t('label.items', 'Items') }}</th>
+              <th class="w-28 text-right">{{ t('label.totalUnits', 'Total Units') }}</th>
+              <th class="w-32">{{ t('label.dispatchedAt', 'Dispatched') }}</th>
+              <th class="w-32">{{ t('label.vehicleNo', 'Vehicle') }}</th>
+              <th class="w-24 text-center">{{ t('label.status', 'Status') }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-trf>
+            <tr>
+              <td>
+                <span class="font-mono font-bold text-[#0c3155] text-xs">{{ trf.transferNumber }}</span>
+              </td>
+              <td class="text-xs text-slate-700">{{ trf.fromStore }}</td>
+              <td class="text-xs text-slate-700">{{ trf.toStore }}</td>
+              <td class="text-right text-xs font-semibold">{{ trf.itemCount }}</td>
+              <td class="text-right text-xs font-bold text-[#0c3155]">{{ trf.totalUnits | number }}</td>
+              <td class="text-xs text-slate-500">{{ trf.dispatchedAt }}</td>
+              <td class="text-xs font-mono font-semibold text-slate-600">{{ trf.vehicleNo }}</td>
+              <td class="text-center">
+                <p-tag [value]="trf.status" [severity]="getStatusSeverity(trf.status)" class="text-[10px] font-bold"></p-tag>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <!-- Tab Content 5: FSN TABLE -->
+      <div *ngIf="activeTab() === 'fsn'" class="p-2">
+        <p-table
+          [value]="data.fsn"
+          [paginator]="true"
+          [rows]="10"
+          styleClass="p-datatable-sm p-datatable-striped"
+          [rowHover]="true">
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="w-32">{{ t('label.sku', 'SKU') }}</th>
+              <th>{{ t('label.itemName', 'Item Name') }}</th>
+              <th class="w-36">{{ t('label.category', 'Category') }}</th>
+              <th class="w-28 text-right">{{ t('label.consumedUnits', 'Units Consumed') }}</th>
+              <th class="w-24 text-right">{{ t('label.turnoverRatio', 'Turnover') }}</th>
+              <th class="w-24 text-right">{{ t('label.onHand', 'On-Hand') }}</th>
+              <th class="w-28 text-center">{{ t('label.classification', 'Velocity (FSN)') }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-f>
+            <tr>
+              <td>
+                <span class="font-mono font-bold text-[#0c3155] text-xs">{{ f.sku }}</span>
+              </td>
+              <td>
+                <span class="font-semibold text-slate-800 text-xs">{{ f.itemName }}</span>
+              </td>
+              <td>
+                <span class="text-xs text-slate-600 bg-slate-100 px-2 py-0.5 rounded">{{ f.category }}</span>
+              </td>
+              <td class="text-right text-xs font-semibold text-slate-700">{{ f.unitsConsumed | number }}</td>
+              <td class="text-right text-xs font-bold text-blue-700">{{ f.turnoverRatio }}x</td>
+              <td class="text-right text-xs font-bold text-[#0c3155]">{{ f.currentOnHand | number }}</td>
+              <td class="text-center">
+                <p-tag [value]="f.classification" [severity]="getFsnSeverity(f.classification)" class="text-[10px] font-bold"></p-tag>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+
+  </ng-container>
+
+  <!-- ========================================== -->
+  <!-- 5. ITEM QUICK VIEW MODAL DIALOG           -->
+  <!-- ========================================== -->
+  <p-dialog
+    [(visible)]="showItemDialog"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [header]="t('label.stockDetails', 'Item Stock Quick View')"
+    [style]="{ width: '560px', maxWidth: '95vw' }">
+
+    <div *ngIf="selectedItemDetail() as item" class="flex flex-col gap-3 py-2 text-xs">
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <div class="flex items-center justify-between">
+          <span class="font-mono font-bold text-[#0c3155] text-sm">{{ item.itemCode || item.sku || item.itemId || item.txNumber }}</span>
+          <p-tag [value]="item.type || item.classification || item.urgency || 'ACTIVE'" severity="info" class="text-[10px] font-bold"></p-tag>
+        </div>
+        <h4 class="text-sm font-bold text-slate-800 m-0 mt-1">{{ item.itemName }}</h4>
+        <p class="text-slate-500 m-0 mt-0.5">{{ item.itemGroupName || item.category || item.sourceStore || 'Inventory Stock' }}</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
+          <span class="text-slate-400 block text-[11px]">{{ t('label.currentStock', 'Current Stock / Qty') }}</span>
+          <span class="text-base font-black text-[#0c3155] mt-0.5 block">
+            {{ (item.totalStockQty ?? item.currentStock ?? item.quantity ?? 0) | number }} {{ item.uom || 'Units' }}
+          </span>
+        </div>
+        <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
+          <span class="text-slate-400 block text-[11px]">{{ t('label.totalStockValue', 'Total Valuation') }}</span>
+          <span class="text-base font-black text-emerald-700 mt-0.5 block">
+            {{ formatCurrency(item.totalStockValue ?? 0) }}
+          </span>
+        </div>
+      </div>
+
+      <div class="p-3 bg-teal-50/50 rounded-xl border border-teal-100 flex items-center justify-between">
+        <div>
+          <span class="font-bold text-teal-900 block">{{ t('label.serialLotDetails', 'Lot & Serial Tracking') }}</span>
+          <span class="text-[11px] text-teal-700">Sub Group: {{ item.itemSubGroupName || 'General' }} • Active Network Inventory</span>
+        </div>
+        <i class="pi pi-qrcode text-2xl text-teal-700"></i>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button
+          pButton
+          type="button"
+          label="Close"
+          (click)="closeItemQuickView()"
+          class="p-button-text p-button-secondary p-button-sm">
+        </button>
+      </div>
+    </div>
+  </p-dialog>
+
+</div>
