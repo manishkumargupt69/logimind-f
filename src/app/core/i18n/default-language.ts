@@ -3594,6 +3594,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "bayRequired": "Bay is required.",
         "destinationBranchRequired": "Destination (Branch) is required.",
         "scanAtLeastOneBeforeLoading": "Please scan at least one consignment before loading.",
+        "selectAtLeastOneScannedGhu": "Please select at least one scanned consignment / GHU to load trip.",
         "failedToFetchBookingDetails": "Failed to fetch booking details.",
         "balanceShiftedGhuCountMismatch": "Balance GHU and Shifted GHU count should be equal.",
         "noRouteLocationsForMap": "No route locations available to show on map.",

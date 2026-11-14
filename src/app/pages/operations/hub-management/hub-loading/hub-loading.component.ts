@@ -256,7 +256,8 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
   filteredEligibleConsignments: (HubConsignmentRow & { selected?: boolean })[] = [];
   selectedConsignments: (HubConsignmentRow & { selected?: boolean })[] = [];
 
-  scannedConsignments: HubConsignmentRow[] = [];
+  scannedConsignments: (HubConsignmentRow & { selected?: boolean })[] = [];
+  selectedScannedConsignments: (HubConsignmentRow & { selected?: boolean })[] = [];
   selectedScannedConsignment: HubConsignmentRow | null = null;
 
   eligibleColumns: SortableFilterColumn[] = [];
@@ -346,6 +347,25 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     );
   }
 
+  get isAllScannedSelected(): boolean {
+    return (
+      this.scannedConsignments.length > 0 &&
+      this.selectedScannedConsignments.length === this.scannedConsignments.length
+    );
+  }
+
+  get selectedScannedCount(): number {
+    return (this.selectedScannedConsignments || []).length;
+  }
+
+  get selectedScannedTotalWeight(): number {
+    return (this.selectedScannedConsignments || []).reduce((sum, c) => sum + (Number(c.weight) || 0), 0);
+  }
+
+  get selectedScannedTotalVolume(): number {
+    return (this.selectedScannedConsignments || []).reduce((sum, c) => sum + (Number(c.volume) || 0), 0);
+  }
+
   t(key: string, defaultText: string, params?: Record<string, string | number | boolean | null | undefined>): string {
     return this.translationService.translate(key, defaultText, params);
   }
@@ -401,6 +421,18 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     ];
 
     this.scannedColumns = [
+      {
+        key: 'select',
+        type: 'checkbox',
+        showHeaderCheckbox: true,
+        header: '',
+        width: '36px',
+        minWidth: '36px',
+        maxWidth: '44px',
+        align: 'center',
+        sortable: false,
+        filterable: false
+      },
       {
         key: 'action',
         header: this.t('label.action', 'Action'),
@@ -466,8 +498,43 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.onRowSelect({ checked: row.selected }, row);
   }
 
-  onScannedRowClick(row: HubConsignmentRow): void {
+  onScannedRowClick(row: HubConsignmentRow & { selected?: boolean }): void {
     this.selectedScannedConsignment = row;
+    row.selected = !row.selected;
+    this.onScannedRowSelect({ checked: row.selected }, row);
+  }
+
+  onToggleAllScanned(checked: boolean): void {
+    if (checked) {
+      this.selectedScannedConsignments = [...this.scannedConsignments];
+      this.scannedConsignments.forEach(item => (item.selected = true));
+    } else {
+      this.selectedScannedConsignments = [];
+      this.scannedConsignments.forEach(item => (item.selected = false));
+    }
+    this.cdr.markForCheck();
+  }
+
+  onSelectAllScanned(event: any): void {
+    const checked = Boolean(event?.checked ?? event);
+    this.onToggleAllScanned(checked);
+  }
+
+  onScannedRowSelect(event: any, row: HubConsignmentRow & { selected?: boolean }): void {
+    const checked = Boolean(event?.checked ?? row.selected);
+    row.selected = checked;
+    if (checked) {
+      if (!this.selectedScannedConsignments.some(x => x.id === row.id)) {
+        this.selectedScannedConsignments.push(row);
+      }
+    } else {
+      const index = this.selectedScannedConsignments.findIndex(x => x.id === row.id);
+      if (index >= 0) {
+        this.selectedScannedConsignments.splice(index, 1);
+      }
+    }
+    this.selectedScannedConsignments = [...this.selectedScannedConsignments];
+    this.scannedConsignments = [...this.scannedConsignments];
     this.cdr.markForCheck();
   }
 
@@ -525,6 +592,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.filteredEligibleConsignments = [];
     this.selectedConsignments = [];
     this.scannedConsignments = [];
+    this.selectedScannedConsignments = [];
     this.selectedScannedConsignment = null;
     this.lastScannedGhu.set('');
 
@@ -600,6 +668,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.filteredEligibleConsignments = [];
     this.selectedConsignments = [];
     this.scannedConsignments = [];
+    this.selectedScannedConsignments = [];
     this.selectedScannedConsignment = null;
     this.lastScannedGhu.set('');
     this.cdr.markForCheck();
@@ -719,6 +788,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
             this.filteredEligibleConsignments = [...this.eligibleConsignments];
           }
           this.selectedConsignments = [];
+          this.selectedScannedConsignments = [];
           this.selectedScannedConsignment = null;
           this.hasSearched = true;
           this.cdr.markForCheck();
@@ -730,6 +800,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
           this.scannedConsignments = [];
           this.filteredEligibleConsignments = [];
           this.selectedConsignments = [];
+          this.selectedScannedConsignments = [];
           this.selectedScannedConsignment = null;
           this.hasSearched = true;
           this.cdr.markForCheck();
@@ -743,6 +814,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.filteredEligibleConsignments = [];
     this.selectedConsignments = [];
     this.scannedConsignments = [];
+    this.selectedScannedConsignments = [];
     this.selectedScannedConsignment = null;
     this.lastScannedGhu.set('');
     this.hubLoadingForm.patchValue({ scanInput: '' }, { emitEvent: false });
@@ -993,11 +1065,15 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
           itemsToScan.forEach(row => {
             row.scan = true;
             row.status = row.damage ? 'Damage' : 'Scanned';
-            row.selected = false;
+            row.selected = true;
             this.scannedConsignments.unshift(row);
+            if (!this.selectedScannedConsignments.some(x => x.id === row.id)) {
+              this.selectedScannedConsignments.push(row);
+            }
           });
 
           this.scannedConsignments = [...this.scannedConsignments];
+          this.selectedScannedConsignments = [...this.selectedScannedConsignments];
           this.cdr.markForCheck();
           resolve();
         },
@@ -1297,6 +1373,15 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.selectedScannedConsignments.length === 0) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneScannedGhu', 'Please select at least one scanned consignment / GHU to load trip.')
+      );
+      return;
+    }
+
+    const targetConsignments = this.selectedScannedConsignments;
+
     const sourceBranch = (this.branchOptions || []).find((b: any) => b.id === branchId) || this.selectedLocationBranchData;
     const destBranch = (this.branchOptions || []).find((b: any) => b.id === destinationBranchId) || this.selectedDestBranchData;
 
@@ -1310,18 +1395,27 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     const dLat = Number(destBranch?.latitude ?? destBranch?.lat ?? 0);
     const dLng = Number(destBranch?.longitude ?? destBranch?.lng ?? 0);
 
-    // Collect unique CN IDs
+    // Collect unique CN IDs from selected consignments
     const uniqueCnIds = Array.from(
       new Set(
-        this.scannedConsignments
+        targetConsignments
           .map((row: any) => row.cnId || row.id)
           .filter(Boolean)
       )
     );
 
-    // Build fallback jobs directly from scanned consignments grouped by CN
+    // Collect unique selected GHU / package numbers
+    const selectedGhuNumbers = Array.from(
+      new Set(
+        targetConsignments
+          .map((row: any) => (row.ghuNumber || row.packageNumber || '').toString().trim())
+          .filter(Boolean)
+      )
+    );
+
+    // Build fallback jobs directly from selected scanned consignments grouped by CN
     const cnMap = new Map<string, any>();
-    this.scannedConsignments.forEach((row: HubConsignmentRow) => {
+    targetConsignments.forEach((row: HubConsignmentRow) => {
       const key = (row.cnId || row.id || '').toString();
       if (!key) return;
       if (!cnMap.has(key)) {
@@ -1353,6 +1447,8 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
           consignor: row.consignorName,
           consignee: row.consigneeName,
           packageNumber: row.packageNumber || row.ghuNumber,
+          ghu: row.ghuNumber || row.packageNumber,
+          selectedGhus: [] as string[],
           bookingRequest: {
             bookingNo: row.docNumber,
             gcNumber: row.docNumber,
@@ -1392,6 +1488,13 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       existing.totalVolume += vol;
       existing.bookingRequest.totalWeight += wt;
       existing.bookingRequest.totalVolume += vol;
+      const ghuVal = (row.ghuNumber || row.packageNumber || '').toString().trim();
+      if (ghuVal && !existing.selectedGhus.includes(ghuVal)) {
+        existing.selectedGhus.push(ghuVal);
+      }
+      existing.packageNumber = existing.selectedGhus.join(', ');
+      existing.ghu = existing.packageNumber;
+      existing.jobName = existing.packageNumber ? `${row.docNumber} (${existing.packageNumber})` : row.docNumber;
     });
 
     const fallbackJobs = Array.from(cnMap.values());
@@ -1404,7 +1507,9 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       to: destBranchName,
       legBehavior: [pickupLabel],
       bayId: bayId,
-      cnIds: uniqueCnIds
+      cnIds: uniqueCnIds,
+      ghuNumbers: selectedGhuNumbers,
+      packageNumbers: selectedGhuNumbers
     };
 
     const normalizeHubTripJobs = (jobsList: any[]): any[] => {
@@ -1412,8 +1517,16 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
         const cnNum = job?.cnNumber || job?.bookingRequest?.gcNumber || job?.bookingRequest?.bookingNo || job?.goodsConsignment?.docNumber || job?.jobName;
         const rawLegBehavior = job?.legBehavior || job?.bookingJob?.legBehavior || job?.bookingRequest?.legBehavior;
         const jobLegBehavior = rawLegBehavior ? this.normalizeLegBehavior(rawLegBehavior) : pickupLabel;
+        const matchingFallback = fallbackJobs.find((fb: any) =>
+          (fb.cnId && (fb.cnId === job.cnId || fb.cnId === job.id)) ||
+          (fb.cnNumber && fb.cnNumber === cnNum)
+        );
+        const ghuVal = matchingFallback?.ghu || job.ghu || job.packageNumber || selectedGhuNumbers.join(', ');
+        const baseName = job?.jobName || cnNum || 'Job';
+        const finalJobName = ghuVal && !baseName.includes(ghuVal) ? `${baseName} (${ghuVal})` : baseName;
         return {
           ...job,
+          jobName: finalJobName,
           from: sourceBranchName || job.from,
           to: destBranchName || job.to,
           source: sourceBranchName || job.source,
@@ -1425,14 +1538,23 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
           destinationLatitude: dLat || job.destinationLatitude,
           destinationLongitude: dLng || job.destinationLongitude,
           legBehavior: jobLegBehavior,
-          cnNumber: cnNum || job.cnNumber
+          cnNumber: cnNum || job.cnNumber,
+          ghu: ghuVal,
+          packageNumber: ghuVal,
+          selectedGhus: matchingFallback?.selectedGhus || selectedGhuNumbers,
+          totalWeight: matchingFallback ? matchingFallback.totalWeight : (job.totalWeight || 0),
+          totalVolume: matchingFallback ? matchingFallback.totalVolume : (job.totalVolume || 0)
         };
       });
     };
 
     if (uniqueCnIds.length > 0) {
       this.isFetchingTripJobs = true;
-      this.operationsService.fetchTripJobs({ cnIds: uniqueCnIds })
+      this.operationsService.fetchTripJobs({
+        cnIds: uniqueCnIds,
+        packageNumbers: selectedGhuNumbers,
+        ghuNumbers: selectedGhuNumbers
+      })
         .pipe(
           finalize(() => {
             this.isFetchingTripJobs = false;
