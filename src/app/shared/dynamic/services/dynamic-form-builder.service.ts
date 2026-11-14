@@ -62,6 +62,8 @@ export class DynamicFormBuilderService {
           } else {
             initialVal = [];
           }
+        } else if (fieldType === 'multi-select') {
+          initialVal = this.normalizeMultiSelectValue(rawVal, field.options?.optionValue);
         } else {
           initialVal = rawVal;
         }
@@ -90,6 +92,8 @@ export class DynamicFormBuilderService {
             }
           } else if (fieldType === 'chips') {
             initialVal = Array.isArray(def) ? [...def] : (typeof def === 'string' && def.trim() ? [def.trim()] : []);
+          } else if (fieldType === 'multi-select') {
+            initialVal = this.normalizeMultiSelectValue(def, field.options?.optionValue);
           } else {
             initialVal = def;
           }
@@ -99,6 +103,8 @@ export class DynamicFormBuilderService {
           } else if (fieldType === 'date' || fieldType === 'dateTime') {
             initialVal = null;
           } else if (fieldType === 'chips') {
+            initialVal = [];
+          } else if (fieldType === 'multi-select') {
             initialVal = [];
           } else {
             initialVal = '';
@@ -184,6 +190,8 @@ export class DynamicFormBuilderService {
           } else {
             control.patchValue([], { emitEvent: false });
           }
+        } else if (type === 'multi-select') {
+          control.patchValue(this.normalizeMultiSelectValue(val, field?.options?.optionValue), { emitEvent: false });
         } else if (type === 'date' || type === 'dateTime') {
           if (val instanceof Date) {
             control.patchValue(val, { emitEvent: false });
@@ -197,6 +205,19 @@ export class DynamicFormBuilderService {
           control.patchValue(val, { emitEvent: false });
         }
       }
+    });
+  }
+
+  private normalizeMultiSelectValue(value: any, optionValue: string = 'id'): any[] {
+    const values = Array.isArray(value)
+      ? value
+      : value === null || value === undefined || value === ''
+        ? []
+        : [value];
+    const path = optionValue || 'id';
+    return values.map(item => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+      return path.split('.').reduce((current, key) => current == null ? undefined : current[key], item) ?? item;
     });
   }
 
