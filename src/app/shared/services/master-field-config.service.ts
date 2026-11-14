@@ -11914,6 +11914,23 @@ export class MasterFieldConfigService {
             group: 'group.basicInformation',
             fields: [
               {
+                name: 'code',
+                label: 'label.code',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Code is required',
+                  }
+                },
+                transformType: 'allUppercase',
+                placeholder: 'placeholder.enterCode'
+              },
+              {
                 name: 'customerGroup',
                 label: 'label.customerGroup',
                 colClass: 'col-span-3',
