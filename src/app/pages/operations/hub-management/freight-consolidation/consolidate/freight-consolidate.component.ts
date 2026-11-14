@@ -48,6 +48,9 @@ export interface FreightGhuRow {
   isConsolidated?: boolean;
   isScanned?: boolean;
   damageRemarks?: string;
+  labelSerialId?: string;
+  ghuid?: string;
+  serialNo?: string;
 }
 
 export interface DamageDialogData {
@@ -176,7 +179,7 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
   tableColumnsEligible: SortableFilterColumn[] = [
     { key: 'select', header: '', sortable: false, filterable: false, width: '40px', minWidth: '40px', type: 'checkbox', showHeaderCheckbox: true, align: 'center' },
     { key: 'gcNumber', header: 'CN Number', sortable: true, filterable: true, minWidth: '120px' },
-    { key: 'ghuSrNo', header: 'GHU Sr No', sortable: true, filterable: true, minWidth: '110px' },
+    { key: 'ghuSrNo', header: 'GHU Label Serial', sortable: true, filterable: true, minWidth: '130px' },
     { key: 'ghuName', header: 'GHU Name', sortable: true, filterable: true, minWidth: '140px' },
     { key: 'quantity', header: 'Qty', sortable: true, filterable: false, width: '65px', minWidth: '55px', align: 'right' },
     { key: 'totalVolume', header: 'Vol', sortable: true, filterable: false, width: '70px', minWidth: '60px', align: 'right' },
@@ -189,7 +192,7 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
     { key: 'select', header: '', sortable: false, filterable: false, width: '40px', minWidth: '40px', type: 'checkbox', showHeaderCheckbox: true, align: 'center' },
     { key: 'action', header: 'Action', sortable: false, filterable: false, width: '50px', minWidth: '45px', align: 'center' },
     { key: 'gcNumber', header: 'CN Number', sortable: true, filterable: true, minWidth: '120px' },
-    { key: 'ghuSrNo', header: 'GHU Sr No', sortable: true, filterable: true, minWidth: '110px' },
+    { key: 'ghuSrNo', header: 'GHU Label Serial', sortable: true, filterable: true, minWidth: '130px' },
     { key: 'ghuName', header: 'GHU Name', sortable: true, filterable: true, minWidth: '140px' },
     { key: 'quantity', header: 'Qty', sortable: true, filterable: false, width: '65px', minWidth: '55px', align: 'right' },
     { key: 'totalVolume', header: 'Vol', sortable: true, filterable: false, width: '70px', minWidth: '60px', align: 'right' },
@@ -445,8 +448,8 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
       const scanValue = (this.consolidateForm.get('scanInput')?.value || '').trim().toLowerCase();
       if (scanValue) {
         const ghuMatch = this.eligibleItems.find(row => {
-          const ghuSrNo = (row.ghuSrNo || row.packageNumber || '').toString().toLowerCase();
-          return ghuSrNo === scanValue;
+          const serial = (row.packageNumber || row.serialNo || row.ghuSrNo || '').toString().trim().toLowerCase();
+          return serial && serial !== '-' && serial === scanValue;
         });
 
         if (ghuMatch) {
@@ -465,9 +468,11 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
       const scanVal = (this.consolidateForm.get('scanInput')?.value || '').trim();
       if (scanVal) {
         const alreadyScanned = this.scannedItems.some(row => {
-          const ghuSrNo = (row.ghuSrNo || row.packageNumber || '').toString().toLowerCase();
+          const serial = (row.packageNumber || row.serialNo || row.ghuSrNo || '').toString().trim().toLowerCase();
           const gcNumber = (row.gcNumber || row.docNumber || '').toString().toLowerCase();
-          return ghuSrNo === scanVal.toLowerCase() || gcNumber === scanVal.toLowerCase();
+          const matchesSerial = Boolean(serial && serial !== '-' && serial === scanVal.toLowerCase());
+          const matchesGc = Boolean(gcNumber && gcNumber === scanVal.toLowerCase());
+          return matchesSerial || matchesGc;
         });
         if (alreadyScanned) {
           this.utilityService.showWarn(`Item ${scanVal} is already scanned.`);
@@ -484,10 +489,15 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
 
     const payload = {
       scanPurpose: 'consolidation',
-      items: scanTargets.map(row => ({
-        docNumber: row.gcNumber,
-        ...(row.packageNumber ? { packageNumber: row.packageNumber } : {})
-      }))
+      items: scanTargets.map(row => {
+        const rawSerial = (row.packageNumber || row.serialNo || row.ghuSrNo || '').toString().trim();
+        const serial = rawSerial && rawSerial !== '-' ? rawSerial : '';
+        const cnNo = (row.gcNumber || row.docNumber || '').toString().trim();
+        return {
+          docNumber: cnNo,
+          packageNumber: serial
+        };
+      })
     };
 
     this.hubService.scanHubReceipt(payload).subscribe({
@@ -879,14 +889,21 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
       outputGHUType: 'FC',
       outputGHUNumber: '',
       destination,
-      details: this.scannedItems.map(i => ({
-        docNumber: (i.packageNumber || i.ghuSrNo || i.gcNumber || i.docNumber || '').toString(),
-        inputType: i.packageNumber ? 'GHU' : 'CN',
-        weight: Number(i.totalWeight ?? 0),
-        volume: Number(i.totalVolume ?? 0),
-        origin: branchId,
-        destination
-      }))
+      details: this.scannedItems.map(i => {
+        const serial = (i.packageNumber || i.ghuSrNo || i.serialNo || '').toString().trim();
+        const cnNo = (i.gcNumber || i.docNumber || '').toString().trim();
+        return {
+          docNumber: (serial || cnNo || '').toString(),
+          cnNumber: cnNo,
+          packageNumber: serial,
+          serialNo: serial,
+          inputType: serial ? 'GHU' : 'CN',
+          weight: Number(i.totalWeight ?? 0),
+          volume: Number(i.totalVolume ?? 0),
+          origin: branchId,
+          destination
+        };
+      })
     };
 
     this.isSaving = true;
@@ -1031,7 +1048,7 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
     }
 
     this.filteredEligibleItems = this.eligibleItems.filter((r) => {
-      const haystack = `${r.gcNumber} ${r.docNumber} ${r.ghuSrNo} ${r.packageNumber} ${r.ghuName} ${r.nextLocationName}`.toLowerCase();
+      const haystack = `${r.gcNumber} ${r.docNumber} ${r.ghuSrNo} ${r.packageNumber} ${r.serialNo || ''} ${r.ghuName} ${r.nextLocationName}`.toLowerCase();
       return haystack.includes(t);
     });
   }
@@ -1112,8 +1129,20 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
       || '-';
 
     const responseData = res?.data || res;
-    const gcs = responseData?.gcs;
-    if (!Array.isArray(gcs)) {
+    let gcs: any[] = [];
+    if (Array.isArray(responseData?.gcs)) {
+      gcs = responseData.gcs;
+    } else if (Array.isArray(responseData?.data)) {
+      gcs = responseData.data;
+    } else if (Array.isArray(responseData)) {
+      gcs = responseData;
+    } else if (responseData && typeof responseData === 'object' && Array.isArray(responseData?.records)) {
+      gcs = responseData.records;
+    } else if (responseData && typeof responseData === 'object' && (responseData?.gcId || responseData?.gcNumber || responseData?.details)) {
+      gcs = [responseData];
+    }
+
+    if (gcs.length === 0) {
       const fallbackRows = this.mapGenericResponseToRows(res);
       return { eligible: fallbackRows, scanned: [] };
     }
@@ -1122,38 +1151,79 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
 
     gcs.forEach((gc: any) => {
       const gcId = (gc?.gcId || gc?.id || '') as string;
-      const gcNumber = (gc?.gcNumber || '') as string;
-      const nextLocationName = (gc?.nextLocationName || gc?.nextLocation?.nameCode || '-') as string;
+      const gcNumber = (gc?.gcNumber || gc?.docNumber || '') as string;
+      const nextLocationName =
+        (gc?.nextLocationName || gc?.nextLocationCode || gc?.nextLocation?.nameCode || gc?.nextLocation?.name || '-') as string;
       const details = Array.isArray(gc?.details) ? gc.details : [];
       if (details.length === 0) return;
 
       details.forEach((d: any) => {
-        const packageNumber = (d?.ghuSrNo || d?.ghuCode || d?.packageNumber || '') as string;
-        const isScanned = Boolean(d?.scan);
-        const totalWeight = Number(d?.totalWeight ?? d?.weight ?? 0);
-        const totalVolume = Number(d?.totalVolume ?? d?.volume ?? 0);
-        const damaged = Boolean(d?.damage ?? gc?.damage ?? false);
-        const isConsolidated = Boolean(d?.isConsolidated ?? gc?.isConsolidated ?? false);
+        const labelSerials = Array.isArray(d?.labelSerials) ? d.labelSerials : [];
 
-        allRows.push({
-          id: (d?.id || `${gcId || gcNumber}-${d?.ghuid || packageNumber}` || '') as string,
-          transactionId: (d?.id || '') as string,
-          gcId: gcId || '',
-          docNumber: gcNumber || '',
-          gcNumber: gcNumber || '',
-          packageNumber: packageNumber || '',
-          branchName: branchName || '-',
-          nextLocationName: nextLocationName || '-',
-          totalWeight,
-          totalVolume,
-          quantity: Number(d?.quantity ?? 0),
-          ghuSrNo: packageNumber || '',
-          ghuName: (d?.ghuName || '') as string,
-          status: isScanned ? (damaged ? 'Damage' : 'Scanned') : 'Eligible',
-          damaged,
-          isScanned,
-          isConsolidated
-        });
+        if (labelSerials.length > 0) {
+          labelSerials.forEach((ls: any) => {
+            const rawSerial = (ls?.serialNo || ls?.packageNumber || '').toString().trim();
+            const serialNumber = rawSerial || '-';
+            // Scan true data will go in scanned from ghu label serial
+            const isScanned = Boolean(ls?.scan);
+            const damaged = Boolean(ls?.damage ?? d?.damage ?? gc?.damage ?? false);
+            const isConsolidated = Boolean(ls?.isConsolidated ?? d?.isConsolidated ?? gc?.isConsolidated ?? false);
+            const totalWeight = Number(ls?.totalWeight ?? ls?.weight ?? d?.totalWeight ?? d?.weight ?? 0);
+            const totalVolume = Number(ls?.totalVolume ?? ls?.volume ?? d?.totalVolume ?? d?.volume ?? 0);
+
+            allRows.push({
+              id: (ls?.id || `${gcId || gcNumber}-${d?.id || d?.ghuid || ''}-${rawSerial || Math.random()}` || '') as string,
+              transactionId: (ls?.id || d?.id || '') as string,
+              gcId: gcId || '',
+              docNumber: gcNumber || '',
+              gcNumber: gcNumber || '',
+              packageNumber: rawSerial,
+              branchName: branchName || '-',
+              nextLocationName: nextLocationName || '-',
+              totalWeight,
+              totalVolume,
+              quantity: Number(d?.quantity ?? 1),
+              ghuSrNo: serialNumber,
+              ghuName: (d?.ghuName || '') as string,
+              status: damaged ? 'Damage' : (isScanned ? 'Scanned' : 'Eligible'),
+              damaged,
+              isScanned,
+              isConsolidated,
+              labelSerialId: (ls?.id || '') as string,
+              ghuid: (ls?.ghuid || d?.ghuid || '') as string,
+              serialNo: rawSerial
+            });
+          });
+        } else {
+          // Strict: No label serial means show just dash '-', do not use ghuCode or any default
+          const isScanned = Boolean(d?.scan);
+          const totalWeight = Number(d?.totalWeight ?? d?.weight ?? 0);
+          const totalVolume = Number(d?.totalVolume ?? d?.volume ?? 0);
+          const damaged = Boolean(d?.damage ?? gc?.damage ?? false);
+          const isConsolidated = Boolean(d?.isConsolidated ?? gc?.isConsolidated ?? false);
+
+          allRows.push({
+            id: (d?.id || `${gcId || gcNumber}-${d?.ghuid || ''}`) as string,
+            transactionId: (d?.id || '') as string,
+            gcId: gcId || '',
+            docNumber: gcNumber || '',
+            gcNumber: gcNumber || '',
+            packageNumber: '',
+            branchName: branchName || '-',
+            nextLocationName: nextLocationName || '-',
+            totalWeight,
+            totalVolume,
+            quantity: Number(d?.quantity ?? 0),
+            ghuSrNo: '-',
+            ghuName: (d?.ghuName || '') as string,
+            status: damaged ? 'Damage' : (isScanned ? 'Scanned' : 'Eligible'),
+            damaged,
+            isScanned,
+            isConsolidated,
+            ghuid: (d?.ghuid || '') as string,
+            serialNo: ''
+          });
+        }
       });
     });
 
@@ -1172,6 +1242,71 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
       const docNumber = item?.docNumber || item?.gcNumber || item?.docNo || '';
       const branchName = item?.branch?.nameCode || item?.bookingBranch?.nameCode || item?.branchName || '-';
       const nextLocationName = item?.nextLocation?.nameCode || item?.deliveryBranch?.nameCode || item?.nextLocationName || '-';
+
+      const details = Array.isArray(item?.details) ? item.details : null;
+      if (details && details.length > 0) {
+        details.forEach((d: any) => {
+          const labelSerials = Array.isArray(d?.labelSerials) ? d.labelSerials : [];
+          if (labelSerials.length > 0) {
+            labelSerials.forEach((ls: any) => {
+              const rawSerial = (ls?.serialNo || ls?.packageNumber || '').toString().trim();
+              const serialNumber = rawSerial || '-';
+              const isScanned = Boolean(ls?.scan);
+              const damaged = Boolean(ls?.damage ?? d?.damage ?? item?.damage ?? false);
+              const isConsolidated = Boolean(ls?.isConsolidated ?? d?.isConsolidated ?? item?.isConsolidated ?? false);
+              rows.push({
+                id: (ls?.id || `${item?.gcId || item?.id || docNumber}-${d?.id || ''}-${rawSerial || Math.random()}` || '') as string,
+                transactionId: (ls?.id || d?.id || '') as string,
+                gcId: item?.gcId || item?.id || '',
+                docNumber: (docNumber || '').toString(),
+                gcNumber: (docNumber || '').toString(),
+                packageNumber: rawSerial,
+                branchName: branchName || '-',
+                nextLocationName: nextLocationName || '-',
+                totalWeight: Number(ls?.totalWeight ?? ls?.weight ?? d?.totalWeight ?? d?.weight ?? 0),
+                totalVolume: Number(ls?.totalVolume ?? ls?.volume ?? d?.totalVolume ?? d?.volume ?? 0),
+                quantity: Number(d?.quantity ?? 1),
+                ghuSrNo: serialNumber,
+                ghuName: (d?.ghuName || '') as string,
+                status: damaged ? 'Damage' : (isScanned ? 'Scanned' : 'Eligible'),
+                damaged,
+                isScanned,
+                isConsolidated,
+                labelSerialId: (ls?.id || '') as string,
+                ghuid: (ls?.ghuid || d?.ghuid || '') as string,
+                serialNo: rawSerial
+              });
+            });
+          } else {
+            // Strict: No label serial means show just dash '-', do not use ghuCode or any default
+            const isScanned = Boolean(d?.scan);
+            const damaged = Boolean(d?.damage ?? item?.damage ?? false);
+            const isConsolidated = Boolean(d?.isConsolidated ?? item?.isConsolidated ?? false);
+            rows.push({
+              id: (d?.id || `${item?.gcId || item?.id || docNumber}-${d?.ghuid || ''}` || '') as string,
+              transactionId: (d?.id || '') as string,
+              gcId: item?.gcId || item?.id || '',
+              docNumber: (docNumber || '').toString(),
+              gcNumber: (docNumber || '').toString(),
+              packageNumber: '',
+              branchName: branchName || '-',
+              nextLocationName: nextLocationName || '-',
+              totalWeight: Number(d?.totalWeight ?? d?.weight ?? 0),
+              totalVolume: Number(d?.totalVolume ?? d?.volume ?? 0),
+              quantity: Number(d?.quantity ?? 0),
+              ghuSrNo: '-',
+              ghuName: (d?.ghuName || '') as string,
+              status: damaged ? 'Damage' : (isScanned ? 'Scanned' : 'Eligible'),
+              damaged,
+              isScanned,
+              isConsolidated,
+              ghuid: (d?.ghuid || '') as string,
+              serialNo: ''
+            });
+          }
+        });
+        return;
+      }
 
       const transactions = Array.isArray(item?.transactions) ? item.transactions : null;
       if (transactions && transactions.length > 0) {

@@ -1,0 +1,39 @@
+<div class="w-full" *ngIf="control">
+  <ng-container *ngIf="endpoint; else staticOptionsDropdown">
+    <app-lazy-multiselect-dropdown
+      [formControl]="control"
+      [endpoint]="endpoint"
+      [payload]="payload"
+      [optionLabel]="optionLabel"
+      [optionValue]="optionValue"
+      [labelField]="labelField"
+      [placeholder]="placeholder"
+      [disabled]="isDisabled"
+      [readonly]="isReadonly"
+      [showClear]="showClear"
+      [selectedOptionsData]="selectedOptionsData"
+      [responseTransform]="responseTransform"
+      (optionSelect)="onOptionSelect($event)">
+    </app-lazy-multiselect-dropdown>
+  </ng-container>
+
+  <ng-template #staticOptionsDropdown>
+    <p-multiSelect
+      [id]="field.name"
+      [formControl]="control"
+      [options]="staticOptions || []"
+      [optionLabel]="optionLabel"
+      [optionValue]="optionValue"
+      [placeholder]="placeholder"
+      [display]="'chip'"
+      [filter]="true"
+      [showClear]="showClear"
+      [appendTo]="'body'"
+      [disabled]="isDisabled"
+      [readonly]="isReadonly"
+      panelStyleClass="df-select-panel"
+      styleClass="w-full"
+      (onChange)="onStaticChange($event.value)">
+    </p-multiSelect>
+  </ng-template>
+</div>
