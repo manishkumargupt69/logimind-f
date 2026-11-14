@@ -353,6 +353,7 @@
               <span class="consignment-title"><i class="pi pi-check-circle text-emerald-500 mr-1"></i>Scanned Consignments</span>
               <span class="consignment-metrics">
                 <span class="metric">Count: {{ scannedCount }}</span>
+                <span class="metric" *ngIf="selectedScannedCount > 0">Selected: {{ selectedScannedCount }}</span>
                 <span class="metric">Wt: {{ totalWeight || 0 }}</span>
                 <span class="metric">Vol: {{ totalVolume || 0 }}</span>
               </span>
@@ -361,7 +362,9 @@
               <app-sortable-filter-table
                 [data]="scannedConsignments"
                 [columns]="scannedColumns"
-                [cellTemplates]="{'action': scannedActionTpl, 'damage': damageTpl}"
+                [cellTemplates]="{'select': scannedSelectTpl, 'action': scannedActionTpl, 'damage': damageTpl}"
+                [headerCheckboxState]="isAllScannedSelected"
+                (headerCheckboxToggle)="onToggleAllScanned($event)"
                 [rowClickable]="true"
                 (rowClick)="onScannedRowClick($event)"
                 [paginator]="false"
@@ -411,6 +414,7 @@
               </div>
               <span class="consignment-metrics">
                 <span class="metric">Count: {{ scannedCount }}</span>
+                <span class="metric" *ngIf="selectedScannedCount > 0">Selected: {{ selectedScannedCount }}</span>
                 <span class="metric">Wt: {{ totalWeight || 0 }}</span>
                 <span class="metric">Vol: {{ totalVolume || 0 }}</span>
               </span>
@@ -419,7 +423,9 @@
               <app-sortable-filter-table
                 [data]="scannedConsignments"
                 [columns]="scannedColumns"
-                [cellTemplates]="{'action': scannedActionTpl, 'damage': damageTpl}"
+                [cellTemplates]="{'select': scannedSelectTpl, 'action': scannedActionTpl, 'damage': damageTpl}"
+                [headerCheckboxState]="isAllScannedSelected"
+                (headerCheckboxToggle)="onToggleAllScanned($event)"
                 [rowClickable]="true"
                 (rowClick)="onScannedRowClick($event)"
                 [paginator]="false"
@@ -446,6 +452,13 @@
           </div>
         </ng-template>
 
+        <ng-template #scannedSelectTpl let-row>
+          <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
+            <p-checkbox [binary]="true" [(ngModel)]="row.selected" [ngModelOptions]="{standalone: true}" (onChange)="onScannedRowSelect($event, row)">
+            </p-checkbox>
+          </div>
+        </ng-template>
+
         <ng-template #scannedActionTpl let-row>
           <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
             <button type="button" class="p-button p-component p-button-icon-only p-button-danger p-button-sm h-5 w-5 p-0"
@@ -465,7 +478,7 @@
 
       <div class="p-mt-3" *ngIf="hasSearched" style="display: flex; justify-content: flex-end; width: 100%;">
         <button pButton type="button" [label]="t('buttons.loadTrip', 'Load Trip')" icon="pi pi-save" class="p-button-primary"
-          (click)="onLoadTrip()" [disabled]="isFetchingTripJobs || scannedConsignments.length === 0 || hubLoadingForm.get('branchId')?.invalid || hubLoadingForm.get('bayId')?.invalid || hubLoadingForm.get('destinationBranchId')?.invalid">
+          (click)="onLoadTrip()" [disabled]="isFetchingTripJobs || selectedScannedConsignments.length === 0 || hubLoadingForm.get('branchId')?.invalid || hubLoadingForm.get('bayId')?.invalid || hubLoadingForm.get('destinationBranchId')?.invalid">
         </button>
       </div>
     </form>
