@@ -12,6 +12,7 @@ import { DynamicTextareaComponent } from './components/dynamic-textarea/dynamic-
 import { DynamicCheckboxComponent } from './components/dynamic-checkbox/dynamic-checkbox.component';
 import { DynamicDateComponent } from './components/dynamic-date/dynamic-date.component';
 import { DynamicSelectComponent } from './components/dynamic-select/dynamic-select.component';
+import { DynamicMultiSelectComponent } from './components/dynamic-multi-select/dynamic-multi-select.component';
 import { DynamicChipsComponent } from './components/dynamic-chips/dynamic-chips.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 
@@ -29,6 +30,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
     DynamicCheckboxComponent,
     DynamicDateComponent,
     DynamicSelectComponent,
+    DynamicMultiSelectComponent,
     DynamicChipsComponent
   ],
   templateUrl: './dynamic-form.component.html',
@@ -150,7 +152,7 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
   }
 
   onFieldOptionSelect(fieldName: string, option: any): void {
-    if (option) {
+    if (option && (!Array.isArray(option) || option.length > 0)) {
       this.selectedOptionsMap[fieldName] = option;
     } else {
       delete this.selectedOptionsMap[fieldName];

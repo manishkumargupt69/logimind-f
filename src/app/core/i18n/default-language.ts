@@ -3597,6 +3597,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "cnNumberRequired": "CN Number is required",
         "failedToConfirmCn": "Failed to confirm CN.",
         "gcNumberRequired": "CN Number is required",
+        "selectOneRecordToDelete": "Please select one record to delete.",
         "ghuNumberRequired": "GHU Number is required to save DEPS case.",
         "selectSingleStationary": "Please select exactly one stationary.",
         "failedToLoadStationaryLeaves": "Failed to load stationary leaves.",
