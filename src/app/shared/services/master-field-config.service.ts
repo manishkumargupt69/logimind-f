@@ -2490,7 +2490,7 @@ export class MasterFieldConfigService {
               {
                 name: 'ghu',
                 label: 'label.ghu',
-                colClass: 'col-span-2',
+                colClass: 'col-span-1',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -2502,7 +2502,7 @@ export class MasterFieldConfigService {
               {
                 name: 'returnable',
                 label: 'label.returnable',
-                colClass: 'col-span-2',
+                colClass: 'col-span-1',
                 config: {
                   type: 'checkbox',
                   editable: true,
@@ -2715,6 +2715,226 @@ export class MasterFieldConfigService {
                   optionValue: 'id'
                 },
                 showWhen: { field: 'invTracking', value: true }
+              },
+              {
+                name: 'isFixedAsset',
+                label: 'label.isFixedAsset',
+                colClass: 'col-span-2',
+                config: {
+                  type: 'checkbox',
+                  editable: true
+                }
+              },
+              {
+                name: 'assetCodePrefix',
+                label: 'label.assetCodePrefix',
+                placeholder: 'e.g., AST',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'Asset code prefix is required'
+                  }
+                },
+                showWhen: { field: 'isFixedAsset', value: true }
+              },
+              {
+                name: 'assetTypeId',
+                label: 'label.assetType',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  }
+                },
+                placeholder: 'e.g., Capital Asset',
+                showWhen: { field: 'isFixedAsset', value: true },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'ItemAssetType' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'assetId',
+                label: 'label.asset',
+                colClass: 'col-span-3',
+                placeholder: 'e.g., AST-1001',
+                showWhen: { field: 'isFixedAsset', value: true },
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: {
+                    pattern: '^[A-Za-z0-9 \\s-]+$',
+                    required: false
+                  },
+                  errorMessages: {
+                    pattern: 'Asset Id can only contain Capital letters, numbers, hyphens like AST-111'
+                  }
+                },
+                tranzsformType: 'capitalizeWithNumbers',
+              },
+              {
+                name: 'depreciationMethodId',
+                label: 'label.depreciationMethod',
+                placeholder: 'Select Depreciation Method',
+                showWhen: { field: 'isFixedAsset', value: true },
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: { filters: { codeType: 'ItemFADepreciationMethod' }, sortBy: 'codeValue', sortOrder: 'asc' },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                },
+              }
+            ]
+          },
+          {
+            group: 'group.pricingAndCosting',
+            fields: [
+              {
+                name: 'purchasePrice',
+                label: 'label.purchasePrice',
+                placeholder: 'e.g., 1999.99',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+(\\.\\d{1,2})?$',
+                    required: false
+                  },
+                  errorMessages: {
+                    min: 'Purchase price must be at least 0',
+                    pattern: 'Purchase price must be a valid number with up to 2 decimal places'
+                  }
+                },
+              },
+              {
+                name: 'preferredVendorId',
+                label: 'label.preferredVendor',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  }
+                },
+                placeholder: 'Select Vendor',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'vendor/search-vendor',
+                  payload: {
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc',
+                    include: { status: { select: { codeValue: true } } },
+                    filters: { 'status': { 'codeValue': 'Approved' } }
+                  },
+                  optionLabel: 'nameCode',
+                  optionValue: 'id'         // Or 'vendorId' if that matches better
+                }
+              },
+              {
+                name: 'vendorPartCode',
+                label: 'label.vendorPartCode',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: false
+                  },
+                  errorMessages: {
+                    required: 'Vendor part code is required'
+                  }
+                },
+                placeholder: 'Select Vendor Part Code',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'VendorPartCode' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'vendorLeadTime',
+                label: 'label.vendorLeadTime',
+                placeholder: 'e.g., 14',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    pattern: '^\\d+$',
+                    required: false
+                  },
+                  errorMessages: {
+                    pattern: 'Vendor lead time must be a valid number'
+                  }
+                },
+              },
+              {
+                name: 'moq',
+                label: 'label.moq',
+                placeholder: 'e.g., 25',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'MOQ must be at least 0',
+                    pattern: 'MOQ must be a valid number'
+                  }
+                }
+              },
+              {
+                name: 'warrantyPeriod',
+                label: 'label.warrantyPeriod',
+                placeholder: 'e.g., 12',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'Warranty period must be at least 0',
+                    pattern: 'Warranty period must be a valid number'
+                  }
+                }
               }
             ]
           },
@@ -3105,231 +3325,6 @@ export class MasterFieldConfigService {
                   editable: true,
                   defaultValue: false
                 }
-              }
-            ]
-          },
-          {
-            group: 'group.pricingAndCosting',
-            fields: [
-              {
-                name: 'purchasePrice',
-                label: 'label.purchasePrice',
-                placeholder: 'e.g., 1999.99',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  editable: true,
-                  validations: {
-                    min: 0,
-                    pattern: '^\\d+(\\.\\d{1,2})?$',
-                    required: false
-                  },
-                  errorMessages: {
-                    min: 'Purchase price must be at least 0',
-                    pattern: 'Purchase price must be a valid number with up to 2 decimal places'
-                  }
-                },
-              },
-              {
-                name: 'preferredVendorId',
-                label: 'label.preferredVendor',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: false
-                  }
-                },
-                placeholder: 'Select Vendor',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'vendor/search-vendor',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc',
-                    include: { status: { select: { codeValue: true } } },
-                    filters: { 'status': { 'codeValue': 'Approved' } }
-                  },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'         // Or 'vendorId' if that matches better
-                }
-              },
-              {
-                name: 'vendorPartCode',
-                label: 'label.vendorPartCode',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: false
-                  },
-                  errorMessages: {
-                    required: 'Vendor part code is required'
-                  }
-                },
-                placeholder: 'Select Vendor Part Code',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: {
-                    filters: { codeType: 'VendorPartCode' },
-                    sortBy: 'codeValue',
-                    sortOrder: 'asc'
-                  },
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'vendorLeadTime',
-                label: 'label.vendorLeadTime',
-                placeholder: 'e.g., 14',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  editable: true,
-                  validations: {
-                    pattern: '^\\d+$',
-                    required: false
-                  },
-                  errorMessages: {
-                    pattern: 'Vendor lead time must be a valid number'
-                  }
-                },
-              },
-              {
-                name: 'moq',
-                label: 'label.moq',
-                placeholder: 'e.g., 25',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  editable: true,
-                  validations: {
-                    min: 0,
-                    pattern: '^\\d+$'
-                  },
-                  errorMessages: {
-                    min: 'MOQ must be at least 0',
-                    pattern: 'MOQ must be a valid number'
-                  }
-                }
-              },
-              {
-                name: 'warrantyPeriod',
-                label: 'label.warrantyPeriod',
-                placeholder: 'e.g., 12',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  editable: true,
-                  validations: {
-                    min: 0,
-                    pattern: '^\\d+$'
-                  },
-                  errorMessages: {
-                    min: 'Warranty period must be at least 0',
-                    pattern: 'Warranty period must be a valid number'
-                  }
-                }
-              }
-            ]
-          },
-          {
-            group: 'group.assetInformation',
-            fields: [
-              {
-                name: 'isFixedAsset',
-                label: 'label.isFixedAsset',
-                colClass: 'col-span-2',
-                config: {
-                  type: 'checkbox',
-                  editable: true
-                }
-              },
-              {
-                name: 'assetCodePrefix',
-                label: 'label.assetCodePrefix',
-                placeholder: 'e.g., AST',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                  },
-                  errorMessages: {
-                    required: 'Asset code prefix is required'
-                  }
-                },
-                showWhen: { field: 'isFixedAsset', value: true }
-              },
-              {
-                name: 'assetTypeId',
-                label: 'label.assetType',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: false
-                  }
-                },
-                placeholder: 'e.g., Capital Asset',
-                showWhen: { field: 'isFixedAsset', value: true },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: {
-                    filters: { codeType: 'ItemAssetType' },
-                    sortBy: 'codeValue',
-                    sortOrder: 'asc'
-                  },
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'assetId',
-                label: 'label.asset',
-                colClass: 'col-span-3',
-                placeholder: 'e.g., AST-1001',
-                showWhen: { field: 'isFixedAsset', value: true },
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    pattern: '^[A-Za-z0-9 \\s-]+$',
-                    required: false
-                  },
-                  errorMessages: {
-                    pattern: 'Asset Id can only contain Capital letters, numbers, hyphens like AST-111'
-                  }
-                },
-                tranzsformType: 'capitalizeWithNumbers',
-              },
-              {
-                name: 'depreciationMethodId',
-                label: 'label.depreciationMethod',
-                placeholder: 'Select Depreciation Method',
-                showWhen: { field: 'isFixedAsset', value: true },
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: false
-                  }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'ItemFADepreciationMethod' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                },
               }
             ]
           }
