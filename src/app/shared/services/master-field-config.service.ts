@@ -2962,30 +2962,31 @@ export class MasterFieldConfigService {
                     sortOrder: 'asc',
                     select: {
                       id: true,
-                      itemWorkGroup: {
-                        select: { id: true, codeValue: true }
-                      }
+                      itemWorkGroupName: true
+                      // itemWorkGroup: {
+                      //   select: { id: true, codeValue: true }
+                      // }
                     }
                   },
-                  responseTransform: (res: any) => {
-                    const data = res?.data?.data || [];
-                    if (Array.isArray(data)) {
-                      data.forEach((item: any) => {
-                        item.displayLabel =
-                          item.itemWorkGroup?.codeValue ||
-                          item.description ||
-                          '';
-                      });
-                      data.sort((a: any, b: any) =>
-                        a.displayLabel.localeCompare(b.displayLabel, undefined, {
-                          sensitivity: 'base',
-                          numeric: true
-                        })
-                      );
-                    }
-                    return data;
-                  },
-                  optionLabel: 'displayLabel',
+                  // responseTransform: (res: any) => {
+                  //   const data = res?.data?.data || [];
+                  //   if (Array.isArray(data)) {
+                  //     data.forEach((item: any) => {
+                  //       item.displayLabel =
+                  //         item.itemWorkGroup?.codeValue ||
+                  //         item.description ||
+                  //         '';
+                  //     });
+                  //     data.sort((a: any, b: any) =>
+                  //       a.displayLabel.localeCompare(b.displayLabel, undefined, {
+                  //         sensitivity: 'base',
+                  //         numeric: true
+                  //       })
+                  //     );
+                  //   }
+                  //   return data;
+                  // },
+                  optionLabel: 'itemWorkGroupName',
                   optionValue: 'id'
                 }
               },
@@ -3007,37 +3008,36 @@ export class MasterFieldConfigService {
                   endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
                   searchPayloadKey: 'itemWorkSubGroup.codeValue',
                   payload: {
-                    page: 0,
-                    limit: 10,
                     select: {
                       id: true,
-                      itemWorkSubGroup: {
-                        select: {
-                          id: true,
-                          codeValue: true
-                        }
-                      }
+                      itemWorkSubGroupName: true
+                      // itemWorkSubGroup: {
+                      //   select: {
+                      //     id: true,
+                      //     codeValue: true
+                      //   }
+                      // }
                     },
 
                   },
-                  responseTransform: (res: any) => {
-                    const data = res?.data?.data || res?.data || res || [];
+                  // responseTransform: (res: any) => {
+                  //   const data = res?.data?.data || res?.data || res || [];
 
-                    if (Array.isArray(data)) {
-                      data.forEach((item: any) => {
-                        item.codeValue = item.itemWorkSubGroup?.codeValue || '';
-                      });
+                  //   if (Array.isArray(data)) {
+                  //     data.forEach((item: any) => {
+                  //       item.codeValue = item.itemWorkSubGroup?.codeValue || '';
+                  //     });
 
-                      data.sort((a: any, b: any) =>
-                        a.codeValue.localeCompare(b.codeValue, undefined, {
-                          sensitivity: 'base'
-                        })
-                      );
-                    }
+                  //     data.sort((a: any, b: any) =>
+                  //       a.codeValue.localeCompare(b.codeValue, undefined, {
+                  //         sensitivity: 'base'
+                  //       })
+                  //     );
+                  //   }
 
-                    return data;
-                  },
-                  optionLabel: 'codeValue',
+                  //   return data;
+                  // },
+                  optionLabel: 'itemWorkSubGroupName',
                   optionValue: 'id'
                 }
               },

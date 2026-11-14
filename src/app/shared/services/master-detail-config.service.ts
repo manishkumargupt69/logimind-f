@@ -104,13 +104,23 @@ export class MasterDetailConfigService {
       endpoint: ITEM_ENDPOINTS.GET_DETAIL,
       payload: {
         include: {
+          "afterUse": {
+            "select": {
+              "codeValue": true
+            }
+          },
+          "metalType": {
+            "select": {
+              "codeValue": true
+            }
+          },
           oem: { select: { nameCode: true } },
           make: { select: { nameCode: true } },
           goodsService: { select: { codeValue: true } },
           itemType: { select: { codeValue: true } },
           purpose: { select: { codeValue: true } },
-          workGroup: { select: { id: true, itemWorkGroup: { select: { id: true, codeValue: true } } } },
-          workSubGroup: { select: { itemWorkSubGroup: { select: { codeValue: true } } } },
+          workGroup: { select: { id: true, itemWorkGroupName: true } },
+          workSubGroup: { select: { id: true, itemWorkSubGroupName: true } },
           itemGroup: { select: { nameCode: true } },
           itemSubGroup: { select: { nameCode: true } },
           invTrackingMethod: { select: { codeValue: true } },
