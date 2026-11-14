@@ -2039,33 +2039,33 @@ export class MasterFieldConfigService {
                   }
                 }
               },
-              {
-                name: 'purposeId',
-                label: 'label.purpose',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Purpose is required'
-                  }
-                },
-                placeholder: 'placeholder.purpose',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: {
-                    filters: { codeType: 'ItemPurpose' },
-                    sortBy: 'codeValue',
-                    sortOrder: 'asc'
-                  },
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                }
-              },
+              // {
+              //   name: 'purposeId',
+              //   label: 'label.purpose',
+              //   colClass: 'col-span-3',
+              //   config: {
+              //     type: 'select',
+              //     editable: true,
+              //     validations: {
+              //       required: true
+              //     },
+              //     errorMessages: {
+              //       required: 'Purpose is required'
+              //     }
+              //   },
+              //   placeholder: 'placeholder.purpose',
+              //   options: {
+              //     type: 'dynamic',
+              //     endpoint: 'quick/search-generalCode',
+              //     payload: {
+              //       filters: { codeType: 'ItemPurpose' },
+              //       sortBy: 'codeValue',
+              //       sortOrder: 'asc'
+              //     },
+              //     optionLabel: 'codeValue',
+              //     optionValue: 'id'
+              //   }
+              // },
               {
                 name: 'itemTypeId',
                 label: 'label.itemType',
@@ -2302,6 +2302,41 @@ export class MasterFieldConfigService {
               },
 
               {
+                name: 'hsnSacCodeId',
+                label: 'label.hsnSacCode',
+                placeholder: 'select code',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true,
+                  },
+                  errorMessages: {
+                    required: 'HSN/SAC code is required',
+                  }
+                },
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'hsnCode/search-hsnCode',
+                  payload: {
+                    sortBy: 'hsnSacCode',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'hsnSacCode',
+                  optionValue: 'id',
+                  searchPayloadKey: 'hsnSacCode',
+                  // responseTransform: (response: any) => {
+                  //   const options = response.data?.data?.flatMap((item: any) => item || {}) || [];
+                  //   return options.map((option: any) => ({
+                  //     label: `${option.hsnSacCode} (${option.description})`,
+                  //     value: option.id
+                  //   }));
+                  // }
+                }
+              },
+
+              {
                 name: 'accountId',
                 label: 'label.ledgerAccount',
                 colClass: 'col-span-3',
@@ -2465,6 +2500,18 @@ export class MasterFieldConfigService {
                 }
               },
               {
+                name: 'returnable',
+                label: 'label.returnable',
+                colClass: 'col-span-2',
+                config: {
+                  type: 'checkbox',
+                  editable: true,
+                  validations: {
+                    required: false
+                  }
+                }
+              },
+              {
                 name: 'serialNumber',
                 label: 'label.serialNo',
                 colClass: 'col-span-2',
@@ -2477,6 +2524,197 @@ export class MasterFieldConfigService {
                     required: false
                   }
                 }
+              }
+            ]
+          },
+          {
+            group: 'group.inventoryDetails',
+            fields: [
+              {
+                name: 'fsnCategoryId',
+                label: 'label.fsnCategory',
+                colClass: 'col-span-3',
+                showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select FSN category'
+                  }
+                },
+                placeholder: 'e.g., Fast Moving',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'ItemFSNCategory' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                }
+              },
+              {
+                name: 'minStockLevel',
+                label: 'label.minStockLevel',
+                placeholder: 'e.g., 10',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'Min stock level must be at least 0',
+                    pattern: 'Min stock level must be a valid number'
+                  }
+                }
+              },
+              {
+                name: 'maxStockLevel',
+                label: 'label.maxStockLevel',
+                placeholder: 'e.g., 100',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'Max stock level must be at least 0',
+                    pattern: 'Max stock level must be a valid number'
+                  }
+                }
+              },
+              {
+                name: 'reorderLevel',
+                label: 'label.reorderLevel',
+                placeholder: 'e.g., 20',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'Reorder level must be at least 0',
+                    pattern: 'Reorder level must be a valid number'
+                  }
+                }
+              },
+              {
+                name: 'reorderQty',
+                label: 'label.reorderQty',
+                placeholder: 'e.g., 50',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'Reorder quantity must be at least 0',
+                    pattern: 'Reorder quantity must be a valid number'
+                  }
+                }
+              },
+              {
+                name: 'leadTime',
+                label: 'label.leadTime',
+                placeholder: 'e.g., 7',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'Lead time must be at least 0',
+                    pattern: 'Lead time must be a valid number'
+                  }
+                },
+                specialCase: '.'
+              },
+              {
+                name: 'defaultLocation',
+                label: 'label.defaultLocation',
+                placeholder: 'e.g., WH-A01',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'text',
+                  editable: true,
+                },
+                transformType: 'firstLetterUpper'
+              },
+              {
+                name: 'safetyStock',
+                label: 'label.safetyStock',
+                placeholder: 'e.g., 5',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'number',
+                  editable: true,
+                  validations: {
+                    min: 0,
+                    pattern: '^\\d+$'
+                  },
+                  errorMessages: {
+                    min: 'Safety stock must be at least 0',
+                    pattern: 'Safety stock must be a valid number'
+                  }
+                }
+              },
+               {
+                name: 'invTracking',
+                label: 'label.invTracking',
+                colClass: 'col-span-2',
+                config: {
+                  type: 'checkbox',
+                  editable: true,
+                  defaultValue: false
+                }
+              },
+              {
+                name: 'invTrackingMethodId',
+                label: 'label.inventoryTracking',
+                colClass: 'col-span-3',
+                config: {
+                  type: 'select',
+                  editable: true,
+                  validations: {
+                    required: true
+                  },
+                  errorMessages: {
+                    required: 'Please select inventory tracking method'
+                  }
+                },
+                placeholder: 'e.g., Serial',
+                options: {
+                  type: 'dynamic',
+                  endpoint: 'quick/search-generalCode',
+                  payload: {
+                    filters: { codeType: 'ItemInvTrackingMethod' },
+                    sortBy: 'codeValue',
+                    sortOrder: 'asc'
+                  },
+                  optionLabel: 'codeValue',
+                  optionValue: 'id'
+                },
+                showWhen: { field: 'invTracking', value: true }
               }
             ]
           },
@@ -2866,236 +3104,6 @@ export class MasterFieldConfigService {
                   type: 'checkbox',
                   editable: true,
                   defaultValue: false
-                }
-              }
-            ]
-          },
-          {
-            group: 'group.classificationDetails',
-            fields: [
-              {
-                name: 'hsnSacCodeId',
-                label: 'label.hsnSacCode',
-                placeholder: 'select code',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true,
-                  },
-                  errorMessages: {
-                    required: 'HSN/SAC code is required',
-                  }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'hsnCode/search-hsnCode',
-                  payload: {
-                    sortBy: 'hsnSacCode',
-                    sortOrder: 'asc'
-                  },
-                  optionLabel: 'hsnSacCode',
-                  optionValue: 'id',
-                  searchPayloadKey: 'hsnSacCode',
-                  // responseTransform: (response: any) => {
-                  //   const options = response.data?.data?.flatMap((item: any) => item || {}) || [];
-                  //   return options.map((option: any) => ({
-                  //     label: `${option.hsnSacCode} (${option.description})`,
-                  //     value: option.id
-                  //   }));
-                  // }
-                }
-              },
-              {
-                name: 'invTracking',
-                label: 'label.invTracking',
-                colClass: 'col-span-2',
-                config: {
-                  type: 'checkbox',
-                  editable: true,
-                  defaultValue: false
-                }
-              },
-              {
-                name: 'invTrackingMethodId',
-                label: 'label.inventoryTracking',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Please select inventory tracking method'
-                  }
-                },
-                placeholder: 'e.g., Serial',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: {
-                    filters: { codeType: 'ItemInvTrackingMethod' },
-                    sortBy: 'codeValue',
-                    sortOrder: 'asc'
-                  },
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                },
-                showWhen: { field: 'invTracking', value: true }
-              },
-            ]
-          },
-          {
-            group: 'group.inventoryDetails',
-            fields: [
-              {
-                name: 'fsnCategoryId',
-                label: 'label.fsnCategory',
-                colClass: 'col-span-3',
-                showWhen: { field: 'goodsServiceId', value: 'Goods', matchByLabel: true },
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Please select FSN category'
-                  }
-                },
-                placeholder: 'e.g., Fast Moving',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: {
-                    filters: { codeType: 'ItemFSNCategory' },
-                    sortBy: 'codeValue',
-                    sortOrder: 'asc'
-                  },
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'minStockLevel',
-                label: 'label.minStockLevel',
-                placeholder: 'e.g., 10',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  editable: true,
-                  validations: {
-                    min: 0,
-                    pattern: '^\\d+$'
-                  },
-                  errorMessages: {
-                    min: 'Min stock level must be at least 0',
-                    pattern: 'Min stock level must be a valid number'
-                  }
-                }
-              },
-              {
-                name: 'maxStockLevel',
-                label: 'label.maxStockLevel',
-                placeholder: 'e.g., 100',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  editable: true,
-                  validations: {
-                    min: 0,
-                    pattern: '^\\d+$'
-                  },
-                  errorMessages: {
-                    min: 'Max stock level must be at least 0',
-                    pattern: 'Max stock level must be a valid number'
-                  }
-                }
-              },
-              {
-                name: 'reorderLevel',
-                label: 'label.reorderLevel',
-                placeholder: 'e.g., 20',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  editable: true,
-                  validations: {
-                    min: 0,
-                    pattern: '^\\d+$'
-                  },
-                  errorMessages: {
-                    min: 'Reorder level must be at least 0',
-                    pattern: 'Reorder level must be a valid number'
-                  }
-                }
-              },
-              {
-                name: 'reorderQty',
-                label: 'label.reorderQty',
-                placeholder: 'e.g., 50',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  editable: true,
-                  validations: {
-                    min: 0,
-                    pattern: '^\\d+$'
-                  },
-                  errorMessages: {
-                    min: 'Reorder quantity must be at least 0',
-                    pattern: 'Reorder quantity must be a valid number'
-                  }
-                }
-              },
-              {
-                name: 'leadTime',
-                label: 'label.leadTime',
-                placeholder: 'e.g., 7',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  editable: true,
-                  validations: {
-                    min: 0,
-                    pattern: '^\\d+$'
-                  },
-                  errorMessages: {
-                    min: 'Lead time must be at least 0',
-                    pattern: 'Lead time must be a valid number'
-                  }
-                },
-                specialCase: '.'
-              },
-              {
-                name: 'defaultLocation',
-                label: 'label.defaultLocation',
-                placeholder: 'e.g., WH-A01',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                },
-                transformType: 'firstLetterUpper'
-              },
-              {
-                name: 'safetyStock',
-                label: 'label.safetyStock',
-                placeholder: 'e.g., 5',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'number',
-                  editable: true,
-                  validations: {
-                    min: 0,
-                    pattern: '^\\d+$'
-                  },
-                  errorMessages: {
-                    min: 'Safety stock must be at least 0',
-                    pattern: 'Safety stock must be a valid number'
-                  }
                 }
               }
             ]

@@ -3035,6 +3035,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "paymentStatus": "Payment Status",
         "poDetails": "PO Details",
         "srNo": "Sr No",
+        "returnable": "Returnable",
         "orderedQuantity": "Ordered Quantity",
         "unitRate": "Unit Rate",
         "amountWithoutTax": "Amount Without Tax",
