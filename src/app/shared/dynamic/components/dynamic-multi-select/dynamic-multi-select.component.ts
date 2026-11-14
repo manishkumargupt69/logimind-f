@@ -124,6 +124,9 @@ export class DynamicMultiSelectComponent implements OnChanges, OnDestroy {
     const configuredOptions = this.field?.options?.selectedOptionsData;
     if (Array.isArray(configuredOptions)) return configuredOptions;
 
+    const mappedInitialOptions = this.initialValue?.[`${this.field?.name}Options`];
+    if (Array.isArray(mappedInitialOptions)) return mappedInitialOptions;
+
     const initialFieldValue = this.initialValue?.[this.field?.name];
     if (Array.isArray(initialFieldValue)) {
       return initialFieldValue.filter(value => value && typeof value === 'object');

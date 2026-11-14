@@ -38,7 +38,8 @@ import {
   PROBLEM_TYPE_ENDPOINTS,
   LEDGER_CONFIG_ENDPOINTS,
   SLA_MASTER_ENDPOINTS,
-  ROLE_BASED_DATA_SECURITY_ENDPOINTS
+  ROLE_BASED_DATA_SECURITY_ENDPOINTS,
+  MATERIAL_ENDPOINTS
 } from '@/apiEndPoint';
 
 export interface MasterDetailConfig {
@@ -712,6 +713,18 @@ export class MasterDetailConfigService {
           roleIds: { select: { roleId: true, role: { select: { id: true, nameCode: true, roleName: true } } } },
           process: { select: { componentName: true } },
           subProcess: { select: { componentName: true } },
+        }
+      }
+    },
+    'material': {
+      endpoint: MATERIAL_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          Instruction: {
+            include: { instruction: { select: { nameCode: true } } }
+          },
+          hsnCode: { select: { hsnSacCode: true } },
+          materialGroup: { select: { codeValue: true } },
         }
       }
     }
