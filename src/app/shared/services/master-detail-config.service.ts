@@ -104,6 +104,16 @@ export class MasterDetailConfigService {
       endpoint: ITEM_ENDPOINTS.GET_DETAIL,
       payload: {
         include: {
+          "afterUse": {
+            "select": {
+              "codeValue": true
+            }
+          },
+          "metalType": {
+            "select": {
+              "codeValue": true
+            }
+          },
           oem: { select: { nameCode: true } },
           make: { select: { nameCode: true } },
           goodsService: { select: { codeValue: true } },
