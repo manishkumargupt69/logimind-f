@@ -49,6 +49,12 @@
                     [disabled]="viewOnly || isViewMode" (optionSelect)="onFieldOptionSelect(field.name, $event)">
                   </app-dynamic-select>
 
+                  <!-- Multi-select -->
+                  <app-dynamic-multi-select *ngSwitchCase="'multi-select'" [field]="field" [form]="form"
+                    [initialValue]="initialValue" [readonly]="viewOnly || isViewMode"
+                    [disabled]="viewOnly || isViewMode" (optionSelect)="onFieldOptionSelect(field.name, $event)">
+                  </app-dynamic-multi-select>
+
                   <!-- Default: Text / Number / Email / Password Input -->
                   <app-dynamic-text *ngSwitchDefault [field]="field" [form]="form" [readonly]="viewOnly || isViewMode"
                     [disabled]="viewOnly || isViewMode">

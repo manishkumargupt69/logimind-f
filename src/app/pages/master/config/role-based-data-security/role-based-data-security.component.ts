@@ -174,9 +174,9 @@ export class RoleBasedDataSecurityComponent implements OnDestroy {
   confirmDelete(ids: string | string[]) {
     const idArray = Array.isArray(ids) ? ids : [ids];
 
-    if (idArray.length === 0) {
+    if (idArray.length !== 1) {
       this.utilityService.showWarn(
-        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
+        this.t('errorMessages.selectOneRecordToDelete', 'Please select one record to delete.')
       );
       return;
     }
