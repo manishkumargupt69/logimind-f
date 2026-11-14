@@ -5,58 +5,44 @@
 
     <!-- Filter Parameters Card -->
     <div class="hub-params-card">
-      <div class="hub-params-grid">
+      <div class="flex items-end justify-between gap-3 flex-wrap">
 
-        <div class="form-field">
-          <label for="branchId">{{ t('label.locationBranch', 'Location (Branch)') }} <span
-              class="text-red-500">*</span></label>
-          <app-lazy-dropdown id="branchId" formControlName="branchId" [endpoint]="locationEndpoint"
-            [payload]="branchPayload" optionLabel="nameCode" optionValue="id" labelField="nameCode"
-            [selectedOptionData]="selectedBranchData" [placeholder]="t('placeholder.selectLocation', 'Select Location')"
-            [showClear]="true" (optionSelect)="onBranchSelect($event)" class="w-full">
-          </app-lazy-dropdown>
-        </div>
+        <div class="flex items-end gap-3 flex-wrap flex-1 min-w-0">
+          <div class="form-field min-w-[200px] max-w-[280px] flex-1">
+            <label for="branchId">{{ t('label.locationBranch', 'Location (Branch)') }} <span
+                class="text-red-500">*</span></label>
+            <app-lazy-dropdown id="branchId" formControlName="branchId" [endpoint]="locationEndpoint"
+              [payload]="branchPayload" optionLabel="nameCode" optionValue="id" labelField="nameCode"
+              [selectedOptionData]="selectedBranchData" [placeholder]="t('placeholder.selectLocation', 'Select Location')"
+              [showClear]="true" (optionSelect)="onBranchSelect($event)" class="w-full">
+            </app-lazy-dropdown>
+          </div>
 
-        <div class="form-field">
-          <label for="nextLocationIds">{{ t('label.nextLocation', 'Next Location') }} <span
-              class="text-red-500">*</span></label>
-          <app-lazy-multiselect-dropdown id="nextLocationIds" formControlName="nextLocationIds"
-            [endpoint]="locationEndpoint" [payload]="branchPayload" optionLabel="nameCode" optionValue="id"
-            labelField="nameCode" [placeholder]="t('placeholder.selectNextLocation', 'Select Next Location')"
-            [showClear]="true" class="w-full">
-          </app-lazy-multiselect-dropdown>
-        </div>
+          <div class="form-field min-w-[200px] max-w-[280px] flex-1">
+            <label for="nextLocationIds">{{ t('label.nextLocation', 'Next Location') }} <span
+                class="text-red-500">*</span></label>
+            <app-lazy-multiselect-dropdown id="nextLocationIds" formControlName="nextLocationIds"
+              [endpoint]="locationEndpoint" [payload]="branchPayload" optionLabel="nameCode" optionValue="id"
+              labelField="nameCode" [placeholder]="t('placeholder.selectNextLocation', 'Select Next Location')"
+              [showClear]="true" class="w-full">
+            </app-lazy-multiselect-dropdown>
+          </div>
 
-        <!-- Search & Clear after last input field (icon-only, height matching input box) -->
-        <div class="hub-filter-actions">
-          <button pButton type="button" icon="pi pi-search" class="p-button-primary icon-only-action-btn"
-            [pTooltip]="t('buttons.search', 'Search')" tooltipPosition="top" (click)="onSearch()"
-            [disabled]="isSearching || isSaving || !consolidateForm.get('branchId')?.value || (getSelectedNextLocationIds().length === 0)">
-          </button>
-          <button pButton type="button" icon="pi pi-times"
-            class="p-button-outlined p-button-danger icon-only-action-btn" [pTooltip]="t('buttons.clear', 'Clear')"
-            tooltipPosition="top" (click)="onClearFilters()" [disabled]="isSearching || isSaving">
-          </button>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- Consignment Tables with Layout Toggle & Scanning Toolbar -->
-    <div class="hub-tables-card" *ngIf="hasSearched">
-
-      <!-- Layout toggle bar with integrated Scanner Controls -->
-      <div class="hub-layout-toggle-bar flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <div class="modern-scan-input-group">
-            <span class="scan-icon"><i class="pi pi-barcode"></i></span>
-            <input pInputText id="scanInput" formControlName="scanInput"
-              [placeholder]="t('placeholder.scanOrSearchInEligibleList', 'Scan or search in eligible list...')"
-              (keydown.enter)="onScan()" />
+          <!-- Search & Clear after last input field (icon-only, height matching input box) -->
+          <div class="hub-filter-actions">
+            <button pButton type="button" icon="pi pi-search" class="p-button-primary icon-only-action-btn"
+              [pTooltip]="t('buttons.search', 'Search')" tooltipPosition="top" (click)="onSearch()"
+              [disabled]="isSearching || isSaving || !consolidateForm.get('branchId')?.value || (getSelectedNextLocationIds().length === 0)">
+            </button>
+            <button pButton type="button" icon="pi pi-times"
+              class="p-button-outlined p-button-danger icon-only-action-btn" [pTooltip]="t('buttons.clear', 'Clear')"
+              tooltipPosition="top" (click)="onClearFilters()" [disabled]="isSearching || isSaving">
+            </button>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap justify-end">
+        <!-- Right Side: Scanner Controls & View Toggle -->
+        <div class="flex items-center gap-2 flex-wrap justify-end pb-0.5">
           <!-- Scanner typing / last scanned indicator -->
           <span *ngIf="scannerBuffer() || lastScannedGhu()"
             class="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded">
@@ -72,21 +58,27 @@
           </p-tag>
 
           <!-- Start / Stop Scanning button -->
-          <p-button [icon]="isScanningActive() ? 'pi pi-stop-circle' : 'pi pi-barcode'"
+          <p-button *ngIf="(hasSearched && (eligibleItems.length > 0 || scannedItems.length > 0)) || isScanningActive()"
+            [icon]="isScanningActive() ? 'pi pi-stop-circle' : 'pi pi-barcode'"
             [severity]="isScanningActive() ? 'danger' : 'success'"
             [label]="isScanningActive() ? t('buttons.stopScanning', 'Stop Scanning') : t('buttons.startScanning', 'Start Scanning')"
             size="small" (onClick)="toggleScanner()">
           </p-button>
 
           <!-- List View / Side by Side Toggle button -->
-          <button pButton type="button" class="p-button-sm p-button-outlined"
+          <button *ngIf="hasSearched && (eligibleItems.length > 0 || scannedItems.length > 0)" pButton type="button" class="p-button-sm p-button-outlined"
             [icon]="layoutMode === 'side' ? 'pi pi-list' : 'pi pi-th-large'"
             [label]="layoutMode === 'side' ? t('buttons.listView', 'List View') : t('buttons.sideBySide', 'Side by Side')"
             [pTooltip]="layoutMode === 'side' ? t('tooltips.switchToList', 'Switch to List View') : t('tooltips.switchToSide', 'Switch to Side by Side')"
             tooltipPosition="top" (click)="toggleLayoutMode()">
           </button>
         </div>
+
       </div>
+    </div>
+
+    <!-- Consignment Tables -->
+    <div class="hub-tables-card" *ngIf="hasSearched">
 
       <!-- SIDE VIEW -->
       <div class="flex flex-col lg:flex-row gap-3 p-2" *ngIf="layoutMode === 'side'">
@@ -100,9 +92,9 @@
                 <i class="pi pi-inbox text-blue-500 mr-1"></i>{{ t('label.eligibleItems', 'Eligible Items') }}
               </span>
               <span class="consignment-metrics">
-                <span class="metric">{{ t('label.count', 'Count') }}: {{ filteredEligibleItems.length }}</span>
-                <span class="metric">{{ t('label.wt', 'Wt') }}: {{ eligibleTotalWeight || 0 }}</span>
-                <span class="metric">{{ t('label.vol', 'Vol') }}: {{ eligibleTotalVolume || 0 }}</span>
+                <span class="metric">{{ t('label.count', 'Count') }}: {{ eligibleTotalPackages }}</span>
+                <span class="metric">{{ t('label.wt', 'Wt') }}: {{ eligibleTotalWeight || 0 }} TON</span>
+                <span class="metric">{{ t('label.vol', 'Vol') }}: {{ eligibleTotalVolume || 0 }} CFT</span>
               </span>
             </div>
             <p-button icon="pi pi-arrow-right" severity="primary" size="small"
@@ -127,13 +119,13 @@
                 <i class="pi pi-check-circle text-emerald-500 mr-1"></i>{{ t('label.scannedItems', 'Scanned Items') }}
               </span>
               <span class="consignment-metrics">
-                <span class="metric">{{ t('label.count', 'Count') }}: {{ scannedItems.length }}</span>
-                <span class="metric">{{ t('label.wt', 'Wt') }}: {{ consolidateTotalWeight || 0 }}</span>
-                <span class="metric">{{ t('label.vol', 'Vol') }}: {{ consolidateTotalVolume || 0 }}</span>
-                <span *ngIf="selectedScannedItem" class="selection-badge">1 selected</span>
+                <span class="metric">{{ t('label.count', 'Count') }}: {{ consolidateTotalPackages }}</span>
+                <span class="metric">{{ t('label.wt', 'Wt') }}: {{ consolidateTotalWeight || 0 }} TON</span>
+                <span class="metric">{{ t('label.vol', 'Vol') }}: {{ consolidateTotalVolume || 0 }} CFT</span>
               </span>
             </div>
             <p-button icon="pi pi-undo" severity="secondary" size="small"
+              styleClass="whitespace-nowrap shrink-0 min-w-[95px]"
               [label]="selectedScannedItems.length > 0 ? (t('buttons.undo', 'Undo') + ' (' + selectedScannedItems.length + ')') : t('buttons.undo', 'Undo')"
               [pTooltip]="t('tooltips.undoScanned', 'Undo scan for selected items')" tooltipPosition="top"
               [disabled]="selectedScannedItems.length === 0" (onClick)="onUndoScanned()">
@@ -159,9 +151,9 @@
               <i class="pi pi-inbox text-blue-500"></i>
               <span class="font-semibold text-sm">{{ t('label.eligibleItems', 'Eligible Items') }}</span>
               <span class="consignment-metrics">
-                <span class="metric">{{ t('label.count', 'Count') }}: {{ filteredEligibleItems.length }}</span>
-                <span class="metric">{{ t('label.wt', 'Wt') }}: {{ eligibleTotalWeight || 0 }}</span>
-                <span class="metric">{{ t('label.vol', 'Vol') }}: {{ eligibleTotalVolume || 0 }}</span>
+                <span class="metric">{{ t('label.count', 'Count') }}: {{ eligibleTotalPackages }}</span>
+                <span class="metric">{{ t('label.wt', 'Wt') }}: {{ eligibleTotalWeight || 0 }} TON</span>
+                <span class="metric">{{ t('label.vol', 'Vol') }}: {{ eligibleTotalVolume || 0 }} CFT</span>
               </span>
             </div>
             <p-button icon="pi pi-arrow-right" severity="primary" size="small"
@@ -179,17 +171,22 @@
 
         <!-- Scanned Items Section -->
         <div class="hub-list-section">
-          <div class="hub-list-section-header">
+          <div class="hub-list-section-header flex items-center justify-between">
             <div class="flex items-center gap-2">
               <i class="pi pi-check-circle text-emerald-500"></i>
               <span class="font-semibold text-sm">{{ t('label.scannedItems', 'Scanned Items') }}</span>
               <span class="consignment-metrics">
-                <span class="metric">{{ t('label.count', 'Count') }}: {{ scannedItems.length }}</span>
-                <span class="metric">{{ t('label.wt', 'Wt') }}: {{ consolidateTotalWeight || 0 }}</span>
-                <span class="metric">{{ t('label.vol', 'Vol') }}: {{ consolidateTotalVolume || 0 }}</span>
-                <span *ngIf="selectedScannedItem" class="selection-badge">1 selected</span>
+                <span class="metric">{{ t('label.count', 'Count') }}: {{ consolidateTotalPackages }}</span>
+                <span class="metric">{{ t('label.wt', 'Wt') }}: {{ consolidateTotalWeight || 0 }} TON</span>
+                <span class="metric">{{ t('label.vol', 'Vol') }}: {{ consolidateTotalVolume || 0 }} CFT</span>
               </span>
             </div>
+            <p-button icon="pi pi-undo" severity="secondary" size="small"
+              styleClass="whitespace-nowrap shrink-0 min-w-[95px]"
+              [label]="selectedScannedItems.length > 0 ? (t('buttons.undo', 'Undo') + ' (' + selectedScannedItems.length + ')') : t('buttons.undo', 'Undo')"
+              [pTooltip]="t('tooltips.undoScanned', 'Undo scan for selected items')" tooltipPosition="top"
+              [disabled]="selectedScannedItems.length === 0" (onClick)="onUndoScanned()">
+            </p-button>
           </div>
           <div class="p-2" style="height: 250px; overflow: hidden; position: relative;">
             <app-sortable-filter-table [data]="scannedItems" [columns]="tableColumnsScanned" [paginator]="false"
@@ -227,11 +224,11 @@
   </ng-template>
 
   <ng-template #scannedActionTpl let-row>
-    <div class="flex items-center justify-center gap-1">
-      <p-button icon="pi pi-undo" severity="secondary" size="small" [text]="true" [pTooltip]="t('buttons.undo', 'Undo')"
-        tooltipPosition="top" (click)="onUndoScanned(row, $event)">
-      </p-button>
-      <p-button icon="pi pi-exclamation-triangle" severity="danger" size="small" [text]="true"
+    <div class="flex items-center justify-center">
+      <p-button icon="pi pi-exclamation-triangle"
+        [severity]="((row.depsCount || 0) > 0 || row.damaged) ? 'danger' : 'success'" size="small"
+        styleClass="whitespace-nowrap h-6 px-1.5 py-0 text-xs inline-flex items-center gap-0.5 shrink-0"
+        [label]="'(' + (row.depsCount ?? 0) + ')'"
         [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" tooltipPosition="top"
         (click)="openDepsDialog(row, $event)">
       </p-button>
