@@ -216,9 +216,9 @@
         formControlName="workGroupId"
         [endpoint]="workGroupEndpoint" [payload]="workGroupPayload"
         [responseTransform]="workGroupResponseTransform"
-        [placeholder]="t('placeholder.selectWorkGroup', 'Select Group')"
-        [appendToBody]="true" [labelField]="'itemWorkSubGroup.codeValue'"
-        [selectedOptionData]="{ value: row.get('workGroupId')?.value, label: row.get('workGroupName')?.value }"
+        [placeholder]="t('placeholder.itemSubGroup', 'Select Item Sub Group')"
+        [appendToBody]="true" [labelField]="'label'"
+        [selectedOptionData]="{ value: row.get('workGroupId')?.value, label: row.get('workGroupName')?.value, nameCode: row.get('workGroupName')?.value, codeValue: row.get('workGroupName')?.value }"
         (optionSelect)="onRowWorkGroupChange($event, row)"></app-lazy-dropdown>
       <span *ngIf="isReadOnly || !row.get('additional')?.value || row.get('isEditing')?.value !== true" class="text-sm">
         {{ row.get('workGroupName')?.value || '—' }}
@@ -464,8 +464,7 @@
       <div class="bg-blue-50/90 border border-blue-200 rounded-lg p-3 flex items-start gap-2.5">
         <i class="pi pi-info-circle text-blue-600 text-base mt-0.5 shrink-0"></i>
         <span class="text-xs text-blue-950 leading-relaxed">
-          {{ t('dialogs.duplicateComplaintsInfo',
-            'The following driver complaint work items are already present in the preventive / work list and will be omitted to avoid duplication.') }}
+          {{ t('dialogs.duplicateComplaintsInfo', 'The following driver complaint work items are already present in the preventive / work list and will be omitted to avoid duplication.') }}
         </span>
       </div>
 
@@ -492,9 +491,9 @@
 
             <div class="shrink-0">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border"
-                    [ngClass]="item.coveredBy === 'preventive'
-                      ? 'bg-blue-50 text-blue-700 border-blue-200'
-                      : 'bg-orange-50 text-orange-700 border-orange-200'">
+                [ngClass]="item.coveredBy === 'preventive'
+                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                : 'bg-orange-50 text-orange-700 border-orange-200'">
                 <i class="pi" [ngClass]="item.coveredBy === 'preventive' ? 'pi-calendar' : 'pi-list'" style="font-size: 10px;"></i>
                 <span>
                   @if (item.coveredBy === 'preventive') {
