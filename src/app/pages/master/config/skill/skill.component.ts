@@ -95,6 +95,13 @@ export class SkillComponent implements OnInit, OnDestroy {
             sortOrder: this.lastPayload.sortOrder || 'desc',
 
             include: {
+                "itemGroup": {
+                    "select": {
+                        "id": true,
+                        "itemGroupName": true,
+                        "nameCode": true
+                    }
+                },
                 "workGroup": {
                     "select": {
                         "itemWorkGroup": {
@@ -112,6 +119,13 @@ export class SkillComponent implements OnInit, OnDestroy {
                 details: {
                     select: {
                         id: true,
+                        itemSubGroup: {
+                            select: {
+                                id: true,
+                                itemSubGroupName: true,
+                                nameCode: true
+                            }
+                        },
                         skillSets: {
                             select: {
                                 skillSet:
