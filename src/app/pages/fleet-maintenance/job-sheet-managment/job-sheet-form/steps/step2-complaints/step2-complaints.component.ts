@@ -67,33 +67,30 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   currentPreviewSafeUrl: SafeResourceUrl | null = null;
 
   // Endpoints
-  workGroupEndpoint = 'itemWorkSubGroup/search-itemWorkSubGroup';
+  workGroupEndpoint = 'itemSubGroup/search-itemSubGroup';
   workItemEndpoint = 'item/search-item';
 
   readonly workItemOptionsMap = signal<Map<string, DropdownOption[]>>(new Map());
 
   // Payloads
   workGroupPayload = {
-    page: 1,
-    limit: 25,
-    // sortOrder: "asc",
-    // sortBy: "itemWorkSubGroup.codeValue",
+    page: 0,
+    limit: 50,
+    sortBy: 'createdAt',
+    sortOrder: 'asc',
     select: {
       id: true,
-      itemWorkGroupMasterId: true,
-      itemWorkSubGroup: {
+      itemSubGroupName: true,
+      nameCode: true,
+      itemGroup: {
         select: {
-          id: true,
-          codeType: true,
-          codeValue: true
+          itemGroupName: true
         }
       }
     },
     filters: {
-      itemWorkGroupMaster: {
-        itemWorkGroup: {
-          codeValue: 'Fleet Maintenance'
-        }
+      itemGroup: {
+        itemGroupName: 'Fleet Maintenance'
       }
     }
   };
@@ -107,10 +104,13 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
         id: true,
         nameCode: true,
         itemName: true,
-        itemCode: true
+        itemCode: true,
+        itemSubGroupId: true,
+        workSubGroupId: true,
+        item: true
       },
       filters: {
-        ...(wgId ? { workSubGroupId: { equals: wgId } } : {}),
+        ...(wgId ? { itemSubGroupId: wgId } : {}),
         goodsService: {
           codeValue: 'Services'
         }
@@ -121,10 +121,15 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   // Response transforms
   workGroupResponseTransform = (res: any) => {
     const data = res?.data?.data || [];
-    return data.map((item: any) => ({
-      label: item.itemWorkSubGroup?.codeValue || item.codeValue || 'Unknown Group',
-      value: item.id
-    }));
+    return data.map((item: any) => {
+      const label = item.nameCode || item.itemSubGroupName || item.itemWorkSubGroup?.codeValue || item.codeValue || 'Unknown Group';
+      return {
+        label,
+        value: item.id,
+        nameCode: label,
+        codeValue: label
+      };
+    });
   };
 
   workItemResponseTransform = (res: any) => {
@@ -151,10 +156,13 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
         id: true,
         nameCode: true,
         itemName: true,
-        itemCode: true
+        itemCode: true,
+        itemSubGroupId: true,
+        workSubGroupId: true,
+        item: true
       },
       filters: {
-        ...(workGroupId ? { workSubGroupId: { equals: workGroupId } } : {}),
+        ...(workGroupId ? { itemSubGroupId: workGroupId } : {}),
         goodsService: {
           codeValue: 'Services'
         }
@@ -336,7 +344,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
         itemCode: true
       },
       filters: {
-        workSubGroupId: { equals: workGroupId },
+        itemSubGroupId: workGroupId,
         goodsService: {
           codeValue: 'Services'
         }

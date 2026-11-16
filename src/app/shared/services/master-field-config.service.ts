@@ -12266,6 +12266,11 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'itemGroupName',
                     sortOrder: 'asc',
+                    select: {
+                      id: true,
+                      itemGroupName: true,
+                      nameCode: true
+                    },
                     filters: { itemGroupName: { equals: 'Fleet Maintenance' } }
                   },
                   autoSelectFirst: true
@@ -12291,6 +12296,17 @@ export class MasterFieldConfigService {
                   payload: {
                     sortBy: 'itemSubGroupName',
                     sortOrder: 'asc',
+                    select: {
+                      id: true,
+                      itemSubGroupName: true,
+                      nameCode: true,
+                      itemGroupId: true,
+                      itemGroup: {
+                        select: {
+                          itemGroupName: true
+                        }
+                      }
+                    },
                     filters: { itemSubGroupName: { equals: 'Tyre' } }
                   },
                   autoSelectFirst: true
@@ -12704,7 +12720,7 @@ export class MasterFieldConfigService {
             fields: [
               {
                 name: 'workGroupId',
-                label: 'label.workGroup',
+                label: 'label.itemGroup',
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
@@ -12713,17 +12729,20 @@ export class MasterFieldConfigService {
                     required: false
                   }
                 },
-                placeholder: 'e.g., Electrical',
+                placeholder: 'placeholder.selectItemGroup',
                 options: {
                   type: 'dynamic',
-                  endpoint: 'itemWorkGroup/search-itemWorkGroup',
-                  searchPayloadKey: 'itemWorkGroup.codeValue',
+                  endpoint: 'itemGroup/search-itemGroup',
+                  searchPayloadKey: 'nameCode',
                   payload: {
+                    page: 1,
+                    limit: 50,
+                    sortBy: 'createdAt',
+                    sortOrder: 'desc',
                     select: {
                       id: true,
-                      itemWorkGroup: {
-                        select: { id: true, codeValue: true }
-                      }
+                      itemGroupName: true,
+                      nameCode: true
                     }
                   },
                   responseTransform: (res: any) => {
@@ -12732,6 +12751,8 @@ export class MasterFieldConfigService {
                     if (Array.isArray(data)) {
                       data.forEach((item: any) => {
                         item.displayLabel =
+                          item.nameCode ||
+                          item.itemGroupName ||
                           item.itemWorkGroup?.codeValue ||
                           item.description ||
                           '';
@@ -12753,7 +12774,7 @@ export class MasterFieldConfigService {
               },
               {
                 name: 'workSubGroupId',
-                label: 'label.workSubGroup',
+                label: 'label.itemSubGroup',
                 colClass: 'col-span-3',
                 config: {
                   type: 'select',
@@ -12762,32 +12783,40 @@ export class MasterFieldConfigService {
                     required: false
                   }
                 },
-                placeholder: 'e.g., Panel',
+                placeholder: 'placeholder.selectItemSubGroup',
                 options: {
                   type: 'dependent',
-                  parentField: { field: 'workGroupId', mapTo: 'itemWorkGroupMasterId' },
-                  endpoint: 'itemWorkSubGroup/search-itemWorkSubGroup',
-                  searchPayloadKey: 'itemWorkSubGroup.codeValue',
-                  searchPayloadType: 'array',
+                  parentField: { field: 'workGroupId', mapTo: 'itemGroupId' },
+                  endpoint: 'itemSubGroup/search-itemSubGroup',
+                  searchPayloadKey: 'nameCode',
                   payload: {
-                    page: 0,
-                    limit: 10,
+                    page: 1,
+                    limit: 50,
+                    sortBy: 'createdAt',
+                    sortOrder: 'asc',
                     select: {
                       id: true,
-                      itemWorkSubGroup: {
+                      itemSubGroupName: true,
+                      nameCode: true,
+                      itemGroupId: true,
+                      itemGroup: {
                         select: {
                           id: true,
-                          codeValue: true
+                          itemGroupName: true,
+                          nameCode: true
                         }
                       }
-                    },
-
+                    }
                   },
                   responseTransform: (res: any) => {
                     const data = res?.data?.data || res?.data || res || [];
                     if (Array.isArray(data)) {
                       data.forEach((item: any) => {
-                        item.codeValue = item.itemWorkSubGroup?.codeValue || '';
+                        item.codeValue =
+                          item.nameCode ||
+                          item.itemSubGroupName ||
+                          item.itemWorkSubGroup?.codeValue ||
+                          '';
                       });
 
                       data.sort((a: any, b: any) =>

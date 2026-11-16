@@ -14,6 +14,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import { ITEM_GROUP_ENDPOINTS, ITEM_SUB_GROUP_ENDPOINTS } from '@/apiEndPoint';
 import { SkillService } from './skill.service';
 
 @Component({
@@ -54,45 +55,58 @@ export class SkillFormComponent implements OnInit, OnDestroy {
 
   initialValue: any = {};
   returnUrl = '/master/skill';
+  selectedItemGroupOption: any = null;
   selectedWorkGroupOption: any = null;
+
+  itemGroupEndpoint = ITEM_GROUP_ENDPOINTS.GET_ALL;
+  itemSubGroupEndpoint = ITEM_SUB_GROUP_ENDPOINTS.GET_ALL;
+  workGroupEndpoint = this.itemGroupEndpoint;
+  workSubGroupEndpoint = this.itemSubGroupEndpoint;
 
   skillSetOptions: any[] = [];
   skillSetCache = new Map<string, any>();
-  workGroupPayload = {
-    sortBy: 'description',
-    sortOrder: 'asc',
+  itemGroupPayload = {
+    page: 1,
+    limit: 50,
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
     select: {
       id: true,
-      description: true,
-      itemWorkGroup: {
-        select: { id: true, codeValue: true }
-      }
+      itemGroupName: true,
+      nameCode: true
     }
   };
+  workGroupPayload = this.itemGroupPayload;
 
+  itemSubGroupPayload: any = {};
   workSubGroupPayload: any = {};
 
-  // Transform options from itemWorkGroup/search-itemWorkGroup to set displays
-  workGroupResponseTransform = (res: any) => {
+  // Transform options from itemGroup/search-itemGroup to set displays
+  itemGroupResponseTransform = (res: any) => {
     const data = res?.data?.data || res?.data || res || [];
     if (Array.isArray(data)) {
       data.forEach((item: any) => {
-        item.displayLabel = item.itemWorkGroup?.codeValue || item.description || '';
+        item.nameCode = item.nameCode || item.itemGroupName || '';
+        item.displayLabel = item.nameCode || item.itemGroupName || item.itemWorkGroup?.codeValue || item.description || '';
+        item.codeValue = item.displayLabel;
       });
     }
     return data;
   };
+  workGroupResponseTransform = this.itemGroupResponseTransform;
 
-  // Transform options from itemWorkSubGroup/search-itemWorkSubGroup
-  workSubGroupResponseTransform = (res: any) => {
+  // Transform options from itemSubGroup/search-itemSubGroup
+  itemSubGroupResponseTransform = (res: any) => {
     const data = res?.data?.data || res?.data || res || [];
     if (Array.isArray(data)) {
       data.forEach((item: any) => {
-        item.codeValue = item.itemWorkSubGroup?.codeValue || '';
+        item.nameCode = item.nameCode || item.itemSubGroupName || item.itemWorkSubGroup?.codeValue || '';
+        item.codeValue = item.nameCode;
       });
     }
     return data;
   };
+  workSubGroupResponseTransform = this.itemSubGroupResponseTransform;
 
   constructor() {
     const navigation = this.router.getCurrentNavigation();
@@ -127,11 +141,19 @@ export class SkillFormComponent implements OnInit, OnDestroy {
         this.loadSkillSetOptions(searchTerm);
       });
 
-    // Set up workSubGroup payload dependency
+    // Set up itemSubGroup / workSubGroup payload dependency
+    this.editForm.get('itemGroupId')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(groupId => {
+        this.updateItemSubGroupPayload(groupId);
+      });
+
     this.editForm.get('workGroupId')?.valueChanges
       .pipe(takeUntil(this.destroy$))
-      .subscribe(workGroupId => {
-        this.updateWorkSubGroupPayload(workGroupId);
+      .subscribe(groupId => {
+        if (!this.editForm.get('itemGroupId')?.value) {
+          this.updateItemSubGroupPayload(groupId);
+        }
       });
 
     if (this.initialValue?.id) {
@@ -153,7 +175,8 @@ export class SkillFormComponent implements OnInit, OnDestroy {
 
   initForm(): void {
     this.editForm = this.fb.group({
-      workGroupId: [null, Validators.required],
+      itemGroupId: [null, Validators.required],
+      workGroupId: [null],
       details: this.fb.array([], Validators.required)
     });
   }
@@ -162,23 +185,32 @@ export class SkillFormComponent implements OnInit, OnDestroy {
     return this.editForm.get('details') as FormArray;
   }
 
-  updateWorkSubGroupPayload(workGroupId: string): void {
-    this.workSubGroupPayload = {
-      page: 0,
+  updateItemSubGroupPayload(groupId: string): void {
+    this.itemSubGroupPayload = {
+      page: 1,
       limit: 100,
       sortOrder: 'asc',
-      sortBy: "itemWorkSubGroup.codeValue",
+      sortBy: 'nameCode',
       select: {
         id: true,
-        itemWorkSubGroup: {
+        itemSubGroupName: true,
+        nameCode: true,
+        itemGroupId: true,
+        itemGroup: {
           select: {
             id: true,
-            codeValue: true
+            itemGroupName: true,
+            nameCode: true
           }
         }
       },
-      filters: workGroupId ? { itemWorkGroupMasterId: workGroupId } : {}
+      filters: groupId ? { itemGroupId: groupId } : {}
     };
+    this.workSubGroupPayload = this.itemSubGroupPayload;
+  }
+
+  updateWorkSubGroupPayload(workGroupId: string): void {
+    this.updateItemSubGroupPayload(workGroupId);
   }
 
   loadSkillSetOptions(searchTerm: string = ''): void {
@@ -250,23 +282,32 @@ export class SkillFormComponent implements OnInit, OnDestroy {
         next: (res) => {
           const data = res?.data?.data || res?.data;
           if (data) {
-            // Set work group option display
-            if (data.workGroup) {
-              this.selectedWorkGroupOption = {
-                id: data.workGroup.id,
-                displayLabel: data.workGroup?.itemWorkGroup?.codeValue || ''
+            // Set item group option display
+            const ig = data.itemGroup || data.workGroup;
+            const label = ig?.nameCode || ig?.itemGroupName || ig?.itemWorkGroup?.codeValue || ig?.description || '';
+            const id = ig?.id || data.itemGroupId || data.workGroupId;
+
+            if (id) {
+              this.selectedItemGroupOption = {
+                id: id,
+                nameCode: label,
+                itemGroupName: label,
+                displayLabel: label
               };
+              this.selectedWorkGroupOption = this.selectedItemGroupOption;
             }
 
+            const groupId = data.itemGroup?.id || data.itemGroupId || data.workGroup?.id || data.workGroupId;
             this.editForm.patchValue({
-              workGroupId: data.workGroupId || data.workGroup?.id
+              itemGroupId: groupId,
+              workGroupId: groupId
             }, { emitEvent: true });
 
             // Clear details array and populate
             this.detailsArray.clear();
             if (Array.isArray(data.details)) {
               data.details.forEach((detail: any) => {
-                const subGroup = detail.workSubGroup;
+                const subGroup = detail.itemSubGroup || detail.workSubGroup;
 
                 // Cache detail skillSets so their labels are preserved in the multi-select
                 if (Array.isArray(detail.skillSets)) {
@@ -286,12 +327,22 @@ export class SkillFormComponent implements OnInit, OnDestroy {
                   ? detail.skillSets.map((ss: any) => ss.skillSetId || ss.id)
                   : [];
 
+                const subGroupId = subGroup?.id || detail.itemSubGroupId || detail.workSubGroupId || null;
+                const subGroupName =
+                  subGroup?.nameCode ||
+                  subGroup?.itemSubGroupName ||
+                  subGroup?.itemWorkSubGroup?.codeValue ||
+                  '';
+
                 const row = this.fb.group({
                   id: [detail.id || null],
-                  workSubGroupId: [subGroup?.id || null, Validators.required],
-                  selectedWorkSubGroupData: [subGroup ? {
-                    id: subGroup.id,
-                    codeValue: subGroup.itemWorkSubGroup?.codeValue || ''
+                  itemSubGroupId: [subGroupId, Validators.required],
+                  workSubGroupId: [subGroupId, Validators.required],
+                  selectedWorkSubGroupData: [subGroupId ? {
+                    id: subGroupId,
+                    codeValue: subGroupName,
+                    nameCode: subGroupName,
+                    itemSubGroupName: subGroupName
                   } : null],
                   skillDescription: [detail.skillDescription || '', Validators.required],
                   skillSets: [skillSetsMapped, Validators.required]
@@ -314,25 +365,58 @@ export class SkillFormComponent implements OnInit, OnDestroy {
       });
   }
 
-  onWorkGroupChange(value: any): void {
+  onItemGroupChange(value: any): void {
+    this.editForm.get('itemGroupId')?.setValue(value);
     this.editForm.get('workGroupId')?.setValue(value);
-    // Clear detail rows on workGroupId change as they depend on it
+    // Clear detail rows on itemGroupId change as they depend on it
     if (!this.isPopulating && this.detailsArray.length > 0) {
       this.detailsArray.clear();
     }
   }
 
-  onWorkGroupSelect(event: any): void {
+  onWorkGroupChange(value: any): void {
+    this.onItemGroupChange(value);
+  }
+
+  onItemGroupSelect(event: any): void {
+    this.selectedItemGroupOption = event;
     this.selectedWorkGroupOption = event;
   }
 
+  onWorkGroupSelect(event: any): void {
+    this.onItemGroupSelect(event);
+  }
+
+  onItemSubGroupSelect(row: AbstractControl, event: any): void {
+    const id = event?.id || event?.value || null;
+    const label = event?.nameCode || event?.itemSubGroupName || event?.codeValue || event?.label || '';
+    row.get('itemSubGroupId')?.setValue(id);
+    row.get('workSubGroupId')?.setValue(id);
+    row.get('selectedWorkSubGroupData')?.setValue(event ? {
+      id,
+      codeValue: label,
+      nameCode: label,
+      itemSubGroupName: label
+    } : null);
+  }
+
   onWorkSubGroupSelect(row: AbstractControl, event: any): void {
-    row.get('selectedWorkSubGroupData')?.setValue(event);
+    this.onItemSubGroupSelect(row, event);
+  }
+
+  onItemSubGroupChange(row: AbstractControl, value: any): void {
+    row.get('itemSubGroupId')?.setValue(value);
+    row.get('workSubGroupId')?.setValue(value);
+  }
+
+  onWorkSubGroupChange(row: AbstractControl, value: any): void {
+    this.onItemSubGroupChange(row, value);
   }
 
   addDetailRow(): void {
     const row = this.fb.group({
       id: [null],
+      itemSubGroupId: [null, Validators.required],
       workSubGroupId: [null, Validators.required],
       selectedWorkSubGroupData: [null],
       skillDescription: ['', Validators.required],
@@ -373,6 +457,7 @@ export class SkillFormComponent implements OnInit, OnDestroy {
 
   resetForm(): void {
     this.editForm.reset();
+    this.selectedItemGroupOption = null;
     this.selectedWorkGroupOption = null;
     this.detailsArray.clear();
 
@@ -388,16 +473,22 @@ export class SkillFormComponent implements OnInit, OnDestroy {
     }
 
     const formValue = this.editForm.getRawValue();
+    const itemGroupId = formValue.itemGroupId || formValue.workGroupId;
 
     // Map payload into relational shape
     const payload = {
-      workGroupId: formValue.workGroupId,
-      details: formValue.details.map((detail: any) => ({
-        ...(detail.id ? { id: detail.id } : {}),
-        workSubGroupId: detail.workSubGroupId,
-        skillDescription: detail.skillDescription,
-        skillSets: detail.skillSets.map((id: string) => ({ skillSetId: id }))
-      }))
+      itemGroupId: itemGroupId,
+      workGroupId: itemGroupId,
+      details: formValue.details.map((detail: any) => {
+        const subGroupId = detail.itemSubGroupId || detail.workSubGroupId;
+        return {
+          ...(detail.id ? { id: detail.id } : {}),
+          itemSubGroupId: subGroupId,
+          workSubGroupId: subGroupId,
+          skillDescription: detail.skillDescription,
+          skillSets: (detail.skillSets || []).map((id: string) => ({ skillSetId: id }))
+        };
+      })
     };
 
     if (this.initialValue?.id) {

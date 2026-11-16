@@ -115,7 +115,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
 
   readonly pmTableColumns: SortableFilterColumn[] = [
     { key: 'lineNo', header: '#', sortable: false, filterable: false, minWidth: '3rem', align: 'center' },
-    { key: 'workGroupName', header: this.t('label.workGroup', 'Work Group'), minWidth: '14rem' },
+    { key: 'workGroupName', header: this.t('label.itemSubGroup', 'Item Sub Group'), minWidth: '14rem' },
     { key: 'workItemName', header: this.t('label.workItem', 'Work Item'), minWidth: '14rem' },
     { key: 'overdueKm', header: this.t('label.overdueKm', 'Overdue KM'), minWidth: '9rem', align: 'center' },
     { key: 'overdueDays', header: this.t('label.overdueDays', 'Overdue Days'), minWidth: '9rem', align: 'center' },
@@ -362,25 +362,38 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   selectedWorkGroupData: any = null;
   selectedWorkItemData: any = null;
 
-  workGroupEndpoint = 'itemWorkSubGroup/search-itemWorkSubGroup';
+  workGroupEndpoint = 'itemSubGroup/search-itemSubGroup';
   workItemEndpoint = 'item/search-item';
 
   workGroupPayload = {
-    page: 1, limit: 25,
+    page: 0,
+    limit: 50,
+    sortBy: 'createdAt',
+    sortOrder: 'asc',
     select: {
-      id: true, itemWorkGroupMasterId: true,
-      itemWorkSubGroup: { select: { id: true, codeType: true, codeValue: true } }
+      id: true,
+      itemSubGroupName: true,
+      nameCode: true,
+      itemGroup: {
+        select: {
+          itemGroupName: true
+        }
+      }
     },
-    filters: { itemWorkGroupMaster: { itemWorkGroup: { codeValue: 'Fleet Maintenance' } } }
+    filters: {
+      itemGroup: {
+        itemGroupName: 'Fleet Maintenance'
+      }
+    }
   };
 
   get workItemPayload(): any {
     const wgId = this.pmForm?.get('workGroupId')?.value;
     return {
       page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
-      select: { id: true, nameCode: true, itemName: true, itemCode: true },
+      select: { id: true, nameCode: true, itemName: true, itemCode: true, itemSubGroupId: true, workSubGroupId: true, item: true },
       filters: {
-        ...(wgId ? { workSubGroupId: { equals: wgId } } : {}),
+        ...(wgId ? { itemSubGroupId: wgId } : {}),
         goodsService: {
           codeValue: 'Services'
         }
@@ -390,10 +403,15 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
 
   workGroupResponseTransform = (res: any) => {
     const data = res?.data?.data || [];
-    return data.map((item: any) => ({
-      label: item.itemWorkSubGroup?.codeValue || item.codeValue || 'Unknown Group',
-      value: item.id
-    }));
+    return data.map((item: any) => {
+      const label = item.nameCode || item.itemSubGroupName || item.itemWorkSubGroup?.codeValue || item.codeValue || 'Unknown Group';
+      return {
+        label,
+        value: item.id,
+        nameCode: label,
+        codeValue: label
+      };
+    });
   };
 
   workItemResponseTransform = (res: any) => {
@@ -938,9 +956,9 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   getRowWorkItemPayload(workGroupId: string | null): any {
     return {
       page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
-      select: { id: true, nameCode: true, itemName: true, itemCode: true },
+      select: { id: true, nameCode: true, itemName: true, itemCode: true, itemSubGroupId: true, workSubGroupId: true, item: true },
       filters: {
-        ...(workGroupId ? { workSubGroupId: { equals: workGroupId } } : {}),
+        ...(workGroupId ? { itemSubGroupId: workGroupId } : {}),
         goodsService: {
           codeValue: 'Services'
         }

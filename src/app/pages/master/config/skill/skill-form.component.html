@@ -6,19 +6,19 @@
     </h3>
 
     <div class="grid grid-cols-12 gap-6">
-      <!-- Work Group Dropdown -->
+      <!-- Item Group Dropdown -->
       <div class="form-field col-span-12 md:col-span-6 lg:col-span-4">
         <label class="form-label font-medium mb-2 block text-gray-700">
-          {{ t('label.workGroup', 'Work Group') }} <span class="text-red-500">*</span>
+          {{ t('label.itemGroup', 'Item Group') }} <span class="text-red-500">*</span>
         </label>
-        <app-lazy-dropdown [endpoint]="'itemWorkGroup/search-itemWorkGroup'" [payload]="workGroupPayload"
-          [optionLabel]="'displayLabel'" [optionValue]="'id'" [labelField]="'itemWorkGroup.codeValue'"
-          [disabled]="isReadOnly" [value]="editForm.get('workGroupId')?.value"
-          [selectedOptionData]="selectedWorkGroupOption" [responseTransform]="workGroupResponseTransform"
-          [placeholder]="t('placeholder.selectWorkGroup', 'Select Work Group')"
-          (valueChange)="onWorkGroupChange($event)" (optionSelect)="onWorkGroupSelect($event)">
+        <app-lazy-dropdown [endpoint]="itemGroupEndpoint" [payload]="itemGroupPayload"
+          [optionLabel]="'displayLabel'" [optionValue]="'id'" [labelField]="'nameCode'"
+          [disabled]="isReadOnly" [value]="editForm.get('itemGroupId')?.value || editForm.get('workGroupId')?.value"
+          [selectedOptionData]="selectedItemGroupOption || selectedWorkGroupOption" [responseTransform]="itemGroupResponseTransform"
+          [placeholder]="t('placeholder.selectItemGroup', 'Select Item Group')"
+          (valueChange)="onItemGroupChange($event)" (optionSelect)="onItemGroupSelect($event)">
         </app-lazy-dropdown>
-        <div *ngIf="editForm.get('workGroupId')?.invalid && editForm.get('workGroupId')?.touched"
+        <div *ngIf="(editForm.get('itemGroupId')?.invalid && editForm.get('itemGroupId')?.touched) || (editForm.get('workGroupId')?.invalid && editForm.get('workGroupId')?.touched)"
           class="text-red-500 text-sm mt-1">
           {{ t('errorMessages.thisFieldRequired', 'This field is required.') }}
         </div>
@@ -42,7 +42,7 @@
             <thead class="bg-blue-600">
               <tr>
                 <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider min-w-[200px]">
-                  {{ t('label.workSubGroup', 'Work Sub Group') }} <span class="text-red-300">*</span>
+                  {{ t('label.itemSubGroup', 'Item Sub Group') }} <span class="text-red-300">*</span>
                 </th>
                 <th class="px-4 py-3 text-left text-xs font-semibold text-white uppercase tracking-wider min-w-[250px]">
                   {{ t('label.skillDescription', 'Skill Description') }} <span class="text-red-300">*</span>
@@ -59,20 +59,20 @@
             <tbody formArrayName="details" class="bg-white divide-y divide-gray-200">
               <tr *ngFor="let row of detailsArray.controls; let i = index" [formGroupName]="i"
                 class="hover:bg-gray-50 transition-colors duration-150">
-                <!-- Work Sub Group Dropdown -->
+                <!-- Item Sub Group Dropdown -->
                 <td class="px-4 py-3 align-top">
-                  <app-lazy-dropdown [endpoint]="'itemWorkSubGroup/search-itemWorkSubGroup'"
-                    [payload]="workSubGroupPayload" [optionLabel]="'codeValue'" [optionValue]="'id'"
-                    [labelField]="'itemWorkSubGroup.codeValue'"
-                    [disabled]="isReadOnly || !editForm.get('workGroupId')?.value"
-                    [value]="row.get('workSubGroupId')?.value"
+                  <app-lazy-dropdown [endpoint]="itemSubGroupEndpoint"
+                    [payload]="itemSubGroupPayload" [optionLabel]="'codeValue'" [optionValue]="'id'"
+                    [labelField]="'nameCode'"
+                    [disabled]="isReadOnly || (!editForm.get('itemGroupId')?.value && !editForm.get('workGroupId')?.value)"
+                    [value]="row.get('itemSubGroupId')?.value || row.get('workSubGroupId')?.value"
                     [selectedOptionData]="row.get('selectedWorkSubGroupData')?.value"
-                    [responseTransform]="workSubGroupResponseTransform"
-                    [placeholder]="t('placeholder.selectWorkSubGroup', 'Select Work Sub Group')"
-                    (valueChange)="row.get('workSubGroupId')?.setValue($event)"
-                    (optionSelect)="onWorkSubGroupSelect(row, $event)">
+                    [responseTransform]="itemSubGroupResponseTransform"
+                    [placeholder]="t('placeholder.selectItemSubGroup', 'Select Item Sub Group')"
+                    (valueChange)="onItemSubGroupChange(row, $event)"
+                    (optionSelect)="onItemSubGroupSelect(row, $event)">
                   </app-lazy-dropdown>
-                  <div *ngIf="row.get('workSubGroupId')?.invalid && row.get('workSubGroupId')?.touched"
+                  <div *ngIf="(row.get('itemSubGroupId')?.invalid && row.get('itemSubGroupId')?.touched) || (row.get('workSubGroupId')?.invalid && row.get('workSubGroupId')?.touched)"
                     class="text-red-500 text-sm mt-1">
                     {{ t('errorMessages.thisFieldRequired', 'This field is required.') }}
                   </div>

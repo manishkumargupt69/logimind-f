@@ -866,17 +866,19 @@
                 </div>
 
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-                    <label class="form-label">{{ t('label.workGroup', 'Work Group') }} <span class="required-mark">*</span></label>
+                    <label class="form-label">{{ t('label.itemSubGroup', 'Item Sub Group') }} <span class="required-mark">*</span></label>
                     <app-lazy-dropdown
                         formControlName="workSubGroupId"
                         [appendToBody]="true"
                         [endpoint]="itemWorkSubGroupEndpoints.GET_ALL"
                         [payload]="workGroupPayload"
-                        optionLabel="itemWorkSubGroup.codeValue"
+                        optionLabel="nameCode"
                         optionValue="id"
+                        labelField="nameCode"
+                        [responseTransform]="workGroupTransform"
                         [showClear]="true"
                         (onChange)="onTopLabourWorkGroupChange($event)"
-                        [placeholder]="t('placeholder.selectWorkGroup', 'Select Work Group')"
+                        [placeholder]="t('placeholder.itemSubGroup', 'Select Item Sub Group')"
                     >
                     </app-lazy-dropdown>
                 </div>
@@ -2048,12 +2050,14 @@
                     [appendToBody]="true"
                     [endpoint]="itemWorkSubGroupEndpoints.GET_ALL"
                     [payload]="workGroupPayload"
-                    optionLabel="itemWorkSubGroup.codeValue"
+                    optionLabel="nameCode"
                     optionValue="id"
+                    labelField="nameCode"
+                    [responseTransform]="workGroupTransform"
                     [showClear]="true"
-                    [selectedOptionData]="row.get('workSubGroupId')?.value ? { id: row.get('workSubGroupId')?.value, itemWorkSubGroup: { codeValue: getWorkGroupLabel(row.get('workSubGroupId')?.value) } } : null"
+                    [selectedOptionData]="row.get('workSubGroupId')?.value ? { id: row.get('workSubGroupId')?.value, nameCode: getWorkGroupLabel(row.get('workSubGroupId')?.value), codeValue: getWorkGroupLabel(row.get('workSubGroupId')?.value), itemWorkSubGroup: { codeValue: getWorkGroupLabel(row.get('workSubGroupId')?.value) } } : null"
                     (onChange)="onLabourRowWorkGroupChange(origIdx, $event)"
-                    [placeholder]="t('placeholder.selectWorkGroup', 'Select Work Group')"
+                    [placeholder]="t('placeholder.itemSubGroup', 'Select Item Sub Group')"
                 >
                 </app-lazy-dropdown>
             </ng-container>
