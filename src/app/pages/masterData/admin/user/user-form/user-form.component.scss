@@ -95,6 +95,12 @@
   text-align: center;
 }
 
+app-lazy-dropdown,
+app-lazy-multiselect-dropdown {
+  display: block;
+  width: 100%;
+}
+
 @media (max-width: 767px) {
   .user-form__header,
   .user-form__section-header {

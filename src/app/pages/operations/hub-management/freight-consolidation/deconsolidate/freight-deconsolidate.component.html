@@ -83,13 +83,13 @@
       <!-- SIDE VIEW -->
       <div class="flex flex-col lg:flex-row gap-3 p-2" *ngIf="layoutMode === 'side'">
 
-        <!-- Eligible Items Table (Left) -->
+        <!-- Eligible Table (Left) -->
         <div class="flex-1 border border-gray-200 rounded bg-white flex flex-col min-w-0" style="height: 280px;">
           <div
             class="font-bold text-base p-2 bg-gray-50 border-b border-gray-200 text-gray-800 flex justify-between items-center">
             <div class="flex items-center gap-2">
               <span class="flex items-center gap-1 font-semibold text-sm">
-                <i class="pi pi-inbox text-blue-500 mr-1"></i>{{ t('label.eligibleItems', 'Eligible Items') }}
+                <i class="pi pi-inbox text-blue-500 mr-1"></i>{{ t('label.eligible', 'Eligible') }}
               </span>
               <span class="consignment-metrics">
                 <span class="metric">{{ t('label.count', 'Count') }}: {{ eligibleTotalPackages }}</span>
@@ -110,13 +110,13 @@
           </div>
         </div>
 
-        <!-- Scanned Items Table (Right) -->
+        <!-- Scanned Table (Right) -->
         <div class="flex-1 border border-gray-200 rounded bg-white flex flex-col min-w-0" style="height: 280px;">
           <div
             class="font-bold text-base p-2 bg-gray-50 border-b border-gray-200 text-gray-800 flex justify-between items-center">
             <div class="flex items-center gap-2">
               <span class="flex items-center gap-1 font-semibold text-sm">
-                <i class="pi pi-check-circle text-emerald-500 mr-1"></i>{{ t('label.scannedItems', 'Scanned Items') }}
+                <i class="pi pi-check-circle text-emerald-500 mr-1"></i>{{ t('label.scanned', 'Scanned') }}
               </span>
               <span class="consignment-metrics">
                 <span class="metric">{{ t('label.count', 'Count') }}: {{ deconsolidateTotalPackages }}</span>
@@ -144,12 +144,12 @@
       <!-- LIST VIEW -->
       <div *ngIf="layoutMode === 'list'">
 
-        <!-- Eligible Items Section -->
+        <!-- Eligible Section -->
         <div class="hub-list-section border-b border-gray-200">
           <div class="hub-list-section-header flex items-center justify-between">
             <div class="flex items-center gap-2">
               <i class="pi pi-inbox text-blue-500"></i>
-              <span class="font-semibold text-sm">{{ t('label.eligibleItems', 'Eligible Items') }}</span>
+              <span class="font-semibold text-sm">{{ t('label.eligible', 'Eligible') }}</span>
               <span class="consignment-metrics">
                 <span class="metric">{{ t('label.count', 'Count') }}: {{ eligibleTotalPackages }}</span>
                 <span class="metric">{{ t('label.wt', 'Wt') }}: {{ (eligibleTotalWeight || 0) | number:'1.2-2' }} TON</span>
@@ -169,12 +169,12 @@
           </div>
         </div>
 
-        <!-- Scanned Items Section -->
+        <!-- Scanned Section -->
         <div class="hub-list-section">
           <div class="hub-list-section-header flex items-center justify-between">
             <div class="flex items-center gap-2">
               <i class="pi pi-check-circle text-emerald-500"></i>
-              <span class="font-semibold text-sm">{{ t('label.scannedItems', 'Scanned Items') }}</span>
+              <span class="font-semibold text-sm">{{ t('label.scanned', 'Scanned') }}</span>
               <span class="consignment-metrics">
                 <span class="metric">{{ t('label.count', 'Count') }}: {{ deconsolidateTotalPackages }}</span>
                 <span class="metric">{{ t('label.wt', 'Wt') }}: {{ (deconsolidateTotalWeight || 0) | number:'1.2-2' }} TON</span>
