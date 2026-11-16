@@ -1548,6 +1548,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "locationBranch": "Location (Branch)",
         "eligibleItems": "Eligible Items",
         "scannedItems": "Scanned Items",
+        "eligible": "Eligible",
+        "scanned": "Scanned",
         "resourceVisibility": "Resource Visibility",
         "branchResourceVisibility": "Branch Resource Visibility",
         "selectBranchPrompt": "Please select a branch or location to view assigned resources.",
