@@ -537,15 +537,6 @@ export class JobSheetFacadeService {
             ownershipType: true
           }
         },
-        workGroup: {
-          select: {
-            itemWorkSubGroup: {
-              select: {
-                codeValue: true
-              }
-            }
-          }
-        },
         maintenanceSupervisor: {
           select: {
             nameCode: true,

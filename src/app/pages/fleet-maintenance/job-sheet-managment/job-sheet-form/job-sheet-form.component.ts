@@ -3736,9 +3736,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
           (items || []).forEach((apiItem: any) => {
             // Root-level IDs (API returns these flat on each item)
             const workItemId: string | null = apiItem.workItemId || apiItem.workItem?.id || null;
-            const workGroupId: string | null = apiItem.workGroupId || apiItem.workGroup?.id || null;
-            // workGroup.description is the display name in this API response
-            const workGroupName: string = apiItem.workGroup?.description || '';
+            const workGroupId: string | null = apiItem.workGroupId || apiItem.itemSubGroupId || apiItem.workGroup?.id || null;
+            // workGroup / itemSubGroup display name in this API response
+            const workGroupName: string =
+              apiItem.workGroupName ||
+              apiItem.itemSubGroupName ||
+              apiItem.itemSubGroup?.nameCode ||
+              apiItem.workGroup?.description ||
+              '';
             const workItemName: string = apiItem.workItem?.nameCode || apiItem.workItem?.itemName || '';
 
             // Skip if already in list as a manual row with same workItemId
