@@ -359,19 +359,19 @@
           />
         </div>
 
-        <!-- Work Group -->
+        <!-- Work Group / Item Sub Group -->
         <div class="col-span-12 md:col-span-3">
           <label class="form-field-label">
-            {{ t('label.workGroup', 'Work Group') }}
+            {{ t('label.itemSubGroup', 'Item Sub Group') }}
             <span class="required-star">*</span>
           </label>
           <app-lazy-dropdown
             [endpoint]="ENDPOINTS.workGroup"
             [payload]="workGroupPayload"
-            optionLabel="codeValue"
+            optionLabel="nameCode"
             optionValue="id"
-            labelField="itemWorkSubGroup.codeValue"
-            [placeholder]="t('placeholder.selectWorkGroup', 'Select Work Group')"
+            labelField="nameCode"
+            [placeholder]="t('placeholder.itemSubGroup', 'Select Item Sub Group')"
             [responseTransform]="workGroupTransform"
             [disabled]="isViewMode"
             [value]="form.get('workGroupId')?.value"
@@ -381,11 +381,11 @@
             class="full-width"
           ></app-lazy-dropdown>
           <small class="field-error" *ngIf="isFieldInvalid('workGroupId')">
-            {{ t('errorMessages.workGroupRequired', 'Work Group is required') }}
+            {{ t('errorMessages.itemSubGroupRequired', 'Item Sub Group is required') }}
           </small>
         </div>
 
-        <!-- Work Item (dependent on Work Group) -->
+        <!-- Work Item (dependent on Item Sub Group) -->
         <div class="col-span-12 md:col-span-3">
           <label class="form-field-label">
             {{ t('label.workItem', 'Work Item') }}

@@ -10,7 +10,7 @@ import { FleetMaintenanceService } from '../fleet-maintenance.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { NavigationDataService } from '@/shared/services/navigation-data.service';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { PROCESS_LEVEL_ENDPOINTS, MASTER_MECHANIC } from '@/apiEndPoint';
+import { PROCESS_LEVEL_ENDPOINTS, MASTER_MECHANIC, ITEM_GROUP_ENDPOINTS, ITEM_SUB_GROUP_ENDPOINTS } from '@/apiEndPoint';
 
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
@@ -64,14 +64,29 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
   selectedEmployeeOption: any;
   selectedVendorOption: any;
   selectedVendorTeamOption: any;
+  selectedItemGroupOption: any;
   selectedWorkGroupOption: any;
+
+  // Endpoints
+  itemGroupEndpoint = ITEM_GROUP_ENDPOINTS.GET_ALL;
+  itemSubGroupEndpoint = ITEM_SUB_GROUP_ENDPOINTS.GET_ALL;
+  workGroupEndpoint = this.itemGroupEndpoint;
+  workSubGroupEndpoint = this.itemSubGroupEndpoint;
 
   // Payloads
   mechanicTypePayload = { filters: { codeType: 'MechanicType' }, sortBy: 'codeValue', sortOrder: 'asc', select: { codeValue: true, id: true } };
-  workGroupPayload = {
-    sortBy: 'description', sortOrder: 'asc',
-    select: { id: true, description: true, itemWorkGroup: { select: { id: true, codeValue: true } } }
+  itemGroupPayload = {
+    page: 1,
+    limit: 25,
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
+    select: {
+      id: true,
+      itemGroupName: true,
+      nameCode: true
+    }
   };
+  workGroupPayload = this.itemGroupPayload;
   skillLevelPayload = { filters: { codeType: 'SkillLevel' }, sortBy: 'codeValue', sortOrder: 'asc', select: { codeValue: true, id: true } };
 
   constructor() {
@@ -110,7 +125,8 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
       name: [{ value: '', disabled: true }, Validators.required],
       email: [{ value: '', disabled: true }, Validators.email],
       phone: [{ value: '', disabled: true }, Validators.required],
-      workGroupId: [null, Validators.required],
+      itemGroupId: [null, Validators.required],
+      workGroupId: [null],
       skillMatrix: this.fb.array([])
     });
 
@@ -123,15 +139,33 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
     return this.mechanicForm.get('skillMatrix') as FormArray;
   }
 
-  addSkillMatrixRow() {
+  addSkillMatrixRow(skill: any = null) {
+    const subGroupId = skill?.itemSubGroupId || skill?.workSubGroupId || skill?.itemSubGroup?.id || skill?.workSubGroup?.id || null;
+    const subGroupName = skill?.itemSubGroupName || skill?.itemSubGroup?.nameCode || skill?.itemSubGroup?.itemSubGroupName || skill?.workSubGroup?.itemWorkSubGroup?.codeValue || '';
+
+    const selectedSubGroupOption = subGroupId ? {
+      id: subGroupId,
+      nameCode: subGroupName,
+      itemSubGroupName: subGroupName,
+      codeValue: subGroupName
+    } : null;
+
+    const selectedSkillLevelOption = (skill?.skillLevel?.id || skill?.skillLevelId) ? {
+      id: skill.skillLevel?.id || skill.skillLevelId,
+      codeValue: skill.skillLevel?.codeValue || ''
+    } : null;
+
     const row = this.fb.group({
-      workSubGroupId: [null, Validators.required],
-      skillLevelId: [null, Validators.required],
-      fromDate: [null, Validators.required],
-      toDate: [null],
-      _selectedWorkSubGroupOption: [null],
-      _selectedSkillLevelOption: [null]
+      itemSubGroupId: [subGroupId, Validators.required],
+      workSubGroupId: [subGroupId, Validators.required],
+      skillLevelId: [skill?.skillLevelId || skill?.skillLevel?.id || null, Validators.required],
+      fromDate: [skill?.fromDate ? new Date(skill.fromDate) : null, Validators.required],
+      toDate: [skill?.toDate ? new Date(skill.toDate) : null],
+      _selectedItemSubGroupOption: [selectedSubGroupOption],
+      _selectedWorkSubGroupOption: [selectedSubGroupOption],
+      _selectedSkillLevelOption: [selectedSkillLevelOption]
     });
+    if (this.viewOnly) row.disable();
     this.skillMatrix.push(row);
   }
 
@@ -180,10 +214,15 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
       }
     };
     this.apiClient.post<any>(`${MASTER_MECHANIC.GET_DETAIL}/${id}`, payload)
-      .pipe(takeUntil(this.destroy$)).subscribe(res => {
-        const data = res?.data?.data || res?.data || res;
-        if (data) {
-          this.patchFormValues(data);
+      .pipe(takeUntil(this.destroy$)).subscribe({
+        next: (res) => {
+          const data = res?.data?.data || res?.data || res;
+          if (data) {
+            this.patchFormValues(data);
+          }
+        },
+        error: (err) => {
+          this.utilityService.showError(err.error?.message || this.t('errorMessages.errorLoadingDetails', 'Error loading details'));
         }
       });
   }
@@ -208,15 +247,20 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
         mobile: data.vendorTeam.mobile
       };
     }
-    if (data.workGroup) {
-      const label = data.workGroup.itemWorkGroup?.codeValue || data.workGroup.description || '';
-      this.selectedWorkGroupOption = {
-        id: data.workGroup.id,
-        displayLabel: label,
-        itemWorkGroup: data.workGroup.itemWorkGroup
+    if (data.itemGroup || data.workGroup) {
+      const ig = data.itemGroup || data.workGroup;
+      const label = ig.nameCode || ig.itemGroupName || ig.itemWorkGroup?.codeValue || ig.description || '';
+      const id = ig.id || data.itemGroupId || data.workGroupId;
+      this.selectedItemGroupOption = {
+        id,
+        nameCode: label,
+        itemGroupName: label,
+        displayLabel: label
       };
+      this.selectedWorkGroupOption = this.selectedItemGroupOption;
     }
 
+    const groupId = data.itemGroup?.id || data.itemGroupId || data.workGroup?.id || data.workGroupId;
     this.mechanicForm.patchValue({
       mechanicTypeId: data.mechanicTypeId,
       employeeId: data.employeeId,
@@ -225,33 +269,28 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
       name: data.name,
       email: data.email,
       phone: data.phone,
-      workGroupId: data.workGroup?.id || data.workGroupId
+      itemGroupId: groupId,
+      workGroupId: groupId
     });
 
     if (data.skillMatrix && Array.isArray(data.skillMatrix)) {
       data.skillMatrix.forEach((skill: any) => {
-        const row = this.fb.group({
-          workSubGroupId: [skill.workSubGroup?.id || skill.workSubGroupId, Validators.required],
-          skillLevelId: [skill.skillLevel?.id || skill.skillLevelId, Validators.required],
-          fromDate: [skill.fromDate ? new Date(skill.fromDate) : null, Validators.required],
-          toDate: [skill.toDate ? new Date(skill.toDate) : null],
-          _selectedWorkSubGroupOption: [{ id: skill.workSubGroup?.id, codeValue: skill.workSubGroup?.itemWorkSubGroup?.codeValue }],
-          _selectedSkillLevelOption: [{ id: skill.skillLevel?.id, codeValue: skill.skillLevel?.codeValue }]
-        });
-        if (this.viewOnly) row.disable();
-        this.skillMatrix.push(row);
+        this.addSkillMatrixRow(skill);
       });
     }
   }
 
   // Response Transforms for Lazy Dropdowns
-  workGroupTransform = (res: any) => {
+  itemGroupTransform = (res: any) => {
     const data = res?.data?.data || res?.data || res || [];
     return data.map((item: any) => ({
       ...item,
-      displayLabel: item.itemWorkGroup?.codeValue || item.description || ''
+      nameCode: item.nameCode || item.itemGroupName || '',
+      displayLabel: item.nameCode || item.itemGroupName || item.itemWorkGroup?.codeValue || item.description || ''
     }));
-  }
+  };
+
+  workGroupTransform = this.itemGroupTransform;
 
   vendorTeamTransform = (res: any) => {
     const data = Array.isArray(res) ? res : (res?.data?.data || res?.data || []);
@@ -260,15 +299,18 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
       fullName: item.nameCode || item.teamMember,
       phoneNumber: item.mobile
     }));
-  }
+  };
 
-  workSubGroupTransform = (res: any) => {
+  itemSubGroupTransform = (res: any) => {
     const data = res?.data?.data || res?.data || res || [];
     return data.map((item: any) => ({
       ...item,
-      codeValue: item.itemWorkSubGroup?.codeValue || ''
+      nameCode: item.nameCode || item.itemSubGroupName || '',
+      codeValue: item.nameCode || item.itemSubGroupName || item.itemWorkSubGroup?.codeValue || ''
     }));
-  }
+  };
+
+  workSubGroupTransform = this.itemSubGroupTransform;
 
   // Dependent Payloads
   get employeePayload() {
@@ -292,21 +334,33 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
     };
   }
 
-  getWorkSubGroupPayload() {
-    const codeValue = this.selectedWorkGroupOption?.itemWorkGroup?.codeValue;
+  getItemSubGroupPayload() {
+    const itemGroupId = this.mechanicForm?.get('itemGroupId')?.value ||
+                        this.mechanicForm?.get('workGroupId')?.value ||
+                        this.selectedItemGroupOption?.id ||
+                        this.selectedWorkGroupOption?.id;
     return {
-      page: 0, limit: 100,
+      page: 1,
+      limit: 100,
       sortOrder: 'asc',
-      sortBy: "itemWorkSubGroup.codeValue",
-      select: { id: true, itemWorkSubGroup: { select: { id: true, codeValue: true } } },
-      filters: codeValue ? {
-        itemWorkGroupMaster: {
-          itemWorkGroup: {
-            codeValue: codeValue
+      sortBy: 'nameCode',
+      select: {
+        id: true,
+        nameCode: true,
+        itemSubGroupName: true,
+        itemGroup: {
+          select: {
+            id: true,
+            itemGroupName: true
           }
         }
-      } : {}
+      },
+      filters: itemGroupId ? { itemGroupId } : {}
     };
+  }
+
+  getWorkSubGroupPayload() {
+    return this.getItemSubGroupPayload();
   }
 
   // Event Handlers
@@ -370,9 +424,37 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
     }
   }
 
-  onWorkGroupSelect(option: any) {
+  onItemGroupSelect(option: any) {
+    this.selectedItemGroupOption = option;
     this.selectedWorkGroupOption = option;
+    const id = option ? option.id : null;
+    this.mechanicForm.patchValue({
+      itemGroupId: id,
+      workGroupId: id
+    });
     this.skillMatrix.clear();
+    this.cdr.markForCheck();
+  }
+
+  onWorkGroupSelect(option: any) {
+    this.onItemGroupSelect(option);
+  }
+
+  onRowItemSubGroupSelect(option: any, row: FormGroup) {
+    const id = option ? option.id : null;
+    const nameCode = option?.nameCode || option?.itemSubGroupName || option?.codeValue || '';
+    const selectedOpt = option ? { id, nameCode, itemSubGroupName: nameCode, codeValue: nameCode } : null;
+    row.patchValue({
+      itemSubGroupId: id,
+      workSubGroupId: id,
+      _selectedItemSubGroupOption: selectedOpt,
+      _selectedWorkSubGroupOption: selectedOpt
+    });
+    this.cdr.markForCheck();
+  }
+
+  onRowWorkSubGroupSelect(option: any, row: FormGroup) {
+    this.onRowItemSubGroupSelect(option, row);
   }
 
   save() {
@@ -386,8 +468,11 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
 
     const payload: any = {
       ...formValue,
+      itemGroupId: formValue.itemGroupId || formValue.workGroupId,
+      workGroupId: formValue.itemGroupId || formValue.workGroupId,
       skillMatrix: formValue.skillMatrix.map((skill: any) => ({
-        workSubGroupId: skill.workSubGroupId,
+        itemSubGroupId: skill.itemSubGroupId || skill.workSubGroupId,
+        workSubGroupId: skill.itemSubGroupId || skill.workSubGroupId,
         skillLevelId: skill.skillLevelId,
         fromDate: skill.fromDate,
         toDate: skill.toDate

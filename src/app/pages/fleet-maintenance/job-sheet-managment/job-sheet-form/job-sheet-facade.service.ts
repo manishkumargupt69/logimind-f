@@ -226,7 +226,7 @@ export class JobSheetFacadeService {
       map(res => {
         const data = res?.data?.data || [];
         return data.map((item: any) => ({
-          label: item.itemWorkSubGroup?.codeValue || item.codeValue,
+          label: item.nameCode || item.itemSubGroupName || item.itemWorkSubGroup?.codeValue || item.codeValue || 'Unknown Group',
           value: item.id
         }));
       }),
