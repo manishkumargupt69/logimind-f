@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { HttpHeaders } from '@angular/common/http';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import { ClickOutsideDirective } from '../directives/click-outside.directive';
@@ -41,6 +42,7 @@ export class LazyMultiselectDropdownComponent
   // ------------------------------------------------------------------ inputs
   @Input() endpoint: string = '';
   @Input() payload: any = {};
+  @Input() headers?: HttpHeaders | Record<string, string | string[]>;
   @Input() optionLabel: string = 'label';
   @Input() optionValue: string = 'value';
   @Input() placeholder: string = 'Select';
@@ -136,8 +138,15 @@ export class LazyMultiselectDropdownComponent
   // ControlValueAccessor
   // ===========================================================
 
+  private normalizeIncomingValues(value: any): any[] {
+    const rawArr = Array.isArray(value) ? value : value != null ? [value] : [];
+    return rawArr
+      .map((v) => (v && typeof v === 'object' ? this.getValueByPath(v, this.optionValue) ?? v : v))
+      .filter((v) => v !== null && v !== undefined && v !== '');
+  }
+
   writeValue(value: any): void {
-    this.value = Array.isArray(value) ? value : value != null ? [value] : [];
+    this.value = this.normalizeIncomingValues(value);
     this.seedSelectedOptionsData();
     this.syncSelectedOptions();
     this.applyClientFilter();
@@ -201,12 +210,17 @@ export class LazyMultiselectDropdownComponent
     }
 
     if (changes['value']) {
-      const incoming = Array.isArray(this.value)
-        ? this.value
-        : this.value != null
-        ? [this.value]
-        : [];
-      this.value = incoming;
+      this.value = this.normalizeIncomingValues(this.value);
+      this.seedSelectedOptionsData();
+      this.syncSelectedOptions();
+      this.applyClientFilter();
+    }
+
+    if (changes['headers']) {
+      this.options = [];
+      this.allLoadedOptions = [];
+      this.page = 1;
+      this.hasMore = true;
       this.seedSelectedOptionsData();
       this.syncSelectedOptions();
       this.applyClientFilter();
@@ -217,6 +231,8 @@ export class LazyMultiselectDropdownComponent
       this.syncSelectedOptions();
       this.applyClientFilter();
     }
+
+    this.cdr.markForCheck();
   }
 
   // ===========================================================
@@ -487,7 +503,8 @@ export class LazyMultiselectDropdownComponent
       ...(Object.keys(filters).length ? { filters } : {}),
     };
 
-    this.apiClient.post<any>(this.endpoint, requestPayload).subscribe({
+    const httpOptions = this.headers ? { headers: this.headers } : undefined;
+    this.apiClient.post<any>(this.endpoint, requestPayload, 'api', httpOptions).subscribe({
       next: (res: any) => {
         if (activeVersion !== this.requestVersion) return;
 
@@ -549,13 +566,20 @@ export class LazyMultiselectDropdownComponent
 
   isSelected(option: any): boolean {
     const val = this.getValueByPath(option, this.optionValue);
-    return this.value?.some((v) => String(v) === String(val)) ?? false;
+    const strVal = String(val);
+    return this.value?.some((v) => {
+      const vVal = v && typeof v === 'object' ? this.getValueByPath(v, this.optionValue) ?? v : v;
+      return String(vVal) === strVal;
+    }) ?? false;
   }
 
   toggleOption(option: any): void {
     const val = this.getValueByPath(option, this.optionValue);
     const strVal = String(val);
-    const idx = this.value.findIndex((v) => String(v) === strVal);
+    const idx = this.value.findIndex((v) => {
+      const vVal = v && typeof v === 'object' ? this.getValueByPath(v, this.optionValue) ?? v : v;
+      return String(vVal) === strVal;
+    });
 
     if (idx === -1) {
       this.value = [...this.value, val];
@@ -578,7 +602,11 @@ export class LazyMultiselectDropdownComponent
 
   removeChip(chipValue: any, event: Event): void {
     event.stopPropagation();
-    this.value = this.value.filter((v) => String(v) !== String(chipValue));
+    const strVal = String(chipValue);
+    this.value = this.value.filter((v) => {
+      const vVal = v && typeof v === 'object' ? this.getValueByPath(v, this.optionValue) ?? v : v;
+      return String(vVal) !== strVal;
+    });
     this.syncSelectedOptions();
     this.applyClientFilter();
     this.emitChange();
