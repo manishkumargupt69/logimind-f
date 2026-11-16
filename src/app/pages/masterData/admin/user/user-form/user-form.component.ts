@@ -111,6 +111,7 @@ export class UserFormComponent implements OnInit {
     filters: { status: { codeValue: 'Approved' } }
   };
   vendorSelectedOption: any = null;
+  activeSingleVendorId: string | null = null;
 
   readonly vendorTeamEndpoint = VENDOR_TEAMS_ENDPOINTS.GET_ALL;
   vendorTeamPayload: any = { sortBy: 'nameCode', sortOrder: 'asc' };
@@ -123,6 +124,7 @@ export class UserFormComponent implements OnInit {
   readonly customerEndpoint = CUSTOMER_ENDPOINTS.GET_ALL;
   readonly customerPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
   customerSelectedOption: any = null;
+  activeSingleCustomerId: string | null = null;
 
   readonly departmentEndpoint = DEPARTMENT_ENDPOINTS.GET_ALL;
   readonly departmentPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
@@ -394,6 +396,8 @@ export class UserFormComponent implements OnInit {
 
   private patchForm(data: any): void {
     const normalized = this.normalizeInitialData(data);
+    this.activeSingleVendorId = normalized.vendorId || null;
+    this.activeSingleCustomerId = normalized.customerId || null;
     const isExistingRecord = !!this.userId;
 
     this.initialUserId = (normalized.userId || '').trim();
@@ -416,6 +420,13 @@ export class UserFormComponent implements OnInit {
     this.patchUserCompanies(normalized.userCompany || []);
     this.ensureSelectedOptions(data, normalized);
     this.extractSelectedOptionData(data, normalized);
+
+    if (normalized?.userVendor?.length) {
+      this.ensureUserVendorSelectedOptions(normalized.userVendor);
+    }
+    if (normalized?.userCustomer?.length) {
+      this.ensureUserCustomerSelectedOptions(normalized.userCustomer);
+    }
 
     if (!isExistingRecord) {
       this.loadSelectedEntityContext(normalized);
@@ -512,12 +523,30 @@ export class UserFormComponent implements OnInit {
       });
     }
 
+    const userVendorIds = Array.isArray(data?.userVendor)
+      ? data.userVendor.map((item: any) => (typeof item === 'object' ? item?.vendorId || item?.id : item)).filter(Boolean)
+      : [];
+    const directVendorId = data?.vendorId || data?.vendor?.id || null;
+    const resolvedVendorId = directVendorId || userVendorIds[0] || null;
+    if (resolvedVendorId && !userVendorIds.includes(resolvedVendorId)) {
+      userVendorIds.unshift(resolvedVendorId);
+    }
+
+    const userCustomerIds = Array.isArray(data?.userCustomer)
+      ? data.userCustomer.map((item: any) => (typeof item === 'object' ? item?.customerId || item?.id : item)).filter(Boolean)
+      : [];
+    const directCustomerId = data?.customerId || data?.customer?.id || null;
+    const resolvedCustomerId = directCustomerId || userCustomerIds[0] || null;
+    if (resolvedCustomerId && !userCustomerIds.includes(resolvedCustomerId)) {
+      userCustomerIds.unshift(resolvedCustomerId);
+    }
+
     return {
       userType: data?.userType || null,
       employeeId: data?.employeeId || data?.employee?.id || null,
-      vendorId: data?.vendorId || data?.vendor?.id || data?.userVendor?.[0]?.vendorId || null,
+      vendorId: resolvedVendorId,
       driverId: data?.driverId || data?.driver?.id || null,
-      customerId: data?.customerId || data?.customer?.id || data?.userCustomer?.[0]?.customerId || null,
+      customerId: resolvedCustomerId,
       vendorTeamId: data?.vendorTeamId || null,
       name: data?.name || '',
       countryId: data?.countryId || null,
@@ -531,8 +560,8 @@ export class UserFormComponent implements OnInit {
       stateId: data?.stateId || null,
       cityId: data?.cityId || null,
       postalCodeId: data?.postalCodeId || null,
-      userVendor: Array.isArray(data?.userVendor) ? data.userVendor.map((item: any) => item?.vendorId || item).filter(Boolean) : [],
-      userCustomer: Array.isArray(data?.userCustomer) ? data.userCustomer.map((item: any) => item?.customerId || item).filter(Boolean) : [],
+      userVendor: userVendorIds,
+      userCustomer: userCustomerIds,
       userCompany: userCompanyRows
     };
   }
@@ -770,6 +799,86 @@ export class UserFormComponent implements OnInit {
     });
   }
 
+  private ensureUserVendorSelectedOptions(vendorIds: string[]): void {
+    if (!vendorIds?.length) return;
+    const current = this.userVendorSelectedOptions || [];
+    const missingIds = vendorIds.filter(id => {
+      const match = current.find((m: any) => m?.id === id);
+      return !match || !match.nameCode || match.nameCode === id;
+    });
+    if (!missingIds.length) return;
+
+    this.accountService.getVendor({
+      filters: { id: { in: missingIds } },
+      limit: missingIds.length
+    }).subscribe({
+      next: (res: any) => {
+        const items = res?.data?.data || [];
+        if (items.length) {
+          const merged = [...(this.userVendorSelectedOptions || [])];
+          items.forEach((item: any) => {
+            const opt = { id: item.id, nameCode: item.nameCode || item.name || item.id };
+            const idx = merged.findIndex((m: any) => m?.id === item.id);
+            if (idx >= 0) {
+              merged[idx] = opt;
+            } else {
+              merged.push(opt);
+            }
+          });
+          this.userVendorSelectedOptions = merged;
+          if (this.vendorSelectedOption && missingIds.includes(this.vendorSelectedOption.id)) {
+            const match = items.find((item: any) => item.id === this.vendorSelectedOption.id);
+            if (match) {
+              this.vendorSelectedOption = { id: match.id, nameCode: match.nameCode || match.name || match.id };
+            }
+          }
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => {}
+    });
+  }
+
+  private ensureUserCustomerSelectedOptions(customerIds: string[]): void {
+    if (!customerIds?.length) return;
+    const current = this.userCustomerSelectedOptions || [];
+    const missingIds = customerIds.filter(id => {
+      const match = current.find((m: any) => m?.id === id);
+      return !match || !match.nameCode || match.nameCode === id;
+    });
+    if (!missingIds.length) return;
+
+    this.creditControlService.getCustomer({
+      filters: { id: { in: missingIds } },
+      limit: missingIds.length
+    }).subscribe({
+      next: (res: any) => {
+        const items = res?.data?.data || [];
+        if (items.length) {
+          const merged = [...(this.userCustomerSelectedOptions || [])];
+          items.forEach((item: any) => {
+            const opt = { id: item.id, nameCode: item.nameCode || item.name || item.id };
+            const idx = merged.findIndex((m: any) => m?.id === item.id);
+            if (idx >= 0) {
+              merged[idx] = opt;
+            } else {
+              merged.push(opt);
+            }
+          });
+          this.userCustomerSelectedOptions = merged;
+          if (this.customerSelectedOption && missingIds.includes(this.customerSelectedOption.id)) {
+            const match = items.find((item: any) => item.id === this.customerSelectedOption.id);
+            if (match) {
+              this.customerSelectedOption = { id: match.id, nameCode: match.nameCode || match.name || match.id };
+            }
+          }
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => {}
+    });
+  }
+
   onCompanySelect(index: number, option: any): void {
     this.companySelectedOptionByRow[index] = option ? {
       id: option.id,
@@ -818,11 +927,92 @@ export class UserFormComponent implements OnInit {
       : [];
     this.userForm.get('userVendor')?.setValue(normalizedValues);
     this.userForm.get('userVendor')?.markAsDirty();
+
+    if (this.selectedUserType === 'VENDOR' || this.selectedUserType === 'VENDORTEAM') {
+      const currentVendorId = this.userForm.get('vendorId')?.value;
+      if (normalizedValues.length > 0) {
+        if (!currentVendorId || !normalizedValues.includes(currentVendorId)) {
+          const newPrimaryId = normalizedValues[0];
+          this.activeSingleVendorId = newPrimaryId;
+          this.userForm.get('vendorId')?.setValue(newPrimaryId);
+          this.userForm.get('vendorId')?.markAsDirty();
+          this.loadVendorDetail(newPrimaryId, false);
+        }
+      } else {
+        this.activeSingleVendorId = null;
+        this.userForm.get('vendorId')?.setValue(null);
+        this.vendorSelectedOption = null;
+      }
+    }
+
     this.cdr.markForCheck();
   }
 
   onUserVendorSelect(options: any[]): void {
     this.userVendorSelectedOptions = Array.isArray(options) ? options : [];
+    if (this.selectedUserType === 'VENDOR' || this.selectedUserType === 'VENDORTEAM') {
+      const currentVendorId = this.userForm.get('vendorId')?.value;
+      if (currentVendorId) {
+        const match = this.userVendorSelectedOptions.find((o: any) => o.id === currentVendorId);
+        if (match) {
+          this.vendorSelectedOption = match;
+        }
+      } else if (this.userVendorSelectedOptions.length > 0) {
+        this.vendorSelectedOption = this.userVendorSelectedOptions[0];
+      }
+    }
+    this.cdr.markForCheck();
+  }
+
+  onSingleVendorSelect(option: any): void {
+    const previousId = this.activeSingleVendorId || this.vendorSelectedOption?.id || this.userForm.get('vendorId')?.value || null;
+    const newId = option?.id || null;
+    const vendorOpt = option?.id ? { id: option.id, nameCode: option.nameCode || option.name || option.id } : null;
+
+    this.activeSingleVendorId = newId;
+    this.vendorSelectedOption = vendorOpt;
+
+    this.replaceSingleVendorInMulti(previousId, newId, vendorOpt);
+  }
+
+  private replaceSingleVendorInMulti(previousId: string | null, newId: string | null, vendorOpt: any): void {
+    let currentVendors = Array.isArray(this.userForm.get('userVendor')?.value)
+      ? [...this.userForm.get('userVendor')?.value]
+      : [];
+    let currentSelected = [...(this.userVendorSelectedOptions || [])];
+
+    if (!newId) {
+      if (previousId) {
+        currentVendors = currentVendors.filter(id => id !== previousId);
+        currentSelected = currentSelected.filter((opt: any) => opt?.id !== previousId);
+      }
+    } else {
+      const opt = vendorOpt || { id: newId, nameCode: newId };
+      if (previousId && currentVendors.includes(previousId)) {
+        const prevIdx = currentVendors.indexOf(previousId);
+        currentVendors[prevIdx] = newId;
+        currentVendors = currentVendors.filter((id, idx) => currentVendors.indexOf(id) === idx);
+      } else if (!currentVendors.includes(newId)) {
+        currentVendors.push(newId);
+      }
+
+      if (previousId && currentSelected.some((o: any) => o?.id === previousId)) {
+        const prevOptIdx = currentSelected.findIndex((o: any) => o?.id === previousId);
+        currentSelected[prevOptIdx] = opt;
+        currentSelected = currentSelected.filter((o, idx) => currentSelected.findIndex(item => item.id === o.id) === idx);
+      } else {
+        const optIdx = currentSelected.findIndex((o: any) => o?.id === newId);
+        if (optIdx >= 0) {
+          currentSelected[optIdx] = opt;
+        } else {
+          currentSelected.push(opt);
+        }
+      }
+    }
+
+    this.userForm.get('userVendor')?.setValue(currentVendors);
+    this.userForm.get('userVendor')?.markAsDirty();
+    this.userVendorSelectedOptions = currentSelected;
     this.cdr.markForCheck();
   }
 
@@ -832,11 +1022,92 @@ export class UserFormComponent implements OnInit {
       : [];
     this.userForm.get('userCustomer')?.setValue(normalizedValues);
     this.userForm.get('userCustomer')?.markAsDirty();
+
+    if (this.selectedUserType === 'CUSTOMER') {
+      const currentCustomerId = this.userForm.get('customerId')?.value;
+      if (normalizedValues.length > 0) {
+        if (!currentCustomerId || !normalizedValues.includes(currentCustomerId)) {
+          const newPrimaryId = normalizedValues[0];
+          this.activeSingleCustomerId = newPrimaryId;
+          this.userForm.get('customerId')?.setValue(newPrimaryId);
+          this.userForm.get('customerId')?.markAsDirty();
+          this.loadCustomerDetail(newPrimaryId, false);
+        }
+      } else {
+        this.activeSingleCustomerId = null;
+        this.userForm.get('customerId')?.setValue(null);
+        this.customerSelectedOption = null;
+      }
+    }
+
     this.cdr.markForCheck();
   }
 
   onUserCustomerSelect(options: any[]): void {
     this.userCustomerSelectedOptions = Array.isArray(options) ? options : [];
+    if (this.selectedUserType === 'CUSTOMER') {
+      const currentCustomerId = this.userForm.get('customerId')?.value;
+      if (currentCustomerId) {
+        const match = this.userCustomerSelectedOptions.find((o: any) => o.id === currentCustomerId);
+        if (match) {
+          this.customerSelectedOption = match;
+        }
+      } else if (this.userCustomerSelectedOptions.length > 0) {
+        this.customerSelectedOption = this.userCustomerSelectedOptions[0];
+      }
+    }
+    this.cdr.markForCheck();
+  }
+
+  onSingleCustomerSelect(option: any): void {
+    const previousId = this.activeSingleCustomerId || this.customerSelectedOption?.id || this.userForm.get('customerId')?.value || null;
+    const newId = option?.id || null;
+    const customerOpt = option?.id ? { id: option.id, nameCode: option.nameCode || option.name || option.id } : null;
+
+    this.activeSingleCustomerId = newId;
+    this.customerSelectedOption = customerOpt;
+
+    this.replaceSingleCustomerInMulti(previousId, newId, customerOpt);
+  }
+
+  private replaceSingleCustomerInMulti(previousId: string | null, newId: string | null, customerOpt: any): void {
+    let currentCustomers = Array.isArray(this.userForm.get('userCustomer')?.value)
+      ? [...this.userForm.get('userCustomer')?.value]
+      : [];
+    let currentSelected = [...(this.userCustomerSelectedOptions || [])];
+
+    if (!newId) {
+      if (previousId) {
+        currentCustomers = currentCustomers.filter(id => id !== previousId);
+        currentSelected = currentSelected.filter((opt: any) => opt?.id !== previousId);
+      }
+    } else {
+      const opt = customerOpt || { id: newId, nameCode: newId };
+      if (previousId && currentCustomers.includes(previousId)) {
+        const prevIdx = currentCustomers.indexOf(previousId);
+        currentCustomers[prevIdx] = newId;
+        currentCustomers = currentCustomers.filter((id, idx) => currentCustomers.indexOf(id) === idx);
+      } else if (!currentCustomers.includes(newId)) {
+        currentCustomers.push(newId);
+      }
+
+      if (previousId && currentSelected.some((o: any) => o?.id === previousId)) {
+        const prevOptIdx = currentSelected.findIndex((o: any) => o?.id === previousId);
+        currentSelected[prevOptIdx] = opt;
+        currentSelected = currentSelected.filter((o, idx) => currentSelected.findIndex(item => item.id === o.id) === idx);
+      } else {
+        const optIdx = currentSelected.findIndex((o: any) => o?.id === newId);
+        if (optIdx >= 0) {
+          currentSelected[optIdx] = opt;
+        } else {
+          currentSelected.push(opt);
+        }
+      }
+    }
+
+    this.userForm.get('userCustomer')?.setValue(currentCustomers);
+    this.userForm.get('userCustomer')?.markAsDirty();
+    this.userCustomerSelectedOptions = currentSelected;
     this.cdr.markForCheck();
   }
 
@@ -890,6 +1161,25 @@ export class UserFormComponent implements OnInit {
     const userType = this.selectedUserType;
     if (userType === 'VENDOR' || userType === 'VENDORTEAM') {
       this.loadVendorOptions();
+      const currentVendorId = this.userForm.get('vendorId')?.value;
+      const userVendorList = this.userForm.get('userVendor')?.value;
+      if (!currentVendorId && Array.isArray(userVendorList) && userVendorList.length > 0) {
+        const firstVendorId = userVendorList[0];
+        this.activeSingleVendorId = firstVendorId;
+        this.userForm.get('vendorId')?.setValue(firstVendorId);
+        const match = this.userVendorSelectedOptions?.find((o: any) => o.id === firstVendorId);
+        if (match) {
+          this.vendorSelectedOption = match;
+        }
+        this.loadVendorDetail(firstVendorId, false);
+      } else if (currentVendorId) {
+        this.activeSingleVendorId = currentVendorId;
+        const currentVendors = Array.isArray(userVendorList) ? [...userVendorList] : [];
+        if (!currentVendors.includes(currentVendorId)) {
+          currentVendors.push(currentVendorId);
+          this.userForm.get('userVendor')?.setValue(currentVendors);
+        }
+      }
       if (userType === 'VENDORTEAM' && this.userForm.get('vendorId')?.value) {
         this.loadVendorTeamOptions(this.userForm.get('vendorId')?.value, this.userForm.get('vendorTeamId')?.value);
       }
@@ -899,6 +1189,25 @@ export class UserFormComponent implements OnInit {
       this.loadDriverOptions();
     } else if (userType === 'CUSTOMER') {
       this.loadCustomerOptions();
+      const currentCustomerId = this.userForm.get('customerId')?.value;
+      const userCustomerList = this.userForm.get('userCustomer')?.value;
+      if (!currentCustomerId && Array.isArray(userCustomerList) && userCustomerList.length > 0) {
+        const firstCustomerId = userCustomerList[0];
+        this.activeSingleCustomerId = firstCustomerId;
+        this.userForm.get('customerId')?.setValue(firstCustomerId);
+        const match = this.userCustomerSelectedOptions?.find((o: any) => o.id === firstCustomerId);
+        if (match) {
+          this.customerSelectedOption = match;
+        }
+        this.loadCustomerDetail(firstCustomerId, false);
+      } else if (currentCustomerId) {
+        this.activeSingleCustomerId = currentCustomerId;
+        const currentCustomers = Array.isArray(userCustomerList) ? [...userCustomerList] : [];
+        if (!currentCustomers.includes(currentCustomerId)) {
+          currentCustomers.push(currentCustomerId);
+          this.userForm.get('userCustomer')?.setValue(currentCustomers);
+        }
+      }
     }
   }
 
@@ -910,7 +1219,6 @@ export class UserFormComponent implements OnInit {
 
     if (controlName === 'vendorId') {
       this.loadVendorDetail(selectedId, false);
-      this.userForm.patchValue({ userVendor: [selectedId] }, { emitEvent: false });
       if (this.selectedUserType === 'VENDORTEAM') {
         this.userForm.get('vendorTeamId')?.setValue(null, { emitEvent: false });
         this.vendorTeamOptions = [];
@@ -921,7 +1229,6 @@ export class UserFormComponent implements OnInit {
     } else if (controlName === 'driverId') {
       this.loadDriverDetail(selectedId, false);
     } else {
-      this.userForm.patchValue({ userCustomer: [selectedId] }, { emitEvent: false });
       this.loadCustomerDetail(selectedId, false);
     }
   }
@@ -992,9 +1299,11 @@ export class UserFormComponent implements OnInit {
     });
     this.employeeSelectedOption = null;
     this.vendorSelectedOption = null;
+    this.activeSingleVendorId = null;
     this.vendorTeamSelectedOption = null;
     this.driverSelectedOption = null;
     this.customerSelectedOption = null;
+    this.activeSingleCustomerId = null;
     this.vendorTeamOptions = [];
     this.cdr.markForCheck();
   }
@@ -1033,6 +1342,7 @@ export class UserFormComponent implements OnInit {
       const v = source?.vendor;
       const label = v?.nameCode || v?.name || (normalized.userType === 'VENDOR' ? source?.name : null);
       this.vendorSelectedOption = { id: normalized.vendorId, nameCode: label || normalized.vendorId };
+      this.activeSingleVendorId = normalized.vendorId;
       this.vendorTeamPayload = {
         filters: { vendorId: { equals: normalized.vendorId } },
         sortBy: 'nameCode',
@@ -1040,6 +1350,7 @@ export class UserFormComponent implements OnInit {
       };
     } else {
       this.vendorSelectedOption = null;
+      this.activeSingleVendorId = null;
       this.vendorTeamPayload = { sortBy: 'nameCode', sortOrder: 'asc' };
     }
 
@@ -1063,8 +1374,10 @@ export class UserFormComponent implements OnInit {
       const c = source?.customer;
       const label = c?.nameCode || c?.name || (normalized.userType === 'CUSTOMER' ? source?.name : null);
       this.customerSelectedOption = { id: normalized.customerId, nameCode: label || normalized.customerId };
+      this.activeSingleCustomerId = normalized.customerId;
     } else {
       this.customerSelectedOption = null;
+      this.activeSingleCustomerId = null;
     }
 
     if (normalized?.departmentId) {
@@ -1104,22 +1417,48 @@ export class UserFormComponent implements OnInit {
       this.postalCodeSelectedOption = null;
     }
 
+    const userVendorList: any[] = [];
     if (Array.isArray(source?.userVendor) && source.userVendor.length) {
-      this.userVendorSelectedOptions = source.userVendor.map((uv: any) => {
+      source.userVendor.forEach((uv: any) => {
         const v = uv.vendor || uv;
-        return { id: uv.vendorId || v.id, nameCode: v.nameCode || v.name || uv.vendorId };
+        const id = uv.vendorId || v.id || (typeof uv === 'string' ? uv : null);
+        const nameCode = v.nameCode || v.name || id;
+        if (id && !userVendorList.some((o: any) => o.id === id)) {
+          userVendorList.push({ id, nameCode });
+        }
       });
-    } else {
-      this.userVendorSelectedOptions = [];
+    }
+    if (normalized?.vendorId && !userVendorList.some((o: any) => o.id === normalized.vendorId)) {
+      userVendorList.unshift(this.vendorSelectedOption || { id: normalized.vendorId, nameCode: normalized.vendorId });
+    }
+    this.userVendorSelectedOptions = userVendorList;
+    if (normalized?.vendorId) {
+      const match = userVendorList.find((o: any) => o.id === normalized.vendorId);
+      if (match && (!this.vendorSelectedOption || !this.vendorSelectedOption.nameCode || this.vendorSelectedOption.nameCode === normalized.vendorId)) {
+        this.vendorSelectedOption = match;
+      }
     }
 
+    const userCustomerList: any[] = [];
     if (Array.isArray(source?.userCustomer) && source.userCustomer.length) {
-      this.userCustomerSelectedOptions = source.userCustomer.map((uc: any) => {
+      source.userCustomer.forEach((uc: any) => {
         const c = uc.customer || uc;
-        return { id: uc.customerId || c.id, nameCode: c.nameCode || c.name || uc.customerId };
+        const id = uc.customerId || c.id || (typeof uc === 'string' ? uc : null);
+        const nameCode = c.nameCode || c.name || id;
+        if (id && !userCustomerList.some((o: any) => o.id === id)) {
+          userCustomerList.push({ id, nameCode });
+        }
       });
-    } else {
-      this.userCustomerSelectedOptions = [];
+    }
+    if (normalized?.customerId && !userCustomerList.some((o: any) => o.id === normalized.customerId)) {
+      userCustomerList.unshift(this.customerSelectedOption || { id: normalized.customerId, nameCode: normalized.customerId });
+    }
+    this.userCustomerSelectedOptions = userCustomerList;
+    if (normalized?.customerId) {
+      const match = userCustomerList.find((o: any) => o.id === normalized.customerId);
+      if (match && (!this.customerSelectedOption || !this.customerSelectedOption.nameCode || this.customerSelectedOption.nameCode === normalized.customerId)) {
+        this.customerSelectedOption = match;
+      }
     }
 
     this.cdr.markForCheck();
@@ -1228,7 +1567,21 @@ export class UserFormComponent implements OnInit {
     }).subscribe((res: any) => {
       const vendor = this.extractApiData(res);
       if (vendor) {
-        this.vendorSelectedOption = { id: vendor.id || id, nameCode: vendor.nameCode || vendor.name };
+        const vendorOpt = { id: vendor.id || id, nameCode: vendor.nameCode || vendor.name || vendor.id };
+        this.vendorSelectedOption = vendorOpt;
+        const currentVendorIds = Array.isArray(this.userForm.get('userVendor')?.value)
+          ? this.userForm.get('userVendor')?.value
+          : [];
+        if (currentVendorIds.includes(vendorOpt.id)) {
+          const currentOpts = [...(this.userVendorSelectedOptions || [])];
+          const idx = currentOpts.findIndex((o: any) => o?.id === vendorOpt.id);
+          if (idx >= 0) {
+            currentOpts[idx] = vendorOpt;
+          } else {
+            currentOpts.push(vendorOpt);
+          }
+          this.userVendorSelectedOptions = currentOpts;
+        }
       }
       this.ensureOption(this.vendorOptions, vendor?.id || id, vendor?.nameCode || vendor?.name);
       this.autofillBasicDetails({
@@ -1303,7 +1656,21 @@ export class UserFormComponent implements OnInit {
     }).subscribe((res: any) => {
       const customer = this.extractApiData(res);
       if (customer) {
-        this.customerSelectedOption = { id: customer.id || id, nameCode: customer.nameCode || customer.name };
+        const customerOpt = { id: customer.id || id, nameCode: customer.nameCode || customer.name || customer.id };
+        this.customerSelectedOption = customerOpt;
+        const currentCustomerIds = Array.isArray(this.userForm.get('userCustomer')?.value)
+          ? this.userForm.get('userCustomer')?.value
+          : [];
+        if (currentCustomerIds.includes(customerOpt.id)) {
+          const currentOpts = [...(this.userCustomerSelectedOptions || [])];
+          const idx = currentOpts.findIndex((o: any) => o?.id === customerOpt.id);
+          if (idx >= 0) {
+            currentOpts[idx] = customerOpt;
+          } else {
+            currentOpts.push(customerOpt);
+          }
+          this.userCustomerSelectedOptions = currentOpts;
+        }
       }
       this.ensureOption(this.customerOptions, customer?.id || id, customer?.nameCode || customer?.name);
       this.autofillBasicDetails({
@@ -1732,6 +2099,21 @@ export class UserFormComponent implements OnInit {
 
   private buildPayload(): any {
     const raw = this.userForm.getRawValue();
+
+    const userVendorPayload = Array.isArray(raw.userVendor)
+      ? raw.userVendor.map((v: any) => (typeof v === 'object' ? v?.vendorId || v?.id : v)).filter(Boolean)
+      : (raw.userVendor ? [typeof raw.userVendor === 'object' ? raw.userVendor?.vendorId || raw.userVendor?.id : raw.userVendor] : []);
+    if (raw.vendorId && !userVendorPayload.includes(raw.vendorId)) {
+      userVendorPayload.unshift(raw.vendorId);
+    }
+
+    const userCustomerPayload = Array.isArray(raw.userCustomer)
+      ? raw.userCustomer.map((c: any) => (typeof c === 'object' ? c?.customerId || c?.id : c)).filter(Boolean)
+      : (raw.userCustomer ? [typeof raw.userCustomer === 'object' ? raw.userCustomer?.customerId || raw.userCustomer?.id : raw.userCustomer] : []);
+    if (raw.customerId && !userCustomerPayload.includes(raw.customerId)) {
+      userCustomerPayload.unshift(raw.customerId);
+    }
+
     const payload: any = {
       userType: raw.userType,
       name: raw.name?.trim(),
@@ -1744,12 +2126,8 @@ export class UserFormComponent implements OnInit {
       cityId: raw.cityId,
       postalCodeId: raw.postalCodeId,
       allowedLogin: typeof raw.allowedLogin === 'boolean' ? raw.allowedLogin : (raw.allowedLogin !== null && raw.allowedLogin !== undefined ? Boolean(raw.allowedLogin) : true),
-      userVendor: Array.isArray(raw.userVendor)
-        ? raw.userVendor.map((v: any) => (typeof v === 'object' ? v?.vendorId || v?.id : v)).filter(Boolean)
-        : (raw.userVendor ? [typeof raw.userVendor === 'object' ? raw.userVendor?.vendorId || raw.userVendor?.id : raw.userVendor] : []),
-      userCustomer: Array.isArray(raw.userCustomer)
-        ? raw.userCustomer.map((c: any) => (typeof c === 'object' ? c?.customerId || c?.id : c)).filter(Boolean)
-        : (raw.userCustomer ? [typeof raw.userCustomer === 'object' ? raw.userCustomer?.customerId || raw.userCustomer?.id : raw.userCustomer] : []),
+      userVendor: userVendorPayload,
+      userCustomer: userCustomerPayload,
       userCompany: (raw.userCompany || []).map((row: any) => ({
         companyId: typeof row.companyId === 'object' ? row.companyId?.id : row.companyId,
         userBranch: Array.isArray(row.userBranch)
@@ -1761,11 +2139,13 @@ export class UserFormComponent implements OnInit {
       }))
     };
 
-    if (raw.vendorId) payload.vendorId = raw.vendorId;
+    const resolvedVendorId = raw.vendorId || ((raw.userType === 'VENDOR' || raw.userType === 'VENDORTEAM') ? userVendorPayload[0] : null);
+    if (resolvedVendorId) payload.vendorId = resolvedVendorId;
     if (raw.vendorTeamId) payload.vendorTeamId = raw.vendorTeamId;
     if (raw.employeeId) payload.employeeId = raw.employeeId;
     if (raw.driverId) payload.driverId = raw.driverId;
-    if (raw.customerId) payload.customerId = raw.customerId;
+    const resolvedCustomerId = raw.customerId || (raw.userType === 'CUSTOMER' ? userCustomerPayload[0] : null);
+    if (resolvedCustomerId) payload.customerId = resolvedCustomerId;
     if (raw.dob) payload.dob = new Date(raw.dob).toISOString();
     if (!this.userId && raw.pwdHash) payload.pwdHash = raw.pwdHash;
 

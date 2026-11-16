@@ -23,6 +23,7 @@
           [payload]="vendorPayload" optionLabel="nameCode" optionValue="id"
           [selectedOptionData]="vendorSelectedOption"
           [placeholder]="t('placeholder.selectVendor', 'Select vendor')"
+          (optionSelect)="onSingleVendorSelect($event)"
           (onChange)="onPartySelectionChange('vendorId')" [disabled]="isReadOnly" class="w-full">
         </app-lazy-dropdown>
         <div *ngIf="hasError('vendorId', 'required')" class="form-error">
@@ -85,6 +86,7 @@
           [payload]="customerPayload" optionLabel="nameCode" optionValue="id"
           [selectedOptionData]="customerSelectedOption"
           [placeholder]="t('placeholder.selectCustomer', 'Select customer')"
+          (optionSelect)="onSingleCustomerSelect($event)"
           (onChange)="onPartySelectionChange('customerId')"
           [disabled]="isReadOnly" class="w-full">
         </app-lazy-dropdown>
