@@ -9,7 +9,7 @@ import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/com
 import { FleetMaintenanceService } from '../fleet-maintenance.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { PRODUCT_MODEL_ENDPOINTS, MASTER_PREVENTIVE } from '@/apiEndPoint';
+import { PRODUCT_MODEL_ENDPOINTS, MASTER_PREVENTIVE, ITEM_SUB_GROUP_ENDPOINTS, ITEM_ENDPOINTS } from '@/apiEndPoint';
 
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
@@ -63,30 +63,57 @@ export class PreventiveScheduleFormComponent implements OnInit, AfterViewInit, O
 
   modelEndpoint = PRODUCT_MODEL_ENDPOINTS.GET_ALL;
 
-  workGroupEndpoint = 'itemWorkSubGroup/search-itemWorkSubGroup';
-  workGroupPayload: any = {
+  itemSubGroupEndpoint = ITEM_SUB_GROUP_ENDPOINTS.GET_ALL;
+  itemSubGroupPayload: any = {
     page: 0,
-    limit: 25,
+    limit: 50,
+    sortBy: 'createdAt',
     sortOrder: 'asc',
-    sortBy: 'itemWorkSubGroup.codeValue',
     select: {
       id: true,
-      itemWorkGroupMasterId: true,
-      itemWorkSubGroup: { select: { id: true, codeType: true, codeValue: true } }
+      itemSubGroupName: true,
+      nameCode: true,
+      itemGroup: {
+        select: {
+          itemGroupName: true
+        }
+      }
     },
     filters: {
-      itemWorkGroupMaster: {
-        itemWorkGroup: { codeValue: 'Fleet Maintenance' }
+      itemGroup: {
+        itemGroupName: 'Fleet Maintenance'
       }
     }
   };
 
+  // Backwards compatibility alias
+  workGroupEndpoint = this.itemSubGroupEndpoint;
+  workGroupPayload: any = this.itemSubGroupPayload;
+
   workItemEndpoint = 'item/search-item';
+  workItemPayload: any = {
+    page: 1,
+    limit: 100,
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: {
+      id: true,
+      nameCode: true,
+      itemId: true,
+      itemSubGroupId: true,
+      workSubGroupId: true,
+      item: true
+    },
+    filters: {
+      // "itemSubGroupId": "7be8bbda-9c5c-4a4f-992e-6bb5dabcee10"
+    }
+  };
 
   // Table Signals & Templates
   readonly detailsTableData = signal<FormGroup[]>([]);
 
   @ViewChild('lineNoCol', { static: false }) lineNoCol!: TemplateRef<any>;
+  @ViewChild('itemSubGroupCol', { static: false }) itemSubGroupCol!: TemplateRef<any>;
   @ViewChild('workGroupCol', { static: false }) workGroupCol!: TemplateRef<any>;
   @ViewChild('workItemCol', { static: false }) workItemCol!: TemplateRef<any>;
   @ViewChild('everyRunKmCol', { static: false }) everyRunKmCol!: TemplateRef<any>;
@@ -99,10 +126,17 @@ export class PreventiveScheduleFormComponent implements OnInit, AfterViewInit, O
   tableColumns: SortableFilterColumn[] = [
     { key: 'lineNo', header: '#', sortable: false, filterable: false, minWidth: '3.5rem', align: 'center' },
     {
-      key: 'workGroupId',
-      header: this.t('label.workGroup', 'Work Group'),
+      key: 'itemSubGroupId',
+      header: this.t('label.itemSubGroup', 'Item Sub Group'),
       minWidth: '15rem',
-      getValue: (row: FormGroup) => row.value.workGroupName || row.value._selectedWorkGroupOption?.codeValue || ''
+      getValue: (row: FormGroup) =>
+        row.value.itemSubGroupName ||
+        row.value.workGroupName ||
+        row.value._selectedItemSubGroupOption?.nameCode ||
+        row.value._selectedItemSubGroupOption?.itemSubGroupName ||
+        row.value._selectedWorkGroupOption?.nameCode ||
+        row.value._selectedWorkGroupOption?.codeValue ||
+        ''
     },
     {
       key: 'workItemId',
@@ -168,9 +202,11 @@ export class PreventiveScheduleFormComponent implements OnInit, AfterViewInit, O
   }
 
   ngAfterViewInit(): void {
+    const subGroupTpl = this.itemSubGroupCol || this.workGroupCol;
     this.cellTemplatesMap = {
       lineNo: this.lineNoCol,
-      workGroupId: this.workGroupCol,
+      itemSubGroupId: subGroupTpl,
+      workGroupId: subGroupTpl,
       workItemId: this.workItemCol,
       everyRunKm: this.everyRunKmCol,
       periodDays: this.periodDaysCol,
@@ -202,28 +238,53 @@ export class PreventiveScheduleFormComponent implements OnInit, AfterViewInit, O
   }
 
   createDetailRowGroup(itemData: any = null, isEditing: boolean = false): FormGroup {
+    const subGroupId =
+      itemData?.itemSubGroupId ||
+      itemData?.workGroupId ||
+      itemData?.itemSubGroup?.id ||
+      itemData?.workGroup?.id ||
+      itemData?.workItem?.itemSubGroupId ||
+      null;
+
+    const subGroupName =
+      itemData?.itemSubGroupName ||
+      itemData?.itemSubGroup?.nameCode ||
+      itemData?.itemSubGroup?.itemSubGroupName ||
+      itemData?.workItem?.itemSubGroup?.nameCode ||
+      itemData?.workItem?.itemSubGroup?.itemSubGroupName ||
+      itemData?.workGroup?.itemWorkSubGroup?.codeValue ||
+      itemData?.workGroup?.description ||
+      itemData?.workGroupName ||
+      itemData?.workGroupCodeValue ||
+      '';
+
+    const selectedSubGroupOption = subGroupId ? {
+      id: subGroupId,
+      nameCode: subGroupName,
+      itemSubGroupName: subGroupName,
+      codeValue: subGroupName
+    } : null;
+
+    const selectedWorkItemOption = (itemData?.workItem?.id || itemData?.workItemId) ? {
+      id: itemData?.workItem?.id || itemData?.workItemId,
+      nameCode: itemData?.workItem?.nameCode || itemData?.workItemName || ''
+    } : null;
+
     const group = this.fb.group({
       id: [itemData?.id || null],
       isEditing: [isEditing],
-      workGroupId: [itemData?.workGroupId || itemData?.workGroup?.id || null, Validators.required],
+      itemSubGroupId: [subGroupId, Validators.required],
+      workGroupId: [subGroupId, Validators.required],
       workItemId: [itemData?.workItemId || itemData?.workItem?.id || null, Validators.required],
       everyRunKm: [itemData?.everyRunKm ?? 0, [Validators.min(0)]],
       periodDays: [itemData?.periodDays ?? 0, [Validators.min(0)]],
       mandatory: [itemData?.mandatory !== undefined ? itemData.mandatory : true],
-      workGroupName: [itemData?.workGroup?.itemWorkSubGroup?.codeValue || itemData?.workGroupCodeValue || ''],
+      itemSubGroupName: [subGroupName],
+      workGroupName: [subGroupName],
       workItemName: [itemData?.workItem?.nameCode || itemData?.workItemName || ''],
-      _selectedWorkGroupOption: [
-        (itemData?.workGroup?.id || itemData?.workGroupId) ? {
-          id: itemData?.workGroup?.id || itemData?.workGroupId,
-          codeValue: itemData?.workGroup?.itemWorkSubGroup?.codeValue || itemData?.workGroupCodeValue || ''
-        } : null
-      ],
-      _selectedWorkItemOption: [
-        (itemData?.workItem?.id || itemData?.workItemId) ? {
-          id: itemData?.workItem?.id || itemData?.workItemId,
-          nameCode: itemData?.workItem?.nameCode || itemData?.workItemName || ''
-        } : null
-      ]
+      _selectedItemSubGroupOption: [selectedSubGroupOption],
+      _selectedWorkGroupOption: [selectedSubGroupOption],
+      _selectedWorkItemOption: [selectedWorkItemOption]
     }, { validators: [this.kmOrDaysExclusiveValidator] });
 
     if (this.viewOnly) {
@@ -254,10 +315,8 @@ export class PreventiveScheduleFormComponent implements OnInit, AfterViewInit, O
   }
 
   addDetailRow(itemData: any = null, isEditing: boolean = true): void {
-    // We only want to prevent adding NEW blank rows manually in view mode.
-    // If itemData is provided, we are likely patching form values from API, which should be allowed.
     if (this.viewOnly && !itemData) return;
-    
+
     const rowGroup = this.createDetailRowGroup(itemData, isEditing);
     this.detailsArray.push(rowGroup);
     this.refreshTableData();
@@ -304,7 +363,11 @@ export class PreventiveScheduleFormComponent implements OnInit, AfterViewInit, O
     };
   }
 
-  getRowWorkItemPayload(workGroupId: string | null): any {
+  getRowWorkItemPayload(itemSubGroupId: any): any {
+    const id = (typeof itemSubGroupId === 'object' && itemSubGroupId !== null)
+      ? itemSubGroupId.id
+      : itemSubGroupId;
+
     return {
       page: 1,
       limit: 100,
@@ -314,23 +377,28 @@ export class PreventiveScheduleFormComponent implements OnInit, AfterViewInit, O
         id: true,
         nameCode: true,
         itemId: true,
+        itemSubGroupId: true,
         workSubGroupId: true,
-        workSubGroup: true,
         item: true
       },
-      filters: workGroupId ? { workSubGroupId: workGroupId } : {}
+      filters: {
+        ...(id ? { itemSubGroupId: id } : {})
+      }
     };
   }
 
-  workGroupResponseTransform = (res: any) => {
+  itemSubGroupResponseTransform = (res: any) => {
     const data = res?.data?.data || res?.data || res || [];
     if (Array.isArray(data)) {
       data.forEach((item: any) => {
-        item.codeValue = item.itemWorkSubGroup?.codeValue || item.codeValue || '';
+        item.nameCode = item.nameCode || item.itemSubGroupName || item.itemWorkSubGroup?.codeValue || item.codeValue || '';
+        item.codeValue = item.nameCode;
       });
     }
     return data;
   };
+
+  workGroupResponseTransform = this.itemSubGroupResponseTransform;
 
   onMakeChange(option: any): void {
     this.selectedMakeOption = option;
@@ -350,17 +418,25 @@ export class PreventiveScheduleFormComponent implements OnInit, AfterViewInit, O
     this.cdr.markForCheck();
   }
 
-  onRowWorkGroupSelect(option: any, row: FormGroup): void {
-    const codeVal = option?.codeValue || '';
+  onRowItemSubGroupSelect(option: any, row: FormGroup): void {
+    const nameCode = option?.nameCode || option?.itemSubGroupName || option?.codeValue || '';
+    const id = option ? option.id : null;
     row.patchValue({
-      workGroupId: option ? option.id : null,
-      workGroupName: codeVal,
+      itemSubGroupId: id,
+      workGroupId: id,
+      itemSubGroupName: nameCode,
+      workGroupName: nameCode,
       workItemId: null,
       workItemName: '',
-      _selectedWorkGroupOption: option ? { id: option.id, codeValue: codeVal } : null,
+      _selectedItemSubGroupOption: option ? { id, nameCode, itemSubGroupName: nameCode, codeValue: nameCode } : null,
+      _selectedWorkGroupOption: option ? { id, nameCode, itemSubGroupName: nameCode, codeValue: nameCode } : null,
       _selectedWorkItemOption: null
     });
     this.cdr.markForCheck();
+  }
+
+  onRowWorkGroupSelect(option: any, row: FormGroup): void {
+    this.onRowItemSubGroupSelect(option, row);
   }
 
   onRowWorkItemSelect(option: any, row: FormGroup, index: number): void {
@@ -489,7 +565,7 @@ export class PreventiveScheduleFormComponent implements OnInit, AfterViewInit, O
       modelId: formVal.modelId,
       details: formVal.details.map((d: any) => ({
         ...(d.id ? { id: d.id } : {}),
-        workGroupId: d.workGroupId,
+        workGroupId: d.itemSubGroupId || d.workGroupId,
         workItemId: d.workItemId,
         everyRunKm: d.everyRunKm ? Number(d.everyRunKm) : 0,
         periodDays: d.periodDays ? Number(d.periodDays) : 0,

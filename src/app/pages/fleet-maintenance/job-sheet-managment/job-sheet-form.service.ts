@@ -659,25 +659,24 @@ export class JobSheetFormService {
   }
 
   getMechanicWorkGroups(): Observable<any> {
-    return this.apiClient.post<any>('itemWorkSubGroup/search-itemWorkSubGroup', {
+    return this.apiClient.post<any>(ITEM_SUB_GROUP_ENDPOINTS.GET_ALL, {
       page: 0,
-      limit: 25,
+      limit: 50,
+      sortBy: 'createdAt',
+      sortOrder: 'asc',
       select: {
         id: true,
-        itemWorkGroupMasterId: true,
-        itemWorkSubGroup: {
+        itemSubGroupName: true,
+        nameCode: true,
+        itemGroup: {
           select: {
-            id: true,
-            codeType: true,
-            codeValue: true
+            itemGroupName: true
           }
         }
       },
       filters: {
-        itemWorkGroupMaster: {
-          itemWorkGroup: {
-            codeValue: "Fleet Maintenance"
-          }
+        itemGroup: {
+          itemGroupName: 'Fleet Maintenance'
         }
       }
     });
@@ -704,10 +703,14 @@ export class JobSheetFormService {
       sortOrder: 'asc',
       select: {
         id: true,
-        nameCode: true
+        nameCode: true,
+        itemId: true,
+        itemSubGroupId: true,
+        workSubGroupId: true,
+        item: true
       },
       filters: {
-        workSubGroupId: { equals: workGroupId },
+        ...(workGroupId ? { itemSubGroupId: workGroupId } : {}),
         goodsService: {
           codeValue: 'Services'
         }
