@@ -188,7 +188,9 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       align: 'right',
       getValue: (row: FreightGhuRow) => {
         if (row?.totalVolume == null) return '';
-        return row.volumeUom ? `${row.totalVolume} ${row.volumeUom}` : String(row.totalVolume);
+        const num = Number(row.totalVolume);
+        const formatted = isNaN(num) ? String(row.totalVolume) : num.toFixed(2);
+        return row.volumeUom ? `${formatted} ${row.volumeUom}` : formatted;
       }
     },
     {
@@ -201,7 +203,9 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       align: 'right',
       getValue: (row: FreightGhuRow) => {
         if (row?.totalWeight == null) return '';
-        return row.weightUom ? `${row.totalWeight} ${row.weightUom}` : String(row.totalWeight);
+        const num = Number(row.totalWeight);
+        const formatted = isNaN(num) ? String(row.totalWeight) : num.toFixed(2);
+        return row.weightUom ? `${formatted} ${row.weightUom}` : formatted;
       }
     },
     { key: 'nextLocationName', header: 'Next Location', sortable: true, filterable: true, minWidth: '130px' },
@@ -225,7 +229,9 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       align: 'right',
       getValue: (row: FreightGhuRow) => {
         if (row?.totalVolume == null) return '';
-        return row.volumeUom ? `${row.totalVolume} ${row.volumeUom}` : String(row.totalVolume);
+        const num = Number(row.totalVolume);
+        const formatted = isNaN(num) ? String(row.totalVolume) : num.toFixed(2);
+        return row.volumeUom ? `${formatted} ${row.volumeUom}` : formatted;
       }
     },
     {
@@ -238,7 +244,9 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       align: 'right',
       getValue: (row: FreightGhuRow) => {
         if (row?.totalWeight == null) return '';
-        return row.weightUom ? `${row.totalWeight} ${row.weightUom}` : String(row.totalWeight);
+        const num = Number(row.totalWeight);
+        const formatted = isNaN(num) ? String(row.totalWeight) : num.toFixed(2);
+        return row.weightUom ? `${formatted} ${row.weightUom}` : formatted;
       }
     },
     { key: 'nextLocationName', header: 'Next Location', sortable: true, filterable: true, minWidth: '130px' },
@@ -289,43 +297,56 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     return this.hasSearched && this.scannedItems.length > 0;
   }
 
+  private cnRootSummaryMap = new Map<string, { totalPackages: number; totalWeight: number; totalVolume: number }>();
+
   private calculateUniqueCnSummary(rows: FreightGhuRow[]): { totalPackages: number; totalWeight: number; totalVolume: number } {
     if (!rows || rows.length === 0) {
       return { totalPackages: 0, totalWeight: 0, totalVolume: 0 };
     }
 
-    const uniqueCns = new Map<string, { totalPackages: number; totalWeight: number; totalVolume: number }>();
-
-    for (const row of rows) {
-      const cnKey = (row.gcNumber || row.docNumber || row.gcId || row.id || '').toString().trim();
-      if (!cnKey) continue;
-
-      if (!uniqueCns.has(cnKey)) {
-        const totalPackages = row.gcTotalPackages !== undefined && row.gcTotalPackages !== null && row.gcTotalPackages > 0
-          ? Number(row.gcTotalPackages)
-          : Number(row.quantity || 1);
-        const totalWeight = row.gcTotalWeight !== undefined && row.gcTotalWeight !== null && row.gcTotalWeight > 0
-          ? Number(row.gcTotalWeight)
-          : Number(row.totalWeight || 0);
-        const totalVolume = row.gcTotalVolume !== undefined && row.gcTotalVolume !== null && row.gcTotalVolume > 0
-          ? Number(row.gcTotalVolume)
-          : Number(row.totalVolume || 0);
-
-        uniqueCns.set(cnKey, { totalPackages, totalWeight, totalVolume });
-      }
-    }
-
+    const seenCnKeys = new Set<string>();
     let totalPackages = 0;
     let totalWeight = 0;
     let totalVolume = 0;
 
-    for (const val of uniqueCns.values()) {
-      totalPackages += val.totalPackages;
-      totalWeight += val.totalWeight;
-      totalVolume += val.totalVolume;
+    for (const row of rows) {
+      const rawKey = (row.gcNumber || row.docNumber || row.gcId || '').toString().trim();
+      if (!rawKey) continue;
+      const lookupKey = rawKey.toLowerCase();
+      if (seenCnKeys.has(lookupKey)) continue;
+      seenCnKeys.add(lookupKey);
+
+      // Root level unique CN totalVolume and totalWeight from gcs array
+      const rootCn = this.cnRootSummaryMap.get(rawKey) ||
+                     this.cnRootSummaryMap.get(lookupKey) ||
+                     (row.gcId ? (this.cnRootSummaryMap.get(row.gcId) || this.cnRootSummaryMap.get(row.gcId.toLowerCase())) : null);
+
+      if (rootCn) {
+        totalPackages += rootCn.totalPackages;
+        totalWeight += rootCn.totalWeight;
+        totalVolume += rootCn.totalVolume;
+      } else {
+        const cnPkgs = (row.gcTotalPackages !== undefined && row.gcTotalPackages !== null && row.gcTotalPackages > 0)
+          ? Number(row.gcTotalPackages)
+          : Number(row.quantity || 1);
+        const cnWt = (row.gcTotalWeight !== undefined && row.gcTotalWeight !== null)
+          ? Number(row.gcTotalWeight)
+          : Number(row.totalWeight || 0);
+        const cnVol = (row.gcTotalVolume !== undefined && row.gcTotalVolume !== null)
+          ? Number(row.gcTotalVolume)
+          : Number(row.totalVolume || 0);
+
+        totalPackages += cnPkgs;
+        totalWeight += cnWt;
+        totalVolume += cnVol;
+      }
     }
 
-    return { totalPackages, totalWeight, totalVolume };
+    return {
+      totalPackages,
+      totalWeight: Number(totalWeight.toFixed(2)),
+      totalVolume: Number(totalVolume.toFixed(2))
+    };
   }
 
   get eligibleSummary(): { totalPackages: number; totalWeight: number; totalVolume: number } {
@@ -532,6 +553,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       this.fcOptions = [];
     }
 
+    this.cnRootSummaryMap.clear();
     this.hasSearched = false;
     this.eligibleItems = [];
     this.filteredEligibleItems = [];
@@ -1051,8 +1073,8 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
           packageNumber: serial,
           serialNo: serial,
           inputType: serial ? 'GHU' : 'CN',
-          weight: Number(i.totalWeight ?? 0),
-          volume: Number(i.totalVolume ?? 0),
+          weight: Number(Number(i.totalWeight ?? 0).toFixed(2)),
+          volume: Number(Number(i.totalVolume ?? 0).toFixed(2)),
           origin: branchId,
           destination: (i.nextLocationName && i.nextLocationName !== '-') ? i.nextLocationName : ''
         };
@@ -1119,6 +1141,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     const b = (branchId || '').toString();
 
     // Clear FC + previous results when branch changes to avoid mismatched deconsolidation.
+    this.cnRootSummaryMap.clear();
     this.fcOptions = [];
     this.deconsolidateForm.patchValue({ fcaNumber: '' }, { emitEvent: false });
     this.hasSearched = false;
@@ -1177,17 +1200,21 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       || selectedBranch?.branch?.branchName
       || '-';
 
+    this.cnRootSummaryMap.clear();
+
     const responseData = res?.data || res;
     let gcs: any[] = [];
     if (Array.isArray(responseData?.gcs)) {
       gcs = responseData.gcs;
+    } else if (Array.isArray(responseData?.data?.gcs)) {
+      gcs = responseData.data.gcs;
     } else if (Array.isArray(responseData?.data)) {
       gcs = responseData.data;
     } else if (Array.isArray(responseData)) {
       gcs = responseData;
     } else if (responseData && typeof responseData === 'object' && Array.isArray(responseData?.records)) {
       gcs = responseData.records;
-    } else if (responseData && typeof responseData === 'object' && (responseData?.gcId || responseData?.gcNumber || responseData?.details)) {
+    } else if (responseData && typeof responseData === 'object' && (responseData?.gcId || responseData?.gcNumber || responseData?.cnNumber || responseData?.details)) {
       gcs = [responseData];
     }
 
@@ -1202,26 +1229,43 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     const allRows: FreightGhuRow[] = [];
 
     gcs.forEach((gc: any) => {
-      const gcId = (gc?.gcId || gc?.id || '') as string;
-      const gcNumber = (gc?.gcNumber || gc?.docNumber || '') as string;
+      const gcId = (gc?.gcId || gc?.cnId || gc?.id || gc?._id || '') as string;
+      const gcNumber = (gc?.cnNumber || gc?.gcNumber || gc?.docNumber || gc?.cnNo || gc?.gcNo || gc?.docNo || gc?.number || '') as string;
       const nextLocationName =
         (gc?.nextLocationName || gc?.nextLocationCode || gc?.nextLocation?.nameCode || gc?.nextLocation?.name || gc?.destinationName || gc?.destination?.nameCode || '-') as string;
-      const details = Array.isArray(gc?.details) ? gc.details : [];
-      if (details.length === 0) return;
 
-      const gcTotalPackages = Number(gc?.totalPackages ?? gc?.packages ?? 0);
-      const gcTotalWeight = Number(gc?.totalWeight ?? gc?.weight ?? 0);
-      const gcTotalVolume = Number(gc?.totalVolume ?? gc?.volume ?? 0);
+      // Extract root level unique CN totalVolume and totalWeight from gcs array
+      const gcTotalPackages = Number(gc?.totalPackages ?? gc?.total_packages ?? gc?.packages ?? gc?.totalPackage ?? gc?.packageCount ?? gc?.quantity ?? 0);
+      const gcTotalWeight = Number(Number(gc?.totalWeight ?? gc?.total_weight ?? gc?.weight ?? gc?.totalWt ?? gc?.wt ?? gc?.grossWeight ?? gc?.actualWeight ?? 0).toFixed(2));
+      const gcTotalVolume = Number(Number(gc?.totalVolume ?? gc?.total_volume ?? gc?.volume ?? gc?.totalVol ?? gc?.vol ?? gc?.cft ?? 0).toFixed(2));
       const gcWeightUom = (gc?.weightUom || gc?.totalWeightUom || gc?.weightUnit || '').toString().trim();
       const gcVolumeUom = (gc?.volumeUom || gc?.totalVolumeUom || gc?.volumeUnit || '').toString().trim();
+
+      const rootEntry = {
+        totalPackages: gcTotalPackages,
+        totalWeight: gcTotalWeight,
+        totalVolume: gcTotalVolume
+      };
+
+      if (gcNumber) {
+        this.cnRootSummaryMap.set(gcNumber, rootEntry);
+        this.cnRootSummaryMap.set(gcNumber.toLowerCase(), rootEntry);
+      }
+      if (gcId) {
+        this.cnRootSummaryMap.set(gcId, rootEntry);
+        this.cnRootSummaryMap.set(gcId.toLowerCase(), rootEntry);
+      }
+
+      const details = Array.isArray(gc?.details) ? gc.details : [];
+      if (details.length === 0) return;
 
       details.forEach((d: any) => {
         const labelSerials = Array.isArray(d?.labelSerials) ? d.labelSerials : [];
 
         // At row level take from details array:
         const rowQuantity = Number(d?.quantity ?? 0);
-        const rowTotalWeight = Number(d?.totalWeight ?? d?.weight ?? 0);
-        const rowTotalVolume = Number(d?.totalVolume ?? d?.volume ?? 0);
+        const rowTotalWeight = Number(Number(d?.totalWeight ?? d?.weight ?? 0).toFixed(2));
+        const rowTotalVolume = Number(Number(d?.totalVolume ?? d?.volume ?? 0).toFixed(2));
         const ghuName = (d?.ghuName || '') as string;
 
         const rowDetailWeightUom = (
@@ -1345,17 +1389,31 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
         const itemVolumeUom = (item?.volumeUom || item?.totalVolumeUom || item?.volumeUnit || '').toString().trim();
         const depsCount = Number(item?.depsCount ?? 0);
 
+        const rootPackages = Number(item?.totalPackages ?? item?.quantity ?? 1);
+        const rootWeight = Number(Number(item?.gcTotalWeight ?? item?.totalWeight ?? item?.weight ?? 0).toFixed(2));
+        const rootVolume = Number(Number(item?.gcTotalVolume ?? item?.totalVolume ?? item?.volume ?? 0).toFixed(2));
+        const rootEntry = { totalPackages: rootPackages, totalWeight: rootWeight, totalVolume: rootVolume };
+        if (cnNumber) {
+          this.cnRootSummaryMap.set(cnNumber, rootEntry);
+          this.cnRootSummaryMap.set(cnNumber.toLowerCase(), rootEntry);
+        }
+        const gcId = (item?.gcId || item?.cnId || item?.id || '').toString();
+        if (gcId) {
+          this.cnRootSummaryMap.set(gcId, rootEntry);
+          this.cnRootSummaryMap.set(gcId.toLowerCase(), rootEntry);
+        }
+
         rows.push({
           id: (item?.id || `${cnNumber}-${ghuNumber}` || '').toString(),
           transactionId: (item?.id || '').toString(),
-          gcId: (item?.gcId || item?.cnId || item?.id || '').toString(),
+          gcId: gcId,
           docNumber: cnNumber,
           gcNumber: cnNumber,
           packageNumber: ghuNumber,
           branchName: originName || '-',
           nextLocationName: destinationName || '-',
-          totalWeight: Number(item?.totalWeight ?? item?.weight ?? 0),
-          totalVolume: Number(item?.totalVolume ?? item?.volume ?? 0),
+          totalWeight: Number(Number(item?.totalWeight ?? item?.weight ?? 0).toFixed(2)),
+          totalVolume: Number(Number(item?.totalVolume ?? item?.volume ?? 0).toFixed(2)),
           quantity: Number(item?.quantity ?? 1),
           ghuSrNo: ghuNumber || '-',
           ghuName: (item?.ghuName || '').toString(),
@@ -1366,28 +1424,43 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
           volumeUom: itemVolumeUom,
           depsCount,
           serialNo: ghuNumber,
-          gcTotalPackages: Number(item?.totalPackages ?? item?.quantity ?? 1),
-          gcTotalWeight: Number(item?.gcTotalWeight ?? item?.totalWeight ?? item?.weight ?? 0),
-          gcTotalVolume: Number(item?.gcTotalVolume ?? item?.totalVolume ?? item?.volume ?? 0)
+          gcTotalPackages: rootPackages,
+          gcTotalWeight: rootWeight,
+          gcTotalVolume: rootVolume
         });
         return;
       }
 
-      const docNumber = item?.docNumber || item?.gcNumber || item?.docNo || '';
+      const docNumber = (item?.cnNumber || item?.docNumber || item?.gcNumber || item?.docNo || item?.number || '').toString();
+      const gcId = (item?.gcId || item?.cnId || item?.id || item?._id || '').toString();
       const branchName = item?.branch?.nameCode || item?.bookingBranch?.nameCode || item?.branchName || '-';
       const nextLocationName = item?.nextLocation?.nameCode || item?.deliveryBranch?.nameCode || item?.nextLocationName || '-';
       const gcTotalPackages = Number(item?.totalPackages ?? item?.packages ?? 0);
-      const gcTotalWeight = Number(item?.totalWeight ?? item?.weight ?? 0);
-      const gcTotalVolume = Number(item?.totalVolume ?? item?.volume ?? 0);
+      const gcTotalWeight = Number(Number(item?.totalWeight ?? item?.weight ?? 0).toFixed(2));
+      const gcTotalVolume = Number(Number(item?.totalVolume ?? item?.volume ?? 0).toFixed(2));
       const itemWeightUom = (item?.weightUom || item?.totalWeightUom || item?.weightUnit || '').toString().trim();
       const itemVolumeUom = (item?.volumeUom || item?.totalVolumeUom || item?.volumeUnit || '').toString().trim();
+
+      const rootEntry = {
+        totalPackages: gcTotalPackages,
+        totalWeight: gcTotalWeight,
+        totalVolume: gcTotalVolume
+      };
+      if (docNumber) {
+        this.cnRootSummaryMap.set(docNumber, rootEntry);
+        this.cnRootSummaryMap.set(docNumber.toLowerCase(), rootEntry);
+      }
+      if (gcId) {
+        this.cnRootSummaryMap.set(gcId, rootEntry);
+        this.cnRootSummaryMap.set(gcId.toLowerCase(), rootEntry);
+      }
 
       const details = Array.isArray(item?.details) ? item.details : null;
       if (details && details.length > 0) {
         details.forEach((d: any) => {
           const rowQuantity = Number(d?.quantity ?? 0);
-          const rowTotalWeight = Number(d?.totalWeight ?? d?.weight ?? 0);
-          const rowTotalVolume = Number(d?.totalVolume ?? d?.volume ?? 0);
+          const rowTotalWeight = Number(Number(d?.totalWeight ?? d?.weight ?? 0).toFixed(2));
+          const rowTotalVolume = Number(Number(d?.totalVolume ?? d?.volume ?? 0).toFixed(2));
           const ghuName = (d?.ghuName || '') as string;
           const detailWeightUom = (d?.weightUom || d?.totalWeightUom || d?.weightUnit || d?.weightUOM || itemWeightUom).toString().trim();
           const detailVolumeUom = (d?.volumeUom || d?.totalVolumeUom || d?.volumeUnit || d?.volUom || d?.volumeUOM || itemVolumeUom).toString().trim();
@@ -1486,8 +1559,8 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
             packageNumber: tx?.packageNumber || item?.packageNumber || '',
             branchName: branchName || '-',
             nextLocationName: nextLocationName || '-',
-            totalWeight: Number(tx?.weight ?? item?.weight ?? 0),
-            totalVolume: Number(tx?.volume ?? item?.volume ?? 0),
+            totalWeight: Number(Number(tx?.weight ?? item?.weight ?? 0).toFixed(2)),
+            totalVolume: Number(Number(tx?.volume ?? item?.volume ?? 0).toFixed(2)),
             quantity: Number(tx?.quantity ?? item?.quantity ?? 0),
             ghuSrNo: tx?.packageNumber || item?.packageNumber || '',
             ghuName: tx?.ghuName || item?.ghuName || '',
@@ -1516,8 +1589,8 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
           packageNumber: item?.packageNumber || '',
           branchName: branchName || '-',
           nextLocationName: nextLocationName || '-',
-          totalWeight: Number(item?.weight ?? 0),
-          totalVolume: Number(item?.volume ?? 0),
+          totalWeight: Number(Number(item?.weight ?? 0).toFixed(2)),
+          totalVolume: Number(Number(item?.volume ?? 0).toFixed(2)),
           quantity: Number(item?.quantity ?? 0),
           ghuSrNo: item?.packageNumber || '',
           ghuName: item?.ghuName || '',
@@ -1588,6 +1661,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
 
         const scanText = (this.deconsolidateForm.get('scanInput')?.value || '').toString();
         this.filterEligible(scanText);
+        this.cdr.markForCheck();
       });
   }
 }
