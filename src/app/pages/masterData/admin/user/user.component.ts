@@ -155,7 +155,10 @@ export class UserComponent implements OnDestroy {
         company: { select: { nameCode: true } },
         postalCode: { select: { code: true } },
         state: { select: { nameCode: true } },
-        employee: { select: { id: true, employeeCode: true } },
+        employee: { select: { id: true, employeeCode: true, nameCode: true, fullName: true } },
+        vendor: { select: { id: true, nameCode: true } },
+        driver: { select: { id: true, nameCode: true, name: true } },
+        customer: { select: { id: true, nameCode: true } },
         city: { select: { name: true } },
         activeInactiveHistory: true,
         department: { select: { nameCode: true } },
@@ -166,6 +169,7 @@ export class UserComponent implements OnDestroy {
             companyId: true,
             company: {
               select: {
+                id: true,
                 name: true,
                 email: true,
                 legalName: true,
