@@ -49,6 +49,7 @@ import {
     VENDOR_ENDPOINTS,
     ITEM_WORK_GROUP,
     ITEM_WORK_SUB_GROUP,
+    ITEM_SUB_GROUP_ENDPOINTS,
     ITEM_SEARCH_ENDPOINTS
 } from '@/apiEndPoint';
 import { SESSION_KEYS, SessionContextService } from '@/core/session/session-context.service';
@@ -239,7 +240,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     readonly labourColumns: SortableFilterColumn[] = [
         { key: 'geoType', header: this.t('label.geoType', 'Geo Type'), minWidth: '9rem', getValue: (row) => this.getGeoTypeLabel(row.get?.('geoType')?.value ?? row?.geoType) || '—' },
         { key: 'GeoName', header: this.t('label.geoName', 'Geo Name'), minWidth: '11rem', getValue: (row) => (row.get?.('GeoName')?.value ?? row?.GeoName) || '—' },
-        { key: 'workSubGroupId', header: this.t('label.workGroup', 'Work Group'), minWidth: '11rem', getValue: (row) => this.getWorkGroupLabel(row.get?.('workSubGroupId')?.value ?? row?.workSubGroupId) || '—' },
+        { key: 'workSubGroupId', header: this.t('label.itemSubGroup', 'Item Sub Group'), minWidth: '11rem', getValue: (row) => this.getWorkGroupLabel(row.get?.('workSubGroupId')?.value ?? row?.workSubGroupId) || '—' },
         { key: 'workItemId', header: this.t('label.workItem', 'Work Item'), minWidth: '11rem', getValue: (row) => this.getWorkItemLabel(row.get?.('workItemId')?.value ?? row?.workItemId) || '—' },
         { key: 'rate', header: this.t('label.rate', 'Rate'), minWidth: '7rem', align: 'right', wrap: false, getValue: (row) => row.get?.('rate')?.value ?? row?.rate ?? '—' },
         { key: 'startDate', header: this.t('label.startDate', 'Start Date'), minWidth: '11.5rem', wrap: false, getValue: (row) => this.formatDisplayDate(row.get?.('startDate')?.value ?? row?.startDate) || '—' },
@@ -305,7 +306,13 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         if (!this._labourRowOpts.has(i)) {
             this._labourRowOpts.set(i, {
                 geoNameOptions: [],
-                workItemPayload: { sortBy: 'createdAt', sortOrder: 'desc', select: { id: true, nameCode: true, itemId: true, workSubGroupId: true } },
+                workItemPayload: {
+                    page: 1,
+                    limit: 100,
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc',
+                    select: { id: true, nameCode: true, itemId: true, itemSubGroupId: true, workSubGroupId: true, item: true }
+                },
                 geoEndpoint: '',
                 geoPayload: {}
             });
@@ -325,7 +332,15 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     getLabourRowWorkItemPayload(i: number): any {
-        return this._labourRowOpts.get(i)?.workItemPayload ?? { sortBy: 'createdAt', sortOrder: 'desc', select: { id: true, nameCode: true, itemId: true, workSubGroupId: true } };
+        return (
+            this._labourRowOpts.get(i)?.workItemPayload ?? {
+                page: 1,
+                limit: 100,
+                sortBy: 'nameCode',
+                sortOrder: 'asc',
+                select: { id: true, nameCode: true, itemId: true, itemSubGroupId: true, workSubGroupId: true, item: true }
+            }
+        );
     }
 
     /** Per-row dropdown option cache. Keyed by FormArray index.
@@ -751,11 +766,42 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         return this._workItemMap.get(String(id)) ?? String(id);
     }
 
+    readonly workGroupTransform = (res: any): any[] => {
+        const data = res?.data?.data || res?.data || res || [];
+        if (Array.isArray(data)) {
+            data.forEach((item: any) => {
+                item.nameCode =
+                    item.nameCode ||
+                    item.itemSubGroupName ||
+                    item.itemWorkSubGroup?.codeValue ||
+                    item.codeValue ||
+                    '';
+                item.codeValue = item.nameCode;
+            });
+        }
+        return data;
+    };
+
     readonly workGroupPayload = {
-        sortBy: 'itemWorkSubGroup.codeValue',
+        page: 0,
+        limit: 50,
+        sortBy: 'createdAt',
         sortOrder: 'asc',
-        select: { id: true, itemWorkSubGroup: { select: { id: true, codeValue: true } } },
-        filters: { itemWorkGroupMaster: { itemWorkGroup: { codeValue: 'Fleet Maintenance' } } }
+        select: {
+            id: true,
+            itemSubGroupName: true,
+            nameCode: true,
+            itemGroup: {
+                select: {
+                    itemGroupName: true
+                }
+            }
+        },
+        filters: {
+            itemGroup: {
+                itemGroupName: 'Fleet Maintenance'
+            }
+        }
     };
 
     liabilitiesInputForm: FormGroup;
@@ -951,7 +997,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     vehicleTypeEndpoints = VEHICLE_TYPE_ENDPOINTS;
     uomEndpoints = UOM_ENDPOINTS;
     itemWorkGroupEndpoints = ITEM_WORK_GROUP;
-    itemWorkSubGroupEndpoints = ITEM_WORK_SUB_GROUP;
+    itemWorkSubGroupEndpoints = ITEM_SUB_GROUP_ENDPOINTS;
+    itemSubGroupEndpoints = ITEM_SUB_GROUP_ENDPOINTS;
     itemSearchEndpoints = ITEM_SEARCH_ENDPOINTS;
 
     uomLazyPayload = {
@@ -1800,8 +1847,17 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
                 // Seed _workGroupMap and _workItemMap from API-included relations
                 // so that getWorkGroupLabel() / getWorkItemLabel() can resolve labels
                 // in read mode without requiring the user to manually select the dropdown.
-                if (lr.workSubGroupId && lr.workSubGroup?.itemWorkSubGroup?.codeValue) {
-                    this._workGroupMap.set(String(lr.workSubGroupId), lr.workSubGroup.itemWorkSubGroup.codeValue);
+                if (lr.workSubGroupId) {
+                    const label =
+                        lr.workSubGroup?.nameCode ||
+                        lr.workSubGroup?.itemSubGroupName ||
+                        lr.workSubGroup?.itemWorkSubGroup?.codeValue ||
+                        lr.itemSubGroup?.nameCode ||
+                        lr.itemSubGroup?.itemSubGroupName ||
+                        '';
+                    if (label) {
+                        this._workGroupMap.set(String(lr.workSubGroupId), label);
+                    }
                 }
                 if (lr.workItemId && lr.workItem?.nameCode) {
                     this._workItemMap.set(String(lr.workItemId), lr.workItem.nameCode);
@@ -2087,12 +2143,18 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         });
     }
 
-    workItemPayload: any = { sortBy: 'createdAt', sortOrder: 'desc', select: { id: true, nameCode: true, itemId: true, workSubGroupId: true } };
+    workItemPayload: any = {
+        page: 1,
+        limit: 100,
+        sortBy: 'nameCode',
+        sortOrder: 'asc',
+        select: { id: true, nameCode: true, itemId: true, itemSubGroupId: true, workSubGroupId: true, item: true }
+    };
 
     labourWorkGroupChangeListener() {
         this.labourRateInputForm.get('workSubGroupId')?.valueChanges.subscribe((workSubGroupId: string) => {
             if (workSubGroupId) {
-                this.workItemPayload = { ...this.workItemPayload, filters: { workSubGroupId: workSubGroupId } };
+                this.workItemPayload = { ...this.workItemPayload, filters: { itemSubGroupId: workSubGroupId } };
             } else {
                 const { filters, ...rest } = this.workItemPayload;
                 this.workItemPayload = rest;
@@ -2104,7 +2166,12 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
     onTopLabourWorkGroupChange(event: any) {
         const id = event?.id ?? event?.value;
-        const label = event?.itemWorkSubGroup?.codeValue ?? event?.label;
+        const label =
+            event?.nameCode ??
+            event?.itemSubGroupName ??
+            event?.itemWorkSubGroup?.codeValue ??
+            event?.codeValue ??
+            event?.label;
         if (id && label) {
             this._workGroupMap.set(String(id), String(label));
         }
@@ -3711,10 +3778,12 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         const workSubGroupId = row.get('workSubGroupId')?.value;
         if (workSubGroupId) {
             this._labourRowOpts.get(index)!.workItemPayload = {
-                sortBy: 'createdAt',
-                sortOrder: 'desc',
-                select: { id: true, nameCode: true, itemId: true, workSubGroupId: true },
-                filters: { workSubGroupId: workSubGroupId }
+                page: 1,
+                limit: 100,
+                sortBy: 'nameCode',
+                sortOrder: 'asc',
+                select: { id: true, nameCode: true, itemId: true, itemSubGroupId: true, workSubGroupId: true, item: true },
+                filters: { itemSubGroupId: workSubGroupId }
             };
         }
 
@@ -3811,23 +3880,32 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         this._ensureLabourRowOpts(index);
         const row = this.labourRates.at(index);
         const workGroupId = event?.id ?? event?.value ?? event;
-        const label = event?.itemWorkSubGroup?.codeValue ?? event?.label;
+        const label =
+            event?.nameCode ??
+            event?.itemSubGroupName ??
+            event?.itemWorkSubGroup?.codeValue ??
+            event?.codeValue ??
+            event?.label;
         if (workGroupId && label) {
             this._workGroupMap.set(String(workGroupId), String(label));
         }
 
         if (workGroupId) {
             this._labourRowOpts.get(index)!.workItemPayload = {
-                sortBy: 'createdAt',
-                sortOrder: 'desc',
-                select: { id: true, nameCode: true, itemId: true, workSubGroupId: true },
-                filters: { workSubGroupId: workGroupId }
+                page: 1,
+                limit: 100,
+                sortBy: 'nameCode',
+                sortOrder: 'asc',
+                select: { id: true, nameCode: true, itemId: true, itemSubGroupId: true, workSubGroupId: true, item: true },
+                filters: { itemSubGroupId: workGroupId }
             };
         } else {
             this._labourRowOpts.get(index)!.workItemPayload = {
-                sortBy: 'createdAt',
-                sortOrder: 'desc',
-                select: { id: true, nameCode: true, itemId: true, workSubGroupId: true }
+                page: 1,
+                limit: 100,
+                sortBy: 'nameCode',
+                sortOrder: 'asc',
+                select: { id: true, nameCode: true, itemId: true, itemSubGroupId: true, workSubGroupId: true, item: true }
             };
         }
         row.patchValue({ workItemId: null });

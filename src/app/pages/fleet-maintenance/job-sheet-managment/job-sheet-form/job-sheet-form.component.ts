@@ -449,7 +449,15 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       }
     }
 
-    const workGroupName = item?.workGroupName || item?.workGroup?.itemWorkSubGroup?.codeValue || item?.workGroup?.description || '';
+    const workGroupName =
+      item?.workGroupName ||
+      item?.workGroup?.nameCode ||
+      item?.workGroup?.itemSubGroupName ||
+      item?.workGroup?.itemWorkSubGroup?.codeValue ||
+      item?.itemSubGroup?.nameCode ||
+      item?.itemSubGroup?.itemSubGroupName ||
+      item?.workGroup?.description ||
+      '';
     const workItemName = item?.workItemName || item?.workItem?.nameCode || item?.workItem?.itemName || '';
 
     const workItemId = item?.workItemId;

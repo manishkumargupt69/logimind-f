@@ -12,6 +12,7 @@ export class SkillService {
   getSkillDetails(id: string): Observable<any> {
     const payload = {
       include: {
+        itemGroup: true,
         workGroup: {
           include: {
             itemWorkGroup: true
@@ -19,6 +20,7 @@ export class SkillService {
         },
         details: {
           include: {
+            itemSubGroup: true,
             workSubGroup: {
               include: {
                 itemWorkSubGroup: true

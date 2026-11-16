@@ -50,17 +50,28 @@ export class ExtJsStep2ComplaintsComponent implements OnInit, OnChanges, AfterVi
   cellTemplates: Record<string, TemplateRef<any>> = {};
 
   // ── Endpoints / Payloads ─────────────────────────────────────────────────
-  workGroupEndpoint = 'itemWorkSubGroup/search-itemWorkSubGroup';
+  workGroupEndpoint = 'itemSubGroup/search-itemSubGroup';
   workItemEndpoint  = 'item/search-item';
 
   workGroupPayload = {
-    page: 1, limit: 25,
+    page: 0,
+    limit: 50,
+    sortBy: 'createdAt',
+    sortOrder: 'asc',
     select: {
-      id: true, itemWorkGroupMasterId: true,
-      itemWorkSubGroup: { select: { id: true, codeType: true, codeValue: true } }
+      id: true,
+      itemSubGroupName: true,
+      nameCode: true,
+      itemGroup: {
+        select: {
+          itemGroupName: true
+        }
+      }
     },
     filters: {
-      itemWorkGroupMaster: { itemWorkGroup: { codeValue: 'Fleet Maintenance' } }
+      itemGroup: {
+        itemGroupName: 'Fleet Maintenance'
+      }
     }
   };
 
@@ -68,7 +79,7 @@ export class ExtJsStep2ComplaintsComponent implements OnInit, OnChanges, AfterVi
   readonly columns: SortableFilterColumn[] = [
     { key: 'lineNo',          header: '#',                                                          sortable: false, filterable: false, minWidth: '3rem',  align: 'center' },
     { key: 'complaint',       header: this.t('label.complaint', 'Complaint') + ' *',                minWidth: '16rem' },
-    { key: 'workGroupName',   header: this.t('label.workGroup', 'Work Group'),                      minWidth: '14rem' },
+    { key: 'workGroupName',   header: this.t('label.itemSubGroup', 'Item Sub Group'),               minWidth: '14rem' },
     { key: 'workItemName',    header: this.t('label.workItem', 'Work Item'),                        minWidth: '14rem' },
     { key: 'actionRemarks',   header: this.t('label.actionRemarks', 'Action / Remarks'),            minWidth: '14rem' },
     { key: 'moveToWorkList',  header: this.t('label.moveToWorkList', 'Move to Work List'),          minWidth: '8rem',  align: 'center', sortable: false, filterable: false },
@@ -76,9 +87,10 @@ export class ExtJsStep2ComplaintsComponent implements OnInit, OnChanges, AfterVi
 
   // ── Response Transforms ───────────────────────────────────────────────────
   workGroupResponseTransform = (res: any) =>
-    (res?.data?.data || []).map((item: any) => ({
-      label: item.itemWorkSubGroup?.codeValue || 'Unknown Group', value: item.id
-    }));
+    (res?.data?.data || []).map((item: any) => {
+      const label = item.nameCode || item.itemSubGroupName || item.itemWorkSubGroup?.codeValue || 'Unknown Group';
+      return { label, value: item.id, nameCode: label, codeValue: label };
+    });
 
   workItemResponseTransform = (res: any) =>
     (res?.data?.data || []).map((item: any) => {
@@ -90,9 +102,9 @@ export class ExtJsStep2ComplaintsComponent implements OnInit, OnChanges, AfterVi
   getRowWorkItemPayload(workGroupId: string | null): any {
     return {
       page: 1, limit: 100, sortBy: 'nameCode', sortOrder: 'asc',
-      select: { id: true, nameCode: true, itemName: true, itemCode: true },
+      select: { id: true, nameCode: true, itemName: true, itemCode: true, itemSubGroupId: true, workSubGroupId: true },
       filters: {
-        ...(workGroupId ? { workSubGroupId: { equals: workGroupId } } : {}),
+        ...(workGroupId ? { itemSubGroupId: workGroupId } : {}),
         goodsService: { codeValue: 'Services' }
       }
     };

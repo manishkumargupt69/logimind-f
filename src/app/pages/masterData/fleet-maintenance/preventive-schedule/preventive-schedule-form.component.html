@@ -92,28 +92,30 @@
     <span class="font-medium text-gray-600">{{ origIdx + 1 }}</span>
   </ng-template>
 
-  <!-- Work Group Column Template -->
-  <ng-template #workGroupCol let-row let-origIdx="origIdx">
-    <div *ngIf="row.get('isEditing')?.value; else viewWorkGroup" class="py-1">
+  <!-- Item Sub Group Column Template -->
+  <ng-template #itemSubGroupCol let-row let-origIdx="origIdx">
+    <div *ngIf="row.get('isEditing')?.value; else viewItemSubGroup" class="py-1">
       <app-lazy-dropdown
-        [endpoint]="workGroupEndpoint"
-        [payload]="workGroupPayload"
-        optionLabel="codeValue"
+        [endpoint]="itemSubGroupEndpoint"
+        [payload]="itemSubGroupPayload"
+        optionLabel="nameCode"
         optionValue="id"
-        labelField="itemWorkSubGroup.codeValue"
-        [placeholder]="t('placeholder.selectWorkGroup', 'Select Work Group')"
-        [responseTransform]="workGroupResponseTransform"
-        [selectedOptionData]="row.value._selectedWorkGroupOption"
+        labelField="nameCode"
+        [placeholder]="t('placeholder.itemSubGroup', 'Select Item Sub Group')"
+        [responseTransform]="itemSubGroupResponseTransform"
+        [selectedOptionData]="row.value._selectedItemSubGroupOption || row.value._selectedWorkGroupOption"
         [disabled]="viewOnly"
-        [formControl]="$any(row.get('workGroupId'))"
-        (optionSelect)="onRowWorkGroupSelect($event, row)">
+        [formControl]="$any(row.get('itemSubGroupId'))"
+        (optionSelect)="onRowItemSubGroupSelect($event, row)">
       </app-lazy-dropdown>
-      <small class="text-red-500 text-xs block mt-1" *ngIf="row.get('workGroupId')?.touched && row.get('workGroupId')?.invalid">
-        {{ t('errorMessages.thisFieldRequired', 'Work Group required') }}
+      <small class="text-red-500 text-xs block mt-1" *ngIf="row.get('itemSubGroupId')?.touched && row.get('itemSubGroupId')?.invalid">
+        {{ t('errorMessages.itemSubGroupRequired', 'Item Sub Group required') }}
       </small>
     </div>
-    <ng-template #viewWorkGroup>
-      <span class="text-gray-800 font-medium">{{ row.value.workGroupName || row.value._selectedWorkGroupOption?.codeValue || '-' }}</span>
+    <ng-template #viewItemSubGroup>
+      <span class="text-gray-800 font-medium">
+        {{ row.value.itemSubGroupName || row.value.workGroupName || row.value._selectedItemSubGroupOption?.nameCode || row.value._selectedWorkGroupOption?.nameCode || row.value._selectedWorkGroupOption?.codeValue || '-' }}
+      </span>
     </ng-template>
   </ng-template>
 
@@ -122,13 +124,13 @@
     <div *ngIf="row.get('isEditing')?.value; else viewWorkItem" class="py-1">
       <app-lazy-dropdown
         [endpoint]="workItemEndpoint"
-        [payload]="getRowWorkItemPayload(row.get('workGroupId')?.value)"
+        [payload]="getRowWorkItemPayload(row.get('itemSubGroupId')?.value || row.get('workGroupId')?.value)"
         optionLabel="nameCode"
         optionValue="id"
         labelField="nameCode"
         [placeholder]="t('placeholder.selectWorkItem', 'Select Work Item')"
         [selectedOptionData]="row.value._selectedWorkItemOption"
-        [disabled]="viewOnly || !row.get('workGroupId')?.value"
+        [disabled]="viewOnly || (!row.get('itemSubGroupId')?.value && !row.get('workGroupId')?.value)"
         [formControl]="$any(row.get('workItemId'))"
         (optionSelect)="onRowWorkItemSelect($event, row, origIdx)">
       </app-lazy-dropdown>
