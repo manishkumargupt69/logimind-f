@@ -958,7 +958,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
                         this.cdr.markForCheck();
                     }
                 },
-                error: () => {}
+                error: () => { }
             });
     }
 
@@ -1387,9 +1387,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
             this.uploadedFiles = newFiles;
         }
     }
-    onFilePreview(file: any) {}
-    onFileDownload(file: any) {}
-    onFileDelete(fileId: string) {}
+    onFilePreview(file: any) { }
+    onFileDownload(file: any) { }
+    onFileDelete(fileId: string) { }
 
     private _updateRateChartsSignal(): void {
         this.rateChartsData.set([...this.rateCharts.controls]);
@@ -1624,9 +1624,10 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
                         startDate: true,
                         endDate: true,
                         workSubGroup: {
-                            select: {
-                                id: true,
-                                itemWorkSubGroup: { select: { id: true, codeValue: true } }
+                            "select": {
+                                "id": true,
+                                "itemSubGroupName": true,
+                                "nameCode": true
                             }
                         },
                         workItem: { select: { id: true, nameCode: true } }
@@ -1910,16 +1911,16 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
             initialValue.liabilities.forEach((liab: any) => {
                 const clauseDetailsArr = Array.isArray(liab.clauseDetails)
                     ? liab.clauseDetails.map((cd: any) => ({
-                          id: cd.id || null,
-                          kpiFrom: cd.kpiFrom ?? null,
-                          kpiTo: cd.kpiTo ?? null,
-                          kpiUom: cd.kpiUom || null,
-                          kpiPerfFrom: cd.kpiPerfFrom ?? null,
-                          kpiPerfTo: cd.kpiPerfTo ?? null,
-                          chargeType: cd.chargeType || null,
-                          chargeValue: cd.chargeValue ?? null,
-                          chargeBasis: cd.chargeBasis || null
-                      }))
+                        id: cd.id || null,
+                        kpiFrom: cd.kpiFrom ?? null,
+                        kpiTo: cd.kpiTo ?? null,
+                        kpiUom: cd.kpiUom || null,
+                        kpiPerfFrom: cd.kpiPerfFrom ?? null,
+                        kpiPerfTo: cd.kpiPerfTo ?? null,
+                        chargeType: cd.chargeType || null,
+                        chargeValue: cd.chargeValue ?? null,
+                        chargeBasis: cd.chargeBasis || null
+                    }))
                     : [];
                 this.liabilities.push(
                     this.fb.group({
@@ -2784,7 +2785,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     loadCustomers(id?: string, forceLoadAll: boolean = false) {
         const customerId = id || this.selectedContract?.customerId;
-        
+
         if (!customerId && !forceLoadAll) {
             this.customers = [];
             return;
@@ -2948,15 +2949,15 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
                 let options: DropdownOption[] = (response?.data?.data || []).map((item: any) =>
                     type === 'areaName' || type.startsWith('areaName_')
                         ? {
-                              label: item?.nameCode || item?.name || 'Normal',
-                              value: item?.id || 'Normal',
-                              id: item?.id
-                          }
+                            label: item?.nameCode || item?.name || 'Normal',
+                            value: item?.id || 'Normal',
+                            id: item?.id
+                        }
                         : {
-                              label: item?.type?.codeValue || item?.type?.moduleName || item?.name || 'Normal',
-                              value: item?.typeId || item?.name || 'Normal',
-                              id: item?.id
-                          }
+                            label: item?.type?.codeValue || item?.type?.moduleName || item?.name || 'Normal',
+                            value: item?.typeId || item?.name || 'Normal',
+                            id: item?.id
+                        }
                 );
                 if (response?.data?.data?.length === 0 && !(type === 'areaName' || type.startsWith('areaName_'))) options = [{ label: 'Normal', value: 'Normal' }];
                 // if (type === 'fromDeliveryZone') {

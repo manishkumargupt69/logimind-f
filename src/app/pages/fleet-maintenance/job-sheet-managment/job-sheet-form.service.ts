@@ -155,14 +155,6 @@ export class JobSheetFormService {
                 "signedUrl": true
               }
             },
-            workGroup: {
-              select: {
-                id: true,
-                "itemWorkSubGroup": {
-                  "select": { "id": true, "codeValue": true }
-                }
-              }
-            },
             workItem: { "select": { "nameCode": true, id: true } }
           },
           orderBy: { lineNo: "asc" },
@@ -179,15 +171,8 @@ export class JobSheetFormService {
                 "signedUrl": true
               }
             },
-            workGroup: {
-              select: {
-                id: true,
-                "itemWorkSubGroup": {
-                  "select": { "id": true, "codeValue": true }
-                }
-              }
-            }
-            , workItem: { "select": { "nameCode": true, id: true } }, scheduleDetail: true
+            workItem: { "select": { "nameCode": true, id: true } },
+            scheduleDetail: true
           },
           orderBy: { lineNo: "asc" },
         },
@@ -445,7 +430,7 @@ export class JobSheetFormService {
 
   /**
    * Fetch preventive schedule records filtered by modelName.
-   * Returns the full details array including workItem and workGroup for display.
+   * Returns the full details array including workItem for display.
    */
   getPreventiveScheduleByModelId(modelName: string, kmRun: number = 0, calculatedDays: number | null = null): Observable<any> {
     const periodFilter = calculatedDays !== null
@@ -481,14 +466,6 @@ export class JobSheetFormService {
                 nameCode: true,
                 itemId: true,
                 uom: true
-              }
-            },
-            workGroup: {
-              select: {
-                id: true,
-                itemWorkSubGroup: {
-                  select: { id: true, codeValue: true }
-                }
               }
             }
           }
