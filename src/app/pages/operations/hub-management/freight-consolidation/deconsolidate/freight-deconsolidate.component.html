@@ -226,7 +226,7 @@
   <ng-template #scannedActionTpl let-row>
     <div class="flex items-center justify-center">
       <p-button icon="pi pi-exclamation-triangle"
-        [severity]="((row.depsCount || 0) > 0 || row.damaged) ? 'danger' : 'success'" size="small"
+        [severity]="(row.depsCount || 0) > 0 ? 'danger' : 'success'" size="small"
         styleClass="whitespace-nowrap h-6 px-1.5 py-0 text-xs inline-flex items-center gap-0.5 shrink-0"
         [label]="'(' + (row.depsCount ?? 0) + ')'" [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')"
         tooltipPosition="top" (click)="openDepsDialog(row, $event)">
@@ -241,8 +241,8 @@
 
   <ng-template #statusTpl let-row let-displayValue="displayValue">
     <span
-      [ngClass]="row.damaged || row.status === 'Damage' ? 'px-2 py-0.5 bg-red-50 text-red-700 text-xs font-semibold rounded' : (row.status === 'Scanned' ? 'px-2 py-0.5 bg-emerald-50 text-emerald-700 text-xs font-semibold rounded' : 'px-2 py-0.5 bg-gray-100 text-gray-700 text-xs rounded')">
-      {{ row.status || displayValue }}
+      [ngClass]="(row.depsCount || 0) > 0 ? 'px-2 py-0.5 bg-red-50 text-red-700 text-xs font-semibold rounded' : (row.status === 'Scanned' ? 'px-2 py-0.5 bg-emerald-50 text-emerald-700 text-xs font-semibold rounded' : 'px-2 py-0.5 bg-gray-100 text-gray-700 text-xs rounded')">
+      {{ (row.depsCount || 0) > 0 ? 'Damage' : (row.status || displayValue) }}
     </span>
   </ng-template>
 
@@ -404,6 +404,95 @@
       <img *ngIf="activeHistoryImage()" [src]="activeHistoryImage()!"
         class="max-w-full max-h-[60vh] object-contain rounded border" alt="DEPS Preview" />
     </div>
+  </p-dialog>
+
+  <!-- Short Items Warning Dialog -->
+  <p-dialog [visible]="showShortWarningDialog()" [modal]="true" [closable]="!isSaving" [draggable]="false"
+    [resizable]="false" position="center" [style]="{ width: '90vw', maxWidth: '850px' }"
+    [header]="t('dialogs.shortItemsWarning', 'Warning: Short Items Detected')"
+    (visibleChange)="showShortWarningDialog.set($event)" (onHide)="onCancelShortWarning()">
+
+    <div class="p-2 space-y-3">
+      <!-- Warning Alert Banner -->
+      <div class="flex items-start gap-3 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800">
+        <i class="pi pi-exclamation-triangle text-2xl text-amber-600 shrink-0 mt-0.5"></i>
+        <div class="flex-1 text-sm">
+          <p class="font-semibold text-amber-900 mb-1">
+            {{ t('dialogs.shortItemsNotice', 'These items are short and have not been scanned.') }}
+          </p>
+          <p class="text-amber-800">
+            {{ t('dialogs.shortItemsConfirmQuestion', 'Do you want to proceed with deconsolidation or cancel?') }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Short Items Summary Metrics -->
+      <div class="flex flex-wrap items-center justify-between gap-2 p-2 bg-gray-50 border rounded text-xs text-gray-700">
+        <span class="font-medium">
+          {{ t('label.unscannedGhuCount', 'Unscanned Items') }}:
+          <span class="font-bold text-red-600">{{ shortItemsList().length }}</span>
+        </span>
+        <span class="font-medium">
+          {{ t('label.totalPackages', 'Packages') }}:
+          <span class="font-bold">{{ shortTotalPackages }}</span>
+        </span>
+        <span class="font-medium">
+          {{ t('label.totalWeight', 'Weight') }}:
+          <span class="font-bold">{{ shortTotalWeight | number:'1.2-2' }} TON</span>
+        </span>
+        <span class="font-medium">
+          {{ t('label.totalVolume', 'Volume') }}:
+          <span class="font-bold">{{ shortTotalVolume | number:'1.2-2' }} CFT</span>
+        </span>
+      </div>
+
+      <!-- Short Items Table -->
+      <div class="border rounded overflow-hidden">
+        <p-table [value]="shortItemsList()" [scrollable]="true" scrollHeight="260px"
+          styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped">
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="w-12 text-center">#</th>
+              <th>{{ t('label.cnNumber', 'CN Number') }}</th>
+              <th>{{ t('label.ghuNumber', 'GHU Number') }}</th>
+              <th class="text-right">{{ t('label.qty', 'Qty') }}</th>
+              <th class="text-right">{{ t('label.weight', 'Weight') }}</th>
+              <th class="text-right">{{ t('label.volume', 'Volume') }}</th>
+              <th>{{ t('label.destination', 'Destination') }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row let-i="rowIndex">
+            <tr>
+              <td class="text-center text-xs text-gray-500">{{ i + 1 }}</td>
+              <td class="font-semibold text-blue-700 text-xs">{{ row.gcNumber || row.docNumber }}</td>
+              <td class="text-xs font-medium">{{ row.ghuSrNo || row.packageNumber || '-' }}</td>
+              <td class="text-right text-xs">{{ row.quantity || 1 }}</td>
+              <td class="text-right text-xs">{{ (row.totalWeight || 0) | number:'1.2-2' }} {{ row.weightUom || 'Kg' }}</td>
+              <td class="text-right text-xs">{{ (row.totalVolume || 0) | number:'1.2-2' }} {{ row.volumeUom || 'CFT' }}</td>
+              <td class="text-xs text-gray-600">{{ row.nextLocationName || '-' }}</td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="7" class="text-center p-3 text-xs text-gray-500">
+                {{ t('common.noShortItems', 'No short items found.') }}
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <div class="flex justify-end gap-2">
+        <p-button [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" styleClass="p-button-outlined p-button-secondary"
+          [disabled]="isSaving" (onClick)="onCancelShortWarning()">
+        </p-button>
+        <p-button [label]="t('buttons.proceed', 'Proceed')" icon="pi pi-check" styleClass="p-button-primary"
+          [loading]="isSaving" (onClick)="onConfirmProceedDeconsolidate()">
+        </p-button>
+      </div>
+    </ng-template>
   </p-dialog>
 
 </div>

@@ -226,7 +226,7 @@
   <ng-template #scannedActionTpl let-row>
     <div class="flex items-center justify-center">
       <p-button icon="pi pi-exclamation-triangle"
-        [severity]="((row.depsCount || 0) > 0 || row.damaged) ? 'danger' : 'success'" size="small"
+        [severity]="(row.depsCount || 0) > 0 ? 'danger' : 'success'" size="small"
         styleClass="whitespace-nowrap h-6 px-1.5 py-0 text-xs inline-flex items-center gap-0.5 shrink-0"
         [label]="'(' + (row.depsCount ?? 0) + ')'"
         [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" tooltipPosition="top"
@@ -242,8 +242,8 @@
 
   <ng-template #statusTpl let-row let-displayValue="displayValue">
     <span
-      [ngClass]="row.damaged || row.status === 'Damage' ? 'px-2 py-0.5 bg-red-50 text-red-700 text-xs font-semibold rounded' : (row.status === 'Scanned' ? 'px-2 py-0.5 bg-emerald-50 text-emerald-700 text-xs font-semibold rounded' : 'px-2 py-0.5 bg-gray-100 text-gray-700 text-xs rounded')">
-      {{ row.status || displayValue }}
+      [ngClass]="(row.depsCount || 0) > 0 ? 'px-2 py-0.5 bg-red-50 text-red-700 text-xs font-semibold rounded' : (row.status === 'Scanned' ? 'px-2 py-0.5 bg-emerald-50 text-emerald-700 text-xs font-semibold rounded' : 'px-2 py-0.5 bg-gray-100 text-gray-700 text-xs rounded')">
+      {{ (row.depsCount || 0) > 0 ? 'Damage' : (row.status || displayValue) }}
     </span>
   </ng-template>
 

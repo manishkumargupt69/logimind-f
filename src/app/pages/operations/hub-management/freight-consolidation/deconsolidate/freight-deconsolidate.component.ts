@@ -262,6 +262,10 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
   activeHistoryImage = signal<string | null>(null);
   isMarkingDamage = false;
 
+  // Short Items Warning Dialog State
+  showShortWarningDialog = signal<boolean>(false);
+  shortItemsList = signal<FreightGhuRow[]>([]);
+
   damageDialogData: DamageDialogData = {
     damageRemark: '',
     damageType: '',
@@ -282,7 +286,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
   };
 
   get canDeconsolidate(): boolean {
-    return this.hasSearched && this.scannedItems.length > 0 && this.eligibleItems.length === 0;
+    return this.hasSearched && this.scannedItems.length > 0;
   }
 
   private calculateUniqueCnSummary(rows: FreightGhuRow[]): { totalPackages: number; totalWeight: number; totalVolume: number } {
@@ -362,6 +366,22 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
 
   get scannedTotalVolume(): number {
     return this.deconsolidateTotalVolume;
+  }
+
+  get shortSummary(): { totalPackages: number; totalWeight: number; totalVolume: number } {
+    return this.calculateUniqueCnSummary(this.shortItemsList());
+  }
+
+  get shortTotalPackages(): number {
+    return this.shortSummary.totalPackages;
+  }
+
+  get shortTotalWeight(): number {
+    return this.shortSummary.totalWeight;
+  }
+
+  get shortTotalVolume(): number {
+    return this.shortSummary.totalVolume;
   }
 
   ngOnInit(): void {
@@ -522,6 +542,8 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     this.eligibleHeaderChecked = false;
     this.isScannedHeaderChecked = false;
     this.lastScannedGhu.set(null);
+    this.showShortWarningDialog.set(false);
+    this.shortItemsList.set([]);
   }
 
   onSearch(): void {
@@ -533,7 +555,9 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     if (!branchId || !fcId) {
       this.deconsolidateForm.get('branchId')?.markAsTouched();
       this.deconsolidateForm.get('fcaNumber')?.markAsTouched();
-      this.utilityService.showWarn('Location (Branch) and FC Number are mandatory to search.');
+      this.utilityService.showWarn(
+        this.t('errorMessages.branchAndFcMandatory', 'Location (Branch) and FC Number are mandatory to search.')
+      );
       return;
     }
 
@@ -542,6 +566,8 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     this.selectedScannedItem = null;
     this.eligibleHeaderChecked = false;
     this.isScannedHeaderChecked = false;
+    this.showShortWarningDialog.set(false);
+    this.shortItemsList.set([]);
 
     this.refreshFcaItems({ mode: 'search', clearScanInput: true });
   }
@@ -949,7 +975,9 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
 
     if (this.deconsolidateForm.invalid) {
       this.deconsolidateForm.markAllAsTouched();
-      this.utilityService.showWarn('Please fill mandatory filters.');
+      this.utilityService.showWarn(
+        this.t('errorMessages.fillMandatoryFilters', 'Please fill mandatory filters.')
+      );
       return;
     }
 
@@ -958,22 +986,56 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
 
     if (!this.canDeconsolidate) {
       if (!this.hasSearched) {
-        this.utilityService.showWarn('Please search with Location (Branch) and FC Number first.');
+        this.utilityService.showWarn(
+          this.t('errorMessages.searchFirst', 'Please search with Location (Branch) and FC Number first.')
+        );
         return;
       }
       if (!this.scannedItems.length) {
-        this.utilityService.showWarn('Please scan at least one GHU to deconsolidate.');
-        return;
-      }
-      if (this.eligibleItems.length > 0) {
-        this.utilityService.showWarn('Please scan all eligible GHUs before deconsolidate.');
+        this.utilityService.showWarn(
+          this.t('errorMessages.scanAtLeastOneGhu', 'Please scan at least one GHU to deconsolidate.')
+        );
         return;
       }
       return;
     }
 
     if (!branchId || !fcNumber) {
-      this.utilityService.showWarn('Location (Branch) and FC Number are mandatory to deconsolidate.');
+      this.utilityService.showWarn(
+        this.t('errorMessages.branchAndFcMandatory', 'Location (Branch) and FC Number are mandatory to deconsolidate.')
+      );
+      return;
+    }
+
+    // If there are unscanned items, show warning dialog with short items list
+    if (this.eligibleItems.length > 0) {
+      this.shortItemsList.set([...this.eligibleItems]);
+      this.showShortWarningDialog.set(true);
+      return;
+    }
+
+    this.executeDeconsolidate();
+  }
+
+  onConfirmProceedDeconsolidate(): void {
+    this.showShortWarningDialog.set(false);
+    this.executeDeconsolidate();
+  }
+
+  onCancelShortWarning(): void {
+    this.showShortWarningDialog.set(false);
+  }
+
+  private executeDeconsolidate(): void {
+    if (this.isSaving) return;
+
+    const branchId = (this.deconsolidateForm.get('branchId')?.value as string) || '';
+    const fcNumber = this.getSelectedFcNumber();
+
+    if (!branchId || !fcNumber) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.branchAndFcMandatory', 'Location (Branch) and FC Number are mandatory to deconsolidate.')
+      );
       return;
     }
 
@@ -1004,13 +1066,17 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
         finalize(() => (this.isSaving = false)),
         catchError((err: any) => {
           console.error('Deconsolidate save error:', err);
-          this.utilityService.showError(err?.error?.message || 'Failed to deconsolidate.');
+          this.utilityService.showError(
+            err?.error?.message || this.t('errorMessages.failedToDeconsolidate', 'Failed to deconsolidate.')
+          );
           return of(null);
         })
       )
       .subscribe((res: any) => {
         if (!res) return;
-        this.utilityService.showSuccess('Deconsolidated successfully.');
+        this.utilityService.showSuccess(
+          res?.message || this.t('info.deconsolidatedSuccessfully', 'Deconsolidated successfully.')
+        );
         this.onClearFilters();
       });
   }
@@ -1181,11 +1247,11 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
             const serialNumber = rawSerial || '-';
             // Scan true data will go in scanned from ghu label serial
             const isScanned = Boolean(ls?.scan);
-            const damaged = Boolean(ls?.damage ?? d?.damage ?? gc?.damage ?? false);
+            const depsCount = Number(ls?.depsCount ?? 0);
+            const damaged = Boolean(ls?.damage !== undefined ? ls.damage : (depsCount > 0));
             const isConsolidated = Boolean(ls?.isConsolidated ?? d?.isConsolidated ?? gc?.isConsolidated ?? false);
             const lsWeightUom = (ls?.weightUom || ls?.totalWeightUom || ls?.weightUnit || rowDetailWeightUom).toString().trim();
             const lsVolumeUom = (ls?.volumeUom || ls?.totalVolumeUom || ls?.volumeUnit || rowDetailVolumeUom).toString().trim();
-            const depsCount = Number(ls?.depsCount ?? d?.depsCount ?? gc?.depsCount ?? 0);
 
             allRows.push({
               id: (ls?.id || `${gcId || gcNumber}-${d?.id || d?.ghuid || ''}-${rawSerial || Math.random()}` || '') as string,
@@ -1331,11 +1397,11 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
               const rawSerial = (ls?.serialNo || ls?.packageNumber || '').toString().trim();
               const serialNumber = rawSerial || '-';
               const isScanned = Boolean(ls?.scan);
-              const damaged = Boolean(ls?.damage ?? d?.damage ?? item?.damage ?? false);
+              const depsCount = Number(ls?.depsCount ?? 0);
+              const damaged = Boolean(ls?.damage !== undefined ? ls.damage : (depsCount > 0));
               const isConsolidated = Boolean(ls?.isConsolidated ?? d?.isConsolidated ?? item?.isConsolidated ?? false);
               const lsWeightUom = (ls?.weightUom || ls?.totalWeightUom || ls?.weightUnit || detailWeightUom).toString().trim();
               const lsVolumeUom = (ls?.volumeUom || ls?.totalVolumeUom || ls?.volumeUnit || detailVolumeUom).toString().trim();
-              const depsCount = Number(ls?.depsCount ?? d?.depsCount ?? item?.depsCount ?? 0);
               rows.push({
                 id: (ls?.id || `${item?.gcId || item?.id || docNumber}-${d?.id || ''}-${rawSerial || Math.random()}` || '') as string,
                 transactionId: (ls?.id || d?.id || '') as string,

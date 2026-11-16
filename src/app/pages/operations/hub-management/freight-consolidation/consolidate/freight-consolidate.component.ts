@@ -1305,11 +1305,11 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
             const serialNumber = rawSerial || '-';
             // Scan true data will go in scanned from ghu label serial
             const isScanned = Boolean(ls?.scan);
-            const damaged = Boolean(ls?.damage ?? d?.damage ?? gc?.damage ?? false);
+            const depsCount = Number(ls?.depsCount ?? 0);
+            const damaged = Boolean(ls?.damage !== undefined ? ls.damage : (depsCount > 0));
             const isConsolidated = Boolean(ls?.isConsolidated ?? d?.isConsolidated ?? gc?.isConsolidated ?? false);
             const lsWeightUom = (ls?.weightUom || ls?.totalWeightUom || ls?.weightUnit || rowDetailWeightUom).toString().trim();
             const lsVolumeUom = (ls?.volumeUom || ls?.totalVolumeUom || ls?.volumeUnit || rowDetailVolumeUom).toString().trim();
-            const depsCount = Number(ls?.depsCount ?? d?.depsCount ?? gc?.depsCount ?? 0);
 
             allRows.push({
               id: (ls?.id || `${gcId || gcNumber}-${d?.id || d?.ghuid || ''}-${rawSerial || Math.random()}` || '') as string,
@@ -1414,11 +1414,11 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
               const rawSerial = (ls?.serialNo || ls?.packageNumber || '').toString().trim();
               const serialNumber = rawSerial || '-';
               const isScanned = Boolean(ls?.scan);
-              const damaged = Boolean(ls?.damage ?? d?.damage ?? item?.damage ?? false);
+              const depsCount = Number(ls?.depsCount ?? 0);
+              const damaged = Boolean(ls?.damage !== undefined ? ls.damage : (depsCount > 0));
               const isConsolidated = Boolean(ls?.isConsolidated ?? d?.isConsolidated ?? item?.isConsolidated ?? false);
               const lsWeightUom = (ls?.weightUom || ls?.totalWeightUom || ls?.weightUnit || detailWeightUom).toString().trim();
               const lsVolumeUom = (ls?.volumeUom || ls?.totalVolumeUom || ls?.volumeUnit || detailVolumeUom).toString().trim();
-              const depsCount = Number(ls?.depsCount ?? d?.depsCount ?? item?.depsCount ?? 0);
               rows.push({
                 id: (ls?.id || `${item?.gcId || item?.id || docNumber}-${d?.id || ''}-${rawSerial || Math.random()}` || '') as string,
                 transactionId: (ls?.id || d?.id || '') as string,
