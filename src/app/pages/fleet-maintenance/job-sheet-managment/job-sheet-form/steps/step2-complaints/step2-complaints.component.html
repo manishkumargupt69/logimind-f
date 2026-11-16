@@ -31,9 +31,9 @@
         formControlName="workGroupId"
         [endpoint]="workGroupEndpoint" [payload]="workGroupPayload"
         [responseTransform]="workGroupResponseTransform"
-        [placeholder]="t('placeholder.selectGroup', 'Select Group')"
-        [appendToBody]="true" [labelField]="'itemWorkSubGroup.codeValue'"
-        [selectedOptionData]="{ value: row.get('workGroupId')?.value, label: row.get('workGroupName')?.value }"
+        [placeholder]="t('placeholder.itemSubGroup', 'Select Item Sub Group')"
+        [appendToBody]="true" [labelField]="'label'"
+        [selectedOptionData]="{ value: row.get('workGroupId')?.value, label: row.get('workGroupName')?.value, nameCode: row.get('workGroupName')?.value, codeValue: row.get('workGroupName')?.value }"
         (optionSelect)="onRowWorkGroupChange($event, row)"
         [class.ng-invalid]="row.get('workGroupId')?.invalid && row.get('workGroupId')?.touched"
         [class.ng-dirty]="row.get('workGroupId')?.invalid && row.get('workGroupId')?.touched"></app-lazy-dropdown>

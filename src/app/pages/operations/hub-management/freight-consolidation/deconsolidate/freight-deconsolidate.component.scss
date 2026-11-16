@@ -38,6 +38,18 @@
 
 .hub-tables-card {
   margin-bottom: 0.4rem;
+
+  .font-bold,
+  .hub-list-section-header {
+    .p-button {
+      white-space: nowrap !important;
+      min-width: 95px !important;
+
+      .p-button-label {
+        white-space: nowrap !important;
+      }
+    }
+  }
 }
 
 .hub-footer-actions {

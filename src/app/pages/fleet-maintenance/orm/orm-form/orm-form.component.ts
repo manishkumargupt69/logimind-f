@@ -235,7 +235,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
     vehicle: VEHICLE_ENDPOINTS.GET_ALL,
     supervisor: USER_ENDPOINTS.GET_ALL,
     ormType: QUICK_CODE_ENDPOINTS.GET_ALL,
-    workGroup: ITEM_WORK_SUB_GROUP.GET_ALL,
+    workGroup: ITEM_SUB_GROUP_ENDPOINTS.GET_ALL,
     workItem: ITEM_ENDPOINTS.GET_ALL,
     nearestCity: CITY_ENDPOINTS.GET_ALL,
     ormNature: QUICK_CODE_ENDPOINTS.GET_ALL,
@@ -435,7 +435,21 @@ export class OrmFormComponent implements OnInit, OnChanges {
 
   // ─── Dynamic payloads (rebuilt when parent changes) ───────────────────────
   supervisorPayload: any = {};
-  workItemPayload: any = {};
+  workItemPayload: any = {
+    page: 1,
+    limit: 100,
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: {
+      id: true,
+      nameCode: true,
+      itemId: true,
+      itemSubGroupId: true,
+      workSubGroupId: true,
+      item: true,
+    },
+    filters: {},
+  };
 
   // ─── Response transforms ─────────────────────────────────────────────────
   readonly tripSheetTransform = (res: any): any[] => {
@@ -466,8 +480,13 @@ export class OrmFormComponent implements OnInit, OnChanges {
     const data = res?.data?.data || res?.data || res || [];
     if (Array.isArray(data)) {
       data.forEach((item: any) => {
-        item.codeValue =
-          item.itemWorkSubGroup?.codeValue || item.codeValue || '';
+        item.nameCode =
+          item.nameCode ||
+          item.itemSubGroupName ||
+          item.itemWorkSubGroup?.codeValue ||
+          item.codeValue ||
+          '';
+        item.codeValue = item.nameCode;
       });
     }
     return data;
@@ -864,17 +883,22 @@ export class OrmFormComponent implements OnInit, OnChanges {
   private rebuildWorkGroupPayload(): void {
     this.workGroupPayload = {
       page: 0,
-      limit: 25,
+      limit: 50,
+      sortBy: 'createdAt',
       sortOrder: 'asc',
-      sortBy: "itemWorkSubGroup.codeValue",
       select: {
         id: true,
-        itemWorkGroupMasterId: true,
-        itemWorkSubGroup: { select: { id: true, codeType: true, codeValue: true } },
+        itemSubGroupName: true,
+        nameCode: true,
+        itemGroup: {
+          select: {
+            itemGroupName: true,
+          },
+        },
       },
       filters: {
-        itemWorkGroupMaster: {
-          itemWorkGroup: { codeValue: this.itemGroupName },
+        itemGroup: {
+          itemGroupName: this.itemGroupName || 'Fleet Maintenance',
         },
       },
     };
@@ -977,14 +1001,28 @@ export class OrmFormComponent implements OnInit, OnChanges {
         ? { id: data.ormTypeId, codeValue: data.ormType.codeValue }
         : null;
     }
-    if (data.workGroupId || data.workGroup || data.jobGroup) {
-      const wgId = data.workGroup?.id || data.jobGroup?.id || data.workGroupId;
+    if (data.workGroupId || data.workGroup || data.jobGroup || data.itemSubGroup || data.itemSubGroupId) {
+      const wgId =
+        data.itemSubGroupId ||
+        data.itemSubGroup?.id ||
+        data.workGroup?.id ||
+        data.jobGroup?.id ||
+        data.workGroupId;
+      const subGroupName =
+        data.itemSubGroup?.nameCode ||
+        data.itemSubGroup?.itemSubGroupName ||
+        data.workGroup?.nameCode ||
+        data.workGroup?.itemSubGroupName ||
+        data.workGroup?.itemWorkSubGroup?.codeValue ||
+        data.jobGroup?.codeValue ||
+        '';
       this.workGroupSelectedData = {
         id: wgId,
-        codeValue: data.workGroup?.itemWorkSubGroup?.codeValue || data.jobGroup?.codeValue || '',
+        nameCode: subGroupName,
+        codeValue: subGroupName,
       };
       data.workGroupId = wgId; // ensure it's patched correctly later
-      // Build workItem payload based on workGroup
+      // Build workItem payload based on itemSubGroup
       this.rebuildWorkItemPayload(wgId);
     }
     if (data.workItemId || data.workItem) {
@@ -2179,22 +2217,35 @@ export class OrmFormComponent implements OnInit, OnChanges {
     this.cdr.markForCheck();
   }
 
-  // ─── WorkGroup → WorkItem dependency ─────────────────────────────────────
+  // ─── WorkGroup / ItemSubGroup → WorkItem dependency ─────────────────────────
   onWorkGroupSelect(option: any): void {
     this.form.patchValue({ workItemId: null });
     this.workItemSelectedData = null;
-    const workSubGroupId = option?.id ?? null;
-    this.rebuildWorkItemPayload(workSubGroupId);
+    const subGroupId = (typeof option === 'object' && option !== null) ? option.id : option;
+    this.rebuildWorkItemPayload(subGroupId);
   }
 
-  private rebuildWorkItemPayload(workSubGroupId: any): void {
+  private rebuildWorkItemPayload(subGroupId: any): void {
+    const id = (typeof subGroupId === 'object' && subGroupId !== null)
+      ? subGroupId.id
+      : subGroupId;
+
     this.workItemPayload = {
-      page: 0,
-      limit: 25,
-      sortBy: 'createdAt',
-      sortOrder: 'desc',
-      select: { id: true, nameCode: true, itemId: true, workSubGroupId: true },
-      ...(workSubGroupId ? { filters: { workSubGroupId } } : {}),
+      page: 1,
+      limit: 100,
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      select: {
+        id: true,
+        nameCode: true,
+        itemId: true,
+        itemSubGroupId: true,
+        workSubGroupId: true,
+        item: true,
+      },
+      filters: {
+        ...(id ? { itemSubGroupId: id } : {}),
+      },
     };
     this.cdr.markForCheck();
   }
@@ -2244,7 +2295,7 @@ export class OrmFormComponent implements OnInit, OnChanges {
       return this.t('errorMessages.ormPlaceRequired', 'ORM Location is required.');
     }
     if (this.form.get('workGroupId')?.invalid) {
-      return this.t('errorMessages.workGroupRequired', 'Work Group is required.');
+      return this.t('errorMessages.itemSubGroupRequired', 'Item Sub Group is required.');
     }
     if (this.form.get('ormNatureId')?.invalid) {
       return this.t('errorMessages.ormNatureRequired', 'ORM Nature is required.');
