@@ -17,7 +17,8 @@ export const NEW_DYNAMIC_MASTERS: string[] = ['country', 'language', 'systemLeve
   'quickCode', 'item', 'stationary', 'ai-document-type', 'item', 'vehicle-type',
   'account-head', 'account-group', 'account-sub-group', 'store', 'oda', 'fleetTraffic',
   'dailyFuelRate', 'tripAdvanceBudgetMatrix', 'application', 'problem-type', 'ledgerConfig',
-  'customerGroup', 'happay-master', 'slaMaster', 'carrier'
+  'customerGroup', 'happay-master', 'slaMaster', 'carrier', 'autoMailConfig', 'material',
+  'roleBasedDataSecurity'
 ];
 
 @Component({
@@ -462,7 +463,7 @@ export class MasterFormComponent implements OnInit {
       'transaction': '/master/config/master-configs',
       'mapping': '/masterData/fleet/vehicle-mapping',
       'driverCounselling': '/masterData/fleet/driverCounselling',
-      'autoMailConfig': '/master/config/auto-mail-config',
+      'autoMailConfig': '/master/config/master-configs',
       'skill': '/master/skill',
       'mechanic': '/masterData/fleet-maintenance/mechanic',
       'work-item-skill-mapping': '/masterData/fleet-maintenance/work-item-skill-mapping',

@@ -2678,7 +2678,7 @@ export class MasterFieldConfigService {
                   }
                 }
               },
-               {
+              {
                 name: 'invTracking',
                 label: 'label.invTracking',
                 colClass: 'col-span-2',
@@ -5225,1019 +5225,6 @@ export class MasterFieldConfigService {
           }
         ];
       }
-      case 'vendor': {
-        return [
-          {
-            group: 'group.basicInformation',
-            fields: [
-              {
-                name: 'autoCodeGenerated',
-                label: 'label.autoCodeGenerated',
-                colClass: 'col-span-2',
-                defaultValue: true,
-                config: {
-                  type: 'checkbox',
-                  editable: true,
-                  defaultValue: true
-                }
-              },
-              {
-                name: 'code',
-                label: 'label.code',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                  },
-                  errorMessages: {
-                    required: 'Code is required',
-                  }
-                },
-                transformType: 'allUppercase',
-                placeholder: 'e.g. CODE-101',
-                showWhen: { field: 'autoCodeGenerated', value: false }
-              },
-              {
-                name: 'name',
-                label: 'label.name',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                    pattern: '^[A-Za-z0-9\\s&.,-]+$'
-                  },
-                  errorMessages: {
-                    required: 'Vendor name is required',
-                    pattern: 'Name can contain letters, numbers and basic symbols'
-                  }
-                },
-                placeholder: 'e.g. XYZ Logistics',
-                transformType: 'firstLetterUpper'
-              },
-              {
-                name: 'vendorTypes',
-                label: 'label.vendorTypes',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'multi-select',
-                  mappingIdKey: 'typeId',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'Vendor type is required' }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'VendorType' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                },
-                placeholder: 'Select Vendor Type'
-              },
-              {
-                name: 'contactPerson',
-                label: 'label.contactPerson',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                    pattern: '^[A-Za-z\\s]+$'
-                  },
-                  errorMessages: {
-                    required: 'User name is required',
-                    pattern: 'Name can only contain letters and spaces'
-                  }
-                },
-                transformType: 'firstLetterUpper',
-                placeholder: 'Name'
-              },
-              {
-                name: 'mobile',
-                label: 'label.mobile',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'mobile',
-                  editable: true,
-                  countryControlName: 'countryId',
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Mobile number is required'
-                  }
-                },
-                placeholder: 'e.g. 9876543210',
-                specialCase: 'numbers-only'
-              },
-              {
-                name: 'email',
-                label: 'label.email',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'email',
-                  editable: true,
-                  validations: {
-                    required: true,
-                    email: true,
-
-                  },
-                  errorMessages: {
-                    required: 'Email address is required',
-                    email: 'Please enter a valid email address',
-                  }
-                },
-                placeholder: 'e.g. user@example.com'
-              },
-              {
-                name: 'accountId',
-                label: 'label.ledger',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: false
-                  },
-                  errorMessages: {
-                    required: 'Please select a ledger'
-                  }
-                },
-                placeholder: 'Select a ledger',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'accountMaster/search-account-master',
-                  payload: { page: 1, limit: 50, sortBy: 'accountLedgerName', sortOrder: 'asc' },
-                  optionLabel: 'accountLedgerName',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'paymentTermId',
-                label: 'label.paymentTerm',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                validations: {
-                  required: true
-                },
-                errorMessages: {
-                  required: 'Payment term is required'
-                },
-                placeholder: 'Select Payment Term',
-                options: {
-                  payload: {
-                    sortBy: 'name', sortOrder: 'asc'
-                  },
-                  type: 'dynamic',
-                  endpoint: 'paymentTerm/search-paymentTerm',
-                  optionLabel: 'name',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'associatedBranches',
-                label: 'label.associatedBranch',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'multi-select',
-                  mappingIdKey: 'branchId',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Associated branch is required'
-                  }
-                },
-                placeholder: 'Select associated branch',
-                options: {
-                  payload: {
-                    sortBy: 'nameCode', sortOrder: 'asc'
-                  },
-                  type: 'dynamic',
-                  endpoint: 'location/search-location',
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'teamPassword',
-                label: 'label.teamPassword',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'password',
-                  editable: true,
-                  validations: {
-                    required: false
-                  },
-                  errorMessages: {
-                    required: 'Team password is required'
-                  }
-                },
-                placeholder: 'Enter team password'
-              },
-              {
-                name: 'roleId',
-                label: 'label.role',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: { required: true },
-                  errorMessages: { required: 'Role is required' }
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'role/search-role',
-                  payload: { select: { nameCode: true, id: true }, sortBy: 'nameCode', sortOrder: 'asc' },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                },
-                placeholder: 'Select Role'
-              },
-            ]
-          },
-          {
-            group: 'group.addressInformation',
-            fields: [
-              {
-                name: 'address1',
-                label: 'label.address1',
-                colClass: 'col-span-6',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    required: true,
-                  },
-                  errorMessages: {
-                    required: 'Address 1 is required'
-                  }
-                },
-                placeholder: 'e.g. 12 Main St, Apt 4C'
-              },
-              {
-                name: 'address2',
-                label: 'label.address2',
-                colClass: 'col-span-6',
-                config: {
-                  type: 'text',
-                  editable: true,
-                },
-                placeholder: 'e.g. 12 Main St, Apt 4C'
-              },
-              {
-                name: 'countryId',
-                label: 'label.countryCode',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Please select a country'
-                  }
-                },
-                placeholder: 'Select a Country',
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'country/search-country',
-                  optionLabel: 'nameCode',
-                  optionValue: 'id',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc'
-                  }
-                }
-              },
-              {
-                name: 'stateId',
-                label: 'label.stateName',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Please select a state'
-                  }
-                },
-                placeholder: 'Select a state',
-                options: {
-                  type: 'dependent',
-                  endpoint: 'state/search-state',
-                  optionLabel: 'nameCode',
-                  optionValue: 'id',
-                  parentField: 'countryId',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc'
-                  }
-                }
-              },
-              {
-                name: 'cityId',
-                label: 'label.cityName',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Please select a city'
-                  }
-                },
-                placeholder: 'Select a city',
-                options: {
-                  type: 'dependent',
-                  endpoint: 'city/search-city',
-                  params: {},
-                  optionLabel: 'name',
-                  optionValue: 'id',
-                  parentField: 'stateId',
-                  payload: {
-                    sortBy: 'name',
-                    sortOrder: 'asc'
-                  }
-                }
-              },
-              {
-                name: 'postalCodeId',
-                label: 'label.postalCode',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Please select postal code'
-                  }
-                },
-                placeholder: 'Select postal Code',
-                options: {
-                  type: 'dependent',
-                  endpoint: 'postalCode/search-postalCode',
-                  searchPayloadKey: 'area.code',
-                  isSearchPayloadkeyArray: true,
-                  parentField: 'cityId',
-                  payload: {
-                    include: { area: { orderBy: { code: 'asc' } } },
-                    sortBy: "",
-
-                  },
-                  optionLabel: 'code',
-                  optionValue: 'id',
-                  responseTransform: (response: any) => {
-                    const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
-                    return areas.sort((a: { code: string }, b: { code: string }) =>
-                      a.code.localeCompare(b.code)
-                    );
-                  }
-                }
-              },
-            ]
-          },
-          {
-            group: 'group.details',
-            fields: [
-              {
-                name: 'panVerified',
-                label: 'label.panVerified',
-                colClass: 'col-span-2',
-                config: {
-                  type: 'checkbox',
-                  editable: true
-                }
-              },
-              {
-                name: 'panHolderName',
-                label: 'label.panHolderName',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true
-                },
-                placeholder: 'e.g. Ravi Kumar',
-                transformType: 'firstLetterUpper'
-              },
-              {
-                name: 'panNo',
-                label: 'label.panNo',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$',
-                    required: true
-                  },
-                  errorMessages: {
-                    pattern: 'Invalid PAN (e.g. ABCDE1234F)',
-                    required: 'PAN number is required'
-                  }
-                },
-                placeholder: 'e.g. ABCDE1234F',
-                transformType: 'allUppercase',
-                specialCase: 'alpha-numeric'
-              },
-              {
-                name: 'tanNo',
-                label: 'label.tanNo',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'text',
-                  editable: true,
-                  validations: {
-                    pattern: '^[A-Z]{4}[0-9]{5}[A-Z]{1}$',
-                    required: true
-                  },
-                  errorMessages: {
-                    pattern: 'Invalid TAN (e.g. ABCD12345E)',
-                    required: 'TAN number is required'
-                  }
-                },
-                placeholder: 'e.g. DELH12345F',
-                transformType: 'allUppercase',
-                specialCase: 'alpha-numeric'
-              },
-              {
-                name: 'aadharPanLinked',
-                label: 'label.aadharPanLinked',
-                colClass: 'col-span-2',
-                config: {
-                  type: 'checkbox',
-                  editable: true
-                }
-              },
-              // {
-              //   name: 'numberOfVehicles',
-              //   label: 'Number of Vehicles',
-              //   colClass: 'col-span-3',
-              //   config: {
-              //     type: 'number',
-              //     editable: true,
-              //     validations: {
-              //       pattern: '^[0-9]+$',
-              //       min: 0,
-              //     },
-              //     errorMessages: {
-              //       pattern: 'Enter a valid number',
-              //       min: 'Number of vehicles cannot be negative',
-              //     }
-              //   },
-              //   placeholder: 'e.g. 5'
-              // },
-              {
-                name: 'vendorRatingId',
-                label: 'label.vendorRating',
-                colClass: 'col-span-3',
-                config: {
-                  type: 'select',
-                  editable: true
-                },
-                options: {
-                  type: 'dynamic',
-                  endpoint: 'quick/search-generalCode',
-                  payload: { filters: { codeType: 'VendorRating' }, sortBy: 'codeValue', sortOrder: 'asc' },
-                  optionLabel: 'codeValue',
-                  optionValue: 'id'
-                },
-                placeholder: 'Select Vendor Rating'
-              },
-              {
-                name: 'tdsApplicable',
-                label: 'label.tdsApplicable',
-                colClass: 'col-span-2',
-                config: {
-                  type: 'checkbox',
-                  editable: true
-                }
-              },
-              {
-                name: 'bankDetails',
-                label: 'label.bankDetails',
-                colClass: 'col-span-22',
-                config: {
-                  type: 'tabular',
-                  editable: true,
-                  validations: {
-                    required: true
-                  },
-                  errorMessages: {
-                    required: 'Bank details are mandatory to fill'
-                  },
-                  tabular: {
-                    columns: [
-                      {
-                        name: 'bankNameId',
-                        label: 'label.bankName',
-                        type: 'select',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'Bank Name is required'
-                          }
-                        },
-                        placeholder: 'Select bank name',
-                        options: {
-                          type: 'dynamic',
-                          payload: {
-                            filters: { codeType: 'Bank' },
-                            sortBy: 'codeValue',
-                            sortOrder: 'asc'
-                          },
-                          endpoint: 'quick/search-generalCode',
-                          optionLabel: 'codeValue',
-                          optionValue: 'id'
-                        }
-                      },
-                      {
-                        name: 'ifscCode',
-                        label: 'label.ifscCode',
-                        type: 'text',
-                        validations: {
-                          required: true,
-                          pattern: '^[A-Z]{4}0[A-Z0-9]{6}$'
-                        },
-                        errorMessages: {
-                          required: 'IFSC code is required',
-                          pattern: 'Invalid IFSC Code (e.g. SBIN0001234)'
-                        },
-                        placeholder: 'e.g. SBIN0001234'
-                      },
-                      {
-                        name: 'accountNumber',
-                        label: 'label.accountNo',
-                        type: 'text',
-                        validations: {
-                          required: true,
-                          pattern: '^[0-9]{9,18}$'
-                        },
-                        errorMessages: {
-                          required: 'Account number is required',
-                          pattern: 'Account number must be 9–18 digits'
-                        },
-                        placeholder: 'Enter account number'
-                      },
-                      {
-                        name: 'branchName',
-                        label: 'label.branchName',
-                        type: 'text',
-                        validations: {
-                          required: true
-                        },
-                        errorMessages: {
-                          required: 'Branch name is required'
-                        },
-                        placeholder: 'Enter branch name'
-                      }
-                    ],
-                    allowAdd: true,
-                    allowEdit: true,
-                    allowDelete: true
-                  }
-                }
-              },
-              {
-                name: 'vendorBranches',
-                label: 'label.vendorBranches',
-                colClass: 'col-span-22',
-                config: {
-                  type: 'tabular',
-                  editable: true,
-                  tabular: {
-                    columns: [
-                      {
-                        name: 'branchName',
-                        label: 'label.branch',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        config: {
-                          editable: true,
-                          validations: {
-                            required: true
-                          }
-                        },
-                        placeholder: 'Select branch'
-                      },
-                      {
-                        name: 'contactPerson',
-                        label: 'label.contactPerson',
-                        type: 'text',
-                        placeholder: 'e.g. Ravi Kumar'
-                      },
-                      {
-                        name: 'email',
-                        label: 'label.email',
-                        type: 'email',
-                        validations: {
-                          required: true,
-                          pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
-
-                        },
-                        errorMessages: {
-                          required: 'Email is required',
-                          pattern: 'Invalid email format'
-                        },
-                        placeholder: 'e.g. ravikumar123@gmail.com'
-                      },
-                      {
-                        name: 'mobile',
-                        label: 'label.mobile',
-                        type: 'text',
-                        validations: {
-                          required: true,
-                          minlength: 10,
-                          maxlength: 10,
-                          pattern: '^[6-9]\\d{9}$'
-                        },
-                        errorMessages: {
-                          required: 'Mobile number is required',
-                          minlength: 'Phone number must be exactly 10 digits',
-                          maxlength: 'Phone number must be exactly 10 digits',
-                          pattern: 'Phone number must start with 6, 7, 8, or 9'
-                        },
-                        placeholder: 'eg-9988776655'
-                      },
-                      {
-                        name: 'stateId',
-                        label: 'label.stateName',
-                        colClass: 'col-span-3',
-                        type: 'select',
-                        config: {
-
-                          editable: true,
-                          validations: {
-                            required: true
-                          },
-                          errorMessages: {
-                            required: 'Please select a state'
-                          }
-                        },
-                        placeholder: 'Select a State',
-                        options: {
-                          type: 'dynamic',
-                          endpoint: 'state/search-state',
-                          optionLabel: 'nameCode',
-                          optionValue: 'id',
-                          payload: {
-                            sortBy: 'nameCode',
-                            sortOrder: 'asc'
-                          }
-                        }
-                      },
-                      {
-                        name: 'gstNo',
-                        label: 'label.gstNo',
-                        colClass: 'col-span-3',
-                        type: 'text',
-                        config: {
-                          editable: true,
-                          validations: {
-                            pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
-                          },
-                          errorMessages: {
-                            pattern: 'GST must be in format: 22AAAAA0000A1Z5'
-                          }
-                        },
-                        placeholder: 'e.g. 22AAAAA0000A1Z5',
-                        transformType: 'allUppercase',
-                        specialCase: 'alpha-numeric',
-                        syncConfig: {
-                          sourceFields: ['stateId', 'panNo'],
-                          prefixBuilder: 'gstPrefix'
-                        },
-                      },
-                      {
-                        name: 'gstVerified',
-                        label: 'label.gstVerified',
-                        colClass: 'col-span-2',
-                        type: 'checkbox',
-                        config: {
-                          editable: true
-                        }
-                      },
-                    ],
-                    allowAdd: true,
-                    allowEdit: true,
-                    allowDelete: true
-                  }
-                }
-              }
-            ]
-          }
-        ];
-      }
-      // Dont remove this code, it is commented for future use. It is used for consignor-consignee master field configuration.
-      // case 'consignor-consignee': {
-      //   return [
-      //     {
-      //       group: 'group.basicInformation',
-      //       fields: [
-      //         {
-      //           name: 'name',
-      //           label: 'label.name',
-      //           colClass: 'col-span-3',
-      //           config: {
-      //             type: 'text',
-      //             editable: true,
-      //             validations: {
-      //               required: true,
-      //               pattern: '^[A-Za-z\\s]+$'
-      //             },
-      //             errorMessages: {
-      //               required: 'Equipment name is required',
-      //               pattern: 'Name can only contain letters and spaces'
-      //             }
-      //           },
-      //           transformType: 'firstLetterUpper',
-      //           placeholder: 'Name'
-      //         },
-      //         {
-      //           name: 'customerId',
-      //           label: 'label.customerName',
-      //           colClass: 'col-span-3',
-      //           config: {
-      //             type: 'select',
-      //             editable: true,
-      //             validations: {
-      //               required: true
-      //             },
-      //             errorMessages: {
-      //               required: 'Please select a customer'
-      //             }
-      //           },
-      //           placeholder: 'Select a Customer',
-      //           options: {
-      //             type: 'dynamic',
-      //             endpoint: 'customer/search-customer',
-      //             payload: { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' },
-      //             optionLabel: 'nameCode',
-      //             optionValue: 'id'
-      //           }
-      //         },
-      //         {
-      //           name: 'locationName',
-      //           label: 'label.locationName',
-      //           colClass: 'col-span-3',
-      //           config: {
-      //             type: 'text',
-      //             editable: true,
-      //             validations: {
-      //               required: true,
-      //               pattern: '^[A-Za-z\\s]+$'
-      //             },
-      //             errorMessages: {
-      //               required: 'Location name is required',
-      //               pattern: 'Name can only contain letters and spaces'
-      //             }
-      //           },
-      //           transformType: 'firstLetterUpper',
-      //           placeholder: 'Name'
-      //         },
-      //         {
-      //           name: 'address',
-      //           label: 'label.address',
-      //           colClass: 'col-span-3',
-      //           config: {
-      //             type: 'text',
-      //             editable: true,
-      //           },
-      //           placeholder: 'e.g. 12 Main St, Apt 4C',
-      //           transformType: 'Capitalize'
-      //         },
-      //         {
-      //           name: 'stateId',
-      //           label: 'label.stateName',
-      //           colClass: 'col-span-3',
-      //           config: {
-      //             type: 'select',
-      //             editable: true,
-      //             validations: {
-      //               required: true
-      //             },
-      //             errorMessages: {
-      //               required: 'Please select a state'
-      //             }
-      //           },
-      //           placeholder: 'Select a State',
-      //           options: {
-      //             type: 'dynamic',
-      //             endpoint: 'state/search-state',
-      //             optionLabel: 'nameCode',
-      //             optionValue: 'id',
-      //             payload: {
-      //               sortBy: 'nameCode',
-      //               sortOrder: 'asc'
-      //             }
-      //           }
-      //         },
-      //         {
-      //           name: 'cityId',
-      //           label: 'label.cityName',
-      //           colClass: 'col-span-3',
-      //           config: {
-      //             type: 'select',
-      //             editable: true,
-      //             validations: {
-      //               required: true
-      //             },
-      //             errorMessages: {
-      //               required: 'Please select a city'
-      //             }
-      //           },
-      //           placeholder: 'Select a city',
-      //           options: {
-      //             type: 'dependent',
-      //             endpoint: 'city/search-city',
-      //             params: {},
-      //             optionLabel: 'name',
-      //             optionValue: 'id',
-      //             parentField: 'stateId',
-      //             payload: {
-      //               sortBy: 'name',
-      //               sortOrder: 'asc'
-      //             }
-      //           }
-      //         },
-      //         {
-      //           name: 'postalCodeId',
-      //           label: 'label.postalCode',
-      //           colClass: 'col-span-3',
-      //           config: {
-      //             type: 'select',
-      //             editable: true,
-      //             validations: {
-      //               required: true
-      //             },
-      //             errorMessages: {
-      //               required: 'Please select postal code'
-      //             }
-      //           },
-      //           placeholder: 'Select postal Code',
-      //           options: {
-      //             type: 'dependent',
-      //             endpoint: 'postalCode/search-postalCode',
-      //             searchPayloadKey: 'area.code',
-      //             isSearchPayloadkeyArray: true,
-      //             parentField: 'cityId',
-      //             payload: {
-      //               include: { area: { orderBy: { code: 'asc' } } },
-      //               sortBy: "",
-
-      //             },
-      //             optionLabel: 'code',
-      //             optionValue: 'id',
-      //             responseTransform: (response: any) => {
-      //               const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
-      //               return areas.sort((a: { code: string }, b: { code: string }) =>
-      //                 a.code.localeCompare(b.code)
-      //               );
-      //             }
-      //           }
-      //         },
-      //         {
-      //           name: 'Geofencing',
-      //           label: 'label.geofencing',
-      //           colClass: 'col-span-3',
-      //           config: {
-      //             type: 'select',
-      //             editable: true,
-      //             validations: {
-      //               required: true
-      //             },
-      //             errorMessages: {
-      //               required: 'Please select Geofencing'
-      //             }
-      //           },
-      //           options: [
-      //             { label: 'YES', value: 'YES' },
-      //             { label: 'NO', value: 'NO' },
-      //             { label: 'NOT_REQUIRED', value: 'NOT_REQUIRED' }
-      //           ],
-      //           placeholder: 'type'
-      //         },
-      //         {
-      //           name: 'latitude',
-      //           label: 'label.latitude',
-      //           colClass: 'col-span-3',
-      //           config: {
-      //             type: 'text',
-      //             editable: false
-      //           },
-      //           placeholder: 'Latitude',
-      //           readOnly: true,
-      //           specialCase: '.'
-      //         },
-      //         {
-      //           name: 'longitude',
-      //           label: 'label.longitude',
-      //           colClass: 'col-span-3',
-      //           config: {
-      //             type: 'text',
-      //             editable: false
-      //           },
-      //           placeholder: 'Longitude',
-      //           readOnly: true,
-      //           specialCase: '.'
-      //         },
-      //         {
-      //           name: 'googleLocation',
-      //           label: 'label.googleMapsLink',
-      //           colClass: 'col-span-3',
-      //           config: {
-      //             type: 'text',
-      //             editable: false
-      //           },
-      //           placeholder: 'Google Maps URL',
-      //           readOnly: true,
-      //         }
-      //       ]
-      //     },
-      //     {
-      //       group: 'group.contactPersonDetails',
-      //       fields: [
-      //         {
-      //           name: 'contactPerson',
-      //           label: 'label.name',
-      //           colClass: 'col-span-3',
-      //           config: {
-      //             type: 'text',
-      //             editable: true,
-      //             validations: {
-      //               required: true,
-      //               pattern: '^[A-Za-z\\s]+$'
-      //             },
-      //             errorMessages: {
-      //               required: 'Contact person name is required',
-      //               pattern: 'Name can only contain letters and spaces'
-      //             }
-      //           },
-      //           transformType: 'firstLetterUpper',
-      //           placeholder: 'Name'
-      //         },
-      //         {
-      //           name: 'phone',
-      //           label: 'label.phone',
-      //           colClass: 'col-span-3',
-      //           config: {
-      //             type: 'mobile',
-      //             countryControlName: 'countryId',
-      //             editable: true,
-      //             validations: {
-      //               required: true
-      //             },
-      //             errorMessages: {
-      //               required: 'Phone number is required'
-      //             }
-      //           },
-      //           specialCase: 'numbers-only',
-      //           placeholder: 'e.g. 9876543210',
-      //         },
-      //         {
-      //           name: 'email',
-      //           label: 'label.email',
-      //           colClass: 'col-span-3',
-      //           config: {
-      //             type: 'email',
-      //             editable: true,
-      //             validations: {
-      //               required: true,
-      //               email: true,
-      //               pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
-
-      //             },
-      //             errorMessages: {
-      //               required: 'Email address is required',
-      //               email: 'Please enter a valid email address',
-      //               pattern: 'Please enter a valid email address format'
-      //             }
-      //           },
-      //           placeholder: 'e.g. user@example.com',
-      //         }
-      //       ]
-      //     }
-      //   ]
-      // }
       case 'payment-terms': {
         return [
           {
@@ -14500,3 +13487,1017 @@ export class MasterFieldConfigService {
     }
   }
 }
+// Dont remove this code, it is commented for future use. It is used for consignor-consignee master field configuration.
+
+// case 'consignor-consignee': {
+//   return [
+//     {
+//       group: 'group.basicInformation',
+//       fields: [
+//         {
+//           name: 'name',
+//           label: 'label.name',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'text',
+//             editable: true,
+//             validations: {
+//               required: true,
+//               pattern: '^[A-Za-z\\s]+$'
+//             },
+//             errorMessages: {
+//               required: 'Equipment name is required',
+//               pattern: 'Name can only contain letters and spaces'
+//             }
+//           },
+//           transformType: 'firstLetterUpper',
+//           placeholder: 'Name'
+//         },
+//         {
+//           name: 'customerId',
+//           label: 'label.customerName',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'select',
+//             editable: true,
+//             validations: {
+//               required: true
+//             },
+//             errorMessages: {
+//               required: 'Please select a customer'
+//             }
+//           },
+//           placeholder: 'Select a Customer',
+//           options: {
+//             type: 'dynamic',
+//             endpoint: 'customer/search-customer',
+//             payload: { page: 1, limit: 50, sortBy: 'nameCode', sortOrder: 'asc' },
+//             optionLabel: 'nameCode',
+//             optionValue: 'id'
+//           }
+//         },
+//         {
+//           name: 'locationName',
+//           label: 'label.locationName',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'text',
+//             editable: true,
+//             validations: {
+//               required: true,
+//               pattern: '^[A-Za-z\\s]+$'
+//             },
+//             errorMessages: {
+//               required: 'Location name is required',
+//               pattern: 'Name can only contain letters and spaces'
+//             }
+//           },
+//           transformType: 'firstLetterUpper',
+//           placeholder: 'Name'
+//         },
+//         {
+//           name: 'address',
+//           label: 'label.address',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'text',
+//             editable: true,
+//           },
+//           placeholder: 'e.g. 12 Main St, Apt 4C',
+//           transformType: 'Capitalize'
+//         },
+//         {
+//           name: 'stateId',
+//           label: 'label.stateName',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'select',
+//             editable: true,
+//             validations: {
+//               required: true
+//             },
+//             errorMessages: {
+//               required: 'Please select a state'
+//             }
+//           },
+//           placeholder: 'Select a State',
+//           options: {
+//             type: 'dynamic',
+//             endpoint: 'state/search-state',
+//             optionLabel: 'nameCode',
+//             optionValue: 'id',
+//             payload: {
+//               sortBy: 'nameCode',
+//               sortOrder: 'asc'
+//             }
+//           }
+//         },
+//         {
+//           name: 'cityId',
+//           label: 'label.cityName',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'select',
+//             editable: true,
+//             validations: {
+//               required: true
+//             },
+//             errorMessages: {
+//               required: 'Please select a city'
+//             }
+//           },
+//           placeholder: 'Select a city',
+//           options: {
+//             type: 'dependent',
+//             endpoint: 'city/search-city',
+//             params: {},
+//             optionLabel: 'name',
+//             optionValue: 'id',
+//             parentField: 'stateId',
+//             payload: {
+//               sortBy: 'name',
+//               sortOrder: 'asc'
+//             }
+//           }
+//         },
+//         {
+//           name: 'postalCodeId',
+//           label: 'label.postalCode',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'select',
+//             editable: true,
+//             validations: {
+//               required: true
+//             },
+//             errorMessages: {
+//               required: 'Please select postal code'
+//             }
+//           },
+//           placeholder: 'Select postal Code',
+//           options: {
+//             type: 'dependent',
+//             endpoint: 'postalCode/search-postalCode',
+//             searchPayloadKey: 'area.code',
+//             isSearchPayloadkeyArray: true,
+//             parentField: 'cityId',
+//             payload: {
+//               include: { area: { orderBy: { code: 'asc' } } },
+//               sortBy: "",
+
+//             },
+//             optionLabel: 'code',
+//             optionValue: 'id',
+//             responseTransform: (response: any) => {
+//               const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+//               return areas.sort((a: { code: string }, b: { code: string }) =>
+//                 a.code.localeCompare(b.code)
+//               );
+//             }
+//           }
+//         },
+//         {
+//           name: 'Geofencing',
+//           label: 'label.geofencing',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'select',
+//             editable: true,
+//             validations: {
+//               required: true
+//             },
+//             errorMessages: {
+//               required: 'Please select Geofencing'
+//             }
+//           },
+//           options: [
+//             { label: 'YES', value: 'YES' },
+//             { label: 'NO', value: 'NO' },
+//             { label: 'NOT_REQUIRED', value: 'NOT_REQUIRED' }
+//           ],
+//           placeholder: 'type'
+//         },
+//         {
+//           name: 'latitude',
+//           label: 'label.latitude',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'text',
+//             editable: false
+//           },
+//           placeholder: 'Latitude',
+//           readOnly: true,
+//           specialCase: '.'
+//         },
+//         {
+//           name: 'longitude',
+//           label: 'label.longitude',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'text',
+//             editable: false
+//           },
+//           placeholder: 'Longitude',
+//           readOnly: true,
+//           specialCase: '.'
+//         },
+//         {
+//           name: 'googleLocation',
+//           label: 'label.googleMapsLink',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'text',
+//             editable: false
+//           },
+//           placeholder: 'Google Maps URL',
+//           readOnly: true,
+//         }
+//       ]
+//     },
+//     {
+//       group: 'group.contactPersonDetails',
+//       fields: [
+//         {
+//           name: 'contactPerson',
+//           label: 'label.name',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'text',
+//             editable: true,
+//             validations: {
+//               required: true,
+//               pattern: '^[A-Za-z\\s]+$'
+//             },
+//             errorMessages: {
+//               required: 'Contact person name is required',
+//               pattern: 'Name can only contain letters and spaces'
+//             }
+//           },
+//           transformType: 'firstLetterUpper',
+//           placeholder: 'Name'
+//         },
+//         {
+//           name: 'phone',
+//           label: 'label.phone',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'mobile',
+//             countryControlName: 'countryId',
+//             editable: true,
+//             validations: {
+//               required: true
+//             },
+//             errorMessages: {
+//               required: 'Phone number is required'
+//             }
+//           },
+//           specialCase: 'numbers-only',
+//           placeholder: 'e.g. 9876543210',
+//         },
+//         {
+//           name: 'email',
+//           label: 'label.email',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'email',
+//             editable: true,
+//             validations: {
+//               required: true,
+//               email: true,
+//               pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
+//             },
+//             errorMessages: {
+//               required: 'Email address is required',
+//               email: 'Please enter a valid email address',
+//               pattern: 'Please enter a valid email address format'
+//             }
+//           },
+//           placeholder: 'e.g. user@example.com',
+//         }
+//       ]
+//     }
+//   ]
+// }
+// case 'vendor': {
+//   return [
+//     {
+//       group: 'group.basicInformation',
+//       fields: [
+//         {
+//           name: 'autoCodeGenerated',
+//           label: 'label.autoCodeGenerated',
+//           colClass: 'col-span-2',
+//           defaultValue: true,
+//           config: {
+//             type: 'checkbox',
+//             editable: true,
+//             defaultValue: true
+//           }
+//         },
+//         {
+//           name: 'code',
+//           label: 'label.code',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'text',
+//             editable: true,
+//             validations: {
+//               required: true,
+//             },
+//             errorMessages: {
+//               required: 'Code is required',
+//             }
+//           },
+//           transformType: 'allUppercase',
+//           placeholder: 'e.g. CODE-101',
+//           showWhen: { field: 'autoCodeGenerated', value: false }
+//         },
+//         {
+//           name: 'name',
+//           label: 'label.name',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'text',
+//             editable: true,
+//             validations: {
+//               required: true,
+//               pattern: '^[A-Za-z0-9\\s&.,-]+$'
+//             },
+//             errorMessages: {
+//               required: 'Vendor name is required',
+//               pattern: 'Name can contain letters, numbers and basic symbols'
+//             }
+//           },
+//           placeholder: 'e.g. XYZ Logistics',
+//           transformType: 'firstLetterUpper'
+//         },
+//         {
+//           name: 'vendorTypes',
+//           label: 'label.vendorTypes',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'multi-select',
+//             mappingIdKey: 'typeId',
+//             editable: true,
+//             validations: { required: true },
+//             errorMessages: { required: 'Vendor type is required' }
+//           },
+//           options: {
+//             type: 'dynamic',
+//             endpoint: 'quick/search-generalCode',
+//             payload: { filters: { codeType: 'VendorType' }, sortBy: 'codeValue', sortOrder: 'asc' },
+//             optionLabel: 'codeValue',
+//             optionValue: 'id'
+//           },
+//           placeholder: 'Select Vendor Type'
+//         },
+//         {
+//           name: 'contactPerson',
+//           label: 'label.contactPerson',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'text',
+//             editable: true,
+//             validations: {
+//               required: true,
+//               pattern: '^[A-Za-z\\s]+$'
+//             },
+//             errorMessages: {
+//               required: 'User name is required',
+//               pattern: 'Name can only contain letters and spaces'
+//             }
+//           },
+//           transformType: 'firstLetterUpper',
+//           placeholder: 'Name'
+//         },
+//         {
+//           name: 'mobile',
+//           label: 'label.mobile',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'mobile',
+//             editable: true,
+//             countryControlName: 'countryId',
+//             validations: {
+//               required: true
+//             },
+//             errorMessages: {
+//               required: 'Mobile number is required'
+//             }
+//           },
+//           placeholder: 'e.g. 9876543210',
+//           specialCase: 'numbers-only'
+//         },
+//         {
+//           name: 'email',
+//           label: 'label.email',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'email',
+//             editable: true,
+//             validations: {
+//               required: true,
+//               email: true,
+
+//             },
+//             errorMessages: {
+//               required: 'Email address is required',
+//               email: 'Please enter a valid email address',
+//             }
+//           },
+//           placeholder: 'e.g. user@example.com'
+//         },
+//         {
+//           name: 'accountId',
+//           label: 'label.ledger',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'select',
+//             editable: true,
+//             validations: {
+//               required: false
+//             },
+//             errorMessages: {
+//               required: 'Please select a ledger'
+//             }
+//           },
+//           placeholder: 'Select a ledger',
+//           options: {
+//             type: 'dynamic',
+//             endpoint: 'accountMaster/search-account-master',
+//             payload: { page: 1, limit: 50, sortBy: 'accountLedgerName', sortOrder: 'asc' },
+//             optionLabel: 'accountLedgerName',
+//             optionValue: 'id'
+//           }
+//         },
+//         {
+//           name: 'paymentTermId',
+//           label: 'label.paymentTerm',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'select',
+//             editable: true
+//           },
+//           validations: {
+//             required: true
+//           },
+//           errorMessages: {
+//             required: 'Payment term is required'
+//           },
+//           placeholder: 'Select Payment Term',
+//           options: {
+//             payload: {
+//               sortBy: 'name', sortOrder: 'asc'
+//             },
+//             type: 'dynamic',
+//             endpoint: 'paymentTerm/search-paymentTerm',
+//             optionLabel: 'name',
+//             optionValue: 'id'
+//           }
+//         },
+//         {
+//           name: 'associatedBranches',
+//           label: 'label.associatedBranch',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'multi-select',
+//             mappingIdKey: 'branchId',
+//             editable: true,
+//             validations: {
+//               required: true
+//             },
+//             errorMessages: {
+//               required: 'Associated branch is required'
+//             }
+//           },
+//           placeholder: 'Select associated branch',
+//           options: {
+//             payload: {
+//               sortBy: 'nameCode', sortOrder: 'asc'
+//             },
+//             type: 'dynamic',
+//             endpoint: 'location/search-location',
+//             optionLabel: 'nameCode',
+//             optionValue: 'id'
+//           }
+//         },
+//         {
+//           name: 'teamPassword',
+//           label: 'label.teamPassword',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'password',
+//             editable: true,
+//             validations: {
+//               required: false
+//             },
+//             errorMessages: {
+//               required: 'Team password is required'
+//             }
+//           },
+//           placeholder: 'Enter team password'
+//         },
+//         {
+//           name: 'roleId',
+//           label: 'label.role',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'select',
+//             editable: true,
+//             validations: { required: true },
+//             errorMessages: { required: 'Role is required' }
+//           },
+//           options: {
+//             type: 'dynamic',
+//             endpoint: 'role/search-role',
+//             payload: { select: { nameCode: true, id: true }, sortBy: 'nameCode', sortOrder: 'asc' },
+//             optionLabel: 'nameCode',
+//             optionValue: 'id'
+//           },
+//           placeholder: 'Select Role'
+//         },
+//       ]
+//     },
+//     {
+//       group: 'group.addressInformation',
+//       fields: [
+//         {
+//           name: 'address1',
+//           label: 'label.address1',
+//           colClass: 'col-span-6',
+//           config: {
+//             type: 'text',
+//             editable: true,
+//             validations: {
+//               required: true,
+//             },
+//             errorMessages: {
+//               required: 'Address 1 is required'
+//             }
+//           },
+//           placeholder: 'e.g. 12 Main St, Apt 4C'
+//         },
+//         {
+//           name: 'address2',
+//           label: 'label.address2',
+//           colClass: 'col-span-6',
+//           config: {
+//             type: 'text',
+//             editable: true,
+//           },
+//           placeholder: 'e.g. 12 Main St, Apt 4C'
+//         },
+//         {
+//           name: 'countryId',
+//           label: 'label.countryCode',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'select',
+//             editable: true,
+//             validations: {
+//               required: true
+//             },
+//             errorMessages: {
+//               required: 'Please select a country'
+//             }
+//           },
+//           placeholder: 'Select a Country',
+//           options: {
+//             type: 'dynamic',
+//             endpoint: 'country/search-country',
+//             optionLabel: 'nameCode',
+//             optionValue: 'id',
+//             payload: {
+//               sortBy: 'nameCode',
+//               sortOrder: 'asc'
+//             }
+//           }
+//         },
+//         {
+//           name: 'stateId',
+//           label: 'label.stateName',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'select',
+//             editable: true,
+//             validations: {
+//               required: true
+//             },
+//             errorMessages: {
+//               required: 'Please select a state'
+//             }
+//           },
+//           placeholder: 'Select a state',
+//           options: {
+//             type: 'dependent',
+//             endpoint: 'state/search-state',
+//             optionLabel: 'nameCode',
+//             optionValue: 'id',
+//             parentField: 'countryId',
+//             payload: {
+//               sortBy: 'nameCode',
+//               sortOrder: 'asc'
+//             }
+//           }
+//         },
+//         {
+//           name: 'cityId',
+//           label: 'label.cityName',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'select',
+//             editable: true,
+//             validations: {
+//               required: true
+//             },
+//             errorMessages: {
+//               required: 'Please select a city'
+//             }
+//           },
+//           placeholder: 'Select a city',
+//           options: {
+//             type: 'dependent',
+//             endpoint: 'city/search-city',
+//             params: {},
+//             optionLabel: 'name',
+//             optionValue: 'id',
+//             parentField: 'stateId',
+//             payload: {
+//               sortBy: 'name',
+//               sortOrder: 'asc'
+//             }
+//           }
+//         },
+//         {
+//           name: 'postalCodeId',
+//           label: 'label.postalCode',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'select',
+//             editable: true,
+//             validations: {
+//               required: true
+//             },
+//             errorMessages: {
+//               required: 'Please select postal code'
+//             }
+//           },
+//           placeholder: 'Select postal Code',
+//           options: {
+//             type: 'dependent',
+//             endpoint: 'postalCode/search-postalCode',
+//             searchPayloadKey: 'area.code',
+//             isSearchPayloadkeyArray: true,
+//             parentField: 'cityId',
+//             payload: {
+//               include: { area: { orderBy: { code: 'asc' } } },
+//               sortBy: "",
+
+//             },
+//             optionLabel: 'code',
+//             optionValue: 'id',
+//             responseTransform: (response: any) => {
+//               const areas = response.data?.data?.flatMap((postalCode: any) => postalCode?.area || []) || [];
+//               return areas.sort((a: { code: string }, b: { code: string }) =>
+//                 a.code.localeCompare(b.code)
+//               );
+//             }
+//           }
+//         },
+//       ]
+//     },
+//     {
+//       group: 'group.details',
+//       fields: [
+//         {
+//           name: 'panVerified',
+//           label: 'label.panVerified',
+//           colClass: 'col-span-2',
+//           config: {
+//             type: 'checkbox',
+//             editable: true
+//           }
+//         },
+//         {
+//           name: 'panHolderName',
+//           label: 'label.panHolderName',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'text',
+//             editable: true
+//           },
+//           placeholder: 'e.g. Ravi Kumar',
+//           transformType: 'firstLetterUpper'
+//         },
+//         {
+//           name: 'panNo',
+//           label: 'label.panNo',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'text',
+//             editable: true,
+//             validations: {
+//               pattern: '^[A-Z]{5}[0-9]{4}[A-Z]{1}$',
+//               required: true
+//             },
+//             errorMessages: {
+//               pattern: 'Invalid PAN (e.g. ABCDE1234F)',
+//               required: 'PAN number is required'
+//             }
+//           },
+//           placeholder: 'e.g. ABCDE1234F',
+//           transformType: 'allUppercase',
+//           specialCase: 'alpha-numeric'
+//         },
+//         {
+//           name: 'tanNo',
+//           label: 'label.tanNo',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'text',
+//             editable: true,
+//             validations: {
+//               pattern: '^[A-Z]{4}[0-9]{5}[A-Z]{1}$',
+//               required: true
+//             },
+//             errorMessages: {
+//               pattern: 'Invalid TAN (e.g. ABCD12345E)',
+//               required: 'TAN number is required'
+//             }
+//           },
+//           placeholder: 'e.g. DELH12345F',
+//           transformType: 'allUppercase',
+//           specialCase: 'alpha-numeric'
+//         },
+//         {
+//           name: 'aadharPanLinked',
+//           label: 'label.aadharPanLinked',
+//           colClass: 'col-span-2',
+//           config: {
+//             type: 'checkbox',
+//             editable: true
+//           }
+//         },
+//         // {
+//         //   name: 'numberOfVehicles',
+//         //   label: 'Number of Vehicles',
+//         //   colClass: 'col-span-3',
+//         //   config: {
+//         //     type: 'number',
+//         //     editable: true,
+//         //     validations: {
+//         //       pattern: '^[0-9]+$',
+//         //       min: 0,
+//         //     },
+//         //     errorMessages: {
+//         //       pattern: 'Enter a valid number',
+//         //       min: 'Number of vehicles cannot be negative',
+//         //     }
+//         //   },
+//         //   placeholder: 'e.g. 5'
+//         // },
+//         {
+//           name: 'vendorRatingId',
+//           label: 'label.vendorRating',
+//           colClass: 'col-span-3',
+//           config: {
+//             type: 'select',
+//             editable: true
+//           },
+//           options: {
+//             type: 'dynamic',
+//             endpoint: 'quick/search-generalCode',
+//             payload: { filters: { codeType: 'VendorRating' }, sortBy: 'codeValue', sortOrder: 'asc' },
+//             optionLabel: 'codeValue',
+//             optionValue: 'id'
+//           },
+//           placeholder: 'Select Vendor Rating'
+//         },
+//         {
+//           name: 'tdsApplicable',
+//           label: 'label.tdsApplicable',
+//           colClass: 'col-span-2',
+//           config: {
+//             type: 'checkbox',
+//             editable: true
+//           }
+//         },
+//         {
+//           name: 'bankDetails',
+//           label: 'label.bankDetails',
+//           colClass: 'col-span-22',
+//           config: {
+//             type: 'tabular',
+//             editable: true,
+//             validations: {
+//               required: true
+//             },
+//             errorMessages: {
+//               required: 'Bank details are mandatory to fill'
+//             },
+//             tabular: {
+//               columns: [
+//                 {
+//                   name: 'bankNameId',
+//                   label: 'label.bankName',
+//                   type: 'select',
+//                   config: {
+//                     editable: true,
+//                     validations: {
+//                       required: true
+//                     },
+//                     errorMessages: {
+//                       required: 'Bank Name is required'
+//                     }
+//                   },
+//                   placeholder: 'Select bank name',
+//                   options: {
+//                     type: 'dynamic',
+//                     payload: {
+//                       filters: { codeType: 'Bank' },
+//                       sortBy: 'codeValue',
+//                       sortOrder: 'asc'
+//                     },
+//                     endpoint: 'quick/search-generalCode',
+//                     optionLabel: 'codeValue',
+//                     optionValue: 'id'
+//                   }
+//                 },
+//                 {
+//                   name: 'ifscCode',
+//                   label: 'label.ifscCode',
+//                   type: 'text',
+//                   validations: {
+//                     required: true,
+//                     pattern: '^[A-Z]{4}0[A-Z0-9]{6}$'
+//                   },
+//                   errorMessages: {
+//                     required: 'IFSC code is required',
+//                     pattern: 'Invalid IFSC Code (e.g. SBIN0001234)'
+//                   },
+//                   placeholder: 'e.g. SBIN0001234'
+//                 },
+//                 {
+//                   name: 'accountNumber',
+//                   label: 'label.accountNo',
+//                   type: 'text',
+//                   validations: {
+//                     required: true,
+//                     pattern: '^[0-9]{9,18}$'
+//                   },
+//                   errorMessages: {
+//                     required: 'Account number is required',
+//                     pattern: 'Account number must be 9–18 digits'
+//                   },
+//                   placeholder: 'Enter account number'
+//                 },
+//                 {
+//                   name: 'branchName',
+//                   label: 'label.branchName',
+//                   type: 'text',
+//                   validations: {
+//                     required: true
+//                   },
+//                   errorMessages: {
+//                     required: 'Branch name is required'
+//                   },
+//                   placeholder: 'Enter branch name'
+//                 }
+//               ],
+//               allowAdd: true,
+//               allowEdit: true,
+//               allowDelete: true
+//             }
+//           }
+//         },
+//         {
+//           name: 'vendorBranches',
+//           label: 'label.vendorBranches',
+//           colClass: 'col-span-22',
+//           config: {
+//             type: 'tabular',
+//             editable: true,
+//             tabular: {
+//               columns: [
+//                 {
+//                   name: 'branchName',
+//                   label: 'label.branch',
+//                   colClass: 'col-span-3',
+//                   type: 'text',
+//                   config: {
+//                     editable: true,
+//                     validations: {
+//                       required: true
+//                     }
+//                   },
+//                   placeholder: 'Select branch'
+//                 },
+//                 {
+//                   name: 'contactPerson',
+//                   label: 'label.contactPerson',
+//                   type: 'text',
+//                   placeholder: 'e.g. Ravi Kumar'
+//                 },
+//                 {
+//                   name: 'email',
+//                   label: 'label.email',
+//                   type: 'email',
+//                   validations: {
+//                     required: true,
+//                     pattern: '^(?![.])[a-zA-Z0-9._%+-]+(?<![.])@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)*\\.[a-zA-Z]{2,}$'
+
+//                   },
+//                   errorMessages: {
+//                     required: 'Email is required',
+//                     pattern: 'Invalid email format'
+//                   },
+//                   placeholder: 'e.g. ravikumar123@gmail.com'
+//                 },
+//                 {
+//                   name: 'mobile',
+//                   label: 'label.mobile',
+//                   type: 'text',
+//                   validations: {
+//                     required: true,
+//                     minlength: 10,
+//                     maxlength: 10,
+//                     pattern: '^[6-9]\\d{9}$'
+//                   },
+//                   errorMessages: {
+//                     required: 'Mobile number is required',
+//                     minlength: 'Phone number must be exactly 10 digits',
+//                     maxlength: 'Phone number must be exactly 10 digits',
+//                     pattern: 'Phone number must start with 6, 7, 8, or 9'
+//                   },
+//                   placeholder: 'eg-9988776655'
+//                 },
+//                 {
+//                   name: 'stateId',
+//                   label: 'label.stateName',
+//                   colClass: 'col-span-3',
+//                   type: 'select',
+//                   config: {
+
+//                     editable: true,
+//                     validations: {
+//                       required: true
+//                     },
+//                     errorMessages: {
+//                       required: 'Please select a state'
+//                     }
+//                   },
+//                   placeholder: 'Select a State',
+//                   options: {
+//                     type: 'dynamic',
+//                     endpoint: 'state/search-state',
+//                     optionLabel: 'nameCode',
+//                     optionValue: 'id',
+//                     payload: {
+//                       sortBy: 'nameCode',
+//                       sortOrder: 'asc'
+//                     }
+//                   }
+//                 },
+//                 {
+//                   name: 'gstNo',
+//                   label: 'label.gstNo',
+//                   colClass: 'col-span-3',
+//                   type: 'text',
+//                   config: {
+//                     editable: true,
+//                     validations: {
+//                       pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$'
+//                     },
+//                     errorMessages: {
+//                       pattern: 'GST must be in format: 22AAAAA0000A1Z5'
+//                     }
+//                   },
+//                   placeholder: 'e.g. 22AAAAA0000A1Z5',
+//                   transformType: 'allUppercase',
+//                   specialCase: 'alpha-numeric',
+//                   syncConfig: {
+//                     sourceFields: ['stateId', 'panNo'],
+//                     prefixBuilder: 'gstPrefix'
+//                   },
+//                 },
+//                 {
+//                   name: 'gstVerified',
+//                   label: 'label.gstVerified',
+//                   colClass: 'col-span-2',
+//                   type: 'checkbox',
+//                   config: {
+//                     editable: true
+//                   }
+//                 },
+//               ],
+//               allowAdd: true,
+//               allowEdit: true,
+//               allowDelete: true
+//             }
+//           }
+//         }
+//       ]
+//     }
+//   ];
+// }
