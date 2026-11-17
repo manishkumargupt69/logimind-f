@@ -132,93 +132,140 @@ export class JobSheetFormService {
   getJobSheetDetail(id: string, customPayload?: any): Observable<any> {
     const payload = customPayload || {
       include: {
-        "ormDetails": true,
+        ormDetails: true,
         attachments: true,
         status: {
-          "select": {
+          select: {
             codeValue: true
           }
         },
         tyreSupervisor: true,
         supervisor: true,
-        store: { select: { id: true, storeName: true } },
-        type: { select: { codeValue: true } },
+        store: {
+          select: {
+            id: true,
+            storeName: true
+          }
+        },
+        type: {
+          select: {
+            codeValue: true
+          }
+        },
         driverComplaints: {
           include: {
-            "attachments": {
-              "select": {
-                "id": true,
-                "moduleName": true,
-                "documentType": true,
-                "documentNumber": true,
-                "attachmentUrl": true,
-                "signedUrl": true
+            attachments: {
+              select: {
+                id: true,
+                moduleName: true,
+                documentType: true,
+                documentNumber: true,
+                attachmentUrl: true,
+                signedUrl: true
               }
             },
-            workItem: { "select": { "nameCode": true, id: true } }
+            workGroup: {
+              select: {
+                id: true,
+                itemSubGroupName: true,
+                nameCode: true
+              }
+            },
+            workItem: {
+              select: {
+                nameCode: true,
+                id: true
+              }
+            }
           },
-          orderBy: { lineNo: "asc" },
+          orderBy: {
+            lineNo: "asc"
+          }
         },
         preventiveMaintenances: {
           include: {
-            "attachments": {
-              "select": {
-                "id": true,
-                "moduleName": true,
-                "documentType": true,
-                "documentNumber": true,
-                "attachmentUrl": true,
-                "signedUrl": true
+            attachments: {
+              select: {
+                id: true,
+                moduleName: true,
+                documentType: true,
+                documentNumber: true,
+                attachmentUrl: true,
+                signedUrl: true
               }
             },
-            workItem: { "select": { "nameCode": true, id: true } },
+            workItem: {
+              select: {
+                nameCode: true,
+                id: true
+              }
+            },
+            workGroup: {
+              select: {
+                id: true,
+                itemSubGroupName: true,
+                nameCode: true
+              }
+            },
             scheduleDetail: true
           },
-          orderBy: { lineNo: "asc" },
+          orderBy: {
+            lineNo: "asc"
+          }
         },
         materialRequirements: {
-          include: { itemGroup: true, itemSubGroup: true, item: true, stockStatus: true, inventoryStatus: true },
-          orderBy: { lineNo: "asc" },
+          include: {
+            itemGroup: true,
+            itemSubGroup: true,
+            item: true,
+            stockStatus: true,
+            inventoryStatus: true
+          },
+          orderBy: {
+            lineNo: "asc"
+          }
         },
         mechanics: {
           include: {
             mechanic: true,
             workSubGroup: true,
             workItem: true,
-            status: { select: { codeValue: true } }
+            status: {
+              select: {
+                codeValue: true
+              }
+            }
           }
         },
-        "toolVerificationHistories": true,
+        toolVerificationHistories: true,
         tools: {
-          "include": {
-
-            "item": {
-              "select": {
-                "nameCode": true
+          include: {
+            item: {
+              select: {
+                nameCode: true
               }
             },
-            "itemGroup": {
-              "select": {
-                "nameCode": true
+            itemGroup: {
+              select: {
+                nameCode: true
               }
             },
-            "itemSubGroup": {
-              "select": {
-                "nameCode": true
+            itemSubGroup: {
+              select: {
+                nameCode: true
               }
             },
-            "serialNo": true,
-            "quantity": true,
-            "issueQty": true,
-            "isVerified": true,
-            "verificationStatus": true,
-            "verifiedAt": true,
-            "remarks": true,
-            "vehicleTool": true
+            serialNo: true,
+            quantity: true,
+            issueQty: true,
+            isVerified: true,
+            verificationStatus: true,
+            verifiedAt: true,
+            remarks: true,
+            vehicleTool: true
           }
         }
-
-      },
+      }
     };
     return this.apiClient.post<any>(`${JOB_SHEET_MANAGMENT_ENDPOINTS.GET_DETAIL}/${id}`, payload);
   }
@@ -708,22 +755,40 @@ export class JobSheetFormService {
       sortOrder: 'desc',
       include: {
         mechanicType: { select: { codeValue: true } },
+        workGroup: {
+          select: {
+            id: true,
+            itemGroupName: true,
+            nameCode: true
+          }
+        },
         skillMatrix: {
           select: {
+            id: true,
             workSubGroupId: true,
+            itemSubGroupId: true,
             workSubGroup: {
               select: {
-                itemWorkSubGroupId: true,
-                itemWorkSubGroup: {
-                  select: { codeValue: true }
-                }
+                id: true,
+                itemSubGroupName: true,
+                nameCode: true
               }
             },
-            skillLevel: { select: { codeValue: true } },
-            "fromDate": true,
-            "toDate": true
+            itemSubGroup: {
+              select: {
+                id: true,
+                itemSubGroupName: true,
+                nameCode: true
+              }
+            },
+            skillLevel: { select: { id: true, codeValue: true } },
+            fromDate: true,
+            toDate: true
           }
-        }
+        },
+        vendorTeam: { select: { id: true, nameCode: true } },
+        vendor: { select: { id: true, nameCode: true } },
+        employee: { select: { id: true, nameCode: true } }
       },
       filters: {}
     };

@@ -1,0 +1,91 @@
+@use 'sass:color';
+
+.jivonex-dashboard-container {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 2rem;
+
+  // Header Ribbon
+  .dashboard-header-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 0.85rem 1.25rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+
+    .header-title {
+      color: #0c3155;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .header-subtitle {
+      color: #64748b;
+      font-size: 0.8125rem;
+      margin-top: 2px;
+    }
+
+    .action-btn {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+
+      &:hover {
+        transform: translateY(-1px);
+      }
+    }
+  }
+
+  // Unified Card Containers
+  .chart-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    height: 100%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      box-shadow: 0 4px 12px rgba(12, 49, 85, 0.05);
+      border-color: #cbd5e1;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid #f1f5f9;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+
+      .title-group {
+        .chart-main-title {
+          font-size: 0.95rem;
+          font-weight: 700;
+          color: #0c3155;
+          letter-spacing: -0.01em;
+        }
+
+        .chart-subtitle {
+          font-size: 0.75rem;
+          color: #64748b;
+          margin-top: 2px;
+        }
+      }
+    }
+
+    .chart-body {
+      flex: 1;
+      min-height: 200px;
+      position: relative;
+    }
+  }
+}

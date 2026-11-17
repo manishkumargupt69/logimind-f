@@ -413,12 +413,14 @@ export class JobSheetFacadeService {
         return data.map((item: any) => {
           const matchSkill = (item.skillMatrix || []).find((s: any) =>
             s.workSubGroupId === workSubGroupId ||
-            s.workSubGroup?.itemWorkSubGroupId === workSubGroupId ||
-            s.workSubGroup?.id === workSubGroupId
+            s.itemSubGroupId === workSubGroupId ||
+            s.workSubGroup?.id === workSubGroupId ||
+            s.itemSubGroup?.id === workSubGroupId ||
+            s.workSubGroup?.itemWorkSubGroupId === workSubGroupId
           ) || item.skillMatrix?.[0];
 
           const skillLevel = matchSkill?.skillLevel?.codeValue || (typeof matchSkill?.skillLevel === 'string' ? matchSkill?.skillLevel : '') || '';
-          const baseName = item.name || item.nameCode || 'Unknown';
+          const baseName = item.name || item.nameCode || item.employee?.nameCode || item.vendorTeam?.nameCode || 'Unknown';
           const label = skillLevel ? `${baseName} (${skillLevel})` : baseName;
 
           return {
@@ -468,8 +470,10 @@ export class JobSheetFacadeService {
         skillLevel: mat.skillLevel || null,
         fromDate: mat.fromDate || null,
         toDate: mat.toDate || null,
-        workSubGroupId: mat.workSubGroupId,
-        workSubGroupName: mat.workSubGroupName,
+        workSubGroupId: mat.workSubGroupId || mat.itemSubGroupId,
+        workSubGroupName: mat.workSubGroupName || mat.itemSubGroupName,
+        itemSubGroupId: mat.itemSubGroupId || mat.workSubGroupId,
+        itemSubGroupName: mat.itemSubGroupName || mat.workSubGroupName,
         workItemId: mat.workItemId || ""
       })) || []
     }));

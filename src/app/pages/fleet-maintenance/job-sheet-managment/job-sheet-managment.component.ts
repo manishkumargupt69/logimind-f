@@ -439,12 +439,17 @@ export class JobSheetManagmentComponent implements OnInit {
             wi.workItem?.name ||
             wi.workItemName ||
             wi.itemName ||
+            wi.workGroup?.itemSubGroupName ||
+            wi.workGroup?.nameCode ||
+            wi.workSubGroup?.nameCode ||
+            wi.workSubGroup?.itemSubGroupName ||
             wi.workGroup?.itemWorkSubGroup?.codeValue ||
             wi.workSubGroup?.itemWorkSubGroup?.codeValue ||
             wi.workGroup?.codeValue ||
             wi.workSubGroup?.codeValue ||
             wi.workGroupName ||
             wi.workSubGroupName ||
+            wi.complaint ||
             wi.description ||
             '—'
           );
@@ -464,13 +469,18 @@ export class JobSheetManagmentComponent implements OnInit {
         const workItemsList: any[] = [];
         workItemCandidates.forEach((wi: any) => {
           if (!wi || wi.isRemoved === true) return;
-          const key = wi.id || `${wi.workItemId || ''}_${wi.lineNo || ''}_${wi.workGroupId || ''}`;
+          const key = wi.id || `${wi.workItemId || ''}_${wi.lineNo || ''}_${wi.workGroupId || wi.workGroup?.id || ''}`;
           if (key && !workItemMap.has(key)) {
             workItemMap.set(key, wi);
             workItemsList.push(wi);
           } else if (!key) {
             workItemsList.push(wi);
           }
+          if (wi.id) workItemMap.set(wi.id, wi);
+          if (wi.workItemId) workItemMap.set(wi.workItemId, wi);
+          if (wi.workItem?.id) workItemMap.set(wi.workItem.id, wi);
+          if (wi.workGroupId) workItemMap.set(wi.workGroupId, wi);
+          if (wi.workGroup?.id) workItemMap.set(wi.workGroup.id, wi);
         });
 
         let mechanics: { name: string; workItem: string; status: string; startDate: string | Date | null; endDate: string | Date | null; }[] = [];
@@ -498,10 +508,14 @@ export class JobSheetManagmentComponent implements OnInit {
             }
 
             const mechName =
+              m.mechanic?.employee?.nameCode ||
+              m.mechanic?.vendorTeam?.nameCode ||
               m.mechanic?.nameCode ||
               m.mechanic?.name ||
               m.nameCode ||
               m.name ||
+              m.employee?.nameCode ||
+              m.vendorTeam?.nameCode ||
               m.mechanicName ||
               m.fullName ||
               '—';
@@ -512,6 +526,10 @@ export class JobSheetManagmentComponent implements OnInit {
               m.workItem?.name ||
               m.workItemName ||
               m.currentWorkItem ||
+              m.workGroup?.itemSubGroupName ||
+              m.workGroup?.nameCode ||
+              m.workSubGroup?.nameCode ||
+              m.workSubGroup?.itemSubGroupName ||
               m.workSubGroupName ||
               m.workGroupName ||
               wiName;
@@ -551,18 +569,33 @@ export class JobSheetManagmentComponent implements OnInit {
             }
 
             const mechName =
+              m.mechanic?.employee?.nameCode ||
+              m.mechanic?.vendorTeam?.nameCode ||
               m.mechanic?.nameCode ||
               m.mechanic?.name ||
               m.nameCode ||
               m.name ||
+              m.employee?.nameCode ||
+              m.vendorTeam?.nameCode ||
               m.mechanicName ||
               m.fullName ||
               '—';
 
+            const matchedWi =
+              (m.workItemId ? workItemMap.get(m.workItemId) : null) ||
+              (m.workItem?.id ? workItemMap.get(m.workItem.id) : null) ||
+              (m.workSubGroupId ? workItemMap.get(m.workSubGroupId) : null) ||
+              (m.workSubGroup?.id ? workItemMap.get(m.workSubGroup.id) : null);
+
             const assignedWorkItem =
-              m.workItem?.itemName ||
               m.workItem?.nameCode ||
+              m.workItem?.itemName ||
               m.workItem?.name ||
+              (matchedWi ? getWorkItemDisplayName(matchedWi) : '') ||
+              m.workSubGroup?.nameCode ||
+              m.workSubGroup?.itemSubGroupName ||
+              m.workGroup?.itemSubGroupName ||
+              m.workGroup?.nameCode ||
               m.workSubGroup?.itemWorkSubGroup?.codeValue ||
               m.workGroup?.itemWorkSubGroup?.codeValue ||
               m.workSubGroup?.codeValue ||
@@ -613,7 +646,7 @@ export class JobSheetManagmentComponent implements OnInit {
             const matchedAgainst = againstMap.get(m.id) || againstMap.get(m.materialRequestId) || againstMap.get(m.itemId) || againstMap.get(m.item?.id);
             const statusVal = m.approvalStatus || m.status?.codeValue || (typeof m.status === 'string' ? m.status : m.statusName) || '—';
             return {
-              itemName: m.itemName || m.item?.nameCode || m.item?.itemName || m.itemCode || matchedAgainst?.item?.itemName || '—',
+              itemName: m.item?.nameCode || m.item?.itemName || m.itemName || m.itemCode || matchedAgainst?.item?.itemName || matchedAgainst?.item?.nameCode || '—',
               issuedQty: matchedAgainst?.issuedQty ?? m.issuedQty ?? 0,
               consumedQty: matchedAgainst?.consumedQty ?? m.consumedQty ?? 0,
               approvedQty: m.approvedQty ?? matchedAgainst?.approvedQty ?? m.requiredQty ?? 0,
@@ -625,7 +658,7 @@ export class JobSheetManagmentComponent implements OnInit {
             const matchedDetail = detailMatMap.get(m.materialRequestId) || detailMatMap.get(m.id) || detailMatMap.get(m.itemId) || detailMatMap.get(m.item?.id);
             const statusVal = matchedDetail?.approvalStatus || matchedDetail?.status?.codeValue || (typeof matchedDetail?.status === 'string' ? matchedDetail?.status : '') || '—';
             return {
-              itemName: m.item?.itemName || m.itemName || m.item?.itemCode || '—',
+              itemName: m.item?.nameCode || m.item?.itemName || m.itemName || m.item?.itemCode || matchedDetail?.item?.nameCode || matchedDetail?.item?.itemName || '—',
               issuedQty: m.issuedQty ?? 0,
               consumedQty: m.consumedQty ?? 0,
               approvedQty: matchedDetail?.approvedQty ?? m.approvedQty ?? m.requiredQty ?? 0,
