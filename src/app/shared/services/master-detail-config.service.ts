@@ -39,7 +39,8 @@ import {
   LEDGER_CONFIG_ENDPOINTS,
   SLA_MASTER_ENDPOINTS,
   ROLE_BASED_DATA_SECURITY_ENDPOINTS,
-  MATERIAL_ENDPOINTS
+  MATERIAL_ENDPOINTS,
+  AUTO_MAIL_CONFIG_ENDPOINTS
 } from '@/apiEndPoint';
 
 export interface MasterDetailConfig {
@@ -736,6 +737,17 @@ export class MasterDetailConfigService {
           },
           hsnCode: { select: { hsnSacCode: true } },
           materialGroup: { select: { codeValue: true } },
+        }
+      }
+    },
+    'autoMailConfig': {
+      endpoint: AUTO_MAIL_CONFIG_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          reportName: { select: { codeValue: true } },
+          roles: {
+            include: { role: true }
+          }
         }
       }
     }
