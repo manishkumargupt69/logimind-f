@@ -14,16 +14,20 @@ export class SkillService {
       include: {
         itemGroup: true,
         workGroup: {
-          include: {
-            itemWorkGroup: true
+          select: {
+            id: true,
+            itemGroupName: true,
+            nameCode: true
           }
         },
         details: {
           include: {
             itemSubGroup: true,
             workSubGroup: {
-              include: {
-                itemWorkSubGroup: true
+              select: {
+                id: true,
+                itemSubGroupName: true,
+                nameCode: true
               }
             },
             skillSets: {
