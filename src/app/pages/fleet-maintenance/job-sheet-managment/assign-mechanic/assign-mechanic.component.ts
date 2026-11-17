@@ -211,7 +211,9 @@ export class AssignMechanicComponent implements OnInit {
 
   mechanicResponseTransform = (res: any) => {
     const data = res?.data?.data || [];
-    const targetSubGroupId = this.selectedWorkItemFullData?.workSubGroupId ||
+    const targetSubGroupId = this.selectedWorkItemFullData?.itemSubGroupId ||
+      this.selectedWorkItemFullData?.workSubGroupId ||
+      this.selectedWorkItemFullData?.itemSubGroup?.id ||
       this.selectedWorkItemFullData?.workSubGroup?.id ||
       this.selectedWorkItemFullData?.itemWorkGroupMasterId;
 
@@ -219,13 +221,15 @@ export class AssignMechanicComponent implements OnInit {
       const matchSkill = (item.skillMatrix || []).find((s: any) =>
       (targetSubGroupId && (
         s.workSubGroupId === targetSubGroupId ||
-        s.workSubGroup?.itemWorkSubGroupId === targetSubGroupId ||
-        s.workSubGroup?.id === targetSubGroupId
+        s.itemSubGroupId === targetSubGroupId ||
+        s.workSubGroup?.id === targetSubGroupId ||
+        s.itemSubGroup?.id === targetSubGroupId ||
+        s.workSubGroup?.itemWorkSubGroupId === targetSubGroupId
       ))
       ) || item.skillMatrix?.[0];
 
       const skillLevel = matchSkill?.skillLevel?.codeValue || (typeof matchSkill?.skillLevel === 'string' ? matchSkill?.skillLevel : '') || '';
-      const baseName = item.name || item.nameCode || 'Unknown';
+      const baseName = item.name || item.nameCode || item.employee?.nameCode || item.vendorTeam?.nameCode || 'Unknown';
       const displayName = skillLevel ? `${baseName} (${skillLevel})` : baseName;
 
       return {
@@ -245,25 +249,47 @@ export class AssignMechanicComponent implements OnInit {
       sortOrder: "desc",
       include: {
         mechanicType: { select: { codeValue: true } },
+        workGroup: {
+          select: {
+            id: true,
+            itemGroupName: true,
+            nameCode: true
+          }
+        },
         skillMatrix: {
           select: {
+            id: true,
             workSubGroupId: true,
+            itemSubGroupId: true,
             workSubGroup: {
               select: {
-                itemWorkSubGroupId: true,
-                itemWorkSubGroup: { select: { codeValue: true } }
+                id: true,
+                itemSubGroupName: true,
+                nameCode: true
               }
             },
-            skillLevel: { select: { codeValue: true } },
-            "fromDate": true,
-            "toDate": true
+            itemSubGroup: {
+              select: {
+                id: true,
+                itemSubGroupName: true,
+                nameCode: true
+              }
+            },
+            skillLevel: { select: { id: true, codeValue: true } },
+            fromDate: true,
+            toDate: true
           }
-        }
+        },
+        vendorTeam: { select: { id: true, nameCode: true } },
+        vendor: { select: { id: true, nameCode: true } },
+        employee: { select: { id: true, nameCode: true } }
       },
       filters: {}
     };
 
-    const targetSubGroupId = this.selectedWorkItemFullData?.workSubGroupId ||
+    const targetSubGroupId = this.selectedWorkItemFullData?.itemSubGroupId ||
+      this.selectedWorkItemFullData?.workSubGroupId ||
+      this.selectedWorkItemFullData?.itemSubGroup?.id ||
       this.selectedWorkItemFullData?.workSubGroup?.id ||
       this.selectedWorkItemFullData?.itemWorkGroupMasterId;
 
@@ -350,11 +376,9 @@ export class AssignMechanicComponent implements OnInit {
         },
         workSubGroup: {
           select: {
-            itemWorkSubGroup: {
-              select: {
-                codeValue: true
-              }
-            }
+            id: true,
+            itemSubGroupName: true,
+            nameCode: true
           }
         }
       };
