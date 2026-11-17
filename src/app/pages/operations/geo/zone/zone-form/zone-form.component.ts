@@ -67,6 +67,7 @@ export class ZoneFormComponent implements OnInit, OnDestroy {
   geoOptionValue = 'id';
   geoLabelField = 'nameCode';
   selectedGeoOptions: any[] = [];
+  readonly maxVisibleChips = 9;
 
   constructor() {
     const currentNav = this.router.getCurrentNavigation();
