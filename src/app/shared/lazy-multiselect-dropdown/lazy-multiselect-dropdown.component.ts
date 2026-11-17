@@ -37,8 +37,7 @@ import { getEffectiveBoundaries } from '@/core/services/dropdown-auto-position.s
   ],
 })
 export class LazyMultiselectDropdownComponent
-  implements OnInit, OnChanges, OnDestroy, ControlValueAccessor
-{
+  implements OnInit, OnChanges, OnDestroy, ControlValueAccessor {
   // ------------------------------------------------------------------ inputs
   @Input() endpoint: string = '';
   @Input() payload: any = {};
@@ -81,7 +80,7 @@ export class LazyMultiselectDropdownComponent
   @Input() maxSelectedLabels: number = 1;
   @Input() selectedItemsLabel: string = '{0} selected';
   /** Maximum chips shown in the trigger before "+N more" badge. 0 = unlimited. */
-  @Input() maxVisibleChips: number = 3;
+  @Input() maxVisibleChips: number = 7;
 
   // --------------------------------------------------------------- view refs
   @ViewChild('triggerRef') triggerRef!: ElementRef;
@@ -101,8 +100,8 @@ export class LazyMultiselectDropdownComponent
   }
 
   // --------------------------------------------------------- CVA callbacks
-  onChangeCallback: any = () => {};
-  onTouchedCallback: any = () => {};
+  onChangeCallback: any = () => { };
+  onTouchedCallback: any = () => { };
 
   // --------------------------------------------------------- private state
   private teleportedPanel: HTMLElement | null = null;
@@ -132,7 +131,7 @@ export class LazyMultiselectDropdownComponent
   constructor(
     private apiClient: ApiClientService,
     private cdr: ChangeDetectorRef
-  ) {}
+  ) { }
 
   // ===========================================================
   // ControlValueAccessor
