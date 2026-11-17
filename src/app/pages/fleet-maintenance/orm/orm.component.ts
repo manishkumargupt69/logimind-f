@@ -182,16 +182,14 @@ export class OrmComponent implements OnInit {
               }
             }
           }
-        }
-        // "workGroup": {
-        //   "select": {
-        //     "itemWorkSubGroup": {
-        //       "select": {
-        //         "codeValue": true
-        //       }
-        //     }
-        //   }
-        // }
+        },
+        "workGroup": {
+          "select": {
+            "id": true,
+            "itemGroupName": true,
+            "nameCode": true
+          }
+        },
       }
     };
 

@@ -6,6 +6,16 @@ export const FLEET_MAINTENANCE_ROUTES: Routes = [
         loadComponent: () => import('./fleet-maintenance.component').then((m) => m.FleetMaintenanceComponent),
         children: [
             {
+                path: '',
+                redirectTo: 'dashboard',
+                pathMatch: 'full'
+            },
+            {
+                path: 'dashboard',
+                data: { breadcrumb: 'Fleet Maintenance Dashboard' },
+                loadComponent: () => import('./fleet-maintenance-dashboard/fleet-maintenance-dashboard.component').then(m => m.FleetMaintenanceDashboardComponent)
+            },
+            {
                 path: 'orm',
                 data: { breadcrumb: 'ORM' },
                 loadChildren: () => import('./orm/orm.routes').then(m => m.ORM_ROUTES)

@@ -149,13 +149,9 @@ export class MechanicWorkScreenComponent implements OnInit {
         },
         "workSubGroup": {
           "select": {
-            "itemWorkSubGroupName": true,
-            "itemWorkSubGroup": {
-              "select": {
-                "id": true,
-                "codeValue": true
-              }
-            }
+            "id": true,
+            "itemSubGroupName": true,
+            "nameCode": true
           }
         },
         "workItem": {
@@ -192,7 +188,25 @@ export class MechanicWorkScreenComponent implements OnInit {
 
     this.fleetMaintenanceService.searchJobSheets(payload).subscribe({
       next: (response) => {
-        this.rowData = response?.data?.data || [];
+        const raw = response?.data?.data || [];
+        this.rowData = raw.map((item: any) => {
+          if (item.workSubGroup) {
+            const sg = item.workSubGroup;
+            const subGroupName = sg.nameCode || sg.itemSubGroupName || sg.itemWorkSubGroup?.codeValue || '';
+            return {
+              ...item,
+              workSubGroup: {
+                ...sg,
+                codeValue: subGroupName,
+                itemWorkSubGroup: {
+                  ...(sg.itemWorkSubGroup || {}),
+                  codeValue: subGroupName
+                }
+              }
+            };
+          }
+          return item;
+        });
         this.totalItems = response?.data?.totalRecords || response?.data?.total || response?.data?.pagination?.total || response?.totalRecords || 0;
         this.cdr.markForCheck();
       },

@@ -557,7 +557,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       isDriverComplaint: [isDriverComplaint],
       complaintId: [item?.complaintId || null],
       scheduleDetailId: [item?.scheduleDetailId || sched?.id || null],
-      workGroupId: [item?.workGroupId || null, Validators.required],
+      workGroupId: [item?.workGroupId || item?.workGroup?.id || null, Validators.required],
       workItemId: [workItemId || null, Validators.required],
       lastJobDate: [initialDueStatus.lastJobDate],
       lastJobKmRun: [initialDueStatus.lastJobKmRun],
@@ -1128,8 +1128,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     const data = this.selectedMechanicDetails;
     const matchSkill = (data.skillMatrix || []).find((s: any) =>
       s.workSubGroupId === formVal.workSubGroupId ||
-      s.workSubGroup?.itemWorkSubGroupId === formVal.workSubGroupId ||
-      s.workSubGroup?.id === formVal.workSubGroupId
+      s.itemSubGroupId === formVal.workSubGroupId ||
+      s.workSubGroup?.id === formVal.workSubGroupId ||
+      s.itemSubGroup?.id === formVal.workSubGroupId ||
+      s.workSubGroup?.itemWorkSubGroupId === formVal.workSubGroupId
     ) || data.skillMatrix?.[0];
 
     // Find the correct Preventive Maintenance row to attach to
@@ -1143,15 +1145,17 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         id: [null],
         isSaved: [false],
         mechanicId: [data.id, Validators.required],
-        name: [data.name || data.nameCode || ''],
-        email: [data.email || ''],
-        phone: [data.phone || ''],
+        name: [data.name || data.nameCode || data.employee?.nameCode || data.vendorTeam?.nameCode || ''],
+        email: [data.email || data.employee?.email || data.vendorTeam?.email || ''],
+        phone: [data.phone || data.mobile || data.employee?.mobile || data.vendorTeam?.mobile || ''],
         mechanicType: [data.mechanicType?.codeValue || ''],
         skillLevel: [matchSkill?.skillLevel?.codeValue || matchSkill?.skillLevel || ''],
         fromDate: [matchSkill?.fromDate || null],
         toDate: [matchSkill?.toDate || null],
         workSubGroupId: [formVal.workSubGroupId || ''],
         workSubGroupName: [workGroupOpt?.label || ''],
+        itemSubGroupId: [formVal.workSubGroupId || ''],
+        itemSubGroupName: [workGroupOpt?.label || ''],
         workItemId: [formVal.workItemId || '']
       }));
     }
@@ -2909,9 +2913,10 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       if (detail.driverComplaints && Array.isArray(detail.driverComplaints)) {
         const uniqueWorkGroups = new Map<string, string>();
         detail.driverComplaints.forEach((c: any) => {
-          if (c.workGroupId) {
-            const name = c.workGroup?.itemWorkSubGroup?.codeValue || c.workGroup?.description || c.workGroupName || 'Selected Group';
-            uniqueWorkGroups.set(String(c.workGroupId), name);
+          const wId = c.workGroupId || c.workGroup?.id;
+          if (wId) {
+            const name = c.workGroup?.nameCode || c.workGroup?.itemSubGroupName || c.workGroup?.itemWorkSubGroup?.codeValue || c.workGroup?.description || c.workGroupName || 'Selected Group';
+            uniqueWorkGroups.set(String(wId), name);
           }
         });
         this.workGroupOptions = Array.from(uniqueWorkGroups.entries()).map(([value, label]) => ({ label, value }));
@@ -3539,8 +3544,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       parsedDate = new Date(dateStr);
     }
 
-    const workGroupId = complaint?.workGroupId || null;
-    const workGroupName = complaint?.workGroupName || complaint?.workGroup?.itemWorkSubGroup?.codeValue || complaint?.workGroup?.description || '';
+    const workGroupId = complaint?.workGroupId || complaint?.workGroup?.id || null;
+    const workGroupName = complaint?.workGroupName || complaint?.workGroup?.nameCode || complaint?.workGroup?.itemSubGroupName || complaint?.workGroup?.itemWorkSubGroup?.codeValue || complaint?.workGroup?.description || '';
     const workItemId = complaint?.workItemId || complaint?.workItem?.id || null;
     const workItemName = complaint?.workItemName || complaint?.workItem?.nameCode || complaint?.workItem?.itemName || '';
 

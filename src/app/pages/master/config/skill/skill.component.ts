@@ -104,22 +104,22 @@ export class SkillComponent implements OnInit, OnDestroy {
                 },
                 "workGroup": {
                     "select": {
-                        "itemWorkGroup": {
-                            "select": {
-                                "id": true,
-                                "moduleName": true,
-                                "codeType": true,
-                                "codeValue": true,
-                                "description": true,
-                            }
-                        },
-                        "description": true
+                        "id": true,
+                        "itemGroupName": true,
+                        "nameCode": true
                     }
                 },
                 details: {
                     select: {
                         id: true,
                         itemSubGroup: {
+                            select: {
+                                id: true,
+                                itemSubGroupName: true,
+                                nameCode: true
+                            }
+                        },
+                        workSubGroup: {
                             select: {
                                 id: true,
                                 itemSubGroupName: true,
