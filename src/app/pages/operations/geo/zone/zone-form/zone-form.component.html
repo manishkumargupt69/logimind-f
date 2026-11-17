@@ -69,7 +69,7 @@
         <app-lazy-multiselect-dropdown *ngIf="isGeoReady" id="geo" formControlName="geo" [endpoint]="geoEndpoint" [payload]="geoPayload"
           [optionLabel]="geoOptionLabel" [optionValue]="geoOptionValue" [labelField]="geoLabelField"
           [placeholder]="!zoneForm.get('geoType')?.value ? t('placeholder.selectGeoTypeFirst', 'Select geo type first') : t('placeholder.selectGeoName', 'Select geo name')"
-          [selectedOptionsData]="selectedGeoOptions" [readonly]="isReadOnly"
+          [selectedOptionsData]="selectedGeoOptions" [readonly]="isReadOnly" [maxVisibleChips]="maxVisibleChips"
           [disabled]="isReadOnly || !zoneForm.get('geoType')?.value" (optionSelect)="onGeoSelect($event)"
           class="w-full">
         </app-lazy-multiselect-dropdown>
