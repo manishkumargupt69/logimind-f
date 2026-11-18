@@ -151,7 +151,7 @@ export class TripTranshipmentComponent implements OnDestroy {
 
   reasonPayload = {
     filters: {
-      codeType: 'transhipmentReason'
+      codeType: 'TranshipmentReason'
     },
     sortBy: 'codeValue',
     sortOrder: 'asc'
