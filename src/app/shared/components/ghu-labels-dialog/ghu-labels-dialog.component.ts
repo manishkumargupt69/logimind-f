@@ -86,7 +86,7 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
                                 </ng-container>
                                 <ng-container *ngIf="entry.value.type === 'RANGE'">
                                     <span class="serial-label">Range<span *ngIf="isValidRange(entry.value.from, entry.value.to)" class="range-count"> ({{ getRangeCount(entry.value.from, entry.value.to) }})</span></span>
-                                    <input class="serial-input" formControlName="from" placeholder="From" [readonly]="isReadOnlyDialog || isScannerStarted" [attr.disabled]="isScannerStarted ? '' : null" (input)="onFromInput(idx)" />
+                                    <input class="serial-input" formControlName="from" placeholder="From" [readonly]="isReadOnlyDialog || isScannerStarted" [attr.disabled]="isScannerStarted ? '' : null" (input)="onFromInput(idx, $event)" />
                                     <input class="serial-input" formControlName="to" placeholder="To" [readonly]="isReadOnlyDialog || isScannerStarted" [attr.disabled]="isScannerStarted ? '' : null" />
                                     <button *ngIf="!isReadOnlyDialog" type="button" class="icon-btn" [disabled]="isScannerStarted" (click)="!isScannerStarted && removeSerialEntry(idx)"><i class="pi pi-trash mr-1"></i></button>
                                 </ng-container>
@@ -277,23 +277,29 @@ export class GhuLabelsDialogComponent implements OnInit, OnChanges, OnDestroy {
         this.serialError = '';
     }
 
-    parseAlphanumeric(str: string): { prefix: string, num: number, pad: number } | null {
-        if (!str) return null;
-        const match = str.match(/^(.*?)(\d+)$/);
+    parseAlphanumeric(str: any): { prefix: string, num: number, pad: number, suffix: string } | null {
+        if (str === null || str === undefined) return null;
+        const s = String(str).trim();
+        if (!s) return null;
+        const match = s.match(/^(.*?)(\d+)(\D*)$/);
         if (match) {
-            return { prefix: match[1], num: parseInt(match[2], 10), pad: match[2].length };
+            return {
+                prefix: match[1],
+                num: parseInt(match[2], 10),
+                pad: match[2].length,
+                suffix: match[3] || ''
+            };
         }
         return null;
     }
 
     isValidRange(from: any, to: any): boolean {
         if (!from || !to) return false;
-        if (!isNaN(+from) && !isNaN(+to)) {
-            return +to >= +from;
-        }
         const fromParsed = this.parseAlphanumeric(from);
         const toParsed = this.parseAlphanumeric(to);
-        if (fromParsed && toParsed && fromParsed.prefix === toParsed.prefix) {
+        if (fromParsed && toParsed &&
+            fromParsed.prefix.toUpperCase() === toParsed.prefix.toUpperCase() &&
+            fromParsed.suffix.toUpperCase() === toParsed.suffix.toUpperCase()) {
             return toParsed.num >= fromParsed.num;
         }
         return false;
@@ -301,9 +307,6 @@ export class GhuLabelsDialogComponent implements OnInit, OnChanges, OnDestroy {
 
     getRangeCount(from: any, to: any): number {
         if (!this.isValidRange(from, to)) return 0;
-        if (!isNaN(+from) && !isNaN(+to)) {
-            return +to - +from + 1;
-        }
         const fromParsed = this.parseAlphanumeric(from);
         const toParsed = this.parseAlphanumeric(to);
         if (fromParsed && toParsed) {
@@ -312,24 +315,23 @@ export class GhuLabelsDialogComponent implements OnInit, OnChanges, OnDestroy {
         return 0;
     }
 
-    onFromInput(idx: number) {
-        if (this.readonly || !this.serialQty) return;
+    onFromInput(idx: number, event?: Event) {
+        if (this.isReadOnlyDialog || !this.serialQty) return;
         const arr = this.serialForm.get('entries') as FormArray;
         const ctrl = arr.at(idx);
         if (ctrl && ctrl.value.type === 'RANGE') {
-            const fromValue = ctrl.value.from;
+            const targetValue = (event?.target as HTMLInputElement)?.value;
+            const fromValue = targetValue !== undefined ? targetValue : ctrl.value.from;
             const remainingQty = this.serialQty - this.getSerialCountExcluding(idx);
             if (fromValue && remainingQty > 0) {
-                if (!isNaN(+fromValue)) {
-                    ctrl.patchValue({ to: String(+fromValue + remainingQty - 1) }, { emitEvent: false });
-                } else {
-                    const parsed = this.parseAlphanumeric(fromValue);
-                    if (parsed) {
-                        const toNum = parsed.num + remainingQty - 1;
-                        const toStr = parsed.prefix + toNum.toString().padStart(parsed.pad, '0');
-                        ctrl.patchValue({ to: toStr }, { emitEvent: false });
-                    }
+                const parsed = this.parseAlphanumeric(fromValue);
+                if (parsed) {
+                    const toNum = parsed.num + remainingQty - 1;
+                    const toStr = parsed.prefix + toNum.toString().padStart(parsed.pad, '0') + parsed.suffix;
+                    ctrl.patchValue({ from: fromValue, to: toStr }, { emitEvent: false });
                 }
+            } else if (!fromValue) {
+                ctrl.patchValue({ from: '', to: '' }, { emitEvent: false });
             }
         }
     }
@@ -519,22 +521,14 @@ export class GhuLabelsDialogComponent implements OnInit, OnChanges, OnDestroy {
         arr.controls.forEach((ctrl: any) => {
             const val = ctrl.value;
             if (val.type === 'SINGLE' && val.value !== '' && val.value !== null) {
-                serials.push(String(val.value));
+                serials.push(String(val.value).trim());
             }
             if (val.type === 'RANGE' && this.isValidRange(val.from, val.to)) {
-                if (!isNaN(+val.from) && !isNaN(+val.to)) {
-                    const from = +val.from;
-                    const to = +val.to;
-                    for (let i = from; i <= to; i++) {
-                        serials.push(String(i));
-                    }
-                } else {
-                    const fromParsed = this.parseAlphanumeric(val.from);
-                    const toParsed = this.parseAlphanumeric(val.to);
-                    if (fromParsed && toParsed) {
-                        for (let i = fromParsed.num; i <= toParsed.num; i++) {
-                            serials.push(fromParsed.prefix + i.toString().padStart(fromParsed.pad, '0'));
-                        }
+                const fromParsed = this.parseAlphanumeric(val.from);
+                const toParsed = this.parseAlphanumeric(val.to);
+                if (fromParsed && toParsed) {
+                    for (let i = fromParsed.num; i <= toParsed.num; i++) {
+                        serials.push(fromParsed.prefix + i.toString().padStart(fromParsed.pad, '0') + fromParsed.suffix);
                     }
                 }
             }

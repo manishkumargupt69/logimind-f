@@ -8,6 +8,7 @@ import { filter, take } from 'rxjs/operators';
 import { NavigationEnd } from '@angular/router';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { IndexedDbStoreService, CHAT_CONVERSATIONS_STORE } from '@/core/i18n/indexeddb-store.service';
+import { UomService } from '@/shared/services/uom.service';
 import {
   SessionContextService,
   CtxCompanyPayload,
@@ -43,6 +44,7 @@ export class AuthSyncService implements OnDestroy {
   private readonly translationService = inject(TranslationService);
   private readonly indexedDb = inject(IndexedDbStoreService);
   private readonly sessionCtx = inject(SessionContextService);
+  private readonly uomService = inject(UomService);
 
   private channel: BroadcastChannel | null = null;
   private readonly tabId = this.resolveTabId();
@@ -106,7 +108,10 @@ export class AuthSyncService implements OnDestroy {
     // 2. Clear language/i18n cache
     void this.translationService.clearAllLanguagesOnLogout();
 
-    // 3. Clear chat conversation history from IndexedDB
+    // 3. Clear default measurement units from memory, store & IndexedDB
+    this.uomService.clearOnLogout();
+
+    // 4. Clear chat conversation history from IndexedDB
     void this.indexedDb.clearStore(CHAT_CONVERSATIONS_STORE);
 
     // 4. Broadcast to other tabs — only when THIS tab is the logout initiator.

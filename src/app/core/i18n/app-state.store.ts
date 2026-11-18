@@ -1,6 +1,12 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { DEFAULT_LANGUAGE, DEFAULT_LANGUAGE_CODE, LanguageDictionary } from './default-language';
 
+export interface UomState {
+  weight: string;
+  volume: string;
+  distance: string;
+}
+
 interface AppState {
   languageCode: string;
   language: LanguageDictionary;
@@ -20,6 +26,28 @@ export class AppStateStore {
   readonly stateSnapshot = computed(() => this.state());
   readonly languageSignal = computed(() => this.state().language);
   readonly languageCodeSignal = computed(() => this.state().languageCode);
+  readonly defaultUomSignal = computed<UomState>(() => {
+    const val = this.getValue<UomState>('defaultUom');
+    return (
+      val ?? {
+        weight: 'Ton',
+        volume: 'CFT',
+        distance: 'Km'
+      }
+    );
+  });
+
+  setDefaultUom(uom: UomState): void {
+    this.setValue('defaultUom', uom);
+  }
+
+  getDefaultUom(): UomState {
+    return this.defaultUomSignal();
+  }
+
+  clearDefaultUom(): void {
+    this.removeValue('defaultUom');
+  }
 
   setLanguage(languageCode: string, language: LanguageDictionary): void {
     this.state.update((current) => ({
