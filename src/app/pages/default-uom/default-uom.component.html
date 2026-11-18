@@ -1,0 +1,101 @@
+<div class="card w-full mt-2 p-6 shadow-sm">
+  <!-- Simple Form -->
+  <form [formGroup]="uomForm" (ngSubmit)="onSubmit()">
+    <div class="uom-form-grid">
+      <!-- Default Weight Unit -->
+      <div class="form-field-group">
+        <label class="form-label" for="weightUom">
+          {{ t('label.defaultWeightUom', 'Default Weight Unit') }}
+          <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown
+          id="weightUom"
+          formControlName="weight"
+          [options]="weightOptions"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full compact-dropdown"
+          [placeholder]="t('label.selectUom', 'Select UOM')">
+        </p-dropdown>
+        <div *ngIf="uomForm.get('weight')?.invalid && uomForm.get('weight')?.touched" class="text-red-500 text-xs">
+          {{ t('errorMessages.uomRequired', 'UOM is required') }}
+        </div>
+      </div>
+
+      <!-- Default Volume Unit -->
+      <div class="form-field-group">
+        <label class="form-label" for="volumeUom">
+          {{ t('label.defaultVolumeUom', 'Default Volume Unit') }}
+          <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown
+          id="volumeUom"
+          formControlName="volume"
+          [options]="volumeOptions"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full compact-dropdown"
+          [placeholder]="t('label.selectUom', 'Select UOM')">
+        </p-dropdown>
+        <div *ngIf="uomForm.get('volume')?.invalid && uomForm.get('volume')?.touched" class="text-red-500 text-xs">
+          {{ t('errorMessages.uomRequired', 'UOM is required') }}
+        </div>
+      </div>
+
+      <!-- Default Distance Unit -->
+      <div class="form-field-group">
+        <label class="form-label" for="distanceUom">
+          {{ t('label.defaultDistanceUom', 'Default Distance Unit') }}
+          <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown
+          id="distanceUom"
+          formControlName="distance"
+          [options]="distanceOptions"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full compact-dropdown"
+          [placeholder]="t('label.selectUom', 'Select UOM')">
+        </p-dropdown>
+        <div *ngIf="uomForm.get('distance')?.invalid && uomForm.get('distance')?.touched" class="text-red-500 text-xs">
+          {{ t('errorMessages.uomRequired', 'UOM is required') }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons Synced With Theme -->
+    <div class="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-gray-200">
+      <button
+        pButton
+        pRipple
+        type="button"
+        icon="pi pi-times"
+        [label]="t('buttons.cancel', 'Cancel')"
+        class="p-button-outlined p-button-secondary"
+        [disabled]="isSaving()"
+        (click)="onCancel()">
+      </button>
+
+      <button
+        pButton
+        pRipple
+        type="button"
+        icon="pi pi-refresh"
+        [label]="t('buttons.reset', 'Reset')"
+        class="p-button-outlined p-button-primary"
+        [disabled]="isSaving()"
+        (click)="onReset()">
+      </button>
+
+      <button
+        pButton
+        pRipple
+        type="submit"
+        icon="pi pi-check"
+        [label]="t('buttons.submit', 'Submit')"
+        class="p-button-primary"
+        [loading]="isSaving()">
+      </button>
+    </div>
+  </form>
+</div>
