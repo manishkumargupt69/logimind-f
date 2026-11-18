@@ -1208,31 +1208,20 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       const gcWeightUom = (gc?.weightUom || gc?.totalWeightUom || gc?.weightUnit || '').toString().trim();
       const gcVolumeUom = (gc?.volumeUom || gc?.totalVolumeUom || gc?.volumeUnit || '').toString().trim();
 
-      const rootEntry = {
-        totalPackages: gcTotalPackages,
-        totalWeight: gcTotalWeight,
-        totalVolume: gcTotalVolume
-      };
-
-      if (gcNumber) {
-        this.cnRootSummaryMap.set(gcNumber, rootEntry);
-        this.cnRootSummaryMap.set(gcNumber.toLowerCase(), rootEntry);
-      }
-      if (gcId) {
-        this.cnRootSummaryMap.set(gcId, rootEntry);
-        this.cnRootSummaryMap.set(gcId.toLowerCase(), rootEntry);
-      }
-
       const details = Array.isArray(gc?.details) ? gc.details : [];
       if (details.length === 0) return;
 
       details.forEach((d: any) => {
         const labelSerials = Array.isArray(d?.labelSerials) ? d.labelSerials : [];
 
-        // At row level take from details array:
-        const rowQuantity = Number(d?.quantity ?? 0);
-        const rowTotalWeight = Number(Number(d?.totalWeight ?? d?.weight ?? 0).toFixed(2));
-        const rowTotalVolume = Number(Number(d?.totalVolume ?? d?.volume ?? 0).toFixed(2));
+        // At row level take per GHU label: weight from detail.weight, volume from totalVolume / quantity
+        const rowQuantity = Number(d?.quantity ?? 1);
+        const rawWeight = d?.weight != null && d?.weight !== ''
+          ? Number(d.weight)
+          : (rowQuantity > 0 ? Number(d?.totalWeight ?? 0) / rowQuantity : Number(d?.totalWeight ?? 0));
+        const rowTotalWeight = Number(Number(rawWeight).toFixed(2));
+        const rawVolume = Number(d?.totalVolume ?? d?.volume ?? 0);
+        const rowTotalVolume = rowQuantity > 0 ? Number((rawVolume / rowQuantity).toFixed(4)) : Number(rawVolume.toFixed(4));
         const ghuName = (d?.ghuName || '') as string;
 
         const rowDetailWeightUom = (
@@ -1359,16 +1348,15 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
         const rootPackages = Number(item?.totalPackages ?? item?.quantity ?? 1);
         const rootWeight = Number(Number(item?.gcTotalWeight ?? item?.totalWeight ?? item?.weight ?? 0).toFixed(2));
         const rootVolume = Number(Number(item?.gcTotalVolume ?? item?.totalVolume ?? item?.volume ?? 0).toFixed(2));
-        const rootEntry = { totalPackages: rootPackages, totalWeight: rootWeight, totalVolume: rootVolume };
-        if (cnNumber) {
-          this.cnRootSummaryMap.set(cnNumber, rootEntry);
-          this.cnRootSummaryMap.set(cnNumber.toLowerCase(), rootEntry);
-        }
         const gcId = (item?.gcId || item?.cnId || item?.id || '').toString();
-        if (gcId) {
-          this.cnRootSummaryMap.set(gcId, rootEntry);
-          this.cnRootSummaryMap.set(gcId.toLowerCase(), rootEntry);
-        }
+
+        const itemQuantity = Number(item?.quantity ?? 1);
+        const rawItemWeight = item?.weight != null && item?.weight !== ''
+          ? Number(item.weight)
+          : (itemQuantity > 0 ? Number(item?.totalWeight ?? 0) / itemQuantity : Number(item?.totalWeight ?? 0));
+        const itemTotalWeight = Number(Number(rawItemWeight).toFixed(2));
+        const rawItemVolume = Number(item?.totalVolume ?? item?.volume ?? 0);
+        const itemTotalVolume = itemQuantity > 0 ? Number((rawItemVolume / itemQuantity).toFixed(4)) : Number(rawItemVolume.toFixed(4));
 
         rows.push({
           id: (item?.id || `${cnNumber}-${ghuNumber}` || '').toString(),
@@ -1379,9 +1367,9 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
           packageNumber: ghuNumber,
           branchName: originName || '-',
           nextLocationName: destinationName || '-',
-          totalWeight: Number(Number(item?.totalWeight ?? item?.weight ?? 0).toFixed(2)),
-          totalVolume: Number(Number(item?.totalVolume ?? item?.volume ?? 0).toFixed(2)),
-          quantity: Number(item?.quantity ?? 1),
+          totalWeight: itemTotalWeight,
+          totalVolume: itemTotalVolume,
+          quantity: 1,
           ghuSrNo: ghuNumber || '-',
           ghuName: (item?.ghuName || '').toString(),
           status: isScanned ? (damaged ? 'Damage' : 'Scanned') : (damaged ? 'Damage' : 'Eligible'),
@@ -1408,26 +1396,17 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       const itemWeightUom = (item?.weightUom || item?.totalWeightUom || item?.weightUnit || '').toString().trim();
       const itemVolumeUom = (item?.volumeUom || item?.totalVolumeUom || item?.volumeUnit || '').toString().trim();
 
-      const rootEntry = {
-        totalPackages: gcTotalPackages,
-        totalWeight: gcTotalWeight,
-        totalVolume: gcTotalVolume
-      };
-      if (docNumber) {
-        this.cnRootSummaryMap.set(docNumber, rootEntry);
-        this.cnRootSummaryMap.set(docNumber.toLowerCase(), rootEntry);
-      }
-      if (gcId) {
-        this.cnRootSummaryMap.set(gcId, rootEntry);
-        this.cnRootSummaryMap.set(gcId.toLowerCase(), rootEntry);
-      }
-
       const details = Array.isArray(item?.details) ? item.details : null;
       if (details && details.length > 0) {
         details.forEach((d: any) => {
-          const rowQuantity = Number(d?.quantity ?? 0);
-          const rowTotalWeight = Number(Number(d?.totalWeight ?? d?.weight ?? 0).toFixed(2));
-          const rowTotalVolume = Number(Number(d?.totalVolume ?? d?.volume ?? 0).toFixed(2));
+          // At row level take per GHU label: weight from detail.weight, volume from totalVolume / quantity
+          const rowQuantity = Number(d?.quantity ?? 1);
+          const rawWeight = d?.weight != null && d?.weight !== ''
+            ? Number(d.weight)
+            : (rowQuantity > 0 ? Number(d?.totalWeight ?? 0) / rowQuantity : Number(d?.totalWeight ?? 0));
+          const rowTotalWeight = Number(Number(rawWeight).toFixed(2));
+          const rawVolume = Number(d?.totalVolume ?? d?.volume ?? 0);
+          const rowTotalVolume = rowQuantity > 0 ? Number((rawVolume / rowQuantity).toFixed(4)) : Number(rawVolume.toFixed(4));
           const ghuName = (d?.ghuName || '') as string;
           const detailWeightUom = (d?.weightUom || d?.totalWeightUom || d?.weightUnit || d?.weightUOM || itemWeightUom).toString().trim();
           const detailVolumeUom = (d?.volumeUom || d?.totalVolumeUom || d?.volumeUnit || d?.volUom || d?.volumeUOM || itemVolumeUom).toString().trim();
@@ -1517,6 +1496,13 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
           const txWeightUom = (tx?.weightUom || tx?.totalWeightUom || tx?.weightUnit || itemWeightUom).toString().trim();
           const txVolumeUom = (tx?.volumeUom || tx?.totalVolumeUom || tx?.volumeUnit || itemVolumeUom).toString().trim();
           const depsCount = Number(tx?.depsCount ?? item?.depsCount ?? 0);
+          const txQuantity = Number(tx?.quantity ?? item?.quantity ?? 1);
+          const rawTxWeight = tx?.weight != null && tx?.weight !== ''
+            ? Number(tx.weight)
+            : (txQuantity > 0 ? Number(tx?.totalWeight ?? 0) / txQuantity : Number(tx?.totalWeight ?? 0));
+          const txTotalWeight = Number(Number(rawTxWeight).toFixed(2));
+          const rawTxVolume = Number(tx?.totalVolume ?? tx?.volume ?? 0);
+          const txTotalVolume = txQuantity > 0 ? Number((rawTxVolume / txQuantity).toFixed(4)) : Number(rawTxVolume.toFixed(4));
           rows.push({
             id: tx?.id || item?.id || `${item?.id || docNumber}-${tx?.packageNumber || ''}`,
             transactionId: tx?.id || '',
@@ -1526,9 +1512,9 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
             packageNumber: tx?.packageNumber || item?.packageNumber || '',
             branchName: branchName || '-',
             nextLocationName: nextLocationName || '-',
-            totalWeight: Number(Number(tx?.weight ?? item?.weight ?? 0).toFixed(2)),
-            totalVolume: Number(Number(tx?.volume ?? item?.volume ?? 0).toFixed(2)),
-            quantity: Number(tx?.quantity ?? item?.quantity ?? 0),
+            totalWeight: txTotalWeight,
+            totalVolume: txTotalVolume,
+            quantity: 1,
             ghuSrNo: tx?.packageNumber || item?.packageNumber || '',
             ghuName: tx?.ghuName || item?.ghuName || '',
             status: damaged ? 'Damage' : (isScanned ? 'Scanned' : 'Eligible'),
@@ -1548,6 +1534,13 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
         const isConsolidated = Boolean(item?.isConsolidated ?? false);
         const isScanned = Boolean(item?.scan);
         const depsCount = Number(item?.depsCount ?? 0);
+        const itemQuantity = Number(item?.quantity ?? 1);
+        const rawItemWeight = item?.weight != null && item?.weight !== ''
+          ? Number(item.weight)
+          : (itemQuantity > 0 ? Number(item?.totalWeight ?? 0) / itemQuantity : Number(item?.totalWeight ?? 0));
+        const itemTotalWeight = Number(Number(rawItemWeight).toFixed(2));
+        const rawItemVolume = Number(item?.totalVolume ?? item?.volume ?? 0);
+        const itemTotalVolume = itemQuantity > 0 ? Number((rawItemVolume / itemQuantity).toFixed(4)) : Number(rawItemVolume.toFixed(4));
         rows.push({
           id: item?.id || docNumber || '',
           gcId: item?.gcId || item?.id || '',
@@ -1556,9 +1549,9 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
           packageNumber: item?.packageNumber || '',
           branchName: branchName || '-',
           nextLocationName: nextLocationName || '-',
-          totalWeight: Number(Number(item?.weight ?? 0).toFixed(2)),
-          totalVolume: Number(Number(item?.volume ?? 0).toFixed(2)),
-          quantity: Number(item?.quantity ?? 0),
+          totalWeight: itemTotalWeight,
+          totalVolume: itemTotalVolume,
+          quantity: itemQuantity,
           ghuSrNo: item?.packageNumber || '',
           ghuName: item?.ghuName || '',
           status: damaged ? 'Damage' : (isScanned ? 'Scanned' : 'Eligible'),
