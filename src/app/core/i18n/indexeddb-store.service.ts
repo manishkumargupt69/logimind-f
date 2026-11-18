@@ -32,6 +32,7 @@ const META_STORE = 'meta';
 const TABLE_SETTINGS_STORE = 'table_settings';
 export const CHAT_CONVERSATIONS_STORE = 'chat_conversations';
 const ACTIVE_LANG_KEY = 'activeLanguage';
+export const DEFAULT_UOM_META_KEY = 'default_uom_settings';
 
 @Injectable({
   providedIn: 'root'
@@ -222,6 +223,20 @@ export class IndexedDbStoreService {
       };
       request.onerror = () => resolve(null);
     });
+  }
+
+  saveDefaultUom(settings: { weight: string; volume: string; distance: string }): Promise<void> {
+    return this.setMeta(DEFAULT_UOM_META_KEY, JSON.stringify(settings));
+  }
+
+  async getDefaultUom(): Promise<{ weight: string; volume: string; distance: string } | null> {
+    const raw = await this.getMeta(DEFAULT_UOM_META_KEY);
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
   }
 
   // Generic helpers for future non-i18n usage.

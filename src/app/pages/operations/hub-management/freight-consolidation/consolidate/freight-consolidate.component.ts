@@ -303,26 +303,34 @@ export class FreightConsolidateComponent implements OnInit, OnDestroy {
     return Boolean(this.selectedScannedItem) && !this.isMarkingDamage;
   }
 
+  get defaultWeightUnit(): string {
+    return this.uomService.defaultWeightUnit;
+  }
+
+  get defaultVolumeUnit(): string {
+    return this.uomService.defaultVolumeUnit;
+  }
+
   private calculateRowSummary(rows: FreightGhuRow[]): { totalPackages: number; totalWeight: number; totalVolume: number } {
     if (!rows || rows.length === 0) {
       return { totalPackages: 0, totalWeight: 0, totalVolume: 0 };
     }
 
-    let totalWeightTon = 0;
-    let totalVolumeCft = 0;
+    let totalWeight = 0;
+    let totalVolume = 0;
 
     for (const row of rows) {
       const rowWeight = Number(row.totalWeight || 0);
       const rowVolume = Number(row.totalVolume || 0);
 
-      totalWeightTon += this.uomService.getWeightInTon(rowWeight, row.weightUom || 'KG');
-      totalVolumeCft += this.uomService.getVolumeInCft(rowVolume, row.volumeUom || 'CFT');
+      totalWeight += this.uomService.getWeightInDefaultUom(rowWeight, row.weightUom || 'KG');
+      totalVolume += this.uomService.getVolumeInDefaultUom(rowVolume, row.volumeUom || 'CFT');
     }
 
     return {
       totalPackages: rows.length,
-      totalWeight: Number(totalWeightTon.toFixed(2)),
-      totalVolume: Number(totalVolumeCft.toFixed(2))
+      totalWeight: Number(totalWeight.toFixed(2)),
+      totalVolume: Number(totalVolume.toFixed(2))
     };
   }
 

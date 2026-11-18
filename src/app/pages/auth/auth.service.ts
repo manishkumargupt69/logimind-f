@@ -306,6 +306,17 @@ export class AuthService {
     const payload = { defaultBranchId, defaultBranchName };
     return this.apiClient.put(`${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${userId}`, payload);
   }
+
+  updateDefaultUom(userId: string, uomData: { weight: string; volume: string; distance: string }) {
+    const payload = {
+      defaultUom: {
+        weight: uomData.weight,
+        volume: uomData.volume,
+        distance: uomData.distance,
+      },
+    };
+    return this.apiClient.put(`${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${userId}`, payload);
+  }
   /**
    * ─── Switch User Feature ───────────────────────────────────────────────────
    *
