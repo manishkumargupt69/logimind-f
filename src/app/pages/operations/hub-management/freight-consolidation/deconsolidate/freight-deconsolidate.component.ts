@@ -25,6 +25,7 @@ import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/com
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { SimpleDocumentUploadComponent } from '@/shared/components/simple-document-upload/simple-document-upload.component';
 import { FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
+import { UomService } from '@/shared/services/uom.service';
 import { LOCATION_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
 export interface FreightGhuRow {
@@ -99,6 +100,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
   private scannerService = inject(ScannerService);
   private cdr = inject(ChangeDetectorRef);
   private confirmationService = inject(ConfirmationService);
+  private uomService = inject(UomService);
 
   readonly t = this.translationService.translate.bind(this.translationService);
   quickCodeUrl = QUICK_CODE_ENDPOINTS.GET_ALL;
@@ -177,7 +179,6 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     { key: 'gcNumber', header: 'CN Number', sortable: true, filterable: true, minWidth: '120px' },
     { key: 'ghuSrNo', header: 'GHU Label Serial', sortable: true, filterable: true, minWidth: '130px' },
     { key: 'ghuName', header: 'GHU Name', sortable: true, filterable: true, minWidth: '140px' },
-    { key: 'quantity', header: 'Qty', sortable: true, filterable: false, width: '65px', minWidth: '55px', align: 'right' },
     {
       key: 'totalVolume',
       header: 'Vol',
@@ -218,7 +219,6 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     { key: 'gcNumber', header: 'CN Number', sortable: true, filterable: true, minWidth: '120px' },
     { key: 'ghuSrNo', header: 'GHU Label Serial', sortable: true, filterable: true, minWidth: '130px' },
     { key: 'ghuName', header: 'GHU Name', sortable: true, filterable: true, minWidth: '140px' },
-    { key: 'quantity', header: 'Qty', sortable: true, filterable: false, width: '65px', minWidth: '55px', align: 'right' },
     {
       key: 'totalVolume',
       header: 'Vol',
@@ -297,60 +297,31 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     return this.hasSearched && this.scannedItems.length > 0;
   }
 
-  private cnRootSummaryMap = new Map<string, { totalPackages: number; totalWeight: number; totalVolume: number }>();
-
-  private calculateUniqueCnSummary(rows: FreightGhuRow[]): { totalPackages: number; totalWeight: number; totalVolume: number } {
+  private calculateRowSummary(rows: FreightGhuRow[]): { totalPackages: number; totalWeight: number; totalVolume: number } {
     if (!rows || rows.length === 0) {
       return { totalPackages: 0, totalWeight: 0, totalVolume: 0 };
     }
 
-    const seenCnKeys = new Set<string>();
-    let totalPackages = 0;
-    let totalWeight = 0;
-    let totalVolume = 0;
+    let totalWeightTon = 0;
+    let totalVolumeCft = 0;
 
     for (const row of rows) {
-      const rawKey = (row.gcNumber || row.docNumber || row.gcId || '').toString().trim();
-      if (!rawKey) continue;
-      const lookupKey = rawKey.toLowerCase();
-      if (seenCnKeys.has(lookupKey)) continue;
-      seenCnKeys.add(lookupKey);
+      const rowWeight = Number(row.totalWeight || 0);
+      const rowVolume = Number(row.totalVolume || 0);
 
-      // Root level unique CN totalVolume and totalWeight from gcs array
-      const rootCn = this.cnRootSummaryMap.get(rawKey) ||
-                     this.cnRootSummaryMap.get(lookupKey) ||
-                     (row.gcId ? (this.cnRootSummaryMap.get(row.gcId) || this.cnRootSummaryMap.get(row.gcId.toLowerCase())) : null);
-
-      if (rootCn) {
-        totalPackages += rootCn.totalPackages;
-        totalWeight += rootCn.totalWeight;
-        totalVolume += rootCn.totalVolume;
-      } else {
-        const cnPkgs = (row.gcTotalPackages !== undefined && row.gcTotalPackages !== null && row.gcTotalPackages > 0)
-          ? Number(row.gcTotalPackages)
-          : Number(row.quantity || 1);
-        const cnWt = (row.gcTotalWeight !== undefined && row.gcTotalWeight !== null)
-          ? Number(row.gcTotalWeight)
-          : Number(row.totalWeight || 0);
-        const cnVol = (row.gcTotalVolume !== undefined && row.gcTotalVolume !== null)
-          ? Number(row.gcTotalVolume)
-          : Number(row.totalVolume || 0);
-
-        totalPackages += cnPkgs;
-        totalWeight += cnWt;
-        totalVolume += cnVol;
-      }
+      totalWeightTon += this.uomService.getWeightInTon(rowWeight, row.weightUom || 'KG');
+      totalVolumeCft += this.uomService.getVolumeInCft(rowVolume, row.volumeUom || 'CFT');
     }
 
     return {
-      totalPackages,
-      totalWeight: Number(totalWeight.toFixed(2)),
-      totalVolume: Number(totalVolume.toFixed(2))
+      totalPackages: rows.length,
+      totalWeight: Number(totalWeightTon.toFixed(2)),
+      totalVolume: Number(totalVolumeCft.toFixed(2))
     };
   }
 
   get eligibleSummary(): { totalPackages: number; totalWeight: number; totalVolume: number } {
-    return this.calculateUniqueCnSummary(this.filteredEligibleItems);
+    return this.calculateRowSummary(this.filteredEligibleItems);
   }
 
   get eligibleTotalPackages(): number {
@@ -366,7 +337,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
   }
 
   get scannedSummary(): { totalPackages: number; totalWeight: number; totalVolume: number } {
-    return this.calculateUniqueCnSummary(this.scannedItems);
+    return this.calculateRowSummary(this.scannedItems);
   }
 
   get deconsolidateTotalPackages(): number {
@@ -390,7 +361,7 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
   }
 
   get shortSummary(): { totalPackages: number; totalWeight: number; totalVolume: number } {
-    return this.calculateUniqueCnSummary(this.shortItemsList());
+    return this.calculateRowSummary(this.shortItemsList());
   }
 
   get shortTotalPackages(): number {
@@ -553,7 +524,6 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       this.fcOptions = [];
     }
 
-    this.cnRootSummaryMap.clear();
     this.hasSearched = false;
     this.eligibleItems = [];
     this.filteredEligibleItems = [];
@@ -1141,7 +1111,6 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
     const b = (branchId || '').toString();
 
     // Clear FC + previous results when branch changes to avoid mismatched deconsolidation.
-    this.cnRootSummaryMap.clear();
     this.fcOptions = [];
     this.deconsolidateForm.patchValue({ fcaNumber: '' }, { emitEvent: false });
     this.hasSearched = false;
@@ -1199,8 +1168,6 @@ export class FreightDeconsolidateComponent implements OnInit, OnDestroy {
       || selectedBranch?.branchName
       || selectedBranch?.branch?.branchName
       || '-';
-
-    this.cnRootSummaryMap.clear();
 
     const responseData = res?.data || res;
     let gcs: any[] = [];
