@@ -217,7 +217,7 @@
         [endpoint]="workGroupEndpoint" [payload]="workGroupPayload"
         [responseTransform]="workGroupResponseTransform"
         [placeholder]="t('placeholder.itemSubGroup', 'Select Item Sub Group')"
-        [appendToBody]="true" [labelField]="'label'"
+        [appendToBody]="true" [labelField]="'nameCode'"
         [selectedOptionData]="{ value: row.get('workGroupId')?.value, label: row.get('workGroupName')?.value, nameCode: row.get('workGroupName')?.value, codeValue: row.get('workGroupName')?.value }"
         (optionSelect)="onRowWorkGroupChange($event, row)"></app-lazy-dropdown>
       <span *ngIf="isReadOnly || !row.get('additional')?.value || row.get('isEditing')?.value !== true" class="text-sm">
