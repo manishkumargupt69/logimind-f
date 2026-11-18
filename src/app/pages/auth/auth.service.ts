@@ -11,6 +11,7 @@ import { AuthSyncService } from '@/core/auth/auth-sync.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { DEFAULT_LANGUAGE_CODE } from '@/core/i18n/default-language';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { UomService } from '@/shared/services/uom.service';
 import { Observable, of } from 'rxjs';
 import { map, tap, catchError } from 'rxjs/operators';
 
@@ -24,6 +25,7 @@ export class AuthService {
   private authSync = inject(AuthSyncService);
   private commonFunctionService = inject(CommonFunctionService);
   private translationService = inject(TranslationService);
+  private uomService = inject(UomService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
   constructor(
@@ -80,6 +82,7 @@ export class AuthService {
     this.sessionFacade.saveUserData(loginInfo.userData);
     this.authSync.broadcastLogin(loginInfo);
     this.syncLanguageFrameworkFromLoginInfo(loginInfo);
+    this.uomService.syncFromLoginInfo(loginInfo);
     this.projectNameService.updateProjectNameFromLoginInfo(loginInfo);
     const userData = loginInfo?.userData;
     if (userData?.profile) {
@@ -187,6 +190,7 @@ export class AuthService {
     void this.translationService.clearAllLanguagesOnLogout();
     // Clear user roles on logout
     this.roleManagementService.clearUserRoles();
+    this.uomService.clearOnLogout();
     this.authSync.broadcastLogout();
   }
 
@@ -304,6 +308,17 @@ export class AuthService {
 
   updateDefaultBranch(userId: string, defaultBranchId: string, defaultBranchName: string) {
     const payload = { defaultBranchId, defaultBranchName };
+    return this.apiClient.put(`${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${userId}`, payload);
+  }
+
+  updateDefaultUom(userId: string, uomData: { weight: string; volume: string; distance: string }) {
+    const payload = {
+      defaultUom: {
+        weight: uomData.weight,
+        volume: uomData.volume,
+        distance: uomData.distance,
+      },
+    };
     return this.apiClient.put(`${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${userId}`, payload);
   }
   /**

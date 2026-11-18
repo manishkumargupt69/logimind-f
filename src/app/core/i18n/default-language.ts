@@ -92,6 +92,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "financialYear": "Financial Year",
         "company": "Company",
         "branch": "Branch",
+        "defaultUom": "Default UOM",
         "activeSessions": "Active Sessions",
         "manageSessions": "Manage your logged-in devices",
         "noActiveSessions": "No active sessions found."
@@ -565,6 +566,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "refreshInventorySummary": "Refresh inventory stock summary"
     },
     "buttons": {
+        "modify": "Modify",
+        "saveChanges": "Save Changes",
+        "resetToDefaults": "Reset to Defaults",
         "transferWork": "Transfer Work",
         "markForTransfer": "Mark for Transfer",
         "transferAll": "Transfer All",
@@ -2609,6 +2613,15 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "itemCode": "Item Code",
         "itemName": "Item Name",
         "uom": "UOM",
+        "defaultUom": "Default UOM",
+        "defaultWeightUom": "Default Weight Unit",
+        "defaultVolumeUom": "Default Volume Unit",
+        "defaultDistanceUom": "Default Distance Unit",
+        "uomPreferences": "Default Measurement Units (UOM)",
+        "uomPreferencesSubtitle": "Configure system-wide default measurement units for weight, volume, and distance calculations.",
+        "currentDefaults": "Current Default Units",
+        "supportedUnits": "Supported Units",
+        "livePreview": "Live Calculation Preview",
         "itemType": "Item Type",
         "purpose": "Purpose",
         "partModel": "Part/Model",
@@ -4431,6 +4444,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "source": "Source"
     },
     "info": {
+        "uomSavedSuccessfully": "Default measurement units updated successfully.",
+        "uomResetSuccessfully": "Default measurement units reset to factory defaults.",
+        "uomNotSavedServerDefaultApplied": "Not saved to server, but default units applied locally.",
+        "failedToSaveUomOnServer": "Failed to save to server",
         "searchToViewConsignments": "Select criteria and click Search to view consignments",
         "mechanicJobsReassignSubtitle": "Reassign pending job sheet tasks from one mechanic to another",
         "tasksTransferredSuccess": "Tasks transferred successfully to new mechanic",

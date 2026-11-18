@@ -191,6 +191,7 @@ export class TranslationService {
   async clearAllLanguagesOnLogout(): Promise<void> {
     await this.indexedDbStoreService.deleteCurrentDatabase();
     this.appStateStore.setLanguage(DEFAULT_LANGUAGE_CODE, DEFAULT_LANGUAGE);
+    this.appStateStore.clearDefaultUom();
   }
 
   async clearLanguageCache(languageCode: string, roleId?: string): Promise<void> {
