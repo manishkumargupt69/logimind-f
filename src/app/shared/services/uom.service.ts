@@ -3,10 +3,11 @@ import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { environment } from 'src/environment/environment';
-import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+import { LOGIN_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 import { IndexedDbStoreService } from '@/core/i18n/indexeddb-store.service';
 import { AppStateStore } from '@/core/i18n/app-state.store';
-import { AuthService } from '@/pages/auth/auth.service';
+import { ApiClientService } from '@/core/api/api-client.service';
+import { SessionFacade } from '@/core/session/session.facade';
 import {
   UOM_WEIGHT_CONVERSION_TO_TON,
   UOM_VOLUME_CONVERSION_TO_CFT,
@@ -29,7 +30,8 @@ export class UomService {
   private readonly http = inject(HttpClient);
   private readonly indexedDb = inject(IndexedDbStoreService);
   private readonly appStateStore = inject(AppStateStore);
-  private readonly authService = inject(AuthService);
+  private readonly apiClient = inject(ApiClientService);
+  private readonly sessionFacade = inject(SessionFacade);
 
   private readonly defaultWeightSubject: BehaviorSubject<string>;
   private readonly defaultVolumeSubject: BehaviorSubject<string>;
@@ -216,14 +218,80 @@ export class UomService {
     this.setDefaultUnits(units, true);
 
     // 2. Call backend API to update user profile on the server
-    const loginInfo = this.authService.getLoginInfo();
+    const loginInfo = this.sessionFacade.getLoginInfo();
     const userId = loginInfo?.userData?.id;
 
     if (userId) {
-      return this.authService.updateDefaultUom(userId, units);
+      const payload = {
+        defaultUom: {
+          weight: units.weight,
+          volume: units.volume,
+          distance: units.distance,
+        },
+      };
+      return this.apiClient.put(`${LOGIN_ENDPOINTS['UPDATE_USER_PROFILE']}/${userId}`, payload);
     }
 
     return of({ status: 'success', data: units, source: 'local' });
+  }
+
+  /**
+   * Cleans all default UOM settings from memory, signals, AppStateStore,
+   * IndexedDB, and localStorage upon user logout.
+   */
+  clearOnLogout(): void {
+    const defaultWeight = GLOBAL_APP_CONSTANTS.DEFAULT_WEIGHT_UNIT;
+    const defaultVolume = GLOBAL_APP_CONSTANTS.DEFAULT_VOLUME_UNIT;
+    const defaultDistance = GLOBAL_APP_CONSTANTS.DEFAULT_DISTANCE_UNIT;
+
+    // 1. Reset signals
+    this.defaultWeightSignal.set(defaultWeight);
+    this.defaultVolumeSignal.set(defaultVolume);
+    this.defaultDistanceSignal.set(defaultDistance);
+
+    // 2. Reset RxJS subjects
+    this.defaultWeightSubject.next(defaultWeight);
+    this.defaultVolumeSubject.next(defaultVolume);
+    this.defaultDistanceSubject.next(defaultDistance);
+
+    // 3. Clear from AppStateStore
+    this.appStateStore.clearDefaultUom();
+
+    // 4. Remove from IndexedDB
+    void this.indexedDb.deleteDefaultUom().catch((err) => {
+      console.warn('UomService: Failed to clear default UOM from IndexedDB on logout', err);
+    });
+
+    // 5. Remove keys from storage
+    try {
+      localStorage.removeItem('defaultWeightUom');
+      localStorage.removeItem('defaultVolumeUom');
+      localStorage.removeItem('defaultDistanceUom');
+    } catch {}
+  }
+
+  /**
+   * Synchronizes default UOM from login info when a user signs in.
+   */
+  syncFromLoginInfo(loginInfo: any): void {
+    const userData = loginInfo?.userData || loginInfo;
+    const weight =
+      userData?.defaultWeightUom ||
+      userData?.defaultWeightUnit ||
+      userData?.defaultUom?.weight ||
+      GLOBAL_APP_CONSTANTS.DEFAULT_WEIGHT_UNIT;
+    const volume =
+      userData?.defaultVolumeUom ||
+      userData?.defaultVolumeUnit ||
+      userData?.defaultUom?.volume ||
+      GLOBAL_APP_CONSTANTS.DEFAULT_VOLUME_UNIT;
+    const distance =
+      userData?.defaultDistanceUom ||
+      userData?.defaultDistanceUnit ||
+      userData?.defaultUom?.distance ||
+      GLOBAL_APP_CONSTANTS.DEFAULT_DISTANCE_UNIT;
+
+    this.setDefaultUnits({ weight, volume, distance }, true);
   }
 
   /**

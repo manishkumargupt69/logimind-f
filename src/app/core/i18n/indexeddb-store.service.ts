@@ -152,6 +152,7 @@ export class IndexedDbStoreService {
       tx.objectStore(MENU_STORE).clear();
       tx.objectStore(TABLE_SETTINGS_STORE).clear();
       tx.objectStore(META_STORE).delete(ACTIVE_LANG_KEY);
+      tx.objectStore(META_STORE).delete(DEFAULT_UOM_META_KEY);
 
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error ?? new Error('Failed to clear language-related IndexedDB data'));
@@ -225,6 +226,12 @@ export class IndexedDbStoreService {
     });
   }
 
+  deleteMeta(key: string): Promise<void> {
+    return this.withStore(META_STORE, 'readwrite', (store) => {
+      store.delete(key);
+    });
+  }
+
   saveDefaultUom(settings: { weight: string; volume: string; distance: string }): Promise<void> {
     return this.setMeta(DEFAULT_UOM_META_KEY, JSON.stringify(settings));
   }
@@ -237,6 +244,10 @@ export class IndexedDbStoreService {
     } catch {
       return null;
     }
+  }
+
+  deleteDefaultUom(): Promise<void> {
+    return this.deleteMeta(DEFAULT_UOM_META_KEY);
   }
 
   // Generic helpers for future non-i18n usage.

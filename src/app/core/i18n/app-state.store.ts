@@ -45,6 +45,10 @@ export class AppStateStore {
     return this.defaultUomSignal();
   }
 
+  clearDefaultUom(): void {
+    this.removeValue('defaultUom');
+  }
+
   setLanguage(languageCode: string, language: LanguageDictionary): void {
     this.state.update((current) => ({
       ...current,
