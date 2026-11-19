@@ -4266,6 +4266,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "failedToSubmitVendor": "Failed to submit vendor"
     },
     "common": {
+        "currentPageReportTemplate": "Showing {first} to {last} of {totalRecords} entries",
         "noRecordsFound": "No records found.",
         "noShortItems": "No short items found.",
         "fetchingTripTelemetry": "Fetching live trip telemetry & milestones...",

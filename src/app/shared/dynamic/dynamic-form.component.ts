@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
+import { TabViewModule } from 'primeng/tabview';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { DynamicField, DynamicFieldGroup } from './models/dynamic-form.model';
 import { DynamicFormBuilderService } from './services/dynamic-form-builder.service';
@@ -14,6 +15,7 @@ import { DynamicDateComponent } from './components/dynamic-date/dynamic-date.com
 import { DynamicSelectComponent } from './components/dynamic-select/dynamic-select.component';
 import { DynamicMultiSelectComponent } from './components/dynamic-multi-select/dynamic-multi-select.component';
 import { DynamicChipsComponent } from './components/dynamic-chips/dynamic-chips.component';
+import { DynamicNestedTableComponent } from './components/dynamic-nested-table/dynamic-nested-table.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
@@ -24,6 +26,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
     ReactiveFormsModule,
     ButtonModule,
     DialogModule,
+    TabViewModule,
     DynamicFieldWrapperComponent,
     DynamicTextComponent,
     DynamicTextareaComponent,
@@ -31,7 +34,8 @@ import { TranslationService } from '@/core/i18n/translation.service';
     DynamicDateComponent,
     DynamicSelectComponent,
     DynamicMultiSelectComponent,
-    DynamicChipsComponent
+    DynamicChipsComponent,
+    DynamicNestedTableComponent
   ],
   templateUrl: './dynamic-form.component.html',
   styleUrls: ['./dynamic-form.component.scss'],
@@ -60,6 +64,7 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
   form!: FormGroup;
   fieldGroups: DynamicFieldGroup[] = [];
   isSubmitDialogVisible: boolean = false;
+  tabularViewMode: 'tabs' | 'list' = 'tabs';
 
   visibleFields: Record<string, boolean> = {};
   private previousVisibility: Record<string, boolean> = {};
@@ -287,7 +292,24 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
 
   isGroupVisible(group: DynamicFieldGroup): boolean {
     if (!group || !Array.isArray(group.fields) || group.fields.length === 0) return false;
-    return group.fields.some(field => this.isFieldVisible(field));
+    return group.fields.some(field =>
+      field.config?.type !== 'tabular' && this.isFieldVisible(field)
+    );
+  }
+
+  getVisibleTabularFields(): DynamicField[] {
+    return this.builder.flattenFields(this.fieldGroups)
+      .filter(field => field.config?.type === 'tabular' && this.isFieldVisible(field));
+  }
+
+  getFieldLabel(field: DynamicField): string {
+    const label = field.label || field.name;
+    return this.translation.translate(label, label);
+  }
+
+  toggleTabularViewMode(): void {
+    this.tabularViewMode = this.tabularViewMode === 'tabs' ? 'list' : 'tabs';
+    this.cdr.markForCheck();
   }
 
   isFormValid(): boolean {

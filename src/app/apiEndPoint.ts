@@ -861,7 +861,8 @@ export const ACTIVITY_MASTER_ENDPOINTS = {
     GET_ALL: 'task/search-task',
     ADD: 'task/add-task',
     UPDATE: 'task/update-task',
-    DELETE: 'task/delete-task'
+    DELETE: 'task/delete-task',
+    GET_DETAILS: 'task/details-task'
 };
 export const GSRN_ENDPOINTS = {
     GET_ALL: 'gsrn/search-gsrn',
