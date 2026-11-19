@@ -76,7 +76,7 @@ export class Step2ComplaintsComponent implements OnInit, OnChanges, AfterViewIni
   workGroupPayload = {
     page: 0,
     limit: 50,
-    sortBy: 'createdAt',
+    sortBy: 'nameCode',
     sortOrder: 'asc',
     select: {
       id: true,
