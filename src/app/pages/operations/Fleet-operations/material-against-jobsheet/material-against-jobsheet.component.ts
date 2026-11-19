@@ -132,7 +132,7 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
   showAdd = false;
   showEdit = false;
   showDelete = false;
-  showView = false;
+  showView = true;
 
   // MR Details Modal State
   showMrDetailsModal = false;
@@ -445,6 +445,13 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
 
   setToolbarPermissions(): void {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
+    if (!Array.isArray(permissions) || permissions.length === 0) {
+      this.showView = true;
+      this.showAdd = false;
+      this.showEdit = false;
+      this.showDelete = false;
+      return;
+    }
     this.showView = permissions.includes('read');
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
@@ -631,23 +638,43 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
     this.getData();
   }
 
-  viewData(row: any): void {
-    if (!row) {
-      this.getData(this.lastPayload);
+  viewData(row?: any): void {
+    let target = row;
+    if (Array.isArray(target)) {
+      if (target.length === 1) {
+        target = target[0];
+      } else if (target.length > 1) {
+        this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please select a record.'));
+        return;
+      } else {
+        target = null;
+      }
+    }
+
+    if (!target && this.selectedRows.length > 0) {
+      if (this.selectedRows.length === 1) {
+        target = this.selectedRows[0];
+      } else {
+        this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please select a record.'));
+        return;
+      }
+    }
+
+    if (!target || !target.id) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please select a record.'));
       return;
     }
-    const selected = Array.isArray(row) ? row[0] : row;
+
     if (this.activeTab === 'issue') {
-      this.onIssueMaterial(selected);
+      this.onIssueMaterial(target);
     } else if (this.activeTab === 'consume-return') {
-      this.onConsumeReturnMaterial(selected);
+      this.onConsumeReturnMaterial(target);
     } else {
-      if (selected?.id) {
-        this.showMrDetailsModal = true;
-        this.mrDetails = selected ? { ...selected } : null;
-        this.materialItems = selected?.materialRequestDetails || [];
-        this.fetchMrDetails(selected.id);
-      }
+      this.selectedMaterialIds.clear();
+      this.showMrDetailsModal = true;
+      this.mrDetails = target ? { ...target } : null;
+      this.materialItems = target?.materialRequestDetails || [];
+      this.fetchMrDetails(target.id);
     }
   }
 
@@ -656,6 +683,8 @@ export class MaterialAgainstJobsheetComponent implements OnInit, OnDestroy {
       this.onIssueMaterial(selectedRow);
     } else if (this.activeTab === 'consume-return') {
       this.onConsumeReturnMaterial(selectedRow);
+    } else if (this.activeTab === 'completed') {
+      this.viewData(selectedRow);
     }
   }
 

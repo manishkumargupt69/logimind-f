@@ -727,8 +727,10 @@ export class UserFormComponent implements OnInit {
   }
 
   private createUserCompanyGroup(data?: any): FormGroup {
+    const rawCompId = data?.companyId ?? (data?.company?.id || null);
+    const companyId = typeof rawCompId === 'object' ? (rawCompId?.id || rawCompId?.companyId || null) : rawCompId;
     return this.fb.group({
-      companyId: [data?.companyId || null, Validators.required],
+      companyId: [companyId || null, Validators.required],
       userBranch: [data?.userBranch || []],
       userRole: [data?.userRole || []]
     });
@@ -739,35 +741,38 @@ export class UserFormComponent implements OnInit {
     this.userCompanies.push(rowGroup);
     const rowIndex = this.userCompanies.length - 1;
     const comp = data?.company;
-    const compOption = data?.companyId
+    const rawCompId = data?.companyId ?? (data?.company?.id || null);
+    const companyId = typeof rawCompId === 'object' ? (rawCompId?.id || rawCompId?.companyId || null) : rawCompId;
+    const compOption = companyId
       ? {
-          id: data.companyId,
-          nameCode: comp?.nameCode || comp?.name || data.companyId,
+          id: companyId,
+          nameCode: comp?.nameCode || comp?.name || companyId,
           name: comp?.name || comp?.nameCode || ''
         }
       : null;
     this.companySelectedOptionByRow.push(compOption);
+    this.companySelectedOptionByRow = [...this.companySelectedOptionByRow];
 
-    this.branchPayloadByRow.push(this.buildBranchPayload(data?.companyId));
-    this.branchHeadersByRow.push(this.buildBranchHeaders(data?.companyId));
+    this.branchPayloadByRow.push(this.buildBranchPayload(companyId));
+    this.branchHeadersByRow.push(this.buildBranchHeaders(companyId));
     const selectedBranches = this.extractBranchSelectedOptions(data);
     this.branchSelectedOptionsByRow.push(selectedBranches);
 
-    this.rolePayloadByRow.push(this.buildRolePayload(data?.companyId));
-    this.roleHeadersByRow.push(this.buildRoleHeaders(data?.companyId));
+    this.rolePayloadByRow.push(this.buildRolePayload(companyId));
+    this.roleHeadersByRow.push(this.buildRoleHeaders(companyId));
     const selectedRoles = this.extractRoleSelectedOptions(data);
     this.roleSelectedOptionsByRow.push(selectedRoles);
 
     this.watchCompanyRow(rowGroup);
 
-    if (data?.companyId) {
-      this.ensureOption(this.companyOptions, data.companyId, compOption?.nameCode);
-      this.ensureCompanySelectedOption(rowIndex, data.companyId);
+    if (companyId) {
+      this.ensureOption(this.companyOptions, companyId, compOption?.nameCode);
+      this.ensureCompanySelectedOption(rowIndex, companyId);
       if (data?.userBranch?.length) {
-        this.ensureBranchSelectedOptions(rowIndex, data.companyId, data.userBranch);
+        this.ensureBranchSelectedOptions(rowIndex, companyId, data.userBranch);
       }
       if (data?.userRole?.length) {
-        this.ensureRoleSelectedOptions(rowIndex, data.companyId, data.userRole);
+        this.ensureRoleSelectedOptions(rowIndex, companyId, data.userRole);
       }
     }
   }
@@ -879,12 +884,51 @@ export class UserFormComponent implements OnInit {
     });
   }
 
+  private extractCompanyId(valueOrOption: any): string | null {
+    if (!valueOrOption) return null;
+    if (typeof valueOrOption === 'string') return valueOrOption;
+    if (typeof valueOrOption === 'object') {
+      return valueOrOption.id || valueOrOption.companyId || valueOrOption.value || null;
+    }
+    return String(valueOrOption);
+  }
+
+  onCompanyChange(index: number, value: any): void {
+    const row = this.userCompanies.at(index);
+    const compId = this.extractCompanyId(value);
+    if (row) {
+      if (row.get('companyId')?.value !== compId) {
+        row.get('companyId')?.setValue(compId);
+      }
+      row.get('companyId')?.markAsDirty();
+      row.get('companyId')?.markAsTouched();
+      row.get('companyId')?.updateValueAndValidity();
+    }
+    if (!compId) {
+      this.companySelectedOptionByRow[index] = null;
+      this.companySelectedOptionByRow = [...this.companySelectedOptionByRow];
+    }
+    this.cdr.markForCheck();
+  }
+
   onCompanySelect(index: number, option: any): void {
+    const row = this.userCompanies.at(index);
+    const compId = this.extractCompanyId(option);
+    if (row) {
+      if (row.get('companyId')?.value !== compId) {
+        row.get('companyId')?.setValue(compId);
+      }
+      row.get('companyId')?.markAsDirty();
+      row.get('companyId')?.markAsTouched();
+      row.get('companyId')?.updateValueAndValidity();
+    }
     this.companySelectedOptionByRow[index] = option ? {
-      id: option.id,
-      nameCode: option.nameCode || option.name || option.id,
-      name: option.name
+      id: compId,
+      nameCode: option.nameCode || option.name || compId,
+      name: option.name || option.nameCode || ''
     } : null;
+    this.companySelectedOptionByRow = [...this.companySelectedOptionByRow];
+    this.cdr.markForCheck();
   }
 
   onBranchChange(index: number, values: any[]): void {
@@ -1120,6 +1164,15 @@ export class UserFormComponent implements OnInit {
     this.rolePayloadByRow.splice(index, 1);
     this.roleHeadersByRow.splice(index, 1);
     this.roleSelectedOptionsByRow.splice(index, 1);
+
+    this.companySelectedOptionByRow = [...this.companySelectedOptionByRow];
+    this.branchPayloadByRow = [...this.branchPayloadByRow];
+    this.branchHeadersByRow = [...this.branchHeadersByRow];
+    this.branchSelectedOptionsByRow = [...this.branchSelectedOptionsByRow];
+    this.rolePayloadByRow = [...this.rolePayloadByRow];
+    this.roleHeadersByRow = [...this.roleHeadersByRow];
+    this.roleSelectedOptionsByRow = [...this.roleSelectedOptionsByRow];
+    this.cdr.markForCheck();
   }
 
   private patchUserCompanies(rows: any[]): void {
@@ -1144,15 +1197,22 @@ export class UserFormComponent implements OnInit {
       if (index === -1) return;
       if (!companyId) {
         this.companySelectedOptionByRow[index] = null;
+        this.companySelectedOptionByRow = [...this.companySelectedOptionByRow];
       }
       row.get('userBranch')?.setValue([], { emitEvent: false });
       row.get('userRole')?.setValue([], { emitEvent: false });
       this.branchSelectedOptionsByRow[index] = [];
+      this.branchSelectedOptionsByRow = [...this.branchSelectedOptionsByRow];
       this.branchPayloadByRow[index] = this.buildBranchPayload(companyId);
+      this.branchPayloadByRow = [...this.branchPayloadByRow];
       this.branchHeadersByRow[index] = this.buildBranchHeaders(companyId);
+      this.branchHeadersByRow = [...this.branchHeadersByRow];
       this.roleSelectedOptionsByRow[index] = [];
+      this.roleSelectedOptionsByRow = [...this.roleSelectedOptionsByRow];
       this.rolePayloadByRow[index] = this.buildRolePayload(companyId);
+      this.rolePayloadByRow = [...this.rolePayloadByRow];
       this.roleHeadersByRow[index] = this.buildRoleHeaders(companyId);
+      this.roleHeadersByRow = [...this.roleHeadersByRow];
       this.cdr.markForCheck();
     });
   }
@@ -2129,7 +2189,7 @@ export class UserFormComponent implements OnInit {
       userVendor: userVendorPayload,
       userCustomer: userCustomerPayload,
       userCompany: (raw.userCompany || []).map((row: any) => ({
-        companyId: typeof row.companyId === 'object' ? row.companyId?.id : row.companyId,
+        companyId: typeof row.companyId === 'object' ? (row.companyId?.id || row.companyId?.companyId || null) : row.companyId,
         userBranch: Array.isArray(row.userBranch)
           ? row.userBranch.map((b: any) => (typeof b === 'object' ? b?.branchId || b?.branch?.id || b?.id : b)).filter(Boolean)
           : (row.userBranch ? [typeof row.userBranch === 'object' ? row.userBranch?.branchId || row.userBranch?.id : row.userBranch] : []),
@@ -2374,7 +2434,7 @@ export class UserFormComponent implements OnInit {
   }
 
   rowHasError(index: number, controlName: string): boolean {
-    const control = this.userCompanies.at(index).get(controlName);
+    const control = this.userCompanies.at(index)?.get(controlName);
     return !!control && control.invalid && (control.touched || control.dirty);
   }
 
