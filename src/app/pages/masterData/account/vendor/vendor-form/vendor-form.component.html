@@ -92,6 +92,7 @@
           [formGroup]="form"
           mobileControlName="mobile"
           countryControlName="countryId"
+          (countrySelect)="onMobileCountrySelect($event)"
           [labelKey]="'label.mobile'"
           [labelFallback]="'Mobile'"
           [required]="true">
@@ -247,6 +248,7 @@
             labelField="nameCode"
             [placeholder]="t('placeholder.selectCountry', 'Select a Country')"
             [selectedOptionData]="selectedCountryData"
+            (optionSelect)="onCountryOptionSelect($event)"
             [disabled]="isViewMode">
           </app-lazy-dropdown>
           <div *ngIf="form.get('countryId')?.invalid && form.get('countryId')?.touched" class="error-message">

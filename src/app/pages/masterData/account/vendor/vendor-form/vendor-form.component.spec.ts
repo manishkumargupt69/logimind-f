@@ -4,6 +4,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { AccountService } from '../../account.service';
+import { OperationService } from '@/pages/masterData/operation/operation.service';
 import { VendorFormComponent } from './vendor-form.component';
 
 describe('VendorFormComponent', () => {
@@ -162,5 +163,43 @@ describe('VendorFormComponent', () => {
     expect(addSpy).toHaveBeenCalled();
     const payload = addSpy.calls.mostRecent().args[0];
     expect(payload.submit).toBeUndefined();
+  });
+
+  it('should update selectedCountryData and statePayload on onMobileCountrySelect', () => {
+    component.onMobileCountrySelect({
+      id: 'c123',
+      name: 'India',
+      code: 'IN',
+      label: 'India (IN)'
+    });
+
+    expect(component.selectedCountryData).toEqual({
+      id: 'c123',
+      nameCode: 'India (IN)'
+    });
+    expect(component.form.get('countryId')?.value).toBe('c123');
+    expect(component.statePayload.filters).toEqual({ countryId: { equals: 'c123' } });
+  });
+
+  it('should update selectedCountryData on onCountryOptionSelect', () => {
+    const option = { id: 'c456', nameCode: 'United States (US)' };
+    component.onCountryOptionSelect(option);
+    expect(component.selectedCountryData).toBe(option);
+  });
+
+  it('should fetch and set country label via loadCountryLabel using OperationService', () => {
+    const operationService = TestBed.inject(OperationService);
+    spyOn(operationService, 'getCountry').and.returnValue(of({
+      data: {
+        data: [{ id: 'c789', nameCode: 'Canada (CA)', name: 'Canada', code: 'CA' }]
+      }
+    }));
+
+    component.form.get('countryId')?.setValue('c789');
+
+    expect(component.selectedCountryData).toEqual({
+      id: 'c789',
+      nameCode: 'Canada (CA)'
+    });
   });
 });
