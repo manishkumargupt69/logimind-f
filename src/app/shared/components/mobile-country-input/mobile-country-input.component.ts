@@ -1,6 +1,6 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Input, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { primeNgModules } from '@/importPrimeNg';
@@ -39,6 +39,7 @@ export class MobileCountryInputComponent {
   @Input() mobilePlaceholderKey = 'placeholder.enterMobile';
   @Input() mobilePlaceholderFallback = 'Enter mobile number';
   @Input() required = true;
+  @Output() countrySelect = new EventEmitter<CountryOption | null>();
 
   countries: CountryOption[] = [];
   loadingCountries = false;
@@ -222,6 +223,7 @@ export class MobileCountryInputComponent {
 
     this.applyRequiredValidators();
     this.applyMobileLengthValidators();
+    this.countrySelect.emit(this.selectedCountry);
     this.cdr.markForCheck();
   }
 
@@ -304,6 +306,7 @@ export class MobileCountryInputComponent {
 
     this.applyRequiredValidators();
     this.applyMobileLengthValidators();
+    this.countrySelect.emit(this.selectedCountry);
     this.cdr.markForCheck();
   }
 

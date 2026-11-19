@@ -3639,6 +3639,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "countryRequired": "Please select a country",
         "articleRequired": "Article is required.",
         "articleQuantityRequired": "Article Quantity is required.",
         "fillAllRequiredArticleFields": "Please fill all required article fields before saving.",
