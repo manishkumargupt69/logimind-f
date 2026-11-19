@@ -21,6 +21,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { MasterDataService } from '@/pages/booking-request/services/master-data.service';
 import { ProjectNameService } from '../../shared/services/project-name.service';
 import { ActiveSessionsComponent } from './active-sessions/active-sessions.component';
+import { UomService } from '@/shared/services/uom.service';
 import { environment } from 'src/environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { DEFAULT_LANGUAGE_CODE } from '@/core/i18n/default-language';
@@ -494,6 +495,20 @@ import { SessionContextService } from '@/core/session/session-context.service';
                                     </p-overlayPanel>
                                 </li>
 
+                                <!-- Default UOM Selection -->
+                                <li>
+                                    <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2 dropdown-menu-item" (click)="openDefaultUomPage()">
+                                        <span class="menu-icon-badge icon-uom mr-2">
+                                            <i class="pi pi-sliders-h"></i>
+                                        </span>
+                                        <span>{{ tr('navbar.defaultUom', 'Default UOM') }}</span>
+                                        <span class="ml-auto flex items-center gap-1.5 text-xs text-gray-700 font-medium" [pTooltip]="defaultUomPreview" tooltipPosition="top">
+                                            <span class="truncate max-w-[130px]">{{ defaultUomPreview }}</span>
+                                            <i class="pi pi-chevron-right text-[10px] text-gray-400"></i>
+                                        </span>
+                                    </button>
+                                </li>
+
                                 <!-- Active Sessions -->
                                 <li>
                                     <button type="button" class="w-full text-left p-link cursor-pointer flex items-center hover:bg-gray-200 px-4 py-2 dropdown-menu-item" (click)="sessionsOverlay.toggle($event)">
@@ -619,6 +634,7 @@ import { SessionContextService } from '@/core/session/session-context.service';
         .icon-company { background: #FAEEDA; color: #854F0B; }
         .icon-branch  { background: #EEEDFE; color: #534AB7; }
         .icon-role    { background: #E1F5EE; color: #0F6E56; }
+        .icon-uom     { background: #EEF2FF; color: #4F46E5; }
         .icon-session { background: #FBEAF0; color: #993556; }
         .icon-switch  { background: #FAECE7; color: #993C1D; }
         .icon-reset   { background: #FAEEDA; color: #854F0B; }
@@ -1004,6 +1020,17 @@ export class AppTopbar implements OnInit, OnDestroy {
     profileImageUrl: string = this.defaultProfileImage;
     private projectNameService = inject(ProjectNameService);
     projectName: Signal<string> = this.projectNameService.projectName;
+    private uomService = inject(UomService);
+
+    get defaultUomPreview(): string {
+        return this.uomService.getDefaultUomPreview();
+    }
+
+    openDefaultUomPage(): void {
+        this.closeUserMenu();
+        this.router.navigate(['/default-uom']);
+    }
+
     currentTime: string = '';
     currentDate: string = '';
     private timerId!: number;
@@ -1030,7 +1057,10 @@ export class AppTopbar implements OnInit, OnDestroy {
         { id: 'manish@loginetra.com', password: 'admin@123' },
         { id: 'manish.gupta@dgfc.in', password: 'admin@123' },
         { id: 'manish.gupta@agarwalpackers.com', password: 'admin@123' },
-        { id: 'manishgupta@suntek.com', password: 'admin@123' }
+        { id: 'manishgupta@suntek.com', password: 'admin@123' },
+        { id: 'Jeevita@jivonex.com', password: 'admin@123' },
+        { id: 'head.parkpost@apml.com', password: 'admin@123' },
+
     ];
 
     loggedInUserId: string = '';

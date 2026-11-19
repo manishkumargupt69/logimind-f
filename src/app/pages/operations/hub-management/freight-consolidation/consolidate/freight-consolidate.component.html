@@ -93,8 +93,8 @@
               </span>
               <span class="consignment-metrics">
                 <span class="metric">{{ t('label.count', 'Count') }}: {{ eligibleTotalPackages }}</span>
-                <span class="metric">{{ t('label.wt', 'Wt') }}: {{ (eligibleTotalWeight || 0) | number:'1.2-2' }} TON</span>
-                <span class="metric">{{ t('label.vol', 'Vol') }}: {{ (eligibleTotalVolume || 0) | number:'1.2-2' }} CFT</span>
+                <span class="metric">{{ t('label.wt', 'Wt') }}: {{ (eligibleTotalWeight || 0) | number:'1.2-2' }} {{ defaultWeightUnit }}</span>
+                <span class="metric">{{ t('label.vol', 'Vol') }}: {{ (eligibleTotalVolume || 0) | number:'1.2-2' }} {{ defaultVolumeUnit }}</span>
               </span>
             </div>
             <p-button icon="pi pi-arrow-right" severity="primary" size="small"
@@ -120,8 +120,8 @@
               </span>
               <span class="consignment-metrics">
                 <span class="metric">{{ t('label.count', 'Count') }}: {{ consolidateTotalPackages }}</span>
-                <span class="metric">{{ t('label.wt', 'Wt') }}: {{ (consolidateTotalWeight || 0) | number:'1.2-2' }} TON</span>
-                <span class="metric">{{ t('label.vol', 'Vol') }}: {{ (consolidateTotalVolume || 0) | number:'1.2-2' }} CFT</span>
+                <span class="metric">{{ t('label.wt', 'Wt') }}: {{ (consolidateTotalWeight || 0) | number:'1.2-2' }} {{ defaultWeightUnit }}</span>
+                <span class="metric">{{ t('label.vol', 'Vol') }}: {{ (consolidateTotalVolume || 0) | number:'1.2-2' }} {{ defaultVolumeUnit }}</span>
               </span>
             </div>
             <p-button icon="pi pi-undo" severity="secondary" size="small"
@@ -152,8 +152,8 @@
               <span class="font-semibold text-sm">{{ t('label.eligible', 'Eligible') }}</span>
               <span class="consignment-metrics">
                 <span class="metric">{{ t('label.count', 'Count') }}: {{ eligibleTotalPackages }}</span>
-                <span class="metric">{{ t('label.wt', 'Wt') }}: {{ (eligibleTotalWeight || 0) | number:'1.2-2' }} TON</span>
-                <span class="metric">{{ t('label.vol', 'Vol') }}: {{ (eligibleTotalVolume || 0) | number:'1.2-2' }} CFT</span>
+                <span class="metric">{{ t('label.wt', 'Wt') }}: {{ (eligibleTotalWeight || 0) | number:'1.2-2' }} {{ defaultWeightUnit }}</span>
+                <span class="metric">{{ t('label.vol', 'Vol') }}: {{ (eligibleTotalVolume || 0) | number:'1.2-2' }} {{ defaultVolumeUnit }}</span>
               </span>
             </div>
             <p-button icon="pi pi-arrow-right" severity="primary" size="small"
@@ -177,8 +177,8 @@
               <span class="font-semibold text-sm">{{ t('label.scanned', 'Scanned') }}</span>
               <span class="consignment-metrics">
                 <span class="metric">{{ t('label.count', 'Count') }}: {{ consolidateTotalPackages }}</span>
-                <span class="metric">{{ t('label.wt', 'Wt') }}: {{ (consolidateTotalWeight || 0) | number:'1.2-2' }} TON</span>
-                <span class="metric">{{ t('label.vol', 'Vol') }}: {{ (consolidateTotalVolume || 0) | number:'1.2-2' }} CFT</span>
+                <span class="metric">{{ t('label.wt', 'Wt') }}: {{ (consolidateTotalWeight || 0) | number:'1.2-2' }} {{ defaultWeightUnit }}</span>
+                <span class="metric">{{ t('label.vol', 'Vol') }}: {{ (consolidateTotalVolume || 0) | number:'1.2-2' }} {{ defaultVolumeUnit }}</span>
               </span>
             </div>
             <p-button icon="pi pi-undo" severity="secondary" size="small"

@@ -32,6 +32,7 @@ const META_STORE = 'meta';
 const TABLE_SETTINGS_STORE = 'table_settings';
 export const CHAT_CONVERSATIONS_STORE = 'chat_conversations';
 const ACTIVE_LANG_KEY = 'activeLanguage';
+export const DEFAULT_UOM_META_KEY = 'default_uom_settings';
 
 @Injectable({
   providedIn: 'root'
@@ -151,6 +152,7 @@ export class IndexedDbStoreService {
       tx.objectStore(MENU_STORE).clear();
       tx.objectStore(TABLE_SETTINGS_STORE).clear();
       tx.objectStore(META_STORE).delete(ACTIVE_LANG_KEY);
+      tx.objectStore(META_STORE).delete(DEFAULT_UOM_META_KEY);
 
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error ?? new Error('Failed to clear language-related IndexedDB data'));
@@ -222,6 +224,30 @@ export class IndexedDbStoreService {
       };
       request.onerror = () => resolve(null);
     });
+  }
+
+  deleteMeta(key: string): Promise<void> {
+    return this.withStore(META_STORE, 'readwrite', (store) => {
+      store.delete(key);
+    });
+  }
+
+  saveDefaultUom(settings: { weight: string; volume: string; distance: string }): Promise<void> {
+    return this.setMeta(DEFAULT_UOM_META_KEY, JSON.stringify(settings));
+  }
+
+  async getDefaultUom(): Promise<{ weight: string; volume: string; distance: string } | null> {
+    const raw = await this.getMeta(DEFAULT_UOM_META_KEY);
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }
+
+  deleteDefaultUom(): Promise<void> {
+    return this.deleteMeta(DEFAULT_UOM_META_KEY);
   }
 
   // Generic helpers for future non-i18n usage.
