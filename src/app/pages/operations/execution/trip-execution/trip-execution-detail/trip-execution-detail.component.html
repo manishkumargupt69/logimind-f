@@ -712,6 +712,26 @@
         </small>
       </div>
 
+      <!-- Bay Selection (for jobs with legBehavior Pickup or Linehaul in bulk) -->
+      <div class="grid grid-cols-2 gap-3" *ngIf="isBulkGhuAction() && currentAction() === 'UNLOAD' && isBayRequired()">
+        <div class="form-field">
+          <label class="form-label font-semibold text-gray-700">
+            {{ t('label.bay', 'Bay') }}
+          </label>
+          <app-lazy-dropdown
+            formControlName="bayId"
+            [endpoint]="bayLazyEndpoint"
+            [payload]="bayLazyPayload"
+            [optionLabel]="'bayNumber'"
+            [optionValue]="'id'"
+            [labelField]="'bayNumber'"
+            [selectedOptionData]="selectedBayOption()"
+            [placeholder]="t('placeholder.selectBay', 'Select Bay')"
+            (optionSelect)="onBayOptionSelect($event)"
+            class="w-full">
+          </app-lazy-dropdown>
+        </div>
+      </div>
 
       <!-- GHU-wise Scanned & Excess List Table in Dialog -->
       <div *ngIf="isBulkGhuAction() && (currentAction() === 'LOAD' || currentAction() === 'UNLOAD')" class="mt-2 border-t pt-2">
@@ -866,6 +886,27 @@
           <small class="text-red-500 font-medium block -mt-1" *ngIf="isTripExecutionQtyMismatch()">
             {{ t('errorMessages.qtyMismatchLoadUnload', 'Total quantity and selected quantity must be equal to load or unload.') }}
           </small>
+
+          <!-- Bay Selection (for jobs with legBehavior Pickup or Linehaul) -->
+          <div class="grid grid-cols-2 gap-3" *ngIf="currentAction() === 'UNLOAD' && isBayRequired()">
+            <div class="form-field">
+              <label class="form-label font-semibold text-gray-700">
+                {{ t('label.bay', 'Bay') }}
+              </label>
+              <app-lazy-dropdown
+                formControlName="bayId"
+                [endpoint]="bayLazyEndpoint"
+                [payload]="bayLazyPayload"
+                [optionLabel]="'bayNumber'"
+                [optionValue]="'id'"
+                [labelField]="'bayNumber'"
+                [selectedOptionData]="selectedBayOption()"
+                [placeholder]="t('placeholder.selectBay', 'Select Bay')"
+                (optionSelect)="onBayOptionSelect($event)"
+                class="w-full">
+              </app-lazy-dropdown>
+            </div>
+          </div>
 
         </div>
       </div>
