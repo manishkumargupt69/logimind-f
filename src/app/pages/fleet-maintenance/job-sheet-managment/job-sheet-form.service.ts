@@ -686,7 +686,7 @@ export class JobSheetFormService {
     return this.apiClient.post<any>(ITEM_SUB_GROUP_ENDPOINTS.GET_ALL, {
       page: 0,
       limit: 50,
-      sortBy: 'createdAt',
+      sortBy: 'nameCode',
       sortOrder: 'asc',
       select: {
         id: true,
