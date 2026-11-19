@@ -663,41 +663,144 @@ export class VendorFormComponent implements OnInit, OnDestroy {
   }
 
   onCountryOptionSelect(option: any): void {
-    this.selectedCountryData = option;
+    if (option) {
+      const nameCode = option.nameCode ||
+        (option.name && option.code ? `${option.name} (${option.code})` : option.name) ||
+        option.id;
+      this.selectedCountryData = {
+        ...option,
+        nameCode
+      };
+    } else {
+      this.selectedCountryData = null;
+    }
   }
 
   private initDefaultCountry(): void {
-    const selectedCompanyId = localStorage.getItem('selectCompanyId');
-    const storageValue = localStorage.getItem('userData') || sessionStorage.getItem('userData');
-    if (!selectedCompanyId || !storageValue) return;
+    const selectedCompany = this.getSelectedCompanyFromStorage();
+    const companyCountry = selectedCompany?.company?.state?.country;
+    const countryCode = (companyCountry?.code || '').trim().toUpperCase();
 
-    try {
-      const userData = JSON.parse(storageValue);
-      const userCompanies = Array.isArray(userData?.userCompany) ? userData.userCompany : [];
-      const selectedCompany = userCompanies.find((c: any) => c?.companyId === selectedCompanyId);
-      const companyCountry = selectedCompany?.company?.state?.country;
-      if (companyCountry) {
-        const countryId = companyCountry.id || companyCountry.countryId;
+    if (!countryCode) {
+      const countryId = companyCountry?.id || companyCountry?.countryId;
+      if (countryId) {
         const nameCode = companyCountry.nameCode || companyCountry.label ||
           (companyCountry.name && companyCountry.code ? `${companyCountry.name} (${companyCountry.code})` : companyCountry.name);
-        if (countryId) {
-          this.form.get('countryId')?.setValue(countryId);
-          this.selectedCountryData = {
-            id: countryId,
-            nameCode: nameCode || countryId
-          };
-          this.statePayload = {
-            sortBy: 'nameCode',
-            sortOrder: 'asc',
-            filters: { countryId: { equals: countryId } },
-            select: { nameCode: true, id: true, stateCode: true }
-          };
-          this.cdr.markForCheck();
-        }
+        this.selectedCountryData = {
+          id: countryId,
+          nameCode: nameCode || countryId
+        };
+        this.form.get('countryId')?.setValue(countryId);
+        this.statePayload = {
+          sortBy: 'nameCode',
+          sortOrder: 'asc',
+          filters: { countryId: { equals: countryId } },
+          select: { nameCode: true, id: true, stateCode: true }
+        };
+        this.cdr.markForCheck();
       }
-    } catch {
-      // Ignore storage parse errors
+      return;
     }
+
+    const payload = {
+      page: 1,
+      limit: 500,
+      sortBy: 'name',
+      sortOrder: 'asc',
+      filters: {
+        code: countryCode
+      },
+      select: {
+        name: true,
+        code: true,
+        callingCode: true,
+        maxMobileLength: true,
+        id: true
+      }
+    };
+
+    this.operationService.getCountry(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          const list = res?.data?.data || res?.data || [];
+          const country = Array.isArray(list) ? list[0] : list;
+          if (country && country.id) {
+            const nameCode = country.nameCode ||
+              (country.name && country.code ? `${country.name} (${country.code})` : country.name) ||
+              country.id;
+            this.selectedCountryData = {
+              ...country,
+              id: country.id,
+              nameCode
+            };
+            this.form.get('countryId')?.setValue(country.id);
+            this.statePayload = {
+              sortBy: 'nameCode',
+              sortOrder: 'asc',
+              filters: { countryId: { equals: country.id } },
+              select: {
+                nameCode: true,
+                id: true,
+                stateCode: true
+              }
+            };
+            this.cdr.markForCheck();
+          }
+        },
+        error: (err: any) => {
+          console.error('Failed to load default country by code', err);
+        }
+      });
+  }
+
+  private getSelectedCompanyFromStorage(): any | null {
+    const selectedCompanyId = localStorage.getItem('selectCompanyId') || sessionStorage.getItem('selectCompanyId');
+    const userCompanies = this.getUserCompaniesFromStorage();
+    if (!userCompanies.length) return null;
+
+    if (selectedCompanyId) {
+      const match = userCompanies.find((c: any) => c?.companyId === selectedCompanyId);
+      if (match) return match;
+    }
+
+    const selectedCompanyName = localStorage.getItem('selectedCompany');
+    if (selectedCompanyName) {
+      const match = userCompanies.find((c: any) => c?.company?.name === selectedCompanyName);
+      if (match) return match;
+    }
+
+    return userCompanies[0] || null;
+  }
+
+  private getUserCompaniesFromStorage(): any[] {
+    const storageValue = localStorage.getItem('userData') || sessionStorage.getItem('userData');
+    if (storageValue) {
+      try {
+        const parsed = JSON.parse(storageValue);
+        const list = Array.isArray(parsed?.userCompany)
+          ? parsed.userCompany
+          : (Array.isArray(parsed?.userData?.userCompany) ? parsed.userData.userCompany : []);
+        if (list.length) return list;
+      } catch {
+        // Ignore storage parse errors
+      }
+    }
+
+    const loginInfoStr = localStorage.getItem('loginInfo') || sessionStorage.getItem('loginInfo');
+    if (loginInfoStr) {
+      try {
+        const parsed = JSON.parse(loginInfoStr);
+        const list = Array.isArray(parsed?.userData?.userCompany)
+          ? parsed.userData.userCompany
+          : (Array.isArray(parsed?.userCompany) ? parsed.userCompany : []);
+        if (list.length) return list;
+      } catch {
+        // Ignore storage parse errors
+      }
+    }
+
+    return [];
   }
 
   private loadCountryLabel(countryId: string): void {
