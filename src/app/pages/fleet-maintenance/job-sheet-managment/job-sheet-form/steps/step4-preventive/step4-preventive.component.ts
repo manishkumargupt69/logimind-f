@@ -368,7 +368,7 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
   workGroupPayload = {
     page: 0,
     limit: 50,
-    sortBy: 'createdAt',
+    sortBy: 'nameCode',
     sortOrder: 'asc',
     select: {
       id: true,
@@ -744,8 +744,10 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     if (workGroupId) {
       const match = matrix.find((s: any) =>
         s.workSubGroupId === workGroupId ||
-        s.workSubGroup?.itemWorkSubGroupId === workGroupId ||
-        s.workSubGroup?.id === workGroupId
+        s.itemSubGroupId === workGroupId ||
+        s.workSubGroup?.id === workGroupId ||
+        s.itemSubGroup?.id === workGroupId ||
+        s.workSubGroup?.itemWorkSubGroupId === workGroupId
       );
       if (match) return match;
     }
@@ -789,15 +791,17 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
       id: [null],
       isSaved: [false],
       mechanicId: [data.id, Validators.required],
-      name: [data.name || data.nameCode || ''],
-      email: [data.email || ''],
-      phone: [data.phone || ''],
+      name: [data.name || data.nameCode || data.employee?.nameCode || data.vendorTeam?.nameCode || ''],
+      email: [data.email || data.employee?.email || data.vendorTeam?.email || ''],
+      phone: [data.phone || data.mobile || data.employee?.mobile || data.vendorTeam?.mobile || ''],
       mechanicType: [data.mechanicType?.codeValue || (typeof data.mechanicType === 'string' ? data.mechanicType : '') || ''],
       skillLevel: [skillLevel],
       fromDate: [fromDate],
       toDate: [toDate],
       workSubGroupId: [this.activeWorkGroupId],
       workSubGroupName: [this.activeWorkGroupName],
+      itemSubGroupId: [this.activeWorkGroupId],
+      itemSubGroupName: [this.activeWorkGroupName],
       workItemId: [this.activeWorkItemId]
     });
 
@@ -815,11 +819,11 @@ export class Step4PreventiveComponent implements OnInit, OnChanges, AfterViewIni
     if (this.isReadOnly) return;
     let idx = -1;
     let mechanicsArray: FormArray | null = null;
-    
+
     if (itemOrIndex?.control) {
       const row = this.formArray.controls.find(c => {
-         const ma = c.get('mechanics') as FormArray;
-         return ma && ma.controls.includes(itemOrIndex.control);
+        const ma = c.get('mechanics') as FormArray;
+        return ma && ma.controls.includes(itemOrIndex.control);
       });
       mechanicsArray = row?.get('mechanics') as FormArray;
       idx = mechanicsArray ? mechanicsArray.controls.indexOf(itemOrIndex.control) : -1;

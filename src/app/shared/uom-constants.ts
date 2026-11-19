@@ -70,3 +70,32 @@ export const GLOBAL_APP_CONSTANTS = {
   DEFAULT_VOLUME_UNIT: 'CFT',
   DEFAULT_DISTANCE_UNIT: 'Km',
 };
+
+export interface UomOption {
+  label: string;
+  value: string;
+  code: string;
+  description?: string;
+}
+
+export const UOM_WEIGHT_OPTIONS: UomOption[] = [
+  { label: 'Ton (Tonne / MT)', value: 'Ton', code: 'TON', description: 'Metric Ton (1,000 kg)' },
+  { label: 'KG (Kilogram)', value: 'KG', code: 'KG', description: 'Kilogram (1,000 g)' },
+  { label: 'Quintal (QTL)', value: 'QTL', code: 'QTL', description: 'Quintal (100 kg)' },
+  { label: 'Gram (G)', value: 'Gram', code: 'GRAM', description: 'Metric Gram' },
+  { label: 'Pound (LB)', value: 'LB', code: 'LB', description: 'Imperial Pound (0.4536 kg)' },
+];
+
+export const UOM_VOLUME_OPTIONS: UomOption[] = [
+  { label: 'CFT (Cubic Feet)', value: 'CFT', code: 'CFT', description: 'Cubic Foot (0.0283 cbm)' },
+  { label: 'CBM (Cubic Meter / M³)', value: 'CBM', code: 'CBM', description: 'Cubic Meter (35.3147 cft)' },
+  { label: 'CM3 (Cubic Centimeter / CC)', value: 'CM3', code: 'CM3', description: 'Cubic Centimeter' },
+  { label: 'IN3 (Cubic Inch)', value: 'IN3', code: 'IN3', description: 'Cubic Inch' },
+];
+
+export const UOM_DISTANCE_OPTIONS: UomOption[] = [
+  { label: 'Km (Kilometer)', value: 'Km', code: 'KM', description: 'Kilometer (1,000 m)' },
+  { label: 'Meter (M)', value: 'Meter', code: 'M', description: 'Standard Meter' },
+  { label: 'Mile (Miles)', value: 'Mile', code: 'MILE', description: 'Imperial Mile (1.609 km)' },
+];
+

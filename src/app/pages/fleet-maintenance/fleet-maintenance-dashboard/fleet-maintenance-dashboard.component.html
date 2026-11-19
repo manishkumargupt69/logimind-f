@@ -1,0 +1,651 @@
+<div class="jivonex-dashboard-container flex flex-col gap-2">
+
+  <!-- Row 1: 3 Core KPI Scorecards (Real API Data) -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+    @for (card of kpiCardList(); track card.title) {
+      <app-dashboard-kpi-card
+        [card]="card"
+        (cardClick)="navigate($event.routeLink)">
+      </app-dashboard-kpi-card>
+    }
+  </div>
+
+  <!-- Row 2: Balanced 7 / 5 Grid: JobSheet Distribution & Vehicle Fleet Distribution -->
+  <div class="grid grid-cols-12 gap-2 items-stretch">
+
+    <!-- Card 1: JobSheet Trend (Real Area Trend API Data) -->
+    <div class="col-span-12 lg:col-span-7 flex flex-col">
+      <div class="chart-card flex flex-col justify-between flex-1">
+        <div class="chart-header flex flex-wrap items-center justify-between gap-2">
+          <div class="title-group">
+            <div class="chart-main-title flex items-center gap-2">
+              <i class="pi pi-chart-line text-amber-600"></i>
+              {{ t('label.jobSheetTrend', 'Workshop Job Sheet Trend') }}
+            </div>
+            <div class="chart-subtitle">
+              {{ t('label.jobSheetTrendSub', 'Time-series maintenance volume across categories') }}
+            </div>
+          </div>
+
+          <!-- Controls: Time Period Filter (This Week / This Month / Custom Range) -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center bg-slate-100 p-0.5 rounded-lg text-xs font-semibold">
+              <button
+                type="button"
+                (click)="setJobSheetTimePeriod('thisWeek')"
+                class="py-1 px-2.5 rounded transition-all cursor-pointer"
+                [ngClass]="jobSheetTimePeriod() === 'thisWeek' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'">
+                {{ t('label.thisWeek', 'This Week') }}
+              </button>
+              <button
+                type="button"
+                (click)="setJobSheetTimePeriod('thisMonth')"
+                class="py-1 px-2.5 rounded transition-all cursor-pointer"
+                [ngClass]="jobSheetTimePeriod() === 'thisMonth' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'">
+                {{ t('label.thisMonth', 'This Month') }}
+              </button>
+              <button
+                type="button"
+                (click)="customDateOp.toggle($event)"
+                class="py-1 px-2.5 rounded transition-all cursor-pointer flex items-center gap-1.5"
+                [ngClass]="jobSheetTimePeriod() === 'custom' ? 'bg-white text-indigo-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'"
+                [pTooltip]="hasCustomDateFilter() ? customDateRangeLabel() : t('label.customRange', 'Custom Date Range')"
+                tooltipPosition="top">
+                <i class="pi pi-calendar text-xs"></i>
+                <span>{{ hasCustomDateFilter() ? customDateRangeLabel() : t('label.customRange', 'Custom') }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Popover for Custom Date Range Filter -->
+        <p-popover #customDateOp appendTo="body" [style]="{ width: '310px' }">
+          <div class="p-3 flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex items-center gap-2 text-xs font-semibold text-slate-800">
+                <i class="pi pi-calendar text-amber-600"></i>
+                <span>{{ t('label.filterDateRange', 'Filter Date Range') }}</span>
+              </div>
+              @if (hasCustomDateFilter()) {
+                <p-button
+                  [label]="t('buttons.reset', 'Reset')"
+                  severity="secondary"
+                  [text]="true"
+                  size="small"
+                  (click)="clearCustomDateFilter(customDateOp)">
+                </p-button>
+              }
+            </div>
+
+            <!-- From Date -->
+            <div class="flex flex-col gap-1">
+              <label for="customFromDate" class="text-[11px] font-medium text-slate-600">
+                {{ t('label.fromDate', 'From Date') }}
+              </label>
+              <p-datepicker
+                id="customFromDate"
+                [ngModel]="customFromDate()"
+                (ngModelChange)="customFromDate.set($event)"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+                placeholder="YYYY-MM-DD"
+                appendTo="body"
+                class="w-full"
+                [style]="{'width': '100%'}"
+                styleClass="w-full text-xs"
+                [maxDate]="customToDate() || todayDate">
+              </p-datepicker>
+            </div>
+
+            <!-- To Date -->
+            <div class="flex flex-col gap-1">
+              <label for="customToDate" class="text-[11px] font-medium text-slate-600">
+                {{ t('label.toDate', 'To Date') }}
+              </label>
+              <p-datepicker
+                id="customToDate"
+                [ngModel]="customToDate()"
+                (ngModelChange)="customToDate.set($event)"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+                placeholder="YYYY-MM-DD"
+                appendTo="body"
+                class="w-full"
+                [style]="{'width': '100%'}"
+                styleClass="w-full text-xs"
+                [minDate]="customFromDate()"
+                [maxDate]="todayDate">
+              </p-datepicker>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
+              <p-button
+                type="button"
+                [label]="t('buttons.cancel', 'Cancel')"
+                severity="secondary"
+                [outlined]="true"
+                size="small"
+                (click)="customDateOp.hide()">
+              </p-button>
+              <p-button
+                type="button"
+                [label]="t('buttons.apply', 'Apply')"
+                severity="primary"
+                size="small"
+                [disabled]="!customFromDate() || !customToDate()"
+                (click)="applyCustomDateFilter(customDateOp)">
+              </p-button>
+            </div>
+          </div>
+        </p-popover>
+
+        <div class="chart-body flex flex-col gap-3 justify-between">
+          <!-- Real Micro-Stat Badges Ribbon (Trend Category Breakdown) -->
+          <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-2">
+            <div class="flex items-center gap-2 flex-wrap text-xs">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-800 font-medium">
+                <span class="w-2 h-2 rounded-full bg-[#ef4444]"></span>
+                {{ t('label.accidentRepairs', 'Accident') }}: <strong class="text-rose-900">{{ trendAccidentCount() }}</strong>
+              </span>
+
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 font-medium">
+                <span class="w-2 h-2 rounded-full bg-[#f59e0b]"></span>
+                {{ t('label.breakdowns', 'Breakdown') }}: <strong class="text-amber-900">{{ trendBreakdownCount() }}</strong>
+              </span>
+
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 font-medium">
+                <span class="w-2 h-2 rounded-full bg-[#0f8f8e]"></span>
+                {{ t('label.preventiveMaintenanceType', 'Preventive') }}: <strong class="text-teal-900">{{ trendPreventiveCount() }}</strong>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              @if (trendDateSpanLabel()) {
+                <span class="text-[11px] text-slate-500 font-medium hidden sm:inline-flex items-center gap-1">
+                  <i class="pi pi-clock text-[10px]"></i>
+                  {{ trendDateSpanLabel() }}
+                </span>
+              }
+              <span class="text-xs font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                {{ trendTotalCount() }} {{ t('label.total', 'Total') }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Real Area Chart Rendering -->
+          <div class="flex-1 min-h-[230px]">
+            <ng-container *ngIf="jobSheetLoading(); else liveJobSheetChart">
+              <p-skeleton height="230px" borderRadius="8px"></p-skeleton>
+            </ng-container>
+            <ng-template #liveJobSheetChart>
+              <p-chart type="line" [data]="jobSheetAreaChartData" [options]="areaChartOptions" height="230px"></p-chart>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Vehicle Fleet Distribution (Real API Data: Donut + Progress Breakdown) -->
+    <div class="col-span-12 lg:col-span-5 flex flex-col">
+      <div class="chart-card flex flex-col justify-between flex-1">
+        <div class="chart-header">
+          <div class="title-group">
+            <div class="chart-main-title flex items-center gap-2">
+              <i class="pi pi-car text-teal-600"></i>
+              {{ t('label.vehicleStatusDistribution', 'Vehicle Fleet Distribution') }}
+            </div>
+            <div class="chart-subtitle">
+              {{ t('label.vehicleStatusSub', 'Real vehicle deployment across operational statuses') }}
+            </div>
+          </div>
+
+          <!-- Live Count Badge -->
+          <span class="text-xs font-bold text-teal-800 bg-teal-50 px-2.5 py-1 rounded-full border border-teal-200/80 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#0f8f8e]"></span>
+            {{ totalVehicles() }} {{ t('label.fleetVehicles', 'Fleet') }}
+          </span>
+        </div>
+
+        <div class="chart-body flex flex-col gap-3 justify-between">
+          <ng-container *ngIf="vehicleLoading(); else liveVehicleSplit">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+              <div class="md:col-span-5 flex justify-center">
+                <p-skeleton shape="circle" size="160px"></p-skeleton>
+              </div>
+              <div class="md:col-span-7 flex flex-col gap-2">
+                <p-skeleton height="36px" borderRadius="8px"></p-skeleton>
+                <p-skeleton height="36px" borderRadius="8px"></p-skeleton>
+                <p-skeleton height="36px" borderRadius="8px"></p-skeleton>
+                <p-skeleton height="36px" borderRadius="8px"></p-skeleton>
+              </div>
+            </div>
+          </ng-container>
+
+          <ng-template #liveVehicleSplit>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center pt-1">
+              <!-- Left: Donut Chart -->
+              <div class="md:col-span-5 flex items-center justify-center relative">
+                <p-chart
+                  type="doughnut"
+                  [data]="vehiclePieChartData"
+                  [options]="vehicleDonutOptions"
+                  height="175px">
+                </p-chart>
+                <!-- Centered Real Total Counter -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span class="text-xl font-black text-[#0c3155] leading-none">{{ totalVehicles() }}</span>
+                  <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400 mt-0.5">{{ t('label.fleetVehicles', 'Fleet') }}</span>
+                </div>
+              </div>
+
+              <!-- Right: Real High-Density Status Breakdown List with Progress Bars -->
+              <div class="md:col-span-7 flex flex-col gap-1.5">
+                <!-- In Trip -->
+                <div class="p-1.5 px-2 rounded-lg bg-teal-50/50 hover:bg-teal-50 border border-teal-100/60 transition-colors flex flex-col gap-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-1.5 font-semibold text-slate-800">
+                      <span class="w-2 h-2 rounded-full bg-[#0f8f8e]"></span>
+                      <span>{{ t('label.onTrip', 'In Trip (Running)') }}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-extrabold text-[#0c3155]">{{ vehiclesInTrip() }}</span>
+                      <span class="text-[10px] text-teal-700 font-mono w-9 text-right font-bold">{{ vehiclePercentages().trip }}%</span>
+                    </div>
+                  </div>
+                  <div class="w-full bg-slate-200/70 rounded-full h-1 overflow-hidden">
+                    <div class="h-1 rounded-full bg-[#0f8f8e] transition-all duration-300" [style.width.%]="vehiclePercentages().barTrip"></div>
+                  </div>
+                </div>
+
+                <!-- Available at Hub -->
+                <div class="p-1.5 px-2 rounded-lg bg-emerald-50/50 hover:bg-emerald-50 border border-emerald-100/60 transition-colors flex flex-col gap-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-1.5 font-semibold text-slate-800">
+                      <span class="w-2 h-2 rounded-full bg-[#10b981]"></span>
+                      <span>{{ t('label.atHub', 'Available at Hub') }}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-extrabold text-[#0c3155]">{{ vehiclesAvailable() }}</span>
+                      <span class="text-[10px] text-emerald-700 font-mono w-9 text-right font-bold">{{ vehiclePercentages().available }}%</span>
+                    </div>
+                  </div>
+                  <div class="w-full bg-slate-200/70 rounded-full h-1 overflow-hidden">
+                    <div class="h-1 rounded-full bg-[#10b981] transition-all duration-300" [style.width.%]="vehiclePercentages().barAvailable"></div>
+                  </div>
+                </div>
+
+                <!-- In Maintenance -->
+                <div class="p-1.5 px-2 rounded-lg bg-amber-50/50 hover:bg-amber-50 border border-amber-100/60 transition-colors flex flex-col gap-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-1.5 font-semibold text-slate-800">
+                      <span class="w-2 h-2 rounded-full bg-[#f59e0b]"></span>
+                      <span>{{ t('label.inWorkshop', 'In Workshop Bay') }}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-extrabold text-[#0c3155]">{{ vehiclesInMaintenance() }}</span>
+                      <span class="text-[10px] text-amber-700 font-mono w-9 text-right font-bold">{{ vehiclePercentages().maintenance }}%</span>
+                    </div>
+                  </div>
+                  <div class="w-full bg-slate-200/70 rounded-full h-1 overflow-hidden">
+                    <div class="h-1 rounded-full bg-[#f59e0b] transition-all duration-300" [style.width.%]="vehiclePercentages().barMaintenance"></div>
+                  </div>
+                </div>
+
+                <!-- Breakdown -->
+                @if (vehiclesBreakdown() > 0) {
+                  <div class="p-1.5 px-2 rounded-lg bg-rose-50/50 hover:bg-rose-50 border border-rose-100/60 transition-colors flex flex-col gap-1">
+                    <div class="flex items-center justify-between text-xs">
+                      <div class="flex items-center gap-1.5 font-semibold text-slate-800">
+                        <span class="w-2 h-2 rounded-full bg-[#ef4444]"></span>
+                        <span>{{ t('label.breakdowns', 'Breakdown') }}</span>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-extrabold text-rose-700">{{ vehiclesBreakdown() }}</span>
+                        <span class="text-[10px] text-rose-700 font-mono w-9 text-right font-bold">{{ vehiclePercentages().breakdown }}%</span>
+                      </div>
+                    </div>
+                    <div class="w-full bg-slate-200/70 rounded-full h-1 overflow-hidden">
+                      <div class="h-1 rounded-full bg-[#ef4444] transition-all duration-300" [style.width.%]="vehiclePercentages().barBreakdown"></div>
+                    </div>
+                  </div>
+                }
+
+                <!-- Grounded / DNA -->
+                <div class="p-1.5 px-2 rounded-lg bg-slate-50 hover:bg-slate-100/80 border border-slate-200/70 transition-colors flex flex-col gap-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-1.5 font-semibold text-slate-800">
+                      <span class="w-2 h-2 rounded-full bg-[#94a3b8]"></span>
+                      <span>{{ t('label.groundedDnd', 'Grounded / DNA') }}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-extrabold text-[#0c3155]">{{ vehiclesDnd() }}</span>
+                      <span class="text-[10px] text-slate-500 font-mono w-9 text-right font-bold">{{ vehiclePercentages().dnd }}%</span>
+                    </div>
+                  </div>
+                  <div class="w-full bg-slate-200/70 rounded-full h-1 overflow-hidden">
+                    <div class="h-1 rounded-full bg-[#94a3b8] transition-all duration-300" [style.width.%]="vehiclePercentages().barDnd"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-template>
+
+          <!-- Bottom Total Strip -->
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+            <span class="text-slate-500 font-medium">
+              {{ t('label.totalVehicles', 'Total Fleet Vehicles') }}:
+            </span>
+            <span class="font-extrabold text-[#0c3155] bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+              {{ totalVehicles() }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Row 3: Balanced 7 / 5 Grid: Real ORM Incident Breakdown & Fleet Maintenance Modules Hub -->
+  <div class="grid grid-cols-12 gap-2 items-stretch">
+
+    <!-- Card 3: ORM Incident Trend (100% Real API Trend Data) -->
+    <div class="col-span-12 lg:col-span-7 flex flex-col">
+      <div class="chart-card flex flex-col justify-between flex-1">
+        <div class="chart-header">
+          <div class="title-group">
+            <div class="chart-main-title flex items-center gap-2">
+              <i class="pi pi-truck text-indigo-600"></i>
+              {{ t('label.ormFrequencyTrend', 'Roadside ORM Incident Trend') }}
+            </div>
+            <div class="chart-subtitle">
+              {{ t('label.ormFrequencySub', 'Time-series roadside emergency repairs & breakdown resolution pace') }}
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <!-- Time Range Filters -->
+            <div class="flex items-center bg-slate-100 p-0.5 rounded-lg text-xs font-semibold">
+              <button
+                type="button"
+                (click)="setOrmTimePeriod('thisWeek')"
+                class="py-1 px-2.5 rounded transition-all cursor-pointer flex items-center gap-1"
+                [ngClass]="ormTimePeriod() === 'thisWeek' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'"
+                [pTooltip]="t('label.thisWeek', 'This Week')"
+                tooltipPosition="top">
+                <span>{{ t('label.thisWeek', 'This Week') }}</span>
+              </button>
+              <button
+                type="button"
+                (click)="setOrmTimePeriod('thisMonth')"
+                class="py-1 px-2.5 rounded transition-all cursor-pointer flex items-center gap-1"
+                [ngClass]="ormTimePeriod() === 'thisMonth' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'"
+                [pTooltip]="t('label.thisMonth', 'This Month')"
+                tooltipPosition="top">
+                <span>{{ t('label.thisMonth', 'This Month') }}</span>
+              </button>
+              <button
+                type="button"
+                (click)="ormCustomDateOp.toggle($event)"
+                class="py-1 px-2.5 rounded transition-all cursor-pointer flex items-center gap-1"
+                [ngClass]="ormTimePeriod() === 'custom' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'"
+                [pTooltip]="t('label.customRange', 'Custom Date Range')"
+                tooltipPosition="top">
+                <i class="pi pi-calendar text-[11px]"></i>
+                <span class="hidden sm:inline">
+                  {{ ormCustomDateRangeLabel() || t('label.customRange', 'Custom Range') }}
+                </span>
+                <i *ngIf="hasOrmCustomDateFilter()" (click)="$event.stopPropagation(); clearOrmCustomDateFilter(ormCustomDateOp)" class="pi pi-times-circle text-[10px] text-slate-400 hover:text-red-500 ml-0.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Date Range Popover for ORM -->
+        <p-popover #ormCustomDateOp styleClass="shadow-lg border border-slate-200">
+          <div class="flex flex-col gap-3 p-2 w-[280px]">
+            <div class="flex items-center justify-between pb-1 border-b border-slate-100">
+              <span class="text-xs font-bold text-slate-800 flex items-center gap-1">
+                <i class="pi pi-calendar text-indigo-600 text-xs"></i>
+                {{ t('label.dateRange', 'Date Range') }}
+              </span>
+              <span *ngIf="hasOrmCustomDateFilter()" (click)="clearOrmCustomDateFilter(ormCustomDateOp)" class="text-[11px] text-red-600 hover:underline cursor-pointer">
+                {{ t('buttons.clear', 'Clear') }}
+              </span>
+            </div>
+
+            <!-- From Date -->
+            <div class="flex flex-col gap-1">
+              <label for="ormCustomFromDate" class="text-[11px] font-medium text-slate-600">
+                {{ t('label.fromDate', 'From Date') }}
+              </label>
+              <p-datepicker
+                id="ormCustomFromDate"
+                [ngModel]="ormCustomFromDate()"
+                (ngModelChange)="ormCustomFromDate.set($event)"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+                placeholder="YYYY-MM-DD"
+                appendTo="body"
+                class="w-full"
+                [style]="{'width': '100%'}"
+                styleClass="w-full text-xs"
+                [maxDate]="ormCustomToDate() || todayDate">
+              </p-datepicker>
+            </div>
+
+            <!-- To Date -->
+            <div class="flex flex-col gap-1">
+              <label for="ormCustomToDate" class="text-[11px] font-medium text-slate-600">
+                {{ t('label.toDate', 'To Date') }}
+              </label>
+              <p-datepicker
+                id="ormCustomToDate"
+                [ngModel]="ormCustomToDate()"
+                (ngModelChange)="ormCustomToDate.set($event)"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+                placeholder="YYYY-MM-DD"
+                appendTo="body"
+                class="w-full"
+                [style]="{'width': '100%'}"
+                styleClass="w-full text-xs"
+                [minDate]="ormCustomFromDate()"
+                [maxDate]="todayDate">
+              </p-datepicker>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
+              <p-button
+                type="button"
+                [label]="t('buttons.cancel', 'Cancel')"
+                severity="secondary"
+                [outlined]="true"
+                size="small"
+                (click)="ormCustomDateOp.hide()">
+              </p-button>
+              <p-button
+                type="button"
+                [label]="t('buttons.apply', 'Apply')"
+                severity="primary"
+                size="small"
+                [disabled]="!ormCustomFromDate() || !ormCustomToDate()"
+                (click)="applyOrmCustomDateFilter(ormCustomDateOp)">
+              </p-button>
+            </div>
+          </div>
+        </p-popover>
+
+        <div class="chart-body flex flex-col gap-3 justify-between">
+          <!-- Real Micro-Stat Badges Ribbon (Trend Category Breakdown) -->
+          <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-2">
+            <div class="flex items-center gap-2 flex-wrap text-xs">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-800 font-medium">
+                <span class="w-2 h-2 rounded-full bg-[#ef4444]"></span>
+                {{ t('label.accidentRepairs', 'Accident Repair') }}: <strong class="text-rose-900">{{ ormTrendAccidentCount() }}</strong>
+              </span>
+
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 font-medium">
+                <span class="w-2 h-2 rounded-full bg-[#f59e0b]"></span>
+                {{ t('label.breakdowns', 'Breakdown') }}: <strong class="text-amber-900">{{ ormTrendBreakdownCount() }}</strong>
+              </span>
+
+              <span *ngIf="ormTrendEmergencyCount() > 0" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-50 border border-red-200/80 text-red-800 font-medium">
+                <span class="w-2 h-2 rounded-full bg-[#dc2626]"></span>
+                {{ t('label.emergencyRepairs', 'Emergency') }}: <strong class="text-red-900">{{ ormTrendEmergencyCount() }}</strong>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              @if (ormTrendDateSpanLabel()) {
+                <span class="text-[11px] text-slate-500 font-medium hidden sm:inline-flex items-center gap-1">
+                  <i class="pi pi-clock text-[10px]"></i>
+                  {{ ormTrendDateSpanLabel() }}
+                </span>
+              }
+              <span class="text-xs font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                {{ ormTrendTotalCount() }} {{ t('label.total', 'Total') }}
+              </span>
+              <button
+                type="button"
+                (click)="navigate('/fleet-maintenance/orm')"
+                class="text-xs font-bold text-indigo-700 hover:text-indigo-900 flex items-center gap-1 transition-colors cursor-pointer ml-1">
+                <span>{{ t('label.manageOrm', 'Manage ORM') }}</span>
+                <i class="pi pi-arrow-right text-[10px]"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Real Area Chart Rendering -->
+          <div class="flex-1 min-h-[210px]">
+            <ng-container *ngIf="ormLoading(); else liveOrmChart">
+              <p-skeleton height="210px" borderRadius="8px"></p-skeleton>
+            </ng-container>
+            <ng-template #liveOrmChart>
+              <p-chart type="line" [data]="ormAreaChartData" [options]="areaChartOptions" height="210px"></p-chart>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: Fleet Maintenance Modules & Workflow Hub (100% Real Live Metrics) -->
+    <div class="col-span-12 lg:col-span-5 flex flex-col">
+      <div class="chart-card flex flex-col justify-between flex-1">
+        <div class="chart-header">
+          <div class="title-group">
+            <div class="chart-main-title flex items-center gap-2">
+              <i class="pi pi-th-large text-[#0c3155]"></i>
+              {{ t('label.fleetQuickActions', 'Maintenance Modules & Workflow') }}
+            </div>
+            <div class="chart-subtitle">
+              {{ t('label.fleetQuickActionsSub', 'Direct operational access to fleet maintenance actions') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-body flex flex-col justify-between gap-2.5">
+          <!-- 4 Concise Module Action Cards -->
+          <div class="flex flex-col gap-2">
+            <!-- 1. Workshop Job Sheets -->
+            <div
+              (click)="navigate('/fleet-maintenance/job-sheet')"
+              class="p-2 px-3 rounded-lg bg-slate-50 hover:bg-amber-50/60 border border-slate-200/70 hover:border-amber-300 transition-all cursor-pointer flex items-center justify-between group">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <i class="pi pi-wrench text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-900 group-hover:text-amber-900 truncate">
+                    {{ t('label.manageJobSheets', 'Manage Job Sheets') }}
+                  </div>
+                  <div class="text-[11px] text-slate-500 truncate">
+                    {{ totalJobSheets() }} {{ t('label.totalJobSheets', 'Total Job Sheets') }} • {{ openJobSheets() }} {{ t('label.inProgress', 'In Progress') }}
+                  </div>
+                </div>
+              </div>
+              <i class="pi pi-chevron-right text-xs text-slate-400 group-hover:text-amber-700 transition-colors"></i>
+            </div>
+
+            <!-- 2. Roadside ORM -->
+            <div
+              (click)="navigate('/fleet-maintenance/orm')"
+              class="p-2 px-3 rounded-lg bg-slate-50 hover:bg-indigo-50/60 border border-slate-200/70 hover:border-indigo-300 transition-all cursor-pointer flex items-center justify-between group">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <i class="pi pi-truck text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-900 group-hover:text-indigo-900 truncate">
+                    {{ t('label.manageOrm', 'Manage Roadside ORM') }}
+                  </div>
+                  <div class="text-[11px] text-slate-500 truncate">
+                    {{ totalOrm() }} {{ t('label.totalOrm', 'Total ORM') }} • {{ ormAccidentCount() }} {{ t('label.accidentRepairs', 'Accident') }} • {{ ormBreakdownCount() }} {{ t('label.breakdowns', 'Breakdown') }}
+                  </div>
+                </div>
+              </div>
+              <i class="pi pi-chevron-right text-xs text-slate-400 group-hover:text-indigo-700 transition-colors"></i>
+            </div>
+
+            <!-- 3. Mechanic Work & Bay Allocation -->
+            <div
+              (click)="navigate('/fleet-maintenance/job-sheet/assign-mechanic')"
+              class="p-2 px-3 rounded-lg bg-slate-50 hover:bg-teal-50/60 border border-slate-200/70 hover:border-teal-300 transition-all cursor-pointer flex items-center justify-between group">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <i class="pi pi-users text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-900 group-hover:text-teal-900 truncate">
+                    {{ t('label.manageMechanics', 'Assign Mechanic') }}
+                  </div>
+                  <div class="text-[11px] text-slate-500 truncate">
+                    {{ t('label.activeBays', 'Active repair queues & technician assignment') }}
+                  </div>
+                </div>
+              </div>
+              <i class="pi pi-chevron-right text-xs text-slate-400 group-hover:text-teal-700 transition-colors"></i>
+            </div>
+
+            <!-- 4. Tyre & Daily Mileage -->
+            <div
+              (click)="navigate('/fleet-maintenance/tyre-fleet-managment')"
+              class="p-2 px-3 rounded-lg bg-slate-50 hover:bg-emerald-50/60 border border-slate-200/70 hover:border-emerald-300 transition-all cursor-pointer flex items-center justify-between group">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <i class="pi pi-circle text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-900 group-hover:text-emerald-900 truncate">
+                    {{ t('label.manageTyres', 'Tyre Management & Gate Pass') }}
+                  </div>
+                  <div class="text-[11px] text-slate-500 truncate">
+                    {{ t('label.tyreManagement', 'Tyre life cycle, repair orders & daily KM') }}
+                  </div>
+                </div>
+              </div>
+              <i class="pi pi-chevron-right text-xs text-slate-400 group-hover:text-emerald-700 transition-colors"></i>
+            </div>
+          </div>
+
+          <!-- Active Maintenance Load Indicator (Real Count: Open Job Sheets + ORM) -->
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-between">
+            <div class="flex items-center gap-2 text-xs">
+              <i class="pi pi-wrench text-amber-600 text-base"></i>
+              <div>
+                <div class="font-bold text-slate-800">{{ t('label.workshopBays', 'Workshop Bay Load') }}</div>
+                <div class="text-[11px] text-slate-500">{{ openJobSheets() }} {{ t('label.inProgress', 'In Progress') }} • {{ totalOrm() }} {{ t('label.openIncidents', 'Active ORM') }}</div>
+              </div>
+            </div>
+            <span class="text-xs font-bold text-amber-800 bg-amber-100/70 px-2 py-0.5 rounded">
+              {{ openJobSheets() + totalOrm() }} {{ t('label.active', 'Active') }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

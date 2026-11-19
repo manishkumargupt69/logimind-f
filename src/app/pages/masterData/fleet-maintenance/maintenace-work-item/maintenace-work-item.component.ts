@@ -82,13 +82,8 @@ export class MaintenaceWorkItemComponent {
         "workGroup": {
           "select": {
             "id": true,
-            "description": true,
-            "itemWorkGroup": {
-              "select": {
-                "id": true,
-                "codeValue": true
-              }
-            }
+            "itemGroupName": true,
+            "nameCode": true
           }
         },
         "maintenanceWorkItems": {

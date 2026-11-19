@@ -2453,6 +2453,7 @@ export class TripExecutionComponent implements OnInit {
       },
       "include": {
         "tripEvents": true,
+        "bookingJobs": true,
         ...(includeDocuments ? { routeSegment: { include: { operationEvents: { include: { podDocuments: true } } } } } : {}),
         "status": {
           "select": {

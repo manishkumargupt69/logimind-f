@@ -77,13 +77,13 @@
               [disabled]="mechanicLoading">
               <ng-template let-option pTemplate="item">
                 <div class="flex justify-between items-center w-full gap-2">
-                  <span class="font-medium text-sm">{{ option.data?.name || option.data?.nameCode || option.label }}</span>
+                  <span class="font-medium text-sm">{{ option.data?.name || option.data?.nameCode || option.data?.employee?.nameCode || option.data?.vendorTeam?.nameCode || option.label }}</span>
                   <p-tag *ngIf="option.skillLevel" [value]="option.skillLevel" severity="success" styleClass="text-xs"></p-tag>
                 </div>
               </ng-template>
               <ng-template let-selectedOption pTemplate="selectedItem">
                 <div class="flex items-center gap-2" *ngIf="selectedOption">
-                  <span class="font-medium text-sm">{{ selectedOption.data?.name || selectedOption.data?.nameCode || selectedOption.label }}</span>
+                  <span class="font-medium text-sm">{{ selectedOption.data?.name || selectedOption.data?.nameCode || selectedOption.data?.employee?.nameCode || selectedOption.data?.vendorTeam?.nameCode || selectedOption.label }}</span>
                   <p-tag *ngIf="selectedOption.skillLevel" [value]="selectedOption.skillLevel" severity="success" styleClass="text-xs"></p-tag>
                 </div>
               </ng-template>
@@ -217,7 +217,7 @@
         [endpoint]="workGroupEndpoint" [payload]="workGroupPayload"
         [responseTransform]="workGroupResponseTransform"
         [placeholder]="t('placeholder.itemSubGroup', 'Select Item Sub Group')"
-        [appendToBody]="true" [labelField]="'label'"
+        [appendToBody]="true" [labelField]="'nameCode'"
         [selectedOptionData]="{ value: row.get('workGroupId')?.value, label: row.get('workGroupName')?.value, nameCode: row.get('workGroupName')?.value, codeValue: row.get('workGroupName')?.value }"
         (optionSelect)="onRowWorkGroupChange($event, row)"></app-lazy-dropdown>
       <span *ngIf="isReadOnly || !row.get('additional')?.value || row.get('isEditing')?.value !== true" class="text-sm">

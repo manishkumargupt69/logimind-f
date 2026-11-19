@@ -62,6 +62,13 @@ export const appRoutes: Routes = [
                 loadComponent: () => import('./app/layout/components/profile/profile.component').then(m => m.ProfileComponent)
             },
             {
+                path: 'default-uom',
+                data: { breadcrumb: 'Default UOM' },
+                loadComponent: () => import('@/pages/default-uom/default-uom.component').then(m => m.DefaultUomComponent),
+                canActivate: [authCanActivate],
+                canMatch: [authCanMatch]
+            },
+            {
                 path: 'master',
                 data: { breadcrumb: 'Master' },
                 loadChildren: () => import('@/pages/master/master.routes').then(r => r.MASTER_ROUTES),

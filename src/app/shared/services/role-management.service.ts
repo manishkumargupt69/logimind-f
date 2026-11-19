@@ -194,10 +194,13 @@ export class RoleManagementService {
     const selectedRole = this.parseSelectedRole();
     const fallbackRole = loginInfo.userData.defaultRole;
 
-    const roleId = selectedRole?.roleId || fallbackRole?.roleId || '';
-    const roleName = selectedRole?.role || loginInfo.userData.defaultRoleName || '';
+    const roleId = selectedRole?.roleId || fallbackRole?.roleId || userRoles[0]?.roleId || '';
+    const roleName = selectedRole?.role || loginInfo.userData.defaultRoleName || userRoles[0]?.roleName || '';
 
-    const resolvedRoleObject = this.resolveRoleObjectById(loginInfo, roleId) || fallbackRole || null;
+    const resolvedRoleObject = this.resolveRoleObjectById(loginInfo, roleId)
+      || this.resolveRoleObjectByName(loginInfo, roleName)
+      || fallbackRole
+      || null;
     if (!resolvedRoleObject) {
       return;
     }
@@ -251,7 +254,7 @@ export class RoleManagementService {
     }
   }
 
-  private extractUserRoles(loginInfo: any): { roleId: string; roleName: string }[] {
+  public extractUserRoles(loginInfo: any): { roleId: string; roleName: string }[] {
     const fromUserRole = Array.isArray(loginInfo?.userData?.userRole)
       ? loginInfo.userData.userRole
       : [];
@@ -264,18 +267,29 @@ export class RoleManagementService {
       .filter((r: any) => r.roleId && r.roleName);
   }
 
-  private resolveRoleObjectById(loginInfo: any, roleId: string): any | null {
+  public resolveRoleObjectById(loginInfo: any, roleId: string): any | null {
+    if (!roleId) return null;
     const userRoles = Array.isArray(loginInfo?.userData?.userRole) ? loginInfo.userData.userRole : [];
     const match = userRoles.find((ur: any) => {
       const candidateRoleId = ur?.roleId || ur?.role?.roleId;
       return candidateRoleId && candidateRoleId === roleId;
     });
 
-    if (match?.role && Array.isArray(match.role.roleComponent)) {
+    if (!match) {
+      return null;
+    }
+
+    const roleComponent = Array.isArray(match.role?.roleComponent)
+      ? match.role.roleComponent
+      : Array.isArray(match.roleComponent)
+        ? match.roleComponent
+        : null;
+
+    if (roleComponent) {
       return {
-        roleId: roleId || match.role.roleId,
-        roleName: match.role.roleName,
-        roleComponent: match.role.roleComponent
+        roleId: roleId || match.roleId || match.role?.roleId || '',
+        roleName: match.roleName || match.role?.roleName || '',
+        roleComponent
       };
     }
 
@@ -352,32 +366,63 @@ export class RoleManagementService {
    * @param defaultRole object with roleId, roleComponent
    */
   setUserRoles(userRoles: { roleId: string; roleName: string }[], defaultRoleName: string, defaultRole: any): void {
-    if (!Array.isArray(userRoles)) {
-      this.userRolesSubject.next([]);
-      return;
+    const loginInfo = this.readLoginInfo();
+
+    // 1. Normalize userRoles and fallback to stored userRoles if empty or invalid
+    let finalUserRoles = Array.isArray(userRoles) && userRoles.length > 0
+      ? userRoles
+          .map((ur: any) => ({
+            roleId: ur?.roleId || ur?.role?.roleId || '',
+            roleName: ur?.roleName || ur?.role?.roleName || ''
+          }))
+          .filter((r: any) => r.roleId && r.roleName)
+      : [];
+
+    if (finalUserRoles.length === 0) {
+      finalUserRoles = this.extractUserRoles(loginInfo);
     }
 
     let accessControl: AccessControl[] = [];
-    let selectedRoleName = '';
-    let selectedRoleObj: any = null;
+    let selectedRoleName = defaultRoleName || finalUserRoles[0]?.roleName || '';
+    let selectedRoleObj: any = defaultRole;
 
-    if (defaultRoleName && defaultRole) {
-      selectedRoleName = defaultRoleName;
-      selectedRoleObj = defaultRole;
-      this._permissionRoleComponent = Array.isArray(defaultRole.roleComponent) ? defaultRole.roleComponent : [];
+    // 2. If defaultRole lacks roleComponent or is missing, resolve it from loginInfo
+    if (!selectedRoleObj || !Array.isArray(selectedRoleObj.roleComponent) || selectedRoleObj.roleComponent.length === 0) {
+      const candidateRoleId = selectedRoleObj?.roleId || finalUserRoles[0]?.roleId || '';
+      const resolved = this.resolveRoleObjectById(loginInfo, candidateRoleId)
+        || this.resolveRoleObjectByName(loginInfo, selectedRoleName);
+      if (resolved) {
+        selectedRoleObj = resolved;
+        if (!selectedRoleName) {
+          selectedRoleName = resolved.roleName;
+        }
+      }
+    }
+
+    if (selectedRoleObj && Array.isArray(selectedRoleObj.roleComponent) && selectedRoleObj.roleComponent.length > 0) {
+      selectedRoleName = selectedRoleName || selectedRoleObj.roleName || finalUserRoles[0]?.roleName || '';
+      this._permissionRoleComponent = selectedRoleObj.roleComponent;
       accessControl = this.buildAccessControlMatrix(this._permissionRoleComponent);
 
       localStorage.setItem('selectedRole', JSON.stringify({
-        role: defaultRoleName,
-        roleId: defaultRole.roleId
+        role: selectedRoleName,
+        roleId: selectedRoleObj.roleId || finalUserRoles[0]?.roleId || ''
       }));
-    } else if (userRoles.length > 0) {
-      const firstRole = userRoles[0];
-      selectedRoleName = firstRole.roleName;
-      this._permissionRoleComponent = [];
-      accessControl = [];
+    } else if (finalUserRoles.length > 0) {
+      const firstRole = finalUserRoles[0];
+      selectedRoleName = selectedRoleName || firstRole.roleName;
+      const fallbackFromStorage = this.resolveRoleObjectById(loginInfo, firstRole.roleId)
+        || this.resolveRoleObjectByName(loginInfo, firstRole.roleName);
+      if (fallbackFromStorage && Array.isArray(fallbackFromStorage.roleComponent) && fallbackFromStorage.roleComponent.length > 0) {
+        selectedRoleObj = fallbackFromStorage;
+        this._permissionRoleComponent = fallbackFromStorage.roleComponent;
+        accessControl = this.buildAccessControlMatrix(this._permissionRoleComponent);
+      } else {
+        this._permissionRoleComponent = [];
+        accessControl = [];
+      }
       localStorage.setItem('selectedRole', JSON.stringify({
-        role: firstRole.roleName,
+        role: selectedRoleName,
         roleId: firstRole.roleId
       }));
     }
@@ -385,7 +430,7 @@ export class RoleManagementService {
     // Emit once per subject — set currentRoleObject first so buildMenu() reads
     // the correct state when currentRole$ or accessControl$ subscriptions fire.
     this.currentRoleObject = selectedRoleObj;
-    this.userRolesSubject.next(userRoles);
+    this.userRolesSubject.next(finalUserRoles);
     this.currentRoleSubject.next(selectedRoleName);
     this.accessControlSubject.next(accessControl);
     this.persistPermissionContext();
@@ -579,6 +624,20 @@ private buildAccessControlMatrix(roleComponent: Component[]): AccessControl[] {
     return permissions.some((p) => (p || '').trim().toLowerCase() === requiredPermission);
   }
 
+  hasAllPermissions(moduleName: string, componentName: string, permissions: string[]): boolean {
+    if (!moduleName || !componentName || !Array.isArray(permissions) || permissions.length === 0) {
+      return false;
+    }
+    return permissions.every((p) => this.hasPermission(moduleName, componentName, p));
+  }
+
+  hasAnyPermission(moduleName: string, componentName: string, permissions: string[]): boolean {
+    if (!moduleName || !componentName || !Array.isArray(permissions) || permissions.length === 0) {
+      return false;
+    }
+    return permissions.some((p) => this.hasPermission(moduleName, componentName, p));
+  }
+
   private findComponentAccessInHierarchy(components: Component[], mod: string, comp: string): boolean {
     if (!Array.isArray(components)) return false;
 
@@ -764,7 +823,7 @@ private buildAccessControlMatrix(roleComponent: Component[]): AccessControl[] {
     return Array.isArray(match?.permission) ? match.permission : [];
   }
 
-  private resolveRoleObjectByName(loginInfo: any, roleName: string): any | null {
+  public resolveRoleObjectByName(loginInfo: any, roleName: string): any | null {
     const userRoles = Array.isArray(loginInfo?.userData?.userRole) ? loginInfo.userData.userRole : [];
     const normalizedRoleName = (roleName || '').trim().toLowerCase();
     if (!normalizedRoleName) {
@@ -776,11 +835,21 @@ private buildAccessControlMatrix(roleComponent: Component[]): AccessControl[] {
       return candidateName && candidateName === normalizedRoleName;
     });
 
-    if (match?.role && Array.isArray(match.role.roleComponent)) {
+    if (!match) {
+      return null;
+    }
+
+    const roleComponent = Array.isArray(match.role?.roleComponent)
+      ? match.role.roleComponent
+      : Array.isArray(match.roleComponent)
+        ? match.roleComponent
+        : null;
+
+    if (roleComponent) {
       return {
-        roleId: match.roleId || match.role.roleId || '',
-        roleName: match.role.roleName || roleName,
-        roleComponent: match.role.roleComponent
+        roleId: match.roleId || match.role?.roleId || '',
+        roleName: match.role?.roleName || match.roleName || roleName,
+        roleComponent
       };
     }
 

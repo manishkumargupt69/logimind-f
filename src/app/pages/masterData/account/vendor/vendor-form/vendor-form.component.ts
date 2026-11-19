@@ -29,6 +29,7 @@ import { LazyMultiselectDropdownComponent } from '@/shared/lazy-multiselect-drop
 import { MobileCountryInputComponent } from '@/shared/components/mobile-country-input/mobile-country-input.component';
 
 import { AccountService } from '../../account.service';
+import { OperationService } from '@/pages/masterData/operation/operation.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import {
@@ -91,6 +92,7 @@ export class VendorFormComponent implements OnInit, OnDestroy {
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly accountService = inject(AccountService);
+  private readonly operationService = inject(OperationService);
   private readonly utilityService = inject(UtilityService);
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
@@ -250,6 +252,8 @@ export class VendorFormComponent implements OnInit, OnDestroy {
       this.loadVendorDetail(this.editId);
     } else if (this.navigationInfo.initialValue && Object.keys(this.navigationInfo.initialValue).length > 0) {
       this.patchDetailData(this.navigationInfo.initialValue);
+    } else {
+      this.initDefaultCountry();
     }
   }
 
@@ -358,6 +362,13 @@ export class VendorFormComponent implements OnInit, OnDestroy {
           this.selectedStateData = null;
           this.selectedCityData = null;
           this.selectedPostalCodeData = null;
+        }
+        if (countryId) {
+          if (!this.selectedCountryData || this.selectedCountryData.id !== countryId || !this.selectedCountryData.nameCode) {
+            this.loadCountryLabel(countryId);
+          }
+        } else {
+          this.selectedCountryData = null;
         }
         this.statePayload = {
           sortBy: 'nameCode',
@@ -510,9 +521,11 @@ export class VendorFormComponent implements OnInit, OnDestroy {
       ? { id: data.roleId, nameCode: data.role.nameCode }
       : (data.roleId ? { id: data.roleId, nameCode: data.roleNameCode } : null);
 
-    this.selectedCountryData = data.country
-      ? { id: data.countryId, nameCode: data.country.nameCode }
-      : (data.countryId ? { id: data.countryId, nameCode: data.countryNameCode } : null);
+    const countryNameCode = data.country?.nameCode || data.countryNameCode ||
+      (data.country?.name && data.country?.code ? `${data.country.name} (${data.country.code})` : data.country?.name);
+    this.selectedCountryData = data.countryId
+      ? { id: data.countryId, nameCode: countryNameCode || data.countryId }
+      : null;
 
     this.selectedStateData = data.state
       ? { id: data.stateId, nameCode: data.state.nameCode, stateCode: data.state.stateCode }
@@ -623,6 +636,190 @@ export class VendorFormComponent implements OnInit, OnDestroy {
 
     this.isHydrating = false;
     this.cdr.markForCheck();
+  }
+
+  onMobileCountrySelect(country: any): void {
+    if (!country) return;
+    const nameCode = country.nameCode || country.label ||
+      (country.name && country.code ? `${country.name} (${country.code})` : country.name);
+    this.selectedCountryData = {
+      id: country.id,
+      nameCode: nameCode || country.id
+    };
+    if (this.form.get('countryId')?.value !== country.id) {
+      this.form.get('countryId')?.setValue(country.id);
+    }
+    this.statePayload = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters: country.id ? { countryId: { equals: country.id } } : {},
+      select: {
+        nameCode: true,
+        id: true,
+        stateCode: true
+      }
+    };
+    this.cdr.markForCheck();
+  }
+
+  onCountryOptionSelect(option: any): void {
+    if (option) {
+      const nameCode = option.nameCode ||
+        (option.name && option.code ? `${option.name} (${option.code})` : option.name) ||
+        option.id;
+      this.selectedCountryData = {
+        ...option,
+        nameCode
+      };
+    } else {
+      this.selectedCountryData = null;
+    }
+  }
+
+  private initDefaultCountry(): void {
+    const selectedCompany = this.getSelectedCompanyFromStorage();
+    const companyCountry = selectedCompany?.company?.state?.country;
+    const countryCode = (companyCountry?.code || '').trim().toUpperCase();
+
+    if (!countryCode) {
+      const countryId = companyCountry?.id || companyCountry?.countryId;
+      if (countryId) {
+        const nameCode = companyCountry.nameCode || companyCountry.label ||
+          (companyCountry.name && companyCountry.code ? `${companyCountry.name} (${companyCountry.code})` : companyCountry.name);
+        this.selectedCountryData = {
+          id: countryId,
+          nameCode: nameCode || countryId
+        };
+        this.form.get('countryId')?.setValue(countryId);
+        this.statePayload = {
+          sortBy: 'nameCode',
+          sortOrder: 'asc',
+          filters: { countryId: { equals: countryId } },
+          select: { nameCode: true, id: true, stateCode: true }
+        };
+        this.cdr.markForCheck();
+      }
+      return;
+    }
+
+    const payload = {
+      page: 1,
+      limit: 500,
+      sortBy: 'name',
+      sortOrder: 'asc',
+      filters: {
+        code: countryCode
+      },
+      select: {
+        name: true,
+        code: true,
+        callingCode: true,
+        maxMobileLength: true,
+        id: true
+      }
+    };
+
+    this.operationService.getCountry(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          const list = res?.data?.data || res?.data || [];
+          const country = Array.isArray(list) ? list[0] : list;
+          if (country && country.id) {
+            const nameCode = country.nameCode ||
+              (country.name && country.code ? `${country.name} (${country.code})` : country.name) ||
+              country.id;
+            this.selectedCountryData = {
+              ...country,
+              id: country.id,
+              nameCode
+            };
+            this.form.get('countryId')?.setValue(country.id);
+            this.statePayload = {
+              sortBy: 'nameCode',
+              sortOrder: 'asc',
+              filters: { countryId: { equals: country.id } },
+              select: {
+                nameCode: true,
+                id: true,
+                stateCode: true
+              }
+            };
+            this.cdr.markForCheck();
+          }
+        },
+        error: (err: any) => {
+          console.error('Failed to load default country by code', err);
+        }
+      });
+  }
+
+  private getSelectedCompanyFromStorage(): any | null {
+    const selectedCompanyId = localStorage.getItem('selectCompanyId') || sessionStorage.getItem('selectCompanyId');
+    const userCompanies = this.getUserCompaniesFromStorage();
+    if (!userCompanies.length) return null;
+
+    if (selectedCompanyId) {
+      const match = userCompanies.find((c: any) => c?.companyId === selectedCompanyId);
+      if (match) return match;
+    }
+
+    const selectedCompanyName = localStorage.getItem('selectedCompany');
+    if (selectedCompanyName) {
+      const match = userCompanies.find((c: any) => c?.company?.name === selectedCompanyName);
+      if (match) return match;
+    }
+
+    return userCompanies[0] || null;
+  }
+
+  private getUserCompaniesFromStorage(): any[] {
+    const storageValue = localStorage.getItem('userData') || sessionStorage.getItem('userData');
+    if (storageValue) {
+      try {
+        const parsed = JSON.parse(storageValue);
+        const list = Array.isArray(parsed?.userCompany)
+          ? parsed.userCompany
+          : (Array.isArray(parsed?.userData?.userCompany) ? parsed.userData.userCompany : []);
+        if (list.length) return list;
+      } catch {
+        // Ignore storage parse errors
+      }
+    }
+
+    const loginInfoStr = localStorage.getItem('loginInfo') || sessionStorage.getItem('loginInfo');
+    if (loginInfoStr) {
+      try {
+        const parsed = JSON.parse(loginInfoStr);
+        const list = Array.isArray(parsed?.userData?.userCompany)
+          ? parsed.userData.userCompany
+          : (Array.isArray(parsed?.userCompany) ? parsed.userCompany : []);
+        if (list.length) return list;
+      } catch {
+        // Ignore storage parse errors
+      }
+    }
+
+    return [];
+  }
+
+  private loadCountryLabel(countryId: string): void {
+    if (!countryId) return;
+    const payload = {
+      filters: { id: { equals: countryId } },
+      select: { id: true, nameCode: true, name: true, code: true }
+    };
+    this.operationService.getCountry(payload).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (res: any) => {
+        const country = res?.data?.data?.[0] || res?.data?.[0];
+        if (country && this.form.get('countryId')?.value === countryId) {
+          const nameCode = country.nameCode || (country.name && country.code ? `${country.name} (${country.code})` : country.name) || countryId;
+          this.selectedCountryData = { id: countryId, nameCode };
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => {}
+    });
   }
 
   // ------------------------------------------------------------------ Bank Form Methods
