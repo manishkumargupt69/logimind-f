@@ -3482,7 +3482,7 @@ export class MasterFieldConfigService {
               {
                 name: 'equipment',
                 label: 'label.handlingEquipments',
-                colClass: 'col-span-22',
+                colClass: 'col-span-3',
                 config: {
                   type: 'tabular',
                   editable: true,
@@ -3494,6 +3494,7 @@ export class MasterFieldConfigService {
                       {
                         name: 'equipmentId',
                         label: 'label.equipment',
+                        colClass: 'col-span-3',
                         unique: true,
                         placeholder: 'Select Equipment',
                         type: 'select',
@@ -3510,6 +3511,7 @@ export class MasterFieldConfigService {
                       {
                         name: 'quantity',
                         label: 'label.quantity',
+                        colClass: 'col-span-3',
                         type: 'number',
                         validations: {
                           required: true,
@@ -3522,6 +3524,7 @@ export class MasterFieldConfigService {
                       {
                         name: 'instruction',
                         label: 'label.instruction',
+                        colClass: 'col-span-3',
                         unique: true,
                         type: 'text',
                         validations: {
@@ -3542,9 +3545,9 @@ export class MasterFieldConfigService {
                 },
               },
               {
-                name: 'incompatibility',
+                name: 'compatibilitiesFrom',
                 label: 'label.tripIncompatibility',
-                colClass: 'col-span-22',
+                colClass: 'col-span-3',
                 config: {
                   type: 'tabular',
                   editable: true,
@@ -3555,7 +3558,8 @@ export class MasterFieldConfigService {
                     columns: [
                       {
                         name: 'toId',
-                        label: 'label.ghu',
+                        label: 'label.to',
+                        colClass: 'col-span-3',
                         unique: true,
                         type: 'select',
                         placeholder: 'Select ghu',
@@ -3572,6 +3576,7 @@ export class MasterFieldConfigService {
                       {
                         name: 'description',
                         label: 'label.description',
+                        colClass: 'col-span-3',
                         type: 'text',
                         validations: {
                           required: false

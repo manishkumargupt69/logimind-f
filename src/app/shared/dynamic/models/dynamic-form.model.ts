@@ -27,6 +27,7 @@ export interface FieldConfig {
 
 export interface DynamicField {
   name: string;
+  type?: string;
   label?: string;
   colClass?: string;
   placeholder?: string;

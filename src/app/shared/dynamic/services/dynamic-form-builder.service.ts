@@ -43,7 +43,9 @@ export class DynamicFormBuilderService {
       let initialVal: any;
 
       if (rawVal !== undefined && rawVal !== null) {
-        if (fieldType === 'checkbox') {
+        if (fieldType === 'tabular') {
+          initialVal = Array.isArray(rawVal) ? [...rawVal] : [];
+        } else if (fieldType === 'checkbox') {
           initialVal = Boolean(rawVal);
         } else if (fieldType === 'date' || fieldType === 'dateTime') {
           if (rawVal instanceof Date) {
@@ -70,6 +72,9 @@ export class DynamicFormBuilderService {
       } else {
         // Fallback to defaultValue if present
         let def = field.defaultValue !== undefined ? field.defaultValue : field.config?.defaultValue;
+        if (fieldType === 'tabular' && def === undefined) {
+          def = field.config?.['tabular']?.defaultData;
+        }
         if (typeof def === 'function') {
           try {
             def = def();
@@ -79,7 +84,9 @@ export class DynamicFormBuilderService {
         }
 
         if (def !== undefined && def !== null) {
-          if (fieldType === 'checkbox') {
+          if (fieldType === 'tabular') {
+            initialVal = Array.isArray(def) ? [...def] : [];
+          } else if (fieldType === 'checkbox') {
             initialVal = Boolean(def);
           } else if (fieldType === 'date' || fieldType === 'dateTime') {
             if (def instanceof Date) {
@@ -98,7 +105,9 @@ export class DynamicFormBuilderService {
             initialVal = def;
           }
         } else {
-          if (fieldType === 'checkbox') {
+          if (fieldType === 'tabular') {
+            initialVal = [];
+          } else if (fieldType === 'checkbox') {
             initialVal = false;
           } else if (fieldType === 'date' || fieldType === 'dateTime') {
             initialVal = null;
@@ -153,6 +162,16 @@ export class DynamicFormBuilderService {
       validators.push(Validators.email);
     }
 
+    if (field.config?.type === 'tabular') {
+      const minRows = Number(field.config?.['tabular']?.minRows);
+      if (Number.isFinite(minRows) && minRows > 0) {
+        validators.push(control => {
+          const rowCount = Array.isArray(control.value) ? control.value.length : 0;
+          return rowCount < minRows ? { required: true } : null;
+        });
+      }
+    }
+
     return validators;
   }
 
@@ -180,7 +199,9 @@ export class DynamicFormBuilderService {
         const field = fieldMap.get(key);
         const type = field?.config?.type;
 
-        if (type === 'checkbox') {
+        if (type === 'tabular') {
+          control.patchValue(Array.isArray(val) ? [...val] : [], { emitEvent: false });
+        } else if (type === 'checkbox') {
           control.patchValue(val !== undefined && val !== null ? Boolean(val) : false, { emitEvent: false });
         } else if (type === 'chips') {
           if (Array.isArray(val)) {
@@ -366,8 +387,45 @@ export class DynamicFormBuilderService {
       const value = rawValues[field.name];
       const fieldType = field.config?.type;
 
-      // 1. Checkbox: strictly boolean
-      if (fieldType === 'checkbox') {
+      // 1. Nested table: normalize each configured column to its field type.
+      if (fieldType === 'tabular') {
+        const columns = Array.isArray(field.config?.['tabular']?.columns)
+          ? field.config['tabular'].columns
+          : [];
+        payload[field.name] = (Array.isArray(value) ? value : []).map(row => {
+          const normalizedRow: Record<string, any> = {};
+          for (const column of columns) {
+            if (!column?.name) continue;
+            const columnType = column.config?.type || column.type;
+            const columnValue = row?.[column.name];
+
+            if (columnType === 'checkbox') {
+              normalizedRow[column.name] = columnValue === true;
+            } else if (columnType === 'number') {
+              normalizedRow[column.name] = columnValue === '' || columnValue === null || columnValue === undefined
+                ? null
+                : (Number.isNaN(Number(columnValue)) ? null : Number(columnValue));
+            } else if (columnType === 'date' || columnType === 'dateTime') {
+              if (!columnValue) {
+                normalizedRow[column.name] = null;
+              } else {
+                const date = columnValue instanceof Date ? columnValue : new Date(String(columnValue));
+                normalizedRow[column.name] = Number.isNaN(date.getTime()) ? columnValue : date.toISOString();
+              }
+            } else if (columnType === 'multi-select' || columnType === 'chips') {
+              normalizedRow[column.name] = Array.isArray(columnValue) ? [...columnValue] : [];
+            } else if (typeof columnValue === 'string') {
+              const trimmed = columnValue.trim();
+              normalizedRow[column.name] = trimmed === '' ? null : trimmed;
+            } else {
+              normalizedRow[column.name] = columnValue === undefined ? null : columnValue;
+            }
+          }
+          return normalizedRow;
+        });
+      }
+      // 2. Checkbox: strictly boolean
+      else if (fieldType === 'checkbox') {
         payload[field.name] = value === true;
       }
       // 2. Number type: convert to number or null
