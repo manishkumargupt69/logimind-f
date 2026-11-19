@@ -22,11 +22,44 @@ export interface OrmSummaryStatusItem {
   count: number;
 }
 
+export interface OrmTrendTypeItem {
+  typeId?: string;
+  typeName: string;
+  typeCode: string;
+}
+
+export interface OrmTrendDayByTypeItem {
+  typeId?: string;
+  typeName: string;
+  typeCode: string;
+  count: number;
+}
+
+export interface OrmTrendDayItem {
+  day: string;
+  date: string;
+  dayOfMonth?: number;
+  total: number;
+  byType?: OrmTrendDayByTypeItem[];
+  typeCounts?: Record<string, number>;
+}
+
+export interface OrmTrendData {
+  period: 'WEEKLY' | 'MONTHLY';
+  view?: string;
+  dateField?: string;
+  startDate: string;
+  endDate: string;
+  total: number;
+  types?: OrmTrendTypeItem[];
+  trend: OrmTrendDayItem[];
+}
+
 export interface OrmDashboardResponse {
   status?: string;
   message?: string;
   data: {
-    data?: Array<{ id: string }>;
+    data?: any[];
     totalRecords: number;
     totalPages?: number;
     currentPage?: number;
@@ -38,16 +71,24 @@ export interface OrmDashboardResponse {
       total: number;
       byStatus: OrmSummaryStatusItem[];
     };
+    trend?: OrmTrendData;
   };
 }
 
 export interface OrmSearchPayload {
-  page: number;
-  limit: number;
-  sortBy: string;
-  sortOrder: 'asc' | 'desc';
-  select: {
-    id: boolean;
+  page?: number;
+  limit?: number;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  search?: string;
+  includeTrend?: boolean;
+  trendPeriod?: 'WEEKLY' | 'MONTHLY';
+  trendDate?: string;
+  filters?: Record<string, unknown>;
+  select?: {
+    id?: boolean;
+    ormNumber?: boolean;
+    [key: string]: any;
   };
 }
 
@@ -67,6 +108,39 @@ export interface JobSheetSummaryTypeItem {
   count: number;
 }
 
+export interface JobSheetTrendTypeItem {
+  typeId?: string;
+  typeName: string;
+  typeCode: string;
+}
+
+export interface JobSheetTrendDayByTypeItem {
+  typeId?: string;
+  typeName: string;
+  typeCode: string;
+  count: number;
+}
+
+export interface JobSheetTrendDayItem {
+  day: string;
+  date: string;
+  dayOfMonth?: number;
+  total: number;
+  byType?: JobSheetTrendDayByTypeItem[];
+  typeCounts?: Record<string, number>;
+}
+
+export interface JobSheetTrendData {
+  period: 'WEEKLY' | 'MONTHLY';
+  view?: string;
+  dateField?: string;
+  startDate: string;
+  endDate: string;
+  total: number;
+  types?: JobSheetTrendTypeItem[];
+  trend: JobSheetTrendDayItem[];
+}
+
 export interface JobSheetDashboardResponse {
   status?: string;
   message?: string;
@@ -83,18 +157,22 @@ export interface JobSheetDashboardResponse {
       total: number;
       byType: JobSheetSummaryTypeItem[];
     };
+    trend?: JobSheetTrendData;
   };
 }
 
 export interface JobSheetSearchPayload {
-  page: number;
-  limit: number;
-  sortBy: string;
-  sortOrder: 'asc' | 'desc';
-  search: string;
-  filters: Record<string, unknown>;
-  include: {
-    status: {
+  page?: number;
+  limit?: number;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  search?: string;
+  includeTrend?: boolean;
+  trendPeriod?: 'WEEKLY' | 'MONTHLY';
+  trendDate?: string;
+  filters?: Record<string, unknown>;
+  include?: {
+    status?: {
       select: {
         codeValue: boolean;
       };
@@ -151,45 +229,59 @@ export class FleetMaintenanceDashboardService {
   /**
    * Search On-Road Maintenance (ORM)
    * Matches: POST onRoadMaintenance/search-onRoadMaintenance
-   * Payload: { page: 1, limit: 1, sortBy: 'createdAt', sortOrder: 'desc', select: { id: true } }
+   * Payload: { page: 1, limit: 1, sortBy: 'createdAt', sortOrder: 'desc', includeTrend: true, trendPeriod: 'MONTHLY', trendDate: 'YYYY-MM-DD', select: { id: true, ormNumber: true }, filters: {} }
    */
   getOrmStatusSummary(payload?: Partial<OrmSearchPayload>): Observable<OrmDashboardResponse> {
+    const today = new Date().toISOString().slice(0, 10);
     const body: OrmSearchPayload = {
       page: 1,
       limit: 1,
       sortBy: 'createdAt',
       sortOrder: 'desc',
-      select: { id: true },
+      includeTrend: true,
+      trendPeriod: payload?.trendPeriod || 'MONTHLY',
+      trendDate: payload?.trendDate || today,
+      select: { id: true, ormNumber: true },
+      filters: {},
       ...payload
     };
     return this.apiClient.post<OrmDashboardResponse>(ORM_FLEET_MAINTENANCE.GET_ALL, body);
   }
 
-  getOrmTrend(payload?: { period: 'weekly' | 'monthly' }): Observable<OrmDashboardResponse> {
-    return this.getOrmStatusSummary();
+  getOrmTrend(payload?: Partial<OrmSearchPayload>): Observable<OrmDashboardResponse> {
+    return this.getOrmStatusSummary({
+      includeTrend: true,
+      ...payload
+    });
   }
 
   /**
    * Search Workshop Job Sheets
    * Matches: POST jobSheet/search-jobSheet
-   * Payload: { page: 1, limit: 1, sortBy: 'createdAt', sortOrder: 'desc', search: '', filters: {}, include: { status: { select: { codeValue: true } } } }
+   * Payload: { page: 1, limit: 1, sortBy: 'createdAt', sortOrder: 'desc', search: '', includeTrend: true, trendPeriod: 'MONTHLY', trendDate: 'YYYY-MM-DD', filters: {} }
    */
   getJobSheetStatusSummary(payload?: Partial<JobSheetSearchPayload>): Observable<JobSheetDashboardResponse> {
+    const today = new Date().toISOString().slice(0, 10);
     const body: JobSheetSearchPayload = {
       page: 1,
       limit: 1,
       sortBy: 'createdAt',
       sortOrder: 'desc',
       search: '',
+      includeTrend: true,
+      trendPeriod: payload?.trendPeriod || 'MONTHLY',
+      trendDate: payload?.trendDate || today,
       filters: {},
-      include: { status: { select: { codeValue: true } } },
       ...payload
     };
     return this.apiClient.post<JobSheetDashboardResponse>(JOB_SHEET_MANAGMENT_ENDPOINTS.GET_ALL, body);
   }
 
-  getJobSheetTrend(payload?: { period: 'weekly' | 'monthly' }): Observable<JobSheetDashboardResponse> {
-    return this.getJobSheetStatusSummary();
+  getJobSheetTrend(payload?: Partial<JobSheetSearchPayload>): Observable<JobSheetDashboardResponse> {
+    return this.getJobSheetStatusSummary({
+      includeTrend: true,
+      ...payload
+    });
   }
 
   /**

@@ -21,6 +21,8 @@ import { TooltipModule } from 'primeng/tooltip';
 import { SkeletonModule } from 'primeng/skeleton';
 import { SelectModule } from 'primeng/select';
 import { ProgressBarModule } from 'primeng/progressbar';
+import { Popover, PopoverModule } from 'primeng/popover';
+import { DatePickerModule } from 'primeng/datepicker';
 
 import { TranslationService } from '@/core/i18n/translation.service';
 import { DashboardKpiCardComponent } from '@/pages/dashboard/analytics/components/dashboard-kpi-card.component';
@@ -28,7 +30,9 @@ import { MetricCardData } from '@/pages/dashboard/analytics/dashboardanalytics.s
 import {
   FleetMaintenanceDashboardService,
   JobSheetDashboardResponse,
+  JobSheetSearchPayload,
   OrmDashboardResponse,
+  OrmSearchPayload,
   VehicleDashboardResponse
 } from './fleet-maintenance-dashboard.service';
 
@@ -46,6 +50,8 @@ import {
     SkeletonModule,
     SelectModule,
     ProgressBarModule,
+    PopoverModule,
+    DatePickerModule,
     DashboardKpiCardComponent
   ],
   templateUrl: './fleet-maintenance-dashboard.component.html',
@@ -65,10 +71,30 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
   private cachedJobSheetResponse: JobSheetDashboardResponse | null = null;
   private cachedOrmResponse: OrmDashboardResponse | null = null;
 
-  // View toggles: 100% real dimension switching (no placeholder time series)
-  readonly jobSheetDimension = signal<'type' | 'status'>('type');
-  readonly jobSheetChartType = signal<'bar' | 'donut'>('bar');
-  readonly ormChartType = signal<'bar' | 'donut'>('bar');
+  // Time range & filter signals for JobSheet trend
+  readonly jobSheetTimePeriod = signal<'thisWeek' | 'thisMonth' | 'custom'>('thisMonth');
+  readonly customFromDate = signal<Date | null>(null);
+  readonly customToDate = signal<Date | null>(null);
+  readonly todayDate = new Date();
+  readonly trendDateSpanLabel = signal<string>('');
+
+  // Trend breakdown count signals for JobSheet trend ribbon
+  readonly trendTotalCount = signal<number>(0);
+  readonly trendAccidentCount = signal<number>(0);
+  readonly trendBreakdownCount = signal<number>(0);
+  readonly trendPreventiveCount = signal<number>(0);
+
+  // Time range & filter signals for ORM trend
+  readonly ormTimePeriod = signal<'thisWeek' | 'thisMonth' | 'custom'>('thisMonth');
+  readonly ormCustomFromDate = signal<Date | null>(null);
+  readonly ormCustomToDate = signal<Date | null>(null);
+  readonly ormTrendDateSpanLabel = signal<string>('');
+
+  // Trend breakdown count signals for ORM trend ribbon
+  readonly ormTrendTotalCount = signal<number>(0);
+  readonly ormTrendAccidentCount = signal<number>(0);
+  readonly ormTrendBreakdownCount = signal<number>(0);
+  readonly ormTrendEmergencyCount = signal<number>(0);
 
   // Loading signals
   readonly jobSheetLoading = signal<boolean>(true);
@@ -81,9 +107,49 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
   readonly openJobSheets = signal<number>(0);
   readonly closedJobSheets = signal<number>(0);
   readonly cancelledJobSheets = signal<number>(0);
+  readonly draftJobSheets = signal<number>(0);
+  readonly submittedJobSheets = signal<number>(0);
   readonly preventiveCount = signal<number>(0);
   readonly breakdownCount = signal<number>(0);
   readonly accidentCount = signal<number>(0);
+
+  readonly customDateRangeLabel = computed<string>(() => {
+    const from = this.customFromDate();
+    const to = this.customToDate();
+    if (from && to) {
+      return `${from.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} - ${to.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+    }
+    if (from) {
+      return `From ${from.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+    }
+    if (to) {
+      return `To ${to.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+    }
+    return '';
+  });
+
+  readonly hasCustomDateFilter = computed<boolean>(() => {
+    return !!(this.customFromDate() && this.customToDate());
+  });
+
+  readonly ormCustomDateRangeLabel = computed<string>(() => {
+    const from = this.ormCustomFromDate();
+    const to = this.ormCustomToDate();
+    if (from && to) {
+      return `${from.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} - ${to.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+    }
+    if (from) {
+      return `From ${from.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+    }
+    if (to) {
+      return `To ${to.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+    }
+    return '';
+  });
+
+  readonly hasOrmCustomDateFilter = computed<boolean>(() => {
+    return !!(this.ormCustomFromDate() && this.ormCustomToDate());
+  });
 
   // ORM real count signals
   readonly totalOrm = signal<number>(0);
@@ -142,13 +208,12 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
   });
 
   // Chart data objects
-  jobSheetBarChartData: any = null;
-  jobSheetDonutChartData: any = null;
-  ormBarChartData: any = null;
-  ormDonutChartData: any = null;
+  jobSheetAreaChartData: any = null;
+  ormAreaChartData: any = null;
   vehiclePieChartData: any = null;
 
   // Chart options
+  areaChartOptions: any;
   barChartOptions: any;
   donutChartOptions: any;
   vehicleDonutOptions: any;
@@ -213,33 +278,33 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
       trendText: '',
       stats: this.hasOrmStatusSummary()
         ? [
-            {
-              label: this.t('label.completed', 'Completed'),
-              value: this.completedOrm().toLocaleString(),
-              badgeClass: 'stat-available',
-              tooltip: `${this.completedOrm()} resolved and completed ORM cases`
-            },
-            {
-              label: this.t('label.resolutionRate', 'Resolved'),
-              value: `${this.ormResolutionRate()}%`,
-              badgeClass: 'stat-trip',
-              tooltip: 'Percentage of roadside breakdowns successfully resolved'
-            }
-          ]
+          {
+            label: this.t('label.completed', 'Completed'),
+            value: this.completedOrm().toLocaleString(),
+            badgeClass: 'stat-available',
+            tooltip: `${this.completedOrm()} resolved and completed ORM cases`
+          },
+          {
+            label: this.t('label.resolutionRate', 'Resolved'),
+            value: `${this.ormResolutionRate()}%`,
+            badgeClass: 'stat-trip',
+            tooltip: 'Percentage of roadside breakdowns successfully resolved'
+          }
+        ]
         : [
-            {
-              label: this.t('label.accidentRepairs', 'Accident'),
-              value: this.ormAccidentCount().toLocaleString(),
-              badgeClass: 'stat-cancel',
-              tooltip: `${this.ormAccidentCount()} Accident Repair cases`
-            },
-            {
-              label: this.t('label.breakdowns', 'Breakdown'),
-              value: this.ormBreakdownCount().toLocaleString(),
-              badgeClass: 'stat-closed',
-              tooltip: `${this.ormBreakdownCount()} Breakdown cases (${this.ormEmergencyCount()} Emergency)`
-            }
-          ],
+          {
+            label: this.t('label.accidentRepairs', 'Accident'),
+            value: this.ormAccidentCount().toLocaleString(),
+            badgeClass: 'stat-cancel',
+            tooltip: `${this.ormAccidentCount()} Accident Repair cases`
+          },
+          {
+            label: this.t('label.breakdowns', 'Breakdown'),
+            value: this.ormBreakdownCount().toLocaleString(),
+            badgeClass: 'stat-closed',
+            tooltip: `${this.ormBreakdownCount()} Breakdown cases (${this.ormEmergencyCount()} Emergency)`
+          }
+        ],
       routeLink: '/fleet-maintenance/orm'
     },
     {
@@ -291,98 +356,439 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
     this.loadKpiData();
   }
 
+  formatDateToYMD(d: Date | null): string | undefined {
+    if (!d) return undefined;
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  setJobSheetTimePeriod(period: 'thisWeek' | 'thisMonth'): void {
+    if (this.jobSheetTimePeriod() === period && !this.hasCustomDateFilter()) {
+      return;
+    }
+    this.jobSheetTimePeriod.set(period);
+    this.customFromDate.set(null);
+    this.customToDate.set(null);
+    const trendPeriod = period === 'thisWeek' ? 'WEEKLY' : 'MONTHLY';
+    this.loadJobSheetData({
+      trendPeriod,
+      trendDate: this.formatDateToYMD(new Date())
+    });
+  }
+
+  applyCustomDateFilter(popover?: Popover): void {
+    const from = this.customFromDate();
+    const to = this.customToDate();
+    if (!from || !to) return;
+    popover?.hide();
+    this.jobSheetTimePeriod.set('custom');
+    this.loadJobSheetCustomDate(from, to);
+  }
+
+  clearCustomDateFilter(popover?: Popover): void {
+    this.customFromDate.set(null);
+    this.customToDate.set(null);
+    popover?.hide();
+    this.jobSheetTimePeriod.set('thisMonth');
+    this.loadJobSheetData({
+      trendPeriod: 'MONTHLY',
+      trendDate: this.formatDateToYMD(new Date())
+    });
+  }
+
+  loadJobSheetData(payload?: Partial<JobSheetSearchPayload>): void {
+    this.jobSheetLoading.set(true);
+    const period = this.jobSheetTimePeriod();
+    const trendPeriod = period === 'thisWeek' ? 'WEEKLY' : 'MONTHLY';
+    const trendDate = this.formatDateToYMD(new Date());
+
+    this.dashboardService.getJobSheetStatusSummary({
+      includeTrend: true,
+      trendPeriod,
+      trendDate,
+      ...payload
+    }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (jobSheets) => {
+        this.applyJobSheetResponse(jobSheets);
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.jobSheetLoading.set(false);
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  loadJobSheetCustomDate(fromDate: Date, toDate: Date): void {
+    this.jobSheetLoading.set(true);
+    const fromYmd = this.formatDateToYMD(fromDate)!;
+    const toYmd = this.formatDateToYMD(toDate)!;
+    const fromIso = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate(), 0, 0, 0, 0).toISOString();
+    const toIso = new Date(toDate.getFullYear(), toDate.getMonth(), toDate.getDate(), 23, 59, 59, 999).toISOString();
+
+    const isSameMonth = fromDate.getFullYear() === toDate.getFullYear() && fromDate.getMonth() === toDate.getMonth();
+
+    if (isSameMonth) {
+      this.dashboardService.getJobSheetStatusSummary({
+        includeTrend: true,
+        trendPeriod: 'MONTHLY',
+        trendDate: fromYmd,
+        filters: {
+          createdAt: {
+            gte: fromIso,
+            lte: toIso
+          }
+        }
+      }).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (res) => {
+          this.applyJobSheetResponse(res, fromYmd, toYmd);
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.jobSheetLoading.set(false);
+          this.cdr.markForCheck();
+        }
+      });
+    } else {
+      const months: string[] = [];
+      let curr = new Date(fromDate.getFullYear(), fromDate.getMonth(), 1);
+      const end = new Date(toDate.getFullYear(), toDate.getMonth(), 1);
+      while (curr <= end) {
+        months.push(this.formatDateToYMD(curr)!);
+        curr = new Date(curr.getFullYear(), curr.getMonth() + 1, 1);
+      }
+
+      const requests = months.map(mYmd =>
+        this.dashboardService.getJobSheetStatusSummary({
+          includeTrend: true,
+          trendPeriod: 'MONTHLY',
+          trendDate: mYmd,
+          filters: {
+            createdAt: {
+              gte: fromIso,
+              lte: toIso
+            }
+          }
+        })
+      );
+
+      forkJoin(requests).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (responses) => {
+          if (!responses.length) {
+            this.jobSheetLoading.set(false);
+            return;
+          }
+          const combinedTrend: any[] = [];
+          for (const r of responses) {
+            const list = r?.data?.trend?.trend || [];
+            combinedTrend.push(...list);
+          }
+          const base = responses[responses.length - 1];
+          const mergedResponse: JobSheetDashboardResponse = {
+            ...base,
+            data: {
+              ...base.data,
+              trend: {
+                ...(base.data.trend || { period: 'MONTHLY', total: 0, startDate: fromYmd, endDate: toYmd, trend: [] }),
+                startDate: fromYmd,
+                endDate: toYmd,
+                trend: combinedTrend
+              }
+            }
+          };
+          this.applyJobSheetResponse(mergedResponse, fromYmd, toYmd);
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.jobSheetLoading.set(false);
+          this.cdr.markForCheck();
+        }
+      });
+    }
+  }
+
+  applyJobSheetResponse(
+    jobSheets: JobSheetDashboardResponse,
+    filterFromYmd?: string,
+    filterToYmd?: string
+  ): void {
+    this.cachedJobSheetResponse = jobSheets;
+
+    // 1. Parse real JobSheet data
+    const jsSummary = jobSheets?.data?.statusSummary;
+    const jsTotal = jsSummary?.total ?? jobSheets?.data?.totalRecords ?? 0;
+    const jsByStatus = jsSummary?.byStatus || [];
+    let openJs = 0, closedJs = 0, cancelledJs = 0, draftJs = 0, submittedJs = 0;
+    for (const item of jsByStatus) {
+      const name = (item?.statusName || '').trim().toUpperCase();
+      const code = (item?.statusCode || item?.status?.codeValue || '').trim().toUpperCase();
+      const count = Number(item?.count) || 0;
+      if (name.includes('CANCEL') || code.includes('CANCEL')) {
+        cancelledJs += count;
+      } else if (name.includes('CLOSE') || code.includes('CLOSE')) {
+        closedJs += count;
+      } else if (name.includes('DRAFT') || code.includes('DRAFT')) {
+        draftJs += count;
+        openJs += count;
+      } else if (name.includes('SUBMIT') || code.includes('SUBMIT')) {
+        submittedJs += count;
+        openJs += count;
+      } else {
+        openJs += count;
+      }
+    }
+    this.totalJobSheets.set(jsTotal);
+    this.openJobSheets.set(openJs);
+    this.closedJobSheets.set(closedJs);
+    this.cancelledJobSheets.set(cancelledJs);
+    this.draftJobSheets.set(draftJs);
+    this.submittedJobSheets.set(submittedJs);
+
+    // Parse real JobSheet type counts from typeSummary
+    const jsTypeSummary = jobSheets?.data?.typeSummary;
+    const jsByType = jsTypeSummary?.byType || [];
+    let prevC = 0, breakC = 0, accC = 0;
+    for (const t of jsByType) {
+      const code = (t?.typeCode || t?.typeName || '').toUpperCase();
+      const count = Number(t?.count) || 0;
+      if (code.includes('PREVENT')) prevC += count;
+      else if (code.includes('BREAK')) breakC += count;
+      else if (code.includes('ACCID')) accC += count;
+    }
+    this.preventiveCount.set(prevC);
+    this.breakdownCount.set(breakC);
+    this.accidentCount.set(accC);
+
+    // Render Area Chart Trend
+    this.renderJobSheetAreaChart(jobSheets, filterFromYmd, filterToYmd);
+  }
+
+  setOrmTimePeriod(period: 'thisWeek' | 'thisMonth'): void {
+    if (this.ormTimePeriod() === period && !this.hasOrmCustomDateFilter()) {
+      return;
+    }
+    this.ormTimePeriod.set(period);
+    this.ormCustomFromDate.set(null);
+    this.ormCustomToDate.set(null);
+    const trendPeriod = period === 'thisWeek' ? 'WEEKLY' : 'MONTHLY';
+    this.loadOrmData({
+      trendPeriod,
+      trendDate: this.formatDateToYMD(new Date())
+    });
+  }
+
+  applyOrmCustomDateFilter(popover?: Popover): void {
+    const from = this.ormCustomFromDate();
+    const to = this.ormCustomToDate();
+    if (!from || !to) return;
+    popover?.hide();
+    this.ormTimePeriod.set('custom');
+    this.loadOrmCustomDate(from, to);
+  }
+
+  clearOrmCustomDateFilter(popover?: Popover): void {
+    this.ormCustomFromDate.set(null);
+    this.ormCustomToDate.set(null);
+    popover?.hide();
+    this.ormTimePeriod.set('thisMonth');
+    this.loadOrmData({
+      trendPeriod: 'MONTHLY',
+      trendDate: this.formatDateToYMD(new Date())
+    });
+  }
+
+  loadOrmData(payload?: Partial<OrmSearchPayload>): void {
+    this.ormLoading.set(true);
+    const period = this.ormTimePeriod();
+    const trendPeriod = period === 'thisWeek' ? 'WEEKLY' : 'MONTHLY';
+    const trendDate = this.formatDateToYMD(new Date());
+
+    this.dashboardService.getOrmStatusSummary({
+      includeTrend: true,
+      trendPeriod,
+      trendDate,
+      ...payload
+    }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (orm) => {
+        this.applyOrmResponse(orm);
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.ormLoading.set(false);
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  loadOrmCustomDate(fromDate: Date, toDate: Date): void {
+    this.ormLoading.set(true);
+    const fromYmd = this.formatDateToYMD(fromDate)!;
+    const toYmd = this.formatDateToYMD(toDate)!;
+    const fromIso = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate(), 0, 0, 0, 0).toISOString();
+    const toIso = new Date(toDate.getFullYear(), toDate.getMonth(), toDate.getDate(), 23, 59, 59, 999).toISOString();
+
+    const isSameMonth = fromDate.getFullYear() === toDate.getFullYear() && fromDate.getMonth() === toDate.getMonth();
+
+    if (isSameMonth) {
+      this.dashboardService.getOrmStatusSummary({
+        includeTrend: true,
+        trendPeriod: 'MONTHLY',
+        trendDate: fromYmd,
+        filters: {
+          createdAt: {
+            gte: fromIso,
+            lte: toIso
+          }
+        }
+      }).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (res) => {
+          this.applyOrmResponse(res, fromYmd, toYmd);
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.ormLoading.set(false);
+          this.cdr.markForCheck();
+        }
+      });
+    } else {
+      const months: string[] = [];
+      let curr = new Date(fromDate.getFullYear(), fromDate.getMonth(), 1);
+      const end = new Date(toDate.getFullYear(), toDate.getMonth(), 1);
+      while (curr <= end) {
+        months.push(this.formatDateToYMD(curr)!);
+        curr = new Date(curr.getFullYear(), curr.getMonth() + 1, 1);
+      }
+
+      const requests = months.map(mYmd =>
+        this.dashboardService.getOrmStatusSummary({
+          includeTrend: true,
+          trendPeriod: 'MONTHLY',
+          trendDate: mYmd,
+          filters: {
+            createdAt: {
+              gte: fromIso,
+              lte: toIso
+            }
+          }
+        })
+      );
+
+      forkJoin(requests).pipe(takeUntil(this.destroy$)).subscribe({
+        next: (responses) => {
+          if (!responses.length) {
+            this.ormLoading.set(false);
+            return;
+          }
+          const combinedTrend: any[] = [];
+          for (const r of responses) {
+            const list = r?.data?.trend?.trend || [];
+            combinedTrend.push(...list);
+          }
+          const base = responses[responses.length - 1];
+          const mergedResponse: OrmDashboardResponse = {
+            ...base,
+            data: {
+              ...base.data,
+              trend: {
+                ...(base.data.trend || { period: 'MONTHLY', total: 0, startDate: fromYmd, endDate: toYmd, trend: [] }),
+                startDate: fromYmd,
+                endDate: toYmd,
+                trend: combinedTrend
+              }
+            }
+          };
+          this.applyOrmResponse(mergedResponse, fromYmd, toYmd);
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.ormLoading.set(false);
+          this.cdr.markForCheck();
+        }
+      });
+    }
+  }
+
+  applyOrmResponse(
+    orm: OrmDashboardResponse,
+    filterFromYmd?: string,
+    filterToYmd?: string
+  ): void {
+    this.cachedOrmResponse = orm;
+
+    // 1. Parse real ORM scorecard counts
+    const ormTotal = orm?.data?.totalRecords ?? orm?.data?.typeSummary?.total ?? 0;
+    const ormStatusSummary = orm?.data?.statusSummary;
+    const ormByStatus = ormStatusSummary?.byStatus || [];
+    const hasStatus = ormByStatus.length > 0;
+    this.hasOrmStatusSummary.set(hasStatus);
+
+    let openOrmVal = 0, completedOrmVal = 0;
+    if (hasStatus) {
+      for (const item of ormByStatus) {
+        const name = (item?.statusName || '').trim().toUpperCase();
+        const code = (item?.statusCode || '').trim().toUpperCase();
+        const count = Number(item?.count) || 0;
+        if (name.includes('COMPLET') || code.includes('COMPLET') || name.includes('SETTL') || code.includes('SETTL') || name.includes('CLOSE') || code.includes('CLOSE')) {
+          completedOrmVal += count;
+        } else {
+          openOrmVal += count;
+        }
+      }
+    } else {
+      openOrmVal = ormTotal;
+    }
+    this.totalOrm.set(ormTotal);
+    this.openOrm.set(openOrmVal);
+    this.completedOrm.set(completedOrmVal);
+
+    // Parse real ORM type breakdown for scorecards
+    const ormTypeSummary = orm?.data?.typeSummary;
+    const ormByType = ormTypeSummary?.byType || [];
+    let ormAcc = 0, ormBrk = 0, ormEmg = 0;
+    for (const t of ormByType) {
+      const code = (t?.typeCode || t?.typeName || '').toUpperCase();
+      const count = Number(t?.count) || 0;
+      if (code.includes('ACCID')) ormAcc += count;
+      else if (code.includes('EMERG')) ormEmg += count;
+      else if (code.includes('BREAK')) ormBrk += count;
+    }
+    this.ormAccidentCount.set(ormAcc);
+    this.ormBreakdownCount.set(ormBrk);
+    this.ormEmergencyCount.set(ormEmg);
+
+    // 2. Render ORM Area Chart Trend exclusively
+    this.renderOrmAreaChart(orm, filterFromYmd, filterToYmd);
+  }
+
   loadKpiData(): void {
     this.kpiLoading.set(true);
     this.jobSheetLoading.set(true);
     this.ormLoading.set(true);
     this.vehicleLoading.set(true);
 
+    const trendPeriod = this.jobSheetTimePeriod() === 'thisWeek' ? 'WEEKLY' : 'MONTHLY';
+    const ormTrendPeriod = this.ormTimePeriod() === 'thisWeek' ? 'WEEKLY' : 'MONTHLY';
+    const trendDate = this.formatDateToYMD(new Date());
+
     forkJoin({
-      jobSheets: this.dashboardService.getJobSheetStatusSummary(),
-      orm: this.dashboardService.getOrmStatusSummary(),
+      jobSheets: this.dashboardService.getJobSheetStatusSummary({
+        trendPeriod,
+        trendDate
+      }),
+      orm: this.dashboardService.getOrmStatusSummary({
+        trendPeriod: ormTrendPeriod,
+        trendDate
+      }),
       vehicles: this.dashboardService.getVehicleStatusSummary()
     }).pipe(takeUntil(this.destroy$)).subscribe({
       next: ({ jobSheets, orm, vehicles }) => {
-        this.cachedJobSheetResponse = jobSheets;
-        this.cachedOrmResponse = orm;
+        // 1. Process JobSheet data (sets counts + renders charts)
+        this.applyJobSheetResponse(jobSheets);
 
-        // 1. Parse real JobSheet data
-        const jsSummary = jobSheets?.data?.statusSummary;
-        const jsTotal = jsSummary?.total ?? jobSheets?.data?.totalRecords ?? 0;
-        const jsByStatus = jsSummary?.byStatus || [];
-        let openJs = 0, closedJs = 0, cancelledJs = 0;
-        for (const item of jsByStatus) {
-          const name = (item?.statusName || '').trim().toUpperCase();
-          const code = (item?.statusCode || item?.status?.codeValue || '').trim().toUpperCase();
-          const count = Number(item?.count) || 0;
-          if (name.includes('CANCEL') || code.includes('CANCEL')) {
-            cancelledJs += count;
-          } else if (name.includes('CLOSE') || code.includes('CLOSE')) {
-            closedJs += count;
-          } else {
-            openJs += count;
-          }
-        }
-        this.totalJobSheets.set(jsTotal);
-        this.openJobSheets.set(openJs);
-        this.closedJobSheets.set(closedJs);
-        this.cancelledJobSheets.set(cancelledJs);
-
-        // Parse real JobSheet type counts from typeSummary
-        const jsTypeSummary = jobSheets?.data?.typeSummary;
-        const jsByType = jsTypeSummary?.byType || [];
-        let prevC = 0, breakC = 0, accC = 0;
-        for (const t of jsByType) {
-          const code = (t?.typeCode || t?.typeName || '').toUpperCase();
-          const count = Number(t?.count) || 0;
-          if (code.includes('PREVENT')) prevC += count;
-          else if (code.includes('BREAK')) breakC += count;
-          else if (code.includes('ACCID')) accC += count;
-        }
-        this.preventiveCount.set(prevC);
-        this.breakdownCount.set(breakC);
-        this.accidentCount.set(accC);
-
-        // 2. Parse real ORM data
-        const ormTotal = orm?.data?.totalRecords ?? orm?.data?.typeSummary?.total ?? 0;
-        const ormStatusSummary = orm?.data?.statusSummary;
-        const ormByStatus = ormStatusSummary?.byStatus || [];
-        const hasStatus = ormByStatus.length > 0;
-        this.hasOrmStatusSummary.set(hasStatus);
-
-        let openOrmVal = 0, completedOrmVal = 0;
-        if (hasStatus) {
-          for (const item of ormByStatus) {
-            const name = (item?.statusName || '').trim().toUpperCase();
-            const code = (item?.statusCode || '').trim().toUpperCase();
-            const count = Number(item?.count) || 0;
-            if (name.includes('COMPLET') || code.includes('COMPLET') || name.includes('SETTL') || code.includes('SETTL') || name.includes('CLOSE') || code.includes('CLOSE')) {
-              completedOrmVal += count;
-            } else {
-              openOrmVal += count;
-            }
-          }
-        } else {
-          openOrmVal = ormTotal;
-        }
-        this.totalOrm.set(ormTotal);
-        this.openOrm.set(openOrmVal);
-        this.completedOrm.set(completedOrmVal);
-
-        // Parse real ORM type breakdown
-        const ormTypeSummary = orm?.data?.typeSummary;
-        const ormByType = ormTypeSummary?.byType || [];
-        let ormAcc = 0, ormBrk = 0, ormEmg = 0;
-        for (const t of ormByType) {
-          const code = (t?.typeCode || t?.typeName || '').toUpperCase();
-          const count = Number(t?.count) || 0;
-          if (code.includes('ACCID')) ormAcc += count;
-          else if (code.includes('EMERG')) ormEmg += count;
-          else if (code.includes('BREAK')) ormBrk += count;
-        }
-        this.ormAccidentCount.set(ormAcc);
-        this.ormBreakdownCount.set(ormBrk);
-        this.ormEmergencyCount.set(ormEmg);
+        // 2. Process ORM data (sets counts + renders trend area chart)
+        this.applyOrmResponse(orm);
 
         // 3. Parse real Vehicles data (handles both summary and statusSummary)
         const vSummary = vehicles?.data?.summary;
@@ -423,9 +829,7 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
 
         this.kpiLoading.set(false);
 
-        // Render charts using 100% real API data
-        this.renderJobSheetChart(jobSheets);
-        this.renderOrmChart(orm);
+        // Render Vehicle chart
         this.renderVehiclePieChart();
         this.cdr.markForCheck();
       },
@@ -439,154 +843,332 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  onJobSheetDimensionChange(dimension: 'type' | 'status'): void {
-    this.jobSheetDimension.set(dimension);
-    if (this.cachedJobSheetResponse) {
-      this.renderJobSheetChart(this.cachedJobSheetResponse);
-      this.cdr.markForCheck();
+  private renderJobSheetAreaChart(
+    response: JobSheetDashboardResponse,
+    filterFromYmd?: string,
+    filterToYmd?: string
+  ): void {
+    const trendData = response?.data?.trend;
+    let rawTrend = trendData?.trend || [];
+
+    if (filterFromYmd && filterToYmd) {
+      rawTrend = rawTrend.filter(d => d.date >= filterFromYmd && d.date <= filterToYmd);
     }
-  }
 
-  onJobSheetChartTypeChange(type: 'bar' | 'donut'): void {
-    this.jobSheetChartType.set(type);
-  }
-
-  onOrmChartTypeChange(type: 'bar' | 'donut'): void {
-    this.ormChartType.set(type);
-  }
-
-  private renderJobSheetChart(response: JobSheetDashboardResponse): void {
-    const dimension = this.jobSheetDimension();
-    let labels: string[] = [];
-    let values: number[] = [];
-    let colors: string[] = [];
-
-    if (dimension === 'type') {
-      const typeSummary = response?.data?.typeSummary;
-      const byType = typeSummary?.byType || [];
-      const typeColorMap: Record<string, string> = {
-        'ACCIDENT': '#ef4444',
-        'BREAKDOWN': '#f59e0b',
-        'PREVENTIVE': '#0f8f8e'
+    if (!rawTrend.length) {
+      this.jobSheetAreaChartData = {
+        labels: [],
+        datasets: []
       };
-      const typeLabelMap: Record<string, string> = {
-        'ACCIDENT': this.t('label.accidentRepairs', 'Accident'),
-        'BREAKDOWN': this.t('label.breakdowns', 'Breakdown'),
-        'PREVENTIVE': this.t('label.preventiveMaintenanceType', 'Preventive')
-      };
+      this.trendAccidentCount.set(0);
+      this.trendBreakdownCount.set(0);
+      this.trendPreventiveCount.set(0);
+      this.trendTotalCount.set(0);
+      this.jobSheetLoading.set(false);
+      return;
+    }
 
-      // Sort by count descending for clean visualization
-      const sorted = [...byType].sort((a, b) => (Number(b.count) || 0) - (Number(a.count) || 0));
-      for (const item of sorted) {
-        const code = (item?.typeCode || item?.typeName || '').toUpperCase();
-        const count = Number(item?.count) || 0;
-        const label = typeLabelMap[code] || item?.typeName || code;
-        const color = typeColorMap[code] || '#6366f1';
-        labels.push(label);
-        values.push(count);
-        colors.push(color);
+    // Build labels
+    const period = this.jobSheetTimePeriod();
+    const labels: string[] = [];
+    const accidentData: number[] = [];
+    const breakdownData: number[] = [];
+    const preventiveData: number[] = [];
+    const totalData: number[] = [];
+    let totalAcc = 0, totalBrk = 0, totalPrev = 0, totalAll = 0;
+
+    for (const item of rawTrend) {
+      let label = item.date;
+      if (period === 'thisWeek') {
+        const shortDay = item.day ? item.day.slice(0, 3) : '';
+        const dayNum = item.date ? item.date.slice(8) : '';
+        label = `${shortDay} ${dayNum}`.trim();
+      } else if (period === 'thisMonth') {
+        label = item.dayOfMonth ? String(item.dayOfMonth) : (item.date ? item.date.slice(8) : '');
+      } else {
+        try {
+          const d = new Date(item.date);
+          label = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        } catch {
+          label = item.date;
+        }
+      }
+      labels.push(label);
+
+      // Extract type counts
+      let acc = 0, brk = 0, prev = 0;
+      if (item.typeCounts) {
+        acc = item.typeCounts['Accident'] ?? item.typeCounts['ACCIDENT'] ?? 0;
+        brk = item.typeCounts['Breakdown'] ?? item.typeCounts['BREAKDOWN'] ?? 0;
+        prev = item.typeCounts['Preventive'] ?? item.typeCounts['PREVENTIVE'] ?? 0;
+      }
+      if (item.byType && (!acc && !brk && !prev)) {
+        for (const t of item.byType) {
+          const code = (t?.typeCode || t?.typeName || '').toUpperCase();
+          const count = Number(t?.count) || 0;
+          if (code.includes('ACCID')) acc = count;
+          else if (code.includes('BREAK')) brk = count;
+          else if (code.includes('PREVENT')) prev = count;
+        }
+      }
+      accidentData.push(acc);
+      breakdownData.push(brk);
+      preventiveData.push(prev);
+      const dayTotal = item.total ?? (acc + brk + prev);
+      totalData.push(dayTotal);
+
+      totalAcc += acc;
+      totalBrk += brk;
+      totalPrev += prev;
+      totalAll += dayTotal;
+    }
+
+    this.trendAccidentCount.set(totalAcc);
+    this.trendBreakdownCount.set(totalBrk);
+    this.trendPreventiveCount.set(totalPrev);
+    this.trendTotalCount.set(trendData?.total ?? totalAll);
+
+    this.jobSheetAreaChartData = {
+      labels,
+      datasets: [
+        {
+          label: this.t('label.accidentRepairs', 'Accident'),
+          data: accidentData,
+          borderColor: '#ef4444',
+          backgroundColor: 'rgba(239, 68, 68, 0.16)',
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2,
+          pointRadius: rawTrend.length > 20 ? 1 : 2,
+          pointHoverRadius: 5,
+          pointBackgroundColor: '#ef4444',
+          pointBorderColor: '#ffffff'
+        },
+        {
+          label: this.t('label.breakdowns', 'Breakdown'),
+          data: breakdownData,
+          borderColor: '#f59e0b',
+          backgroundColor: 'rgba(245, 158, 11, 0.16)',
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2,
+          pointRadius: rawTrend.length > 20 ? 1 : 2,
+          pointHoverRadius: 5,
+          pointBackgroundColor: '#f59e0b',
+          pointBorderColor: '#ffffff'
+        },
+        {
+          label: this.t('label.preventiveMaintenanceType', 'Preventive'),
+          data: preventiveData,
+          borderColor: '#0f8f8e',
+          backgroundColor: 'rgba(15, 143, 142, 0.16)',
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2,
+          pointRadius: rawTrend.length > 20 ? 1 : 2,
+          pointHoverRadius: 5,
+          pointBackgroundColor: '#0f8f8e',
+          pointBorderColor: '#ffffff'
+        },
+        {
+          label: this.t('label.totalJobSheets', 'Total Job Sheets'),
+          data: totalData,
+          borderColor: '#0c3155',
+          backgroundColor: 'transparent',
+          fill: false,
+          tension: 0.35,
+          borderWidth: 2,
+          borderDash: [4, 4],
+          pointRadius: rawTrend.length > 20 ? 1 : 2,
+          pointHoverRadius: 5,
+          pointBackgroundColor: '#0c3155',
+          pointBorderColor: '#ffffff'
+        }
+      ]
+    };
+
+    // Update trend date span label (e.g. "1 Nov - 30 Nov 2026")
+    if (trendData?.startDate && trendData?.endDate) {
+      try {
+        const s = new Date(filterFromYmd || trendData.startDate);
+        const e = new Date(filterToYmd || trendData.endDate);
+        const sStr = s.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        const eStr = e.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        this.trendDateSpanLabel.set(`${sStr} - ${eStr}`);
+      } catch {
+        this.trendDateSpanLabel.set('');
       }
     } else {
-      const statusSummary = response?.data?.statusSummary;
-      const byStatus = statusSummary?.byStatus || [];
-      const statusColorMap: Record<string, string> = {
-        'SUBMITTED': '#3b82f6',
-        'OPERATIONALLY CLOSED': '#10b981',
-        'CANCELLED': '#ef4444',
-        'DRAFT': '#94a3b8'
-      };
-
-      const sorted = [...byStatus].sort((a, b) => (Number(b.count) || 0) - (Number(a.count) || 0));
-      for (const item of sorted) {
-        const name = (item?.statusName || item?.statusCode || '').trim();
-        const key = name.toUpperCase();
-        const count = Number(item?.count) || 0;
-        labels.push(name);
-        values.push(count);
-        colors.push(statusColorMap[key] || '#6366f1');
-      }
+      this.trendDateSpanLabel.set('');
     }
-
-    this.jobSheetBarChartData = {
-      labels,
-      datasets: [{
-        label: dimension === 'type' ? 'Job Sheets by Type' : 'Job Sheets by Status',
-        data: values,
-        backgroundColor: colors,
-        borderColor: colors,
-        borderRadius: 6,
-        borderSkipped: false,
-        borderWidth: 1,
-        maxBarThickness: 42
-      }]
-    };
-
-    this.jobSheetDonutChartData = {
-      labels,
-      datasets: [{
-        data: values,
-        backgroundColor: colors,
-        borderWidth: 2,
-        borderColor: '#ffffff',
-        hoverOffset: 6
-      }]
-    };
 
     this.jobSheetLoading.set(false);
   }
 
-  private renderOrmChart(response: OrmDashboardResponse): void {
-    const typeSummary = response?.data?.typeSummary;
-    const byType = typeSummary?.byType || [];
+  private renderOrmAreaChart(
+    response: OrmDashboardResponse,
+    filterFromYmd?: string,
+    filterToYmd?: string
+  ): void {
+    const trendData = response?.data?.trend;
+    let rawTrend = trendData?.trend || [];
 
-    const ormColors: Record<string, string> = {
-      'ACCIDENT REPAIR': '#ef4444',
-      'BREAKDOWN': '#f59e0b',
-      'EMERGENCY REPAIR': '#dc2626'
-    };
-    const fallbackPalette = ['#6366f1', '#0f8f8e', '#f59e0b', '#ef4444', '#10b981'];
-
-    const labels: string[] = [];
-    const values: number[] = [];
-    const colors: string[] = [];
-
-    // Sort by count descending
-    const sorted = [...byType].sort((a, b) => (Number(b.count) || 0) - (Number(a.count) || 0));
-    for (let idx = 0; idx < sorted.length; idx++) {
-      const item = sorted[idx];
-      const count = Number(item?.count) || 0;
-      const code = (item?.typeCode || item?.typeName || '').toUpperCase();
-      const label = item?.typeName || item?.typeCode || `ORM Type ${idx + 1}`;
-      const color = ormColors[code] || fallbackPalette[idx % fallbackPalette.length];
-      labels.push(label);
-      values.push(count);
-      colors.push(color);
+    if (filterFromYmd && filterToYmd) {
+      rawTrend = rawTrend.filter(d => d.date >= filterFromYmd && d.date <= filterToYmd);
     }
 
-    this.ormBarChartData = {
+    if (!rawTrend.length) {
+      this.ormAreaChartData = {
+        labels: [],
+        datasets: []
+      };
+      this.ormTrendAccidentCount.set(0);
+      this.ormTrendBreakdownCount.set(0);
+      this.ormTrendEmergencyCount.set(0);
+      this.ormTrendTotalCount.set(0);
+      this.ormLoading.set(false);
+      return;
+    }
+
+    // Build labels
+    const period = this.ormTimePeriod();
+    const labels: string[] = [];
+    const accidentData: number[] = [];
+    const breakdownData: number[] = [];
+    const emergencyData: number[] = [];
+    const totalData: number[] = [];
+    let totalAcc = 0, totalBrk = 0, totalEmg = 0, totalAll = 0;
+
+    for (const item of rawTrend) {
+      let label = item.date;
+      if (period === 'thisWeek') {
+        const shortDay = item.day ? item.day.slice(0, 3) : '';
+        const dayNum = item.date ? item.date.slice(8) : '';
+        label = `${shortDay} ${dayNum}`.trim();
+      } else if (period === 'thisMonth') {
+        label = item.dayOfMonth ? String(item.dayOfMonth) : (item.date ? item.date.slice(8) : '');
+      } else {
+        try {
+          const d = new Date(item.date);
+          label = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        } catch {
+          label = item.date;
+        }
+      }
+      labels.push(label);
+
+      // Extract type counts
+      let acc = 0, brk = 0, emg = 0;
+      if (item.typeCounts) {
+        acc = item.typeCounts['Accident Repair'] ?? item.typeCounts['Accident'] ?? item.typeCounts['ACCIDENT REPAIR'] ?? 0;
+        brk = item.typeCounts['Breakdown'] ?? item.typeCounts['BREAKDOWN'] ?? 0;
+        emg = item.typeCounts['Emergency Repair'] ?? item.typeCounts['Emergency'] ?? item.typeCounts['EMERGENCY REPAIR'] ?? 0;
+      }
+      if (item.byType && (!acc && !brk && !emg)) {
+        for (const t of item.byType) {
+          const code = (t?.typeCode || t?.typeName || '').toUpperCase();
+          const count = Number(t?.count) || 0;
+          if (code.includes('ACCID')) acc = count;
+          else if (code.includes('BREAK')) brk = count;
+          else if (code.includes('EMERG')) emg = count;
+        }
+      }
+      accidentData.push(acc);
+      breakdownData.push(brk);
+      emergencyData.push(emg);
+      const dayTotal = item.total ?? (acc + brk + emg);
+      totalData.push(dayTotal);
+
+      totalAcc += acc;
+      totalBrk += brk;
+      totalEmg += emg;
+      totalAll += dayTotal;
+    }
+
+    this.ormTrendAccidentCount.set(totalAcc);
+    this.ormBreakdownCount.set(totalBrk);
+    this.ormTrendEmergencyCount.set(totalEmg);
+    this.ormTrendTotalCount.set(trendData?.total ?? totalAll);
+
+    const datasets: any[] = [
+      {
+        label: this.t('label.accidentRepairs', 'Accident Repair'),
+        data: accidentData,
+        borderColor: '#ef4444',
+        backgroundColor: 'rgba(239, 68, 68, 0.16)',
+        fill: true,
+        tension: 0.35,
+        borderWidth: 2,
+        pointRadius: rawTrend.length > 20 ? 1 : 2,
+        pointHoverRadius: 5,
+        pointBackgroundColor: '#ef4444',
+        pointBorderColor: '#ffffff'
+      },
+      {
+        label: this.t('label.breakdowns', 'Breakdown'),
+        data: breakdownData,
+        borderColor: '#f59e0b',
+        backgroundColor: 'rgba(245, 158, 11, 0.16)',
+        fill: true,
+        tension: 0.35,
+        borderWidth: 2,
+        pointRadius: rawTrend.length > 20 ? 1 : 2,
+        pointHoverRadius: 5,
+        pointBackgroundColor: '#f59e0b',
+        pointBorderColor: '#ffffff'
+      }
+    ];
+
+    if (totalEmg > 0 || rawTrend.some(d => (d.byType || []).some(bt => (bt.typeName || '').toLowerCase().includes('emergency')))) {
+      datasets.push({
+        label: this.t('label.emergencyRepairs', 'Emergency Repair'),
+        data: emergencyData,
+        borderColor: '#dc2626',
+        backgroundColor: 'rgba(220, 38, 38, 0.16)',
+        fill: true,
+        tension: 0.35,
+        borderWidth: 2,
+        pointRadius: rawTrend.length > 20 ? 1 : 2,
+        pointHoverRadius: 5,
+        pointBackgroundColor: '#dc2626',
+        pointBorderColor: '#ffffff'
+      });
+    }
+
+    datasets.push({
+      label: this.t('label.totalOrm', 'Total ORM'),
+      data: totalData,
+      borderColor: '#6366f1',
+      backgroundColor: 'transparent',
+      fill: false,
+      tension: 0.35,
+      borderWidth: 2,
+      borderDash: [4, 4],
+      pointRadius: rawTrend.length > 20 ? 1 : 2,
+      pointHoverRadius: 5,
+      pointBackgroundColor: '#6366f1',
+      pointBorderColor: '#ffffff'
+    });
+
+    this.ormAreaChartData = {
       labels,
-      datasets: [{
-        label: 'ORM Incidents',
-        data: values,
-        backgroundColor: colors,
-        borderColor: colors,
-        borderRadius: 6,
-        borderSkipped: false,
-        borderWidth: 1,
-        maxBarThickness: 42
-      }]
+      datasets
     };
 
-    this.ormDonutChartData = {
-      labels,
-      datasets: [{
-        data: values,
-        backgroundColor: colors,
-        borderWidth: 2,
-        borderColor: '#ffffff',
-        hoverOffset: 6
-      }]
-    };
+    // Update trend date span label
+    if (trendData?.startDate && trendData?.endDate) {
+      try {
+        const s = new Date(filterFromYmd || trendData.startDate);
+        const e = new Date(filterToYmd || trendData.endDate);
+        const sStr = s.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        const eStr = e.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        this.ormTrendDateSpanLabel.set(`${sStr} - ${eStr}`);
+      } catch {
+        this.ormTrendDateSpanLabel.set('');
+      }
+    } else {
+      this.ormTrendDateSpanLabel.set('');
+    }
 
     this.ormLoading.set(false);
   }
@@ -633,6 +1215,61 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
   initChartOptions(): void {
     const textColor = '#475569';
     const gridColor = '#f1f5f9';
+
+    this.areaChartOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        mode: 'index',
+        intersect: false
+      },
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top',
+          align: 'end',
+          labels: {
+            color: textColor,
+            font: { size: 11, weight: '600' },
+            usePointStyle: true,
+            boxWidth: 8,
+            boxHeight: 8,
+            padding: 10
+          }
+        },
+        tooltip: {
+          backgroundColor: '#0c3155',
+          titleFont: { size: 12, weight: 'bold' },
+          bodyFont: { size: 11, weight: '500' },
+          padding: 10,
+          cornerRadius: 8,
+          callbacks: {
+            label: (context: any) => {
+              const label = context.dataset.label || '';
+              const value = context.parsed.y !== undefined ? context.parsed.y : context.parsed;
+              return ` ${label}: ${value}`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: {
+            color: textColor,
+            font: { size: 11, weight: '600' },
+            maxRotation: 0,
+            autoSkip: true,
+            maxTicksLimit: 14
+          },
+          grid: { display: false }
+        },
+        y: {
+          ticks: { color: textColor, font: { size: 11 }, precision: 0 },
+          grid: { color: gridColor },
+          beginAtZero: true
+        }
+      }
+    };
 
     this.barChartOptions = {
       responsive: true,
