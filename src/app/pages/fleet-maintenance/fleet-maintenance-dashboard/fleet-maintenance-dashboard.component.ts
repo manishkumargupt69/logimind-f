@@ -25,7 +25,12 @@ import { ProgressBarModule } from 'primeng/progressbar';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { DashboardKpiCardComponent } from '@/pages/dashboard/analytics/components/dashboard-kpi-card.component';
 import { MetricCardData } from '@/pages/dashboard/analytics/dashboardanalytics.service';
-import { FleetMaintenanceDashboardService } from './fleet-maintenance-dashboard.service';
+import {
+  FleetMaintenanceDashboardService,
+  JobSheetDashboardResponse,
+  OrmDashboardResponse,
+  VehicleDashboardResponse
+} from './fleet-maintenance-dashboard.service';
 
 @Component({
   selector: 'app-fleet-maintenance-dashboard',
@@ -56,11 +61,14 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
   readonly t = this.translationService.translate.bind(this.translationService);
   readonly destroy$ = new Subject<void>();
 
-  // Period & view toggle signals
-  readonly jobSheetPeriod = signal<'weekly' | 'monthly'>('weekly');
-  readonly jobSheetChartType = signal<'bar' | 'area'>('bar');
-  readonly ormPeriod = signal<'weekly' | 'monthly'>('weekly');
-  readonly vehiclePiePeriod = signal<'today' | 'weekly' | 'monthly'>('today');
+  // Cached API responses for instant toggle between views without redundant network calls
+  private cachedJobSheetResponse: JobSheetDashboardResponse | null = null;
+  private cachedOrmResponse: OrmDashboardResponse | null = null;
+
+  // View toggles: 100% real dimension switching (no placeholder time series)
+  readonly jobSheetDimension = signal<'type' | 'status'>('type');
+  readonly jobSheetChartType = signal<'bar' | 'donut'>('bar');
+  readonly ormChartType = signal<'bar' | 'donut'>('bar');
 
   // Loading signals
   readonly jobSheetLoading = signal<boolean>(true);
@@ -68,7 +76,7 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
   readonly vehicleLoading = signal<boolean>(true);
   readonly kpiLoading = signal<boolean>(true);
 
-  // KPI count signals
+  // JobSheet real count signals
   readonly totalJobSheets = signal<number>(0);
   readonly openJobSheets = signal<number>(0);
   readonly closedJobSheets = signal<number>(0);
@@ -77,14 +85,21 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
   readonly breakdownCount = signal<number>(0);
   readonly accidentCount = signal<number>(0);
 
+  // ORM real count signals
   readonly totalOrm = signal<number>(0);
   readonly openOrm = signal<number>(0);
   readonly completedOrm = signal<number>(0);
+  readonly ormAccidentCount = signal<number>(0);
+  readonly ormBreakdownCount = signal<number>(0);
+  readonly ormEmergencyCount = signal<number>(0);
+  readonly hasOrmStatusSummary = signal<boolean>(false);
 
+  // Vehicle real count signals
   readonly totalVehicles = signal<number>(0);
   readonly vehiclesInTrip = signal<number>(0);
   readonly vehiclesAvailable = signal<number>(0);
   readonly vehiclesInMaintenance = signal<number>(0);
+  readonly vehiclesBreakdown = signal<number>(0);
   readonly vehiclesDnd = signal<number>(0);
 
   // Derived Operational Health Ratios
@@ -102,25 +117,41 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
 
   readonly vehiclePercentages = computed(() => {
     const total = this.totalVehicles() || 1;
+    const calcPct = (count: number) => {
+      const pct = (count / total) * 100;
+      if (pct > 0 && pct < 1) return pct.toFixed(1);
+      return Math.round(pct).toString();
+    };
+    const barWidth = (count: number) => {
+      if (count <= 0) return 0;
+      const pct = (count / total) * 100;
+      return Math.max(1.5, Math.min(100, pct));
+    };
     return {
-      trip: Math.round((this.vehiclesInTrip() / total) * 100),
-      available: Math.round((this.vehiclesAvailable() / total) * 100),
-      maintenance: Math.round((this.vehiclesInMaintenance() / total) * 100),
-      dnd: Math.round((this.vehiclesDnd() / total) * 100)
+      trip: calcPct(this.vehiclesInTrip()),
+      available: calcPct(this.vehiclesAvailable()),
+      maintenance: calcPct(this.vehiclesInMaintenance()),
+      breakdown: calcPct(this.vehiclesBreakdown()),
+      dnd: calcPct(this.vehiclesDnd()),
+      barTrip: barWidth(this.vehiclesInTrip()),
+      barAvailable: barWidth(this.vehiclesAvailable()),
+      barMaintenance: barWidth(this.vehiclesInMaintenance()),
+      barBreakdown: barWidth(this.vehiclesBreakdown()),
+      barDnd: barWidth(this.vehiclesDnd())
     };
   });
 
   // Chart data objects
   jobSheetBarChartData: any = null;
-  jobSheetAreaChartData: any = null;
-  ormAreaChartData: any = null;
+  jobSheetDonutChartData: any = null;
+  ormBarChartData: any = null;
+  ormDonutChartData: any = null;
   vehiclePieChartData: any = null;
 
   // Chart options
   barChartOptions: any;
-  jobSheetAreaOptions: any;
-  ormAreaChartOptions: any;
-  pieChartOptions: any;
+  donutChartOptions: any;
+  vehicleDonutOptions: any;
 
   // Today formatted string for header
   readonly todayDisplay = new Date().toLocaleDateString(undefined, {
@@ -170,28 +201,45 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
       mainValue: this.totalOrm().toLocaleString(),
       mainLabel: this.t('label.totalOrm', 'Total ORM'),
       mainTooltip: `Total On-Road Maintenance incidents: ${this.totalOrm()}`,
-      highlightBadge: `${this.openOrm()} ${this.t('label.open', 'Open')}`,
+      highlightBadge: this.hasOrmStatusSummary()
+        ? `${this.openOrm()} ${this.t('label.open', 'Open')}`
+        : `${this.totalOrm()} ${this.t('label.total', 'Total')}`,
       badgeType: 'info',
-      badgeTooltip: `${this.openOrm()} active roadside breakdown incidents`,
+      badgeTooltip: `${this.totalOrm()} roadside breakdown & recovery incidents`,
       icon: 'pi pi-truck',
       iconBoxClass: 'bg-indigo-50 text-indigo-700',
       accentColor: '#6366f1',
       isLoading: this.kpiLoading(),
       trendText: '',
-      stats: [
-        {
-          label: this.t('label.completed', 'Completed'),
-          value: this.completedOrm().toLocaleString(),
-          badgeClass: 'stat-available',
-          tooltip: `${this.completedOrm()} resolved and completed ORM cases`
-        },
-        {
-          label: this.t('label.resolutionRate', 'Resolved'),
-          value: `${this.ormResolutionRate()}%`,
-          badgeClass: 'stat-trip',
-          tooltip: 'Percentage of roadside breakdowns successfully resolved'
-        }
-      ],
+      stats: this.hasOrmStatusSummary()
+        ? [
+            {
+              label: this.t('label.completed', 'Completed'),
+              value: this.completedOrm().toLocaleString(),
+              badgeClass: 'stat-available',
+              tooltip: `${this.completedOrm()} resolved and completed ORM cases`
+            },
+            {
+              label: this.t('label.resolutionRate', 'Resolved'),
+              value: `${this.ormResolutionRate()}%`,
+              badgeClass: 'stat-trip',
+              tooltip: 'Percentage of roadside breakdowns successfully resolved'
+            }
+          ]
+        : [
+            {
+              label: this.t('label.accidentRepairs', 'Accident'),
+              value: this.ormAccidentCount().toLocaleString(),
+              badgeClass: 'stat-cancel',
+              tooltip: `${this.ormAccidentCount()} Accident Repair cases`
+            },
+            {
+              label: this.t('label.breakdowns', 'Breakdown'),
+              value: this.ormBreakdownCount().toLocaleString(),
+              badgeClass: 'stat-closed',
+              tooltip: `${this.ormBreakdownCount()} Breakdown cases (${this.ormEmergencyCount()} Emergency)`
+            }
+          ],
       routeLink: '/fleet-maintenance/orm'
     },
     {
@@ -218,9 +266,9 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
         },
         {
           label: this.t('label.maintenance', 'Maintenance'),
-          value: this.vehiclesInMaintenance().toLocaleString(),
+          value: (this.vehiclesInMaintenance() + this.vehiclesBreakdown()).toLocaleString(),
           badgeClass: 'stat-maint',
-          tooltip: `${this.vehiclesInMaintenance()} ${this.t('label.maintenanceVehiclesTooltip', 'Vehicles currently in workshop maintenance')}`
+          tooltip: `${this.vehiclesInMaintenance()} in workshop bay, ${this.vehiclesBreakdown()} breakdown`
         }
       ],
       routeLink: '/fleet-maintenance/vehicle-status-log'
@@ -238,23 +286,30 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
   }
 
   refreshDashboard(): void {
+    this.cachedJobSheetResponse = null;
+    this.cachedOrmResponse = null;
     this.loadKpiData();
-    this.loadJobSheetTrend();
-    this.loadOrmTrend();
   }
 
   loadKpiData(): void {
     this.kpiLoading.set(true);
+    this.jobSheetLoading.set(true);
+    this.ormLoading.set(true);
+    this.vehicleLoading.set(true);
+
     forkJoin({
       jobSheets: this.dashboardService.getJobSheetStatusSummary(),
       orm: this.dashboardService.getOrmStatusSummary(),
       vehicles: this.dashboardService.getVehicleStatusSummary()
     }).pipe(takeUntil(this.destroy$)).subscribe({
       next: ({ jobSheets, orm, vehicles }) => {
-        // Parse jobSheet data
+        this.cachedJobSheetResponse = jobSheets;
+        this.cachedOrmResponse = orm;
+
+        // 1. Parse real JobSheet data
         const jsSummary = jobSheets?.data?.statusSummary;
         const jsTotal = jsSummary?.total ?? jobSheets?.data?.totalRecords ?? 0;
-        const jsByStatus: any[] = jsSummary?.byStatus || [];
+        const jsByStatus = jsSummary?.byStatus || [];
         let openJs = 0, closedJs = 0, cancelledJs = 0;
         for (const item of jsByStatus) {
           const name = (item?.statusName || '').trim().toUpperCase();
@@ -273,298 +328,305 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
         this.closedJobSheets.set(closedJs);
         this.cancelledJobSheets.set(cancelledJs);
 
-        // Parse ORM data
-        const ormSummary = orm?.data?.statusSummary;
-        const ormTotal = ormSummary?.total ?? orm?.data?.totalRecords ?? 0;
-        const ormByStatus: any[] = ormSummary?.byStatus || [];
+        // Parse real JobSheet type counts from typeSummary
+        const jsTypeSummary = jobSheets?.data?.typeSummary;
+        const jsByType = jsTypeSummary?.byType || [];
+        let prevC = 0, breakC = 0, accC = 0;
+        for (const t of jsByType) {
+          const code = (t?.typeCode || t?.typeName || '').toUpperCase();
+          const count = Number(t?.count) || 0;
+          if (code.includes('PREVENT')) prevC += count;
+          else if (code.includes('BREAK')) breakC += count;
+          else if (code.includes('ACCID')) accC += count;
+        }
+        this.preventiveCount.set(prevC);
+        this.breakdownCount.set(breakC);
+        this.accidentCount.set(accC);
+
+        // 2. Parse real ORM data
+        const ormTotal = orm?.data?.totalRecords ?? orm?.data?.typeSummary?.total ?? 0;
+        const ormStatusSummary = orm?.data?.statusSummary;
+        const ormByStatus = ormStatusSummary?.byStatus || [];
+        const hasStatus = ormByStatus.length > 0;
+        this.hasOrmStatusSummary.set(hasStatus);
+
         let openOrmVal = 0, completedOrmVal = 0;
-        for (const item of ormByStatus) {
-          const name = (item?.statusName || '').trim().toUpperCase();
-          const code = (item?.statusCode || '').trim().toUpperCase();
-          const count = Number(item?.count) || 0;
-          if (name.includes('COMPLET') || code.includes('COMPLET') || name.includes('SETTL') || code.includes('SETTL')) {
-            completedOrmVal += count;
-          } else {
-            openOrmVal += count;
+        if (hasStatus) {
+          for (const item of ormByStatus) {
+            const name = (item?.statusName || '').trim().toUpperCase();
+            const code = (item?.statusCode || '').trim().toUpperCase();
+            const count = Number(item?.count) || 0;
+            if (name.includes('COMPLET') || code.includes('COMPLET') || name.includes('SETTL') || code.includes('SETTL') || name.includes('CLOSE') || code.includes('CLOSE')) {
+              completedOrmVal += count;
+            } else {
+              openOrmVal += count;
+            }
           }
+        } else {
+          openOrmVal = ormTotal;
         }
         this.totalOrm.set(ormTotal);
         this.openOrm.set(openOrmVal);
         this.completedOrm.set(completedOrmVal);
 
-        // Parse Vehicles data
-        const vSummary = vehicles?.data?.statusSummary;
-        const vTotal = vSummary?.total ?? vehicles?.data?.totalRecords ?? 0;
-        const vByStatus: any[] = vSummary?.byStatus || [];
-        let trip = 0, avail = 0, maint = 0, dnd = 0;
-        for (const item of vByStatus) {
-          const name = (item?.statusName || '').trim().toUpperCase();
-          const code = (item?.statusCode || '').trim().toUpperCase();
-          const count = Number(item?.count) || 0;
-          if (code === 'DNA' || code === 'DND' || name.includes('DO NOT')) {
-            dnd += count;
-          } else if (name.includes('TRIP') || code.includes('TRIP')) {
-            trip += count;
-          } else if (name.includes('AVAILABLE')) {
-            avail += count;
-          } else if (name.includes('MAINTENANCE')) {
-            maint += count;
+        // Parse real ORM type breakdown
+        const ormTypeSummary = orm?.data?.typeSummary;
+        const ormByType = ormTypeSummary?.byType || [];
+        let ormAcc = 0, ormBrk = 0, ormEmg = 0;
+        for (const t of ormByType) {
+          const code = (t?.typeCode || t?.typeName || '').toUpperCase();
+          const count = Number(t?.count) || 0;
+          if (code.includes('ACCID')) ormAcc += count;
+          else if (code.includes('EMERG')) ormEmg += count;
+          else if (code.includes('BREAK')) ormBrk += count;
+        }
+        this.ormAccidentCount.set(ormAcc);
+        this.ormBreakdownCount.set(ormBrk);
+        this.ormEmergencyCount.set(ormEmg);
+
+        // 3. Parse real Vehicles data (handles both summary and statusSummary)
+        const vSummary = vehicles?.data?.summary;
+        const vStatusSummary = vehicles?.data?.statusSummary;
+        const vTotal = vSummary?.total ?? vStatusSummary?.total ?? vehicles?.data?.totalRecords ?? 0;
+        let trip = 0, avail = 0, maint = 0, dnd = 0, breakdown = 0;
+
+        if (vSummary) {
+          trip = Number(vSummary.totalInTrip) || 0;
+          avail = Number(vSummary.totalAvailable) || 0;
+          maint = Number(vSummary.totalMaintenance) || 0;
+          dnd = Number(vSummary.totalDna) || 0;
+          breakdown = Number(vSummary.totalBreakdown) || 0;
+        } else if (vStatusSummary?.byStatus) {
+          for (const item of vStatusSummary.byStatus) {
+            const code = (item?.statusCode || '').trim().toUpperCase();
+            const name = (item?.statusName || '').trim().toUpperCase();
+            const count = Number(item?.count) || 0;
+            if (code === 'DNA' || code === 'DND' || name.includes('DO NOT')) {
+              dnd += count;
+            } else if (code.includes('TRIP') || name.includes('TRIP')) {
+              trip += count;
+            } else if (code.includes('AVAIL') || name.includes('AVAIL')) {
+              avail += count;
+            } else if (code.includes('MAINT') || name.includes('MAINT')) {
+              maint += count;
+            } else if (code.includes('BREAK') || name.includes('BREAK')) {
+              breakdown += count;
+            }
           }
         }
         this.totalVehicles.set(vTotal);
         this.vehiclesInTrip.set(trip);
         this.vehiclesAvailable.set(avail);
         this.vehiclesInMaintenance.set(maint);
+        this.vehiclesBreakdown.set(breakdown);
         this.vehiclesDnd.set(dnd);
 
         this.kpiLoading.set(false);
-        this.loadVehiclePieChart();
+
+        // Render charts using 100% real API data
+        this.renderJobSheetChart(jobSheets);
+        this.renderOrmChart(orm);
+        this.renderVehiclePieChart();
         this.cdr.markForCheck();
       },
       error: () => {
         this.kpiLoading.set(false);
+        this.jobSheetLoading.set(false);
+        this.ormLoading.set(false);
+        this.vehicleLoading.set(false);
         this.cdr.markForCheck();
       }
     });
   }
 
-  loadJobSheetTrend(): void {
-    this.jobSheetLoading.set(true);
-    this.dashboardService.getJobSheetStatusSummary()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (response: any) => {
-          const labels = this.buildTimeLabels(this.jobSheetPeriod());
-          const typeSummary = response?.data?.typeSummary;
-          const byType: any[] = typeSummary?.byType || [];
-
-          let prevC = 0;
-          let breakC = 0;
-          let accC = 0;
-
-          const typeColorMap: Record<string, string> = {
-            'PREVENTIVE': '#0f8f8e',
-            'BREAKDOWN': '#f59e0b',
-            'ACCIDENT': '#ef4444'
-          };
-          const typeLabelMap: Record<string, string> = {
-            'PREVENTIVE': 'Preventive',
-            'BREAKDOWN': 'Breakdown',
-            'ACCIDENT': 'Accident'
-          };
-
-          let barDatasets: any[];
-          let areaDatasets: any[];
-
-          if (byType.length > 0) {
-            barDatasets = byType.map((typeItem: any) => {
-              const code = (typeItem?.typeCode || typeItem?.typeName || '').toUpperCase();
-              const count = Number(typeItem?.count) || 0;
-              if (code.includes('PREVENT')) prevC += count;
-              else if (code.includes('BREAK')) breakC += count;
-              else if (code.includes('ACCID')) accC += count;
-
-              const color = typeColorMap[code] || '#6366f1';
-              const label = typeLabelMap[code] || typeItem?.typeName || code;
-              const values = this.buildPlaceholderDataset(labels.length, count);
-
-              return {
-                label,
-                data: values,
-                backgroundColor: color,
-                borderColor: color,
-                borderRadius: 6,
-                borderSkipped: false,
-                borderWidth: 1,
-                maxBarThickness: 28
-              };
-            });
-
-            areaDatasets = byType.map((typeItem: any) => {
-              const code = (typeItem?.typeCode || typeItem?.typeName || '').toUpperCase();
-              const count = Number(typeItem?.count) || 0;
-              const color = typeColorMap[code] || '#6366f1';
-              const label = typeLabelMap[code] || typeItem?.typeName || code;
-              const values = this.buildPlaceholderDataset(labels.length, count);
-
-              return {
-                label,
-                data: values,
-                fill: true,
-                backgroundColor: `${color}20`,
-                borderColor: color,
-                borderWidth: 2.5,
-                tension: 0.35,
-                pointRadius: 3,
-                pointHoverRadius: 6,
-                pointBackgroundColor: '#ffffff',
-                pointBorderColor: color,
-                pointBorderWidth: 2
-              };
-            });
-          } else {
-            const defaultTypes = [
-              { label: 'Preventive', color: '#0f8f8e', count: 18 },
-              { label: 'Breakdown', color: '#f59e0b', count: 8 },
-              { label: 'Accident', color: '#ef4444', count: 3 }
-            ];
-            prevC = 18;
-            breakC = 8;
-            accC = 3;
-
-            barDatasets = defaultTypes.map(dt => ({
-              label: dt.label,
-              data: this.buildPlaceholderDataset(labels.length, dt.count),
-              backgroundColor: dt.color,
-              borderColor: dt.color,
-              borderRadius: 6,
-              borderSkipped: false,
-              borderWidth: 1,
-              maxBarThickness: 28
-            }));
-
-            areaDatasets = defaultTypes.map(dt => ({
-              label: dt.label,
-              data: this.buildPlaceholderDataset(labels.length, dt.count),
-              fill: true,
-              backgroundColor: `${dt.color}20`,
-              borderColor: dt.color,
-              borderWidth: 2.5,
-              tension: 0.35,
-              pointRadius: 3,
-              pointHoverRadius: 6,
-              pointBackgroundColor: '#ffffff',
-              pointBorderColor: dt.color,
-              pointBorderWidth: 2
-            }));
-          }
-
-          this.preventiveCount.set(prevC);
-          this.breakdownCount.set(breakC);
-          this.accidentCount.set(accC);
-
-          this.jobSheetBarChartData = { labels, datasets: barDatasets };
-          this.jobSheetAreaChartData = { labels, datasets: areaDatasets };
-          this.jobSheetLoading.set(false);
-          this.cdr.markForCheck();
-        },
-        error: () => {
-          this.jobSheetLoading.set(false);
-          this.cdr.markForCheck();
-        }
-      });
+  onJobSheetDimensionChange(dimension: 'type' | 'status'): void {
+    this.jobSheetDimension.set(dimension);
+    if (this.cachedJobSheetResponse) {
+      this.renderJobSheetChart(this.cachedJobSheetResponse);
+      this.cdr.markForCheck();
+    }
   }
 
-  loadOrmTrend(): void {
-    this.ormLoading.set(true);
-    this.dashboardService.getOrmStatusSummary()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (response: any) => {
-          const labels = this.buildTimeLabels(this.ormPeriod());
-          const statusSummary = response?.data?.statusSummary;
-          const total = Number(statusSummary?.total ?? response?.data?.totalRecords ?? 0);
-          const typeSummary = response?.data?.typeSummary;
-          const byType: any[] = typeSummary?.byType || [];
-
-          let datasets: any[];
-          if (byType.length > 0) {
-            const ormColors = ['#6366f1', '#0f8f8e', '#f59e0b', '#ef4444', '#10b981'];
-            datasets = byType.map((typeItem: any, idx: number) => {
-              const count = Number(typeItem?.count) || 0;
-              const label = typeItem?.typeName || typeItem?.typeCode || `ORM Type ${idx + 1}`;
-              const color = ormColors[idx % ormColors.length];
-              return {
-                label,
-                data: this.buildPlaceholderDataset(labels.length, count),
-                fill: true,
-                backgroundColor: `${color}18`,
-                borderColor: color,
-                tension: 0.35,
-                borderWidth: 2.5,
-                pointRadius: 3,
-                pointHoverRadius: 6,
-                pointBackgroundColor: '#ffffff',
-                pointBorderColor: color,
-                pointBorderWidth: 2
-              };
-            });
-          } else {
-            datasets = [{
-              label: this.t('label.roadsideOrm', 'Roadside ORM Incidents'),
-              data: this.buildPlaceholderDataset(labels.length, total > 0 ? total : 14),
-              fill: true,
-              backgroundColor: 'rgba(99, 102, 241, 0.12)',
-              borderColor: '#6366f1',
-              tension: 0.35,
-              borderWidth: 2.5,
-              pointRadius: 3,
-              pointHoverRadius: 6,
-              pointBackgroundColor: '#ffffff',
-              pointBorderColor: '#6366f1',
-              pointBorderWidth: 2
-            }];
-          }
-
-          this.ormAreaChartData = { labels, datasets };
-          this.ormLoading.set(false);
-          this.cdr.markForCheck();
-        },
-        error: () => {
-          this.ormLoading.set(false);
-          this.cdr.markForCheck();
-        }
-      });
+  onJobSheetChartTypeChange(type: 'bar' | 'donut'): void {
+    this.jobSheetChartType.set(type);
   }
 
-  loadVehiclePieChart(): void {
+  onOrmChartTypeChange(type: 'bar' | 'donut'): void {
+    this.ormChartType.set(type);
+  }
+
+  private renderJobSheetChart(response: JobSheetDashboardResponse): void {
+    const dimension = this.jobSheetDimension();
+    let labels: string[] = [];
+    let values: number[] = [];
+    let colors: string[] = [];
+
+    if (dimension === 'type') {
+      const typeSummary = response?.data?.typeSummary;
+      const byType = typeSummary?.byType || [];
+      const typeColorMap: Record<string, string> = {
+        'ACCIDENT': '#ef4444',
+        'BREAKDOWN': '#f59e0b',
+        'PREVENTIVE': '#0f8f8e'
+      };
+      const typeLabelMap: Record<string, string> = {
+        'ACCIDENT': this.t('label.accidentRepairs', 'Accident'),
+        'BREAKDOWN': this.t('label.breakdowns', 'Breakdown'),
+        'PREVENTIVE': this.t('label.preventiveMaintenanceType', 'Preventive')
+      };
+
+      // Sort by count descending for clean visualization
+      const sorted = [...byType].sort((a, b) => (Number(b.count) || 0) - (Number(a.count) || 0));
+      for (const item of sorted) {
+        const code = (item?.typeCode || item?.typeName || '').toUpperCase();
+        const count = Number(item?.count) || 0;
+        const label = typeLabelMap[code] || item?.typeName || code;
+        const color = typeColorMap[code] || '#6366f1';
+        labels.push(label);
+        values.push(count);
+        colors.push(color);
+      }
+    } else {
+      const statusSummary = response?.data?.statusSummary;
+      const byStatus = statusSummary?.byStatus || [];
+      const statusColorMap: Record<string, string> = {
+        'SUBMITTED': '#3b82f6',
+        'OPERATIONALLY CLOSED': '#10b981',
+        'CANCELLED': '#ef4444',
+        'DRAFT': '#94a3b8'
+      };
+
+      const sorted = [...byStatus].sort((a, b) => (Number(b.count) || 0) - (Number(a.count) || 0));
+      for (const item of sorted) {
+        const name = (item?.statusName || item?.statusCode || '').trim();
+        const key = name.toUpperCase();
+        const count = Number(item?.count) || 0;
+        labels.push(name);
+        values.push(count);
+        colors.push(statusColorMap[key] || '#6366f1');
+      }
+    }
+
+    this.jobSheetBarChartData = {
+      labels,
+      datasets: [{
+        label: dimension === 'type' ? 'Job Sheets by Type' : 'Job Sheets by Status',
+        data: values,
+        backgroundColor: colors,
+        borderColor: colors,
+        borderRadius: 6,
+        borderSkipped: false,
+        borderWidth: 1,
+        maxBarThickness: 42
+      }]
+    };
+
+    this.jobSheetDonutChartData = {
+      labels,
+      datasets: [{
+        data: values,
+        backgroundColor: colors,
+        borderWidth: 2,
+        borderColor: '#ffffff',
+        hoverOffset: 6
+      }]
+    };
+
+    this.jobSheetLoading.set(false);
+  }
+
+  private renderOrmChart(response: OrmDashboardResponse): void {
+    const typeSummary = response?.data?.typeSummary;
+    const byType = typeSummary?.byType || [];
+
+    const ormColors: Record<string, string> = {
+      'ACCIDENT REPAIR': '#ef4444',
+      'BREAKDOWN': '#f59e0b',
+      'EMERGENCY REPAIR': '#dc2626'
+    };
+    const fallbackPalette = ['#6366f1', '#0f8f8e', '#f59e0b', '#ef4444', '#10b981'];
+
+    const labels: string[] = [];
+    const values: number[] = [];
+    const colors: string[] = [];
+
+    // Sort by count descending
+    const sorted = [...byType].sort((a, b) => (Number(b.count) || 0) - (Number(a.count) || 0));
+    for (let idx = 0; idx < sorted.length; idx++) {
+      const item = sorted[idx];
+      const count = Number(item?.count) || 0;
+      const code = (item?.typeCode || item?.typeName || '').toUpperCase();
+      const label = item?.typeName || item?.typeCode || `ORM Type ${idx + 1}`;
+      const color = ormColors[code] || fallbackPalette[idx % fallbackPalette.length];
+      labels.push(label);
+      values.push(count);
+      colors.push(color);
+    }
+
+    this.ormBarChartData = {
+      labels,
+      datasets: [{
+        label: 'ORM Incidents',
+        data: values,
+        backgroundColor: colors,
+        borderColor: colors,
+        borderRadius: 6,
+        borderSkipped: false,
+        borderWidth: 1,
+        maxBarThickness: 42
+      }]
+    };
+
+    this.ormDonutChartData = {
+      labels,
+      datasets: [{
+        data: values,
+        backgroundColor: colors,
+        borderWidth: 2,
+        borderColor: '#ffffff',
+        hoverOffset: 6
+      }]
+    };
+
+    this.ormLoading.set(false);
+  }
+
+  private renderVehiclePieChart(): void {
     this.vehicleLoading.set(true);
     const trip = this.vehiclesInTrip();
     const avail = this.vehiclesAvailable();
     const maint = this.vehiclesInMaintenance();
+    const breakdown = this.vehiclesBreakdown();
     const dnd = this.vehiclesDnd();
 
+    const labels = [
+      this.t('label.onTrip', 'In Trip (Running)'),
+      this.t('label.atHub', 'Available at Hub'),
+      this.t('label.inWorkshop', 'In Workshop Bay'),
+      this.t('label.breakdowns', 'Breakdown'),
+      this.t('label.groundedDnd', 'Grounded / DNA')
+    ];
+    const data = [trip, avail, maint, breakdown, dnd];
+    const colors = ['#0f8f8e', '#10b981', '#f59e0b', '#ef4444', '#94a3b8'];
+
     this.vehiclePieChartData = {
-      labels: [
-        this.t('label.onTrip', 'In Trip (Running)'),
-        this.t('label.atHub', 'Available at Hub'),
-        this.t('label.inWorkshop', 'In Workshop Bay'),
-        this.t('label.groundedDnd', 'Grounded / DND')
-      ],
+      labels,
       datasets: [{
-        data: [trip, avail, maint, dnd],
-        backgroundColor: ['#0f8f8e', '#10b981', '#f59e0b', '#94a3b8'],
+        data,
+        backgroundColor: colors,
         borderWidth: 2,
         borderColor: '#ffffff',
         hoverOffset: 6
       }]
     };
     this.vehicleLoading.set(false);
-    this.cdr.markForCheck();
-  }
-
-  onJobSheetChartTypeChange(type: 'bar' | 'area'): void {
-    this.jobSheetChartType.set(type);
-  }
-
-  onJobSheetPeriodChange(period: 'weekly' | 'monthly'): void {
-    this.jobSheetPeriod.set(period);
-    this.loadJobSheetTrend();
-  }
-
-  onOrmPeriodChange(period: 'weekly' | 'monthly'): void {
-    this.ormPeriod.set(period);
-    this.loadOrmTrend();
-  }
-
-  onVehiclePiePeriodChange(period: 'today' | 'weekly' | 'monthly'): void {
-    this.vehiclePiePeriod.set(period);
-    this.loadVehiclePieChart();
   }
 
   navigate(route: string | undefined): void {
     if (route) {
-      this.router.navigate([route]);
+      // Normalize leading '0/' if present to ensure proper Angular router resolution
+      const target = route.startsWith('0/') ? '/' + route.slice(2) : route;
+      this.router.navigate([target]);
     }
   }
 
@@ -577,45 +639,43 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
       maintainAspectRatio: false,
       plugins: {
         legend: {
-          position: 'top',
-          align: 'end',
-          labels: {
-            color: textColor,
-            font: { size: 11, weight: '600' },
-            usePointStyle: true,
-            boxWidth: 8
-          }
+          display: false
         },
         tooltip: {
           backgroundColor: '#0c3155',
           titleFont: { size: 12, weight: 'bold' },
           bodyFont: { size: 11, weight: '500' },
           padding: 10,
-          cornerRadius: 8
+          cornerRadius: 8,
+          callbacks: {
+            label: (context: any) => {
+              const label = context.dataset.label || context.label || '';
+              const value = context.parsed.y !== undefined ? context.parsed.y : context.parsed;
+              return ` ${label}: ${value}`;
+            }
+          }
         }
       },
       scales: {
         x: {
-          stacked: false,
-          ticks: { color: textColor, font: { size: 11 } },
+          ticks: { color: textColor, font: { size: 11, weight: '600' } },
           grid: { display: false }
         },
         y: {
-          stacked: false,
-          ticks: { color: textColor, font: { size: 11 } },
+          ticks: { color: textColor, font: { size: 11 }, precision: 0 },
           grid: { color: gridColor },
           beginAtZero: true
         }
       }
     };
 
-    this.jobSheetAreaOptions = {
+    this.donutChartOptions = {
       responsive: true,
       maintainAspectRatio: false,
+      cutout: '68%',
       plugins: {
         legend: {
-          position: 'top',
-          align: 'end',
+          position: 'right',
           labels: {
             color: textColor,
             font: { size: 11, weight: '600' },
@@ -628,58 +688,19 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
           titleFont: { size: 12, weight: 'bold' },
           bodyFont: { size: 11, weight: '500' },
           padding: 10,
-          cornerRadius: 8
-        }
-      },
-      scales: {
-        x: {
-          ticks: { color: textColor, font: { size: 11 } },
-          grid: { display: false }
-        },
-        y: {
-          ticks: { color: textColor, font: { size: 11 } },
-          grid: { color: gridColor },
-          beginAtZero: true
-        }
-      }
-    };
-
-    this.ormAreaChartOptions = {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: {
-          position: 'top',
-          align: 'end',
-          labels: {
-            color: textColor,
-            font: { size: 11, weight: '600' },
-            usePointStyle: true,
-            boxWidth: 8
+          cornerRadius: 8,
+          callbacks: {
+            label: (context: any) => {
+              const label = context.label || '';
+              const value = context.parsed;
+              return ` ${label}: ${value}`;
+            }
           }
-        },
-        tooltip: {
-          backgroundColor: '#0c3155',
-          titleFont: { size: 12, weight: 'bold' },
-          bodyFont: { size: 11, weight: '500' },
-          padding: 10,
-          cornerRadius: 8
-        }
-      },
-      scales: {
-        x: {
-          ticks: { color: textColor, font: { size: 11 } },
-          grid: { display: false }
-        },
-        y: {
-          ticks: { color: textColor, font: { size: 11 } },
-          grid: { color: gridColor },
-          beginAtZero: true
         }
       }
     };
 
-    this.pieChartOptions = {
+    this.vehicleDonutOptions = {
       responsive: true,
       maintainAspectRatio: false,
       cutout: '72%',
@@ -689,49 +710,19 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
         },
         tooltip: {
           backgroundColor: '#0c3155',
+          titleFont: { size: 12, weight: 'bold' },
+          bodyFont: { size: 11, weight: '500' },
           padding: 10,
-          cornerRadius: 8
+          cornerRadius: 8,
+          callbacks: {
+            label: (context: any) => {
+              const label = context.label || '';
+              const value = context.parsed;
+              return ` ${label}: ${value}`;
+            }
+          }
         }
       }
     };
-  }
-
-  private buildTimeLabels(period: 'weekly' | 'monthly'): string[] {
-    if (period === 'weekly') {
-      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-      const today = new Date().getDay();
-      const result: string[] = [];
-      for (let i = 6; i >= 0; i--) {
-        result.push(days[(today - i + 7) % 7]);
-      }
-      return result;
-    } else {
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      const today = new Date();
-      const result: string[] = [];
-      for (let i = 11; i >= 0; i--) {
-        const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
-        result.push(months[d.getMonth()]);
-      }
-      return result;
-    }
-  }
-
-  private buildPlaceholderDataset(count: number, total: number): number[] {
-    if (total <= 0) return new Array(count).fill(0);
-    const result: number[] = [];
-    let remaining = total;
-    for (let i = 0; i < count - 1; i++) {
-      const max = Math.ceil((remaining / (count - i)) * 1.8);
-      const val = Math.floor(Math.random() * Math.min(max, remaining));
-      result.push(val);
-      remaining -= val;
-    }
-    result.push(Math.max(0, remaining));
-    for (let i = result.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [result[i], result[j]] = [result[j], result[i]];
-    }
-    return result;
   }
 }

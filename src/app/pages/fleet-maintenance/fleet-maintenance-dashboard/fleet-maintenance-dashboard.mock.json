@@ -1,0 +1,215 @@
+{
+  "jobSheetResponse": {
+    "status": "success",
+    "message": "Job sheets retrieved successfully",
+    "data": {
+      "data": [
+        {
+          "id": "js-101",
+          "jobSheetNumber": "JS-2026-0089",
+          "vehicleNumber": "MH-12-AB-1234",
+          "vehicleId": "v-101",
+          "maintenanceType": "PREVENTIVE",
+          "status": {
+            "codeValue": "IN_PROGRESS",
+            "name": "In Progress"
+          },
+          "odometerReading": 45200,
+          "supervisorName": "Ramesh Kumar",
+          "createdAt": "2026-03-28T09:30:00.000Z"
+        }
+      ],
+      "totalRecords": 48,
+      "totalPages": 48,
+      "currentPage": 1,
+      "statusSummary": {
+        "total": 48,
+        "byStatus": [
+          {
+            "statusId": "stat-js-01",
+            "statusCode": "IN_PROGRESS",
+            "statusName": "In Progress",
+            "count": 12
+          },
+          {
+            "statusId": "stat-js-02",
+            "statusCode": "SUBMITTED",
+            "statusName": "Submitted",
+            "count": 6
+          },
+          {
+            "statusId": "stat-js-03",
+            "statusCode": "OPERATIONALLY_CLOSED",
+            "statusName": "Operationally Closed",
+            "count": 26
+          },
+          {
+            "statusId": "stat-js-04",
+            "statusCode": "CANCELLED",
+            "statusName": "Cancelled",
+            "count": 4
+          }
+        ]
+      },
+      "typeSummary": {
+        "total": 48,
+        "byType": [
+          {
+            "typeId": "type-js-01",
+            "typeCode": "PREVENTIVE",
+            "typeName": "Preventive Maintenance",
+            "count": 28
+          },
+          {
+            "typeId": "type-js-02",
+            "typeCode": "BREAKDOWN",
+            "typeName": "Breakdown Repair",
+            "count": 14
+          },
+          {
+            "typeId": "type-js-03",
+            "typeCode": "ACCIDENT",
+            "typeName": "Accident Repair",
+            "count": 6
+          }
+        ]
+      }
+    }
+  },
+  "ormResponse": {
+    "status": "success",
+    "message": "On-road maintenance records retrieved successfully",
+    "data": {
+      "data": [
+        {
+          "id": "orm-201",
+          "ormNumber": "ORM-2026-0042",
+          "vehicleNumber": "DL-01-XY-9876",
+          "incidentLocation": "NH 48, Near Jaipur Bypass",
+          "driverName": "Suresh Singh",
+          "driverContact": "+91 9876543210",
+          "ormType": {
+            "codeValue": "BREAKDOWN",
+            "name": "Highway Breakdown"
+          },
+          "status": {
+            "codeValue": "OPEN",
+            "name": "Open"
+          },
+          "createdAt": "2026-03-28T07:15:00.000Z"
+        }
+      ],
+      "totalRecords": 24,
+      "totalPages": 24,
+      "currentPage": 1,
+      "statusSummary": {
+        "total": 24,
+        "byStatus": [
+          {
+            "statusId": "stat-orm-01",
+            "statusCode": "OPEN",
+            "statusName": "Active / Open",
+            "count": 4
+          },
+          {
+            "statusId": "stat-orm-02",
+            "statusCode": "MECHANIC_ASSIGNED",
+            "statusName": "In Progress (Assigned)",
+            "count": 2
+          },
+          {
+            "statusId": "stat-orm-03",
+            "statusCode": "COMPLETED",
+            "statusName": "Completed",
+            "count": 15
+          },
+          {
+            "statusId": "stat-orm-04",
+            "statusCode": "SETTLED",
+            "statusName": "Operationally Settled",
+            "count": 3
+          }
+        ]
+      },
+      "typeSummary": {
+        "total": 24,
+        "byType": [
+          {
+            "typeId": "type-orm-01",
+            "typeCode": "BREAKDOWN",
+            "typeName": "Highway Breakdown",
+            "count": 11
+          },
+          {
+            "typeId": "type-orm-02",
+            "typeCode": "TYRE_PUNCTURE",
+            "typeName": "Tyre Burst / Puncture",
+            "count": 7
+          },
+          {
+            "typeId": "type-orm-03",
+            "typeCode": "ENGINE_OVERHEAT",
+            "typeName": "Engine Overheating",
+            "count": 4
+          },
+          {
+            "typeId": "type-orm-04",
+            "typeCode": "ELECTRICAL",
+            "typeName": "Battery / Electrical Failure",
+            "count": 2
+          }
+        ]
+      }
+    }
+  },
+  "vehicleResponse": {
+    "status": "success",
+    "message": "Vehicle status summary retrieved successfully",
+    "data": {
+      "data": [
+        {
+          "id": "v-101",
+          "vehicleNumber": "MH-12-AB-1234",
+          "vehicleType": "Trailer 40ft",
+          "currentStatus": "IN_TRIP",
+          "currentTripNumber": "TRP-2026-0512",
+          "hubName": "Pune Central Hub",
+          "fuelLevelPercent": 82,
+          "odometerKm": 142500
+        }
+      ],
+      "totalRecords": 120,
+      "totalPages": 120,
+      "currentPage": 1,
+      "statusSummary": {
+        "total": 120,
+        "byStatus": [
+          {
+            "statusId": "stat-veh-01",
+            "statusCode": "IN_TRIP",
+            "statusName": "In Trip (Running)",
+            "count": 65
+          },
+          {
+            "statusId": "stat-veh-02",
+            "statusCode": "AVAILABLE",
+            "statusName": "Available at Hub",
+            "count": 38
+          },
+          {
+            "statusId": "stat-veh-03",
+            "statusCode": "MAINTENANCE",
+            "statusName": "In Maintenance (Workshop Bay)",
+            "count": 12
+          },
+          {
+            "statusId": "stat-veh-04",
+            "statusCode": "DND",
+            "statusName": "Grounded / DND",
+            "count": 5
+          }
+        ]
+      }
+    }
+  }
+}
