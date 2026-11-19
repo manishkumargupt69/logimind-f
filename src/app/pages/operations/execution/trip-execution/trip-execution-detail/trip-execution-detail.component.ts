@@ -1191,11 +1191,6 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     }
 
     if (isLastPoint) {
-      const hasArrived = !!seg.vehicleArrivedAt ||
-        events.some((e: any) => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL') ||
-        seg.lastEventType === 'ARRIVE' ||
-        seg.lastEventType === 'ARRIVAL';
-
       if (!hasArrived) {
         return false;
       }
@@ -1203,23 +1198,24 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       const unloadCns = seg.unloadCns || [];
       const hasUnloadCns = Array.isArray(unloadCns) && unloadCns.length > 0;
 
-      if (!hasUnloadCns) {
-        // Last point has no unload CNs; arrival marks it as complete
-        return true;
+      if (hasUnloadCns) {
+        // If last point has unload CNs, it must NOT complete until ALL unload CNs are unloaded
+        const hasPendingUnload = unloadCns.some(cn => !this.isCnUnloaded(cn, seg));
+        if (hasPendingUnload) {
+          return false;
+        }
       }
 
-      // If last point has unload CNs, it will complete after unload event only
-      const hasPendingUnload = unloadCns.some(cn => {
-        const cnNumber = this.getConsignmentNumber(cn);
-        return !events.some((e: any) => e.eventType === 'UNLOAD' && (e.cnNumber === cnNumber || e.cnNumber === null || !e.cnNumber));
-      });
+      const loadCns = seg.loadCns || [];
+      const hasLoadCns = Array.isArray(loadCns) && loadCns.length > 0;
+      if (hasLoadCns) {
+        const hasPendingLoad = loadCns.some(cn => !this.isCnLoaded(cn, seg));
+        if (hasPendingLoad) {
+          return false;
+        }
+      }
 
-      const isUnloadCompleted = (!hasPendingUnload && unloadCns.length > 0) ||
-        !!seg.unloadEndAt ||
-        events.some((e: any) => e.eventType === 'UNLOAD' && (e.cnNumber === null || !e.cnNumber)) ||
-        seg.lastEventType === 'UNLOAD';
-
-      return isUnloadCompleted;
+      return true;
     } else {
       // For all points other than the last point, it must be marked complete (departed)
       return false;
@@ -1426,20 +1422,14 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     }
 
     const unloadCns = segment.unloadCns || [];
-    const hasPendingUnload = unloadCns.some(cn => {
-      const cnNumber = this.getConsignmentNumber(cn);
-      return !events.some((e: any) => e.eventType === 'UNLOAD' && (e.cnNumber === cnNumber || e.cnNumber === null || !e.cnNumber));
-    });
-    if (hasPendingUnload && !segment.unloadEndAt && !events.some((e: any) => e.eventType === 'UNLOAD' && (e.cnNumber === null || !e.cnNumber))) {
+    const hasPendingUnload = unloadCns.some(cn => !this.isCnUnloaded(cn, segment));
+    if (hasPendingUnload) {
       return this.t('label.unload', 'Unload');
     }
 
     const loadCns = segment.loadCns || [];
-    const hasPendingLoad = loadCns.some(cn => {
-      const cnNumber = this.getConsignmentNumber(cn);
-      return !events.some((e: any) => e.eventType === 'LOAD' && (e.cnNumber === cnNumber || e.cnNumber === null || !e.cnNumber));
-    });
-    if (hasPendingLoad && !segment.loadEndAt && !events.some((e: any) => e.eventType === 'LOAD' && (e.cnNumber === null || !e.cnNumber))) {
+    const hasPendingLoad = loadCns.some(cn => !this.isCnLoaded(cn, segment));
+    if (hasPendingLoad) {
       return this.t('label.load', 'Load');
     }
 
@@ -2242,12 +2232,35 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   isCnUnloaded(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
-    if (!routeSegment) return false;
+    if (!routeSegment || !consignment) return false;
     const cnNumber = this.getConsignmentNumber(consignment);
-    const events: any[] = routeSegment.operationEvents || [];
-    // Strictly check that this specific CN has an UNLOAD event
-    const hasUnloadEvent = events.some((e) => e.eventType === 'UNLOAD' && e.cnNumber === cnNumber);
-    return hasUnloadEvent;
+    if (!cnNumber) return false;
+    const cleanCn = String(cnNumber).trim().toLowerCase();
+    const targetCnId = (typeof consignment === 'object' && consignment !== null) ? (consignment.cnId || (consignment as any).id) : null;
+    const events: any[] = routeSegment.operationEvents || (routeSegment as any).events || [];
+    return events.some((e) => {
+      if (e.eventType !== 'UNLOAD') return false;
+      const eventCn = e.cnNumber || e.cnNo;
+      if (eventCn && String(eventCn).trim().toLowerCase() === cleanCn) return true;
+      if (targetCnId && e.cnId && String(e.cnId).trim().toLowerCase() === String(targetCnId).trim().toLowerCase()) return true;
+      return false;
+    });
+  }
+
+  isCnLoaded(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    if (!routeSegment || !consignment) return false;
+    const cnNumber = this.getConsignmentNumber(consignment);
+    if (!cnNumber) return false;
+    const cleanCn = String(cnNumber).trim().toLowerCase();
+    const targetCnId = (typeof consignment === 'object' && consignment !== null) ? (consignment.cnId || (consignment as any).id) : null;
+    const events: any[] = routeSegment.operationEvents || (routeSegment as any).events || [];
+    return events.some((e) => {
+      if (e.eventType !== 'LOAD') return false;
+      const eventCn = e.cnNumber || e.cnNo;
+      if (eventCn && String(eventCn).trim().toLowerCase() === cleanCn) return true;
+      if (targetCnId && e.cnId && String(e.cnId).trim().toLowerCase() === String(targetCnId).trim().toLowerCase()) return true;
+      return false;
+    });
   }
 
   isPickupAndDeliveryLeg(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
@@ -2278,7 +2291,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       return val.some((v) => this.isPickupOrLinehaul(v));
     }
     const str = String(val).trim().toLowerCase();
-    return str === 'pickup' || str === 'linehaul';
+    return str === 'pickup' || str === 'linehaul' || str === 'line haul' || str === 'line_haul';
   }
 
   getCurrentSegmentLocationName(segment?: TripRouteSegment | null): string {
@@ -2372,12 +2385,27 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         if (matchedJob && matchedJob.legBehavior && this.isPickupOrLinehaul(matchedJob.legBehavior)) {
           return true;
         }
+        const cnRec = this.getConsignmentByNumber(cn);
+        if ((cnRec as any)?.legBehavior && this.isPickupOrLinehaul((cnRec as any).legBehavior)) {
+          return true;
+        }
       }
     }
 
     const seg = this.selectedSegment();
     if ((seg as any)?.legBehavior) {
       return this.isPickupOrLinehaul((seg as any).legBehavior);
+    }
+
+    if ((seg as any)?.loadCns && Array.isArray((seg as any).loadCns)) {
+      if ((seg as any).loadCns.some((c: any) => this.isPickupOrLinehaul(c.legBehavior))) {
+        return true;
+      }
+    }
+    if ((seg as any)?.unloadCns && Array.isArray((seg as any).unloadCns)) {
+      if ((seg as any).unloadCns.some((c: any) => this.isPickupOrLinehaul(c.legBehavior))) {
+        return true;
+      }
     }
 
     if ((this.selectedTrip as any)?.legBehavior) {
@@ -2733,9 +2761,20 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   isCnSaved(cnNumber: string, actionType: 'LOAD' | 'UNLOAD'): boolean {
     const seg = this.selectedSegment();
-    if (!seg) return false;
-    const events: any[] = seg.operationEvents || [];
-    return events.some(e => e.eventType === actionType && (e.cnNumber === cnNumber || e.cnNumber === null));
+    if (!seg || !cnNumber) return false;
+    const cleanCn = String(cnNumber).trim().toLowerCase();
+    const events: any[] = seg.operationEvents || (seg as any).events || [];
+    return events.some(e => {
+      if (e.eventType !== actionType) return false;
+      const eventCn = e.cnNumber || e.cnNo;
+      if (eventCn && String(eventCn).trim().toLowerCase() === cleanCn) return true;
+      if (e.cnId) {
+        const cnRec = this.getConsignmentByNumber(cnNumber);
+        const targetCnId = cnRec?.cnId || (cnRec as any)?.id;
+        if (targetCnId && String(e.cnId).trim().toLowerCase() === String(targetCnId).trim().toLowerCase()) return true;
+      }
+      return false;
+    });
   }
 
   togglePendingGhu(ghuNumber: string, checked: boolean): void {
@@ -3459,23 +3498,19 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     }
 
     if (actionType === 'LOAD') {
-      if (!!routeSegment.loadStartAt || !!routeSegment.loadEndAt) return true;
       const consignments = routeSegment.loadCns || [];
-      if (!consignments.length) return false;
-      return consignments.every(cn => {
-        const cnNum = typeof cn === 'string' ? cn : cn.cnNumber;
-        return events.some(e => e.eventType === 'LOAD' && (e.cnNumber === cnNum || e.cnNumber === null));
-      }) || events.some(e => e.eventType === 'LOAD' && (e.cnNumber === null || !e.cnNumber));
+      if (!consignments.length) {
+        return !!routeSegment.loadStartAt || !!routeSegment.loadEndAt;
+      }
+      return consignments.every(cn => this.isCnLoaded(cn, routeSegment));
     }
 
     if (actionType === 'UNLOAD') {
-      if (!!routeSegment.unloadStartAt || !!routeSegment.unloadEndAt) return true;
       const consignments = routeSegment.unloadCns || [];
-      if (!consignments.length) return false;
-      return consignments.every(cn => {
-        const cnNum = typeof cn === 'string' ? cn : cn.cnNumber;
-        return events.some(e => e.eventType === 'UNLOAD' && (e.cnNumber === cnNum || e.cnNumber === null));
-      }) || events.some(e => e.eventType === 'UNLOAD' && (e.cnNumber === null || !e.cnNumber));
+      if (!consignments.length) {
+        return !!routeSegment.unloadStartAt || !!routeSegment.unloadEndAt;
+      }
+      return consignments.every(cn => this.isCnUnloaded(cn, routeSegment));
     }
 
     return false;
@@ -4100,7 +4135,21 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   private getExistingEventForCn(routeSegment: TripRouteSegment, actionType: TripExecutionActionType, cnNumber: string): any {
     const events: any[] = routeSegment.operationEvents || [];
-    return events.find(e => e.eventType === actionType && (e.cnNumber === cnNumber || e.cnNumber === null)) || null;
+    if (!cnNumber) {
+      return events.find(e => e.eventType === actionType) || null;
+    }
+    const cleanCn = String(cnNumber).trim().toLowerCase();
+    return events.find(e => {
+      if (e.eventType !== actionType) return false;
+      const eventCn = e.cnNumber || e.cnNo;
+      if (eventCn && String(eventCn).trim().toLowerCase() === cleanCn) return true;
+      if (e.cnId) {
+        const cnRec = this.getConsignmentByNumber(cnNumber);
+        const targetCnId = cnRec?.cnId || (cnRec as any)?.id;
+        if (targetCnId && String(e.cnId).trim().toLowerCase() === String(targetCnId).trim().toLowerCase()) return true;
+      }
+      return false;
+    }) || null;
   }
 
   getLoadedQtyForCn(cnNumber: string): number | null {

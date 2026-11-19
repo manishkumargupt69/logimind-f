@@ -644,7 +644,7 @@
   [draggable]="false"
   [resizable]="false"
   position="top"
-  [style]="{ width: (currentAction() === 'LOAD' || currentAction() === 'UNLOAD') ? '660px' : '480px', maxWidth: '95vw' }"
+  [style]="{ width: (currentAction() === 'LOAD' || currentAction() === 'UNLOAD') ? '760px' : '480px', maxWidth: '95vw' }"
   [contentStyle]="{ maxHeight: (currentAction() === 'LOAD' || currentAction() === 'UNLOAD') ? '82vh' : '70vh' }"
   (onHide)="closeTripExecutionActionDialog()">
 
@@ -660,8 +660,8 @@
 
   <form [formGroup]="tripExecutionActionForm" class="p-2" *ngIf="currentActionConfig as config">
     <div class="flex flex-col gap-3" *ngIf="!config.sourceKey || isBulkGhuAction(); else cnActionForm">
-      <!-- Date and Remarks side-by-side -->
-      <div class="grid grid-cols-2 gap-3">
+      <!-- Non-LOAD / Non-UNLOAD actions (ARRIVE, DEPARTURE, SKIP): 2 fields side-by-side -->
+      <div class="grid grid-cols-2 gap-3" *ngIf="currentAction() !== 'LOAD' && currentAction() !== 'UNLOAD'">
         <div class="form-field" (click)="updateMaxDate()">
           <label for="eventDateTime" class="form-label font-semibold text-gray-700">
             {{ t('label.date', 'Date') }} <span class="text-red-500">*</span>
@@ -683,8 +683,21 @@
         </div>
       </div>
 
-      <!-- Total and Selected Quantities side-by-side -->
-      <div class="grid grid-cols-2 gap-3" *ngIf="isBulkGhuAction()">
+      <!-- LOAD and UNLOAD bulk action: 3 input fields each row -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3" *ngIf="currentAction() === 'LOAD' || currentAction() === 'UNLOAD'">
+        <!-- Field 1: Date -->
+        <div class="form-field" (click)="updateMaxDate()">
+          <label for="eventDateTime" class="form-label font-semibold text-gray-700">
+            {{ t('label.date', 'Date') }} <span class="text-red-500">*</span>
+          </label>
+          <p-datepicker id="eventDateTime" appendTo="body" formControlName="eventDateTime" [showTime]="true"
+            [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate" [showOnFocus]="false" [hourFormat]="'12'"
+            [placeholder]="t('placeholder.selectDateTime', 'Select date time')" class="w-full"
+            styleClass="w-full" (onShow)="updateMaxDate()">
+          </p-datepicker>
+        </div>
+
+        <!-- Field 2: Total Qty -->
         <div class="form-field">
           <label class="form-label font-semibold text-gray-700">
             {{ t('label.totalQty', 'Total Qty') }}
@@ -692,6 +705,7 @@
           <input pInputText [disabled]="true" [value]="getBulkGhuTotalQty()" class="w-full" />
         </div>
 
+        <!-- Field 3: Selected Qty -->
         <div class="form-field">
           <label for="bulkQty" class="form-label font-semibold text-gray-700">
             {{ t('label.selectedQty', 'Selected Qty') }}
@@ -707,14 +721,13 @@
               (blur)="onBulkQtyChangeOrBlur($any($event.target).value)" />
           </ng-container>
         </div>
-        <small class="text-red-500 font-medium block -mt-1 col-span-2" *ngIf="isTripExecutionQtyMismatch()">
+
+        <small class="text-red-500 font-medium block -mt-1 md:col-span-3" *ngIf="isTripExecutionQtyMismatch()">
           {{ t('errorMessages.qtyMismatchLoadUnload', 'Total quantity and selected quantity must be equal to load or unload.') }}
         </small>
-      </div>
 
-      <!-- Bay Selection (for jobs with legBehavior Pickup or Linehaul in bulk) -->
-      <div class="grid grid-cols-2 gap-3" *ngIf="isBulkGhuAction() && currentAction() === 'UNLOAD' && isBayRequired()">
-        <div class="form-field">
+        <!-- Field 4: Bay Selection (for jobs with legBehavior Pickup or Linehaul in bulk) -->
+        <div class="form-field" *ngIf="currentAction() === 'UNLOAD' && isBayRequired()">
           <label class="form-label font-semibold text-gray-700">
             {{ t('label.bay', 'Bay') }}
           </label>
@@ -730,6 +743,16 @@
             (optionSelect)="onBayOptionSelect($event)"
             class="w-full">
           </app-lazy-dropdown>
+        </div>
+
+        <!-- Field 5: Remarks -->
+        <div class="form-field" [ngClass]="(currentAction() === 'UNLOAD' && isBayRequired()) ? 'md:col-span-2' : 'md:col-span-3'">
+          <label for="executionRemarks" class="form-label font-semibold text-gray-700">
+            {{ t('label.remarks', 'Remarks') }}
+            <span class="text-red-500" *ngIf="isRemarksRequired()">*</span>
+          </label>
+          <input id="executionRemarks" pInputText formControlName="remarks"
+            [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" class="w-full" />
         </div>
       </div>
 
@@ -838,8 +861,8 @@
     <ng-template #cnActionForm>
       <div formArrayName="items" class="flex flex-col gap-3">
         <div [formGroupName]="0" class="flex flex-col gap-3">
-          <!-- Date and Remarks side-by-side -->
-          <div class="grid grid-cols-2 gap-3">
+          <!-- Non-LOAD / Non-UNLOAD actions: 2 fields side-by-side -->
+          <div class="grid grid-cols-2 gap-3" *ngIf="currentAction() !== 'LOAD' && currentAction() !== 'UNLOAD'">
             <div class="form-field" (click)="updateMaxDate()">
               <label class="form-label font-semibold text-gray-700">
                 {{ t('label.date', 'Date') }} <span class="text-red-500">*</span>
@@ -859,14 +882,29 @@
             </div>
           </div>
 
-          <!-- Total and Selected Quantities -->
-          <div class="grid grid-cols-2 gap-3">
+          <!-- LOAD and UNLOAD CN action: 3 input fields each row -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3" *ngIf="currentAction() === 'LOAD' || currentAction() === 'UNLOAD'">
+            <!-- Field 1: Date -->
+            <div class="form-field" (click)="updateMaxDate()">
+              <label class="form-label font-semibold text-gray-700">
+                {{ t('label.date', 'Date') }} <span class="text-red-500">*</span>
+              </label>
+              <p-datepicker appendTo="body" [formControlName]="config.dateControlName" [showTime]="true"
+                [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate" [showOnFocus]="false" [hourFormat]="'12'"
+                [placeholder]="t('placeholder.selectDateTime', 'Select date time')" class="w-full"
+                styleClass="w-full" (onShow)="updateMaxDate()">
+              </p-datepicker>
+            </div>
+
+            <!-- Field 2: Total Qty -->
             <div class="form-field">
               <label class="form-label font-semibold text-gray-700">
                 {{ t('label.totalQty', 'Total Qty') }}
               </label>
               <input pInputText [disabled]="true" [value]="executionItems.at(0).controls.totalPackages.value ?? '-'" class="w-full" />
             </div>
+
+            <!-- Field 3: Selected Qty -->
             <div class="form-field">
               <label class="form-label font-semibold text-gray-700">
                 {{ t('label.selectedQty', 'Selected Qty') }}
@@ -882,14 +920,13 @@
                   (blur)="onCnSelectedQtyChangeOrBlur($any($event.target).value)" />
               </ng-container>
             </div>
-          </div>
-          <small class="text-red-500 font-medium block -mt-1" *ngIf="isTripExecutionQtyMismatch()">
-            {{ t('errorMessages.qtyMismatchLoadUnload', 'Total quantity and selected quantity must be equal to load or unload.') }}
-          </small>
 
-          <!-- Bay Selection (for jobs with legBehavior Pickup or Linehaul) -->
-          <div class="grid grid-cols-2 gap-3" *ngIf="currentAction() === 'UNLOAD' && isBayRequired()">
-            <div class="form-field">
+            <small class="text-red-500 font-medium block -mt-1 md:col-span-3" *ngIf="isTripExecutionQtyMismatch()">
+              {{ t('errorMessages.qtyMismatchLoadUnload', 'Total quantity and selected quantity must be equal to load or unload.') }}
+            </small>
+
+            <!-- Field 4: Bay Selection (for jobs with legBehavior Pickup or Linehaul) -->
+            <div class="form-field" *ngIf="currentAction() === 'UNLOAD' && isBayRequired()">
               <label class="form-label font-semibold text-gray-700">
                 {{ t('label.bay', 'Bay') }}
               </label>
@@ -905,6 +942,15 @@
                 (optionSelect)="onBayOptionSelect($event)"
                 class="w-full">
               </app-lazy-dropdown>
+            </div>
+
+            <!-- Field 5: Remarks -->
+            <div class="form-field" [ngClass]="(currentAction() === 'UNLOAD' && isBayRequired()) ? 'md:col-span-2' : 'md:col-span-3'">
+              <label class="form-label font-semibold text-gray-700">
+                {{ t('label.remarks', 'Remarks') }}
+                <span class="text-red-500" *ngIf="isRemarksRequired()">*</span>
+              </label>
+              <input pInputText formControlName="remarks" [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')" class="w-full" />
             </div>
           </div>
 
