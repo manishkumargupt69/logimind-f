@@ -624,6 +624,20 @@ private buildAccessControlMatrix(roleComponent: Component[]): AccessControl[] {
     return permissions.some((p) => (p || '').trim().toLowerCase() === requiredPermission);
   }
 
+  hasAllPermissions(moduleName: string, componentName: string, permissions: string[]): boolean {
+    if (!moduleName || !componentName || !Array.isArray(permissions) || permissions.length === 0) {
+      return false;
+    }
+    return permissions.every((p) => this.hasPermission(moduleName, componentName, p));
+  }
+
+  hasAnyPermission(moduleName: string, componentName: string, permissions: string[]): boolean {
+    if (!moduleName || !componentName || !Array.isArray(permissions) || permissions.length === 0) {
+      return false;
+    }
+    return permissions.some((p) => this.hasPermission(moduleName, componentName, p));
+  }
+
   private findComponentAccessInHierarchy(components: Component[], mod: string, comp: string): boolean {
     if (!Array.isArray(components)) return false;
 
