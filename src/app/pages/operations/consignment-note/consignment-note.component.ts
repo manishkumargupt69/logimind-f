@@ -1148,6 +1148,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     this.tripPlanningFilters = null;
 
     const { tripNumber, tripId } = this.extractTripInfo(_result);
+    const openResourceAllocation = _result?.openResourceAllocation === true;
 
     if (tripNumber || tripId) {
       this.listStateService.save('TRIP', {
@@ -1162,7 +1163,16 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     this.router.navigate(['/masterData/fleet/trip'], {
       queryParams: {
         ...(tripNumber ? { tripNumber, search: tripNumber } : {}),
-        ...(tripId ? { tripId } : {})
+        ...(tripId ? { tripId } : {}),
+        ...(openResourceAllocation ? { openResourceAllocation: 'true' } : {})
+      },
+      state: {
+        info: {
+          tripId: tripId,
+          tripNumber: tripNumber,
+          openResourceAllocation: openResourceAllocation,
+          returnUrl: this.router.url
+        }
       }
     });
   }

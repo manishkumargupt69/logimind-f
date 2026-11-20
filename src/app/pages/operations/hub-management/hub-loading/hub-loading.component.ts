@@ -1,5 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { ListStateService } from '@/shared/services/list-state.service';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
@@ -105,6 +107,8 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
   private translationService = inject(TranslationService);
   private operationsService = inject(OperationsService);
   private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private listStateService = inject(ListStateService);
 
   hubLoadingForm!: FormGroup;
 
@@ -1619,5 +1623,34 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       this.t('info.tripPlannedSuccess', 'Trip planned successfully.')
     );
     this.resetToInitialState();
+
+    if (_result?.openResourceAllocation) {
+      const tripNumber = (_result?.tripNumber || '').toString().trim();
+      const tripId = (_result?.tripId || '').toString().trim();
+      if (tripNumber || tripId) {
+        this.listStateService.save('TRIP', {
+          filterModel: null,
+          sortModel: null,
+          page: 1,
+          searchString: tripNumber || '',
+          selectedRow: { id: tripId, tripNumber: tripNumber, tripNo: tripNumber }
+        });
+      }
+      this.router.navigate(['/masterData/fleet/trip'], {
+        queryParams: {
+          ...(tripNumber ? { tripNumber, search: tripNumber } : {}),
+          ...(tripId ? { tripId } : {}),
+          openResourceAllocation: 'true'
+        },
+        state: {
+          info: {
+            tripId,
+            tripNumber,
+            openResourceAllocation: true,
+            returnUrl: this.router.url
+          }
+        }
+      });
+    }
   }
 }
