@@ -201,6 +201,72 @@
 	}
 }
 
+.hub-table-search {
+	display: flex;
+	align-items: center;
+	background: #fff;
+	border-radius: 6px;
+	border: 1px solid #cbd5e1;
+	padding: 0.2rem 0.5rem;
+	height: 30px;
+	width: 230px;
+	min-width: 180px;
+	max-width: 270px;
+	gap: 0.35rem;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+	&:focus-within {
+		border-color: #3b82f6;
+		box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+	}
+
+	.hub-search-icon {
+		color: #64748b;
+		font-size: 0.85rem;
+		flex-shrink: 0;
+	}
+
+	.hub-search-input {
+		border: none !important;
+		background: transparent !important;
+		flex: 1;
+		font-size: 0.8rem;
+		color: #1e293b;
+		outline: none !important;
+		box-shadow: none !important;
+		min-width: 0;
+		padding: 0 !important;
+		height: auto !important;
+
+		&::placeholder {
+			color: #94a3b8;
+			font-size: 0.78rem;
+		}
+	}
+
+	.hub-search-clear {
+		background: transparent;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		color: #94a3b8;
+		font-size: 0.72rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		transition: color 0.15s, background-color 0.15s;
+		flex-shrink: 0;
+
+		&:hover {
+			color: #ef4444;
+			background-color: #fee2e2;
+		}
+	}
+}
+
 .action-btn-group {
 	display: flex;
 	flex-direction: row;
@@ -265,6 +331,16 @@
 		gap: 0.5rem;
 	}
 
+	.view-toggle-segment {
+		margin-left: 0;
+		align-self: flex-end;
+	}
+
+	.hub-table-search {
+		width: 100%;
+		max-width: 100%;
+	}
+
 	.hub-view-controls {
 		margin-left: 0;
 		justify-content: flex-end;
@@ -313,6 +389,47 @@
   align-items: center;
   gap: 0.35rem;
   margin-left: auto;
+}
+
+// --- Concise View Toggle (Grid / List) ---
+.view-toggle-segment {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+  margin-left: auto;
+  flex-shrink: 0;
+
+  .view-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    border-radius: 4px;
+    width: 28px;
+    height: 26px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    transition: all 0.15s ease-in-out;
+    padding: 0;
+
+    &:hover:not(.active) {
+      color: #1e293b;
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    &.active {
+      background: #ffffff;
+      color: #2563eb;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      font-weight: 600;
+    }
+  }
 }
 
 .hub-tables-placeholder {
