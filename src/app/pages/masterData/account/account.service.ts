@@ -14,10 +14,6 @@ export class AccountService {
         return this.apiClient.post(VENDOR_ENDPOINTS.GET_ALL, payload);
     }
 
-    deleteVendor(ids: string[]): Observable<any> {
-        return this.apiClient.delete(VENDOR_ENDPOINTS.DELETE, 'api', { body: { ids } });
-    }
-
     detailVendor(id: string, payload?: any): Observable<any> {
         return this.apiClient.post(`${VENDOR_ENDPOINTS.GET_DETAIL}/${id}`, payload);
     }
@@ -28,5 +24,12 @@ export class AccountService {
 
     updateVendor(id: string, payload: any): Observable<any> {
         return this.apiClient.put(`${VENDOR_ENDPOINTS.UPDATE}/${id}`, payload);
+    }
+
+    activeInactiveVendor(
+        id: string,
+        payload: { isActive: boolean; reason?: string; remark?: string }
+    ): Observable<any> {
+        return this.apiClient.put(`${VENDOR_ENDPOINTS.ACTIVE_INACTIVE}/${id}`, payload);
     }
 }

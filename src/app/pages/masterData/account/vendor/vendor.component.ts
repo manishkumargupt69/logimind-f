@@ -45,11 +45,11 @@ export class VendorComponent implements OnDestroy {
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
   showAdd = false;
   showEdit = false;
-  showDelete = false;
   showView = false;
+  showToggleStatus = false;
+  selectedRowForStatus: any = null;
   showAddLabel = this.t('buttons.add', 'Add');
   showEditLabel = this.t('buttons.edit', 'Edit');
-  showDeleteLabel = this.t('buttons.delete', 'Delete');
   showViewLabel = this.t('buttons.view', 'View');
   moduleName = '';
   componentName = '';
@@ -151,8 +151,71 @@ export class VendorComponent implements OnDestroy {
     this.showView = permissions.includes('read');
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
-    this.showDelete = permissions.includes('delete');
     this.vendorTeam = permissions.includes('write');
+    this.showToggleStatus = permissions.includes('write');
+  }
+
+  get canToggleActiveStatus(): boolean {
+    return !!this.selectedRowForStatus?.id && this.isApprovedVendor(this.selectedRowForStatus);
+  }
+
+  get toggleButtonLabel(): string {
+    return this.isVendorActive(this.selectedRowForStatus)
+      ? this.t('buttons.deactivate', 'Deactivate')
+      : this.t('buttons.activate', 'Activate');
+  }
+
+  get toggleButtonIcon(): string {
+    return this.isVendorActive(this.selectedRowForStatus) ? 'pi pi-ban' : 'pi pi-check-circle';
+  }
+
+  private isApprovedVendor(vendor: any): boolean {
+    return vendor?.status?.codeValue === 'Approved';
+  }
+
+  private isVendorActive(vendor: any): boolean {
+    return vendor?.isActive === true || vendor?.isActive === 'true';
+  }
+
+  onSelectionChange(row: any): void {
+    this.selectedRowForStatus = Array.isArray(row) ? row[0] : row;
+  }
+
+  toggleVendorStatus(row: any): void {
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!selected?.id) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRow', 'Please select a vendor.'));
+      return;
+    }
+    if (!this.isApprovedVendor(selected)) {
+      this.utilityService.showWarn(this.t('errorMessages.vendorStatusToggleRequiresApproval', 'Only approved vendors can be activated or deactivated.'));
+      return;
+    }
+
+    const isActive = !this.isVendorActive(selected);
+    this.confirmationService.confirm({
+      message: this.t(
+        isActive ? 'dialogs.confirmActivateVendor' : 'dialogs.confirmDeactivateVendor',
+        isActive
+          ? 'Are you sure you want to activate {vendor}?'
+          : 'Are you sure you want to deactivate {vendor}?',
+        { vendor: selected.nameCode || selected.name || '' }
+      ),
+      header: this.toggleButtonLabel,
+      icon: isActive ? 'pi pi-check-circle' : 'pi pi-ban',
+      accept: () => {
+        this.accountService.activeInactiveVendor(selected.id, { isActive }).subscribe({
+          next: (res: any) => {
+            this.selectedRowForStatus = null;
+            this.getData(this.lastPayload);
+            this.utilityService.showSuccess(res?.message || this.t('info.vendorStatusUpdatedSuccessfully', 'Vendor status updated successfully.'));
+          },
+          error: (err: any) => {
+            this.utilityService.showError(err?.error?.message || err?.message || this.t('errorMessages.failedToUpdateVendorStatus', 'Failed to update vendor status.'));
+          }
+        });
+      }
+    });
   }
 
   async addData() {
@@ -222,34 +285,6 @@ export class VendorComponent implements OnDestroy {
         returnUrl: '/masterData/account/vendor',
         options: { showSubmitButton: true }
       }
-    });
-  }
-
-  confirmDelete(item: string | any | any[]) {
-    const idArray = Array.isArray(item)
-      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
-      : typeof item === 'string'
-        ? [item]
-        : item && typeof item === 'object' && item.id
-          ? [item.id]
-          : [];
-
-    if (idArray.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
-      return;
-    }
-
-    this.confirmationService.confirm({
-      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: idArray.length }),
-      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.accountService.deleteVendor(idArray).subscribe({
-          next: () => {
-            this.getData(this.lastPayload);
-          }
-        });
-      },
     });
   }
 

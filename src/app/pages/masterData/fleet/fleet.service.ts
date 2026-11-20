@@ -150,10 +150,6 @@ export class FleetService {
     return this.apiClient.post(VEHICLE_EVENT_ENDPOINTS.GET_ALL, payload);
   }
 
-  deleteVehicleEvent(ids: string[]): Observable<any> {
-    return this.apiClient.delete(VEHICLE_EVENT_ENDPOINTS.DELETE, 'api', { body: { ids } });
-  }
-
   // event 
   getEvent(payload: any): Observable<any> {
     return this.apiClient.post(EVENT_ENDPOINTS.GET_ALL, payload);

@@ -339,8 +339,8 @@ export const VENDOR_ENDPOINTS = {
     ADD: `vendor/add-vendor`,
     GET_ALL: `vendor/search-vendor`,
     UPDATE: `vendor/update-vendor`,
-    DELETE: `vendor/delete-vendor`,
-    GET_DETAIL: `vendor/details-vendor`
+    GET_DETAIL: `vendor/details-vendor`,
+    ACTIVE_INACTIVE: `vendor/active-inactive-vendor`
 };
 
 export const TRANSPORT_ROUTE_ENDPOINTS = {
@@ -1174,8 +1174,6 @@ export const PROBLEM_TYPE_ENDPOINTS = {
 export const VEHICLE_EVENT_ENDPOINTS = {
     ADD: `vehicleEvent/add-vehicleEvent`,
     GET_ALL: `vehicleEvent/search-vehicleEvent`,
-    UPDATE: `vehicleEvent/update-vehicleEvent`,
-    DELETE: `vehicleEvent/delete-vehicleEvent`,
     GET_DETAIL: `vehicleEvent/details-vehicleEvent`
 }
 export const DOCUMENT_TYPE_ENDPOINTS = {

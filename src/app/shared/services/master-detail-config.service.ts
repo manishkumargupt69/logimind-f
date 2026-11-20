@@ -43,7 +43,8 @@ import {
   AUTO_MAIL_CONFIG_ENDPOINTS,
   ACTIVITY_MASTER_ENDPOINTS,
   POSTALCODE_ENDPOINTS,
-  GHU_ENDPOINTS
+  GHU_ENDPOINTS,
+  TYRE_MASTER_ENDPOINTS
 } from '@/apiEndPoint';
 
 export interface MasterDetailConfig {
@@ -795,6 +796,24 @@ export class MasterDetailConfigService {
               equipment: { select: { nameCode: true } }
             }
           }
+        }
+      }
+    },
+    'tyre': {
+      endpoint: TYRE_MASTER_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          tyreItem: { select: { nameCode: true } },
+          tyreType: { select: { codeValue: true } },
+          status: { select: { codeValue: true } },
+          stockStatus: { select: { nameCode: true } },
+          vendor: { select: { nameCode: true } },
+          oemVehicle: { select: { vehicleNumber: true } },
+          currentVehicle: { select: { vehicleNumber: true } },
+          currentLocation: { select: { nameCode: true } },
+          currentStore: { select: { storeName: true } },
+          wheelPosition: { select: { codeValue: true } },
+          inventoryStatus: { select: { nameCode: true } }
         }
       }
     }
