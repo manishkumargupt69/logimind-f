@@ -192,7 +192,7 @@ export class MasterDetailConfigService {
               workSubGroup: {
                 select: {
                   id: true,
-                  itemWorkSubGroup: { select: { id: true, codeValue: true } }
+                  nameCode: true
                 }
               },
               fromDate: true,
@@ -217,7 +217,7 @@ export class MasterDetailConfigService {
                 item.workSubGroupId = item.workSubGroup.id;
                 item.workSubGroupIdOptions = [{
                   id: item.workSubGroup.id,
-                  codeValue: item.workSubGroup.itemWorkSubGroup?.codeValue
+                  codeValue: item.workSubGroup.nameCode || item.workSubGroup.itemWorkSubGroup?.codeValue || ''
                 }];
               }
             });
