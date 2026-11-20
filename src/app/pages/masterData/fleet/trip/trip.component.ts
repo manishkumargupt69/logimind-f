@@ -480,31 +480,55 @@ export class TripComponent implements OnInit, OnDestroy {
           this.targetTripId = saved.selectedRow.id || '';
         }
       }
+
+      const navInfo = this.pendingNavInfo || window.history.state?.['info'] || {};
+      this.checkAndTriggerResourceAllocation(params, navInfo);
     });
     this.setToolbarPermissions();
 
     const navInfo = this.pendingNavInfo || window.history.state?.['info'] || {};
     const qp = this.route.snapshot.queryParams;
-    const shouldOpenAllocation = navInfo?.openResourceAllocation === true || qp['openResourceAllocation'] === 'true';
-    const targetAllocationId = navInfo?.tripId || qp['tripId'] || qp['id'] || '';
-
-    if (shouldOpenAllocation) {
-      this.openResourceAllocationPending = true;
-      if (targetAllocationId) {
-        this.fleetService.getTrip({
-          page: 1, limit: 1, filters: { id: targetAllocationId },
-          include: this.buildPayload().include
-        }).subscribe((res: any) => {
-          const trip = res?.data?.data?.[0];
-          if (trip) {
-            this.openResourceAllocationPending = false;
-            this.openAllocateResourceDialog(trip);
-          }
-        });
-      }
-    }
+    this.checkAndTriggerResourceAllocation(qp, navInfo);
 
     this.getData(this.lastPayload);
+  }
+
+  private checkAndTriggerResourceAllocation(params: any = {}, navInfo: any = {}): void {
+    const shouldOpenAllocation = navInfo?.openResourceAllocation === true || params?.['openResourceAllocation'] === 'true' || this.route.snapshot.queryParams['openResourceAllocation'] === 'true';
+    if (!shouldOpenAllocation || this.openResourceAllocationDialog) {
+      return;
+    }
+
+    this.openResourceAllocationPending = true;
+    const targetAllocationId = (navInfo?.tripId || params?.['tripId'] || params?.['id'] || this.targetTripId || '').toString().trim();
+    const targetAllocationTripNo = (navInfo?.tripNumber || params?.['tripNumber'] || params?.['search'] || this.targetTripNumber || '').toString().trim();
+
+    const allocationFilter: any = targetAllocationId
+      ? { id: targetAllocationId }
+      : (targetAllocationTripNo ? { tripNumber: targetAllocationTripNo } : null);
+
+    if (allocationFilter) {
+      this.fleetService.getTrip({
+        page: 1, limit: 1, filters: allocationFilter,
+        include: this.buildPayload().include
+      }).subscribe({
+        next: (res: any) => {
+          const trip = res?.data?.data?.[0];
+          if (trip && this.openResourceAllocationPending && !this.openResourceAllocationDialog) {
+            this.openResourceAllocationPending = false;
+            this.selectedRow = trip;
+            if (this.selectedRow?.status?.codeValue && !this.isSelectedRowCancelled) {
+              this.enableReleaseButton = true;
+            }
+            this.openAllocateResourceDialog(trip);
+            this.cdr.detectChanges();
+          }
+        },
+        error: (err: any) => {
+          console.error('Error fetching trip for resource allocation:', err);
+        }
+      });
+    }
   }
 
   viewCancelledTrips(event: any): void {
@@ -1895,14 +1919,11 @@ export class TripComponent implements OnInit, OnDestroy {
     this.lastPayload = { ...this.lastPayload, ...payload };
     if (payload?.search !== undefined) {
       this.targetTripNumber = payload.search || '';
-      if (!this.targetTripNumber) {
+      if (!this.targetTripNumber && !this.openResourceAllocationPending) {
         this.targetTripId = '';
         this.clearUrlQueryParams();
         this.listStateService.clear('TRIP');
       }
-    }
-    if (!payload?.search && (!payload?.filters || Object.keys(payload.filters).length === 0)) {
-      this.clearUrlQueryParams();
     }
     this.getData(this.lastPayload);
   }
@@ -2037,16 +2058,18 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   buildPayload(extra = {}, iscancelled: boolean = false): any {
+    const searchVal = (this.lastPayload.search || this.targetTripNumber || '').toString().trim();
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
-      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      ...(searchVal ? { search: { name: searchVal, tripNumber: searchVal } } : {}),
       sortBy: this.lastPayload.sortBy || 'tripNumber',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       filters: {
         status: { codeValue: { in: ['Created', 'Quotation Received'] } },
         isCancelled: iscancelled,
+        ...(this.targetTripNumber ? { tripNumber: this.targetTripNumber } : {}),
         ...(this.lastPayload.filters ? this.lastPayload.filters : {})
       },
       include: {
@@ -3328,8 +3351,17 @@ export class TripComponent implements OnInit, OnDestroy {
   closeAllocateResourceDialog(): void {
     this.resetAllocationState();
     this.openResourceAllocationDialog = false;
+    this.openResourceAllocationPending = false;
     this.selectedTrip = null;
     this.readOnly = false;
+    if (this.route.snapshot.queryParams['openResourceAllocation']) {
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { openResourceAllocation: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      });
+    }
   }
 
   // ─── Form Array Getters ───────────────────────────────────────────────────────
