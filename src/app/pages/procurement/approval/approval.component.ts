@@ -420,7 +420,9 @@ export class ApprovalComponent implements OnInit, OnDestroy {
                 select: {
                   nameCode: true,
                   itemName: true,
-                  id: true
+                  id: true,
+                  'itemCode': true,
+                  uom: true
                 }
               }
             },
@@ -449,6 +451,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
             const requiredQty = m.requiredQty ?? 0;
             const availableQty = m.availableQty ?? m.stockQty ?? 0;
             const approvedQty = m.approvedQty || requiredQty;
+            const itemCode = m.item?.itemCode ?? m.itemCode ?? null;
 
             return {
               id: m.id,
@@ -457,16 +460,18 @@ export class ApprovalComponent implements OnInit, OnDestroy {
               availableQty,
               approvedQty,
               // Preserve full nested data for PR prefill
-              itemGroupId: m.itemGroupId ?? null,
+              itemGroupId: m.itemGroupId ?? m.item?.itemGroupId ?? null,
               itemGroup: m.itemGroup ?? null,
-              itemSubGroupId: m.itemSubGroupId ?? null,
+              itemSubGroupId: m.itemSubGroupId ?? m.item?.itemSubGroupId ?? null,
               itemSubGroup: m.itemSubGroup ?? null,
-              itemId: m.itemId ?? null,
-              item: m.item ?? null,
+              itemId: m.itemId ?? m.item?.id ?? null,
+              item: m.item ? { ...m.item, itemCode } : null,
+              itemCode,
               uom: m.uom ?? m.item?.uom ?? null
             };
           });
           this.validateJobSheetMaterials();
+          this.resolveMissingItemGroups(this.jobSheetMaterials);
         },
         error: (err) => {
           this.loadingJobSheetDetails = false;
@@ -542,21 +547,25 @@ export class ApprovalComponent implements OnInit, OnDestroy {
 
           if (itemsToQuery.length === 0) {
             this.loadingJobSheetDetails = false;
-            this.jobSheetMaterials = materialsList.map((m: any) => ({
-              id: m.id,
-              itemName: m.itemName || m.item?.nameCode || m.item?.itemName || 'Unknown Item',
-              requiredQty: m.requestedQty ?? m.requiredQty ?? 0,
-              requestedQty: m.requestedQty ?? m.requiredQty ?? 0,
-              availableQty: m.availableQty ?? m.stockQty ?? 0,
-              approvedQty: m.approvedQty || (m.requestedQty ?? m.requiredQty ?? 0),
-              itemGroupId: m.itemGroupId ?? detail.itemGroupId ?? null,
-              itemGroup: m.itemGroup ?? detail.itemGroup ?? null,
-              itemSubGroupId: m.itemSubGroupId ?? null,
-              itemSubGroup: m.itemSubGroup ?? null,
-              itemId: m.itemId ?? null,
-              item: m.item ?? null,
-              uom: m.uom ?? m.item?.uom ?? null
-            }));
+            this.jobSheetMaterials = materialsList.map((m: any) => {
+              const itemCode = m.item?.itemCode ?? m.itemCode ?? null;
+              return {
+                id: m.id,
+                itemName: m.itemName || m.item?.nameCode || m.item?.itemName || 'Unknown Item',
+                requiredQty: m.requestedQty ?? m.requiredQty ?? 0,
+                requestedQty: m.requestedQty ?? m.requiredQty ?? 0,
+                availableQty: m.availableQty ?? m.stockQty ?? 0,
+                approvedQty: m.approvedQty || (m.requestedQty ?? m.requiredQty ?? 0),
+                itemGroupId: m.itemGroupId ?? detail.itemGroupId ?? null,
+                itemGroup: m.itemGroup ?? detail.itemGroup ?? null,
+                itemSubGroupId: m.itemSubGroupId ?? null,
+                itemSubGroup: m.itemSubGroup ?? null,
+                itemId: m.itemId ?? null,
+                item: m.item ? { ...m.item, itemCode } : null,
+                itemCode,
+                uom: m.uom ?? m.item?.uom ?? null
+              };
+            });
             this.validateJobSheetMaterials();
             this.resolveMissingItemGroups(this.jobSheetMaterials);
             return;
@@ -599,6 +608,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
                 const itemName = m.itemName || m.item?.nameCode || m.item?.itemName || 'Unknown Item';
                 const requiredQty = m.requestedQty ?? m.requiredQty ?? 0;
                 const approvedQty = m.approvedQty || requiredQty;
+                const itemCode = m.item?.itemCode ?? m.itemCode ?? null;
 
                 return {
                   id: m.id,
@@ -612,7 +622,8 @@ export class ApprovalComponent implements OnInit, OnDestroy {
                   itemSubGroupId: m.itemSubGroupId ?? null,
                   itemSubGroup: m.itemSubGroup ?? null,
                   itemId: m.itemId ?? null,
-                  item: m.item ?? null,
+                  item: m.item ? { ...m.item, itemCode } : null,
+                  itemCode,
                   uom: m.uom ?? m.item?.uom ?? null
                 };
               });
@@ -626,6 +637,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
                 const requiredQty = m.requestedQty ?? m.requiredQty ?? 0;
                 const availableQty = m.availableQty ?? m.stockQty ?? 0;
                 const approvedQty = m.approvedQty || requiredQty;
+                const itemCode = m.item?.itemCode ?? m.itemCode ?? null;
 
                 return {
                   id: m.id,
@@ -639,7 +651,8 @@ export class ApprovalComponent implements OnInit, OnDestroy {
                   itemSubGroupId: m.itemSubGroupId ?? null,
                   itemSubGroup: m.itemSubGroup ?? null,
                   itemId: m.itemId ?? null,
-                  item: m.item ?? null,
+                  item: m.item ? { ...m.item, itemCode } : null,
+                  itemCode,
                   uom: m.uom ?? m.item?.uom ?? null
                 };
               });
@@ -1219,13 +1232,13 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     }
 
     // Pre-build one detail row transformed for the existing PR form format
-    if ((material?.itemSubGroupId || material?.itemSubGroup?.id) && (material?.itemId || material?.item?.id)) {
-      const subGroupId = material.itemSubGroupId || material.itemSubGroup?.id;
-      const itemId = material.itemId || material.item?.id;
+    const subGroupId = material?.itemSubGroupId || material?.itemSubGroup?.id || material?.item?.itemSubGroupId || material?.workSubGroupId || null;
+    const itemId = material?.itemId || material?.item?.id || null;
+    if (subGroupId && itemId) {
       const subGroupName = material.itemSubGroup?.nameCode || material.itemSubGroup?.itemSubGroupName || null;
       const itemName = material.item?.nameCode || material.item?.itemName || material.itemName || null;
-      const itemCode = material.item?.itemCode ?? material.itemCode ?? null;
-      const uom = material.item?.uom ?? material.uom ?? null;
+      const itemCode = material.itemCode ?? material.item?.itemCode ?? null;
+      const uom = material.uom ?? material.item?.uom ?? null;
       const preferredVendorId = material.item?.preferredVendorId ?? null;
       const qty = material.requestedQty ?? material.requiredQty ?? null;
 
@@ -1249,7 +1262,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
     }
 
     // Pick target Item Group from material (materialRequestDetails) or row
-    const targetGroupId = material?.itemGroupId || row?.itemGroupId || null;
+    const targetGroupId = material?.itemGroupId || material?.itemGroup?.id || material?.item?.itemGroupId || row?.itemGroupId || null;
     const targetGroupName = material?.itemGroup?.nameCode || material?.itemGroup?.itemGroupName || material?.itemGroupName
       || row?.itemGroup?.nameCode || row?.itemGroupName || null;
 
