@@ -423,52 +423,34 @@
                         class="flex flex-col items-center justify-center py-12 text-gray-400">
                         <i class="pi pi-building text-6xl mb-4"></i>
                         <p class="text-lg">{{ t('common.noVendorsAvailable', 'No vendors available') }}</p>
-                        <p class="text-sm">Add vendors to your branch configuration</p>
+                        <p class="text-sm">{{ t('info.addVendorsToBranchConfig', 'Add vendors to your branch configuration') }}</p>
                       </div>
-                      <div *ngIf="vendors.length > 0" class="overflow-x-auto">
-                        <table class="w-full">
-                          <thead class="bg-green-50 border-b-2 border-green-200">
-                            <tr>
-                              <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">{{
-                                t('label.vendorName', 'Vendor Name') }}</th>
-                              <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">{{
-                                t('label.contactPerson', 'Contact Person') }}</th>
-                              <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">{{
-                                t('label.phoneNumber', 'Phone Number') }}</th>
-                              <th class="px-3 py-2 text-center text-sm font-semibold text-gray-700">{{
-                                t('label.actions', 'Actions') }}</th>
-                            </tr>
-                          </thead>
-                          <tbody formArrayName="vendors">
-                            <tr *ngFor="let row of vendors.controls; let i = index" [formGroupName]="i"
-                              class="border-b border-gray-100 hover:bg-green-50 transition-colors">
-                              <td class="px-3 py-2">
-                                <input type="text" formControlName="vendorName" [readOnly]="true" [disabled]="true"
-                                  class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50">
-                              </td>
-                              <td class="px-3 py-2">
-                                <input type="text" formControlName="contactPersonName" [readOnly]="true"
-                                  [disabled]="true" placeholder="N/A"
-                                  class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50">
-                              </td>
-                              <td class="px-3 py-2">
-                                <input type="text" formControlName="contactPersonPhone" [readOnly]="true"
-                                  [disabled]="true" placeholder="N/A"
-                                  class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50">
-                              </td>
-                              <td class="px-3 py-2 text-center">
-                                <button *ngIf="!row.get('hasResponses')?.value && !readOnly" (click)="removeVendor(i)"
-                                  type="button"
-                                  class="text-red-600 hover:text-red-800 transition-colors p-2 rounded hover:bg-red-50">
-                                  <i class="pi pi-trash text-sm"></i>
-                                </button>
-                                <span *ngIf="row.get('hasResponses')?.value"
-                                  class="text-xs text-orange-500 font-medium">Bids Received</span>
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
+                      <div *ngIf="vendors.length > 0">
+                        <app-sortable-filter-table
+                          [data]="vendors.controls"
+                          [columns]="vendorColumns"
+                          [actionTemplate]="vendorActionTemplate"
+                          [actionHeader]="t('label.actions', 'Actions')"
+                          actionColumnWidth="100px"
+                          [paginator]="true"
+                          [rows]="5"
+                          [rowsPerPageOptions]="[5, 10, 20, 50]"
+                          [emptyMessage]="t('common.noVendorsAvailable', 'No vendors available')">
+                        </app-sortable-filter-table>
                       </div>
+
+                      <ng-template #vendorActionTemplate let-row let-origIdx="origIdx">
+                        <div class="flex items-center justify-center">
+                          <button *ngIf="!row.get('hasResponses')?.value && !readOnly" (click)="removeVendor(row)"
+                            type="button"
+                            class="text-red-600 hover:text-red-800 transition-colors p-2 rounded hover:bg-red-50"
+                            [pTooltip]="t('tooltips.delete', 'Delete')" tooltipPosition="top">
+                            <i class="pi pi-trash text-sm"></i>
+                          </button>
+                          <span *ngIf="row.get('hasResponses')?.value"
+                            class="text-xs text-orange-500 font-medium">{{ t('label.bidsReceived', 'Bids Received') }}</span>
+                        </div>
+                      </ng-template>
                     </div>
                   </div>
 
@@ -880,45 +862,42 @@
                     <div class="flex justify-between items-center px-4 py-3 bg-purple-50 border-b border-purple-200">
                       <div class="text-sm text-gray-700 font-semibold">
                         <i class="pi pi-building mr-2 text-purple-600"></i>
-                        <span *ngIf="handlerVendors.length === 0">No vendors available.</span>
-                        <span *ngIf="handlerVendors.length > 0">Handler Suppliers ({{ handlerVendors.length }})</span>
+                        <span *ngIf="handlerVendors.length === 0">{{ t('info.noVendorsCheckConfig', 'No vendors available. Please check vendor configuration.') }}</span>
+                        <span *ngIf="handlerVendors.length > 0">{{ t('info.handlerSuppliers', 'Handler Suppliers') }} ({{ handlerVendors.length }})</span>
                       </div>
                     </div>
-                    <div *ngIf="handlerVendors.length > 0" class="overflow-x-auto">
-                      <table class="w-full">
-                        <thead class="bg-purple-50 border-b-2 border-purple-200">
-                          <tr>
-                            <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Vendor Name</th>
-                            <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Contact Person</th>
-                            <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Phone Number</th>
-                            <th class="px-3 py-2 text-center text-sm font-semibold text-gray-700">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody formArrayName="handlerVendors">
-                          <tr *ngFor="let row of handlerVendors.controls; let i = index" [formGroupName]="i"
-                            class="border-b border-gray-100 hover:bg-purple-50 transition-colors">
-                            <td class="px-3 py-2"><input type="text" formControlName="vendorName" [readOnly]="true"
-                                [disabled]="true"
-                                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50"></td>
-                            <td class="px-3 py-2"><input type="text" formControlName="contactPersonName"
-                                [readOnly]="true" [disabled]="true" placeholder="N/A"
-                                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50"></td>
-                            <td class="px-3 py-2"><input type="text" formControlName="contactPersonPhone"
-                                [readOnly]="true" [disabled]="true" placeholder="N/A"
-                                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50"></td>
-                            <td class="px-3 py-2 text-center">
-                              <button *ngIf="!row.get('hasResponses')?.value && !readOnly"
-                                (click)="removeHandlerVendor(i)" type="button"
-                                class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50">
-                                <i class="pi pi-trash text-sm"></i>
-                              </button>
-                              <span *ngIf="row.get('hasResponses')?.value"
-                                class="text-xs text-orange-500 font-medium">Bids Received</span>
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
+                    <div *ngIf="handlerVendors.length === 0"
+                      class="flex flex-col items-center justify-center py-12 text-gray-400">
+                      <i class="pi pi-building text-6xl mb-4"></i>
+                      <p class="text-lg">{{ t('common.noVendorsAvailable', 'No vendors available') }}</p>
+                      <p class="text-sm">{{ t('info.addVendorsToBranchConfig', 'Add vendors to your branch configuration') }}</p>
                     </div>
+                    <div *ngIf="handlerVendors.length > 0">
+                      <app-sortable-filter-table
+                        [data]="handlerVendors.controls"
+                        [columns]="vendorColumns"
+                        [actionTemplate]="handlerVendorActionTemplate"
+                        [actionHeader]="t('label.actions', 'Actions')"
+                        actionColumnWidth="100px"
+                        [paginator]="true"
+                        [rows]="5"
+                        [rowsPerPageOptions]="[5, 10, 20, 50]"
+                        [emptyMessage]="t('common.noVendorsAvailable', 'No vendors available')">
+                      </app-sortable-filter-table>
+                    </div>
+
+                    <ng-template #handlerVendorActionTemplate let-row let-origIdx="origIdx">
+                      <div class="flex items-center justify-center">
+                        <button *ngIf="!row.get('hasResponses')?.value && !readOnly"
+                          (click)="removeHandlerVendor(row)" type="button"
+                          class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50"
+                          [pTooltip]="t('tooltips.delete', 'Delete')" tooltipPosition="top">
+                          <i class="pi pi-trash text-sm"></i>
+                        </button>
+                        <span *ngIf="row.get('hasResponses')?.value"
+                          class="text-xs text-orange-500 font-medium">{{ t('label.bidsReceived', 'Bids Received') }}</span>
+                      </div>
+                    </ng-template>
                   </div>
                 </div>
 
@@ -1220,46 +1199,42 @@
                     <div class="flex justify-between items-center px-4 py-3 bg-orange-50 border-b border-orange-200">
                       <div class="text-sm text-gray-700 font-semibold">
                         <i class="pi pi-building mr-2 text-orange-600"></i>
-                        <span *ngIf="equipmentVendors.length === 0">No vendors available.</span>
-                        <span *ngIf="equipmentVendors.length > 0">Equipment Suppliers ({{ equipmentVendors.length
-                          }})</span>
+                        <span *ngIf="equipmentVendors.length === 0">{{ t('info.noVendorsCheckConfig', 'No vendors available. Please check vendor configuration.') }}</span>
+                        <span *ngIf="equipmentVendors.length > 0">{{ t('info.equipmentSuppliers', 'Equipment Suppliers') }} ({{ equipmentVendors.length }})</span>
                       </div>
                     </div>
-                    <div *ngIf="equipmentVendors.length > 0" class="overflow-x-auto">
-                      <table class="w-full">
-                        <thead class="bg-orange-50 border-b-2 border-orange-200">
-                          <tr>
-                            <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Vendor Name</th>
-                            <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Contact Person</th>
-                            <th class="px-3 py-2 text-left text-sm font-semibold text-gray-700">Phone Number</th>
-                            <th class="px-3 py-2 text-center text-sm font-semibold text-gray-700">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody formArrayName="equipmentVendors">
-                          <tr *ngFor="let row of equipmentVendors.controls; let i = index" [formGroupName]="i"
-                            class="border-b border-gray-100 hover:bg-orange-50 transition-colors">
-                            <td class="px-3 py-2"><input type="text" formControlName="vendorName" [readOnly]="true"
-                                [disabled]="true"
-                                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50"></td>
-                            <td class="px-3 py-2"><input type="text" formControlName="contactPersonName"
-                                [readOnly]="true" [disabled]="true" placeholder="N/A"
-                                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50"></td>
-                            <td class="px-3 py-2"><input type="text" formControlName="contactPersonPhone"
-                                [readOnly]="true" [disabled]="true" placeholder="N/A"
-                                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-gray-50"></td>
-                            <td class="px-3 py-2 text-center">
-                              <button *ngIf="!row.get('hasResponses')?.value && !readOnly"
-                                (click)="removeEquipmentVendor(i)" type="button"
-                                class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50">
-                                <i class="pi pi-trash text-sm"></i>
-                              </button>
-                              <span *ngIf="row.get('hasResponses')?.value"
-                                class="text-xs text-orange-500 font-medium">Bids Received</span>
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
+                    <div *ngIf="equipmentVendors.length === 0"
+                      class="flex flex-col items-center justify-center py-12 text-gray-400">
+                      <i class="pi pi-building text-6xl mb-4"></i>
+                      <p class="text-lg">{{ t('common.noVendorsAvailable', 'No vendors available') }}</p>
+                      <p class="text-sm">{{ t('info.addVendorsToBranchConfig', 'Add vendors to your branch configuration') }}</p>
                     </div>
+                    <div *ngIf="equipmentVendors.length > 0">
+                      <app-sortable-filter-table
+                        [data]="equipmentVendors.controls"
+                        [columns]="vendorColumns"
+                        [actionTemplate]="equipmentVendorActionTemplate"
+                        [actionHeader]="t('label.actions', 'Actions')"
+                        actionColumnWidth="100px"
+                        [paginator]="true"
+                        [rows]="5"
+                        [rowsPerPageOptions]="[5, 10, 20, 50]"
+                        [emptyMessage]="t('common.noVendorsAvailable', 'No vendors available')">
+                      </app-sortable-filter-table>
+                    </div>
+
+                    <ng-template #equipmentVendorActionTemplate let-row let-origIdx="origIdx">
+                      <div class="flex items-center justify-center">
+                        <button *ngIf="!row.get('hasResponses')?.value && !readOnly"
+                          (click)="removeEquipmentVendor(row)" type="button"
+                          class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50"
+                          [pTooltip]="t('tooltips.delete', 'Delete')" tooltipPosition="top">
+                          <i class="pi pi-trash text-sm"></i>
+                        </button>
+                        <span *ngIf="row.get('hasResponses')?.value"
+                          class="text-xs text-orange-500 font-medium">{{ t('label.bidsReceived', 'Bids Received') }}</span>
+                      </div>
+                    </ng-template>
                   </div>
                 </div>
 

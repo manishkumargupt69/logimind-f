@@ -52,12 +52,13 @@ import { FleetService } from '../fleet.service';
 import { TripService } from './trip.service';
 import { UomService } from '@/shared/services/uom.service';
 import { ListStateService } from '@/shared/services/list-state.service';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 
 @Component({
   selector: 'app-trip',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, primeNgModules, FormConfigRenderComponent, EmptyTripFormComponent, FormsModule, LazyDropdownComponent],
+  imports: [MasterListComponent, ConfirmDialogModule, primeNgModules, FormConfigRenderComponent, EmptyTripFormComponent, FormsModule, LazyDropdownComponent, SortableFilterTableComponent],
   templateUrl: './trip.component.html',
   styleUrl: './trip.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -245,6 +246,36 @@ export class TripComponent implements OnInit, OnDestroy {
   isEditableV = false;
   isEditableH = false;
   isEditableE = false;
+  vendorColumns: SortableFilterColumn[] = [];
+
+  initVendorColumns(): void {
+    this.vendorColumns = [
+      {
+        key: 'vendorName',
+        header: this.t('label.vendorName', 'Vendor Name'),
+        getValue: (row: any) => (row?.get ? (row.get('vendorName')?.value || 'N/A') : (row?.vendorName || 'N/A')),
+        sortable: true,
+        filterable: true,
+        minWidth: '200px',
+      },
+      {
+        key: 'contactPersonName',
+        header: this.t('label.contactPerson', 'Contact Person'),
+        getValue: (row: any) => (row?.get ? (row.get('contactPersonName')?.value || 'N/A') : (row?.contactPersonName || 'N/A')),
+        sortable: true,
+        filterable: true,
+        minWidth: '180px',
+      },
+      {
+        key: 'contactPersonPhone',
+        header: this.t('label.phoneNumber', 'Phone Number'),
+        getValue: (row: any) => (row?.get ? (row.get('contactPersonPhone')?.value || 'N/A') : (row?.contactPersonPhone || 'N/A')),
+        sortable: true,
+        filterable: true,
+        minWidth: '150px',
+      },
+    ];
+  }
 
   // ─── Dropdown Options ─────────────────────────────────────────────────────────
   ownershipOptions: any[] = [];
@@ -398,6 +429,7 @@ export class TripComponent implements OnInit, OnDestroy {
   // ─── Lifecycle ────────────────────────────────────────────────────────────────
 
   ngOnInit(): void {
+    this.initVendorColumns();
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
         this.moduleName = params['moduleName'];
@@ -2401,28 +2433,46 @@ export class TripComponent implements OnInit, OnDestroy {
 
   // ─── Vendor Form Array Removals ───────────────────────────────────────────────
 
-  removeVendor(index: number): void {
+  removeVendor(indexOrRow: number | any): void {
+    const index = typeof indexOrRow === 'number' ? indexOrRow : this.vendors.controls.indexOf(indexOrRow);
+    if (index < 0 || index >= this.vendors.length) return;
     const vendor = this.vendors.at(index);
-    if (vendor.get('hasResponses')?.value) {
-      this.utilityService.showWarn('Cannot remove vendor: Bids have already been received.'); return;
+    if (vendor?.get('hasResponses')?.value) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.cannotRemoveVendorBidsReceived', 'Cannot remove vendor: Bids have already been received.')
+      );
+      return;
     }
     this.vendors.removeAt(index);
+    this.cdr.detectChanges();
   }
 
-  removeHandlerVendor(index: number): void {
+  removeHandlerVendor(indexOrRow: number | any): void {
+    const index = typeof indexOrRow === 'number' ? indexOrRow : this.handlerVendors.controls.indexOf(indexOrRow);
+    if (index < 0 || index >= this.handlerVendors.length) return;
     const vendor = this.handlerVendors.at(index);
-    if (vendor.get('hasResponses')?.value) {
-      this.utilityService.showWarn('Cannot remove vendor: Bids have already been received.'); return;
+    if (vendor?.get('hasResponses')?.value) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.cannotRemoveVendorBidsReceived', 'Cannot remove vendor: Bids have already been received.')
+      );
+      return;
     }
     this.handlerVendors.removeAt(index);
+    this.cdr.detectChanges();
   }
 
-  removeEquipmentVendor(index: number): void {
+  removeEquipmentVendor(indexOrRow: number | any): void {
+    const index = typeof indexOrRow === 'number' ? indexOrRow : this.equipmentVendors.controls.indexOf(indexOrRow);
+    if (index < 0 || index >= this.equipmentVendors.length) return;
     const vendor = this.equipmentVendors.at(index);
-    if (vendor.get('hasResponses')?.value) {
-      this.utilityService.showWarn('Cannot remove vendor: Bids have already been received.'); return;
+    if (vendor?.get('hasResponses')?.value) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.cannotRemoveVendorBidsReceived', 'Cannot remove vendor: Bids have already been received.')
+      );
+      return;
     }
     this.equipmentVendors.removeAt(index);
+    this.cdr.detectChanges();
   }
 
   // ─── Ownership Lookup Helper ──────────────────────────────────────────────────
@@ -2528,6 +2578,7 @@ export class TripComponent implements OnInit, OnDestroy {
       equipmentVendors: this.fb.array([]),
     });
 
+    this.initVendorColumns();
     this.openResourceAllocationDialog = true;
 
     if (existingData) {
