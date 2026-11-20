@@ -261,6 +261,7 @@ export class TripComponent implements OnInit, OnDestroy {
   vehicleOwnershipType: any = '';
   handlerOwnershipType: any = '';
   equipmentOwnershipType: any = '';
+  isVehicleVendorsLoading = false;
 
   get ownershipType(): string {
     return this.vehicleOwnershipType;
@@ -2427,6 +2428,7 @@ export class TripComponent implements OnInit, OnDestroy {
     this.isEditableV = false;
     this.isEditableH = false;
     this.isEditableE = false;
+    this.isVehicleVendorsLoading = false;
     this.selectedVehicleData = null;
     this.selectedContractedVehicleVendor = null;
     this.selectedContractedHandlerVendor = null;
@@ -2575,6 +2577,9 @@ export class TripComponent implements OnInit, OnDestroy {
       );
       if (rootOption) {
         this.resourceAllocationForm.get('ownershipType')?.setValue(rootOption.value);
+        if (rootOption.label) {
+          this.vehicleOwnershipType = rootOption.label;
+        }
       }
 
       if (this.vehicleOwnershipType === 'Own') {
@@ -2716,6 +2721,14 @@ export class TripComponent implements OnInit, OnDestroy {
       }
       if (this.vehicleOwnershipType === 'Dedicated' && this.ContractedVendorOptions.length === 0) {
         this.loadAllContractedVendors();
+      }
+      if ((this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted')
+          && this.vendors.length === 0
+          && !this.isVehicleVendorsLoading) {
+        this.isVehicleVendorsLoading = true;
+        this.loadAllVendorsInto(this.vendors, () => {
+          this.isVehicleVendorsLoading = false;
+        });
       }
     }
 
@@ -3188,7 +3201,7 @@ export class TripComponent implements OnInit, OnDestroy {
     });
   }
 
-  private loadAllVendorsInto(targetArray: FormArray): void {
+  private loadAllVendorsInto(targetArray: FormArray, callback?: () => void): void {
     const endpoint = environment.baseUrls.api + VENDOR_ENDPOINTS.GET_ALL;
     const selectedBranchId = localStorage.getItem('selectBranchId');
     const payload: any = {
@@ -3227,8 +3240,13 @@ export class TripComponent implements OnInit, OnDestroy {
             }));
           }
         });
+        this.cdr.detectChanges();
+        if (callback) callback();
       },
-      () => { this.utilityService.showError('Error loading additional vendors.'); },
+      () => {
+        this.utilityService.showError('Error loading additional vendors.');
+        if (callback) callback();
+      },
     );
   }
 
@@ -3321,7 +3339,10 @@ export class TripComponent implements OnInit, OnDestroy {
     });
     while (this.vendors.length > 0) this.vendors.removeAt(0);
     if (this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted') {
-      this.loadAllVendorsInto(this.vendors);
+      this.isVehicleVendorsLoading = true;
+      this.loadAllVendorsInto(this.vendors, () => {
+        this.isVehicleVendorsLoading = false;
+      });
       if (existingDate) this.onLastResponseDateChange('vehicle', existingDate);
     }
   }
