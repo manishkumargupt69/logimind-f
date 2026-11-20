@@ -1174,8 +1174,6 @@ export const PROBLEM_TYPE_ENDPOINTS = {
 export const VEHICLE_EVENT_ENDPOINTS = {
     ADD: `vehicleEvent/add-vehicleEvent`,
     GET_ALL: `vehicleEvent/search-vehicleEvent`,
-    UPDATE: `vehicleEvent/update-vehicleEvent`,
-    DELETE: `vehicleEvent/delete-vehicleEvent`,
     GET_DETAIL: `vehicleEvent/details-vehicleEvent`
 }
 export const DOCUMENT_TYPE_ENDPOINTS = {
