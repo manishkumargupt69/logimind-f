@@ -1771,6 +1771,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         transhipmentTrip: true,
         transhipmentReason: true,
         transhipmentDateTime: true,
+        source: true,
+        destination: true,
         legBehavior: true,
         bookingJobs: true,
         routeSegment: { include: { operationEvents: { include: { podDocuments: true } } } }
@@ -2357,6 +2359,10 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
     const cnNum = this.currentGhuCnNumber() || this.executionItems?.at(0)?.controls?.cnNumber?.value;
     const jobs = (this.selectedTrip as any)?.bookingJobs || [];
+
+    if (this.selectedSegment()?.unloadCns?.length && (this.selectedSegment()?.location === this.selectedTrip?.destination)) {
+      return true;
+    }
 
     if (cnNum) {
       const cleanCn = String(cnNum).trim().toLowerCase();
