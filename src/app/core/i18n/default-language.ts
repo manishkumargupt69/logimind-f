@@ -92,7 +92,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "financialYear": "Financial Year",
         "company": "Company",
         "branch": "Branch",
-        "defaultUom": "Default UOM",
+        "uom": "UOM",
         "activeSessions": "Active Sessions",
         "manageSessions": "Manage your logged-in devices",
         "noActiveSessions": "No active sessions found."
