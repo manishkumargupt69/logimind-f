@@ -245,22 +245,22 @@
       <!-- Bottom Card: Search/Clear, Scanner toolbar & view toggle always shown, tables shown on search -->
       <div class="hub-tables-card">
 
-        <!-- Action bar with Search/Clear, HID Scanner controls, and View toggle -->
+        <!-- Action bar with Search field along with table, HID Scanner controls, and concise View toggle -->
         <div class="hub-layout-toggle-bar">
           <div class="hub-scan-controls">
-            <!-- Search & Clear Action Buttons -->
-            <p-button type="button" [label]="t('buttons.search', 'Search')" icon="pi pi-search" size="small" styleClass="p-button-primary shrink-0"
-              (onClick)="searchInventory()" [disabled]="isSearching || hubLoadingForm.get('branchId')?.invalid" [loading]="isSearching">
-            </p-button>
-            <p-button type="button" [label]="t('buttons.clear', 'Clear')" icon="pi pi-filter-slash" size="small" styleClass="p-button-secondary shrink-0"
-              (onClick)="clearInventory()">
-            </p-button>
-
-            <!-- Compact Search/Scan Input -->
-            <div class="modern-scan-input-group shrink-0">
-              <span class="scan-icon"><i class="pi pi-barcode"></i></span>
-              <input pInputText id="scanInput" formControlName="scanInput" [placeholder]="t('placeholder.filterScan', 'Filter / Scan')"
-                (keydown.enter)="onManualScanInput($event)" />
+            <!-- Search & Filter Input along with table -->
+            <div class="hub-table-search shrink-0">
+              <i class="pi pi-spin pi-spinner hub-search-icon text-blue-500" *ngIf="isSearching"></i>
+              <i class="pi pi-search hub-search-icon" *ngIf="!isSearching"></i>
+              <input pInputText id="scanInput" formControlName="scanInput"
+                [placeholder]="t('placeholder.searchOrScan', 'Search or scan barcode...')"
+                (keydown.enter)="onManualScanInput($event)"
+                class="hub-search-input" />
+              <button *ngIf="hubLoadingForm.get('scanInput')?.value" type="button"
+                class="hub-search-clear" (click)="clearSearch()"
+                [pTooltip]="t('tooltips.clearSearch', 'Clear search')" tooltipPosition="top">
+                <i class="pi pi-times"></i>
+              </button>
             </div>
 
             <!-- HID Scanner Controls -->
@@ -298,21 +298,24 @@
             </p-button>
           </div>
 
-          <!-- Layout toggle (Side by Side / List View) -->
-          <div class="hub-view-controls">
-            <span class="hub-layout-label">{{ t('label.view', 'View') }}</span>
-            <div class="flex gap-1">
-              <button pButton type="button" [pTooltip]="t('tooltips.sideBySide', 'Side by Side')" tooltipPosition="top"
-                icon="pi pi-th-large" class="p-button-sm"
-                [class.p-button-outlined]="layoutMode !== 'side'"
-                (click)="layoutMode = 'side'">
-              </button>
-              <button pButton type="button" [pTooltip]="t('tooltips.listView', 'List View')" tooltipPosition="top"
-                icon="pi pi-list" class="p-button-sm"
-                [class.p-button-outlined]="layoutMode !== 'list'"
-                (click)="layoutMode = 'list'">
-              </button>
-            </div>
+          <!-- Concise View Toggle (Grid / List) without view text -->
+          <div class="view-toggle-segment" role="group">
+            <button type="button"
+              class="view-toggle-btn"
+              [class.active]="layoutMode === 'side'"
+              (click)="layoutMode = 'side'"
+              [pTooltip]="t('tooltips.gridView', 'Grid View')"
+              tooltipPosition="top">
+              <i class="pi pi-th-large"></i>
+            </button>
+            <button type="button"
+              class="view-toggle-btn"
+              [class.active]="layoutMode === 'list'"
+              (click)="layoutMode = 'list'"
+              [pTooltip]="t('tooltips.listView', 'List View')"
+              tooltipPosition="top">
+              <i class="pi pi-list"></i>
+            </button>
           </div>
         </div>
 
@@ -438,10 +441,10 @@
 
         </div>
 
-        <!-- Placeholder before search is clicked -->
+        <!-- Placeholder before branch is selected -->
         <div *ngIf="!hasSearched" class="hub-tables-placeholder">
           <i class="pi pi-search"></i>
-          <span>{{ t('info.searchToViewConsignments', 'Select criteria and click Search to view consignments') }}</span>
+          <span>{{ t('info.selectLocationToViewConsignments', 'Select Location (Branch) to view consignments') }}</span>
         </div>
 
         <!-- Shared Cell Templates for Sortable Filter Tables -->

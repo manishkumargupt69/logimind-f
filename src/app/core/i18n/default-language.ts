@@ -962,6 +962,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     "placeholder": {
         "scanOrSearchInEligibleList": "Scan or search in eligible list...",
         "filterScan": "Filter / Scan",
+        "searchOrScan": "Search or scan barcode...",
         "searchSelectCn": "Search and select Consignment(s) (CN / GC)...",
         "searchItems": "Search items by name, code, group...",
         "filterTasks": "Filter / Search tasks...",
@@ -4456,6 +4457,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "uomNotSavedServerDefaultApplied": "Not saved to server, but default units applied locally.",
         "failedToSaveUomOnServer": "Failed to save to server",
         "searchToViewConsignments": "Select criteria and click Search to view consignments",
+        "selectLocationToViewConsignments": "Select Location (Branch) to view consignments",
         "mechanicJobsReassignSubtitle": "Reassign pending job sheet tasks from one mechanic to another",
         "tasksTransferredSuccess": "Tasks transferred successfully to new mechanic",
         "noTasksFoundForMechanic": "No active tasks found for the selected mechanic",

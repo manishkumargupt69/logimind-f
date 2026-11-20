@@ -375,6 +375,12 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.initForm();
     this.loadBranches();
 
+    // Auto-fetch inventory if initial branch is present
+    const initialBranchId = this.hubLoadingForm.get('branchId')?.value;
+    if (initialBranchId) {
+      this.searchInventory(true);
+    }
+
     this.scannerSubscription = this.scannerService.getScanObservable().subscribe(serial => {
       this.handleScan(serial);
     });
@@ -663,7 +669,6 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       { emitEvent: false }
     );
 
-    this.hasSearched = false;
     this.eligibleConsignments = [];
     this.filteredEligibleConsignments = [];
     this.selectedConsignments = [];
@@ -671,7 +676,13 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.selectedScannedConsignments = [];
     this.selectedScannedConsignment = null;
     this.lastScannedGhu.set('');
-    this.cdr.markForCheck();
+
+    if (branchId) {
+      this.searchInventory(true);
+    } else {
+      this.hasSearched = false;
+      this.cdr.markForCheck();
+    }
   }
 
   private loadInitialBranch(branchId: string): void {
@@ -719,10 +730,12 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     }
   }
 
-  searchInventory(): void {
+  searchInventory(silent = false): void {
     const branchId = this.hubLoadingForm.get('branchId')?.value;
     if (!branchId) {
-      this.utilityService.showWarn(this.t('errorMessages.selectLocationFirst', 'Please select a Location (Branch) first.'));
+      if (!silent) {
+        this.utilityService.showWarn(this.t('errorMessages.selectLocationFirst', 'Please select a Location (Branch) first.'));
+      }
       return;
     }
 
@@ -818,6 +831,12 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.selectedScannedConsignment = null;
     this.lastScannedGhu.set('');
     this.hubLoadingForm.patchValue({ scanInput: '' }, { emitEvent: false });
+    this.cdr.markForCheck();
+  }
+
+  clearSearch(): void {
+    this.hubLoadingForm.patchValue({ scanInput: '' });
+    this.applyEligibleFilter('');
     this.cdr.markForCheck();
   }
 
