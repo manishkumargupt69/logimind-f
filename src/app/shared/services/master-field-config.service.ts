@@ -2957,15 +2957,11 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'itemWorkGroup/search-itemWorkGroup',
-                  searchPayloadKey: 'itemWorkGroup.codeValue',
                   payload: {
                     sortOrder: 'asc',
                     select: {
                       id: true,
                       itemWorkGroupName: true
-                      // itemWorkGroup: {
-                      //   select: { id: true, codeValue: true }
-                      // }
                     }
                   },
                   // responseTransform: (res: any) => {
@@ -9484,26 +9480,6 @@ export class MasterFieldConfigService {
                 options: {
                   type: 'dynamic',
                   endpoint: 'event/search-event',
-                  payload: {
-                    sortBy: 'nameCode',
-                    sortOrder: 'asc'
-                  },
-                  optionLabel: 'nameCode',
-                  optionValue: 'id'
-                }
-              },
-              {
-                name: 'subEventId',
-                label: 'label.subEvent',
-                colClass: 'col-span-3',
-                config: { type: 'select', editable: true },
-                placeholder: 'Select Sub Event',
-                validations: { required: true },
-                errorMessages: { required: 'Sub Event is required' },
-                options: {
-                  type: 'dependent',
-                  parentField: 'eventId',
-                  endpoint: 'subEvent/search-subEvent',
                   payload: {
                     sortBy: 'nameCode',
                     sortOrder: 'asc'
