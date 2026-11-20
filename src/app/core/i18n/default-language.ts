@@ -346,6 +346,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "confirmResubmitMultiple": "Are you sure you want to resubmit the {count} selected records directly with their existing payloads?",
         "activateEmployee": "Activate Employee",
         "deactivateEmployee": "Deactivate Employee",
+        "confirmActivateVendor": "Are you sure you want to activate {vendor}?",
+        "confirmDeactivateVendor": "Are you sure you want to deactivate {vendor}?",
         "verifyTool": "Verify Tool",
         "warning": "Warning",
         'detachVehicle': 'Detach Vehicle',
@@ -4263,7 +4265,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "failedToLoadInventorySummary": "Failed to load inventory stock summary.",
         "failedToAddVendor": "Failed to add vendor",
         "failedToUpdateVendor": "Failed to update vendor",
-        "failedToSubmitVendor": "Failed to submit vendor"
+        "failedToSubmitVendor": "Failed to submit vendor",
+        "failedToUpdateVendorStatus": "Failed to update vendor status.",
+        "vendorStatusToggleRequiresApproval": "Only approved vendors can be activated or deactivated."
     },
     "common": {
         "currentPageReportTemplate": "Showing {first} to {last} of {totalRecords} entries",
@@ -4452,6 +4456,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "source": "Source"
     },
     "info": {
+        "vendorStatusUpdatedSuccessfully": "Vendor status updated successfully.",
         "uomSavedSuccessfully": "Default measurement units updated successfully.",
         "uomResetSuccessfully": "Default measurement units reset to factory defaults.",
         "uomNotSavedServerDefaultApplied": "Not saved to server, but default units applied locally.",
