@@ -1,13 +1,15 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import { Injectable } from '@angular/core';
 import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest, HttpErrorResponse, HttpResponse } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
-import { catchError, finalize, tap } from 'rxjs/operators';
+import { Observable, Subject, throwError } from 'rxjs';
+import { catchError, finalize, takeUntil, tap } from 'rxjs/operators';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { AuthService } from '@/pages/auth/auth.service';
 import { AuthSyncService } from '@/core/auth/auth-sync.service';
 import { LoaderService } from './app/shared/loader/loader.service';
 import { SessionContextService } from '@/core/session/session-context.service';
+import { Router } from '@angular/router';
+import { ListStateService } from '@/shared/services/list-state.service';
 
 /** Custom header names used to control interceptor behaviour per-request. */
 export const INTERCEPTOR_HEADERS = Object.freeze({
@@ -36,13 +38,17 @@ const HTTP_STATUS = Object.freeze({
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
+  private readonly inFlightListRequests = new Map<string, Subject<void>>();
+
   constructor(
     private utilityService: UtilityService,
     private auth: AuthService,
     private authSync: AuthSyncService,
     private loader: LoaderService,
     private translationService: TranslationService,
-    private sessionCtx: SessionContextService
+    private sessionCtx: SessionContextService,
+    private router: Router,
+    private listStateService: ListStateService
   ) { }
 
   t(key: string, fallback?: string): string {
@@ -171,8 +177,74 @@ export class AuthInterceptor implements HttpInterceptor {
       setHeaders: headers
     });
 
+    let finalRequest = clonedRequest;
+    let cancelSignal$: Observable<void> | null = null;
+    let endpointKey: string | null = null;
+    let currentCancel$: Subject<void> | null = null;
+    const cleanUrl = req.url.split('?')[0];
+
+    // Global handling for list view pages:
+    if (req.method === 'POST' && req.body && typeof req.body === 'object' && !Array.isArray(req.body)) {
+      const isListRequest = ('page' in req.body || 'limit' in req.body || 'filters' in req.body) && !req.body?.filters?.id;
+      if (isListRequest) {
+        const cleanRoute = (this.router.url || '').split('?')[0].split('#')[0].trim();
+        const savedState = this.listStateService.getStateForRoute(cleanRoute);
+        if (savedState?.hasActiveFilters && !savedState.initialApplied) {
+          savedState.initialApplied = true;
+          const mergedBody: any = { ...req.body };
+          if (savedState.parsedFilters && Object.keys(savedState.parsedFilters).length > 0) {
+            mergedBody.filters = {
+              ...(mergedBody.filters || {}),
+              ...savedState.parsedFilters
+            };
+          }
+          if (savedState.searchString && (!mergedBody.search || !mergedBody.search?.name)) {
+            mergedBody.search = { name: savedState.searchString };
+          }
+          if (savedState.page && (!mergedBody.page || mergedBody.page === 1)) {
+            mergedBody.page = savedState.page;
+          }
+          finalRequest = finalRequest.clone({ body: mergedBody });
+        }
+
+        endpointKey = `POST:${cleanUrl}`;
+        const prev$ = this.inFlightListRequests.get(endpointKey);
+        if (prev$) {
+          prev$.next();
+          prev$.complete();
+        }
+        currentCancel$ = new Subject<void>();
+        this.inFlightListRequests.set(endpointKey, currentCancel$);
+        cancelSignal$ = currentCancel$.asObservable();
+      }
+    } else if (req.method === 'GET' && (req.params.has('page') || req.params.has('limit'))) {
+      const cleanRoute = (this.router.url || '').split('?')[0].split('#')[0].trim();
+      const savedState = this.listStateService.getStateForRoute(cleanRoute);
+      if (savedState?.hasActiveFilters && !savedState.initialApplied) {
+        savedState.initialApplied = true;
+        let params = req.params;
+        if (savedState.searchString && !params.has('search')) {
+          params = params.set('search', savedState.searchString);
+        }
+        if (savedState.page && params.get('page') === '1') {
+          params = params.set('page', savedState.page.toString());
+        }
+        finalRequest = finalRequest.clone({ params });
+      }
+
+      endpointKey = `GET:${cleanUrl}`;
+      const prev$ = this.inFlightListRequests.get(endpointKey);
+      if (prev$) {
+        prev$.next();
+        prev$.complete();
+      }
+      currentCancel$ = new Subject<void>();
+      this.inFlightListRequests.set(endpointKey, currentCancel$);
+      cancelSignal$ = currentCancel$.asObservable();
+    }
+
     if (!suppressLoader) this.loader?.show();
-    return next.handle(clonedRequest).pipe(
+    const handle$ = next.handle(finalRequest).pipe(
       tap((event) => {
         if (event instanceof HttpResponse) {
           this.handleSuccessResponse(req, event);
@@ -193,8 +265,13 @@ export class AuthInterceptor implements HttpInterceptor {
       }),
       finalize(() => {
         if (!suppressLoader) this.loader?.hide();
+        if (endpointKey && currentCancel$ && this.inFlightListRequests.get(endpointKey) === currentCancel$) {
+          this.inFlightListRequests.delete(endpointKey);
+        }
       })
     );
+
+    return cancelSignal$ ? handle$.pipe(takeUntil(cancelSignal$)) : handle$;
   }
 }
 

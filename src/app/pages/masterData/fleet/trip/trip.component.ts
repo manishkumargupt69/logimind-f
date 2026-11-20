@@ -438,6 +438,12 @@ export class TripComponent implements OnInit, OnDestroy {
             page: saved.page || 1
           };
         }
+        if (saved?.parsedFilters) {
+          this.lastPayload = {
+            ...this.lastPayload,
+            filters: { ...(this.lastPayload.filters || {}), ...saved.parsedFilters }
+          };
+        }
         if (saved?.selectedRow) {
           this.targetTripId = saved.selectedRow.id || '';
         }
