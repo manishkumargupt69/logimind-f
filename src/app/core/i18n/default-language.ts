@@ -4268,7 +4268,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "failedToUpdateVendor": "Failed to update vendor",
         "failedToSubmitVendor": "Failed to submit vendor",
         "failedToUpdateVendorStatus": "Failed to update vendor status.",
-        "vendorStatusToggleRequiresApproval": "Only approved vendors can be activated or deactivated."
+        "vendorStatusToggleRequiresApproval": "Only approved vendors can be activated or deactivated.",
+        "cannotRemoveVendorBidsReceived": "Cannot remove vendor: Bids have already been received."
     },
     "common": {
         "currentPageReportTemplate": "Showing {first} to {last} of {totalRecords} entries",
@@ -4531,6 +4532,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "availableVendors": "Available Vendors",
         "handlerSuppliers": "Handler Suppliers",
         "equipmentSuppliers": "Equipment Suppliers",
+        "addVendorsToBranchConfig": "Add vendors to your branch configuration",
         "addUpToHandlers": "Add up to handler(s) for this row",
         "addUpToDetails": "Add up to detail(s) for this row",
         "permissionDeniedBadge": "Permission Check",
