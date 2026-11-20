@@ -12,7 +12,7 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { SelectModule } from 'primeng/select';
 import { AuthService } from '@/pages/auth/auth.service';
-import { ERP_FONT_OPTIONS, FontOption, normalizeFontFamily } from '@/layout/config/font-options';
+import { ERP_FONT_OPTIONS, FontOption, normalizeFontFamily, ensureFontLoaded } from '@/layout/config/font-options';
 import { UserService } from '@/pages/masterData/admin/user/user.service';
 import { SessionContextService, CtxThemePayload } from '@/core/session/session-context.service';
 import { Subscription } from 'rxjs';
@@ -608,6 +608,7 @@ export class AppConfigurator implements OnInit, OnDestroy {
     });
 
     applyFontFamily(fontFamily: string) {
+        ensureFontLoaded(fontFamily);
         document.documentElement.style.setProperty('--primary-font', fontFamily);
     }
 
