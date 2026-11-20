@@ -1771,6 +1771,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         transhipmentTrip: true,
         transhipmentReason: true,
         transhipmentDateTime: true,
+        source: true,
+        destination: true,
         legBehavior: true,
         bookingJobs: true,
         routeSegment: { include: { operationEvents: { include: { podDocuments: true } } } }
