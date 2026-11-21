@@ -481,27 +481,33 @@ export class TripComponent implements OnInit, OnDestroy {
         }
       }
 
-      const navInfo = this.pendingNavInfo || window.history.state?.['info'] || {};
-      this.checkAndTriggerResourceAllocation(params, navInfo);
+      this.checkAndTriggerResourceAllocation();
     });
     this.setToolbarPermissions();
 
-    const navInfo = this.pendingNavInfo || window.history.state?.['info'] || {};
-    const qp = this.route.snapshot.queryParams;
-    this.checkAndTriggerResourceAllocation(qp, navInfo);
+    if (this.route.snapshot.queryParams['openResourceAllocation']) {
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { openResourceAllocation: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      });
+    }
+
+    this.checkAndTriggerResourceAllocation();
 
     this.getData(this.lastPayload);
   }
 
-  private checkAndTriggerResourceAllocation(params: any = {}, navInfo: any = {}): void {
-    const shouldOpenAllocation = navInfo?.openResourceAllocation === true || params?.['openResourceAllocation'] === 'true' || this.route.snapshot.queryParams['openResourceAllocation'] === 'true';
-    if (!shouldOpenAllocation || this.openResourceAllocationDialog) {
+  private checkAndTriggerResourceAllocation(): void {
+    const redirectTarget = this.tripService.consumeAutoAllocateTrip();
+    if (!redirectTarget || this.openResourceAllocationDialog) {
       return;
     }
 
     this.openResourceAllocationPending = true;
-    const targetAllocationId = (navInfo?.tripId || params?.['tripId'] || params?.['id'] || this.targetTripId || '').toString().trim();
-    const targetAllocationTripNo = (navInfo?.tripNumber || params?.['tripNumber'] || params?.['search'] || this.targetTripNumber || '').toString().trim();
+    const targetAllocationId = (redirectTarget.tripId || this.targetTripId || '').toString().trim();
+    const targetAllocationTripNo = (redirectTarget.tripNumber || this.targetTripNumber || '').toString().trim();
 
     const allocationFilter: any = targetAllocationId
       ? { id: targetAllocationId }
@@ -3354,6 +3360,8 @@ export class TripComponent implements OnInit, OnDestroy {
     this.openResourceAllocationPending = false;
     this.selectedTrip = null;
     this.readOnly = false;
+    this.tripService.setAutoAllocateTrip(null);
+    sessionStorage.removeItem('oneTimeOpenResourceAllocation');
     if (this.route.snapshot.queryParams['openResourceAllocation']) {
       this.router.navigate([], {
         relativeTo: this.route,

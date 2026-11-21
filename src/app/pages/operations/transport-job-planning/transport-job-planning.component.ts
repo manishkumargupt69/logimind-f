@@ -43,6 +43,7 @@ import {
 } from '../../../apiEndPoint';
 import { Router } from '@angular/router';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
+import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
 
 interface bookingJob {
   packageType: string;
@@ -228,6 +229,7 @@ export class TransportJobPlanningComponent implements OnInit {
   private olaMapsService = inject(OlaMapsService);
   private confirmationService = inject(ConfirmationService);
   private listStateService = inject(ListStateService);
+  private tripService = inject(TripService);
   @Input() isDialog: boolean = false;
   @Input() initialJobs: any[] = [];
   @Input() initialFilters: any = null;
@@ -4064,17 +4066,21 @@ export class TransportJobPlanningComponent implements OnInit {
       });
     }
 
+    if (openResourceAllocation) {
+      this.tripService.setAutoAllocateTrip({ tripNumber: tripNo, tripId: tripId });
+    } else {
+      this.tripService.setAutoAllocateTrip(null);
+    }
+
     this.route.navigate(['/masterData/fleet/trip'], {
       queryParams: {
         ...(tripNo ? { tripNumber: tripNo, search: tripNo } : {}),
-        ...(tripId ? { tripId } : {}),
-        ...(openResourceAllocation ? { openResourceAllocation: 'true' } : {})
+        ...(tripId ? { tripId } : {})
       },
       state: {
         info: {
           tripId: tripId,
           tripNumber: tripNo,
-          openResourceAllocation: openResourceAllocation,
           returnUrl: this.route.url
         }
       }

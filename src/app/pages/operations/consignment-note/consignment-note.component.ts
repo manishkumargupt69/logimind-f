@@ -31,6 +31,7 @@ import { OperationsService } from '../operations.service';
 import { TransportJobPlanningComponent } from '../transport-job-planning/transport-job-planning.component';
 import { QuickFilterComponent, QuickFilterOption } from '@/shared/components/quick-filter/quick-filter.component';
 import { ListStateService } from '@/shared/services/list-state.service';
+import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
 @Component({
   selector: 'app-consignment-note',
   templateUrl: './consignment-note.component.html',
@@ -76,6 +77,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   statusFilterOptions: QuickFilterOption[] = [{ label: 'All', value: null }];
   private readonly FILTER_STATE_KEY = 'CONSIGNMENT_NOTE::filter-state';
   private listStateService = inject(ListStateService);
+  private tripService = inject(TripService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -1160,17 +1162,21 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       });
     }
 
+    if (openResourceAllocation) {
+      this.tripService.setAutoAllocateTrip({ tripNumber, tripId });
+    } else {
+      this.tripService.setAutoAllocateTrip(null);
+    }
+
     this.router.navigate(['/masterData/fleet/trip'], {
       queryParams: {
         ...(tripNumber ? { tripNumber, search: tripNumber } : {}),
-        ...(tripId ? { tripId } : {}),
-        ...(openResourceAllocation ? { openResourceAllocation: 'true' } : {})
+        ...(tripId ? { tripId } : {})
       },
       state: {
         info: {
           tripId: tripId,
           tripNumber: tripNumber,
-          openResourceAllocation: openResourceAllocation,
           returnUrl: this.router.url
         }
       }
