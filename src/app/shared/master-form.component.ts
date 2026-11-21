@@ -14,11 +14,12 @@ import { MasterDetailConfigService } from './services/master-detail-config.servi
 export const NEW_DYNAMIC_MASTERS: string[] = ['country', 'language', 'systemLevel', 'payment-terms', 'codeType',
   'HSN Code', 'role', 'financialYear', 'state', 'city', 'defaultComponent', 'department',
   'vehicleDailyKilometer', 'stock-status', 'inventory-status', 'prefix', 'instruction',
-  'quickCode', 'item', 'stationary', 'ai-document-type', 'item', 'vehicle-type',
+  'quickCode', 'item', 'stationary', 'ai-document-type', 'vehicle-type',
   'account-head', 'account-group', 'account-sub-group', 'store', 'oda', 'fleetTraffic',
   'dailyFuelRate', 'tripAdvanceBudgetMatrix', 'application', 'problem-type', 'ledgerConfig',
   'customerGroup', 'happay-master', 'slaMaster', 'carrier', 'autoMailConfig', 'material',
-  'roleBasedDataSecurity'
+  'roleBasedDataSecurity', 'activityMaster', 'postalCode', 'ghu', 'tyre', 'vehicle-event',
+  'item-work-group'
 ];
 
 @Component({

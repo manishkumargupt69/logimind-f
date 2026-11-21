@@ -27,15 +27,20 @@ export interface FieldConfig {
 
 export interface DynamicField {
   name: string;
+  type?: string;
   label?: string;
   colClass?: string;
   placeholder?: string;
   defaultValue?: any;
   config?: FieldConfig;
+  linkKey?: string;
+  linkedTo?: string;
+  linkedField?: string;
   transformType?: 'firstLetterUpper' | 'allUppercase' | 'firstLetterUpperEachWord' | 'none';
   specialCase?: any;
   options?: any;
   hidden?: boolean;
+  hide?: boolean;
   disabled?: boolean;
   readonly?: boolean;
   required?: boolean | string;

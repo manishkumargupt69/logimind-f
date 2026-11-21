@@ -92,7 +92,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "financialYear": "Financial Year",
         "company": "Company",
         "branch": "Branch",
-        "defaultUom": "Default UOM",
+        "uom": "UOM",
         "activeSessions": "Active Sessions",
         "manageSessions": "Manage your logged-in devices",
         "noActiveSessions": "No active sessions found."
@@ -346,6 +346,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "confirmResubmitMultiple": "Are you sure you want to resubmit the {count} selected records directly with their existing payloads?",
         "activateEmployee": "Activate Employee",
         "deactivateEmployee": "Deactivate Employee",
+        "confirmActivateVendor": "Are you sure you want to activate {vendor}?",
+        "confirmDeactivateVendor": "Are you sure you want to deactivate {vendor}?",
         "verifyTool": "Verify Tool",
         "warning": "Warning",
         'detachVehicle': 'Detach Vehicle',
@@ -962,6 +964,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     "placeholder": {
         "scanOrSearchInEligibleList": "Scan or search in eligible list...",
         "filterScan": "Filter / Scan",
+        "searchOrScan": "Search or scan barcode...",
         "searchSelectCn": "Search and select Consignment(s) (CN / GC)...",
         "searchItems": "Search items by name, code, group...",
         "filterTasks": "Filter / Search tasks...",
@@ -4263,9 +4266,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "failedToLoadInventorySummary": "Failed to load inventory stock summary.",
         "failedToAddVendor": "Failed to add vendor",
         "failedToUpdateVendor": "Failed to update vendor",
-        "failedToSubmitVendor": "Failed to submit vendor"
+        "failedToSubmitVendor": "Failed to submit vendor",
+        "failedToUpdateVendorStatus": "Failed to update vendor status.",
+        "vendorStatusToggleRequiresApproval": "Only approved vendors can be activated or deactivated.",
+        "cannotRemoveVendorBidsReceived": "Cannot remove vendor: Bids have already been received."
     },
     "common": {
+        "currentPageReportTemplate": "Showing {first} to {last} of {totalRecords} entries",
         "noRecordsFound": "No records found.",
         "noShortItems": "No short items found.",
         "fetchingTripTelemetry": "Fetching live trip telemetry & milestones...",
@@ -4451,11 +4458,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "source": "Source"
     },
     "info": {
+        "vendorStatusUpdatedSuccessfully": "Vendor status updated successfully.",
         "uomSavedSuccessfully": "Default measurement units updated successfully.",
         "uomResetSuccessfully": "Default measurement units reset to factory defaults.",
         "uomNotSavedServerDefaultApplied": "Not saved to server, but default units applied locally.",
         "failedToSaveUomOnServer": "Failed to save to server",
         "searchToViewConsignments": "Select criteria and click Search to view consignments",
+        "selectLocationToViewConsignments": "Select Location (Branch) to view consignments",
         "mechanicJobsReassignSubtitle": "Reassign pending job sheet tasks from one mechanic to another",
         "tasksTransferredSuccess": "Tasks transferred successfully to new mechanic",
         "noTasksFoundForMechanic": "No active tasks found for the selected mechanic",
@@ -4523,6 +4532,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "availableVendors": "Available Vendors",
         "handlerSuppliers": "Handler Suppliers",
         "equipmentSuppliers": "Equipment Suppliers",
+        "addVendorsToBranchConfig": "Add vendors to your branch configuration",
         "addUpToHandlers": "Add up to handler(s) for this row",
         "addUpToDetails": "Add up to detail(s) for this row",
         "permissionDeniedBadge": "Permission Check",
