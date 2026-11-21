@@ -5223,6 +5223,48 @@ export class MasterFieldConfigService {
                 }
               }
             ]
+          },
+          {
+            group: 'label.documents',
+            fields:[
+               {
+                name: 'documents',
+                label: 'label.documents',
+                colClass: 'col-span-12',
+                config: {
+                  type: 'file-upload',
+                  editable: true,
+                  multipleFiles: true,
+                  allowedFileTypes: ['.pdf', '.jpg', '.png'],
+                  groupByDocumentType: true,
+                  showDownload: true,
+                  showDelete: true,
+                  viewMode: 'both',
+                  documentTypeOptionsConfig: {
+                    apiUrl: environment.baseUrls.api + 'documentType/search-documentType',
+                    payload: { filters: { documentType: { codeValue: { equals: "Customer" } } }, sortBy: 'createdAt', sortOrder: 'asc', select: { id: true, category: true } },
+                    labelField: 'codeValue',
+                    valueField: 'id',
+                    get mapFn() {
+                      const g = globalThis as any;
+                      if (!g.__mapPatched) {
+                        const origMap = Array.prototype.map;
+                        Array.prototype.map = function (cb, thisArg) {
+                          Array.prototype.map = origMap;
+                          g.__mapPatched = false;
+                          if (this && this.length > 0 && Array.isArray(this[0].category)) {
+                            return this[0].category.map((c: string) => ({ label: c, value: c }));
+                          }
+                          return origMap.call(this, cb, thisArg);
+                        };
+                        g.__mapPatched = true;
+                      }
+                      return (item: any) => item;
+                    }
+                  },
+                }
+              }
+            ]
           }
         ];
       }
@@ -10234,7 +10276,7 @@ export class MasterFieldConfigService {
               {
                 name: 'documents',
                 label: 'label.documents',
-                colClass: 'col-span-22',
+                colClass: 'col-span-12',
                 config: {
                   type: 'file-upload',
                   editable: true,
