@@ -5242,7 +5242,7 @@ export class MasterFieldConfigService {
                   viewMode: 'both',
                   documentTypeOptionsConfig: {
                     apiUrl: environment.baseUrls.api + 'documentType/search-documentType',
-                    payload: { filters: { documentType: { codeValue: { equals: "DriverCounselling" } } }, sortBy: 'createdAt', sortOrder: 'asc', select: { id: true, category: true } },
+                    payload: { filters: { documentType: { codeValue: { equals: "Customer" } } }, sortBy: 'createdAt', sortOrder: 'asc', select: { id: true, category: true } },
                     labelField: 'codeValue',
                     valueField: 'id',
                     get mapFn() {
