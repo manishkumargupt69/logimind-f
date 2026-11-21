@@ -1551,3 +1551,7 @@ export const MECHANIC_JOBS_REASSIGN_TRANSFER = {
 export const POD_UPLOAD_ENDPOINTS = {
     GET_ALL: 'document/search-document'
 }
+
+export const FILE_UPLOAD_ENDPOINTS = {
+    APK_SIGNED_URL: 'fileUpload/apk-signed-url'
+};
