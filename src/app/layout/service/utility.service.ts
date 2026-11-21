@@ -16,7 +16,7 @@ export class UtilityService {
   };
 
   private apkFiles: Record<string, string> = {
-    logimind: '1fTccsRfH7jIBRpWIOsr3kgVe_pZNXzsZ',
+    jivonex: '1fTccsRfH7jIBRpWIOsr3kgVe_pZNXzsZ',
     staging: '17XqvRS6r53X9MmOj-s0MsVSFTA9SyFFL',
     production: '1ffj0lTUvUQp05PW5L7GTCsElS_rqwC24'
   };
