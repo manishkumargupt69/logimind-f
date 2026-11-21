@@ -3,6 +3,7 @@ import { HttpClient, HttpEventType, HttpRequest, HttpEvent } from '@angular/comm
 import { Observable, BehaviorSubject } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { environment } from '../../../../environment/environment';
+import { FILE_UPLOAD_ENDPOINTS } from '@/apiEndPoint';
 
 export interface UploadProgress {
   loaded: number;
@@ -129,6 +130,21 @@ export class FileUploadService {
     return this.http.get<any>(url).pipe(
       map(res => ({
         signedUrl: res?.data?.signedUrl || res?.signedUrl || ''
+      }))
+    );
+  }
+
+  /**
+   * Get APK signed URL
+   * @param path Storage path of the APK (e.g. 'APK/Jivonex.Apk')
+   * @param expiryMinutes Expiry duration in minutes (defaults to 120)
+   * @returns Observable with signed URL
+   */
+  getApkSignedUrl(path: string, expiryMinutes: number = 120): Observable<{ signedUrl: string }> {
+    const url = `${this.baseUrl}/${FILE_UPLOAD_ENDPOINTS.APK_SIGNED_URL}?path=${encodeURIComponent(path)}&expiryMinutes=${expiryMinutes}`.replace(/([^:])\/\//g, '$1/');
+    return this.http.get<any>(url).pipe(
+      map(res => ({
+        signedUrl: res?.data?.signedUrl || res?.signedUrl || res?.data?.url || res?.url || (typeof res?.data === 'string' ? res.data : '') || ''
       }))
     );
   }
