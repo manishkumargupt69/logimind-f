@@ -45,7 +45,8 @@ import {
   POSTALCODE_ENDPOINTS,
   GHU_ENDPOINTS,
   TYRE_MASTER_ENDPOINTS,
-  ITEM_WORK_GROUP
+  ITEM_WORK_GROUP,
+  CUSTOMER_ENDPOINTS
 } from '@/apiEndPoint';
 
 export interface MasterDetailConfig {
@@ -818,6 +819,37 @@ export class MasterDetailConfigService {
           wheelPosition: { select: { codeValue: true } },
           inventoryStatus: { select: { nameCode: true } }
         }
+      }
+    },
+    'customer':{
+      endpoint: CUSTOMER_ENDPOINTS.GET_DETAIL,
+      payload:{
+  include: {
+        postalCode: { select: { code: true } },
+        state: { select: { nameCode: true } },
+        city: { select: { name: true } },
+        accountManager: { select: { nameCode: true } },
+        salesPerson: { select: { nameCode: true } },
+        LOB: { select: { codeValue: true } },
+        customerGroup: { select: { customerGroup: true, code:true } },
+        companyType: { select: { codeValue: true } },
+        category: { select: { codeValue: true } },
+        country: { select: { nameCode: true } },
+        documents: true,
+        contacts: true,
+        gstDetail: {
+          include: { state: { select: { nameCode: true } } }
+        },
+        customerAddress: {
+          include: {
+            state: { select: { nameCode: true, id: true } },
+            addressType: { select: { codeValue: true, id: true } },
+            country: { select: { nameCode: true, id: true } },
+            city: { select: { name: true, id: true } },
+            postalCode: { select: { code: true, id: true } }
+          }
+        }
+      }
       }
     }
   };

@@ -43,7 +43,8 @@ import {
   ROLE_ENDPOINTS,
   LOCATION_ENDPOINTS,
   ACCOUNT_MASTER_ENDPOINTS,
-  PAYMENT_TERMS_ENDPOINTS
+  PAYMENT_TERMS_ENDPOINTS,
+  DOCUMENT_TYPE_ENDPOINTS
 } from '@/apiEndPoint';
 
 export interface VendorBankDetail {
@@ -137,11 +138,21 @@ export class VendorFormComponent implements OnInit, OnDestroy {
   };
 
   readonly documentTypeOptionsConfig = {
-    apiUrl: environment.baseUrls.api + QUICK_CODE_ENDPOINTS.GET_ALL,
+    apiUrl: environment.baseUrls.api + DOCUMENT_TYPE_ENDPOINTS.GET_ALL,
     payload: {
-      filters: { codeType: 'DocumentType' },
-      sortBy: 'codeValue',
-      sortOrder: 'asc'
+      "filters": {
+        "documentType": {
+          "codeValue": {
+            "equals": "Vendor"
+          }
+        }
+      },
+      "sortBy": "createdAt",
+      "sortOrder": "asc",
+      "select": {
+        "id": true,
+        "category": true
+      }
     },
     labelField: 'codeValue',
     valueField: 'id'
@@ -849,7 +860,7 @@ export class VendorFormComponent implements OnInit, OnDestroy {
           this.cdr.markForCheck();
         }
       },
-      error: () => {}
+      error: () => { }
     });
   }
 
