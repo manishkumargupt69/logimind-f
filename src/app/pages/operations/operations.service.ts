@@ -1,4 +1,4 @@
-import { CFR_EVENT_ENDPOINTS, VEHICLE_TOOLS, TRIP_ENDPOINTS } from '@/apiEndPoint';
+import { CFR_EVENT_ENDPOINTS, VEHICLE_TOOLS, TRIP_ENDPOINTS, POD_UPLOAD_ENDPOINTS } from '@/apiEndPoint';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -24,5 +24,9 @@ export class OperationsService {
 
     addCnsToTrip(payload: { tripId: string; cnIds: string[] }): Observable<any> {
         return this.apiClient.post(TRIP_ENDPOINTS.ADD_CNS_TO_TRIP, payload);
+    }
+
+    getPod(payload: any): Observable<any> {
+        return this.apiClient.post(POD_UPLOAD_ENDPOINTS.GET_ALL, payload);
     }
 }
