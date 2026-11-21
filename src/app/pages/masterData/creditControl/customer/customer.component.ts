@@ -87,6 +87,7 @@ export class CustomerComponent implements OnInit, OnDestroy {
         companyType: { select: { codeValue: true } },
         category: { select: { codeValue: true } },
         country: { select: { nameCode: true } },
+        documents: true,
         contacts: true,
         gstDetail: {
           include: { state: { select: { nameCode: true } } }
