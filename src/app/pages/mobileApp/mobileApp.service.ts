@@ -104,6 +104,8 @@ export class MobileAppService {
         anchor.rel = 'noopener noreferrer';
         document.body.appendChild(anchor);
         anchor.click();
-        document.body.removeChild(anchor);
+        setTimeout(() => {
+            anchor.remove();
+        }, 100);
     }
 }

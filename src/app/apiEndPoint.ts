@@ -1552,7 +1552,3 @@ export const MECHANIC_JOBS_REASSIGN_TRANSFER = {
 export const FILE_UPLOAD_ENDPOINTS = {
     APK_SIGNED_URL: 'fileUpload/apk-signed-url'
 };
-
-export const APK_ENDPOINTS = {
-    SIGNED_URL: 'fileUpload/apk-signed-url'
-};
