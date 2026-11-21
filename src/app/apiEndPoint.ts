@@ -1548,3 +1548,7 @@ export const MECHANIC_JOBS_REASSIGN_TRANSFER = {
     GET_ALL_MECHANIC_TASKS: 'jobSheetWorkItems/mechanic-tasks',
     TRANSFER_MECHANIC_TASKS: 'jobSheetWorkItems/bulk-reassign-mechanic'
 };
+
+export const FILE_UPLOAD_ENDPOINTS = {
+    APK_SIGNED_URL: 'fileUpload/apk-signed-url'
+};
