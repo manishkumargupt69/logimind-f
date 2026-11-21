@@ -779,6 +779,27 @@
         </ng-template>
       </p-table>
     </div>
+
+    <!-- SECTION 6: DOCUMENT UPLOAD -->
+    <div class="form-card">
+      <div class="card-header">
+        <div class="card-header-title">
+          <i class="pi pi-paperclip text-blue-600"></i>
+          <span>{{ t('label.documents', 'Documents') }}</span>
+        </div>
+      </div>
+      <app-file-upload
+        [config]="fileUploadConfig"
+        [documentTypeOptionsConfig]="documentTypeOptionsConfig"
+        [isDocumentNumberRequired]="true"
+        [isReadOnly]="isViewMode"
+        [existingFiles]="displayDocumentArray"
+        (filesChange)="onFilesChange($event)"
+        (filePreview)="onFilePreview($event)"
+        (fileDownload)="onFileDownload($event)"
+        (fileDelete)="onFileDelete($event)">
+      </app-file-upload>
+    </div>
   </form>
 
   <!-- Sticky Bottom Action Footer (Matches standard TMS forms) -->

@@ -23,6 +23,8 @@ import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
 import { PasswordModule } from 'primeng/password';
+import { FileUploadComponent, FileUploadConfig } from '@/shared/components/file-upload';
+import { environment } from 'src/environment/environment';
 
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { LazyMultiselectDropdownComponent } from '@/shared/lazy-multiselect-dropdown/lazy-multiselect-dropdown.component';
@@ -41,7 +43,8 @@ import {
   ROLE_ENDPOINTS,
   LOCATION_ENDPOINTS,
   ACCOUNT_MASTER_ENDPOINTS,
-  PAYMENT_TERMS_ENDPOINTS
+  PAYMENT_TERMS_ENDPOINTS,
+  DOCUMENT_TYPE_ENDPOINTS
 } from '@/apiEndPoint';
 
 export interface VendorBankDetail {
@@ -79,6 +82,7 @@ export interface VendorBranch {
     TableModule,
     TooltipModule,
     PasswordModule,
+    FileUploadComponent,
     LazyDropdownComponent,
     LazyMultiselectDropdownComponent,
     MobileCountryInputComponent
@@ -119,6 +123,40 @@ export class VendorFormComponent implements OnInit, OnDestroy {
   isBranchFormOpen = false;
   editingBranchIndex: number | null = null;
   bankDetailsError = false;
+  displayDocumentArray: any[] = [];
+  uploadedFiles: any[] = [];
+
+  readonly fileUploadConfig: FileUploadConfig = {
+    maxFileSize: 25,
+    allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xlsx', '.xls'],
+    multipleFiles: true,
+    showPreview: true,
+    showDownload: true,
+    showDelete: true,
+    viewMode: 'both',
+    groupByDocumentType: true
+  };
+
+  readonly documentTypeOptionsConfig = {
+    apiUrl: environment.baseUrls.api + DOCUMENT_TYPE_ENDPOINTS.GET_ALL,
+    payload: {
+      "filters": {
+        "documentType": {
+          "codeValue": {
+            "equals": "Vendor"
+          }
+        }
+      },
+      "sortBy": "createdAt",
+      "sortOrder": "asc",
+      "select": {
+        "id": true,
+        "category": true
+      }
+    },
+    labelField: 'codeValue',
+    valueField: 'id'
+  };
 
   // Selected Option Data for Lazy Dropdowns (prevents blank display before search)
   selectedVendorTypesData: any[] = [];
@@ -472,7 +510,8 @@ export class VendorFormComponent implements OnInit, OnDestroy {
         },
         account: { select: { accountLedgerName: true } },
         paymentTerm: { select: { name: true } },
-        role: { select: { nameCode: true } }
+        role: { select: { nameCode: true } },
+        documents: true
       }
     };
 
@@ -495,6 +534,7 @@ export class VendorFormComponent implements OnInit, OnDestroy {
   private patchDetailData(data: any): void {
     if (!data) return;
     this.isHydrating = true;
+    this.uploadedFiles = [];
 
     // Seed lazy dropdown data
     this.selectedVendorTypesData = (data.vendorTypes || []).map((vt: any) => ({
@@ -629,6 +669,8 @@ export class VendorFormComponent implements OnInit, OnDestroy {
         gstVerified: !!v.gstVerified
       };
     });
+
+    this.displayDocumentArray = data.attachments || data.documents || [];
 
     if (this.isViewMode) {
       this.form.disable();
@@ -818,7 +860,7 @@ export class VendorFormComponent implements OnInit, OnDestroy {
           this.cdr.markForCheck();
         }
       },
-      error: () => {}
+      error: () => { }
     });
   }
 
@@ -1062,6 +1104,25 @@ export class VendorFormComponent implements OnInit, OnDestroy {
   }
 
   // ------------------------------------------------------------------ Submission
+  onFilesChange(files: any[]): void {
+    const newFiles = (files || []).filter((file) => file && file.originalFile instanceof File);
+    this.uploadedFiles = newFiles;
+    this.cdr.markForCheck();
+  }
+
+  onFilePreview(file: any): void {
+    // Preview is handled by the shared document upload component.
+  }
+
+  onFileDownload(file: any): void {
+    // Download is handled by the shared document upload component.
+  }
+
+  onFileDelete(fileId: string): void {
+    this.uploadedFiles = this.uploadedFiles.filter((file) => file.id !== fileId);
+    this.displayDocumentArray = this.displayDocumentArray.filter((file) => file.id !== fileId);
+  }
+
   onSubmit(isSubmit = false, saveAndStay = false): void {
     if (this.isSubmitting || this.isViewMode) return;
 
@@ -1142,12 +1203,22 @@ export class VendorFormComponent implements OnInit, OnDestroy {
       payload.submit = true;
     }
 
+    const formData = new FormData();
+    (this.uploadedFiles || []).forEach((item) => {
+      if (!(item.originalFile instanceof File)) return;
+      const uniqueId = item.id;
+      const meta = { ...item, uniqueId };
+      formData.append('files', item.originalFile, `${uniqueId}_${item.originalFile.name}`);
+      formData.append('filesMeta', JSON.stringify(meta));
+    });
+
     this.isSubmitting = true;
     this.cdr.markForCheck();
 
     if (this.editId) {
       payload.id = this.editId;
-      this.accountService.updateVendor(this.editId, payload).subscribe({
+      formData.append('data', JSON.stringify(payload));
+      this.accountService.updateVendor(this.editId, formData).subscribe({
         next: (res: any) => {
           this.isSubmitting = false;
           const msg = res?.message || (isSubmit
@@ -1169,7 +1240,8 @@ export class VendorFormComponent implements OnInit, OnDestroy {
         }
       });
     } else {
-      this.accountService.addVendor(payload).subscribe({
+      formData.append('data', JSON.stringify(payload));
+      this.accountService.addVendor(formData).subscribe({
         next: (res: any) => {
           this.isSubmitting = false;
           const msg = res?.message || (isSubmit
@@ -1189,6 +1261,8 @@ export class VendorFormComponent implements OnInit, OnDestroy {
             this.selectedStateData = null;
             this.selectedCityData = null;
             this.selectedPostalCodeData = null;
+            this.uploadedFiles = [];
+            this.displayDocumentArray = [];
             this.selectedVendorRatingData = null;
             this.cdr.markForCheck();
           } else {
@@ -1223,6 +1297,8 @@ export class VendorFormComponent implements OnInit, OnDestroy {
       this.form.reset({ autoCodeGenerated: true });
       this.bankDetailsList = [];
       this.vendorBranchesList = [];
+      this.uploadedFiles = [];
+      this.displayDocumentArray = [];
       this.selectedVendorTypesData = [];
       this.selectedAssociatedBranchesData = [];
       this.selectedAccountData = null;
