@@ -2,7 +2,7 @@
 
 <app-master-list [tableKey]="'POD'" [rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
     [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page" [limit]="lastPayload.limit"
-    (add)="addData()" (edit)="editData($event)" (view)="viewData($event)" [showActionToolbar]="true"
+    (add)="addData()" (view)="viewData($event)" [showActionToolbar]="true"
     [showGlobalSearch]="true" [exportFn]="exportFn" [showExportButtons]="true" [showPagination]="true"
     (payloadChange)="onTablePayload($event)" [showAdd]="showAdd" [showEdit]="false" [showDelete]="false"
     [showView]="showView" [moduleName]="moduleName" [componentName]="componentName">
