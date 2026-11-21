@@ -496,7 +496,10 @@ export class TripComponent implements OnInit, OnDestroy {
 
     this.checkAndTriggerResourceAllocation();
 
-    this.getData(this.lastPayload);
+    const hasPreservedFilter = this.listStateService.hasPreservedFilters('TRIP');
+    if (!hasPreservedFilter) {
+      this.getData(this.lastPayload);
+    }
   }
 
   private checkAndTriggerResourceAllocation(): void {

@@ -3460,7 +3460,6 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             searchString: this.searchString,
             selectedRow: Array.isArray(this.selectedRow) ? null : this.selectedRow,
             hasActiveFilters: hasActive,
-            initialApplied: false,
             timestamp: Date.now()
         });
     }
@@ -3500,11 +3499,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             }, 300);
         }
 
-        // If the initial HTTP request for this page already applied the preserved filters,
-        // do not emit payloadChange again to avoid a duplicate API call.
-        if (saved.initialApplied) {
-            saved.initialApplied = false;
-        } else if (saved.hasActiveFilters) {
+        if (saved.hasActiveFilters) {
             this.emitPayload(this.lastFilterModel);
         }
 

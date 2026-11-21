@@ -380,7 +380,10 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       this.statusFilterOptions = [{ label: this.t('label.all', 'All'), value: null }];
     }
 
-    this.getData(this.lastPayload);
+    const hasPreservedFilter = this.listStateService.hasPreservedFilters('CONSIGNMENT-NOTE');
+    if (!hasPreservedFilter) {
+      this.getData(this.lastPayload);
+    }
     this.setToolbarPermissions();
     this.initTableColumns();
   }
