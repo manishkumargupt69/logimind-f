@@ -3645,6 +3645,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "failedToDownloadApk": "Failed to download APK. Please try again.",
         "countryRequired": "Please select a country",
         "articleRequired": "Article is required.",
         "articleQuantityRequired": "Article Quantity is required.",
@@ -4458,6 +4459,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "source": "Source"
     },
     "info": {
+        "downloadingApk": "Downloading {app}... Check your downloads folder.",
         "vendorStatusUpdatedSuccessfully": "Vendor status updated successfully.",
         "uomSavedSuccessfully": "Default measurement units updated successfully.",
         "uomResetSuccessfully": "Default measurement units reset to factory defaults.",
