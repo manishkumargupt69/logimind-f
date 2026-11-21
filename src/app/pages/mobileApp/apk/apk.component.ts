@@ -20,9 +20,9 @@ export class ApkComponent {
   downloadingKey: string | null = null;
 
   apkOptions: ApkOption[] = [
-    { key: 'development', label: 'Jivonex', filename: 'development.apk' },
-    { key: 'staging', label: 'Staging', filename: 'staging.apk' },
-    { key: 'production', label: 'Production', filename: 'production.apk' }
+    { key: 'jivonex', label: 'Jivonex', filename: 'development.apk' },
+    // { key: 'staging', label: 'Staging', filename: 'staging.apk' },
+    // { key: 'production', label: 'Production', filename: 'production.apk' }
   ];
 
   downloadApp(option: ApkOption): void {
