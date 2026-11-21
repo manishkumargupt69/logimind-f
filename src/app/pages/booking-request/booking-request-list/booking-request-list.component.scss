@@ -168,3 +168,11 @@
     }
   }
 }
+
+:host ::ng-deep .pod-dialog-table {
+  .sft-table tbody tr td {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    vertical-align: middle;
+  }
+}

@@ -8,10 +8,12 @@ export const BOOKING_DETAILS_POPUP_PAYLOAD = {
         totalPackages: true,
         totalWeight: true,
         createdAt: true,
-        gcStatus: { select: { codeValue: true } }
+        gcStatus: { select: { codeValue: true } },
+        attachments: true
       }
     },
     trips: true,
+    attachments: true,
     bookingJobs: {
       include: {
         bookingTask: {
