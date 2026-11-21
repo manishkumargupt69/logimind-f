@@ -28,6 +28,7 @@ import { HubManagementService } from '@/pages/operations/hub-management/hub.serv
 import { BookingService } from '../services/booking.service';
 import { ServiceJobsDialogComponent } from '@/shared/components/service-jobs-dialog/service-jobs-dialog.component';
 import { ServiceJobsEmbeddedComponent } from '@/shared/components/service-jobs-embedded/service-jobs-embedded.component';
+import { PodListDialogComponent } from '@/shared/components/pod-list-dialog/pod-list-dialog.component';
 import { MasterDataService } from '../services/master-data.service';
 import { BOOKING_ENDPOINTS } from '@/apiEndPoint';
 import { BOOKING_DETAILS_POPUP_PAYLOAD } from '../services/booking-details.payload';
@@ -57,7 +58,8 @@ import { ListStateService } from '@/shared/services/list-state.service';
 
     ServiceJobsDialogComponent,
     ServiceJobsEmbeddedComponent,
-    QuickFilterComponent
+    QuickFilterComponent,
+    PodListDialogComponent
   ],
   providers: [ConfirmationService],
 })

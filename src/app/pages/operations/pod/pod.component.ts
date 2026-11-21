@@ -4,6 +4,7 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { MasterListComponent } from '@/shared/master-list.component';
+import { PodListDialogComponent } from '@/shared/components/pod-list-dialog/pod-list-dialog.component';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { Subject, takeUntil } from 'rxjs';
@@ -16,7 +17,7 @@ import { OperationsService } from '../operations.service';
   selector: 'app-pod',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [MasterListComponent, ConfirmDialogModule, PodListDialogComponent],
   templateUrl: './pod.component.html',
   styleUrl: './pod.component.scss'
 })
@@ -58,6 +59,9 @@ export class PodComponent {
       headerCheckbox: true
     }
   };
+  podDialogVisible = false;
+  selectedPodRow: any = null;
+
   exportFn = (payload: any) => {
     const finalPayload = this.buildPayload(payload); // payload = { format: 'Excel' }
     return this.operationService.getPod(finalPayload);
@@ -126,39 +130,24 @@ export class PodComponent {
     });
   }
 
-  editData(row: any) {
-    if (!row) {
-      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
-      return;
-    }
-    // Before navigating, resolve your options:
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/operations/pod'], {
-      info: {
-        master: 'prefix',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
-    });
-  }
-
   viewData(row: any) {
-    if (!row) {
-      this.operationService.getPod(this.buildPayload()).subscribe(response => {
-        this.rowData = response?.data?.data || [];
-        this.totalItems = response?.data?.totalRecords || 0;
-      });
+    const rawTarget = row?.row ? row.row : row;
+    if (!rawTarget || (Array.isArray(rawTarget) && rawTarget.length === 0)) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToView', 'Please select a row to view.'));
       return;
     }
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/operations/pod'], {
-      info: {
-        master: 'prefix',
-        initialValue: selected,
-        returnUrl: this.router.url,
-        viewOnly: true
-      }
-    });
+    if (Array.isArray(rawTarget) && rawTarget.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please Select Single record only.'));
+      return;
+    }
+    const selected = Array.isArray(rawTarget) ? rawTarget[0] : (rawTarget?.data ? rawTarget.data : rawTarget);
+    if (!selected) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToView', 'Please select a row to view.'));
+      return;
+    }
+
+    this.selectedPodRow = selected;
+    this.podDialogVisible = true;
   }
   ngOnDestroy(): void {
     this.destroy$.next();
