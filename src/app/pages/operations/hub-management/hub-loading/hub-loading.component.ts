@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ListStateService } from '@/shared/services/list-state.service';
+import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
@@ -109,6 +110,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   private router = inject(Router);
   private listStateService = inject(ListStateService);
+  private tripService = inject(TripService);
 
   hubLoadingForm!: FormGroup;
 
@@ -1636,7 +1638,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
           selectedRow: { id: tripId, tripNumber: tripNumber, tripNo: tripNumber }
         });
       }
-      sessionStorage.setItem('oneTimeOpenResourceAllocation', tripNumber || tripId || 'true');
+      this.tripService.setAutoAllocateTrip({ tripNumber, tripId });
       this.router.navigate(['/masterData/fleet/trip'], {
         queryParams: {
           ...(tripNumber ? { tripNumber, search: tripNumber } : {}),
@@ -1646,7 +1648,6 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
           info: {
             tripId,
             tripNumber,
-            openResourceAllocation: true,
             returnUrl: this.router.url
           }
         }

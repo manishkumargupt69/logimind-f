@@ -481,47 +481,11 @@ export class TripComponent implements OnInit, OnDestroy {
         }
       }
 
-      const navInfo = this.pendingNavInfo || window.history.state?.['info'] || {};
-      this.checkAndTriggerResourceAllocation(params, navInfo);
+      this.checkAndTriggerResourceAllocation();
     });
     this.setToolbarPermissions();
 
-    const navInfo = this.pendingNavInfo || window.history.state?.['info'] || {};
-    const qp = this.route.snapshot.queryParams;
-    this.checkAndTriggerResourceAllocation(qp, navInfo);
-
-    this.getData(this.lastPayload);
-  }
-
-  private checkAndTriggerResourceAllocation(params: any = {}, navInfo: any = {}): void {
-    const sessionToken = sessionStorage.getItem('oneTimeOpenResourceAllocation');
-    const hasNavAllocation = navInfo?.openResourceAllocation === true;
-    const hasQpAllocation = params?.['openResourceAllocation'] === 'true' || this.route.snapshot.queryParams['openResourceAllocation'] === 'true';
-
-    const shouldOpenAllocation = sessionToken != null || hasNavAllocation || hasQpAllocation;
-    if (!shouldOpenAllocation || this.openResourceAllocationDialog) {
-      return;
-    }
-
-    // IMMEDIATELY CONSUME & CLEAR: Ensure this one-time trigger NEVER runs again on refresh
-    sessionStorage.removeItem('oneTimeOpenResourceAllocation');
-    if (this.pendingNavInfo) {
-      this.pendingNavInfo.openResourceAllocation = false;
-    }
-    if (navInfo) {
-      navInfo.openResourceAllocation = false;
-    }
-    try {
-      const currentState = { ...(window.history.state || {}) };
-      if (currentState?.info?.openResourceAllocation) {
-        currentState.info = { ...currentState.info, openResourceAllocation: false };
-        window.history.replaceState(currentState, '');
-      }
-    } catch (e) {
-      console.error('Error clearing history state:', e);
-    }
-
-    if (this.route.snapshot.queryParams['openResourceAllocation'] || params?.['openResourceAllocation']) {
+    if (this.route.snapshot.queryParams['openResourceAllocation']) {
       this.router.navigate([], {
         relativeTo: this.route,
         queryParams: { openResourceAllocation: null },
@@ -530,9 +494,20 @@ export class TripComponent implements OnInit, OnDestroy {
       });
     }
 
+    this.checkAndTriggerResourceAllocation();
+
+    this.getData(this.lastPayload);
+  }
+
+  private checkAndTriggerResourceAllocation(): void {
+    const redirectTarget = this.tripService.consumeAutoAllocateTrip();
+    if (!redirectTarget || this.openResourceAllocationDialog) {
+      return;
+    }
+
     this.openResourceAllocationPending = true;
-    const targetAllocationId = (navInfo?.tripId || params?.['tripId'] || params?.['id'] || this.targetTripId || '').toString().trim();
-    const targetAllocationTripNo = (sessionToken && sessionToken !== 'true' ? sessionToken : (navInfo?.tripNumber || params?.['tripNumber'] || params?.['search'] || this.targetTripNumber || '')).toString().trim();
+    const targetAllocationId = (redirectTarget.tripId || this.targetTripId || '').toString().trim();
+    const targetAllocationTripNo = (redirectTarget.tripNumber || this.targetTripNumber || '').toString().trim();
 
     const allocationFilter: any = targetAllocationId
       ? { id: targetAllocationId }
@@ -3385,6 +3360,7 @@ export class TripComponent implements OnInit, OnDestroy {
     this.openResourceAllocationPending = false;
     this.selectedTrip = null;
     this.readOnly = false;
+    this.tripService.setAutoAllocateTrip(null);
     sessionStorage.removeItem('oneTimeOpenResourceAllocation');
     if (this.route.snapshot.queryParams['openResourceAllocation']) {
       this.router.navigate([], {
