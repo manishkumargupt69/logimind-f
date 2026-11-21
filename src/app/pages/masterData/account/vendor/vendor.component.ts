@@ -1,30 +1,31 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ConfirmationService } from 'primeng/api';
+import { DialogModule } from 'primeng/dialog';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { AccountService } from '../account.service';
 import { VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-vendor',
   standalone: true,
-  providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [CommonModule, MasterListComponent, DialogModule, ButtonModule, InputTextModule, ReactiveFormsModule],
   templateUrl: './vendor.component.html',
   styleUrl: './vendor.component.scss',
   encapsulation: ViewEncapsulation.None
 })
 export class VendorComponent implements OnDestroy {
   private router = inject(Router);
-  private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private accountService = inject(AccountService);
   private configService = inject(MasterFieldConfigService);
@@ -47,7 +48,16 @@ export class VendorComponent implements OnDestroy {
   showEdit = false;
   showView = false;
   showToggleStatus = false;
+  hasDeletePermission = false;
+  showVendorStatusDialog = false;
+  isUpdatingVendorStatus = false;
   selectedRowForStatus: any = null;
+  pendingStatusVendor: any = null;
+  pendingIsActive: boolean | null = null;
+  statusForm = new FormGroup({
+    reason: new FormControl('', { nonNullable: true }),
+    remark: new FormControl('', { nonNullable: true })
+  });
   showAddLabel = this.t('buttons.add', 'Add');
   showEditLabel = this.t('buttons.edit', 'Edit');
   showViewLabel = this.t('buttons.view', 'View');
@@ -152,7 +162,8 @@ export class VendorComponent implements OnDestroy {
     this.showAdd = permissions.includes('write');
     this.showEdit = permissions.includes('write');
     this.vendorTeam = permissions.includes('write');
-    this.showToggleStatus = permissions.includes('write');
+    this.hasDeletePermission = permissions.includes('delete');
+    this.showToggleStatus = this.hasDeletePermission || permissions.includes('write');
   }
 
   get canToggleActiveStatus(): boolean {
@@ -160,13 +171,25 @@ export class VendorComponent implements OnDestroy {
   }
 
   get toggleButtonLabel(): string {
-    return this.isVendorActive(this.selectedRowForStatus)
-      ? this.t('buttons.deactivate', 'Deactivate')
-      : this.t('buttons.activate', 'Activate');
+    return this.hasDeletePermission
+      ? this.t('buttons.blocked', 'Blocked')
+      : this.t('buttons.unblocked', 'Unblocked');
   }
 
   get toggleButtonIcon(): string {
-    return this.isVendorActive(this.selectedRowForStatus) ? 'pi pi-ban' : 'pi pi-check-circle';
+    return this.hasDeletePermission ? 'pi pi-ban' : 'pi pi-check-circle';
+  }
+
+  get dialogTitle(): string {
+    return this.pendingIsActive
+      ? this.t('dialogs.unblockVendor', 'Unblock Vendor')
+      : this.t('dialogs.blockVendor', 'Block Vendor');
+  }
+
+  get dialogSubmitLabel(): string {
+    return this.pendingIsActive
+      ? this.t('buttons.unblock', 'Unblock')
+      : this.t('buttons.block', 'Block');
   }
 
   private isApprovedVendor(vendor: any): boolean {
@@ -181,41 +204,67 @@ export class VendorComponent implements OnDestroy {
     this.selectedRowForStatus = Array.isArray(row) ? row[0] : row;
   }
 
-  toggleVendorStatus(row: any): void {
-    const selected = Array.isArray(row) ? row[0] : row;
+  toggleVendorStatus(row?: any, isDeleteAction?: boolean): void {
+    let selected = Array.isArray(row) ? row[0] : (row || this.selectedRowForStatus);
+    if (typeof selected === 'string') {
+      selected = this.rowData.find((r: any) => r.id === selected) || this.selectedRowForStatus;
+    }
+    if (!selected?.id && this.selectedRowForStatus?.id) {
+      selected = this.selectedRowForStatus;
+    }
     if (!selected?.id) {
       this.utilityService.showWarn(this.t('errorMessages.selectRow', 'Please select a vendor.'));
       return;
     }
     if (!this.isApprovedVendor(selected)) {
-      this.utilityService.showWarn(this.t('errorMessages.vendorStatusToggleRequiresApproval', 'Only approved vendors can be activated or deactivated.'));
+      this.utilityService.showWarn(this.t('errorMessages.vendorStatusToggleRequiresApproval', 'Only approved vendors can be blocked or unblocked.'));
       return;
     }
 
-    const isActive = !this.isVendorActive(selected);
-    this.confirmationService.confirm({
-      message: this.t(
-        isActive ? 'dialogs.confirmActivateVendor' : 'dialogs.confirmDeactivateVendor',
-        isActive
-          ? 'Are you sure you want to activate {vendor}?'
-          : 'Are you sure you want to deactivate {vendor}?',
-        { vendor: selected.nameCode || selected.name || '' }
-      ),
-      header: this.toggleButtonLabel,
-      icon: isActive ? 'pi pi-check-circle' : 'pi pi-ban',
-      accept: () => {
-        this.accountService.activeInactiveVendor(selected.id, { isActive }).subscribe({
-          next: (res: any) => {
-            this.selectedRowForStatus = null;
-            this.getData(this.lastPayload);
-            this.utilityService.showSuccess(res?.message || this.t('info.vendorStatusUpdatedSuccessfully', 'Vendor status updated successfully.'));
-          },
-          error: (err: any) => {
-            this.utilityService.showError(err?.error?.message || err?.message || this.t('errorMessages.failedToUpdateVendorStatus', 'Failed to update vendor status.'));
-          }
-        });
+    this.pendingStatusVendor = selected;
+    if (typeof isDeleteAction === 'boolean') {
+      this.pendingIsActive = !isDeleteAction;
+    } else {
+      this.pendingIsActive = !this.hasDeletePermission;
+    }
+    this.statusForm.reset({ reason: '', remark: '' });
+    this.showVendorStatusDialog = true;
+  }
+
+  submitVendorStatus(): void {
+    if (!this.pendingStatusVendor?.id || this.pendingIsActive === null || this.isUpdatingVendorStatus) {
+      return;
+    }
+
+    const payload: { isActive: boolean; reason?: string; remark?: string } = {
+      isActive: this.pendingIsActive
+    };
+    const reason = this.statusForm.controls.reason.value?.trim();
+    const remark = this.statusForm.controls.remark.value?.trim();
+    if (reason) payload.reason = reason;
+    if (remark) payload.remark = remark;
+
+    this.isUpdatingVendorStatus = true;
+    this.accountService.activeInactiveVendor(this.pendingStatusVendor.id, payload).subscribe({
+      next: (res: any) => {
+        this.isUpdatingVendorStatus = false;
+        this.closeVendorStatusDialog();
+        this.selectedRowForStatus = null;
+        this.getData(this.lastPayload);
+        this.utilityService.showSuccess(res?.message || this.t('info.vendorStatusUpdatedSuccessfully', 'Vendor status updated successfully.'));
+      },
+      error: (err: any) => {
+        this.isUpdatingVendorStatus = false;
+        this.utilityService.showError(err?.error?.message || err?.message || this.t('errorMessages.failedToUpdateVendorStatus', 'Failed to update vendor status.'));
       }
     });
+  }
+
+  closeVendorStatusDialog(): void {
+    this.showVendorStatusDialog = false;
+    this.pendingStatusVendor = null;
+    this.pendingIsActive = null;
+    this.statusForm.reset({ reason: '', remark: '' });
   }
 
   async addData() {
