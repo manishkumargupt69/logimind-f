@@ -11,7 +11,6 @@ export interface ListState {
   routeUrl?: string;
   parsedFilters?: any;
   hasActiveFilters?: boolean;
-  initialApplied?: boolean;
   timestamp?: number;
 }
 
@@ -35,6 +34,11 @@ export class ListStateService {
 
   get(tableKey: string): ListState | null {
     return this.states.get(tableKey) ?? null;
+  }
+
+  hasPreservedFilters(tableKey: string): boolean {
+    const state = this.get(tableKey);
+    return !!(state?.filterModel && Object.keys(state.filterModel).length > 0);
   }
 
   getStateForRoute(routeUrl: string): ListState | null {
