@@ -117,7 +117,7 @@ export class PodComponent {
     });
   }
   addData() {
-    this.router.navigate(['/masterData/admin/document-numbering/document-numbering-form'], {
+    this.router.navigate(['/operations/pod'], {
       info: {
         master: 'prefix',
         initialValue: {},
@@ -133,7 +133,7 @@ export class PodComponent {
     }
     // Before navigating, resolve your options:
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/masterData/admin/document-numbering/document-numbering-form'], {
+    this.router.navigate(['/operations/pod'], {
       info: {
         master: 'prefix',
         initialValue: selected,
@@ -151,7 +151,7 @@ export class PodComponent {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
-    this.router.navigate(['/masterData/admin/document-numbering/document-numbering-form'], {
+    this.router.navigate(['/operations/pod'], {
       info: {
         master: 'prefix',
         initialValue: selected,
