@@ -44,7 +44,8 @@ import {
   ACTIVITY_MASTER_ENDPOINTS,
   POSTALCODE_ENDPOINTS,
   GHU_ENDPOINTS,
-  TYRE_MASTER_ENDPOINTS
+  TYRE_MASTER_ENDPOINTS,
+  ITEM_WORK_GROUP
 } from '@/apiEndPoint';
 
 export interface MasterDetailConfig {
@@ -460,7 +461,9 @@ export class MasterDetailConfigService {
     'item-work-group': {
       endpoint: 'itemWorkGroup/details-itemWorkGroup',
       payload: {
-        include: {}
+        include: {
+          itemWorkGroup: { select: { codeValue: true } }
+        }
       }
     },
     'driverCounselling': {

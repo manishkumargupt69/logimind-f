@@ -125,11 +125,29 @@ export class DynamicNestedTableComponent implements OnChanges {
   }
 
   isColumnVisible(column: DynamicField): boolean {
-    if (column.hidden) return false;
-    if (column.showWhen && this.form) {
-      return this.builder.evaluateShowWhen(column.showWhen, this.form.getRawValue());
+    let isVisible = true;
+    if (column.hidden === true || column.hide === true) {
+      isVisible = false;
+    } else if (column.showWhen && this.form) {
+      isVisible = this.builder.evaluateShowWhen(
+        column.showWhen,
+        this.rowForm?.getRawValue() || this.form.getRawValue()
+      );
     }
-    return true;
+
+    if (!isVisible && this.rowForm && column.showWhen) {
+      const control = this.rowForm.get(column.name);
+      if (control) {
+        if (control.value !== null) {
+          control.setValue(null, { emitEvent: false });
+        }
+        if (control.enabled) {
+          control.disable({ emitEvent: false });
+        }
+      }
+      this.clearLinkedColumns(column);
+    }
+    return isVisible;
   }
 
   isRequired(column: DynamicField): boolean {
@@ -153,7 +171,8 @@ export class DynamicNestedTableComponent implements OnChanges {
     this.isFormVisible = true;
     this.rowFormSelectedOptions = this.getInitialSelectedOptions(row);
     this.rowFormInitialValue = this.createRowFormInitialValue(row, this.rowFormSelectedOptions);
-    this.rowForm = this.builder.buildForm(this.columnFields, row, { viewOnly: false });
+    this.rowForm = this.builder.buildForm(this.columnFields, this.rowFormInitialValue, { viewOnly: false });
+    this.resolveLinkedColumnsFromInitialValue();
     this.cdr.markForCheck();
   }
 
@@ -165,11 +184,23 @@ export class DynamicNestedTableComponent implements OnChanges {
       return;
     }
 
-    const updatedRows = [...this.rows];
     const rowValue = this.rowForm.getRawValue();
     rowValue['$selectedOptions'] = { ...this.rowFormSelectedOptions };
+    this.mergeSelectedOptionsIntoRow(rowValue);
+
+    const updatedRows = this.rows.map(row => ({ ...row }));
     if (this.editingIndex >= 0) {
-      updatedRows[this.editingIndex] = rowValue;
+      const originalRow = updatedRows[this.editingIndex];
+      const originalOptions = originalRow?.['options'];
+      updatedRows[this.editingIndex] = {
+        ...originalRow,
+        ...rowValue,
+        options: {
+          ...(originalOptions && typeof originalOptions === 'object' ? originalOptions : {}),
+          ...(rowValue['options'] && typeof rowValue['options'] === 'object' ? rowValue['options'] : {})
+        },
+        $selectedOptions: { ...this.rowFormSelectedOptions }
+      };
     } else {
       updatedRows.push(rowValue);
     }
@@ -277,7 +308,55 @@ export class DynamicNestedTableComponent implements OnChanges {
         [column.name]: selectedOption
       };
     }
+    this.populateLinkedColumns(column, selectedOption);
     this.cdr.markForCheck();
+  }
+
+  private populateLinkedColumns(sourceColumn: DynamicField, selectedOption: any): void {
+    if (!this.rowForm || !sourceColumn.linkKey) return;
+
+    for (const targetColumn of this.columnFields) {
+      if (targetColumn.linkedTo !== sourceColumn.linkKey || !targetColumn.linkedField) continue;
+
+      const control = this.rowForm.get(targetColumn.name);
+      if (!control) continue;
+
+      let value: any = null;
+      if (selectedOption) {
+        value = this.getPath(selectedOption, targetColumn.linkedField);
+        if ((targetColumn.config?.type === 'date' || targetColumn.config?.type === 'dateTime') && value) {
+          const date = value instanceof Date ? value : new Date(value);
+          if (!isNaN(date.getTime())) value = date;
+        }
+      }
+
+      if (value !== undefined) {
+        control.setValue(value, { emitEvent: false });
+      }
+    }
+  }
+
+  private clearLinkedColumns(sourceColumn: DynamicField): void {
+    if (!this.rowForm || !sourceColumn.linkKey) return;
+
+    for (const targetColumn of this.columnFields) {
+      if (targetColumn.linkedTo !== sourceColumn.linkKey) continue;
+
+      const control = this.rowForm.get(targetColumn.name);
+      if (control && control.value !== null) {
+        control.setValue(null, { emitEvent: false });
+      }
+    }
+  }
+
+  private resolveLinkedColumnsFromInitialValue(): void {
+    for (const sourceColumn of this.columnFields) {
+      if (!sourceColumn.linkKey) continue;
+      const selectedOption = this.rowFormSelectedOptions[sourceColumn.name];
+      if (selectedOption) {
+        this.populateLinkedColumns(sourceColumn, selectedOption);
+      }
+    }
   }
 
   private getConfiguredColumns(): DynamicField[] {
@@ -286,10 +365,26 @@ export class DynamicNestedTableComponent implements OnChanges {
     return columns.filter((column: DynamicField) => !!column?.name && !!(column.type || column.config?.type));
   }
 
+  private mergeSelectedOptionsIntoRow(row: Record<string, any>): void {
+    const options = row['options'] && typeof row['options'] === 'object'
+      ? { ...row['options'] }
+      : {};
+
+    for (const column of this.columnFields) {
+      const selectedOption = this.rowFormSelectedOptions[column.name];
+      if (selectedOption !== undefined) {
+        options[`tabular_${this.field.name}_${column.name}`] = Array.isArray(selectedOption)
+          ? selectedOption.map(option => ({ ...option }))
+          : { ...selectedOption };
+      }
+    }
+
+    row['options'] = options;
+  }
+
   private getOptionLabel(value: any, column: DynamicField, row: Record<string, any>): string {
     const optionValue = column.options?.optionValue || 'id';
-    const selectedOption = this.rowFormSelectedOptions[column.name] ??
-      row?.['$selectedOptions']?.[column.name];
+    const selectedOption = row?.['$selectedOptions']?.[column.name];
     if (Array.isArray(selectedOption)) {
       const selected = selectedOption.find(option =>
         String(this.getPath(option, optionValue)) === String(value)
@@ -301,6 +396,15 @@ export class DynamicNestedTableComponent implements OnChanges {
         return this.readOptionLabel(selectedOption, column) || '-';
       }
     }
+
+    const legacyOptionsKey = `tabular_${this.field.name}_${column.name}`;
+    const legacyOptions = row?.['options']?.[legacyOptionsKey];
+    const legacyOptionList = Array.isArray(legacyOptions) ? legacyOptions : [legacyOptions];
+    const legacyMatch = legacyOptionList.find(option =>
+      option && typeof option === 'object' &&
+      String(this.getPath(option, optionValue) ?? option['id'] ?? option['value']) === String(value)
+    );
+    if (legacyMatch) return this.readOptionLabel(legacyMatch, column) || '-';
 
     if (value && typeof value === 'object') {
       return this.readOptionLabel(value, column) || '-';
@@ -330,6 +434,18 @@ export class DynamicNestedTableComponent implements OnChanges {
     for (const column of this.columnFields) {
       if (column.config?.type !== 'select' && column.config?.type !== 'multi-select') continue;
       if (selectedOptions[column.name] !== undefined) continue;
+
+      const legacyOptionsKey = `tabular_${this.field.name}_${column.name}`;
+      const legacyOptions = row?.['options']?.[legacyOptionsKey];
+      if (Array.isArray(legacyOptions) && legacyOptions.length > 0) {
+        selectedOptions[column.name] = legacyOptions;
+        continue;
+      }
+      if (legacyOptions && typeof legacyOptions === 'object') {
+        selectedOptions[column.name] = legacyOptions;
+        continue;
+      }
+
       const relationName = column.name.endsWith('Id') ? column.name.slice(0, -2) : '';
       const relation = relationName ? row[relationName] : null;
       if (relation && typeof relation === 'object') selectedOptions[column.name] = relation;
@@ -350,7 +466,11 @@ export class DynamicNestedTableComponent implements OnChanges {
         initialValue[column.name] = selectedOption;
         initialValue[`${column.name}Options`] = selectedOption;
       } else if (column.config?.type === 'select' && selectedOption && typeof selectedOption === 'object') {
-        initialValue[column.name] = selectedOption;
+        const optionValue = column.options?.optionValue || 'id';
+        initialValue[column.name] = this.getPath(selectedOption, optionValue) ??
+          selectedOption['id'] ??
+          selectedOption['value'] ??
+          row[column.name];
       }
     }
     return initialValue;
@@ -359,7 +479,21 @@ export class DynamicNestedTableComponent implements OnChanges {
   private readOptionLabel(option: Record<string, any>, column: DynamicField): string {
     const labelKey = column.options?.optionLabel || 'nameCode';
     const label = this.getPath(option, labelKey);
-    return label === null || label === undefined ? '' : String(label);
+    if (label !== null && label !== undefined) return String(label);
+
+    const fallbackKeys = ['nameCode', 'name', 'label', 'codeValue', 'value'];
+    for (const key of fallbackKeys) {
+      const nestedLabel = this.getPath(option, key);
+      if (nestedLabel !== null && nestedLabel !== undefined) return String(nestedLabel);
+    }
+
+    for (const [key, nestedValue] of Object.entries(option)) {
+      if (nestedValue && typeof nestedValue === 'object') {
+        const nestedLabel = this.readOptionLabel(nestedValue as Record<string, any>, column);
+        if (nestedLabel) return nestedLabel;
+      }
+    }
+    return '';
   }
 
   private getPath(value: any, path: string): any {

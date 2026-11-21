@@ -9456,6 +9456,7 @@ export class MasterFieldConfigService {
                 colClass: 'col-span-3',
                 config: { type: 'select', editable: true },
                 placeholder: 'Select Vehicle',
+                linkKey: 'vehicleNumber',
                 validations: { required: true },
                 errorMessages: { required: 'Vehicle is required' },
                 options: {
@@ -9467,6 +9468,19 @@ export class MasterFieldConfigService {
                   },
                   optionLabel: 'vehicleNumber',
                   optionValue: 'id'
+                }
+              },
+              {
+                name: 'vehicleNumber',
+                label: 'label.vehicleNumber',
+                hide: true,
+                colClass: 'col-span-4',
+                linkedTo: 'vehicleNumber',
+                linkedField: 'vehicleNumber',
+                config: {
+                  type: 'text',
+                  editable: true,
+                  validations: { required: true },
                 }
               },
               {
