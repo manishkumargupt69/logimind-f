@@ -43,7 +43,10 @@ export class GlobalService {
   }
 
   getClientLogoSignedUrl(path: string): Observable<any> {
-    return this.apiClient.get(`${CLIENT_ENDPOINTS.LOGO_SIGNED_URL}`, 'api', { params: { path } });
+    return this.apiClient.get(`${CLIENT_ENDPOINTS.LOGO_SIGNED_URL}`, 'api', {
+      params: { path },
+      headers: { 'X-No-Loader': 'true' }
+    });
   }
 
   getClientByClientId(clientId: number | string): Observable<any> {

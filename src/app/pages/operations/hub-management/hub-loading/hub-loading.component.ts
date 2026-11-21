@@ -1,5 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { ListStateService } from '@/shared/services/list-state.service';
+import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
@@ -105,6 +108,9 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
   private translationService = inject(TranslationService);
   private operationsService = inject(OperationsService);
   private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private listStateService = inject(ListStateService);
+  private tripService = inject(TripService);
 
   hubLoadingForm!: FormGroup;
 
@@ -374,6 +380,12 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.initColumns();
     this.initForm();
     this.loadBranches();
+
+    // Auto-fetch inventory if initial branch is present
+    const initialBranchId = this.hubLoadingForm.get('branchId')?.value;
+    if (initialBranchId) {
+      this.searchInventory(true);
+    }
 
     this.scannerSubscription = this.scannerService.getScanObservable().subscribe(serial => {
       this.handleScan(serial);
@@ -663,7 +675,6 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       { emitEvent: false }
     );
 
-    this.hasSearched = false;
     this.eligibleConsignments = [];
     this.filteredEligibleConsignments = [];
     this.selectedConsignments = [];
@@ -671,7 +682,13 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.selectedScannedConsignments = [];
     this.selectedScannedConsignment = null;
     this.lastScannedGhu.set('');
-    this.cdr.markForCheck();
+
+    if (branchId) {
+      this.searchInventory(true);
+    } else {
+      this.hasSearched = false;
+      this.cdr.markForCheck();
+    }
   }
 
   private loadInitialBranch(branchId: string): void {
@@ -719,10 +736,12 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     }
   }
 
-  searchInventory(): void {
+  searchInventory(silent = false): void {
     const branchId = this.hubLoadingForm.get('branchId')?.value;
     if (!branchId) {
-      this.utilityService.showWarn(this.t('errorMessages.selectLocationFirst', 'Please select a Location (Branch) first.'));
+      if (!silent) {
+        this.utilityService.showWarn(this.t('errorMessages.selectLocationFirst', 'Please select a Location (Branch) first.'));
+      }
       return;
     }
 
@@ -818,6 +837,12 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.selectedScannedConsignment = null;
     this.lastScannedGhu.set('');
     this.hubLoadingForm.patchValue({ scanInput: '' }, { emitEvent: false });
+    this.cdr.markForCheck();
+  }
+
+  clearSearch(): void {
+    this.hubLoadingForm.patchValue({ scanInput: '' });
+    this.applyEligibleFilter('');
     this.cdr.markForCheck();
   }
 
@@ -1600,5 +1625,33 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       this.t('info.tripPlannedSuccess', 'Trip planned successfully.')
     );
     this.resetToInitialState();
+
+    if (_result?.openResourceAllocation) {
+      const tripNumber = (_result?.tripNumber || '').toString().trim();
+      const tripId = (_result?.tripId || '').toString().trim();
+      if (tripNumber || tripId) {
+        this.listStateService.save('TRIP', {
+          filterModel: null,
+          sortModel: null,
+          page: 1,
+          searchString: tripNumber || '',
+          selectedRow: { id: tripId, tripNumber: tripNumber, tripNo: tripNumber }
+        });
+      }
+      this.tripService.setAutoAllocateTrip({ tripNumber, tripId });
+      this.router.navigate(['/masterData/fleet/trip'], {
+        queryParams: {
+          ...(tripNumber ? { tripNumber, search: tripNumber } : {}),
+          ...(tripId ? { tripId } : {})
+        },
+        state: {
+          info: {
+            tripId,
+            tripNumber,
+            returnUrl: this.router.url
+          }
+        }
+      });
+    }
   }
 }

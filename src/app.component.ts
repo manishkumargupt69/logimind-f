@@ -4,7 +4,7 @@ import { RouterModule } from '@angular/router';
 import { AuthService } from './app/pages/auth/auth.service';
 import { LayoutService } from './app/layout/service/layout.service';
 import { LoaderComponent } from './app/shared/loader/loader.component';
-import { normalizeFontFamily } from './app/layout/config/font-options';
+import { normalizeFontFamily, ensureFontLoaded } from './app/layout/config/font-options';
 import { ProjectNameService } from './app/shared/services/project-name.service';
 import { SessionFacade } from './app/core/session/session.facade';
 import { FcmMessagingService } from '@/core/push-notification/fcm-messaging.service';
@@ -91,6 +91,7 @@ export class AppComponent implements OnInit {
     }
 
     private applyFontFamily(fontFamily: string) {
+        ensureFontLoaded(fontFamily);
         document.documentElement.style.setProperty('--primary-font', fontFamily);
     }
 

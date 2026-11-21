@@ -43,6 +43,7 @@ import {
 } from '../../../apiEndPoint';
 import { Router } from '@angular/router';
 import { AdminService } from '@/pages/masterData/admin/admin.service';
+import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
 
 interface bookingJob {
   packageType: string;
@@ -228,6 +229,7 @@ export class TransportJobPlanningComponent implements OnInit {
   private olaMapsService = inject(OlaMapsService);
   private confirmationService = inject(ConfirmationService);
   private listStateService = inject(ListStateService);
+  private tripService = inject(TripService);
   @Input() isDialog: boolean = false;
   @Input() initialJobs: any[] = [];
   @Input() initialFilters: any = null;
@@ -4009,7 +4011,7 @@ export class TransportJobPlanningComponent implements OnInit {
   }
 
 
-  private navigateToTripListAfterSave(response: any, fallbackId?: string, openResourceAllocation: boolean = false): void {
+  private extractTripInfoFromResponse(response: any, fallbackId?: string): { tripNo: string; tripId: string } {
     const candidates = [
       response?.data?.data,
       response?.data?.trip,
@@ -4022,14 +4024,25 @@ export class TransportJobPlanningComponent implements OnInit {
     for (const c of candidates) {
       if (!c) continue;
       const item = Array.isArray(c) ? c[0] : c;
-      if (!item || typeof item !== 'object') continue;
+      if (!item) continue;
+      if (typeof item === 'string') {
+        const trimmed = item.trim();
+        if (!tripNo && !trimmed.includes(' ') && trimmed.length > 2) {
+          tripNo = trimmed;
+        }
+        continue;
+      }
+      if (typeof item !== 'object') continue;
       if (!tripNo && (item.tripNumber || item.tripNo)) {
         tripNo = String(item.tripNumber || item.tripNo).trim();
       }
-      if (!tripId && (item.id || item.tripId)) {
-        tripId = String(item.id || item.tripId).trim();
+      if (!tripId && (item.id || item.tripId || item._id)) {
+        tripId = String(item.id || item.tripId || item._id).trim();
       }
       if (tripNo && tripId) break;
+    }
+    if (!tripNo && typeof response?.data === 'string' && response.data.trim()) {
+      tripNo = response.data.trim();
     }
     if (!tripNo && typeof response?.message === 'string') {
       const match = response.message.match(/Trip\s+([A-Za-z0-9\-_/]+)/i);
@@ -4037,6 +4050,11 @@ export class TransportJobPlanningComponent implements OnInit {
         tripNo = match[1].trim();
       }
     }
+    return { tripNo, tripId };
+  }
+
+  private navigateToTripListAfterSave(response: any, fallbackId?: string, openResourceAllocation: boolean = false): void {
+    const { tripNo, tripId } = this.extractTripInfoFromResponse(response, fallbackId);
 
     if (tripNo || tripId) {
       this.listStateService.save('TRIP', {
@@ -4048,16 +4066,21 @@ export class TransportJobPlanningComponent implements OnInit {
       });
     }
 
+    if (openResourceAllocation) {
+      this.tripService.setAutoAllocateTrip({ tripNumber: tripNo, tripId: tripId });
+    } else {
+      this.tripService.setAutoAllocateTrip(null);
+    }
+
     this.route.navigate(['/masterData/fleet/trip'], {
       queryParams: {
         ...(tripNo ? { tripNumber: tripNo, search: tripNo } : {}),
-        ...(tripId ? { tripId } : {}),
-        ...(openResourceAllocation ? { openResourceAllocation: 'true' } : {})
+        ...(tripId ? { tripId } : {})
       },
       state: {
         info: {
           tripId: tripId,
-          openResourceAllocation: openResourceAllocation,
+          tripNumber: tripNo,
           returnUrl: this.route.url
         }
       }
@@ -4067,15 +4090,27 @@ export class TransportJobPlanningComponent implements OnInit {
     const endpoint = `${environment.baseUrls.api}${TRIP_ENDPOINTS.UPDATE}/${tripId}`;
     this.isSaving = true;
     this.commonFunctionService.putApi(endpoint, payload)
-      .subscribe((response: any) => {
-        this.isSaving = false;
-        this.utilityService.showSuccess(response?.message || this.t('info.tripUpdatedSuccess', 'Trip updated successfully'), this.t('buttons.close', 'Close'));
-        this.saveSuccess.emit(response);
-        if (!this.isDialog) {
-          this.navigateToTripListAfterSave(response, tripId, openResourceAllocation);
+      .subscribe({
+        next: (response: any) => {
+          this.isSaving = false;
+          this.utilityService.showSuccess(response?.message || this.t('info.tripUpdatedSuccess', 'Trip updated successfully'), this.t('buttons.close', 'Close'));
+          const { tripNo, tripId: resolvedId } = this.extractTripInfoFromResponse(response, tripId);
+          this.saveSuccess.emit({
+            ...(typeof response === 'object' ? response : { data: response }),
+            tripNumber: tripNo,
+            tripId: resolvedId || tripId,
+            openResourceAllocation: openResourceAllocation
+          });
+          if (openResourceAllocation || !this.isDialog) {
+            if (this.isDialog) {
+              this.cancel.emit();
+            }
+            this.navigateToTripListAfterSave(response, resolvedId || tripId, openResourceAllocation);
+          }
+        },
+        error: () => {
+          this.isSaving = false;
         }
-      }, () => {
-        this.isSaving = false;
       });
   }
 
@@ -4083,16 +4118,28 @@ export class TransportJobPlanningComponent implements OnInit {
     const endpoint = environment.baseUrls.api + BOOKING_ENDPOINTS.ALLOCATE_BOOKINGJOBS;
     this.isSaving = true;
     this.commonFunctionService.postApi(endpoint, payload)
-      .subscribe((response: any) => {
-        this.isSaving = false;
-        this.utilityService.showSuccess(response?.message || this.t('info.tripAllocatedSuccess', 'Trip allocated successfully'), this.t('buttons.close', 'Close'));
-        this.saveSuccess.emit(response);
-        if (!this.isDialog) {
-          this.navigateToTripListAfterSave(response, undefined, openResourceAllocation);
+      .subscribe({
+        next: (response: any) => {
+          this.isSaving = false;
+          this.utilityService.showSuccess(response?.message || this.t('info.tripAllocatedSuccess', 'Trip allocated successfully'), this.t('buttons.close', 'Close'));
+          const { tripNo, tripId } = this.extractTripInfoFromResponse(response);
+          this.saveSuccess.emit({
+            ...(typeof response === 'object' ? response : { data: response }),
+            tripNumber: tripNo,
+            tripId: tripId,
+            openResourceAllocation: openResourceAllocation
+          });
+          if (openResourceAllocation || !this.isDialog) {
+            if (this.isDialog) {
+              this.cancel.emit();
+            }
+            this.navigateToTripListAfterSave(response, tripId, openResourceAllocation);
+          }
+        },
+        error: (error: any) => {
+          this.isSaving = false;
+          // this.utilityService.showError(error.message||'Error allocating booking jobs',error.status || 'Unknown error');
         }
-      }, (error: any) => {
-        this.isSaving = false;
-        // this.utilityService.showError(error.message||'Error allocating booking jobs',error.status || 'Unknown error');
       });
   }
 

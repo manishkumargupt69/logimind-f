@@ -123,24 +123,37 @@ export class TranslationService {
     return normalizedRoleId ? `${normalizedCode}::${normalizedRoleId}` : normalizedCode;
   }
 
-  async initializeLanguage(): Promise<void> {
-    const activeLangRaw =
-      (await this.indexedDbStoreService.getActiveLanguage()) ??
-      DEFAULT_LANGUAGE_CODE;
-    const activeLang = this.normalizeLanguageCode(activeLangRaw);
+  initializeLanguage(): void {
+    // AppStateStore is already seeded with DEFAULT_LANGUAGE synchronously.
+    // Hydrate any active language or overrides asynchronously in the background
+    // without blocking Angular bootstrap or router navigation.
+    void this.hydrateLanguageFromIndexedDb();
+  }
 
-    const fromDb =
-      (await this.indexedDbStoreService.getLanguage(activeLang)) ??
-      (activeLang !== activeLangRaw ? await this.indexedDbStoreService.getLanguage(activeLangRaw) : null);
-    const merged = deepMergeLanguage(DEFAULT_LANGUAGE, fromDb ?? {});
+  private async hydrateLanguageFromIndexedDb(): Promise<void> {
+    try {
+      const activeLangRaw =
+        (await this.indexedDbStoreService.getActiveLanguage()) ??
+        DEFAULT_LANGUAGE_CODE;
+      const activeLang = this.normalizeLanguageCode(activeLangRaw);
 
-    this.appStateStore.setLanguage(activeLang, merged);
+      const fromDb =
+        (await this.indexedDbStoreService.getLanguage(activeLang)) ??
+        (activeLang !== activeLangRaw ? await this.indexedDbStoreService.getLanguage(activeLangRaw) : null);
 
-    // Keep English dictionary cached for guaranteed offline fallback.
-    if (activeLang === DEFAULT_LANGUAGE_CODE && !fromDb) {
-      await this.indexedDbStoreService.saveLanguage(DEFAULT_LANGUAGE_CODE, DEFAULT_LANGUAGE);
+      if (fromDb && Object.keys(fromDb).length > 0) {
+        const merged = deepMergeLanguage(DEFAULT_LANGUAGE, fromDb);
+        this.appStateStore.setLanguage(activeLang, merged);
+        this.languageAppliedVersionSignal.update((v) => v + 1);
+      } else if (activeLang !== DEFAULT_LANGUAGE_CODE) {
+        this.appStateStore.setLanguage(activeLang, DEFAULT_LANGUAGE);
+        this.languageAppliedVersionSignal.update((v) => v + 1);
+      }
+
+      await this.indexedDbStoreService.setActiveLanguage(activeLang);
+    } catch {
+      // Graceful fallback to default in-memory language
     }
-    await this.indexedDbStoreService.setActiveLanguage(activeLang);
   }
 
   async applyBackendLanguage(languageCode: string, payload: unknown): Promise<LanguageDictionary> {

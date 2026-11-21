@@ -40,7 +40,12 @@ import {
   SLA_MASTER_ENDPOINTS,
   ROLE_BASED_DATA_SECURITY_ENDPOINTS,
   MATERIAL_ENDPOINTS,
-  AUTO_MAIL_CONFIG_ENDPOINTS
+  AUTO_MAIL_CONFIG_ENDPOINTS,
+  ACTIVITY_MASTER_ENDPOINTS,
+  POSTALCODE_ENDPOINTS,
+  GHU_ENDPOINTS,
+  TYRE_MASTER_ENDPOINTS,
+  ITEM_WORK_GROUP
 } from '@/apiEndPoint';
 
 export interface MasterDetailConfig {
@@ -192,7 +197,7 @@ export class MasterDetailConfigService {
               workSubGroup: {
                 select: {
                   id: true,
-                  itemWorkSubGroup: { select: { id: true, codeValue: true } }
+                  nameCode: true
                 }
               },
               fromDate: true,
@@ -217,7 +222,7 @@ export class MasterDetailConfigService {
                 item.workSubGroupId = item.workSubGroup.id;
                 item.workSubGroupIdOptions = [{
                   id: item.workSubGroup.id,
-                  codeValue: item.workSubGroup.itemWorkSubGroup?.codeValue
+                  codeValue: item.workSubGroup.nameCode || item.workSubGroup.itemWorkSubGroup?.codeValue || ''
                 }];
               }
             });
@@ -456,7 +461,9 @@ export class MasterDetailConfigService {
     'item-work-group': {
       endpoint: 'itemWorkGroup/details-itemWorkGroup',
       payload: {
-        include: {}
+        include: {
+          itemWorkGroup: { select: { codeValue: true } }
+        }
       }
     },
     'driverCounselling': {
@@ -748,6 +755,68 @@ export class MasterDetailConfigService {
           roles: {
             include: { role: true }
           }
+        }
+      }
+    },
+    'activityMaster': {
+      endpoint: ACTIVITY_MASTER_ENDPOINTS.GET_DETAILS,
+      payload: {
+        include: {
+          taskActions: true, status: { select: { codeValue: true } },
+          jobMaster: { select: { jobName: true } },
+          jobMasterData: { select: { nameCode: true } }, taskInstructions: { include: { instruction: true } }
+        }
+      }
+    },
+    'postalCode': {
+      endpoint: POSTALCODE_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          country: { select: { nameCode: true } },
+          state: { select: { nameCode: true } },
+          city: { select: { name: true } },
+          area: {
+            include: {
+              MST_ADM_GEO_City_ClientWise: true
+            }
+          }
+        }
+      }
+    },
+    'ghu': {
+      endpoint: GHU_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          ghuCode: { select: { nameCode: true } },
+          materialType: { select: { codeValue: true } },
+          compatibilitiesFrom: {
+            include: {
+              to: { select: { nameCode: true } }
+            }
+          },
+          equipment: {
+            include: {
+              equipment: { select: { nameCode: true } }
+            }
+          }
+        }
+      }
+    },
+    'tyre': {
+      endpoint: TYRE_MASTER_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          tyreItem: { select: { nameCode: true } },
+          tyreType: { select: { codeValue: true } },
+          status: { select: { codeValue: true } },
+          stockStatus: { select: { nameCode: true } },
+          vendor: { select: { nameCode: true } },
+          oemVehicle: { select: { vehicleNumber: true } },
+          currentVehicle: { select: { vehicleNumber: true } },
+          currentLocation: { select: { nameCode: true } },
+          currentStore: { select: { storeName: true } },
+          wheelPosition: { select: { codeValue: true } },
+          inventoryStatus: { select: { nameCode: true } }
         }
       }
     }

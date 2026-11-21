@@ -22,8 +22,8 @@ export class FleetMaintenanceService {
   getAllMechanic(payload: any = {}) {
     return this.http.post<any>(`${environment.baseUrls.api}${MASTER_MECHANIC.GET_ALL}`, payload);
   }
-  getMechanicDetails(id: string) {
-    return this.http.post<any>(`${environment.baseUrls.api}${MASTER_MECHANIC.GET_DETAIL}/${id}`, {});
+  getMechanicDetails(id: string, payload: any = {}) {
+    return this.http.post<any>(`${environment.baseUrls.api}${MASTER_MECHANIC.GET_DETAIL}/${id}`, payload);
   }
   addMechanic(data: any) {
     return this.http.post<any>(`${environment.baseUrls.api}${MASTER_MECHANIC.ADD}`, data);
