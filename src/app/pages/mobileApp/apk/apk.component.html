@@ -26,7 +26,7 @@
         <path d="M5 20H19V18H5V20Z"/>
       </svg>
       <span *ngIf="isDownloading(option.key)" class="spinner"></span>
-      {{ isDownloading(option.key) ? 'Starting...' : 'Download ' + option.label }}
+      {{ isDownloading(option.key) ? 'Starting...' :  option.label }}
     </button>
   </div>
 
