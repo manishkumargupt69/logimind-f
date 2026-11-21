@@ -4064,11 +4064,16 @@ export class TransportJobPlanningComponent implements OnInit {
       });
     }
 
+    if (openResourceAllocation) {
+      sessionStorage.setItem('oneTimeOpenResourceAllocation', tripNo || tripId || 'true');
+    } else {
+      sessionStorage.removeItem('oneTimeOpenResourceAllocation');
+    }
+
     this.route.navigate(['/masterData/fleet/trip'], {
       queryParams: {
         ...(tripNo ? { tripNumber: tripNo, search: tripNo } : {}),
-        ...(tripId ? { tripId } : {}),
-        ...(openResourceAllocation ? { openResourceAllocation: 'true' } : {})
+        ...(tripId ? { tripId } : {})
       },
       state: {
         info: {

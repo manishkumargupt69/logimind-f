@@ -1160,11 +1160,16 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       });
     }
 
+    if (openResourceAllocation) {
+      sessionStorage.setItem('oneTimeOpenResourceAllocation', tripNumber || tripId || 'true');
+    } else {
+      sessionStorage.removeItem('oneTimeOpenResourceAllocation');
+    }
+
     this.router.navigate(['/masterData/fleet/trip'], {
       queryParams: {
         ...(tripNumber ? { tripNumber, search: tripNumber } : {}),
-        ...(tripId ? { tripId } : {}),
-        ...(openResourceAllocation ? { openResourceAllocation: 'true' } : {})
+        ...(tripId ? { tripId } : {})
       },
       state: {
         info: {

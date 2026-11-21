@@ -1636,11 +1636,11 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
           selectedRow: { id: tripId, tripNumber: tripNumber, tripNo: tripNumber }
         });
       }
+      sessionStorage.setItem('oneTimeOpenResourceAllocation', tripNumber || tripId || 'true');
       this.router.navigate(['/masterData/fleet/trip'], {
         queryParams: {
           ...(tripNumber ? { tripNumber, search: tripNumber } : {}),
-          ...(tripId ? { tripId } : {}),
-          openResourceAllocation: 'true'
+          ...(tripId ? { tripId } : {})
         },
         state: {
           info: {
