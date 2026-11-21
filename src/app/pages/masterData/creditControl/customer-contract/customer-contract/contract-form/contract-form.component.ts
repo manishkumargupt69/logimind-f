@@ -53,7 +53,6 @@ import {
     ITEM_SEARCH_ENDPOINTS
 } from '@/apiEndPoint';
 import { SESSION_KEYS, SessionContextService } from '@/core/session/session-context.service';
-import * as ExcelJS from 'exceljs';
 
 import { CreditControlService } from '@/pages/masterData/creditControl/credit-control.service';
 import { FleetService } from '@/pages/masterData/fleet/fleet.service';
@@ -4930,8 +4929,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // --- Excel Upload Methods -----------------------------------------
 
-    downloadTransportSample(): void {
+    async downloadTransportSample(): Promise<void> {
         // ExcelJS implementation for styled Excel
+        const ExcelJS = await import('exceljs');
         const workbook = new ExcelJS.Workbook();
 
         // Transport Rate Chart Sheet
@@ -5082,7 +5082,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         });
     }
 
-    downloadNtSample(): void {
+    async downloadNtSample(): Promise<void> {
+        const ExcelJS = await import('exceljs');
         const workbook = new ExcelJS.Workbook();
         // NT Rate Chart Sheet
         const ntSheet = workbook.addWorksheet('NT Rate Chart');

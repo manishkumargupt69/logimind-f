@@ -37,14 +37,10 @@ export class VehicleEventComponent implements OnDestroy {
   totalItems: number = 0;
   lastPayload: any = { page: 1, limit: 25, search: '', sortBy: '', sortOrder: '' };
   showAdd = false;
-  showEdit = false;
   showDelete = false;
   showView = false;
   get showAddLabel(): string {
     return this.t('buttons.add', 'Add');
-  }
-  get showEditLabel(): string {
-    return this.t('buttons.edit', 'Edit');
   }
   get showDeleteLabel(): string {
     return this.t('buttons.delete', 'Delete');
@@ -121,7 +117,6 @@ export class VehicleEventComponent implements OnDestroy {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read');
     this.showAdd = permissions.includes('write');
-    this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
   }
 
@@ -142,25 +137,6 @@ export class VehicleEventComponent implements OnDestroy {
     });
   }
 
-  async editData(row: any) {
-    if (!row) {
-      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
-      return;
-    }
-    const selected = Array.isArray(row) ? row[0] : row;
-
-    if (!this.commonFunctionService.canEditByClientId(selected?.clientId)) {
-      this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
-      return;
-    }
-    this.router.navigate(['/masterData/fleet/vehicle-event/vehicle-event-form'], {
-      info: {
-        master: 'vehicle-event',
-        initialValue: selected,
-        returnUrl: this.router.url
-      }
-    });
-  }
   viewData(row: any) {
     if (!row) {
       this.fleetService.getVehicleEvent(this.buildPayload()).subscribe(response => {
@@ -180,33 +156,7 @@ export class VehicleEventComponent implements OnDestroy {
     });
   }
 
-  confirmDelete(item: string | any | any[]) {
-    const idArray = Array.isArray(item)
-      ? item.map((row: any) => row.id || row).filter((id: any) => !!id)
-      : typeof item === 'string'
-        ? [item]
-        : item && typeof item === 'object' && item.id
-          ? [item.id]
-          : [];
 
-    if (idArray.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.'));
-      return;
-    }
-
-    this.confirmationService.confirm({
-      message: this.t('dialogs.confirmDeleteRecords', 'Are you sure you want to delete {count} record(s)?', { count: idArray.length }),
-      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.fleetService.deleteVehicleEvent(idArray).subscribe({
-          next: () => {
-            this.getData(this.lastPayload);
-          }
-        });
-      },
-    });
-  }
 
   ngOnDestroy(): void {
     this.destroy$.next();

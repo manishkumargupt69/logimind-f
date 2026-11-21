@@ -501,7 +501,7 @@ import { SessionContextService } from '@/core/session/session-context.service';
                                         <span class="menu-icon-badge icon-uom mr-2">
                                             <i class="pi pi-sliders-h"></i>
                                         </span>
-                                        <span>{{ tr('navbar.defaultUom', 'Default UOM') }}</span>
+                                        <span>{{ tr('navbar.uom', 'UOM') }}</span>
                                         <span class="ml-auto flex items-center gap-1.5 text-xs text-gray-700 font-medium" [pTooltip]="defaultUomPreview" tooltipPosition="top">
                                             <span class="truncate max-w-[130px]">{{ defaultUomPreview }}</span>
                                             <i class="pi pi-chevron-right text-[10px] text-gray-400"></i>

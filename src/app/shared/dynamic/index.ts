@@ -8,4 +8,5 @@ export * from './components/dynamic-date/dynamic-date.component';
 export * from './components/dynamic-select/dynamic-select.component';
 export * from './components/dynamic-multi-select/dynamic-multi-select.component';
 export * from './components/dynamic-chips/dynamic-chips.component';
+export * from './components/dynamic-nested-table/dynamic-nested-table.component';
 export * from './dynamic-form.component';

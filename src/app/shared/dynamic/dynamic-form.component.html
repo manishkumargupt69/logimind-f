@@ -14,7 +14,7 @@
         <!-- Group Fields Grid -->
         <div class="grid grid-cols-12 gap-4 mb-0 pb-0">
           <ng-container *ngFor="let field of group.fields">
-            <ng-container *ngIf="isFieldVisible(field)">
+            <ng-container *ngIf="isFieldVisible(field) && field.config?.type !== 'tabular'">
               <app-dynamic-field-wrapper [field]="field" [control]="form.get(field.name)"
                 [isRequired]="isRequired(field)">
                 <ng-container [ngSwitch]="field.config?.type">
@@ -66,6 +66,38 @@
         </div>
       </div>
       <div *ngIf="!last && isGroupVisible(group)" class="my-2 border-gray-300"></div>
+    </ng-container>
+
+    <ng-container *ngIf="getVisibleTabularFields().length > 0">
+      <div class="flex justify-end mb-1 gap-2 mt-1" *ngIf="getVisibleTabularFields().length > 1">
+        <button pButton type="button" class="p-button-outlined p-button-secondary"
+          [icon]="tabularViewMode === 'list' ? 'pi pi-table' : 'pi pi-list'"
+          [label]="tabularViewMode === 'list' ? translateText('buttons.tab', 'Tab') : translateText('buttons.list', 'List')"
+          (click)="toggleTabularViewMode()">
+        </button>
+      </div>
+
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mt-2 p-4"
+        *ngIf="tabularViewMode === 'tabs' && getVisibleTabularFields().length > 1">
+        <p-tabView [scrollable]="true">
+          <p-tabPanel *ngFor="let field of getVisibleTabularFields()" [header]="getFieldLabel(field)">
+            <app-dynamic-nested-table [field]="field" [form]="form"
+              [viewOnly]="viewOnly || isViewMode || field.config?.editable === false || field.disabled ||
+                (isEditMode && field.config?.editableInEdit === false)">
+            </app-dynamic-nested-table>
+          </p-tabPanel>
+        </p-tabView>
+      </div>
+
+      <ng-container *ngIf="tabularViewMode === 'list' || getVisibleTabularFields().length <= 1">
+        <div *ngFor="let field of getVisibleTabularFields()"
+          class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mt-2 p-4">
+          <app-dynamic-nested-table [field]="field" [form]="form"
+            [viewOnly]="viewOnly || isViewMode || field.config?.editable === false || field.disabled ||
+              (isEditMode && field.config?.editableInEdit === false)">
+          </app-dynamic-nested-table>
+        </div>
+      </ng-container>
     </ng-container>
 
   </div>

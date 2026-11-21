@@ -141,7 +141,7 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
 
   addSkillMatrixRow(skill: any = null) {
     const subGroupId = skill?.itemSubGroupId || skill?.workSubGroupId || skill?.itemSubGroup?.id || skill?.workSubGroup?.id || null;
-    const subGroupName = skill?.itemSubGroupName || skill?.itemSubGroup?.nameCode || skill?.itemSubGroup?.itemSubGroupName || skill?.workSubGroup?.itemWorkSubGroup?.codeValue || '';
+    const subGroupName = skill?.workSubGroup?.nameCode || skill?.itemSubGroup?.nameCode || skill?.itemSubGroupName || skill?.itemSubGroup?.itemSubGroupName || skill?.workSubGroup?.itemWorkSubGroup?.codeValue || '';
 
     const selectedSubGroupOption = subGroupId ? {
       id: subGroupId,
@@ -187,30 +187,52 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
     const payload = {
       include: {
         mechanicType: true,
-        vendor: { select: { id: true, nameCode: true } },
-        vendorTeam: { select: { id: true, nameCode: true, teamMember: true, email: true, mobile: true } },
+        vendor: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        },
+        vendorTeam: {
+          select: {
+            id: true,
+            nameCode: true,
+            teamMember: true,
+            email: true,
+            mobile: true
+          }
+        },
         workGroup: {
           select: {
             id: true,
-            description: true,
-            itemWorkGroup: { select: { id: true, codeValue: true } }
+            nameCode: true
           }
         },
         skillMatrix: {
           select: {
             id: true,
-            skillLevel: { select: { id: true, codeValue: true } },
+            skillLevel: {
+              select: {
+                id: true,
+                codeValue: true
+              }
+            },
             workSubGroup: {
               select: {
                 id: true,
-                itemWorkSubGroup: { select: { id: true, codeValue: true } }
+                nameCode: true
               }
             },
             fromDate: true,
             toDate: true
           }
         },
-        employee: { select: { id: true, nameCode: true } }
+        employee: {
+          select: {
+            id: true,
+            nameCode: true
+          }
+        }
       }
     };
     this.apiClient.post<any>(`${MASTER_MECHANIC.GET_DETAIL}/${id}`, payload)
@@ -336,9 +358,9 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
 
   getItemSubGroupPayload() {
     const itemGroupId = this.mechanicForm?.get('itemGroupId')?.value ||
-                        this.mechanicForm?.get('workGroupId')?.value ||
-                        this.selectedItemGroupOption?.id ||
-                        this.selectedWorkGroupOption?.id;
+      this.mechanicForm?.get('workGroupId')?.value ||
+      this.selectedItemGroupOption?.id ||
+      this.selectedWorkGroupOption?.id;
     return {
       page: 1,
       limit: 100,
@@ -466,10 +488,11 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
 
     const formValue = this.mechanicForm.getRawValue();
 
+    const { itemGroupId, ...restFormValue } = formValue;
+
     const payload: any = {
-      ...formValue,
-      itemGroupId: formValue.itemGroupId || formValue.workGroupId,
-      workGroupId: formValue.itemGroupId || formValue.workGroupId,
+      ...restFormValue,
+      workGroupId: formValue.workGroupId || formValue.itemGroupId,
       skillMatrix: formValue.skillMatrix.map((skill: any) => ({
         itemSubGroupId: skill.itemSubGroupId || skill.workSubGroupId,
         workSubGroupId: skill.itemSubGroupId || skill.workSubGroupId,
@@ -478,6 +501,8 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
         toDate: skill.toDate
       }))
     };
+
+    delete payload.itemGroupId;
 
     if (this.mechanicTypeCode === 'market') {
       delete payload.employeeId;
@@ -488,14 +513,22 @@ export class MechanicMasterFormComponent implements OnInit, OnDestroy {
 
     if (this.isEditMode && this.mechanicId) {
       this.fleetMaintenanceService.updateMechanic(this.mechanicId, payload).subscribe({
-        next: () => {
+        next: (res) => {
+          this.utilityService.showSuccess(res?.message || this.t('dialogs.mechanicUpdatedSuccess', 'Mechanic updated successfully'));
           this.cancel();
+        },
+        error: (err) => {
+          this.utilityService.showError(err.error?.message || this.t('errorMessages.errorUpdatingMechanic', 'Error updating mechanic'));
         }
       });
     } else {
       this.fleetMaintenanceService.addMechanic(payload).subscribe({
-        next: () => {
+        next: (res) => {
+          this.utilityService.showSuccess(res?.message || this.t('dialogs.mechanicAddedSuccess', 'Mechanic added successfully'));
           this.cancel();
+        },
+        error: (err) => {
+          this.utilityService.showError(err.error?.message || this.t('errorMessages.errorAddingMechanic', 'Error adding mechanic'));
         }
       });
     }

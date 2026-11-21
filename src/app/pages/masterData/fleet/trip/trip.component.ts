@@ -52,12 +52,13 @@ import { FleetService } from '../fleet.service';
 import { TripService } from './trip.service';
 import { UomService } from '@/shared/services/uom.service';
 import { ListStateService } from '@/shared/services/list-state.service';
+import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 
 @Component({
   selector: 'app-trip',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, primeNgModules, FormConfigRenderComponent, EmptyTripFormComponent, FormsModule, LazyDropdownComponent],
+  imports: [MasterListComponent, ConfirmDialogModule, primeNgModules, FormConfigRenderComponent, EmptyTripFormComponent, FormsModule, LazyDropdownComponent, SortableFilterTableComponent],
   templateUrl: './trip.component.html',
   styleUrl: './trip.component.scss',
   encapsulation: ViewEncapsulation.None,
@@ -245,6 +246,36 @@ export class TripComponent implements OnInit, OnDestroy {
   isEditableV = false;
   isEditableH = false;
   isEditableE = false;
+  vendorColumns: SortableFilterColumn[] = [];
+
+  initVendorColumns(): void {
+    this.vendorColumns = [
+      {
+        key: 'vendorName',
+        header: this.t('label.vendorName', 'Vendor Name'),
+        getValue: (row: any) => (row?.get ? (row.get('vendorName')?.value || 'N/A') : (row?.vendorName || 'N/A')),
+        sortable: true,
+        filterable: true,
+        minWidth: '200px',
+      },
+      {
+        key: 'contactPersonName',
+        header: this.t('label.contactPerson', 'Contact Person'),
+        getValue: (row: any) => (row?.get ? (row.get('contactPersonName')?.value || 'N/A') : (row?.contactPersonName || 'N/A')),
+        sortable: true,
+        filterable: true,
+        minWidth: '180px',
+      },
+      {
+        key: 'contactPersonPhone',
+        header: this.t('label.phoneNumber', 'Phone Number'),
+        getValue: (row: any) => (row?.get ? (row.get('contactPersonPhone')?.value || 'N/A') : (row?.contactPersonPhone || 'N/A')),
+        sortable: true,
+        filterable: true,
+        minWidth: '150px',
+      },
+    ];
+  }
 
   // ─── Dropdown Options ─────────────────────────────────────────────────────────
   ownershipOptions: any[] = [];
@@ -261,6 +292,7 @@ export class TripComponent implements OnInit, OnDestroy {
   vehicleOwnershipType: any = '';
   handlerOwnershipType: any = '';
   equipmentOwnershipType: any = '';
+  isVehicleVendorsLoading = false;
 
   get ownershipType(): string {
     return this.vehicleOwnershipType;
@@ -397,6 +429,7 @@ export class TripComponent implements OnInit, OnDestroy {
   // ─── Lifecycle ────────────────────────────────────────────────────────────────
 
   ngOnInit(): void {
+    this.initVendorColumns();
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe((params: any) => {
       if (params['moduleName'] && params['componentName']) {
         this.moduleName = params['moduleName'];
@@ -437,35 +470,74 @@ export class TripComponent implements OnInit, OnDestroy {
             page: saved.page || 1
           };
         }
+        if (saved?.parsedFilters) {
+          this.lastPayload = {
+            ...this.lastPayload,
+            filters: { ...(this.lastPayload.filters || {}), ...saved.parsedFilters }
+          };
+        }
         if (saved?.selectedRow) {
           this.targetTripId = saved.selectedRow.id || '';
         }
       }
+
+      this.checkAndTriggerResourceAllocation();
     });
     this.setToolbarPermissions();
 
-    const navInfo = this.pendingNavInfo || window.history.state?.['info'] || {};
-    const qp = this.route.snapshot.queryParams;
-    const shouldOpenAllocation = navInfo?.openResourceAllocation === true || qp['openResourceAllocation'] === 'true';
-    const targetAllocationId = navInfo?.tripId || qp['tripId'] || qp['id'] || '';
-
-    if (shouldOpenAllocation) {
-      this.openResourceAllocationPending = true;
-      if (targetAllocationId) {
-        this.fleetService.getTrip({
-          page: 1, limit: 1, filters: { id: targetAllocationId },
-          include: this.buildPayload().include
-        }).subscribe((res: any) => {
-          const trip = res?.data?.data?.[0];
-          if (trip) {
-            this.openResourceAllocationPending = false;
-            this.openAllocateResourceDialog(trip);
-          }
-        });
-      }
+    if (this.route.snapshot.queryParams['openResourceAllocation']) {
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { openResourceAllocation: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      });
     }
 
-    this.getData(this.lastPayload);
+    this.checkAndTriggerResourceAllocation();
+
+    const hasPreservedFilter = this.listStateService.hasPreservedFilters('TRIP');
+    if (!hasPreservedFilter) {
+      this.getData(this.lastPayload);
+    }
+  }
+
+  private checkAndTriggerResourceAllocation(): void {
+    const redirectTarget = this.tripService.consumeAutoAllocateTrip();
+    if (!redirectTarget || this.openResourceAllocationDialog) {
+      return;
+    }
+
+    this.openResourceAllocationPending = true;
+    const targetAllocationId = (redirectTarget.tripId || this.targetTripId || '').toString().trim();
+    const targetAllocationTripNo = (redirectTarget.tripNumber || this.targetTripNumber || '').toString().trim();
+
+    const allocationFilter: any = targetAllocationId
+      ? { id: targetAllocationId }
+      : (targetAllocationTripNo ? { tripNumber: targetAllocationTripNo } : null);
+
+    if (allocationFilter) {
+      this.fleetService.getTrip({
+        page: 1, limit: 1, filters: allocationFilter,
+        include: this.buildPayload().include
+      }).subscribe({
+        next: (res: any) => {
+          const trip = res?.data?.data?.[0];
+          if (trip && this.openResourceAllocationPending && !this.openResourceAllocationDialog) {
+            this.openResourceAllocationPending = false;
+            this.selectedRow = trip;
+            if (this.selectedRow?.status?.codeValue && !this.isSelectedRowCancelled) {
+              this.enableReleaseButton = true;
+            }
+            this.openAllocateResourceDialog(trip);
+            this.cdr.detectChanges();
+          }
+        },
+        error: (err: any) => {
+          console.error('Error fetching trip for resource allocation:', err);
+        }
+      });
+    }
   }
 
   viewCancelledTrips(event: any): void {
@@ -1856,14 +1928,11 @@ export class TripComponent implements OnInit, OnDestroy {
     this.lastPayload = { ...this.lastPayload, ...payload };
     if (payload?.search !== undefined) {
       this.targetTripNumber = payload.search || '';
-      if (!this.targetTripNumber) {
+      if (!this.targetTripNumber && !this.openResourceAllocationPending) {
         this.targetTripId = '';
         this.clearUrlQueryParams();
         this.listStateService.clear('TRIP');
       }
-    }
-    if (!payload?.search && (!payload?.filters || Object.keys(payload.filters).length === 0)) {
-      this.clearUrlQueryParams();
     }
     this.getData(this.lastPayload);
   }
@@ -1998,16 +2067,18 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   buildPayload(extra = {}, iscancelled: boolean = false): any {
+    const searchVal = (this.lastPayload.search || this.targetTripNumber || '').toString().trim();
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
-      ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
+      ...(searchVal ? { search: { name: searchVal, tripNumber: searchVal } } : {}),
       sortBy: this.lastPayload.sortBy || 'tripNumber',
       sortOrder: this.lastPayload.sortOrder || 'desc',
       ...extra,
       filters: {
         status: { codeValue: { in: ['Created', 'Quotation Received'] } },
         isCancelled: iscancelled,
+        ...(this.targetTripNumber ? { tripNumber: this.targetTripNumber } : {}),
         ...(this.lastPayload.filters ? this.lastPayload.filters : {})
       },
       include: {
@@ -2394,28 +2465,46 @@ export class TripComponent implements OnInit, OnDestroy {
 
   // ─── Vendor Form Array Removals ───────────────────────────────────────────────
 
-  removeVendor(index: number): void {
+  removeVendor(indexOrRow: number | any): void {
+    const index = typeof indexOrRow === 'number' ? indexOrRow : this.vendors.controls.indexOf(indexOrRow);
+    if (index < 0 || index >= this.vendors.length) return;
     const vendor = this.vendors.at(index);
-    if (vendor.get('hasResponses')?.value) {
-      this.utilityService.showWarn('Cannot remove vendor: Bids have already been received.'); return;
+    if (vendor?.get('hasResponses')?.value) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.cannotRemoveVendorBidsReceived', 'Cannot remove vendor: Bids have already been received.')
+      );
+      return;
     }
     this.vendors.removeAt(index);
+    this.cdr.detectChanges();
   }
 
-  removeHandlerVendor(index: number): void {
+  removeHandlerVendor(indexOrRow: number | any): void {
+    const index = typeof indexOrRow === 'number' ? indexOrRow : this.handlerVendors.controls.indexOf(indexOrRow);
+    if (index < 0 || index >= this.handlerVendors.length) return;
     const vendor = this.handlerVendors.at(index);
-    if (vendor.get('hasResponses')?.value) {
-      this.utilityService.showWarn('Cannot remove vendor: Bids have already been received.'); return;
+    if (vendor?.get('hasResponses')?.value) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.cannotRemoveVendorBidsReceived', 'Cannot remove vendor: Bids have already been received.')
+      );
+      return;
     }
     this.handlerVendors.removeAt(index);
+    this.cdr.detectChanges();
   }
 
-  removeEquipmentVendor(index: number): void {
+  removeEquipmentVendor(indexOrRow: number | any): void {
+    const index = typeof indexOrRow === 'number' ? indexOrRow : this.equipmentVendors.controls.indexOf(indexOrRow);
+    if (index < 0 || index >= this.equipmentVendors.length) return;
     const vendor = this.equipmentVendors.at(index);
-    if (vendor.get('hasResponses')?.value) {
-      this.utilityService.showWarn('Cannot remove vendor: Bids have already been received.'); return;
+    if (vendor?.get('hasResponses')?.value) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.cannotRemoveVendorBidsReceived', 'Cannot remove vendor: Bids have already been received.')
+      );
+      return;
     }
     this.equipmentVendors.removeAt(index);
+    this.cdr.detectChanges();
   }
 
   // ─── Ownership Lookup Helper ──────────────────────────────────────────────────
@@ -2427,6 +2516,7 @@ export class TripComponent implements OnInit, OnDestroy {
     this.isEditableV = false;
     this.isEditableH = false;
     this.isEditableE = false;
+    this.isVehicleVendorsLoading = false;
     this.selectedVehicleData = null;
     this.selectedContractedVehicleVendor = null;
     this.selectedContractedHandlerVendor = null;
@@ -2520,6 +2610,7 @@ export class TripComponent implements OnInit, OnDestroy {
       equipmentVendors: this.fb.array([]),
     });
 
+    this.initVendorColumns();
     this.openResourceAllocationDialog = true;
 
     if (existingData) {
@@ -2575,6 +2666,9 @@ export class TripComponent implements OnInit, OnDestroy {
       );
       if (rootOption) {
         this.resourceAllocationForm.get('ownershipType')?.setValue(rootOption.value);
+        if (rootOption.label) {
+          this.vehicleOwnershipType = rootOption.label;
+        }
       }
 
       if (this.vehicleOwnershipType === 'Own') {
@@ -2716,6 +2810,14 @@ export class TripComponent implements OnInit, OnDestroy {
       }
       if (this.vehicleOwnershipType === 'Dedicated' && this.ContractedVendorOptions.length === 0) {
         this.loadAllContractedVendors();
+      }
+      if ((this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted')
+          && this.vendors.length === 0
+          && !this.isVehicleVendorsLoading) {
+        this.isVehicleVendorsLoading = true;
+        this.loadAllVendorsInto(this.vendors, () => {
+          this.isVehicleVendorsLoading = false;
+        });
       }
     }
 
@@ -3188,7 +3290,7 @@ export class TripComponent implements OnInit, OnDestroy {
     });
   }
 
-  private loadAllVendorsInto(targetArray: FormArray): void {
+  private loadAllVendorsInto(targetArray: FormArray, callback?: () => void): void {
     const endpoint = environment.baseUrls.api + VENDOR_ENDPOINTS.GET_ALL;
     const selectedBranchId = localStorage.getItem('selectBranchId');
     const payload: any = {
@@ -3227,8 +3329,13 @@ export class TripComponent implements OnInit, OnDestroy {
             }));
           }
         });
+        this.cdr.detectChanges();
+        if (callback) callback();
       },
-      () => { this.utilityService.showError('Error loading additional vendors.'); },
+      () => {
+        this.utilityService.showError('Error loading additional vendors.');
+        if (callback) callback();
+      },
     );
   }
 
@@ -3253,8 +3360,19 @@ export class TripComponent implements OnInit, OnDestroy {
   closeAllocateResourceDialog(): void {
     this.resetAllocationState();
     this.openResourceAllocationDialog = false;
+    this.openResourceAllocationPending = false;
     this.selectedTrip = null;
     this.readOnly = false;
+    this.tripService.setAutoAllocateTrip(null);
+    sessionStorage.removeItem('oneTimeOpenResourceAllocation');
+    if (this.route.snapshot.queryParams['openResourceAllocation']) {
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { openResourceAllocation: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      });
+    }
   }
 
   // ─── Form Array Getters ───────────────────────────────────────────────────────
@@ -3321,7 +3439,10 @@ export class TripComponent implements OnInit, OnDestroy {
     });
     while (this.vendors.length > 0) this.vendors.removeAt(0);
     if (this.vehicleOwnershipType === 'Market' || this.vehicleOwnershipType === 'Contracted') {
-      this.loadAllVendorsInto(this.vendors);
+      this.isVehicleVendorsLoading = true;
+      this.loadAllVendorsInto(this.vendors, () => {
+        this.isVehicleVendorsLoading = false;
+      });
       if (existingDate) this.onLastResponseDateChange('vehicle', existingDate);
     }
   }

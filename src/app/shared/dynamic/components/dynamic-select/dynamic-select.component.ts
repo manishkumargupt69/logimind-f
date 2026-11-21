@@ -210,7 +210,9 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   get placeholder(): string {
-    if (!this.field?.placeholder) return 'Select an option';
+    if (!this.field?.placeholder) {
+      return this.translation.translate('placeholder.selectOptions', 'Select Options');
+    }
     return this.translation.translate(this.field.placeholder, this.field.placeholder);
   }
 
