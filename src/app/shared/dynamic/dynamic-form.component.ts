@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
+import { TabViewModule } from 'primeng/tabview';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { DynamicField, DynamicFieldGroup } from './models/dynamic-form.model';
 import { DynamicFormBuilderService } from './services/dynamic-form-builder.service';
@@ -14,6 +15,7 @@ import { DynamicDateComponent } from './components/dynamic-date/dynamic-date.com
 import { DynamicSelectComponent } from './components/dynamic-select/dynamic-select.component';
 import { DynamicMultiSelectComponent } from './components/dynamic-multi-select/dynamic-multi-select.component';
 import { DynamicChipsComponent } from './components/dynamic-chips/dynamic-chips.component';
+import { DynamicNestedTableComponent } from './components/dynamic-nested-table/dynamic-nested-table.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
@@ -24,6 +26,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
     ReactiveFormsModule,
     ButtonModule,
     DialogModule,
+    TabViewModule,
     DynamicFieldWrapperComponent,
     DynamicTextComponent,
     DynamicTextareaComponent,
@@ -31,7 +34,8 @@ import { TranslationService } from '@/core/i18n/translation.service';
     DynamicDateComponent,
     DynamicSelectComponent,
     DynamicMultiSelectComponent,
-    DynamicChipsComponent
+    DynamicChipsComponent,
+    DynamicNestedTableComponent
   ],
   templateUrl: './dynamic-form.component.html',
   styleUrls: ['./dynamic-form.component.scss'],
@@ -60,6 +64,7 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
   form!: FormGroup;
   fieldGroups: DynamicFieldGroup[] = [];
   isSubmitDialogVisible: boolean = false;
+  tabularViewMode: 'tabs' | 'list' = 'tabs';
 
   visibleFields: Record<string, boolean> = {};
   private previousVisibility: Record<string, boolean> = {};
@@ -110,6 +115,7 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
       viewOnly: this.viewOnly || this.isViewMode
     });
 
+    this.resolveLinkedFieldsFromInitialValue();
     this.setupShowWhenWatcher();
     this.cdr.markForCheck();
   }
@@ -154,10 +160,99 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
   onFieldOptionSelect(fieldName: string, option: any): void {
     if (option && (!Array.isArray(option) || option.length > 0)) {
       this.selectedOptionsMap[fieldName] = option;
+      this.populateLinkedFields(fieldName, option);
     } else {
       delete this.selectedOptionsMap[fieldName];
+      this.populateLinkedFields(fieldName, null);
     }
     this.evaluateAllFieldVisibilities();
+  }
+
+  private resolveLinkedFieldsFromInitialValue(): void {
+    const flatFields = this.builder.flattenFields(this.fieldGroups);
+
+    for (const sourceField of flatFields) {
+      if (!sourceField.name || !sourceField.linkKey) continue;
+      const option = this.getInitialSelectedOption(sourceField);
+      if (option) {
+        this.populateLinkedFields(sourceField.name, option);
+      }
+    }
+  }
+
+  private getInitialSelectedOption(field: DynamicField): any {
+    const directValue = this.initialValue?.[field.name];
+    if (directValue && typeof directValue === 'object' && !Array.isArray(directValue)) {
+      return directValue;
+    }
+
+    const relationName = field.name.endsWith('Id') ? field.name.slice(0, -2) : field.name;
+    const relationValue = this.initialValue?.[relationName];
+    if (relationValue && typeof relationValue === 'object' && !Array.isArray(relationValue)) {
+      return relationValue;
+    }
+    return null;
+  }
+
+  private populateLinkedFields(sourceFieldName: string, selectedOption: any): void {
+    const flatFields = this.builder.flattenFields(this.fieldGroups);
+    const sourceField = flatFields.find(field => field.name === sourceFieldName);
+    if (!sourceField?.linkKey) return;
+
+    for (const targetField of flatFields) {
+      if (targetField.linkedTo !== sourceField.linkKey || !targetField.linkedField) continue;
+
+      const control = this.form.get(targetField.name);
+      if (!control) continue;
+
+      if (this.isFieldHiddenByConfig(targetField)) {
+        control.setValue(null, { emitEvent: false });
+        if (control.enabled) control.disable({ emitEvent: false });
+        continue;
+      }
+
+      let value: any = null;
+      if (selectedOption) {
+        value = this.getValueByPath(selectedOption, targetField.linkedField);
+        if ((targetField.config?.type === 'date' || targetField.config?.type === 'dateTime') && value) {
+          const date = value instanceof Date ? value : new Date(value);
+          if (!isNaN(date.getTime())) value = date;
+        }
+      }
+
+      if (value !== undefined) {
+        control.setValue(value, { emitEvent: false });
+      }
+    }
+  }
+
+  private clearLinkedFields(sourceField: DynamicField): void {
+    if (!sourceField.linkKey) return;
+
+    const flatFields = this.builder.flattenFields(this.fieldGroups);
+    for (const targetField of flatFields) {
+      if (targetField.linkedTo !== sourceField.linkKey) continue;
+
+      const control = this.form.get(targetField.name);
+      if (control && control.value !== null) {
+        control.setValue(null, { emitEvent: false });
+      }
+    }
+  }
+
+  private getValueByPath(value: any, path: string): any {
+    if (!value || !path) return undefined;
+    return path.split('.').reduce((current, key) =>
+      current == null ? undefined : current[key], value);
+  }
+
+  private isFieldHiddenByConfig(field: DynamicField): boolean {
+    if (!field.showWhen) return false;
+    return !this.builder.evaluateShowWhen(
+      field.showWhen,
+      this.form.getRawValue(),
+      (depFieldName) => this.getOptionsResolverInfo(depFieldName)
+    );
   }
 
   private getOptionsResolverInfo(fieldName: string): any {
@@ -192,7 +287,7 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
 
       let isVisible = true;
 
-      if (field.hidden === true) {
+      if (field.hidden === true || field.hide === true) {
         isVisible = false;
       } else if (field.config?.['hideInAddMode'] && this.isAddMode) {
         isVisible = false;
@@ -232,12 +327,21 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
               }
             }
           } else {
-            // Control is hidden: clear value & disable it to bypass validation
-            if (control.value !== null) {
-              control.setValue(null, { emitEvent: false });
-            }
-            if (control.enabled) {
-              control.disable({ emitEvent: false });
+            const hideFromUiOnly = field.hidden === true ||
+              field.hide === true ||
+              (field.config?.['hideInAddMode'] && this.isAddMode) ||
+              (field.config?.['hideInEditMode'] && this.isEditMode) ||
+              (field.config?.['hideInViewMode'] && (this.isViewMode || this.viewOnly));
+
+            if (!hideFromUiOnly) {
+              // showWhen fields are hidden from UI and should bypass validation.
+              if (control.value !== null) {
+                control.setValue(null, { emitEvent: false });
+              }
+              if (control.enabled) {
+                control.disable({ emitEvent: false });
+              }
+              this.clearLinkedFields(field);
             }
           }
         }
@@ -278,7 +382,7 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
   }
 
   isFieldVisible(field: DynamicField): boolean {
-    if (field.hidden === true) return false;
+    if (field.hidden === true || field.hide === true) return false;
     if (this.visibleFields[field.name] !== undefined) {
       return this.visibleFields[field.name];
     }
@@ -287,7 +391,24 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
 
   isGroupVisible(group: DynamicFieldGroup): boolean {
     if (!group || !Array.isArray(group.fields) || group.fields.length === 0) return false;
-    return group.fields.some(field => this.isFieldVisible(field));
+    return group.fields.some(field =>
+      field.config?.type !== 'tabular' && this.isFieldVisible(field)
+    );
+  }
+
+  getVisibleTabularFields(): DynamicField[] {
+    return this.builder.flattenFields(this.fieldGroups)
+      .filter(field => field.config?.type === 'tabular' && this.isFieldVisible(field));
+  }
+
+  getFieldLabel(field: DynamicField): string {
+    const label = field.label || field.name;
+    return this.translation.translate(label, label);
+  }
+
+  toggleTabularViewMode(): void {
+    this.tabularViewMode = this.tabularViewMode === 'tabs' ? 'list' : 'tabs';
+    this.cdr.markForCheck();
   }
 
   isFormValid(): boolean {

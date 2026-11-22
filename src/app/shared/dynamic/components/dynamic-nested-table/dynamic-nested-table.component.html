@@ -1,0 +1,101 @@
+<div class="dynamic-nested-table w-full">
+  <div *ngIf="!isReadonly" class="flex items-center justify-start px-0.5 py-0.5 cursor-pointer"
+    (click)="toggleInputForm()">
+    <div class="flex items-center m-0 p-0 gap-1 text-gray-800 font-semibold">
+      <i class="pi" [ngClass]="isFormVisible ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+      <span>{{ translateText(field.label || field.name, field.label || field.name) }}</span>
+      <i class="pi" [ngClass]="isFormVisible ? 'pi-eye-slash' : 'pi-eye'"></i>
+    </div>
+  </div>
+
+  <div *ngIf="!isReadonly && isFormVisible && rowForm as activeRowForm" [formGroup]="activeRowForm"
+    class="tabular-input-form border border-gray-200 rounded-md p-3 mb-3">
+    <div class="grid grid-cols-12 gap-4">
+      <ng-container *ngFor="let column of columns">
+        <app-dynamic-field-wrapper [field]="column" [control]="activeRowForm.get(column.name)"
+          [isRequired]="isRequired(column)">
+          <ng-container [ngSwitch]="column.config?.type">
+            <app-dynamic-chips *ngSwitchCase="'chips'" [field]="column" [form]="activeRowForm"
+              [readonly]="isReadonly" [disabled]="isReadonly"></app-dynamic-chips>
+            <app-dynamic-textarea *ngSwitchCase="'textarea'" [field]="column" [form]="activeRowForm"
+              [readonly]="isReadonly" [disabled]="isReadonly"></app-dynamic-textarea>
+            <app-dynamic-checkbox *ngSwitchCase="'checkbox'" [field]="column" [form]="activeRowForm"
+              [readonly]="isReadonly" [disabled]="isReadonly"></app-dynamic-checkbox>
+            <app-dynamic-date *ngSwitchCase="'date'" [field]="column" [form]="activeRowForm"
+              [readonly]="isReadonly" [disabled]="isReadonly"></app-dynamic-date>
+            <app-dynamic-date *ngSwitchCase="'dateTime'" [field]="column" [form]="activeRowForm"
+              [readonly]="isReadonly" [disabled]="isReadonly"></app-dynamic-date>
+            <app-dynamic-select *ngSwitchCase="'select'" [field]="column" [form]="activeRowForm"
+              [initialValue]="rowFormInitialValue" [readonly]="isReadonly" [disabled]="isReadonly"
+              (optionSelect)="onColumnOptionSelect(column, $event)"></app-dynamic-select>
+            <app-dynamic-multi-select *ngSwitchCase="'multi-select'" [field]="column" [form]="activeRowForm"
+              [initialValue]="rowFormInitialValue" [readonly]="isReadonly"
+              [disabled]="isReadonly" (optionSelect)="onColumnOptionSelect(column, $event)"></app-dynamic-multi-select>
+            <app-dynamic-text *ngSwitchDefault [field]="column" [form]="activeRowForm"
+              [readonly]="isReadonly" [disabled]="isReadonly"></app-dynamic-text>
+          </ng-container>
+        </app-dynamic-field-wrapper>
+      </ng-container>
+
+      <div class="form-actions col-span-12">
+        <button *ngIf="editingIndex >= 0 ? canEdit : canAdd" pButton type="button" icon="pi pi-check"
+          [label]="translateText(editingIndex >= 0 ? 'buttons.update' : 'buttons.add', editingIndex >= 0 ? 'Update' : 'Add')"
+          class="p-button-success" [disabled]="activeRowForm.invalid" (click)="saveRow()"></button>
+        <button *ngIf="editingIndex >= 0" pButton type="button"
+          [label]="translateText('buttons.cancel', 'Cancel')" class="p-button-warning p-button-outlined"
+          (click)="cancelEdit()"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabular-table-container mt-3">
+    <p-table [value]="rows" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
+      responsiveLayout="scroll" [paginatorDropdownAppendTo]="'body'"
+      [currentPageReportTemplate]="translateText('common.currentPageReportTemplate', 'Showing {first} to {last} of {totalRecords} entries')"
+      [rowsPerPageOptions]="[5, 10, 25, 50]" styleClass="p-datatable-sm">
+    <ng-template pTemplate="header">
+      <tr>
+        <th *ngFor="let column of columns">{{ translateText(column.label || column.name, column.label || column.name) }}</th>
+        <th *ngIf="hasRowActions">
+          {{ translateText('label.action', 'Action') }}
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-row>
+      <tr>
+        <td *ngFor="let column of columns">{{ getCellDisplayValue(row, column) }}</td>
+        <td *ngIf="hasRowActions">
+          <div class="action-buttons">
+            <button *ngIf="canEditRow(row)" pButton type="button" icon="pi pi-pencil"
+              class="p-button-sm p-button-outlined p-button-info" (click)="startEdit(row)"
+              [pTooltip]="translateText('tooltips.edit', 'Edit')"
+              [attr.aria-label]="translateText('buttons.edit', 'Edit')" tooltipPosition="top"></button>
+            <button *ngIf="canDeleteRow(row)" pButton type="button" icon="pi pi-trash"
+              class="p-button-sm p-button-outlined p-button-danger" (click)="requestDeleteRow(row)"
+              [pTooltip]="translateText('tooltips.delete', 'Delete')"
+              [attr.aria-label]="translateText('buttons.delete', 'Delete')" tooltipPosition="top"></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="columns.length + (hasRowActions ? 1 : 0)">
+          {{ translateText('common.noRecordsFound', 'No records found') }}
+        </td>
+      </tr>
+    </ng-template>
+    </p-table>
+  </div>
+
+  <p-dialog [header]="translateText('dialogs.deleteConfirmation', 'Delete Confirmation')"
+    [(visible)]="isDeleteDialogVisible" [modal]="true" [closable]="false" [style]="{ width: '400px' }">
+    <div>{{ translateText('dialogs.deleteRowConfirmation', 'Are you sure you want to delete this row?') }}</div>
+    <div class="flex justify-end gap-4 mt-6">
+      <button pButton type="button" [label]="translateText('buttons.no', 'No')" class="p-button-primary"
+        (click)="cancelDeleteRow()"></button>
+      <button pButton type="button" [label]="translateText('buttons.yes', 'Yes')" class="p-button-primary"
+        (click)="confirmDeleteRow()"></button>
+    </div>
+  </p-dialog>
+</div>

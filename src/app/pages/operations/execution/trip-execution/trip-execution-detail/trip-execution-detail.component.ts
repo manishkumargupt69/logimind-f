@@ -28,7 +28,7 @@ import { SimpleDocumentUploadComponent } from '@/shared/components/simple-docume
 import { ExecutionService } from '../../execution.service';
 import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
 import { HubManagementService } from '@/pages/operations/hub-management/hub.service';
-import { QUICK_CODE_ENDPOINTS, GHU_ENDPOINTS, EVENT_ENDPOINTS, SUB_EVENT_ENDPOINTS } from '@/apiEndPoint';
+import { QUICK_CODE_ENDPOINTS, GHU_ENDPOINTS, EVENT_ENDPOINTS, SUB_EVENT_ENDPOINTS, BAY_MASTER_ENDPOINT } from '@/apiEndPoint';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { TripPodUploadDialogComponent } from './components/trip-pod-upload-dialog/trip-pod-upload-dialog.component';
@@ -143,6 +143,7 @@ interface TripExecutionSubmitPayload {
   tripId: string;
   routeSegmentId: string;
   eventType: TripExecutionActionType;
+  bayId?: string | null;
   data: TripExecutionEventData | TripExecutionLoadData[] | TripExecutionUnloadData[];
 }
 
@@ -179,6 +180,7 @@ interface TripExecutionUnloadData {
     cnNumber?: string;
   }>;
   remarks: string;
+  bayId?: string | null;
   ghus?: Array<{
     cnId: string;
     ghuId?: string;
@@ -211,6 +213,7 @@ type TripExecutionItemFormGroup = FormGroup<{
   loadQty: FormControl<number | null>;
   unloadDateTime: FormControl<Date | null>;
   unloadQty: FormControl<number | null>;
+  bayId: FormControl<string | null>;
   podOk: FormControl<boolean>;
   remarks: FormControl<string | null>;
 }>;
@@ -1188,11 +1191,6 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     }
 
     if (isLastPoint) {
-      const hasArrived = !!seg.vehicleArrivedAt ||
-        events.some((e: any) => e.eventType === 'ARRIVE' || e.eventType === 'ARRIVAL') ||
-        seg.lastEventType === 'ARRIVE' ||
-        seg.lastEventType === 'ARRIVAL';
-
       if (!hasArrived) {
         return false;
       }
@@ -1200,23 +1198,24 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       const unloadCns = seg.unloadCns || [];
       const hasUnloadCns = Array.isArray(unloadCns) && unloadCns.length > 0;
 
-      if (!hasUnloadCns) {
-        // Last point has no unload CNs; arrival marks it as complete
-        return true;
+      if (hasUnloadCns) {
+        // If last point has unload CNs, it must NOT complete until ALL unload CNs are unloaded
+        const hasPendingUnload = unloadCns.some(cn => !this.isCnUnloaded(cn, seg));
+        if (hasPendingUnload) {
+          return false;
+        }
       }
 
-      // If last point has unload CNs, it will complete after unload event only
-      const hasPendingUnload = unloadCns.some(cn => {
-        const cnNumber = this.getConsignmentNumber(cn);
-        return !events.some((e: any) => e.eventType === 'UNLOAD' && (e.cnNumber === cnNumber || e.cnNumber === null || !e.cnNumber));
-      });
+      const loadCns = seg.loadCns || [];
+      const hasLoadCns = Array.isArray(loadCns) && loadCns.length > 0;
+      if (hasLoadCns) {
+        const hasPendingLoad = loadCns.some(cn => !this.isCnLoaded(cn, seg));
+        if (hasPendingLoad) {
+          return false;
+        }
+      }
 
-      const isUnloadCompleted = (!hasPendingUnload && unloadCns.length > 0) ||
-        !!seg.unloadEndAt ||
-        events.some((e: any) => e.eventType === 'UNLOAD' && (e.cnNumber === null || !e.cnNumber)) ||
-        seg.lastEventType === 'UNLOAD';
-
-      return isUnloadCompleted;
+      return true;
     } else {
       // For all points other than the last point, it must be marked complete (departed)
       return false;
@@ -1423,20 +1422,14 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     }
 
     const unloadCns = segment.unloadCns || [];
-    const hasPendingUnload = unloadCns.some(cn => {
-      const cnNumber = this.getConsignmentNumber(cn);
-      return !events.some((e: any) => e.eventType === 'UNLOAD' && (e.cnNumber === cnNumber || e.cnNumber === null || !e.cnNumber));
-    });
-    if (hasPendingUnload && !segment.unloadEndAt && !events.some((e: any) => e.eventType === 'UNLOAD' && (e.cnNumber === null || !e.cnNumber))) {
+    const hasPendingUnload = unloadCns.some(cn => !this.isCnUnloaded(cn, segment));
+    if (hasPendingUnload) {
       return this.t('label.unload', 'Unload');
     }
 
     const loadCns = segment.loadCns || [];
-    const hasPendingLoad = loadCns.some(cn => {
-      const cnNumber = this.getConsignmentNumber(cn);
-      return !events.some((e: any) => e.eventType === 'LOAD' && (e.cnNumber === cnNumber || e.cnNumber === null || !e.cnNumber));
-    });
-    if (hasPendingLoad && !segment.loadEndAt && !events.some((e: any) => e.eventType === 'LOAD' && (e.cnNumber === null || !e.cnNumber))) {
+    const hasPendingLoad = loadCns.some(cn => !this.isCnLoaded(cn, segment));
+    if (hasPendingLoad) {
       return this.t('label.load', 'Load');
     }
 
@@ -1530,6 +1523,28 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     }
   };
 
+  // Bay lazy dropdown endpoint, payload, and selection
+  readonly bayLazyEndpoint = BAY_MASTER_ENDPOINT.GET_ALL;
+  bayLazyPayload: any = {
+    sortOrder: 'asc',
+    sortBy: 'branch.branchName',
+    search: '',
+    select: {
+      id: true,
+      bayNumber: true,
+      branch: {
+        select: {
+          id: true,
+          branchCode: true,
+          branchName: true,
+          bayNumber: true
+        }
+      }
+    },
+    filters: {}
+  };
+  selectedBayOption = signal<any>(null);
+
   imageUploadConfig: FileUploadConfig = {
     maxFileSize: 5,
     allowedFileTypes: ['.jpg', '.jpeg', '.png'],
@@ -1575,6 +1590,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     remarks: FormControl<string | null>;
     bulkQty: FormControl<number | null>;
     bulkPodOk: FormControl<boolean | null>;
+    bayId: FormControl<string | null>;
     items: FormArray<TripExecutionItemFormGroup>;
   }>;
 
@@ -1636,7 +1652,20 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       remarks: this.fb.control<string | null>(''),
       bulkQty: this.fb.control<number | null>(null),
       bulkPodOk: this.fb.control<boolean | null>(false),
+      bayId: this.fb.control<string | null>(null),
       items: this.fb.array<TripExecutionItemFormGroup>([])
+    });
+
+    this.tripExecutionActionForm.controls.bayId.valueChanges.subscribe(val => {
+      if (!val) {
+        this.selectedBayOption.set(null);
+      }
+      if (this.executionItems && this.executionItems.length > 0) {
+        const itemCtrl = this.executionItems.at(0).controls.bayId;
+        if (itemCtrl && itemCtrl.value !== val) {
+          itemCtrl.setValue(val, { emitEvent: false });
+        }
+      }
     });
 
     effect(() => {
@@ -1742,6 +1771,10 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         transhipmentTrip: true,
         transhipmentReason: true,
         transhipmentDateTime: true,
+        source: true,
+        destination: true,
+        legBehavior: true,
+        bookingJobs: true,
         routeSegment: { include: { operationEvents: { include: { podDocuments: true } } } }
       }
     };
@@ -2201,12 +2234,35 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   isCnUnloaded(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
-    if (!routeSegment) return false;
+    if (!routeSegment || !consignment) return false;
     const cnNumber = this.getConsignmentNumber(consignment);
-    const events: any[] = routeSegment.operationEvents || [];
-    // Strictly check that this specific CN has an UNLOAD event
-    const hasUnloadEvent = events.some((e) => e.eventType === 'UNLOAD' && e.cnNumber === cnNumber);
-    return hasUnloadEvent;
+    if (!cnNumber) return false;
+    const cleanCn = String(cnNumber).trim().toLowerCase();
+    const targetCnId = (typeof consignment === 'object' && consignment !== null) ? (consignment.cnId || (consignment as any).id) : null;
+    const events: any[] = routeSegment.operationEvents || (routeSegment as any).events || [];
+    return events.some((e) => {
+      if (e.eventType !== 'UNLOAD') return false;
+      const eventCn = e.cnNumber || e.cnNo;
+      if (eventCn && String(eventCn).trim().toLowerCase() === cleanCn) return true;
+      if (targetCnId && e.cnId && String(e.cnId).trim().toLowerCase() === String(targetCnId).trim().toLowerCase()) return true;
+      return false;
+    });
+  }
+
+  isCnLoaded(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
+    if (!routeSegment || !consignment) return false;
+    const cnNumber = this.getConsignmentNumber(consignment);
+    if (!cnNumber) return false;
+    const cleanCn = String(cnNumber).trim().toLowerCase();
+    const targetCnId = (typeof consignment === 'object' && consignment !== null) ? (consignment.cnId || (consignment as any).id) : null;
+    const events: any[] = routeSegment.operationEvents || (routeSegment as any).events || [];
+    return events.some((e) => {
+      if (e.eventType !== 'LOAD') return false;
+      const eventCn = e.cnNumber || e.cnNo;
+      if (eventCn && String(eventCn).trim().toLowerCase() === cleanCn) return true;
+      if (targetCnId && e.cnId && String(e.cnId).trim().toLowerCase() === String(targetCnId).trim().toLowerCase()) return true;
+      return false;
+    });
   }
 
   isPickupAndDeliveryLeg(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
@@ -2229,6 +2285,153 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       return str === 'pickup and delivery' || str === 'pickup_delivery';
     };
     return isPdValue(segLeg) || isPdValue(tripLeg);
+  }
+
+  isPickupOrLinehaul(val: any): boolean {
+    if (!val) return false;
+    if (Array.isArray(val)) {
+      return val.some((v) => this.isPickupOrLinehaul(v));
+    }
+    const str = String(val).trim().toLowerCase();
+    return str === 'pickup' || str === 'linehaul' || str === 'line haul' || str === 'line_haul';
+  }
+
+  getCurrentSegmentLocationName(segment?: TripRouteSegment | null): string {
+    const seg = segment || this.selectedSegment();
+    let rawLoc = seg?.location || (seg as any)?.branch?.branchName || (seg as any)?.branchName;
+    if (!rawLoc && seg) {
+      const toLoc = (seg as any).toLocation;
+      if (typeof toLoc === 'object' && toLoc !== null) {
+        rawLoc = toLoc.branchName || toLoc.name || toLoc.nameCode || '';
+      } else if (typeof toLoc === 'string') {
+        rawLoc = toLoc;
+      }
+    }
+    if (!rawLoc && seg) {
+      const fromLoc = (seg as any).fromLocation;
+      if (typeof fromLoc === 'object' && fromLoc !== null) {
+        rawLoc = fromLoc.branchName || fromLoc.name || fromLoc.nameCode || '';
+      } else if (typeof fromLoc === 'string') {
+        rawLoc = fromLoc;
+      }
+    }
+    if (!rawLoc && seg) {
+      rawLoc = seg.segmentName || seg.segmentCode || '';
+    }
+    if (!rawLoc && this.selectedLocation) {
+      const parts = this.selectedLocation.split('_');
+      if (parts.length > 1) {
+        rawLoc = parts.slice(1).join('_');
+      }
+    }
+    return rawLoc ? String(rawLoc).replace(/^\d+\.\s*/, '').trim() : '';
+  }
+
+  updateBayLazyPayload(locationName: string): void {
+    this.bayLazyPayload = {
+      sortOrder: 'asc',
+      sortBy: 'branch.branchName',
+      search: '',
+      select: {
+        id: true,
+        bayNumber: true,
+        branch: {
+          select: {
+            id: true,
+            branchCode: true,
+            branchName: true,
+            bayNumber: true
+          }
+        }
+      },
+      filters: locationName ? {
+        branch: {
+          branchName: locationName
+        }
+      } : {}
+    };
+  }
+
+  isBayRequired(): boolean {
+    if (this.currentAction() !== 'UNLOAD') {
+      return false;
+    }
+
+    const cnNum = this.currentGhuCnNumber() || this.executionItems?.at(0)?.controls?.cnNumber?.value;
+    const jobs = (this.selectedTrip as any)?.bookingJobs || [];
+
+    if (this.selectedSegment()?.unloadCns?.length && (this.selectedSegment()?.location === this.selectedTrip?.destination)) {
+      return true;
+    }
+
+    if (cnNum) {
+      const cleanCn = String(cnNum).trim().toLowerCase();
+      const matchedJob = jobs.find((j: any) => {
+        const c = j?.gcNumber || j?.cnNumber || j?.gc?.cnNumber || j?.goodsConsignment?.cnNumber || j?.consignmentNumber;
+        return c && String(c).trim().toLowerCase() === cleanCn;
+      });
+      if (matchedJob && matchedJob.legBehavior) {
+        return this.isPickupOrLinehaul(matchedJob.legBehavior);
+      }
+
+      const cnRec = this.getConsignmentByNumber(cnNum);
+      if ((cnRec as any)?.legBehavior) {
+        return this.isPickupOrLinehaul((cnRec as any).legBehavior);
+      }
+    }
+
+    if (this.isBulkGhuAction()) {
+      const scannedCns = this.bulkScannedGhusForAction().map(g => g.cnNumber);
+      for (const cn of scannedCns) {
+        const cleanCn = String(cn).trim().toLowerCase();
+        const matchedJob = jobs.find((j: any) => {
+          const c = j?.gcNumber || j?.cnNumber || j?.gc?.cnNumber || j?.goodsConsignment?.cnNumber || j?.consignmentNumber;
+          return c && String(c).trim().toLowerCase() === cleanCn;
+        });
+        if (matchedJob && matchedJob.legBehavior && this.isPickupOrLinehaul(matchedJob.legBehavior)) {
+          return true;
+        }
+        const cnRec = this.getConsignmentByNumber(cn);
+        if ((cnRec as any)?.legBehavior && this.isPickupOrLinehaul((cnRec as any).legBehavior)) {
+          return true;
+        }
+      }
+    }
+
+    const seg = this.selectedSegment();
+    if ((seg as any)?.legBehavior) {
+      return this.isPickupOrLinehaul((seg as any).legBehavior);
+    }
+
+    if ((seg as any)?.loadCns && Array.isArray((seg as any).loadCns)) {
+      if ((seg as any).loadCns.some((c: any) => this.isPickupOrLinehaul(c.legBehavior))) {
+        return true;
+      }
+    }
+    if ((seg as any)?.unloadCns && Array.isArray((seg as any).unloadCns)) {
+      if ((seg as any).unloadCns.some((c: any) => this.isPickupOrLinehaul(c.legBehavior))) {
+        return true;
+      }
+    }
+
+    if ((this.selectedTrip as any)?.legBehavior) {
+      return this.isPickupOrLinehaul((this.selectedTrip as any).legBehavior);
+    }
+
+    if (jobs.length > 0 && jobs.some((j: any) => this.isPickupOrLinehaul(j.legBehavior))) {
+      return true;
+    }
+
+    return false;
+  }
+
+  onBayOptionSelect(option: any): void {
+    this.selectedBayOption.set(option);
+    const bayId = option?.id || option?.value || null;
+    this.tripExecutionActionForm.controls.bayId.setValue(bayId);
+    if (this.executionItems && this.executionItems.length > 0) {
+      this.executionItems.at(0).controls.bayId.setValue(bayId);
+    }
   }
 
   isPodButtonVisible(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
@@ -2564,9 +2767,20 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   isCnSaved(cnNumber: string, actionType: 'LOAD' | 'UNLOAD'): boolean {
     const seg = this.selectedSegment();
-    if (!seg) return false;
-    const events: any[] = seg.operationEvents || [];
-    return events.some(e => e.eventType === actionType && (e.cnNumber === cnNumber || e.cnNumber === null));
+    if (!seg || !cnNumber) return false;
+    const cleanCn = String(cnNumber).trim().toLowerCase();
+    const events: any[] = seg.operationEvents || (seg as any).events || [];
+    return events.some(e => {
+      if (e.eventType !== actionType) return false;
+      const eventCn = e.cnNumber || e.cnNo;
+      if (eventCn && String(eventCn).trim().toLowerCase() === cleanCn) return true;
+      if (e.cnId) {
+        const cnRec = this.getConsignmentByNumber(cnNumber);
+        const targetCnId = cnRec?.cnId || (cnRec as any)?.id;
+        if (targetCnId && String(e.cnId).trim().toLowerCase() === String(targetCnId).trim().toLowerCase()) return true;
+      }
+      return false;
+    });
   }
 
   togglePendingGhu(ghuNumber: string, checked: boolean): void {
@@ -3209,6 +3423,11 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       this.selectedGhusByCn.set(cnNumber, ghuSet);
     });
 
+    if (actionType === 'UNLOAD') {
+      const locName = this.getCurrentSegmentLocationName(this.selectedSegment());
+      this.updateBayLazyPayload(locName);
+    }
+
     this.showTripExecutionActionDialog.set(true);
     this.cdr.markForCheck();
   }
@@ -3285,23 +3504,19 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     }
 
     if (actionType === 'LOAD') {
-      if (!!routeSegment.loadStartAt || !!routeSegment.loadEndAt) return true;
       const consignments = routeSegment.loadCns || [];
-      if (!consignments.length) return false;
-      return consignments.every(cn => {
-        const cnNum = typeof cn === 'string' ? cn : cn.cnNumber;
-        return events.some(e => e.eventType === 'LOAD' && (e.cnNumber === cnNum || e.cnNumber === null));
-      }) || events.some(e => e.eventType === 'LOAD' && (e.cnNumber === null || !e.cnNumber));
+      if (!consignments.length) {
+        return !!routeSegment.loadStartAt || !!routeSegment.loadEndAt;
+      }
+      return consignments.every(cn => this.isCnLoaded(cn, routeSegment));
     }
 
     if (actionType === 'UNLOAD') {
-      if (!!routeSegment.unloadStartAt || !!routeSegment.unloadEndAt) return true;
       const consignments = routeSegment.unloadCns || [];
-      if (!consignments.length) return false;
-      return consignments.every(cn => {
-        const cnNum = typeof cn === 'string' ? cn : cn.cnNumber;
-        return events.some(e => e.eventType === 'UNLOAD' && (e.cnNumber === cnNum || e.cnNumber === null));
-      }) || events.some(e => e.eventType === 'UNLOAD' && (e.cnNumber === null || !e.cnNumber));
+      if (!consignments.length) {
+        return !!routeSegment.unloadStartAt || !!routeSegment.unloadEndAt;
+      }
+      return consignments.every(cn => this.isCnUnloaded(cn, routeSegment));
     }
 
     return false;
@@ -3409,6 +3624,12 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
     this.selectedSegment.set(routeSegment);
     this.currentAction.set(actionType);
+
+    if (actionType === 'UNLOAD') {
+      const locName = this.getCurrentSegmentLocationName(routeSegment);
+      this.updateBayLazyPayload(locName);
+    }
+
     this.buildTripExecutionActionForm(routeSegment, actionType, targetCnNumber);
 
     if (targetCnNumber) {
@@ -3697,6 +3918,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       ? (existingEvent?.qty != null ? existingEvent.qty : (ghus.length > 0 ? selectedCount : (loadedQty ?? null)))
       : null;
 
+    const existingBayId = existingEvent?.bayId || existingEvent?.bay?.id || null;
+
     const itemForm = this.fb.group({
       cnNumber: this.fb.nonNullable.control(cnNumber),
       totalPackages: this.fb.control<number | null>(totalPackages ?? null),
@@ -3708,9 +3931,28 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         actionType === 'UNLOAD' ? (this.toOptionalDate(existingEvent?.eventDateTime) || this.maxDate) : null
       ),
       unloadQty: this.fb.control<number | null>(unloadQtyVal),
+      bayId: this.fb.control<string | null>(existingBayId),
       podOk: this.fb.nonNullable.control(actionType === 'UNLOAD' ? existingEvent?.podOk !== false : true),
       remarks: this.fb.control<string | null>(existingEvent?.remarks || ''),
     }) as unknown as TripExecutionItemFormGroup;
+
+    if (actionType === 'UNLOAD' && existingBayId) {
+      this.tripExecutionActionForm.controls.bayId.setValue(existingBayId, { emitEvent: false });
+      if (existingEvent?.bay) {
+        this.selectedBayOption.set(existingEvent.bay);
+      } else if (existingEvent?.bayNumber) {
+        this.selectedBayOption.set({ id: existingBayId, bayNumber: existingEvent.bayNumber });
+      }
+    }
+
+    itemForm.controls.bayId.valueChanges.subscribe(val => {
+      if (!val) {
+        this.selectedBayOption.set(null);
+      }
+      if (this.tripExecutionActionForm.controls.bayId.value !== val) {
+        this.tripExecutionActionForm.controls.bayId.setValue(val, { emitEvent: false });
+      }
+    });
 
     if (actionType === 'UNLOAD') {
       const podFiles = this.mapExistingPodFiles(existingEvent?.podDocuments || existingEvent?.attachments || []);
@@ -3719,6 +3961,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
     if (alreadySaved) {
       itemForm.disable();
+      this.tripExecutionActionForm.controls.bayId.disable();
       return itemForm;
     }
 
@@ -3769,10 +4012,14 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const currentBayId = this.tripExecutionActionForm.controls.bayId?.value ||
+      this.executionItems?.at(0)?.controls?.bayId?.value || null;
+
     const payload: TripExecutionSubmitPayload = {
       tripId: actionInput.tripId,
       routeSegmentId: this.getRouteSegmentId(actionInput.routeSegment),
       eventType: actionInput.actionType,
+      ...(currentBayId && actionInput.actionType === 'UNLOAD' ? { bayId: currentBayId } : {}),
       data: this.buildTripExecutionPayloadData(actionInput.actionType)
     };
 
@@ -3894,7 +4141,21 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   private getExistingEventForCn(routeSegment: TripRouteSegment, actionType: TripExecutionActionType, cnNumber: string): any {
     const events: any[] = routeSegment.operationEvents || [];
-    return events.find(e => e.eventType === actionType && (e.cnNumber === cnNumber || e.cnNumber === null)) || null;
+    if (!cnNumber) {
+      return events.find(e => e.eventType === actionType) || null;
+    }
+    const cleanCn = String(cnNumber).trim().toLowerCase();
+    return events.find(e => {
+      if (e.eventType !== actionType) return false;
+      const eventCn = e.cnNumber || e.cnNo;
+      if (eventCn && String(eventCn).trim().toLowerCase() === cleanCn) return true;
+      if (e.cnId) {
+        const cnRec = this.getConsignmentByNumber(cnNumber);
+        const targetCnId = cnRec?.cnId || (cnRec as any)?.id;
+        if (targetCnId && String(e.cnId).trim().toLowerCase() === String(targetCnId).trim().toLowerCase()) return true;
+      }
+      return false;
+    }) || null;
   }
 
   getLoadedQtyForCn(cnNumber: string): number | null {
@@ -4959,6 +5220,10 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     this.tripExecutionActionForm.controls.remarks.reset('');
     this.tripExecutionActionForm.controls.bulkQty.reset(null);
     this.tripExecutionActionForm.controls.bulkPodOk?.reset(false);
+    this.tripExecutionActionForm.controls.bayId?.enable({ emitEvent: false });
+    this.tripExecutionActionForm.controls.bayId?.clearValidators();
+    this.tripExecutionActionForm.controls.bayId?.reset(null);
+    this.selectedBayOption.set(null);
     this.executionItems.clear();
     this.podFilesByCn.clear();
     this.podMissingUploadCns.clear();
@@ -5103,6 +5368,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
       let remainingQty = formValue.bulkQty != null ? Number(formValue.bulkQty) : this.bulkScannedGhusForAction().length;
       const cnsCount = this.selectedGhusByCn.size;
       let index = 0;
+      const bulkBayId = formValue.bayId || null;
 
       this.selectedGhusByCn.forEach((ghuSet, cnNumber) => {
         index++;
@@ -5148,6 +5414,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
           unloadDateTime: this.toIsoDateTime(formValue.eventDateTime),
           unloadQty: qtyForThisCn,
           remarks: formValue.remarks?.trim() || '',
+          ...(bulkBayId ? { bayId: bulkBayId } : {}),
           ghus
         });
       });
@@ -5156,6 +5423,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
     return this.getRowsToSubmit('UNLOAD').map((itemForm) => {
       const cnNumber = itemForm.controls.cnNumber.value;
+      const rowBayId = itemForm.controls.bayId?.value || formValue.bayId || null;
       const selectedGhuSet = this.selectedGhusByCn.get(cnNumber);
       const ghus: Array<{
         cnId: string;
@@ -5199,6 +5467,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
         unloadDateTime: this.toIsoDateTime(itemForm.controls.unloadDateTime.value),
         unloadQty: Number(itemForm.controls.unloadQty.value),
         remarks: itemForm.controls.remarks.value?.trim() || '',
+        ...(rowBayId ? { bayId: rowBayId } : {}),
         ghus
       };
       return unloadItem;

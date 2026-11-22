@@ -1,34 +1,55 @@
-<p-confirmDialog></p-confirmDialog>
-<app-master-list
-  [tableKey]="'VENDOR'"
-  [approvalHistoryConfig]="approvalHistoryConfig"
-
-  [rowData]="rowData"
-  [columnDefs]="columnDefs"
-  [defaultColDef]="defaultColDef"
-  [gridOptions]="gridOptions"
-  [totalItems]="totalItems"
-  [page]="lastPayload.page"
-  [limit]="lastPayload.limit"
-  (add)="addData()"
-  (edit)="editData($event)"
-  (delete)="confirmDelete($event)"
-  (view)="viewData($event)"
-  [showActionToolbar]="true"
-  [showGlobalSearch]="true"
-  [showExportButtons]="true"
-  [showPagination]="true"
-  [exportFn]="exportFn"
-  (payloadChange)="onTablePayload($event)"
-  [showAdd]="showAdd"
-  [showEdit]="showEdit"
-  [showDelete]="showDelete"
-  [showView]="showView"
-  [moduleName]="moduleName"
+<app-master-list [tableKey]="'VENDOR'" [approvalHistoryConfig]="approvalHistoryConfig" [rowData]="rowData"
+  [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems"
+  [page]="lastPayload.page" [limit]="lastPayload.limit" (add)="addData()" (edit)="editData($event)"
+  (view)="viewData($event)" [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true"
+  [showPagination]="true" [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" [showAdd]="showAdd"
+  [showEdit]="showEdit" [showView]="showView" [showDelete]="false" (delete)="toggleVendorStatus($event, true)"
+  [button1Show]="showToggleStatus" [button1Enable]="canToggleActiveStatus" [button1Label]="toggleButtonLabel"
+  [button1Icon]="toggleButtonIcon" [button1Tooltip]="toggleButtonLabel" (button1Function)="toggleVendorStatus($event)"
+  (selectionChange)="onSelectionChange($event)" [moduleName]="moduleName"
   [componentName]="componentName"></app-master-list>
 
-<!-- [button1Show]="vendorTeam"
-[button1Label]="'Vendor Team'"
-[button1Icon]="'pi pi-users'"
-[button1Tooltip]="'Vendor Team'"
-(button1Function)="openVendorTeamDialog($event)" -->
+<!-- Vendor Status Dialog -->
+<p-dialog [(visible)]="showVendorStatusDialog" [modal]="true" [draggable]="false" [resizable]="false"
+  [closable]="!isUpdatingVendorStatus" [dismissableMask]="!isUpdatingVendorStatus" [style]="{ width: '32rem' }"
+  [breakpoints]="{ '960px': '90vw', '640px': '95vw' }" (onHide)="closeVendorStatusDialog()">
+  <ng-template pTemplate="header">
+    <div class="flex items-center gap-2 font-semibold text-lg">
+      <i [class]="pendingIsActive ? 'pi pi-check-circle text-green-500' : 'pi pi-ban text-red-500'"></i>
+      <span>{{ dialogTitle }}</span>
+    </div>
+  </ng-template>
+
+  <form [formGroup]="statusForm" (ngSubmit)="submitVendorStatus()" class="flex flex-col gap-3 py-2">
+    <div *ngIf="pendingStatusVendor" class="text-sm font-medium mb-1">
+      <label class="text-gray-500">{{ t('label.vendor', 'Vendor') }}: </label>
+      <span class="font-semibold">{{ pendingStatusVendor?.nameCode || pendingStatusVendor?.name || '-' }}</span>
+    </div>
+
+    <!-- Reason Field -->
+    <div class="flex flex-col gap-1">
+      <label for="vendorStatusReason" class="text-sm font-medium">
+        {{ t('label.reason', 'Reason') }}
+      </label>
+      <input pInputText id="vendorStatusReason" type="text" formControlName="reason"
+        [placeholder]="t('placeholder.enterReasonOptional', 'Enter reason (optional)')" [maxlength]="200" />
+    </div>
+
+    <!-- Remark Field -->
+    <div class="flex flex-col gap-1">
+      <label for="vendorStatusRemark" class="text-sm font-medium">
+        {{ t('label.remark', 'Remark') }}
+      </label>
+      <input pInputText id="vendorStatusRemark" type="text" formControlName="remark"
+        [placeholder]="t('placeholder.enterRemarkOptional', 'Enter remark (optional)')" [maxlength]="300" />
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <button pButton type="button" severity="secondary" [label]="t('buttons.cancel', 'Cancel')"
+      (click)="closeVendorStatusDialog()" [disabled]="isUpdatingVendorStatus"></button>
+    <button pButton type="button" [label]="dialogSubmitLabel"
+      [icon]="pendingIsActive ? 'pi pi-check-circle' : 'pi pi-ban'" [loading]="isUpdatingVendorStatus"
+      [disabled]="isUpdatingVendorStatus" (click)="submitVendorStatus()"></button>
+  </ng-template>
+</p-dialog>

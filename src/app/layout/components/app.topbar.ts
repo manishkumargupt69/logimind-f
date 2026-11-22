@@ -501,7 +501,7 @@ import { SessionContextService } from '@/core/session/session-context.service';
                                         <span class="menu-icon-badge icon-uom mr-2">
                                             <i class="pi pi-sliders-h"></i>
                                         </span>
-                                        <span>{{ tr('navbar.defaultUom', 'Default UOM') }}</span>
+                                        <span>{{ tr('navbar.uom', 'UOM') }}</span>
                                         <span class="ml-auto flex items-center gap-1.5 text-xs text-gray-700 font-medium" [pTooltip]="defaultUomPreview" tooltipPosition="top">
                                             <span class="truncate max-w-[130px]">{{ defaultUomPreview }}</span>
                                             <i class="pi pi-chevron-right text-[10px] text-gray-400"></i>
@@ -1341,6 +1341,16 @@ export class AppTopbar implements OnInit, OnDestroy {
                 .filter((ur: any) => ur.roleId && ur.role && ur.role.roleName)
                 .map((ur: any) => ({ roleId: ur.roleId, roleName: ur.role.roleName }));
         }
+
+        // Fallback for vendor users or users without company-scoped roles
+        if (this.availableRoles.length === 0 && Array.isArray(this.loginInfo?.userData?.userRole)) {
+            this.availableRoles = this.loginInfo.userData.userRole
+                .map((ur: any) => ({
+                    roleId: ur.roleId || ur.role?.roleId || '',
+                    roleName: ur.roleName || ur.role?.roleName || ''
+                }))
+                .filter((r: any) => r.roleId && r.roleName);
+        }
     }
 
     isCurrentRoleDefaultForCompany(): boolean {
@@ -1384,8 +1394,21 @@ export class AppTopbar implements OnInit, OnDestroy {
         this.setRolesForSelectedCompany();
         const roleName = localStorage.getItem('selectedRole')
             ? JSON.parse(localStorage.getItem('selectedRole') || '{}').role
-            : loginInfo.userData.defaultRoleName;
-        this.roleManagementService.setUserRoles(this.availableRoles, roleName, loginInfo.userData.defaultRole);
+            : loginInfo.userData.defaultRoleName || this.availableRoles[0]?.roleName || '';
+
+        let defaultRole = loginInfo.userData.defaultRole;
+        if (!defaultRole || !Array.isArray(defaultRole.roleComponent) || defaultRole.roleComponent.length === 0) {
+            const roleId = localStorage.getItem('selectedRole')
+                ? JSON.parse(localStorage.getItem('selectedRole') || '{}').roleId
+                : defaultRole?.roleId || this.availableRoles[0]?.roleId || '';
+            const resolvedRole = this.roleManagementService.resolveRoleObjectById(loginInfo, roleId)
+                || this.roleManagementService.resolveRoleObjectByName(loginInfo, roleName);
+            if (resolvedRole) {
+                defaultRole = resolvedRole;
+            }
+        }
+
+        this.roleManagementService.setUserRoles(this.availableRoles, roleName, defaultRole);
         this.roleManagementService.userRoles$.subscribe((roles) => {
             this.availableRoles = roles;
         });
@@ -1967,9 +1990,13 @@ export class AppTopbar implements OnInit, OnDestroy {
     private getActiveRoleId(): string {
         const currentRoleObject = this.roleManagementService.getCurrentRoleObject();
         const loginInfo = this.auth.getLoginInfo();
+        const storedRole = localStorage.getItem('selectedRole');
+        const storedRoleId = storedRole ? JSON.parse(storedRole).roleId : '';
         return (
             currentRoleObject?.roleId ||
+            storedRoleId ||
             loginInfo?.userData?.defaultRole?.roleId ||
+            this.availableRoles[0]?.roleId ||
             ''
         );
     }
@@ -2209,7 +2236,18 @@ export class AppTopbar implements OnInit, OnDestroy {
     }
 
     private resolveCompanyDefaults(companyObj: any): void {
-        if (!companyObj) return;
+        if (!companyObj) {
+            const storedRole = localStorage.getItem('selectedRole');
+            const storedRoleName = storedRole ? JSON.parse(storedRole).role : null;
+            if (storedRoleName) {
+                this.currentRole = storedRoleName;
+            } else if (this.loginInfo?.userData?.defaultRoleName) {
+                this.currentRole = this.loginInfo.userData.defaultRoleName;
+            } else if (this.availableRoles[0]?.roleName) {
+                this.currentRole = this.availableRoles[0].roleName;
+            }
+            return;
+        }
 
         // ─── Default Branch ───────────────────────────────────────
         const storedBranchId = localStorage.getItem('selectBranchId');

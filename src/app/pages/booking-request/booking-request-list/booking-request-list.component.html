@@ -30,6 +30,9 @@
     [button4Show]="showExecutionPlanButton" [button4Enable]="enableExecutionPlan && !loadingExecutionPlan"
     [button4Label]="t('buttons.executionPlan', 'Execution Plan')" [button4Icon]="loadingExecutionPlan ? 'pi pi-spin pi-spinner' : 'pi pi-sitemap'"
     [button4Tooltip]="t('tooltips.executionPlan', 'Execution Plan')" (button4Function)="openExecutionPlan()"
+    [button5Show]="showPodListButton" [button5Enable]="enablePodList && !loadingPodList"
+    [button5Label]="t('buttons.pod', 'POD')" [button5Icon]="loadingPodList ? 'pi pi-spin pi-spinner' : 'pi pi-file-check'"
+    [button5Tooltip]="t('tooltips.pod', 'POD')" (button5Function)="openPodList()"
     [moduleName]="moduleName" [componentName]="componentName">
   </app-master-list>
 
@@ -267,4 +270,11 @@
       </div>
     </div>
   </p-dialog>
+
+  <!-- POD List Dialog Component -->
+  <app-pod-list-dialog
+    [(visible)]="podDialogVisible"
+    [referenceNumber]="selectedBookingNumber"
+    [data]="podFlatList">
+  </app-pod-list-dialog>
 </div>

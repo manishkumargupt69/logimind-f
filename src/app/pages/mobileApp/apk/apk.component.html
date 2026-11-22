@@ -7,7 +7,7 @@
   </div>
 
   <h1 class="app-title">App Release</h1>
-  <p class="app-sub">Android Application &nbsp;·&nbsp; v1.0.0 &nbsp;·&nbsp; APK</p>
+  <!-- <p class="app-sub">Android Application &nbsp;·&nbsp; v1.0.0 &nbsp;·&nbsp; APK</p> -->
 
   <div class="badges">
     <span class="badge">APK</span>
@@ -26,7 +26,7 @@
         <path d="M5 20H19V18H5V20Z"/>
       </svg>
       <span *ngIf="isDownloading(option.key)" class="spinner"></span>
-      {{ isDownloading(option.key) ? 'Starting...' : 'Download ' + option.label }}
+      {{ isDownloading(option.key) ? 'Starting...' :  option.label }}
     </button>
   </div>
 

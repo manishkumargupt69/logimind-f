@@ -1,12 +1,11 @@
 import { Component } from '@angular/core';
 import { LoaderService } from './loader.service';
 import { NgIf, AsyncPipe } from '@angular/common';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 @Component({
   selector: 'app-loader',
   standalone: true,
-  imports: [NgIf, AsyncPipe, MatProgressSpinnerModule],
+  imports: [NgIf, AsyncPipe],
   templateUrl: './loader.component.html',
   styleUrls: ['./loader.component.scss']
 })

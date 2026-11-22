@@ -458,11 +458,11 @@ export class HtmlTooltipComponent {
                             [button4Tooltip]="button4Tooltip"
                             [button4Enable]="button4Enable"
                             (button4Function)="button4Function.emit(selectedRow)"
-                            [button5Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'CONSIGNMENT-NOTE' || tableKey === 'STATIONARY-USED') && button5Show"
+                            [button5Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'MECHANIC-WORK' || tableKey === 'CONSIGNMENT-NOTE' || tableKey === 'STATIONARY-USED' || tableKey === 'BOOKING-REQUEST') && button5Show"
                             [button5Label]="button5Label"
                             [button5Icon]="button5Icon"
                             [button5Tooltip]="button5Tooltip"
-                            [button5Enable]="tableKey === 'STATIONARY-USED' ? button5Enable : button5Enable || !!selectedRow"
+                            [button5Enable]="tableKey === 'STATIONARY-USED' || tableKey === 'BOOKING-REQUEST' ? button5Enable : button5Enable || !!selectedRow"
                             (button5Function)="button5Function.emit(selectedRow)"
                             [button6Show]="(tableKey === 'TRIP' || tableKey === 'TRIP-ADVANCE-DISBURSE' || tableKey === 'CONSIGNMENT-NOTE' || tableKey === 'STATIONARY-USED') && button6Show"
                             [button6Label]="button6Label"
@@ -2435,6 +2435,9 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         this.tryRestoreListState();
     }
 
+    private lastEmittedPayloadJson: string = '';
+    private lastEmittedTime: number = 0;
+
     emitPayload(filterModel: any = this.lastFilterModel) {
         const payload: any = {
             search: this.searchString,
@@ -2454,8 +2457,18 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             payload.filters = this.parseFilterModel(filterModel);
         }
 
+        const now = Date.now();
+        const payloadJson = JSON.stringify(payload);
+        // Suppress exact duplicate payload emission within 400ms to guarantee single API call
+        if (payloadJson === this.lastEmittedPayloadJson && (now - this.lastEmittedTime) < 400) {
+            return;
+        }
+
+        this.lastEmittedPayloadJson = payloadJson;
+        this.lastEmittedTime = now;
+
         this.payloadChange.emit(payload);
-        this.saveListState();
+        this.saveListState(payload);
     }
     onColumnMoved(event: any) {
         if (this.isColumnSettingsOpen || this.isApplyingSettings || !this.isGridInitialized) {
@@ -3413,17 +3426,41 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         });
     }
 
-    private saveListState(): void {
+    private getCleanRoute(): string {
+        try {
+            return (this.router.url || '').split('?')[0].split('#')[0];
+        } catch {
+            return '';
+        }
+    }
+
+    private hasActiveFilterState(filterModel: any, searchString: string): boolean {
+        const hasFilters = !!(filterModel && Object.keys(filterModel).length > 0);
+        const hasSearch = !!(searchString && searchString.trim());
+        return hasFilters || hasSearch;
+    }
+
+    private saveListState(payload?: any): void {
         if (!this.tableKey || this.isRestoringState) return;
         // Snapshot sort state directly from the grid so sortIndex (multi-level priority) is preserved
         const rawColumnState = this.gridApi?.getColumnState() ?? [];
         const sortSnapshot = rawColumnState.filter((s) => s.sort != null).map((s) => ({ colId: s.colId, sort: s.sort, sortIndex: s.sortIndex }));
+        const cleanRoute = this.getCleanRoute();
+        const parsedFilters = payload?.filters ?? this.parseFilterModel(this.lastFilterModel);
+        const hasActive = this.hasActiveFilterState(this.lastFilterModel, this.searchString);
+
         this.listStateService.save(this.tableKey, {
+            tableKey: this.tableKey,
+            routeUrl: cleanRoute,
             filterModel: this.lastFilterModel,
+            parsedFilters: parsedFilters,
             sortModel: sortSnapshot.length ? sortSnapshot : null,
             page: this.page,
+            limit: this.limit,
             searchString: this.searchString,
-            selectedRow: Array.isArray(this.selectedRow) ? null : this.selectedRow
+            selectedRow: Array.isArray(this.selectedRow) ? null : this.selectedRow,
+            hasActiveFilters: hasActive,
+            timestamp: Date.now()
         });
     }
 
@@ -3443,7 +3480,9 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         if (saved.filterModel && Object.keys(saved.filterModel).length > 0) {
             this.suppressFilterEmit = true;
             this.gridApi.setFilterModel(saved.filterModel);
-            this.suppressFilterEmit = false;
+            setTimeout(() => {
+                this.suppressFilterEmit = false;
+            }, 300);
         }
 
         if (saved.sortModel) {
@@ -3457,10 +3496,13 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             });
             setTimeout(() => {
                 this.suppressSortEmit = false;
-            }, 0);
+            }, 300);
         }
 
-        this.emitPayload(this.lastFilterModel);
+        if (saved.hasActiveFilters) {
+            this.emitPayload(this.lastFilterModel);
+        }
+
         this.isRestoringState = false;
         if (this.displayedRowData?.length) {
             this.tryRestoreSelection();
@@ -4195,15 +4237,20 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         this.lastFilterModel = {};
         this.page = 1;
         this.selectedRow = null;
+        const cleanRoute = this.getCleanRoute();
         this.listStateService.clear(this.tableKey);
+        if (cleanRoute) {
+            this.listStateService.clearRoute(cleanRoute);
+        }
         this.suppressFilterEmit = true;
         try {
             if (this.gridApi) {
                 this.gridApi.setFilterModel(null);
-                this.gridApi.onFilterChanged();
             }
         } finally {
-            this.suppressFilterEmit = false;
+            setTimeout(() => {
+                this.suppressFilterEmit = false;
+            }, 300);
         }
         this.clearFilters.emit();
         this.emitPayload({});

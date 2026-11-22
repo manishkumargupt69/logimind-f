@@ -31,6 +31,7 @@ import { OperationsService } from '../operations.service';
 import { TransportJobPlanningComponent } from '../transport-job-planning/transport-job-planning.component';
 import { QuickFilterComponent, QuickFilterOption } from '@/shared/components/quick-filter/quick-filter.component';
 import { ListStateService } from '@/shared/services/list-state.service';
+import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
 @Component({
   selector: 'app-consignment-note',
   templateUrl: './consignment-note.component.html',
@@ -76,6 +77,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   statusFilterOptions: QuickFilterOption[] = [{ label: 'All', value: null }];
   private readonly FILTER_STATE_KEY = 'CONSIGNMENT_NOTE::filter-state';
   private listStateService = inject(ListStateService);
+  private tripService = inject(TripService);
 
   rowData: any[] = [];
   totalItems: number = 0;
@@ -378,7 +380,10 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       this.statusFilterOptions = [{ label: this.t('label.all', 'All'), value: null }];
     }
 
-    this.getData(this.lastPayload);
+    const hasPreservedFilter = this.listStateService.hasPreservedFilters('CONSIGNMENT-NOTE');
+    if (!hasPreservedFilter) {
+      this.getData(this.lastPayload);
+    }
     this.setToolbarPermissions();
     this.initTableColumns();
   }
@@ -1148,6 +1153,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     this.tripPlanningFilters = null;
 
     const { tripNumber, tripId } = this.extractTripInfo(_result);
+    const openResourceAllocation = _result?.openResourceAllocation === true;
 
     if (tripNumber || tripId) {
       this.listStateService.save('TRIP', {
@@ -1159,10 +1165,23 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       });
     }
 
+    if (openResourceAllocation) {
+      this.tripService.setAutoAllocateTrip({ tripNumber, tripId });
+    } else {
+      this.tripService.setAutoAllocateTrip(null);
+    }
+
     this.router.navigate(['/masterData/fleet/trip'], {
       queryParams: {
         ...(tripNumber ? { tripNumber, search: tripNumber } : {}),
         ...(tripId ? { tripId } : {})
+      },
+      state: {
+        info: {
+          tripId: tripId,
+          tripNumber: tripNumber,
+          returnUrl: this.router.url
+        }
       }
     });
   }

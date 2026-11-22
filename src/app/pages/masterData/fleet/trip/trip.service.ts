@@ -12,6 +12,17 @@ import {
 })
 export class TripService {
     private readonly apiClient = inject(ApiClientService);
+    private autoAllocateTripTarget: { tripNumber?: string; tripId?: string } | null = null;
+
+    setAutoAllocateTrip(target: { tripNumber?: string; tripId?: string } | null): void {
+        this.autoAllocateTripTarget = target;
+    }
+
+    consumeAutoAllocateTrip(): { tripNumber?: string; tripId?: string } | null {
+        const target = this.autoAllocateTripTarget;
+        this.autoAllocateTripTarget = null;
+        return target;
+    }
 
     detailTrip(id: string, payload: any): Observable<any> {
         return this.apiClient.post(`${TRIP_ENDPOINTS.GET_DETAIL}/${id}`, payload);

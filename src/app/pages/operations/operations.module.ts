@@ -92,6 +92,10 @@ const routes: Routes = [
   {
     path: 'standard-temp',
     redirectTo: '/standard/standard-temp'
+  },
+  {
+    path: 'pod',
+    loadComponent: () => import('./pod/pod.component').then(m => m.PodComponent)
   }
   // { path: 'tracking', loadChildren: () => import('../tracking/tracking.module').then(m => m.TrackingModule) },
   // { path: 'invoicing', loadChildren: () => import('../invoicing/invoicing.module').then(m => m.InvoicingModule) }

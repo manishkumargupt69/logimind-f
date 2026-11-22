@@ -339,8 +339,8 @@ export const VENDOR_ENDPOINTS = {
     ADD: `vendor/add-vendor`,
     GET_ALL: `vendor/search-vendor`,
     UPDATE: `vendor/update-vendor`,
-    DELETE: `vendor/delete-vendor`,
-    GET_DETAIL: `vendor/details-vendor`
+    GET_DETAIL: `vendor/details-vendor`,
+    ACTIVE_INACTIVE: `vendor/active-inactive-vendor`
 };
 
 export const TRANSPORT_ROUTE_ENDPOINTS = {
@@ -861,7 +861,8 @@ export const ACTIVITY_MASTER_ENDPOINTS = {
     GET_ALL: 'task/search-task',
     ADD: 'task/add-task',
     UPDATE: 'task/update-task',
-    DELETE: 'task/delete-task'
+    DELETE: 'task/delete-task',
+    GET_DETAILS: 'task/details-task'
 };
 export const GSRN_ENDPOINTS = {
     GET_ALL: 'gsrn/search-gsrn',
@@ -1173,8 +1174,6 @@ export const PROBLEM_TYPE_ENDPOINTS = {
 export const VEHICLE_EVENT_ENDPOINTS = {
     ADD: `vehicleEvent/add-vehicleEvent`,
     GET_ALL: `vehicleEvent/search-vehicleEvent`,
-    UPDATE: `vehicleEvent/update-vehicleEvent`,
-    DELETE: `vehicleEvent/delete-vehicleEvent`,
     GET_DETAIL: `vehicleEvent/details-vehicleEvent`
 }
 export const DOCUMENT_TYPE_ENDPOINTS = {
@@ -1548,4 +1547,11 @@ export const MECHANIC_JOBS_REASSIGN_TRANSFER = {
     TRANSFER_MECHNAIC_TASKS: 'jobSheetWorkItems/bulk-reassign-mechanic',
     GET_ALL_MECHANIC_TASKS: 'jobSheetWorkItems/mechanic-tasks',
     TRANSFER_MECHANIC_TASKS: 'jobSheetWorkItems/bulk-reassign-mechanic'
+};
+export const POD_UPLOAD_ENDPOINTS = {
+    GET_ALL: 'document/podDocument'
+}
+
+export const FILE_UPLOAD_ENDPOINTS = {
+    APK_SIGNED_URL: 'fileUpload/apk-signed-url'
 };

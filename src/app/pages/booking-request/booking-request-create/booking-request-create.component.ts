@@ -21,7 +21,6 @@ import { MasterApiService } from '@/shared/services/master-api.service';
 import { UomService } from '@/shared/services/uom.service';
 import { MaskValuePipe } from '@/shared/pipe/mask-value.pipe';
 import { CanComponentDeactivate } from '@/shared/guards/can-deactivate.guard';
-import * as ExcelJS from 'exceljs';
 
 // PrimeNG Modules
 import { CardModule } from 'primeng/card';
@@ -1259,7 +1258,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   }
 
 
-  downloadArticleSample(): void {
+  async downloadArticleSample(): Promise<void> {
+    const ExcelJS = await import('exceljs');
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet('Article List');
 
