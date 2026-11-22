@@ -245,80 +245,6 @@
       <!-- Bottom Card: Search/Clear, Scanner toolbar & view toggle always shown, tables shown on search -->
       <div class="hub-tables-card">
 
-        <!-- Action bar with Search field along with table, HID Scanner controls, and concise View toggle -->
-        <div class="hub-layout-toggle-bar">
-          <div class="hub-scan-controls">
-            <!-- Search & Filter Input along with table -->
-            <div class="hub-table-search shrink-0">
-              <i class="pi pi-spin pi-spinner hub-search-icon text-blue-500" *ngIf="isSearching"></i>
-              <i class="pi pi-search hub-search-icon" *ngIf="!isSearching"></i>
-              <input pInputText id="scanInput" formControlName="scanInput"
-                [placeholder]="t('placeholder.searchOrScan', 'Search or scan barcode...')"
-                (keydown.enter)="onManualScanInput($event)"
-                class="hub-search-input" />
-              <button *ngIf="hubLoadingForm.get('scanInput')?.value" type="button"
-                class="hub-search-clear" (click)="clearSearch()"
-                [pTooltip]="t('tooltips.clearSearch', 'Clear search')" tooltipPosition="top">
-                <i class="pi pi-times"></i>
-              </button>
-            </div>
-
-            <!-- HID Scanner Controls -->
-            <p-button
-              [icon]="isScanningActive() ? 'pi pi-stop-circle' : 'pi pi-barcode'"
-              [severity]="isScanningActive() ? 'danger' : 'success'"
-              [label]="isScanningActive() ? t('buttons.stopScanning', 'Stop Scanning') : t('buttons.startScanning', 'Start Scanning')"
-              size="small"
-              styleClass="shrink-0"
-              (onClick)="toggleScanner()">
-            </p-button>
-
-            <!-- Scanner Status Tag: "Stopped" by default -->
-            <p-tag 
-              [icon]="isScanningActive() ? 'pi pi-barcode' : ''"
-              [severity]="scannerStatus() === 'Processing' ? 'warning' : (scannerStatus() === 'Ready' ? 'success' : 'info')"
-              [value]="scannerStatus()" 
-              [rounded]="true"
-              styleClass="shrink-0">
-            </p-tag>
-
-            <span *ngIf="scannerBuffer() || lastScannedGhu()" class="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded whitespace-nowrap shrink-0">
-              {{ scannerBuffer() ? t('label.typing', 'Typing:') : t('label.lastScanned', 'Last Scanned:') }} <span class="font-bold text-gray-800">{{ scannerBuffer() || lastScannedGhu() }}</span>
-            </span>
-
-            <!-- Batch scan selected rows -->
-            <p-button *ngIf="selectedConsignments.length > 0"
-              type="button"
-              [label]="t('buttons.scanSelected', 'Scan Selected') + ' (' + selectedConsignments.length + ')'"
-              icon="pi pi-check"
-              size="small"
-              styleClass="p-button-outlined p-button-success shrink-0"
-              (onClick)="onScanSelected()"
-              [disabled]="isScanning">
-            </p-button>
-          </div>
-
-          <!-- Concise View Toggle (Grid / List) without view text -->
-          <div class="view-toggle-segment" role="group">
-            <button type="button"
-              class="view-toggle-btn"
-              [class.active]="layoutMode === 'side'"
-              (click)="layoutMode = 'side'"
-              [pTooltip]="t('tooltips.gridView', 'Grid View')"
-              tooltipPosition="top">
-              <i class="pi pi-th-large"></i>
-            </button>
-            <button type="button"
-              class="view-toggle-btn"
-              [class.active]="layoutMode === 'list'"
-              (click)="layoutMode = 'list'"
-              [pTooltip]="t('tooltips.listView', 'List View')"
-              tooltipPosition="top">
-              <i class="pi pi-list"></i>
-            </button>
-          </div>
-        </div>
-
         <!-- Tables section shown once user clicks search -->
         <div *ngIf="hasSearched">
 
@@ -328,7 +254,29 @@
           <!-- Eligible Consignments (Only checkbox in row, NO deps button) -->
           <div class="consignment-list eligible" style="height: 270px; display: flex; flex-direction: column;">
             <div class="consignment-header shrink-0">
-              <span class="consignment-title"><i class="pi pi-inbox text-blue-500 mr-1"></i>Eligible Consignments</span>
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="consignment-title"><i class="pi pi-inbox text-blue-500 mr-1"></i>Eligible Consignments</span>
+                <p-button
+                  [icon]="isScanningActive() ? 'pi pi-stop-circle' : 'pi pi-barcode'"
+                  [severity]="isScanningActive() ? 'danger' : 'success'"
+                  [label]="isScanningActive() ? t('buttons.stopScanning', 'Stop Scanning') : t('buttons.startScanning', 'Start Scanning')"
+                  size="small"
+                  styleClass="shrink-0 h-6 text-xs px-2"
+                  (onClick)="toggleScanner()">
+                </p-button>
+                <span *ngIf="scannerBuffer() || lastScannedGhu()" class="text-xs font-medium text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">
+                  {{ scannerBuffer() ? t('label.typing', 'Typing:') : t('label.lastScanned', 'Last Scanned:') }} <span class="font-bold text-gray-800">{{ scannerBuffer() || lastScannedGhu() }}</span>
+                </span>
+                <p-button *ngIf="selectedConsignments.length > 0"
+                  type="button"
+                  [label]="t('buttons.scanSelected', 'Scan Selected') + ' (' + selectedConsignments.length + ')'"
+                  icon="pi pi-check"
+                  size="small"
+                  styleClass="p-button-outlined p-button-success shrink-0 h-6 text-xs px-2"
+                  (onClick)="onScanSelected()"
+                  [disabled]="isScanning">
+                </p-button>
+              </div>
               <span class="consignment-metrics">
                 <span class="metric">Count: {{ eligibleCount }}</span>
                 <span class="metric">Wt: {{ eligibleTotalWeight || 0 }}</span>
@@ -354,12 +302,30 @@
           <div class="consignment-list scanned" style="height: 270px; display: flex; flex-direction: column;">
             <div class="consignment-header shrink-0">
               <span class="consignment-title"><i class="pi pi-check-circle text-emerald-500 mr-1"></i>Scanned Consignments</span>
-              <span class="consignment-metrics">
-                <span class="metric">Count: {{ scannedCount }}</span>
-                <span class="metric" *ngIf="selectedScannedCount > 0">Selected: {{ selectedScannedCount }}</span>
-                <span class="metric">Wt: {{ totalWeight || 0 }}</span>
-                <span class="metric">Vol: {{ totalVolume || 0 }}</span>
-              </span>
+              <div class="flex items-center gap-2">
+                <span class="consignment-metrics">
+                  <span class="metric">Count: {{ scannedCount }}</span>
+                  <span class="metric" *ngIf="selectedScannedCount > 0">Selected: {{ selectedScannedCount }}</span>
+                  <span class="metric">Wt: {{ totalWeight || 0 }}</span>
+                  <span class="metric">Vol: {{ totalVolume || 0 }}</span>
+                </span>
+                <div class="view-toggle-segment" role="group">
+                  <button type="button"
+                    class="view-toggle-btn active"
+                    (click)="layoutMode = 'side'"
+                    [pTooltip]="t('tooltips.gridView', 'Grid View')"
+                    tooltipPosition="top">
+                    <i class="pi pi-th-large"></i>
+                  </button>
+                  <button type="button"
+                    class="view-toggle-btn"
+                    (click)="layoutMode = 'list'"
+                    [pTooltip]="t('tooltips.listView', 'List View')"
+                    tooltipPosition="top">
+                    <i class="pi pi-list"></i>
+                  </button>
+                </div>
+              </div>
             </div>
             <div class="flex-1 min-h-0 relative">
               <app-sortable-filter-table
@@ -383,9 +349,29 @@
           <!-- Eligible Items Section (Only checkbox in row, NO deps button) -->
           <div class="hub-list-section border-b border-gray-200" style="display: flex; flex-direction: column;">
             <div class="hub-list-section-header shrink-0">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
                 <i class="pi pi-inbox text-blue-500"></i>
                 <span class="font-semibold text-sm">Eligible Consignments</span>
+                <p-button
+                  [icon]="isScanningActive() ? 'pi pi-stop-circle' : 'pi pi-barcode'"
+                  [severity]="isScanningActive() ? 'danger' : 'success'"
+                  [label]="isScanningActive() ? t('buttons.stopScanning', 'Stop Scanning') : t('buttons.startScanning', 'Start Scanning')"
+                  size="small"
+                  styleClass="shrink-0 h-6 text-xs px-2"
+                  (onClick)="toggleScanner()">
+                </p-button>
+                <span *ngIf="scannerBuffer() || lastScannedGhu()" class="text-xs font-medium text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">
+                  {{ scannerBuffer() ? t('label.typing', 'Typing:') : t('label.lastScanned', 'Last Scanned:') }} <span class="font-bold text-gray-800">{{ scannerBuffer() || lastScannedGhu() }}</span>
+                </span>
+                <p-button *ngIf="selectedConsignments.length > 0"
+                  type="button"
+                  [label]="t('buttons.scanSelected', 'Scan Selected') + ' (' + selectedConsignments.length + ')'"
+                  icon="pi pi-check"
+                  size="small"
+                  styleClass="p-button-outlined p-button-success shrink-0 h-6 text-xs px-2"
+                  (onClick)="onScanSelected()"
+                  [disabled]="isScanning">
+                </p-button>
               </div>
               <span class="consignment-metrics">
                 <span class="metric">Count: {{ eligibleCount }}</span>
@@ -415,12 +401,30 @@
                 <i class="pi pi-check-circle text-emerald-500"></i>
                 <span class="font-semibold text-sm">Scanned Consignments</span>
               </div>
-              <span class="consignment-metrics">
-                <span class="metric">Count: {{ scannedCount }}</span>
-                <span class="metric" *ngIf="selectedScannedCount > 0">Selected: {{ selectedScannedCount }}</span>
-                <span class="metric">Wt: {{ totalWeight || 0 }}</span>
-                <span class="metric">Vol: {{ totalVolume || 0 }}</span>
-              </span>
+              <div class="flex items-center gap-2">
+                <span class="consignment-metrics">
+                  <span class="metric">Count: {{ scannedCount }}</span>
+                  <span class="metric" *ngIf="selectedScannedCount > 0">Selected: {{ selectedScannedCount }}</span>
+                  <span class="metric">Wt: {{ totalWeight || 0 }}</span>
+                  <span class="metric">Vol: {{ totalVolume || 0 }}</span>
+                </span>
+                <div class="view-toggle-segment" role="group">
+                  <button type="button"
+                    class="view-toggle-btn"
+                    (click)="layoutMode = 'side'"
+                    [pTooltip]="t('tooltips.gridView', 'Grid View')"
+                    tooltipPosition="top">
+                    <i class="pi pi-th-large"></i>
+                  </button>
+                  <button type="button"
+                    class="view-toggle-btn active"
+                    (click)="layoutMode = 'list'"
+                    [pTooltip]="t('tooltips.listView', 'List View')"
+                    tooltipPosition="top">
+                    <i class="pi pi-list"></i>
+                  </button>
+                </div>
+              </div>
             </div>
             <div class="p-2" style="height: 250px;">
               <app-sortable-filter-table
