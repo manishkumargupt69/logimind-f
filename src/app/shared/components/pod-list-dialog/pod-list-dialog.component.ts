@@ -154,14 +154,14 @@ export class PodListDialogComponent implements OnInit, OnChanges {
   }
 
   isDocPdf(doc: any): boolean {
-    const target = `${doc?.signedUrl || ''} ${doc?.attachmentUrl || ''} ${doc?.url || ''}`.toLowerCase();
+    const target = `${doc?.attachmentUrl || ''} ${doc?.signedUrl || ''} ${doc?.url || ''}`.toLowerCase();
     const docType = (doc?.documentType || doc?.docType || '').toLowerCase();
     const docNumber = (doc?.documentNumber || doc?.docNumber || '').toLowerCase();
     return target.includes('.pdf') || docType === 'pdf' || docNumber.endsWith('.pdf');
   }
 
   isDocImage(doc: any): boolean {
-    const target = `${doc?.signedUrl || ''} ${doc?.attachmentUrl || ''} ${doc?.url || ''}`.toLowerCase();
+    const target = `${doc?.attachmentUrl || ''} ${doc?.signedUrl || ''} ${doc?.url || ''}`.toLowerCase();
     const docType = (doc?.documentType || doc?.docType || '').toLowerCase();
     const docNumber = (doc?.documentNumber || doc?.docNumber || '').toLowerCase();
     return (
@@ -179,7 +179,7 @@ export class PodListDialogComponent implements OnInit, OnChanges {
   }
 
   previewPodDoc(doc: any): void {
-    const url = doc?.signedUrl || doc?.attachmentUrl || doc?.url || '';
+    const url = doc?.attachmentUrl || doc?.signedUrl || doc?.url || '';
     if (!url) {
       this.utilityService.showWarn(this.t('info.noPreviewAvailable', 'No preview available.'));
       return;
@@ -213,7 +213,8 @@ export class PodListDialogComponent implements OnInit, OnChanges {
   private createFlatRow(seq: number, fallbackCn: string, fallbackId: string, att: any): PodFlatRow {
     const cnNumber = att?.cnNumber || att?.gcNumber || fallbackCn || '—';
     const cnId = att?.goodsConsignmentId || att?.gcId || fallbackId || '';
-    const hasDoc = !!(att?.signedUrl || att?.attachmentUrl || att?.url || att?.id);
+    const url = att?.attachmentUrl || att?.signedUrl || att?.url || '';
+    const hasDoc = !!(url || att?.id);
 
     return {
       seq: seq,
@@ -223,8 +224,8 @@ export class PodListDialogComponent implements OnInit, OnChanges {
       documentNumber: att?.documentNumber || att?.docNumber || att?.number || '—',
       documentType: att?.documentType || att?.docType || 'POD',
       description: att?.description || att?.remark || att?.remarks || '—',
-      attachmentUrl: att?.attachmentUrl || '',
-      signedUrl: att?.signedUrl || att?.url || att?.attachmentUrl || '',
+      attachmentUrl: url,
+      signedUrl: url,
       createdBy: att?.createdBy || '—',
       createdByRole: att?.createdByRole || '',
       createdAt: att?.createdAt
