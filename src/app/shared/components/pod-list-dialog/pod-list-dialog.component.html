@@ -1,0 +1,144 @@
+<!-- POD List Dialog (Single Unified View with SortableFilterTable) -->
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [header]="dialogHeader"
+  [style]="{ width: '85vw', maxWidth: '1350px' }"
+  [breakpoints]="{ '960px': '95vw', '640px': '98vw' }"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [appendTo]="appendTo"
+  (onHide)="close()">
+
+  <div class="pod-dialog-table py-2">
+    <app-sortable-filter-table
+      [data]="processedList"
+      [columns]="podColumns"
+      [actionTemplate]="podPreviewActionTpl"
+      [actionHeader]="t('label.preview', 'Preview')"
+      actionColumnWidth="140px"
+      [cellTemplates]="{ 'documentType': podDocTypeTpl, 'createdBy': podCreatedByTpl }"
+      [emptyMessage]="t('info.noPodDocsFound', 'No POD documents found')"
+      [rowsVisible]="10"
+      [paginator]="processedList.length > 10"
+      [download]="false">
+    </app-sortable-filter-table>
+
+    <ng-template #podDocTypeTpl let-row>
+      <span *ngIf="row.hasDoc" class="inline-block px-2.5 py-1 text-xs font-semibold rounded bg-blue-50 text-blue-700 border border-blue-200">
+        {{ row.documentType || 'POD' }}
+      </span>
+      <span *ngIf="!row.hasDoc" class="text-gray-400">-</span>
+    </ng-template>
+
+    <ng-template #podCreatedByTpl let-row>
+      <span>{{ row.createdBy || '-' }}</span>
+      <span *ngIf="row.createdByRole" class="block text-xs text-gray-500">{{ row.createdByRole }}</span>
+    </ng-template>
+
+    <ng-template #podPreviewActionTpl let-row>
+      <div class="flex items-center justify-center gap-2 py-1">
+        <!-- Image Thumbnail -->
+        <div
+          *ngIf="row.hasDoc && isDocImage(row)"
+          class="relative group cursor-pointer shrink-0"
+          [pTooltip]="t('tooltips.previewDocument', 'Preview Document')"
+          (click)="previewPodDoc(row)">
+          <img
+            [src]="row.attachmentUrl || row.signedUrl"
+            [alt]="row.documentNumber || row.documentType"
+            class="w-14 h-14 object-cover rounded-md border border-gray-300 shadow-xs group-hover:opacity-85 group-hover:scale-105 transition-all" />
+          <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 rounded-md flex items-center justify-center transition-opacity">
+            <i class="pi pi-eye text-white text-base"></i>
+          </div>
+        </div>
+
+        <!-- PDF Icon Card -->
+        <div
+          *ngIf="row.hasDoc && isDocPdf(row)"
+          class="w-14 h-14 bg-red-50 text-red-600 rounded-md border border-red-200 flex flex-col items-center justify-center cursor-pointer hover:bg-red-100 hover:shadow-xs transition-all shrink-0"
+          [pTooltip]="t('tooltips.previewDocument', 'Preview Document')"
+          (click)="previewPodDoc(row)">
+          <i class="pi pi-file-pdf text-xl"></i>
+          <span class="text-[9px] font-bold uppercase mt-0.5 tracking-tight">PDF</span>
+        </div>
+
+        <!-- Other Document Card -->
+        <div
+          *ngIf="row.hasDoc && !isDocImage(row) && !isDocPdf(row) && (row.attachmentUrl || row.signedUrl)"
+          class="w-14 h-14 bg-blue-50 text-blue-600 rounded-md border border-blue-200 flex flex-col items-center justify-center cursor-pointer hover:bg-blue-100 hover:shadow-xs transition-all shrink-0"
+          [pTooltip]="t('tooltips.previewDocument', 'Preview Document')"
+          (click)="previewPodDoc(row)">
+          <i class="pi pi-file text-xl"></i>
+          <span class="text-[9px] font-bold uppercase mt-0.5 tracking-tight">DOC</span>
+        </div>
+
+        <!-- Download Link -->
+        <a
+          *ngIf="row.hasDoc && (row.attachmentUrl || row.signedUrl)"
+          [href]="row.attachmentUrl || row.signedUrl"
+          target="_blank"
+          download
+          class="p-button p-component p-button-sm p-button-text p-button-secondary p-1 h-8 w-8 inline-flex items-center justify-center no-underline cursor-pointer shrink-0"
+          [pTooltip]="t('buttons.download', 'Download')">
+          <i class="pi pi-download text-sm"></i>
+        </a>
+
+        <!-- No Document Fallback -->
+        <span *ngIf="!row.hasDoc || (!row.attachmentUrl && !row.signedUrl)" class="text-gray-400 text-xs italic">-</span>
+      </div>
+    </ng-template>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      type="button"
+      [label]="t('buttons.close', 'Close')"
+      icon="pi pi-times"
+      class="p-button-outlined p-button-secondary"
+      (click)="close()">
+    </button>
+  </ng-template>
+</p-dialog>
+
+<!-- POD Document Preview Modal (PDF and Image) -->
+<p-dialog
+  [(visible)]="podPreviewDialogVisible"
+  (onHide)="closePodPreview()"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [appendTo]="appendTo"
+  [style]="{ width: '70vw', maxWidth: '900px', height: '80vh' }"
+  [breakpoints]="{ '960px': '90vw', '640px': '98vw' }"
+  [header]="t('label.documentPreview', 'Document Preview') + (previewDocTitle ? ' - ' + previewDocTitle : '')">
+
+  <div class="flex items-center justify-center w-full h-full p-2 overflow-auto">
+    <iframe *ngIf="isPreviewPdf && previewSafeUrl" [src]="previewSafeUrl" class="w-full h-[65vh] border-0 rounded"></iframe>
+    <img *ngIf="isPreviewImage && rawPreviewUrl" [src]="rawPreviewUrl" [alt]="previewDocTitle" class="max-w-full max-h-[65vh] object-contain rounded border shadow-sm" />
+    <iframe *ngIf="!isPreviewPdf && !isPreviewImage && previewSafeUrl" [src]="previewSafeUrl" class="w-full h-[65vh] border-0 rounded"></iframe>
+    <p *ngIf="!previewSafeUrl && !rawPreviewUrl" class="text-gray-500">{{ t('info.noPreviewAvailable', 'No preview available.') }}</p>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex gap-2 justify-end w-full">
+      <a *ngIf="rawPreviewUrl" [href]="rawPreviewUrl" target="_blank" download class="p-button p-component p-button-primary no-underline flex items-center gap-2">
+        <i class="pi pi-download"></i>
+        <span>{{ t('buttons.download', 'Download') }}</span>
+      </a>
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.close', 'Close')"
+        icon="pi pi-times"
+        class="p-button-outlined p-button-secondary"
+        (click)="closePodPreview()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

@@ -1,0 +1,354 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '85vw', maxWidth: '1350px' }"
+  [contentStyle]="{ 'max-height': '80vh', 'overflow-y': 'auto' }"
+  [breakpoints]="{ '960px': '95vw', '640px': '98vw' }"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!submitting"
+  [dismissableMask]="!submitting"
+  [appendTo]="appendTo"
+  (onHide)="close()">
+
+  <ng-template pTemplate="header">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
+        <i class="pi pi-file-arrow-up text-lg"></i>
+      </div>
+      <div>
+        <h3 class="text-base font-semibold text-gray-800 m-0">
+          {{ t('dialogs.uploadPod', 'Upload POD Document') }}
+        </h3>
+        <span class="text-xs text-gray-500">
+          {{ t('info.uploadPodDesc', 'Select a Consignment Note to view saved POD documents and upload new documents.') }}
+        </span>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="flex flex-col gap-4 py-2" *ngIf="visible">
+    <!-- CN Selection + Status row -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
+      <!-- CN Dropdown (Col 1-7) -->
+      <div class="md:col-span-7 flex flex-col gap-1">
+        <label class="text-xs font-semibold text-gray-700">
+          {{ t('label.cnNumber', 'Consignment Note (CN)') }} <span class="text-red-500">*</span>
+        </label>
+        <app-lazy-dropdown
+          [endpoint]="cnSearchEndpoint"
+          [payload]="cnDropdownPayload"
+          [responseTransform]="transformCnResponse"
+          [optionLabel]="'label'"
+          [optionValue]="'value'"
+          [labelField]="'gcNumber'"
+          [placeholder]="t('placeholder.selectCn', 'Select Consignment Note (CN)')"
+          [(ngModel)]="selectedCnValue"
+          (optionSelect)="onCnSelected($event)"
+          class="w-full">
+        </app-lazy-dropdown>
+      </div>
+
+      <!-- POD Status Toggle (Col 8-9) -->
+      <div class="md:col-span-2 flex flex-col gap-1 justify-center">
+        <label class="text-xs font-semibold text-gray-700">
+          {{ t('label.podStatus', 'POD Status') }}
+        </label>
+        <div class="flex items-center gap-2 mt-1">
+          <p-toggleswitch [(ngModel)]="isPodOk"></p-toggleswitch>
+          <span class="text-xs font-bold" [ngClass]="isPodOk ? 'text-green-600' : 'text-red-600'">
+            {{ isPodOk ? t('label.podOk', 'POD OK') : t('label.podNotOk', 'POD NOT OK') }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Remarks (Col 10-12) -->
+      <div class="md:col-span-3 flex flex-col gap-1">
+        <label for="createRemarks" class="text-xs font-semibold text-gray-700">
+          {{ t('label.remarks', 'Remarks') }}
+        </label>
+        <input
+          id="createRemarks"
+          type="text"
+          pInputText
+          [(ngModel)]="remarks"
+          class="w-full text-xs p-inputtext-sm"
+          [placeholder]="t('placeholder.remarks', 'Remarks (optional)...')" />
+      </div>
+    </div>
+
+    <!-- ADD NEW DOCUMENTS SECTION -->
+    <div class="border border-gray-200 rounded-lg p-3 bg-white flex flex-col gap-3">
+      <div class="flex items-center justify-between pb-2 border-b border-gray-100">
+        <div class="flex items-center gap-2">
+          <i class="pi pi-cloud-upload text-primary text-base"></i>
+          <h4 class="text-sm font-semibold text-gray-800 m-0">
+            {{ t('label.addNewPodDocs', 'Add New POD Documents') }} <span class="text-red-500">*</span>
+          </h4>
+        </div>
+        <span *ngIf="newFiles.length > 0" class="text-xs font-semibold text-green-700 bg-green-50 px-2 py-0.5 rounded border border-green-200">
+          {{ newFiles.length }} {{ t('label.filesReady', 'file(s) ready to upload') }}
+        </span>
+      </div>
+
+      <!-- Drag & Drop / Click Upload Box -->
+      <div
+        class="border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition-all"
+        [ngClass]="dragOver ? 'border-primary bg-primary/5' : 'border-gray-300 hover:border-primary hover:bg-gray-50'"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)"
+        (click)="fileInput.click()">
+        <input
+          #fileInput
+          type="file"
+          multiple
+          accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp"
+          (change)="onFileSelect($event)"
+          class="hidden" />
+        <div class="flex flex-col items-center justify-center gap-1.5 pointer-events-none">
+          <div class="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+            <i class="pi pi-plus text-lg"></i>
+          </div>
+          <span class="text-sm font-semibold text-gray-800">
+            {{ t('label.clickOrDrag', 'Click to browse or drag & drop documents') }}
+          </span>
+          <span class="text-xs text-gray-500">
+            PDF, JPG, PNG, DOC (Max: 10MB each)
+          </span>
+        </div>
+      </div>
+
+      <!-- Staged New Files List -->
+      <div *ngIf="newFiles.length > 0" class="flex flex-col gap-2 mt-1">
+        <label class="text-xs font-semibold text-gray-700">
+          {{ t('label.stagedFiles', 'Staged Documents Details') }}
+        </label>
+        <div class="border border-gray-200 rounded-md overflow-hidden">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-gray-100 text-gray-700 font-semibold border-b border-gray-200">
+                <th class="p-2 w-10 text-center">#</th>
+                <th class="p-2 w-16 text-center">{{ t('label.preview', 'Preview') }}</th>
+                <th class="p-2">{{ t('label.fileName', 'File Name') }}</th>
+                <th class="p-2 w-48">{{ t('label.docNumber', 'Document No.') }} <span class="text-red-500">*</span></th>
+                <th class="p-2 w-48">{{ t('label.description', 'Description') }}</th>
+                <th class="p-2 w-20 text-center">{{ t('label.actions', 'Action') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of newFiles; let i = index" class="border-b border-gray-100 hover:bg-gray-50/50">
+                <td class="p-2 text-center font-medium text-gray-500">{{ i + 1 }}</td>
+                <td class="p-2 text-center">
+                  <!-- Thumbnail preview -->
+                  <div *ngIf="item.isImage" (click)="openPreview(item)" class="cursor-pointer inline-block">
+                    <img [src]="item.previewUrl" class="w-8 h-8 object-cover rounded border" />
+                  </div>
+                  <div *ngIf="item.isPdf" (click)="openPreview(item)" class="cursor-pointer inline-flex items-center justify-center w-8 h-8 rounded bg-red-50 text-red-600 border border-red-200">
+                    <i class="pi pi-file-pdf text-sm"></i>
+                  </div>
+                  <div *ngIf="!item.isImage && !item.isPdf" class="inline-flex items-center justify-center w-8 h-8 rounded bg-blue-50 text-blue-600 border border-blue-200">
+                    <i class="pi pi-file text-sm"></i>
+                  </div>
+                </td>
+                <td class="p-2">
+                  <span class="font-medium text-gray-800 block truncate max-w-xs" [title]="item.file.name">{{ item.file.name }}</span>
+                  <span class="text-[10px] text-gray-400">{{ formatFileSize(item.file.size) }}</span>
+                </td>
+                <td class="p-2">
+                  <input
+                    type="text"
+                    pInputText
+                    [(ngModel)]="item.documentNumber"
+                    class="w-full text-xs p-inputtext-sm"
+                    [placeholder]="t('placeholder.docNumber', 'Document number...')" />
+                </td>
+                <td class="p-2">
+                  <input
+                    type="text"
+                    pInputText
+                    [(ngModel)]="item.description"
+                    class="w-full text-xs p-inputtext-sm"
+                    [placeholder]="t('placeholder.description', 'Description (optional)...')" />
+                </td>
+                <td class="p-2 text-center">
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-trash"
+                    class="p-button-danger p-button-text p-button-sm p-1"
+                    [pTooltip]="t('buttons.delete', 'Remove')"
+                    (click)="removeNewFile(i)">
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAVED DOCUMENTS LIST SECTION (Shown below Upload section) -->
+    <div class="border border-gray-200 rounded-lg p-3 bg-white flex flex-col gap-2">
+      <div class="flex items-center justify-between pb-2 border-b border-gray-100">
+        <div class="flex items-center gap-2">
+          <i class="pi pi-folder-open text-primary text-base"></i>
+          <h4 class="text-sm font-semibold text-gray-800 m-0">
+            {{ t('label.savedDocuments', 'Saved POD Documents') }}
+            <span *ngIf="selectedCnNumber" class="text-primary font-normal">({{ selectedCnNumber }})</span>
+          </h4>
+        </div>
+        <span *ngIf="selectedCn" class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+          {{ savedDocuments.length }} {{ t('label.documents', 'Documents') }}
+        </span>
+      </div>
+
+      <!-- If CN is selected, render sortable filter table based on attachments array -->
+      <div *ngIf="selectedCn" class="saved-doc-table">
+        <app-sortable-filter-table
+          [data]="savedDocuments"
+          [columns]="savedDocColumns"
+          [actionTemplate]="savedDocPreviewActionTpl"
+          [actionHeader]="t('label.preview', 'Preview')"
+          actionColumnWidth="140px"
+          [cellTemplates]="{ 'documentType': savedDocTypeTpl, 'createdBy': savedDocCreatedByTpl }"
+          [emptyMessage]="t('info.noSavedPodDocs', 'No saved POD documents found for this CN.')"
+          [rowsVisible]="5"
+          [paginator]="savedDocuments.length > 5"
+          [download]="false">
+        </app-sortable-filter-table>
+
+        <ng-template #savedDocTypeTpl let-row>
+          <span *ngIf="row.hasDoc" class="inline-block px-2.5 py-1 text-xs font-semibold rounded bg-blue-50 text-blue-700 border border-blue-200">
+            {{ row.documentType || 'POD' }}
+          </span>
+          <span *ngIf="!row.hasDoc" class="text-gray-400">-</span>
+        </ng-template>
+
+        <ng-template #savedDocCreatedByTpl let-row>
+          <span>{{ row.createdBy || '-' }}</span>
+          <span *ngIf="row.createdByRole" class="block text-xs text-gray-500">{{ row.createdByRole }}</span>
+        </ng-template>
+
+        <ng-template #savedDocPreviewActionTpl let-row>
+          <div class="flex items-center justify-center gap-2 py-1">
+            <!-- Image Thumbnail -->
+            <div
+              *ngIf="row.hasDoc && isDocImage(row)"
+              class="relative group cursor-pointer shrink-0"
+              [pTooltip]="t('tooltips.previewDocument', 'Preview Document')"
+              (click)="openPreview(row)">
+              <img
+                [src]="row.attachmentUrl || row.signedUrl"
+                [alt]="row.documentNumber || row.documentType"
+                class="w-14 h-14 object-cover rounded-md border border-gray-300 shadow-xs group-hover:opacity-85 group-hover:scale-105 transition-all" />
+              <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 rounded-md flex items-center justify-center transition-opacity">
+                <i class="pi pi-eye text-white text-base"></i>
+              </div>
+            </div>
+
+            <!-- PDF Icon Card -->
+            <div
+              *ngIf="row.hasDoc && isDocPdf(row)"
+              class="w-14 h-14 bg-red-50 text-red-600 rounded-md border border-red-200 flex flex-col items-center justify-center cursor-pointer hover:bg-red-100 hover:shadow-xs transition-all shrink-0"
+              [pTooltip]="t('tooltips.previewDocument', 'Preview Document')"
+              (click)="openPreview(row)">
+              <i class="pi pi-file-pdf text-xl"></i>
+              <span class="text-[9px] font-bold uppercase mt-0.5 tracking-tight">PDF</span>
+            </div>
+
+            <!-- Other Document Card -->
+            <div
+              *ngIf="row.hasDoc && !isDocImage(row) && !isDocPdf(row) && (row.attachmentUrl || row.signedUrl)"
+              class="w-14 h-14 bg-blue-50 text-blue-600 rounded-md border border-blue-200 flex flex-col items-center justify-center cursor-pointer hover:bg-blue-100 hover:shadow-xs transition-all shrink-0"
+              [pTooltip]="t('tooltips.previewDocument', 'Preview Document')"
+              (click)="openPreview(row)">
+              <i class="pi pi-file text-xl"></i>
+              <span class="text-[9px] font-bold uppercase mt-0.5 tracking-tight">DOC</span>
+            </div>
+
+            <!-- Download Link -->
+            <a
+              *ngIf="row.hasDoc && (row.attachmentUrl || row.signedUrl)"
+              [href]="row.attachmentUrl || row.signedUrl"
+              target="_blank"
+              download
+              class="p-button p-component p-button-sm p-button-text p-button-secondary p-1 h-8 w-8 inline-flex items-center justify-center no-underline cursor-pointer shrink-0"
+              [pTooltip]="t('buttons.download', 'Download')">
+              <i class="pi pi-download text-sm"></i>
+            </a>
+
+            <!-- No Document Fallback -->
+            <span *ngIf="!row.hasDoc || (!row.attachmentUrl && !row.signedUrl)" class="text-gray-400 text-xs italic">-</span>
+          </div>
+        </ng-template>
+      </div>
+
+      <!-- If no CN selected yet -->
+      <div *ngIf="!selectedCn" class="text-center py-4 px-2 text-gray-500 text-xs bg-gray-50 rounded">
+        <i class="pi pi-info-circle text-blue-500 mr-1"></i>
+        <span>{{ t('info.selectCnToViewSavedDocs', 'Please select a Consignment Note above to view its saved documents.') }}</span>
+      </div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex items-center justify-end gap-2 w-full">
+      <p-button
+        type="button"
+        [label]="t('buttons.cancel', 'Cancel')"
+        styleClass="p-button-outlined p-button-secondary p-button-sm"
+        [disabled]="submitting"
+        (onClick)="close()">
+      </p-button>
+      <p-button
+        type="button"
+        icon="pi pi-upload"
+        [label]="t('buttons.uploadPod', 'Upload POD')"
+        styleClass="p-button-sm p-button-primary"
+        [loading]="submitting"
+        [disabled]="submitting || !selectedCn || newFiles.length === 0"
+        (onClick)="submit()">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Preview Modal for Saved / Staged Documents -->
+<p-dialog
+  [(visible)]="previewVisible"
+  (onHide)="closePreview()"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [appendTo]="appendTo"
+  [style]="{ width: '70vw', maxWidth: '900px', height: '80vh' }"
+  [breakpoints]="{ '960px': '90vw', '640px': '98vw' }"
+  [header]="t('label.documentPreview', 'Document Preview') + (previewTitle ? ' - ' + previewTitle : '')">
+
+  <div class="flex items-center justify-center w-full h-full p-2 overflow-auto">
+    <iframe *ngIf="isPreviewPdf && previewSafeUrl" [src]="previewSafeUrl" class="w-full h-[65vh] border-0 rounded"></iframe>
+    <img *ngIf="isPreviewImage && rawPreviewUrl" [src]="rawPreviewUrl" [alt]="previewTitle" class="max-w-full max-h-[65vh] object-contain rounded border shadow-sm" />
+    <iframe *ngIf="!isPreviewPdf && !isPreviewImage && previewSafeUrl" [src]="previewSafeUrl" class="w-full h-[65vh] border-0 rounded"></iframe>
+    <p *ngIf="!previewSafeUrl && !rawPreviewUrl" class="text-gray-500">{{ t('info.noPreviewAvailable', 'No preview available.') }}</p>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex gap-2 justify-end w-full">
+      <a *ngIf="rawPreviewUrl" [href]="rawPreviewUrl" target="_blank" download class="p-button p-component p-button-primary no-underline flex items-center gap-2">
+        <i class="pi pi-download"></i>
+        <span>{{ t('buttons.download', 'Download') }}</span>
+      </a>
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.close', 'Close')"
+        icon="pi pi-times"
+        class="p-button-outlined p-button-secondary"
+        (click)="closePreview()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

@@ -38,6 +38,18 @@
           </div>
         </div>
 
+        <div class="form-field" *ngIf="enableDateFields">
+          <label>{{ t('label.issueDate', 'Issue Date') }}</label>
+          <p-datepicker formControlName="issueDate" dateFormat="dd-M-yy" appendTo="body" [showIcon]="true"
+            [placeholder]="t('placeholder.selectDate', 'Select Date')" styleClass="w-full"></p-datepicker>
+        </div>
+
+        <div class="form-field" *ngIf="enableDateFields">
+          <label>{{ t('label.expiryDate', 'Expiry Date') }}</label>
+          <p-datepicker formControlName="expiryDate" dateFormat="dd-M-yy" appendTo="body" [showIcon]="true"
+            [placeholder]="t('placeholder.selectDate', 'Select Date')" styleClass="w-full"></p-datepicker>
+        </div>
+
         <div class="form-field">
           <label>{{ t('label.description') }}</label>
           <div class="description-input-group">
@@ -83,7 +95,41 @@
   </div>
 
   <!-- Files Display -->
-  <div *ngIf="selectedFiles.length > 0" class="files-display-section">
+  <div *ngIf="selectedFiles.length > 0" class="files-display-section mt-4">
+    <!-- View Mode Toggle Header -->
+    <div *ngIf="!config.viewMode || config.viewMode === 'both'" class="view-mode-header mb-3">
+      <div class="flex items-center gap-2">
+        <h5 class="text-base font-semibold m-0 text-surface-800">{{ t('group.uploadedFiles', 'Uploaded Documents') }}</h5>
+        <span class="text-xs bg-primary-50 text-primary-700 border border-primary-200 px-2 py-0.5 rounded-full font-medium">
+          {{ selectedFiles.length }} {{ selectedFiles.length === 1 ? t('label.file', 'file') : t('label.files', 'files') }}
+        </span>
+      </div>
+      <div class="view-toggle-buttons">
+        <button pButton type="button" icon="pi pi-th-large"
+          class="p-button-sm"
+          [ngClass]="currentViewMode === 'grid' ? 'p-button-primary' : 'p-button-outlined p-button-secondary'"
+          (click)="setViewMode('grid')"
+          [pTooltip]="t('label.cardView', 'Card View')"
+          tooltipPosition="top">
+        </button>
+        <button pButton type="button" icon="pi pi-list"
+          class="p-button-sm"
+          [ngClass]="currentViewMode === 'list' ? 'p-button-primary' : 'p-button-outlined p-button-secondary'"
+          (click)="setViewMode('list')"
+          [pTooltip]="t('label.listView', 'List View')"
+          tooltipPosition="top">
+        </button>
+      </div>
+    </div>
+    <div *ngIf="config.viewMode && config.viewMode !== 'both'" class="view-mode-header mb-3">
+      <div class="flex items-center gap-2">
+        <h5 class="text-base font-semibold m-0 text-surface-800">{{ t('group.uploadedFiles', 'Uploaded Documents') }}</h5>
+        <span class="text-xs bg-primary-50 text-primary-700 border border-primary-200 px-2 py-0.5 rounded-full font-medium">
+          {{ selectedFiles.length }} {{ selectedFiles.length === 1 ? t('label.file', 'file') : t('label.files', 'files') }}
+        </span>
+      </div>
+    </div>
+
     <!-- Grid View -->
     <div *ngIf="currentViewMode === 'grid'" class="files-grid-view">
       <div *ngFor="let group of getGroupedFiles() | keyvalue; trackBy: trackByKey" class="document-type-group mb-6">
@@ -157,6 +203,8 @@
                     <span class="file-name" [title]="file.name">{{ file.name }}</span>
                     <span class="file-size">• {{ formatFileSize(file.size) }}</span>
                     <span *ngIf="file.documentNumber" class="file-document-number">• Doc: {{ file.documentNumber }}</span>
+                    <span *ngIf="enableDateFields && file.issueDate" class="file-date">• {{ t('label.issueDate', 'Issue Date') }}: {{ formatDisplayDate(file.issueDate) }}</span>
+                    <span *ngIf="enableDateFields && file.expiryDate" class="file-date">• {{ t('label.expiryDate', 'Expiry Date') }}: {{ formatDisplayDate(file.expiryDate) }}</span>
                   </div>
                 </div>
               </div>
@@ -182,75 +230,84 @@
 
     <!-- List View -->
     <div *ngIf="currentViewMode === 'list'" class="files-list-view">
-      <div *ngFor="let group of getGroupedFiles() | keyvalue; trackBy: trackByKey" class="document-type-group mb-6">
-        <!-- Document Type Header -->
-        <div class="document-type-header">
-          <div class="document-type-info">
-            <h6 class="document-type-title">
-              <i class="pi pi-folder text-primary mr-2"></i>
-              {{ getDocumentTypeLabel(group.key) }}
-            </h6>
-            <span class="file-count">{{ group.value.length }} file(s)</span>
-          </div>
-          <div *ngIf="!isReadOnly && false" class="document-type-actions">
-            <button pButton type="button" icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-text"
-              (click)="removeDocumentType(group.key)" pTooltip="Remove all files of this type">
-            </button>
-          </div>
-        </div>
-
-        <!-- Files Table -->
-        <p-table [value]="group.value" [scrollable]="true" scrollHeight="300px">
-          <ng-template pTemplate="header" class="header">
-            <tr class="header">
-              <th>Preview</th>
-              <th>File Name</th>
-              <th>File Size</th>
-              <th>Document Number</th>
-              <th>Description</th>
-              <th>Actions</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-file>
-            <tr>
-              <td>
-                <div class="file-preview-thumbnail" (click)="previewFile(file)">
-
-                  <ng-container *ngIf="file.signedUrl || file.objectURL; else noPreviewUrlThumb">
-                    <img *ngIf="isImageFile(file)" [src]="file.signedUrl || file.objectURL" [alt]="file.name"
-                      class="thumbnail-image">
-                    <div *ngIf="isPdfFile(file)" class="thumbnail-pdf">
-                      <i class="pi pi-file-pdf text-red-500"></i>
-                    </div>
-                    <div *ngIf="!isImageFile(file) && !isPdfFile(file)" class="thumbnail-other">
-                      <i [class]="getFileIcon(file.type)"></i>
-                    </div>
-                  </ng-container>
-                  <ng-template #noPreviewUrlThumb>
-                    <div class="text-red-600 text-xs mt-1">No preview URL</div>
-                  </ng-template>
-                </div>
-              </td>
-              <td>{{ file.name }}</td>
-              <td>{{ formatFileSize(file.size) }}</td>
-              <td>{{ file.documentNumber || '-' }}</td>
-              <td>{{ file.description || '-' }}</td>
-              <td>
-                <div class="file-actions">
-                  <button *ngIf="config.showDownload" pButton type="button" icon="pi pi-download"
-                    class="p-button-rounded p-button-success p-button-text p-button-sm" (click)="downloadFile(file)"
-                    pTooltip="Download">
-                  </button>
-                  <button *ngIf="config.showDelete && !isReadOnly" pButton type="button" icon="pi pi-trash"
-                    class="p-button-rounded p-button-danger p-button-text p-button-sm" (click)="removeFile(file, $event)"
-                    pTooltip="Delete">
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </ng-template>
-        </p-table>
-      </div>
+      <p-table [value]="selectedFiles" [scrollable]="true" scrollHeight="420px" responsiveLayout="scroll" styleClass="p-datatable-sm p-datatable-gridlines">
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 3rem">#</th>
+            <th style="width: 5.5rem; text-align: center;">{{ t('label.attachments', 'Attachment') }}</th>
+            <th>{{ t('label.documentType', 'Document Type') }}</th>
+            <th>{{ t('label.documentNumber', 'Document Number') }}</th>
+            <th *ngIf="enableDateFields">{{ t('label.issueDate', 'Issue Date') }}</th>
+            <th *ngIf="enableDateFields">{{ t('label.expiryDate', 'Expiry Date') }}</th>
+            <th>{{ t('label.fileName', 'File Name') }}</th>
+            <th>{{ t('label.fileSize', 'File Size') }}</th>
+            <th>{{ t('label.description', 'Description') }}</th>
+            <th style="width: 7rem; text-align: center;">{{ t('label.actions', 'Actions') }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-file let-rowIndex="rowIndex">
+          <tr>
+            <td>{{ rowIndex + 1 }}</td>
+            <td class="text-center">
+              <div class="file-preview-thumbnail mx-auto cursor-pointer" (click)="previewFile(file)" [pTooltip]="t('tooltips.clickToPreview', 'Click to preview')">
+                <ng-container *ngIf="file.signedUrl || file.objectURL; else noPreviewUrlThumb">
+                  <img *ngIf="isImageFile(file)" [src]="file.signedUrl || file.objectURL" [alt]="file.name"
+                    class="thumbnail-image">
+                  <div *ngIf="isPdfFile(file)" class="thumbnail-pdf">
+                    <i class="pi pi-file-pdf text-red-500 text-xl"></i>
+                  </div>
+                  <div *ngIf="!isImageFile(file) && !isPdfFile(file)" class="thumbnail-other">
+                    <i [class]="getFileIcon(file.type)" class="text-xl text-primary"></i>
+                  </div>
+                </ng-container>
+                <ng-template #noPreviewUrlThumb>
+                  <i [class]="getFileIcon(file.type)" class="text-xl text-surface-500"></i>
+                </ng-template>
+              </div>
+            </td>
+            <td>
+              <span class="font-medium text-surface-900">{{ getDocumentTypeLabel(file.documentType || '') || file.documentType || '-' }}</span>
+            </td>
+            <td>{{ file.documentNumber || '-' }}</td>
+            <td *ngIf="enableDateFields">{{ formatDisplayDate(file.issueDate) }}</td>
+            <td *ngIf="enableDateFields">{{ formatDisplayDate(file.expiryDate) }}</td>
+            <td>
+              <span class="file-name cursor-pointer text-primary hover:underline" [title]="file.name" (click)="previewFile(file)">{{ file.name }}</span>
+            </td>
+            <td>{{ formatFileSize(file.size) }}</td>
+            <td>{{ file.description || '-' }}</td>
+            <td>
+              <div class="flex items-center justify-center gap-1">
+                <button pButton type="button" icon="pi pi-eye"
+                  class="p-button-rounded p-button-text p-button-sm p-button-info"
+                  (click)="previewFile(file)"
+                  [pTooltip]="t('tooltips.preview', 'Preview')"
+                  tooltipPosition="top">
+                </button>
+                <button *ngIf="config.showDownload !== false" pButton type="button" icon="pi pi-download"
+                  class="p-button-rounded p-button-text p-button-sm p-button-success"
+                  (click)="downloadFile(file)"
+                  [pTooltip]="t('tooltips.download', 'Download')"
+                  tooltipPosition="top">
+                </button>
+                <button *ngIf="config.showDelete && !isReadOnly" pButton type="button" icon="pi pi-trash"
+                  class="p-button-rounded p-button-text p-button-sm p-button-danger"
+                  (click)="removeFile(file, $event)"
+                  [pTooltip]="t('tooltips.delete', 'Delete')"
+                  tooltipPosition="top">
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td [attr.colspan]="enableDateFields ? 10 : 8" class="text-center py-4 text-surface-500">
+              {{ t('common.noDataFound', 'No data found') }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
     </div>
 
     <!-- Clear All Button -->
@@ -281,6 +338,16 @@
         <div style="display: flex; align-items: center; gap: 6px; font-size: 1.02rem; color: #444;">
           <span style="font-weight: 600; color: #444;">Number:</span>
           <span style="font-weight: 400; color: #333;">{{ currentPreviewFile.documentNumber }}</span>
+        </div>
+        <div *ngIf="enableDateFields && currentPreviewFile.issueDate"
+          style="display: flex; align-items: center; gap: 6px; font-size: 1.01rem; color: #444;">
+          <span style="font-weight: 600; color: #444;">{{ t('label.issueDate', 'Issue Date') }}:</span>
+          <span style="font-weight: 400; color: #333;">{{ formatDisplayDate(currentPreviewFile.issueDate) }}</span>
+        </div>
+        <div *ngIf="enableDateFields && currentPreviewFile.expiryDate"
+          style="display: flex; align-items: center; gap: 6px; font-size: 1.01rem; color: #444;">
+          <span style="font-weight: 600; color: #444;">{{ t('label.expiryDate', 'Expiry Date') }}:</span>
+          <span style="font-weight: 400; color: #333;">{{ formatDisplayDate(currentPreviewFile.expiryDate) }}</span>
         </div>
         <div style="display: flex; align-items: center; gap: 6px; font-size: 1.01rem; color: #666;">
           <span style="font-weight: 600; color: #666;">Size:</span>
