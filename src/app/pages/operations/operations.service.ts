@@ -29,4 +29,9 @@ export class OperationsService {
     getPod(payload: any): Observable<any> {
         return this.apiClient.post(POD_UPLOAD_ENDPOINTS.GET_ALL, payload);
     }
+
+    uploadPod(payloadOrFormData: FormData | string, maybeFormData?: FormData): Observable<any> {
+        const formData = (maybeFormData instanceof FormData ? maybeFormData : payloadOrFormData) as FormData;
+        return this.apiClient.post(POD_UPLOAD_ENDPOINTS.UPLOAD, formData);
+    }
 }

@@ -2,8 +2,18 @@
 
 <app-master-list [tableKey]="'POD'" [rowData]="rowData" [columnDefs]="columnDefs" [defaultColDef]="defaultColDef"
     [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page" [limit]="lastPayload.limit"
-    (add)="addData()" (edit)="editData($event)" (view)="viewData($event)" [showActionToolbar]="true"
+    (add)="addData()" (view)="viewData($event)" (hyperLinkClicked)="viewData($event)" [showActionToolbar]="true"
     [showGlobalSearch]="true" [exportFn]="exportFn" [showExportButtons]="true" [showPagination]="true"
     (payloadChange)="onTablePayload($event)" [showAdd]="showAdd" [showEdit]="false" [showDelete]="false"
     [showView]="showView" [moduleName]="moduleName" [componentName]="componentName">
 </app-master-list>
+
+<app-pod-list-dialog
+    [(visible)]="podDialogVisible"
+    [row]="selectedPodRow">
+</app-pod-list-dialog>
+
+<app-pod-create
+    [(visible)]="addDialogVisible"
+    (podSaved)="onPodSaved($event)">
+</app-pod-create>
