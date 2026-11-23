@@ -68,7 +68,8 @@ export const CALL_ANALYTICS_ENDPOINTS = {
 };
 
 export const FLEET_DASHBOARD_ENDPOINTS = {
-    VEHICLE_MASTER_SUMMARY: `fleetDashboard/vehicle-master-summary`
+    VEHICLE_MASTER_SUMMARY: `fleetDashboard/vehicle-master-summary`,
+    VEHICLE_PERFORMANCE_SUMMARY: `fleetDashboard/vehicle-performance-summary`
 };
 
 
