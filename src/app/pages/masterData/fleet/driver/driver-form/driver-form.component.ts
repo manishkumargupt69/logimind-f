@@ -106,7 +106,8 @@ export class DriverFormComponent {
     showDownload: true,
     showDelete: true,
     viewMode: 'both',
-    groupByDocumentType: true
+    groupByDocumentType: true,
+    showDateFields: true
   };
 
   readonly maritalStatusOptions = [

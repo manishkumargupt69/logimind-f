@@ -252,7 +252,7 @@
   <!-- Step 5: Documents -->
   <div *ngIf="currentStep === 5" class="card w-full mt-4 p-6">
     <h3 class="driver-form-section-title">{{ t('group.documentUpload', 'Document Upload') }}</h3>
-    <app-file-upload [config]="fileUploadConfig" [isReadOnly]="isReadOnly" [docType]="'Driver'"
+    <app-file-upload [config]="fileUploadConfig" [showDateFields]="true" [isReadOnly]="isReadOnly" [docType]="'Driver'"
       [existingFiles]="isEditMode ? displayDocumentArray : uploadedFiles" (filesChange)="onFilesChange($event)"
       (filePreview)="onFilePreview($event)" (fileDownload)="onFileDownload($event)" (fileDelete)="onFileDelete($event)">
     </app-file-upload>
