@@ -491,7 +491,7 @@ export class PodCreateComponent implements OnInit, OnChanges {
       .subscribe({
         next: (res: any) => {
           this.utilityService.showSuccess(
-            res?.message || this.t('info.podUploadedSuccessfully', 'POD uploaded successfully.')
+            res?.message
           );
           this.podSaved.emit({
             cnId: activeCnId,
