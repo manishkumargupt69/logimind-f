@@ -12,3 +12,8 @@
     [(visible)]="podDialogVisible"
     [row]="selectedPodRow">
 </app-pod-list-dialog>
+
+<app-pod-create
+    [(visible)]="addDialogVisible"
+    (podSaved)="onPodSaved($event)">
+</app-pod-create>

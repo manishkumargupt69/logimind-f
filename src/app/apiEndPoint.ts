@@ -1549,7 +1549,9 @@ export const MECHANIC_JOBS_REASSIGN_TRANSFER = {
     TRANSFER_MECHANIC_TASKS: 'jobSheetWorkItems/bulk-reassign-mechanic'
 };
 export const POD_UPLOAD_ENDPOINTS = {
-    GET_ALL: 'document/podDocument'
+    GET_ALL: 'document/podDocument',
+    UPLOAD: 'cn/save-pod',
+    SAVE_POD: 'cn/save-pod'
 }
 
 export const FILE_UPLOAD_ENDPOINTS = {
