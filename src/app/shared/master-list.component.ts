@@ -424,7 +424,7 @@ export class HtmlTooltipComponent {
                             [button2Enable]="button2Enable"
                             (button2Function)="button2Function.emit(selectedRow)"
                             [button3Show]="
-                                (tableKey === 'TRIP' ||
+                                (tableKey === 'TRIP' || tableKey === 'VEHICLE' ||
                                     tableKey === 'QUESTIONARY-CONFIG' ||
                                     tableKey === 'API-MODULE' ||
                                     tableKey === 'SUPPORT-TICKET' ||
