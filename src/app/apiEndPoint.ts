@@ -67,6 +67,10 @@ export const CALL_ANALYTICS_ENDPOINTS = {
     GET_SUMMARY: `voiceCallLog/voice-call-log-summary-dashboard`
 };
 
+export const FLEET_DASHBOARD_ENDPOINTS = {
+    VEHICLE_MASTER_SUMMARY: `fleetDashboard/vehicle-master-summary`
+};
+
 
 export const COUNTRY_ENDPOINTS = {
     ADD: `country/add-country`,
