@@ -14,7 +14,7 @@ import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
 import { TooltipModule } from 'primeng/tooltip';
-import { c } from "../../../../../node_modules/@angular/cdk/a11y-module.d-DBHGyKoh";
+import { DatePickerModule } from 'primeng/datepicker';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UtilityService } from 'src/app/layout/service/utility.service';
 import { environment } from 'src/environment/environment';
@@ -37,6 +37,8 @@ export interface FileUploadConfig {
   showDelete?: boolean;
   viewMode?: 'grid' | 'list' | 'both';
   groupByDocumentType?: boolean;
+  showDateFields?: boolean;
+  showIssueExpiryDate?: boolean;
 }
 
 export interface UploadedFile {
@@ -50,6 +52,8 @@ export interface UploadedFile {
   documentType?: string;
   documentNumber?: string;
   description?: string;
+  issueDate?: Date | string | null;
+  expiryDate?: Date | string | null;
   attachmentUrl?: string; // for backend files
   signedUrl?: string; // for backend preview
 }
@@ -69,7 +73,8 @@ export interface UploadedFile {
     SelectModule,
     TableModule,
     DialogModule,
-    TooltipModule]
+    TooltipModule,
+    DatePickerModule]
 })
 
 export class FileUploadComponent {
@@ -142,6 +147,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
           documentType: file.documentType,
           documentNumber: file.documentNumber || file.documentName,
           description: file.description,
+          issueDate: file.issueDate || null,
+          expiryDate: file.expiryDate || null,
           attachmentUrl: this.getFileUrl(file)
         };
       });
@@ -163,6 +170,13 @@ readonly t = this.translationService.translate.bind(this.translationService);
     }
   }
   @Input() isDocumentNumberRequired: boolean = true;
+  @Input() showDateFields: boolean = false;
+  @Input() showIssueExpiryDate: boolean = false;
+
+  get enableDateFields(): boolean {
+    return this.showDateFields || this.showIssueExpiryDate || !!this.config?.showDateFields || !!this.config?.showIssueExpiryDate;
+  }
+
   @Input() config: FileUploadConfig = {
     maxFileSize: 10,
     allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.xlsx', '.xls'],
@@ -219,7 +233,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
     this.documentForm = this.fb.group({
       documentType: ['', Validators.required],
       documentNumber: ['', Validators.required],
-      description: ['']
+      description: [''],
+      issueDate: [null],
+      expiryDate: [null]
     });
   }
 
@@ -294,10 +310,24 @@ readonly t = this.translationService.translate.bind(this.translationService);
         documentType: file.documentType,
         documentNumber: file.documentNumber || file.documentName,
         description: file.description,
+        issueDate: file.issueDate || null,
+        expiryDate: file.expiryDate || null,
         attachmentUrl: this.getFileUrl(file)
       };
     });
     // this.emitFilesChange();
+  }
+
+  formatDateToIso(dateVal: any): string | null {
+    if (!dateVal) return null;
+    const d = dateVal instanceof Date ? dateVal : new Date(dateVal);
+    return isNaN(d.getTime()) ? null : d.toISOString();
+  }
+
+  formatDisplayDate(value: any): string {
+    if (!value) return '-';
+    const d = new Date(value);
+    return isNaN(d.getTime()) ? String(value) : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   ngOnDestroy() {
@@ -365,7 +395,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
           originalFile: file,
           documentType: currentFormValues.documentType,
           documentNumber: currentFormValues.documentNumber,
-          description: currentFormValues.description
+          description: currentFormValues.description,
+          issueDate: this.formatDateToIso(currentFormValues.issueDate),
+          expiryDate: this.formatDateToIso(currentFormValues.expiryDate)
         };
         this.selectedFiles.push(fileWithPreview);
       }
@@ -564,7 +596,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
           originalFile: file,
           documentType: currentFormValues.documentType,
           documentNumber: currentFormValues.documentNumber,
-          description: currentFormValues.description
+          description: currentFormValues.description,
+          issueDate: this.formatDateToIso(currentFormValues.issueDate),
+          expiryDate: this.formatDateToIso(currentFormValues.expiryDate)
         };
         this.selectedFiles.push(fileWithPreview);
       }

@@ -38,6 +38,18 @@
           </div>
         </div>
 
+        <div class="form-field" *ngIf="enableDateFields">
+          <label>{{ t('label.issueDate', 'Issue Date') }}</label>
+          <p-datepicker formControlName="issueDate" dateFormat="dd-M-yy" appendTo="body" [showIcon]="true"
+            [placeholder]="t('placeholder.selectDate', 'Select Date')" styleClass="w-full"></p-datepicker>
+        </div>
+
+        <div class="form-field" *ngIf="enableDateFields">
+          <label>{{ t('label.expiryDate', 'Expiry Date') }}</label>
+          <p-datepicker formControlName="expiryDate" dateFormat="dd-M-yy" appendTo="body" [showIcon]="true"
+            [placeholder]="t('placeholder.selectDate', 'Select Date')" styleClass="w-full"></p-datepicker>
+        </div>
+
         <div class="form-field">
           <label>{{ t('label.description') }}</label>
           <div class="description-input-group">
@@ -157,6 +169,8 @@
                     <span class="file-name" [title]="file.name">{{ file.name }}</span>
                     <span class="file-size">• {{ formatFileSize(file.size) }}</span>
                     <span *ngIf="file.documentNumber" class="file-document-number">• Doc: {{ file.documentNumber }}</span>
+                    <span *ngIf="enableDateFields && file.issueDate" class="file-date">• {{ t('label.issueDate', 'Issue Date') }}: {{ formatDisplayDate(file.issueDate) }}</span>
+                    <span *ngIf="enableDateFields && file.expiryDate" class="file-date">• {{ t('label.expiryDate', 'Expiry Date') }}: {{ formatDisplayDate(file.expiryDate) }}</span>
                   </div>
                 </div>
               </div>
@@ -207,6 +221,8 @@
               <th>File Name</th>
               <th>File Size</th>
               <th>Document Number</th>
+              <th *ngIf="enableDateFields">{{ t('label.issueDate', 'Issue Date') }}</th>
+              <th *ngIf="enableDateFields">{{ t('label.expiryDate', 'Expiry Date') }}</th>
               <th>Description</th>
               <th>Actions</th>
             </tr>
@@ -234,6 +250,8 @@
               <td>{{ file.name }}</td>
               <td>{{ formatFileSize(file.size) }}</td>
               <td>{{ file.documentNumber || '-' }}</td>
+              <td *ngIf="enableDateFields">{{ formatDisplayDate(file.issueDate) }}</td>
+              <td *ngIf="enableDateFields">{{ formatDisplayDate(file.expiryDate) }}</td>
               <td>{{ file.description || '-' }}</td>
               <td>
                 <div class="file-actions">
@@ -281,6 +299,16 @@
         <div style="display: flex; align-items: center; gap: 6px; font-size: 1.02rem; color: #444;">
           <span style="font-weight: 600; color: #444;">Number:</span>
           <span style="font-weight: 400; color: #333;">{{ currentPreviewFile.documentNumber }}</span>
+        </div>
+        <div *ngIf="enableDateFields && currentPreviewFile.issueDate"
+          style="display: flex; align-items: center; gap: 6px; font-size: 1.01rem; color: #444;">
+          <span style="font-weight: 600; color: #444;">{{ t('label.issueDate', 'Issue Date') }}:</span>
+          <span style="font-weight: 400; color: #333;">{{ formatDisplayDate(currentPreviewFile.issueDate) }}</span>
+        </div>
+        <div *ngIf="enableDateFields && currentPreviewFile.expiryDate"
+          style="display: flex; align-items: center; gap: 6px; font-size: 1.01rem; color: #444;">
+          <span style="font-weight: 600; color: #444;">{{ t('label.expiryDate', 'Expiry Date') }}:</span>
+          <span style="font-weight: 400; color: #333;">{{ formatDisplayDate(currentPreviewFile.expiryDate) }}</span>
         </div>
         <div style="display: flex; align-items: center; gap: 6px; font-size: 1.01rem; color: #666;">
           <span style="font-weight: 600; color: #666;">Size:</span>
