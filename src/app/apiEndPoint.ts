@@ -67,6 +67,11 @@ export const CALL_ANALYTICS_ENDPOINTS = {
     GET_SUMMARY: `voiceCallLog/voice-call-log-summary-dashboard`
 };
 
+export const FLEET_DASHBOARD_ENDPOINTS = {
+    VEHICLE_MASTER_SUMMARY: `fleetDashboard/vehicle-master-summary`,
+    VEHICLE_PERFORMANCE_SUMMARY: `fleetDashboard/vehicle-performance-summary`
+};
+
 
 export const COUNTRY_ENDPOINTS = {
     ADD: `country/add-country`,
@@ -1549,7 +1554,9 @@ export const MECHANIC_JOBS_REASSIGN_TRANSFER = {
     TRANSFER_MECHANIC_TASKS: 'jobSheetWorkItems/bulk-reassign-mechanic'
 };
 export const POD_UPLOAD_ENDPOINTS = {
-    GET_ALL: 'document/search-document'
+    GET_ALL: 'document/podDocument',
+    UPLOAD: 'cn/save-pod',
+    SAVE_POD: 'cn/save-pod'
 }
 
 export const FILE_UPLOAD_ENDPOINTS = {

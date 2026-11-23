@@ -96,6 +96,10 @@ const routes: Routes = [
   {
     path: 'pod',
     loadComponent: () => import('./pod/pod.component').then(m => m.PodComponent)
+  },
+  {
+    path: 'pod/create',
+    loadComponent: () => import('./pod/pod-create/pod-create.component').then(m => m.PodCreateComponent)
   }
   // { path: 'tracking', loadChildren: () => import('../tracking/tracking.module').then(m => m.TrackingModule) },
   // { path: 'invoicing', loadChildren: () => import('../invoicing/invoicing.module').then(m => m.InvoicingModule) }
