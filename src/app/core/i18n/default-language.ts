@@ -3037,6 +3037,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "totalDocuments": "Total Documents",
         "documentDetails": "Document Details",
         "fileName": "File Name",
+        "fileSize": "File Size",
         "uploadDate": "Upload Date",
         "notAvailable": "N/A",
         "price": "Price",

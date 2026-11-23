@@ -240,6 +240,11 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   ngOnInit() {
+    if (this.config?.viewMode === 'list') {
+      this.currentViewMode = 'list';
+    } else {
+      this.currentViewMode = 'grid';
+    }
     this.updateDocumentNumberValidation();
     if(this.docType){
       const endpoint = environment.baseUrls.api + this.endpoints.getDocumentCategories; // Set this in your endpoints
