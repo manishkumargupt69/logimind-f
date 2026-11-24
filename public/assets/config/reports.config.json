@@ -1,0 +1,347 @@
+{
+  "version": "1.0",
+  "module": "reports",
+  "page": {
+    "title": "Reports",
+    "description": "Select, configure and generate reports",
+    "layout": "two-panel",
+    "searchEnabled": true,
+    "showReportDescription": true
+  },
+  "categories": [
+    {
+      "id": "booking",
+      "label": "Booking Reports",
+      "icon": "calendar-check",
+      "order": 1,
+      "enabled": true,
+      "reports": [
+        {
+          "id": "booking-register",
+          "name": "Booking Register",
+          "description": "Generate booking register report",
+          "icon": "file-text",
+          "enabled": true,
+          "order": 1,
+          "filterGroups": [
+            {
+              "id": "general",
+              "label": "General Filters",
+              "order": 1,
+              "columns": 2,
+              "collapsible": false,
+              "filters": [
+                {
+                  "key": "customerId",
+                  "label": "Customer",
+                  "type": "lazy-dropdown",
+                  "placeholder": "Select Customer",
+                  "required": false,
+                  "multiple": false,
+                  "searchable": true,
+                  "clearable": true,
+                  "order": 1,
+                  "endpoint": "customer/search-customer",
+                  "optionLabel": "nameCode",
+                  "optionValue": "id",
+                  "labelField": "nameCode",
+                  "payload": {
+                    "page": 1,
+                    "limit": 50,
+                    "sortBy": "nameCode",
+                    "sortOrder": "asc",
+                    "select": {
+                      "id": true,
+                      "name": true,
+                      "nameCode": true,
+                      "customerCode": true
+                    }
+                  },
+                  "apiParameter": "customerId"
+                },
+                {
+                  "key": "billingPartyId",
+                  "label": "Billing Party",
+                  "type": "lazy-dropdown",
+                  "placeholder": "Select Billing Party",
+                  "required": false,
+                  "multiple": false,
+                  "searchable": true,
+                  "clearable": true,
+                  "order": 2,
+                  "endpoint": "billingParty/search-billingParty",
+                  "optionLabel": "nameCode",
+                  "optionValue": "id",
+                  "labelField": "nameCode",
+                  "dependsOn": "customerId",
+                  "payload": {
+                    "page": 1,
+                    "limit": 100,
+                    "sortBy": "nameCode",
+                    "sortOrder": "asc",
+                    "select": {
+                      "id": true,
+                      "name": true,
+                      "nameCode": true
+                    }
+                  },
+                  "apiParameter": "billingPartyId"
+                },
+                {
+                  "key": "dateFrom",
+                  "label": "Date From",
+                  "type": "date",
+                  "placeholder": "Select start date",
+                  "required": false,
+                  "order": 3,
+                  "defaultValue": null,
+                  "apiParameter": "dateFrom"
+                },
+                {
+                  "key": "dateTo",
+                  "label": "Date To",
+                  "type": "date",
+                  "placeholder": "Select end date",
+                  "required": false,
+                  "order": 4,
+                  "defaultValue": null,
+                  "validation": {
+                    "greaterThanOrEqual": "dateFrom"
+                  },
+                  "apiParameter": "dateTo"
+                }
+              ]
+            }
+          ],
+          "outputFormats": [
+            {
+              "id": "pdf",
+              "label": "PDF",
+              "extension": "pdf",
+              "mimeType": "application/pdf",
+              "enabled": true,
+              "icon": "file-pdf"
+            },
+            {
+              "id": "xlsx",
+              "label": "Excel",
+              "extension": "xlsx",
+              "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+              "enabled": true,
+              "icon": "file-spreadsheet"
+            },
+            {
+              "id": "csv",
+              "label": "CSV",
+              "extension": "csv",
+              "mimeType": "text/csv",
+              "enabled": true,
+              "icon": "file-spreadsheet"
+            }
+          ],
+          "defaultOutputFormat": "xlsx",
+          "api": {
+            "method": "POST",
+            "endpoint": "BOOKING_ENDPOINTS.GET_ALL",
+            "responseType": "json",
+            "requestMapping": "filters",
+            "defaultPayload": {
+              "page": 1,
+              "limit": 25
+            },
+            "formatMapping": {
+              "xlsx": {
+                "Excel": true
+              },
+              "excel": {
+                "Excel": true
+              },
+              "pdf": {
+                "PDF": true
+              },
+              "csv": {
+                "CSV": true
+              }
+            },
+            "include": {
+              "customer": {
+                "select": {
+                  "nameCode": true
+                }
+              },
+              "billingParty": {
+                "select": {
+                  "nameCode": true
+                }
+              },
+              "serviceNetwork": {
+                "select": {
+                  "name": true
+                }
+              },
+              "vehicleType": {
+                "select": {
+                  "vehicleType": true
+                }
+              },
+              "shipmentDetails": {
+                "select": {
+                  "ghuName": true,
+                  "ghuDescription": true,
+                  "quantity": true,
+                  "goodsValue": true,
+                  "weight": true
+                }
+              },
+              "invoice": {
+                "select": {
+                  "invoiceNumber": true,
+                  "invoiceDate": true,
+                  "value": true,
+                  "eWaybill": true
+                }
+              },
+              "Charge": {
+                "select": {
+                  "chargeName": true,
+                  "isAutoPopulated": true,
+                  "chargeRate": true,
+                  "chargeValue": true,
+                  "taxRate": true,
+                  "taxValue": true,
+                  "totalAmount": true
+                }
+              },
+              "instructions": {
+                "select": {
+                  "instructionName": true,
+                  "isAutoPopulated": true,
+                  "instructionType": true,
+                  "description": true
+                }
+              },
+              "articles": {
+                "select": {
+                  "articleName": true,
+                  "quantity": true,
+                  "unitPrice": true,
+                  "totalPrice": true
+                }
+              },
+              "brStatus": {
+                "select": {
+                  "codeValue": true
+                }
+              },
+              "riskCover": {
+                "select": {
+                  "codeValue": true
+                }
+              },
+              "bookingBranch": {
+                "select": {
+                  "branchName": true
+                }
+              },
+              "servingBranch": {
+                "select": {
+                  "branchName": true
+                }
+              },
+              "deliveryBranch": {
+                "select": {
+                  "branchName": true
+                }
+              },
+              "customerContract": {
+                "select": {
+                  "contractName": true
+                }
+              },
+              "transportServiceType": {
+                "select": {
+                  "serviceName": {
+                    "select": {
+                      "nameCode": true
+                    }
+                  }
+                }
+              },
+              "transportSubService": {
+                "select": {
+                  "subService": {
+                    "select": {
+                      "name": true,
+                      "id": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "result": {
+            "action": "download",
+            "filename": "booking-register",
+            "showPreview": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "cn",
+      "label": "CN Reports",
+      "icon": "package",
+      "order": 2,
+      "enabled": true,
+      "reports": []
+    },
+    {
+      "id": "trip",
+      "label": "Trip Reports",
+      "icon": "route",
+      "order": 3,
+      "enabled": true,
+      "reports": []
+    },
+    {
+      "id": "vehicle",
+      "label": "Vehicle Reports",
+      "icon": "truck",
+      "order": 4,
+      "enabled": true,
+      "reports": []
+    },
+    {
+      "id": "driver",
+      "label": "Driver Reports",
+      "icon": "users",
+      "order": 5,
+      "enabled": true,
+      "reports": []
+    },
+    {
+      "id": "warehouse",
+      "label": "Warehouse Reports",
+      "icon": "warehouse",
+      "order": 6,
+      "enabled": true,
+      "reports": []
+    },
+    {
+      "id": "tracking",
+      "label": "Tracking Reports",
+      "icon": "map-pin",
+      "order": 7,
+      "enabled": true,
+      "reports": []
+    },
+    {
+      "id": "accounting",
+      "label": "Accounting Reports",
+      "icon": "calculator",
+      "order": 8,
+      "enabled": true,
+      "reports": []
+    }
+  ]
+}

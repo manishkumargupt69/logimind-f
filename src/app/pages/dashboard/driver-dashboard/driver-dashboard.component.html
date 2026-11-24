@@ -1,0 +1,509 @@
+<div class="driver-dashboard-container px-1 pt-0.5 pb-2">
+  <!-- Top Bar: Preset Filter Buttons + Custom Date Range (when selected) + Search Button -->
+  <div class="dashboard-top-bar flex flex-wrap justify-end items-center gap-2 mb-1.5">
+    <!-- Preset Filter Buttons Group -->
+    <div class="preset-filter-group inline-flex items-center rounded-md border border-slate-300 p-0.5 bg-slate-100/80 shadow-2xs">
+      <button
+        *ngFor="let preset of datePresets"
+        type="button"
+        (click)="selectPreset(preset.key)"
+        [class]="'preset-btn ' + (selectedPreset() === preset.key ? 'active' : '')">
+        {{ preset.label }}
+      </button>
+    </div>
+
+    <!-- Custom Date Inputs (Displayed when preset is 'custom') -->
+    <div *ngIf="selectedPreset() === 'custom'" class="custom-date-group flex items-center gap-1.5">
+      <!-- Start Date Input -->
+      <div class="date-control-group flex items-center gap-1">
+        <label for="startDate" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">
+          {{ t('label.startDate', 'Start Date') }}:
+        </label>
+        <p-datepicker
+          id="startDate"
+          [(ngModel)]="startDate"
+          dateFormat="dd-M-yy"
+          [showIcon]="true"
+          [showOnFocus]="false"
+          appendTo="body"
+          [maxDate]="endDate()"
+          placeholder="Start Date"
+          styleClass="dashboard-datepicker">
+        </p-datepicker>
+      </div>
+
+      <!-- End Date Input -->
+      <div class="date-control-group flex items-center gap-1">
+        <label for="endDate" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">
+          {{ t('label.endDate', 'End Date') }}:
+        </label>
+        <p-datepicker
+          id="endDate"
+          [(ngModel)]="endDate"
+          dateFormat="dd-M-yy"
+          [showIcon]="true"
+          [showOnFocus]="false"
+          appendTo="body"
+          [minDate]="startDate()"
+          placeholder="End Date"
+          styleClass="dashboard-datepicker">
+        </p-datepicker>
+      </div>
+    </div>
+
+    <!-- Search Button -->
+    <button
+      pButton
+      type="button"
+      [label]="t('buttons.search', 'Search')"
+      [icon]="isSearching() ? 'pi pi-spin pi-spinner' : 'pi pi-search'"
+      [disabled]="isLoading() || isSearching()"
+      (click)="onSearch()"
+      class="p-button-primary btn-search">
+    </button>
+  </div>
+
+  <!-- Error Alert -->
+  <div *ngIf="errorMessage() && !isLoading()" class="mb-1.5 p-2 rounded bg-red-50 border border-red-200 flex items-center justify-between">
+    <div class="flex items-center gap-1.5">
+      <i class="pi pi-exclamation-circle text-red-500 text-xs"></i>
+      <span class="text-xs font-medium text-red-800">{{ errorMessage() }}</span>
+    </div>
+    <button
+      pButton
+      type="button"
+      [label]="t('buttons.tryAgain', 'Try Again')"
+      icon="pi pi-refresh"
+      (click)="loadData()"
+      class="p-button-outlined p-button-danger p-button-sm text-xs !py-0.5 !px-2 !h-6">
+    </button>
+  </div>
+
+  <!-- Loading Skeletons -->
+  <div *ngIf="isLoading()" class="space-y-2">
+    <!-- Section 1 Skeletons: Registration (5 Cards + Bar) -->
+    <div class="bg-white rounded-md p-2 border border-slate-300 shadow-xs">
+      <div class="flex justify-between items-center mb-2">
+        <p-skeleton width="14rem" height="1.1rem"></p-skeleton>
+        <p-skeleton width="8rem" height="1.2rem"></p-skeleton>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
+        <div *ngFor="let i of [1,2,3,4,5]" class="p-2 bg-slate-50 rounded border border-slate-200">
+          <p-skeleton shape="circle" size="1.4rem" styleClass="mb-1.5"></p-skeleton>
+          <p-skeleton width="70%" height="0.65rem" styleClass="mb-1"></p-skeleton>
+          <p-skeleton width="50%" height="1.2rem" styleClass="mb-1.5"></p-skeleton>
+          <p-skeleton width="100%" height="0.5rem"></p-skeleton>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2 Skeletons: Performance (4 Cards + 2 Columns) -->
+    <div class="bg-white rounded-md p-2 border border-slate-300 shadow-xs">
+      <div class="flex justify-between items-center mb-2">
+        <p-skeleton width="16rem" height="1.1rem"></p-skeleton>
+        <p-skeleton width="6rem" height="1.2rem"></p-skeleton>
+      </div>
+      <!-- 4 Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 mb-2">
+        <div *ngFor="let i of [1,2,3,4]" class="p-2 bg-slate-50 rounded border border-slate-200">
+          <p-skeleton shape="circle" size="1.4rem" styleClass="mb-1.5"></p-skeleton>
+          <p-skeleton width="60%" height="0.65rem" styleClass="mb-1"></p-skeleton>
+          <p-skeleton width="45%" height="1.2rem" styleClass="mb-1.5"></p-skeleton>
+          <p-skeleton width="80%" height="0.5rem"></p-skeleton>
+        </div>
+      </div>
+      <!-- 2 Columns -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-2">
+        <div class="lg:col-span-6 p-2 bg-slate-50 rounded border border-slate-200">
+          <p-skeleton width="12rem" height="1rem" styleClass="mb-2"></p-skeleton>
+          <p-skeleton width="100%" height="5rem"></p-skeleton>
+        </div>
+        <div class="lg:col-span-6 p-2 bg-slate-50 rounded border border-slate-200">
+          <p-skeleton width="12rem" height="1rem" styleClass="mb-2"></p-skeleton>
+          <p-skeleton width="100%" height="5rem"></p-skeleton>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Dashboard Content -->
+  <div *ngIf="!isLoading() && summaryData()" class="space-y-2">
+
+    <!-- ============================================================== -->
+    <!-- SECTION 1: DRIVER REGISTRATION & COMPLIANCE (registrationStatus) -->
+    <!-- ============================================================== -->
+    <div class="dashboard-card bg-white rounded-md p-2 border border-slate-300 shadow-xs">
+      <!-- Section Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-slate-100">
+        <div class="flex items-center gap-1.5">
+          <div class="w-6 h-6 rounded bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <i class="pi pi-shield text-xs"></i>
+          </div>
+          <h2 class="text-xs md:text-sm font-bold text-slate-800 leading-tight">
+            {{ t('label.driverRegistrationStatus', 'Driver Registration & Guarantor Status') }}
+          </h2>
+        </div>
+
+        <!-- Total Registered Drivers Pill -->
+        <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-50/80 border border-blue-200/60 text-blue-700 text-[10.5px] font-semibold">
+          <i class="pi pi-users text-[10px]"></i>
+          <span>{{ regTotalDrivers() | number }} {{ t('label.totalRegisteredFleet', 'Total Registered Drivers') }}</span>
+        </div>
+      </div>
+
+      <!-- 5 Metric Cards: All registrationStatus keys -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
+        <div
+          *ngFor="let card of registrationCards()"
+          class="kpi-card relative overflow-hidden bg-white border border-slate-200 rounded-md p-2 flex flex-col justify-between hover:shadow-xs hover:border-slate-300 transition-all">
+          <div>
+            <!-- Card Header: Icon + Label -->
+            <div class="flex items-center gap-1.5 mb-1">
+              <div
+                class="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
+                [style.background-color]="card.bgColor"
+                [style.color]="card.color">
+                <i [class]="card.icon + ' text-[10px]'"></i>
+              </div>
+              <span class="text-[10.5px] font-semibold text-slate-700 truncate" [title]="card.label">
+                {{ card.label }}
+              </span>
+            </div>
+
+            <!-- Metric Value -->
+            <div class="text-lg md:text-xl font-extrabold text-slate-900 leading-tight">
+              {{ card.count | number }}
+            </div>
+          </div>
+
+          <!-- Bottom: Percentage & Badge -->
+          <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between text-[9px] mt-1.5">
+            <span class="font-semibold text-slate-500">{{ card.percent }}%</span>
+            <span [class]="'px-1.5 py-0.5 rounded font-semibold text-[8.5px] leading-none ' + card.badgeClass">
+              {{ card.badgeLabel }}
+            </span>
+          </div>
+
+          <!-- Subtle Watermark -->
+          <i [class]="'kpi-watermark ' + card.icon"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- SECTION 2: DRIVER PERFORMANCE & OPERATIONS (overall keys)     -->
+    <!-- ============================================================== -->
+    <div class="dashboard-card bg-white rounded-md p-2 border border-slate-300 shadow-xs">
+      <!-- Section Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-slate-100">
+        <div class="flex items-center gap-1.5">
+          <div class="w-6 h-6 rounded bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <i class="pi pi-bolt text-xs"></i>
+          </div>
+          <h2 class="text-xs md:text-sm font-bold text-slate-800 leading-tight">
+            {{ t('label.operationalSummary', 'Driver Operational Performance') }}
+          </h2>
+        </div>
+
+        <!-- Scope Badge -->
+        <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-semibold">
+          <i class="pi pi-calendar text-[9.5px]"></i>
+          <span>{{ perfTotalDrivers() | number }} {{ t('label.driversInScope', 'Drivers in Scope') }}</span>
+        </div>
+      </div>
+
+      <!-- 4 Primary Operational KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 mb-2">
+        <!-- Card 1: Active Drivers -->
+        <div class="kpi-card relative overflow-hidden bg-white rounded-md px-2.5 py-1.5 border border-slate-200 shadow-xs hover:border-slate-300 transition-all">
+          <div class="flex items-center gap-1.5 mb-0.5">
+            <div class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <i class="pi pi-user-check text-xs"></i>
+            </div>
+            <span class="text-xs font-semibold text-slate-600 tracking-tight">
+              {{ t('label.activeDrivers', 'Active Drivers') }}
+            </span>
+          </div>
+          <div class="text-xl font-bold text-slate-900 tracking-tight leading-tight">
+            {{ activeDrivers() | number }}
+          </div>
+          <div class="text-[10px] font-semibold text-emerald-600">
+            {{ activeDriversPercent() }}% {{ t('label.ofFleet', 'of Fleet') }}
+          </div>
+          <!-- Mini Progress Bar -->
+          <div class="w-full h-1 bg-slate-100 rounded-full overflow-hidden mt-1">
+            <div class="h-full bg-emerald-500 rounded-full" [style.width.%]="activeDriversBarWidth()"></div>
+          </div>
+          <!-- Watermark -->
+          <i class="kpi-watermark pi pi-user-check"></i>
+        </div>
+
+        <!-- Card 2: Total Trips Completed -->
+        <div class="kpi-card relative overflow-hidden bg-white rounded-md px-2.5 py-1.5 border border-slate-200 shadow-xs hover:border-slate-300 transition-all">
+          <div class="flex items-center gap-1.5 mb-0.5">
+            <div class="w-6 h-6 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+              <i class="pi pi-send text-xs"></i>
+            </div>
+            <span class="text-xs font-semibold text-slate-600 tracking-tight">
+              {{ t('label.totalTrips', 'Total Trips') }}
+            </span>
+          </div>
+          <div class="text-xl font-bold text-slate-900 tracking-tight leading-tight">
+            {{ totalTrips() | number }}
+          </div>
+          <div class="text-[10px] font-semibold text-blue-600">
+            {{ avgKmPerTrip() | number }} {{ t('label.kmPerTripAvg', 'km / trip average') }}
+          </div>
+          <!-- Watermark -->
+          <i class="kpi-watermark pi pi-send"></i>
+        </div>
+
+        <!-- Card 3: Total Distance Covered -->
+        <div class="kpi-card relative overflow-hidden bg-white rounded-md px-2.5 py-1.5 border border-slate-200 shadow-xs hover:border-slate-300 transition-all">
+          <div class="flex items-center gap-1.5 mb-0.5">
+            <div class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <i class="pi pi-compass text-xs"></i>
+            </div>
+            <span class="text-xs font-semibold text-slate-600 tracking-tight">
+              {{ t('label.totalKm', 'Total Distance') }}
+            </span>
+          </div>
+          <div class="text-xl font-bold text-slate-900 tracking-tight leading-tight">
+            {{ totalKm() | number }} <span class="text-xs font-normal text-slate-500">km</span>
+          </div>
+          <div class="text-[10px] font-semibold text-indigo-600 flex items-center gap-1">
+            <span>{{ loadedRunPercent() }}% {{ t('label.loaded', 'Loaded') }}</span>
+            <span class="text-slate-300">•</span>
+            <span class="text-amber-600 font-medium">{{ emptyRunPercent() }}% {{ t('label.empty', 'Empty') }}</span>
+          </div>
+          <!-- Watermark -->
+          <i class="kpi-watermark pi pi-compass"></i>
+        </div>
+
+        <!-- Card 4: License Expiring in 1 Month -->
+        <div class="kpi-card relative overflow-hidden bg-white rounded-md px-2.5 py-1.5 border border-slate-200 shadow-xs hover:border-slate-300 transition-all">
+          <div class="flex items-center gap-1.5 mb-0.5">
+            <div
+              class="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
+              [ngClass]="licenseExpiringCount() > 0 ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600'">
+              <i class="pi pi-id-card text-xs"></i>
+            </div>
+            <span class="text-xs font-semibold text-slate-600 tracking-tight">
+              {{ t('label.licenseExpiringIn1Month', 'License Expiring (1 Mo)') }}
+            </span>
+          </div>
+          <div
+            class="text-xl font-bold tracking-tight leading-tight"
+            [ngClass]="licenseExpiringCount() > 0 ? 'text-amber-600' : 'text-emerald-600'">
+            {{ licenseExpiringCount() | number }}
+          </div>
+          <div
+            class="text-[10px] font-semibold flex items-center gap-1"
+            [ngClass]="licenseExpiringCount() > 0 ? 'text-amber-600' : 'text-emerald-600'">
+            <i [class]="licenseExpiringCount() > 0 ? 'pi pi-exclamation-triangle text-[9px]' : 'pi pi-check text-[9px]'"></i>
+            <span>{{ licenseExpiringCount() > 0 ? t('label.renewalRequired', 'Action Required') : t('label.allLicensesValid', 'All Licenses Compliant') }}</span>
+          </div>
+          <!-- Watermark -->
+          <i class="kpi-watermark pi pi-id-card"></i>
+        </div>
+      </div>
+
+      <!-- Operational Analytics Grid: Distance Bars & Highlights Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-1.5">
+        <!-- LEFT COLUMN: Distance Covered & Utilization Bars (6 Cols) -->
+        <div class="lg:col-span-6 bg-slate-50/70 border border-slate-200 rounded-md p-2 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <i class="pi pi-sliders-h text-blue-600 text-xs"></i>
+                <h3 class="text-xs font-bold text-slate-800">
+                  {{ t('label.distanceAnalytics', 'Distance Run & Fleet Efficiency Breakdown') }}
+                </h3>
+              </div>
+              <span class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded border" [ngClass]="emptyEfficiencyStatus().colorClass">
+                {{ emptyEfficiencyStatus().label }}
+              </span>
+            </div>
+
+            <!-- 4 Metric Compact Strip -->
+            <div class="grid grid-cols-4 gap-1 mb-2 text-center">
+              <!-- Total KM -->
+              <div class="p-1 bg-white rounded border border-slate-200/80">
+                <div class="text-[9px] font-semibold text-slate-500 uppercase">{{ t('label.totalKm', 'Total KM') }}</div>
+                <div class="text-xs font-bold text-slate-900">{{ totalKm() | number }}</div>
+              </div>
+              <!-- Loaded KM -->
+              <div class="p-1 bg-white rounded border border-slate-200/80">
+                <div class="text-[9px] font-semibold text-blue-600 uppercase">{{ t('label.loadedKm', 'Loaded KM') }}</div>
+                <div class="text-xs font-bold text-blue-700">{{ loadedKm() | number }}</div>
+              </div>
+              <!-- Empty KM -->
+              <div class="p-1 bg-white rounded border border-slate-200/80">
+                <div class="text-[9px] font-semibold text-amber-600 uppercase">{{ t('label.emptyKm', 'Empty KM') }}</div>
+                <div class="text-xs font-bold text-amber-700">{{ emptyKm() | number }}</div>
+              </div>
+              <!-- Empty Run % -->
+              <div class="p-1 bg-white rounded border border-slate-200/80">
+                <div class="text-[9px] font-semibold text-slate-500 uppercase">{{ t('label.emptyRunPercent', 'Empty Run %') }}</div>
+                <div class="text-xs font-bold" [ngClass]="emptyRunPercent() > 25 ? 'text-red-600' : 'text-slate-800'">
+                  {{ emptyRunPercent() }}%
+                </div>
+              </div>
+            </div>
+
+            <!-- Dual Stacked Distance Run Proportion Bar -->
+            <div class="mb-2">
+              <div class="flex items-center justify-between text-[10px] mb-1">
+                <span class="font-semibold text-slate-700">{{ t('label.loadedVsEmpty', 'Loaded vs Empty Run Proportion') }}</span>
+                <span class="text-slate-500 font-medium">{{ totalKm() | number }} km Total</span>
+              </div>
+              <div class="h-2 w-full rounded-full bg-slate-200 overflow-hidden flex shadow-inner">
+                <div
+                  *ngIf="loadedKm() > 0 || (totalKm() === 0 && emptyRunPercent() < 100)"
+                  class="h-full bg-blue-600 transition-all"
+                  [style.width.%]="loadedRunPercent()"
+                  pTooltip="{{ t('label.loadedKm', 'Loaded KM') }}: {{ loadedKm() | number }} km ({{ loadedRunPercent() }}%)"
+                  tooltipPosition="top">
+                </div>
+                <div
+                  *ngIf="emptyKm() > 0 || emptyRunPercent() > 0"
+                  class="h-full bg-amber-500 transition-all"
+                  [style.width.%]="emptyKmPercent()"
+                  pTooltip="{{ t('label.emptyKm', 'Empty KM') }}: {{ emptyKm() | number }} km ({{ emptyKmPercent() }}%)"
+                  tooltipPosition="top">
+                </div>
+              </div>
+            </div>
+
+            <!-- Detailed Visual Progress Bars List -->
+            <div class="space-y-1.5 pt-1 border-t border-slate-200/70">
+              <!-- Loaded Distance Bar -->
+              <div>
+                <div class="flex items-center justify-between text-[10px] mb-0.5">
+                  <div class="flex items-center gap-1 font-semibold text-slate-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0"></span>
+                    <span>{{ t('label.loadedKm', 'Loaded Distance') }}</span>
+                  </div>
+                  <div class="text-slate-800 font-bold">
+                    {{ loadedKm() | number }} km <span class="text-slate-400 font-normal">({{ loadedRunPercent() }}%)</span>
+                  </div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full bg-blue-600 rounded-full transition-all" [style.width.%]="loadedKmBarWidth()"></div>
+                </div>
+              </div>
+
+              <!-- Empty Distance Bar -->
+              <div>
+                <div class="flex items-center justify-between text-[10px] mb-0.5">
+                  <div class="flex items-center gap-1 font-semibold text-slate-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+                    <span>{{ t('label.emptyKm', 'Empty Distance') }}</span>
+                  </div>
+                  <div class="text-slate-800 font-bold">
+                    {{ emptyKm() | number }} km <span class="text-slate-400 font-normal">({{ emptyKmPercent() }}%)</span>
+                  </div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full bg-amber-500 rounded-full transition-all" [style.width.%]="emptyKmBarWidth()"></div>
+                </div>
+              </div>
+
+              <!-- Active Fleet Participation Bar -->
+              <div>
+                <div class="flex items-center justify-between text-[10px] mb-0.5">
+                  <div class="flex items-center gap-1 font-semibold text-slate-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span>{{ t('label.activeFleetParticipation', 'Active Fleet Participation') }}</span>
+                  </div>
+                  <div class="text-slate-800 font-bold">
+                    {{ activeDrivers() | number }} / {{ perfTotalDrivers() | number }} <span class="text-slate-400 font-normal">({{ activeDriversPercent() }}%)</span>
+                  </div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full transition-all" [style.width.%]="activeDriversBarWidth()"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-1.5 border-t border-slate-200/70 mt-2 text-[9.5px] text-slate-500 flex items-center justify-between">
+            <span>Optimal empty run benchmark: &le; 15%</span>
+            <span class="font-medium text-slate-600">{{ emptyRunPercent() }}% Recorded</span>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Top Active Drivers Highlights Table (6 Cols) -->
+        <div class="lg:col-span-6 bg-white border border-slate-200 rounded-md p-2 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-1.5 mb-1.5">
+              <div class="flex items-center gap-1.5">
+                <i class="pi pi-trophy text-amber-500 text-xs"></i>
+                <h3 class="text-xs font-bold text-slate-800">
+                  {{ t('label.topDrivers', 'Top Performing Drivers') }}
+                </h3>
+              </div>
+            </div>
+
+            <!-- Mini Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="text-slate-400 font-semibold border-b border-slate-100">
+                    <th class="py-1 px-1 text-[10px]">{{ t('label.driver', 'Driver') }}</th>
+                    <th class="py-1 px-1 text-[10px]">{{ t('label.status', 'Status') }}</th>
+                    <th class="py-1 px-1 text-right text-[10px]">{{ t('label.trips', 'Trips') }}</th>
+                    <th class="py-1 px-1 text-right text-[10px]">{{ t('label.loadedKm', 'Loaded KM') }}</th>
+                    <th class="py-1 px-1 text-right text-[10px]">{{ t('label.totalKm', 'Total KM') }}</th>
+                    <th class="py-1 px-1 text-right text-[10px]">{{ t('label.emptyRun', 'Empty %') }}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-50">
+                  <tr *ngFor="let d of topDriversLeaderboard()" class="hover:bg-slate-50/60 transition-colors">
+                    <td class="py-1 px-1 whitespace-nowrap">
+                      <div class="flex items-center gap-1.5">
+                        <div class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-[9px] shrink-0 border border-slate-200">
+                          {{ d.driverName ? d.driverName.charAt(0) : 'D' }}
+                        </div>
+                        <div>
+                          <div class="font-bold text-slate-800 text-[10px] leading-tight">{{ d.driverName }}</div>
+                          <div class="text-[8.5px] text-slate-400 font-mono">{{ d.driverCode }}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-1 px-1 whitespace-nowrap">
+                      <span [class]="'px-1 py-0.5 rounded text-[8.5px] font-semibold border ' + getStatusBadgeClass(d.status)">
+                        {{ d.status }}
+                      </span>
+                    </td>
+                    <td class="py-1 px-1 text-right font-medium text-slate-700 text-[10px]">
+                      {{ d.trips | number }}
+                    </td>
+                    <td class="py-1 px-1 text-right font-medium text-slate-700 text-[10px]">
+                      {{ d.loadedKm | number }}
+                    </td>
+                    <td class="py-1 px-1 text-right font-bold text-slate-900 text-[10px]">
+                      {{ d.totalKm | number }}
+                    </td>
+                    <td class="py-1 px-1 text-right font-medium text-slate-700 text-[10px]">
+                      <span [ngClass]="d.emptyRunPercent > 30 ? 'text-amber-600 font-semibold' : 'text-slate-600'">
+                        {{ d.emptyRunPercent }}%
+                      </span>
+                    </td>
+                  </tr>
+
+                  <tr *ngIf="!topDriversLeaderboard().length">
+                    <td colspan="6" class="text-center py-4 text-slate-400 italic text-xs">
+                      {{ t('info.noDataAvailable', 'No driver performance recorded in this selected period') }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

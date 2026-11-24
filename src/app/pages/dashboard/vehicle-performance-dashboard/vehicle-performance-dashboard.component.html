@@ -1,14 +1,65 @@
 <div class="vehicle-performance-container px-1 pt-0.5 pb-2">
-  <!-- Top Bar: Compact Refresh Button Only -->
-  <div class="flex justify-end items-center mb-1">
+  <!-- Top Bar: Preset Filter Buttons + Custom Date Range (when selected) + Search Button -->
+  <div class="dashboard-top-bar flex flex-wrap justify-end items-center gap-2 mb-1.5">
+    <!-- Preset Filter Buttons Group -->
+    <div class="preset-filter-group inline-flex items-center rounded-md border border-slate-300 p-0.5 bg-slate-100/80 shadow-2xs">
+      <button
+        *ngFor="let preset of datePresets"
+        type="button"
+        (click)="selectPreset(preset.key)"
+        [class]="'preset-btn ' + (selectedPreset() === preset.key ? 'active' : '')">
+        {{ preset.label }}
+      </button>
+    </div>
+
+    <!-- Custom Date Inputs (Displayed when preset is 'custom') -->
+    <div *ngIf="selectedPreset() === 'custom'" class="custom-date-group flex items-center gap-1.5">
+      <!-- Start Date Input -->
+      <div class="date-control-group flex items-center gap-1">
+        <label for="startDate" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">
+          {{ t('label.startDate', 'Start Date') }}:
+        </label>
+        <p-datepicker
+          id="startDate"
+          [(ngModel)]="startDate"
+          dateFormat="dd-M-yy"
+          [showIcon]="true"
+          [showOnFocus]="false"
+          appendTo="body"
+          [maxDate]="endDate()"
+          placeholder="Start Date"
+          styleClass="dashboard-datepicker">
+        </p-datepicker>
+      </div>
+
+      <!-- End Date Input -->
+      <div class="date-control-group flex items-center gap-1">
+        <label for="endDate" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">
+          {{ t('label.endDate', 'End Date') }}:
+        </label>
+        <p-datepicker
+          id="endDate"
+          [(ngModel)]="endDate"
+          dateFormat="dd-M-yy"
+          [showIcon]="true"
+          [showOnFocus]="false"
+          appendTo="body"
+          [minDate]="startDate()"
+          placeholder="End Date"
+          styleClass="dashboard-datepicker">
+        </p-datepicker>
+      </div>
+    </div>
+
+    <!-- Search Button -->
     <button
       pButton
       type="button"
-      [label]="t('buttons.refresh', 'Refresh')"
-      [icon]="isRefreshing() ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'"
-      [disabled]="isLoading() || isRefreshing()"
-      (click)="onRefresh()"
-      class="p-button-primary p-button-sm text-[11px] font-semibold rounded shadow-none !py-0.5 !px-2 !h-6 leading-none">
+      [label]="t('buttons.search', 'Search')"
+      [icon]="isSearching() ? 'pi pi-spin pi-spinner' : 'pi pi-search'"
+      [disabled]="isLoading() || isSearching()"
+      (click)="onSearch()"
+      class="p-button-primary btn-search">
     </button>
   </div>
 
