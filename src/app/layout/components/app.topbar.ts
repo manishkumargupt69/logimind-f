@@ -985,7 +985,13 @@ export class AppTopbar implements OnInit, OnDestroy {
     auth = inject(AuthService);
 
     get dashboardUrl(): string {
-        return this.auth.isVendor() ? '/dashboards/vendor-dashboard' : '/dashboards/analytics';
+        if (this.auth.isVendor()) {
+            return '/dashboards/vendor-dashboard';
+        }
+        if (this.auth.isCustomer()) {
+            return '/dashboards/customer-dashboard';
+        }
+        return '/dashboards/analytics';
     }
     translationService = inject(TranslationService);
     readonly t = this.translationService.translate.bind(this.translationService);
