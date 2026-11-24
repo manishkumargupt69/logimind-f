@@ -2542,6 +2542,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "operationalSummary": "Driver Operational Performance",
         "licenseCompliance": "License Expiration Risk (30 Days)",
         "driverRegistrationStatus": "Driver Registration & Guarantor Status",
+        "qtr": "Qtr",
+        "customDates": "Custom Dates",
         "fleetOverviewSubtitle": "Fleet overview, document compliance and GPS monitoring",
         "liveDashboard": "Live Dashboard",
         "totalRegisteredFleet": "Total registered fleet",

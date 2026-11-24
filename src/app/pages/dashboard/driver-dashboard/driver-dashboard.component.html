@@ -1,40 +1,54 @@
 <div class="driver-dashboard-container px-1 pt-0.5 pb-2">
-  <!-- Top Bar: Two Date Inputs (Default 1 Week) & Search Button -->
+  <!-- Top Bar: Preset Filter Buttons + Custom Date Range (when selected) + Search Button -->
   <div class="dashboard-top-bar flex flex-wrap justify-end items-center gap-2 mb-1.5">
-    <!-- Start Date Input -->
-    <div class="date-control-group flex items-center gap-1.5">
-      <label for="startDate" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">
-        {{ t('label.startDate', 'Start Date') }}:
-      </label>
-      <p-datepicker
-        id="startDate"
-        [(ngModel)]="startDate"
-        dateFormat="dd-M-yy"
-        [showIcon]="true"
-        [showOnFocus]="false"
-        appendTo="body"
-        [maxDate]="endDate()"
-        placeholder="Start Date"
-        styleClass="dashboard-datepicker">
-      </p-datepicker>
+    <!-- Preset Filter Buttons Group -->
+    <div class="preset-filter-group inline-flex items-center rounded-md border border-slate-300 p-0.5 bg-slate-100/80 shadow-2xs">
+      <button
+        *ngFor="let preset of datePresets"
+        type="button"
+        (click)="selectPreset(preset.key)"
+        [class]="'preset-btn ' + (selectedPreset() === preset.key ? 'active' : '')">
+        {{ preset.label }}
+      </button>
     </div>
 
-    <!-- End Date Input -->
-    <div class="date-control-group flex items-center gap-1.5">
-      <label for="endDate" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">
-        {{ t('label.endDate', 'End Date') }}:
-      </label>
-      <p-datepicker
-        id="endDate"
-        [(ngModel)]="endDate"
-        dateFormat="dd-M-yy"
-        [showIcon]="true"
-        [showOnFocus]="false"
-        appendTo="body"
-        [minDate]="startDate()"
-        placeholder="End Date"
-        styleClass="dashboard-datepicker">
-      </p-datepicker>
+    <!-- Custom Date Inputs (Displayed when preset is 'custom') -->
+    <div *ngIf="selectedPreset() === 'custom'" class="custom-date-group flex items-center gap-1.5">
+      <!-- Start Date Input -->
+      <div class="date-control-group flex items-center gap-1">
+        <label for="startDate" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">
+          {{ t('label.startDate', 'Start Date') }}:
+        </label>
+        <p-datepicker
+          id="startDate"
+          [(ngModel)]="startDate"
+          dateFormat="dd-M-yy"
+          [showIcon]="true"
+          [showOnFocus]="false"
+          appendTo="body"
+          [maxDate]="endDate()"
+          placeholder="Start Date"
+          styleClass="dashboard-datepicker">
+        </p-datepicker>
+      </div>
+
+      <!-- End Date Input -->
+      <div class="date-control-group flex items-center gap-1">
+        <label for="endDate" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">
+          {{ t('label.endDate', 'End Date') }}:
+        </label>
+        <p-datepicker
+          id="endDate"
+          [(ngModel)]="endDate"
+          dateFormat="dd-M-yy"
+          [showIcon]="true"
+          [showOnFocus]="false"
+          appendTo="body"
+          [minDate]="startDate()"
+          placeholder="End Date"
+          styleClass="dashboard-datepicker">
+        </p-datepicker>
+      </div>
     </div>
 
     <!-- Search Button -->
@@ -125,14 +139,9 @@
           <div class="w-6 h-6 rounded bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
             <i class="pi pi-shield text-xs"></i>
           </div>
-          <div>
-            <h2 class="text-xs md:text-sm font-bold text-slate-800 leading-tight">
-              {{ t('label.driverRegistrationStatus', 'Driver Registration & Guarantor Status') }}
-            </h2>
-            <p class="text-[9.5px] text-slate-400 font-medium">
-              {{ t('label.complianceMonitoring', 'Compliance verification and account status breakdown') }}
-            </p>
-          </div>
+          <h2 class="text-xs md:text-sm font-bold text-slate-800 leading-tight">
+            {{ t('label.driverRegistrationStatus', 'Driver Registration & Guarantor Status') }}
+          </h2>
         </div>
 
         <!-- Total Registered Drivers Pill -->
@@ -191,14 +200,9 @@
           <div class="w-6 h-6 rounded bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
             <i class="pi pi-bolt text-xs"></i>
           </div>
-          <div>
-            <h2 class="text-xs md:text-sm font-bold text-slate-800 leading-tight">
-              {{ t('label.operationalSummary', 'Driver Operational Performance') }}
-            </h2>
-            <p class="text-[9.5px] text-slate-400 font-medium">
-              {{ t('label.periodPerformanceMetrics', 'Activity, distance covered, utilization and license compliance') }}
-            </p>
-          </div>
+          <h2 class="text-xs md:text-sm font-bold text-slate-800 leading-tight">
+            {{ t('label.operationalSummary', 'Driver Operational Performance') }}
+          </h2>
         </div>
 
         <!-- Scope Badge -->
@@ -439,9 +443,6 @@
                   {{ t('label.topDrivers', 'Top Performing Drivers') }}
                 </h3>
               </div>
-              <span class="text-[9.5px] text-slate-400 font-medium">
-                {{ t('label.byTotalDistance', 'Sorted by Total Distance Run') }}
-              </span>
             </div>
 
             <!-- Mini Table -->
@@ -499,12 +500,6 @@
                 </tbody>
               </table>
             </div>
-          </div>
-
-          <div class="pt-1.5 border-t border-slate-100 mt-2 text-right">
-            <span class="text-[9.5px] text-slate-400 font-medium">
-              Top fleet performers based on logged trips
-            </span>
           </div>
         </div>
       </div>

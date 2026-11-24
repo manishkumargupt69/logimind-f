@@ -25,7 +25,8 @@ import { DriverDashboardService } from './driver-dashboard.service';
 import {
   DriverDashboardData,
   DriverItem,
-  RegistrationCardItem
+  RegistrationCardItem,
+  DatePresetKey
 } from './driver-dashboard.model';
 
 @Component({
@@ -58,15 +59,65 @@ export class DriverDashboardComponent implements OnInit, OnDestroy {
   readonly errorMessage = signal<string | null>(null);
   readonly summaryData = signal<DriverDashboardData | null>(null);
 
-  // Two Dates for Date Range Filter (Default: 1 Week)
-  readonly startDate = signal<Date>(this.getInitialStartDate());
-  readonly endDate = signal<Date>(new Date());
+  // Date Presets & Custom Filter
+  readonly selectedPreset = signal<DatePresetKey>('thisWeek');
+  readonly startDate = signal<Date>(this.calculateDateRange('thisWeek').start);
+  readonly endDate = signal<Date>(this.calculateDateRange('thisWeek').end);
 
-  private getInitialStartDate(): Date {
+  get datePresets() {
+    return [
+      { key: 'today' as const, label: this.t('label.today', 'Today') },
+      { key: 'thisWeek' as const, label: this.t('label.thisWeek', 'This Week') },
+      { key: 'thisMonth' as const, label: this.t('label.thisMonth', 'This Month') },
+      { key: 'qtr' as const, label: this.t('label.qtr', 'Qtr') },
+      { key: 'year' as const, label: this.t('label.year', 'Year') },
+      { key: 'custom' as const, label: this.t('label.customDates', 'Custom Dates') }
+    ];
+  }
+
+  calculateDateRange(preset: DatePresetKey): { start: Date; end: Date } {
     const now = new Date();
-    const d = new Date(now);
-    d.setDate(now.getDate() - 6);
-    return d;
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+
+    switch (preset) {
+      case 'today': {
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+        return { start, end };
+      }
+      case 'thisWeek': {
+        const start = new Date(now);
+        start.setDate(now.getDate() - 6);
+        start.setHours(0, 0, 0, 0);
+        return { start, end };
+      }
+      case 'thisMonth': {
+        const start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0);
+        return { start, end };
+      }
+      case 'qtr': {
+        const currentQuarter = Math.floor(now.getMonth() / 3);
+        const start = new Date(now.getFullYear(), currentQuarter * 3, 1, 0, 0, 0);
+        return { start, end };
+      }
+      case 'year': {
+        const start = new Date(now.getFullYear(), 0, 1, 0, 0, 0);
+        return { start, end };
+      }
+      case 'custom':
+      default: {
+        return { start: this.startDate?.() || now, end: this.endDate?.() || end };
+      }
+    }
+  }
+
+  selectPreset(key: DatePresetKey): void {
+    this.selectedPreset.set(key);
+    if (key !== 'custom') {
+      const { start, end } = this.calculateDateRange(key);
+      this.startDate.set(start);
+      this.endDate.set(end);
+      this.loadData();
+    }
   }
 
   // Raw Summary Data Computeds
