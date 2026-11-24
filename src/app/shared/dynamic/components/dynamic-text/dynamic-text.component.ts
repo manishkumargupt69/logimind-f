@@ -63,14 +63,4 @@ export class DynamicTextComponent {
     return this.field?.config?.step ?? 'any';
   }
 
-  onNumberInput(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const val = input.value;
-    if (val === '' || val === null || val === undefined) {
-      this.control?.setValue(null, { emitEvent: true });
-    } else {
-      const num = Number(val);
-      this.control?.setValue(isNaN(num) ? val : num, { emitEvent: true });
-    }
-  }
 }
