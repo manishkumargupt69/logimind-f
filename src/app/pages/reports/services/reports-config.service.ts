@@ -5,7 +5,7 @@ import { CategoryDef, FilterDef, ReportDef, ReportsConfig } from '../models/repo
 import { flattenFilters, isSafeEndpoint, isUnresolvedEndpoint } from '../models/reports.util';
 
 export const REPORTS_CONFIG_URL = 'assets/config/reports.config.json';
-const SUPPORTED_FILTER_TYPES = new Set(['select', 'date', 'lazy-dropdown', 'lazy-select']); // extend together with the renderer registry
+const SUPPORTED_FILTER_TYPES = new Set(['select', 'date', 'lazy-dropdown', 'lazy-select', 'lazy-multiselect', 'lazy-multi-select']); // extend together with the renderer registry
 const API_PARAM = /^[A-Za-z_][\w.-]*$/;
 const byOrder = <T extends { order?: number }>(a: T, b: T) => (a.order ?? 999) - (b.order ?? 999);
 
@@ -13,9 +13,10 @@ const byOrder = <T extends { order?: number }>(a: T, b: T) => (a.order ?? 999) -
 export class ReportsConfigService {
   private http = inject(HttpClient, { optional: true });
 
-  load(url?: string): Observable<ReportsConfig> {
-    if (url && this.http) {
-      return this.http.get<ReportsConfig>(url).pipe(
+  load(url: string = REPORTS_CONFIG_URL): Observable<ReportsConfig> {
+    if (this.http) {
+      const cacheBustUrl = `${url}?t=${Date.now()}`;
+      return this.http.get<ReportsConfig>(cacheBustUrl).pipe(
         map(c => this.normalise(c)),
         catchError(() => this.loadFromChunk())
       );
@@ -81,7 +82,7 @@ export class ReportsConfigService {
       if (!f.source) issues.push(`Filter "${f.key}": select needs a source`);
       else if (f.source.type === 'api') this.checkEndpoint(f.source.endpoint, `Filter "${f.key}"`, issues);
     }
-    if (f.type === 'lazy-dropdown' || f.type === 'lazy-select') {
+    if (f.type === 'lazy-dropdown' || f.type === 'lazy-select' || f.type === 'lazy-multiselect' || f.type === 'lazy-multi-select') {
       const ep = f.endpoint || f.source?.endpoint;
       if (!ep) issues.push(`Filter "${f.key}": lazy dropdown needs an endpoint`);
       else this.checkEndpoint(ep, `Filter "${f.key}"`, issues);

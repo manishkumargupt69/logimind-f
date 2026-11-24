@@ -7,7 +7,7 @@ export type ReportForm = FormGroup<Record<string, FormControl<any>>>;
 export function defaultValueOf(f: FilterDef): unknown {
   const v = f.defaultValue ?? null;
   if (f.type === 'date' && typeof v === 'string') return parseYmd(v);
-  if (v === null && (f.type === 'multi-select' || (f.type === 'select' && f.multiple))) return [];
+  if (v === null && (f.type === 'multi-select' || f.multiple || f.type === 'lazy-multiselect' || f.type === 'lazy-multi-select' || (f.type === 'select' && f.multiple))) return [];
   return v;
 }
 
@@ -36,7 +36,9 @@ export function buildReportForm(r: ReportDef): ReportForm {
 
   for (const f of filters) {
     const v: ValidatorFn[] = [];
-    if (f.required) v.push(f.multiple || f.type === 'multi-select' ? arrayRequired : Validators.required);
+    const isRequired = f.required === true || (f.required as any) === 'true';
+    const isMulti = !!f.multiple || f.type === 'multi-select' || f.type === 'lazy-multiselect' || f.type === 'lazy-multi-select';
+    if (isRequired) v.push(isMulti ? arrayRequired : Validators.required);
     const val = f.validation;
     if (val?.min != null) v.push(Validators.min(val.min));
     if (val?.max != null) v.push(Validators.max(val.max));

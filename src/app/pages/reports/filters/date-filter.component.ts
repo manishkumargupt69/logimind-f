@@ -57,6 +57,11 @@ import { FilterDef } from '../models/reports.models';
           box-shadow: 0 0 0 1px #6366f1 !important;
         }
 
+        &.ng-invalid.ng-touched,
+        &.ng-invalid.ng-dirty {
+          border-color: #ef4444 !important;
+        }
+
         .p-datepicker-input,
         input {
           flex: 1 1 auto !important;

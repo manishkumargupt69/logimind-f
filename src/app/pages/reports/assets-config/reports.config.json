@@ -50,7 +50,12 @@
                     "limit": 50,
                     "sortBy": "nameCode",
                     "sortOrder": "asc",
-                    "select": { "id": true, "name": true, "nameCode": true, "customerCode": true }
+                    "select": {
+                      "id": true,
+                      "name": true,
+                      "nameCode": true,
+                      "customerCode": true
+                    }
                   },
                   "apiParameter": "customerId"
                 },
@@ -74,26 +79,65 @@
                     "limit": 100,
                     "sortBy": "nameCode",
                     "sortOrder": "asc",
-                    "select": { "id": true, "name": true, "nameCode": true }
+                    "select": {
+                      "id": true,
+                      "name": true,
+                      "nameCode": true
+                    }
                   },
                   "apiParameter": "billingPartyId"
                 },
                 {
-                  "key": "dateFrom", "label": "Date From", "type": "date", "placeholder": "Select start date",
-                  "required": true, "order": 3, "defaultValue": null, "apiParameter": "dateFrom"
+                  "key": "dateFrom",
+                  "label": "Date From",
+                  "type": "date",
+                  "placeholder": "Select start date",
+                  "required": true,
+                  "order": 3,
+                  "defaultValue": null,
+                  "apiParameter": "dateFrom"
                 },
                 {
-                  "key": "dateTo", "label": "Date To", "type": "date", "placeholder": "Select end date",
-                  "required": true, "order": 4, "defaultValue": null,
-                  "validation": { "greaterThanOrEqual": "dateFrom" }, "apiParameter": "dateTo"
+                  "key": "dateTo",
+                  "label": "Date To",
+                  "type": "date",
+                  "placeholder": "Select end date",
+                  "required": true,
+                  "order": 4,
+                  "defaultValue": null,
+                  "validation": {
+                    "greaterThanOrEqual": "dateFrom"
+                  },
+                  "apiParameter": "dateTo"
                 }
               ]
             }
           ],
           "outputFormats": [
-            { "id": "pdf", "label": "PDF", "extension": "pdf", "mimeType": "application/pdf", "enabled": true, "icon": "file-pdf" },
-            { "id": "xlsx", "label": "Excel", "extension": "xlsx", "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "enabled": true, "icon": "file-spreadsheet" },
-            { "id": "csv", "label": "CSV", "extension": "csv", "mimeType": "text/csv", "enabled": true, "icon": "file-spreadsheet" }
+            {
+              "id": "pdf",
+              "label": "PDF",
+              "extension": "pdf",
+              "mimeType": "application/pdf",
+              "enabled": true,
+              "icon": "file-pdf"
+            },
+            {
+              "id": "xlsx",
+              "label": "Excel",
+              "extension": "xlsx",
+              "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+              "enabled": true,
+              "icon": "file-spreadsheet"
+            },
+            {
+              "id": "csv",
+              "label": "CSV",
+              "extension": "csv",
+              "mimeType": "text/csv",
+              "enabled": true,
+              "icon": "file-spreadsheet"
+            }
           ],
           "defaultOutputFormat": "xlsx",
           "api": {
@@ -106,16 +150,40 @@
               "limit": 25
             },
             "formatMapping": {
-              "xlsx": { "Excel": true },
-              "excel": { "Excel": true },
-              "pdf": { "PDF": true },
-              "csv": { "CSV": true }
+              "xlsx": {
+                "Excel": true
+              },
+              "excel": {
+                "Excel": true
+              },
+              "pdf": {
+                "PDF": true
+              },
+              "csv": {
+                "CSV": true
+              }
             },
             "include": {
-              "customer": { "select": { "nameCode": true } },
-              "billingParty": { "select": { "nameCode": true } },
-              "serviceNetwork": { "select": { "name": true } },
-              "vehicleType": { "select": { "vehicleType": true } },
+              "customer": {
+                "select": {
+                  "nameCode": true
+                }
+              },
+              "billingParty": {
+                "select": {
+                  "nameCode": true
+                }
+              },
+              "serviceNetwork": {
+                "select": {
+                  "name": true
+                }
+              },
+              "vehicleType": {
+                "select": {
+                  "vehicleType": true
+                }
+              },
               "shipmentDetails": {
                 "select": {
                   "ghuName": true,
@@ -160,30 +228,120 @@
                   "totalPrice": true
                 }
               },
-              "brStatus": { "select": { "codeValue": true } },
-              "riskCover": { "select": { "codeValue": true } },
-              "bookingBranch": { "select": { "branchName": true } },
-              "servingBranch": { "select": { "branchName": true } },
-              "deliveryBranch": { "select": { "branchName": true } },
-              "customerContract": { "select": { "contractName": true } },
+              "brStatus": {
+                "select": {
+                  "codeValue": true
+                }
+              },
+              "riskCover": {
+                "select": {
+                  "codeValue": true
+                }
+              },
+              "bookingBranch": {
+                "select": {
+                  "branchName": true
+                }
+              },
+              "servingBranch": {
+                "select": {
+                  "branchName": true
+                }
+              },
+              "deliveryBranch": {
+                "select": {
+                  "branchName": true
+                }
+              },
+              "customerContract": {
+                "select": {
+                  "contractName": true
+                }
+              },
               "transportServiceType": {
-                "select": { "serviceName": { "select": { "nameCode": true } } }
+                "select": {
+                  "serviceName": {
+                    "select": {
+                      "nameCode": true
+                    }
+                  }
+                }
               },
               "transportSubService": {
-                "select": { "subService": { "select": { "name": true, "id": true } } }
+                "select": {
+                  "subService": {
+                    "select": {
+                      "name": true,
+                      "id": true
+                    }
+                  }
+                }
               }
             }
           },
-          "result": { "action": "download", "filename": "booking-register", "showPreview": false }
+          "result": {
+            "action": "download",
+            "filename": "booking-register",
+            "showPreview": false
+          }
         }
       ]
     },
-    { "id": "cn", "label": "CN Reports", "icon": "package", "order": 2, "enabled": true, "reports": [] },
-    { "id": "trip", "label": "Trip Reports", "icon": "route", "order": 3, "enabled": true, "reports": [] },
-    { "id": "vehicle", "label": "Vehicle Reports", "icon": "truck", "order": 4, "enabled": true, "reports": [] },
-    { "id": "driver", "label": "Driver Reports", "icon": "users", "order": 5, "enabled": true, "reports": [] },
-    { "id": "warehouse", "label": "Warehouse Reports", "icon": "warehouse", "order": 6, "enabled": true, "reports": [] },
-    { "id": "tracking", "label": "Tracking Reports", "icon": "map-pin", "order": 7, "enabled": true, "reports": [] },
-    { "id": "accounting", "label": "Accounting Reports", "icon": "calculator", "order": 8, "enabled": true, "reports": [] }
+    {
+      "id": "cn",
+      "label": "CN Reports",
+      "icon": "package",
+      "order": 2,
+      "enabled": true,
+      "reports": []
+    },
+    {
+      "id": "trip",
+      "label": "Trip Reports",
+      "icon": "route",
+      "order": 3,
+      "enabled": true,
+      "reports": []
+    },
+    {
+      "id": "vehicle",
+      "label": "Vehicle Reports",
+      "icon": "truck",
+      "order": 4,
+      "enabled": true,
+      "reports": []
+    },
+    {
+      "id": "driver",
+      "label": "Driver Reports",
+      "icon": "users",
+      "order": 5,
+      "enabled": true,
+      "reports": []
+    },
+    {
+      "id": "warehouse",
+      "label": "Warehouse Reports",
+      "icon": "warehouse",
+      "order": 6,
+      "enabled": true,
+      "reports": []
+    },
+    {
+      "id": "tracking",
+      "label": "Tracking Reports",
+      "icon": "map-pin",
+      "order": 7,
+      "enabled": true,
+      "reports": []
+    },
+    {
+      "id": "accounting",
+      "label": "Accounting Reports",
+      "icon": "calculator",
+      "order": 8,
+      "enabled": true,
+      "reports": []
+    }
   ]
 }

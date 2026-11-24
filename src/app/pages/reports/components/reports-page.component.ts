@@ -162,13 +162,6 @@ import { ReportListComponent } from './report-list.component';
                         <rpt-filter-form [report]="report" [form]="form" [hidden]="store.hiddenKeys()" [isDynamic]="isFullPage()" />
                       </div>
                     }
-
-                    <!-- Generation Error Message -->
-                    @if (store.error(); as err) {
-                      <p-message severity="error" styleClass="w-full text-xs">
-                        {{ err }}
-                      </p-message>
-                    }
                   } @else {
                     <!-- Empty State: No report selected -->
                     <div class="flex flex-col items-center justify-center h-full min-h-[220px] p-6 text-center bg-white rounded-md border border-slate-200">

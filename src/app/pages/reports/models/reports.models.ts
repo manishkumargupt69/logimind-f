@@ -1,7 +1,7 @@
 export type FilterType =
   | 'text' | 'number' | 'select' | 'multi-select' | 'autocomplete'
   | 'date' | 'date-range' | 'checkbox' | 'radio' | 'boolean'
-  | 'lazy-dropdown' | 'lazy-select';
+  | 'lazy-dropdown' | 'lazy-select' | 'lazy-multiselect' | 'lazy-multi-select';
 
 export interface FilterOption { label: string; value: string | number | boolean; }
 

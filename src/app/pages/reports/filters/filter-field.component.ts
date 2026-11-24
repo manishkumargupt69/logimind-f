@@ -1,8 +1,7 @@
 import { NgComponentOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
-import { FormControl } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { FormControl, Validators } from '@angular/forms';
 import { FilterDef } from '../models/reports.models';
-import { errorMessage } from '../services/report-form.factory';
 import { FILTER_RENDERERS } from './filter-registry';
 
 @Component({
@@ -13,14 +12,13 @@ import { FILTER_RENDERERS } from './filter-registry';
   template: `
     <div class="form-field rpt-field" [style.grid-column]="gridColumnStyle()">
       <label class="rpt-field__label" [attr.for]="def().key">
-        {{ def().label }}@if (def().required) {<span class="rpt-field__req" aria-hidden="true"> *</span>}
+        {{ def().label }}@if (isRequired()) {<span class="rpt-field__req" aria-hidden="true"> *</span>}
       </label>
       @if (renderer(); as cmp) {
         <ng-container *ngComponentOutlet="cmp; inputs: { def: def(), control: control() }" />
       } @else {
-        <small class="rpt-field__err">Unsupported filter type "{{ def().type }}"</small>
+        <small class="text-xs text-red-500">Unsupported filter type "{{ def().type }}"</small>
       }
-      @if (message()) { <small class="rpt-field__err" role="alert">{{ message() }}</small> }
     </div>
   `,
   styles: [`
@@ -45,10 +43,14 @@ import { FILTER_RENDERERS } from './filter-registry';
       color: var(--red-500, #dc2626);
       font-weight: 700;
     }
-    .rpt-field__err {
-      font-size: 0.72rem;
-      color: var(--red-500, #dc2626);
-      margin-top: 1px;
+    :host.ng-invalid.ng-touched,
+    :host.ng-invalid.ng-dirty {
+      .lazy-dropdown-wrapper .lazy-dropdown-trigger,
+      .lms-wrapper .lms-trigger,
+      .p-datepicker,
+      .p-select {
+        border-color: #ef4444 !important;
+      }
     }
     :host ::ng-deep {
       .p-select,
@@ -71,14 +73,29 @@ export class FilterFieldComponent {
   readonly def = input.required<FilterDef>();
   readonly control = input.required<FormControl>();
 
+  readonly isRequired = computed(() => {
+    const d = this.def();
+    const c = this.control();
+    return (
+      d?.required === true ||
+      (d?.required as any) === 'true' ||
+      (c && typeof c.hasValidator === 'function' && c.hasValidator(Validators.required))
+    );
+  });
+
   readonly renderer = computed(() => {
     const d = this.def();
-    if (d.type === 'lazy-dropdown' || d.type === 'lazy-select' || d.source?.type === 'lazy') {
+    if (
+      d.type === 'lazy-dropdown' ||
+      d.type === 'lazy-select' ||
+      d.type === 'lazy-multiselect' ||
+      d.type === 'lazy-multi-select' ||
+      d.source?.type === 'lazy'
+    ) {
       return FILTER_RENDERERS['lazy-dropdown'] ?? null;
     }
     return FILTER_RENDERERS[d.type] ?? null;
   });
-  readonly message = signal('');
 
   readonly gridColumnStyle = computed(() => {
     const cs = this.def().colSpan;
@@ -86,14 +103,4 @@ export class FilterFieldComponent {
     if (cs === 'full') return '1 / -1';
     return `span ${cs}`;
   });
-
-  constructor() {
-    effect(onCleanup => {
-      const c = this.control();
-      const refresh = () => this.message.set(c.touched || c.dirty ? errorMessage(this.def(), c.errors) : '');
-      const sub = c.events.subscribe(refresh);
-      refresh();
-      onCleanup(() => sub.unsubscribe());
-    });
-  }
 }

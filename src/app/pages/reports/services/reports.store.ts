@@ -6,7 +6,7 @@ import { flattenFilters, isVisible } from '../models/reports.util';
 import { FileDownloadService } from './file-download.service';
 import { ReportExecutionService } from './report-execution.service';
 import { ReportsConfigService } from './reports-config.service';
-import { ReportForm, buildReportForm, defaultsOf } from './report-form.factory';
+import { ReportForm, buildReportForm, defaultsOf, errorMessage } from './report-form.factory';
 
 const DEFAULT_PAGE: PageDef = { title: 'Reports' };
 
@@ -100,7 +100,39 @@ export class ReportsStore {
 
     form.markAllAsTouched();
     if (form.invalid) {
-      this.error.set('Please correct the highlighted filters.');
+      const requiredMissing: string[] = [];
+      const otherErrors: string[] = [];
+      const filters = flattenFilters(report);
+
+      for (const f of filters) {
+        if (this.hiddenKeys().has(f.key)) continue;
+        const c = form.controls[f.key];
+        if (c?.errors) {
+          if (c.errors['required']) {
+            requiredMissing.push(f.label);
+          } else {
+            otherErrors.push(errorMessage(f, c.errors));
+          }
+        }
+      }
+
+      let errorMsg = '';
+      if (requiredMissing.length === 1) {
+        errorMsg = `${requiredMissing[0]} is required.`;
+      } else if (requiredMissing.length > 1) {
+        errorMsg = `Please fill all required filters: ${requiredMissing.join(', ')}.`;
+      }
+
+      if (otherErrors.length > 0) {
+        errorMsg = errorMsg ? `${errorMsg} (${otherErrors.join(', ')})` : otherErrors.join(', ');
+      }
+
+      if (!errorMsg) {
+        errorMsg = 'Please fill all required filters correctly.';
+      }
+
+      this.error.set(errorMsg);
+      this.utility.showError(errorMsg);
       return;
     }
     this.error.set(null);

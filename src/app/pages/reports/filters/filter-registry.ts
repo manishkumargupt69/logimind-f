@@ -13,4 +13,6 @@ export const FILTER_RENDERERS: Partial<Record<FilterType, Type<unknown>>> = {
   date: DateFilterComponent,
   'lazy-dropdown': LazyDropdownFilterComponent,
   'lazy-select': LazyDropdownFilterComponent,
+  'lazy-multiselect': LazyDropdownFilterComponent,
+  'lazy-multi-select': LazyDropdownFilterComponent,
 };
