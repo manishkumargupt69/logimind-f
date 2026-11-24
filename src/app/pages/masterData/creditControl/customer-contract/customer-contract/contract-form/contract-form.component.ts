@@ -1563,6 +1563,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
                         subServiceId: true,
                         baseValue: true,
                         incrementRate: true,
+                        vehicleType:true,
                         baseUom: true,
                         reverse: true,
                         service: { select: { id: true, nameCode: true } },
