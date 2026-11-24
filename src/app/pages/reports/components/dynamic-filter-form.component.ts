@@ -52,33 +52,27 @@ import { ReportForm } from '../services/report-form.factory';
       align-items: start;
     }
 
-    @container (max-width: 260px) {
+    @container (max-width: 320px) {
       .rpt-group__grid {
         grid-template-columns: 1fr;
       }
     }
 
-    @container (min-width: 620px) and (max-width: 880px) {
+    @container (min-width: 850px) and (max-width: 1199px) {
       .rpt-group__grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
-    @container (min-width: 881px) and (max-width: 1140px) {
+    @container (min-width: 1200px) and (max-width: 1549px) {
       .rpt-group__grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
       }
     }
 
-    @container (min-width: 1141px) and (max-width: 1400px) {
+    @container (min-width: 1550px) {
       .rpt-group__grid {
         grid-template-columns: repeat(5, minmax(0, 1fr));
-      }
-    }
-
-    @container (min-width: 1401px) {
-      .rpt-group__grid {
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       }
     }
   `],

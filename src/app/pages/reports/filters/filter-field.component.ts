@@ -9,8 +9,12 @@ import { FILTER_RENDERERS } from './filter-registry';
   standalone: true,
   imports: [NgComponentOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[style.grid-column]': 'gridColumnStyle()',
+    '[class.is-invalid]': 'isInvalid()',
+  },
   template: `
-    <div class="form-field rpt-field" [style.grid-column]="gridColumnStyle()">
+    <div class="form-field rpt-field">
       <label class="rpt-field__label" [attr.for]="def().key">
         {{ def().label }}@if (isRequired()) {<span class="rpt-field__req" aria-hidden="true"> *</span>}
       </label>
@@ -43,12 +47,13 @@ import { FILTER_RENDERERS } from './filter-registry';
       color: var(--red-500, #dc2626);
       font-weight: 700;
     }
-    :host.ng-invalid.ng-touched,
-    :host.ng-invalid.ng-dirty {
+    :host.is-invalid ::ng-deep {
       .lazy-dropdown-wrapper .lazy-dropdown-trigger,
       .lms-wrapper .lms-trigger,
       .p-datepicker,
-      .p-select {
+      .p-select,
+      .p-multiselect,
+      .p-inputtext {
         border-color: #ef4444 !important;
       }
     }
@@ -72,6 +77,11 @@ import { FILTER_RENDERERS } from './filter-registry';
 export class FilterFieldComponent {
   readonly def = input.required<FilterDef>();
   readonly control = input.required<FormControl>();
+
+  readonly isInvalid = computed(() => {
+    const c = this.control();
+    return !!(c && c.invalid && (c.touched || c.dirty));
+  });
 
   readonly isRequired = computed(() => {
     const d = this.def();
