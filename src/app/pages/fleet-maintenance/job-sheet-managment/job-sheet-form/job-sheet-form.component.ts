@@ -174,7 +174,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
   issueHistoryDialogVisible = false;
   issueHistoryLoading = false;
   issueHistoryLoadingId: string | null = null;
-  selectedItemHistory: Array<{ issueQty: number; issuedBy: string; remarks: string; issuedAt: string }> = [];
+  selectedItemHistory: Array<{ issueQty: number; issuedBy: string; remarks: string; issuedAt: string; lotNo?: string }> = [];
   selectedItemHistoryLabel = '';
   selectedItemTotalRequired = 0;
   selectedItemTotalIssued = 0;
@@ -1626,6 +1626,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       issuedQty: formVal.issuedQty ?? null,
       consumedQty: formVal.consumedQty ?? null,
       pendingQty: formVal.pendingQty ?? null,
+      balanceQty: formVal.balanceQty ?? formVal.pendingQty ?? null,
+      returnedQty: formVal.returnedQty ?? null,
+      toBeReturnedQty: formVal.toBeReturnedQty ?? null,
       uom: uomVal,
       uomId: formVal.uomId,
       uomName: formVal.uomName || uomVal || uomOpt?.label || formVal.uomId || '',
@@ -1697,8 +1700,24 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       ? Number(item.approxTotalAmount)
       : ((singleVal > 0 && reqQtyVal > 0) ? (singleVal * reqQtyVal) : 0);
 
+    const issuedQtyVal = Number(item?.issuedQty) || 0;
+    const consumedQtyVal = Number(item?.consumedQty) || 0;
+    const returnedQtyVal = Number(item?.returnedQty ?? item?.returnQty) || 0;
+    const pendingQtyRaw = item?.pendingQty ?? item?.balanceQty;
+    const pendingQtyVal = (pendingQtyRaw !== undefined && pendingQtyRaw !== null && !isNaN(Number(pendingQtyRaw)))
+      ? Number(pendingQtyRaw)
+      : Math.max(0, reqQtyVal - issuedQtyVal);
+    const toBeReturnedQtyVal = item?.toBeReturnedQty != null && !isNaN(Number(item.toBeReturnedQty))
+      ? Number(item.toBeReturnedQty)
+      : Math.max(0, Number((issuedQtyVal - consumedQtyVal - returnedQtyVal).toFixed(4)));
+
     const group = this.fb.group({
       id: [item?.id || null],
+      lineNo: [item?.lineNo || null],
+      jobSheetId: [item?.jobSheetId || null],
+      materialRequestId: [item?.materialRequestId || null],
+      mrNumber: [item?.mrNumber || null],
+      mrDetailId: [item?.mrDetailId || null],
       workItemId: [item?.workItemId || null],
       itemGroupId: [item?.itemGroupId || null, Validators.required],
       itemGroupName: [itemGroupNameVal],
@@ -1720,14 +1739,16 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
       approvedQty: [{ value: item?.approvedQty ?? null, disabled: true }],
       issuedQty: [{ value: item?.issuedQty ?? null, disabled: true }],
       consumedQty: [{ value: item?.consumedQty ?? null, disabled: true }],
-      pendingQty: [{ value: item?.pendingQty ?? null, disabled: true }],
-      returnedQty: [{ value: item?.returnedQty ?? null, disabled: true }],
-      toBeReturnedQty: [{ value: item?.toBeReturnedQty ?? null, disabled: true }],
+      pendingQty: [{ value: pendingQtyVal, disabled: true }],
+      balanceQty: [{ value: pendingQtyVal, disabled: true }],
+      returnedQty: [{ value: returnedQtyVal, disabled: true }],
+      toBeReturnedQty: [{ value: toBeReturnedQtyVal, disabled: true }],
       uom: [uomVal],
       uomId: [item?.uomId || null],
       uomName: [resolvedUomName],
       remarks: [item?.remarks || ''],
-      approvalStatus: [statusVal]
+      approvalStatus: [statusVal],
+      status: [statusVal]
     });
     this.materials.push(group);
     this.cdr.markForCheck();
@@ -1756,7 +1777,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   onOpenIssueHistory(rowIndex: number): void {
     const ctrl = this.materials.at(rowIndex);
-    const materialRequestId: string = ctrl.get('id')?.value;
+    const materialRequestId: string = ctrl.get('id')?.value || ctrl.get('materialRequestId')?.value;
     if (!materialRequestId) return;
 
     this.selectedItemHistoryLabel = ctrl.get('itemName')?.value || '';
@@ -1764,17 +1785,47 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.selectedItemHistory = [];
     this.selectedItemTotalIssued = 0;
     this.issueHistoryLoading = true;
-    this.issueHistoryLoadingId = materialRequestId;
+    this.issueHistoryLoadingId = ctrl.get('id')?.value || materialRequestId;
     this.issueHistoryDialogVisible = true;
     this.cdr.markForCheck();
 
     const payload = {
-      page: 1, limit: 100, sortBy: 'createdAt', sortOrder: 'desc',
+      page: 1,
+      limit: 100,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
       select: {
-        materialRequestId: true, status: true, requiredQty: true,
-        approvedQty: true, issuedQty: true, balanceQty: true, issueQty: true, remarks: true,
-        item: { select: { itemCode: true, itemName: true, id: true } },
-        issueHistory: { select: { issueQty: true, issuedBy: true, remarks: true, issuedAt: true } }
+        mrIssueHistory: true,
+        materialRequestId: true,
+        mrNumber: true,
+        mrDate: true,
+        status: {
+          select: {
+            codeValue: true
+          }
+        },
+        requestType: true,
+        totalRequestedQty: true,
+        totalApprovedQty: true,
+        totalIssuedQty: true,
+        totalConsumedQty: true,
+        totalReturnedQty: true,
+        remarks: true,
+        item: {
+          select: {
+            itemCode: true,
+            itemName: true,
+            id: true
+          }
+        },
+        issueHistory: {
+          select: {
+            issueQty: true,
+            issuedBy: true,
+            remarks: true,
+            issuedAt: true
+          }
+        }
       },
       filters: { materialRequestId }
     };
@@ -1782,16 +1833,64 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.materialAgainstJobsheetService.getMaterialAgainstJobsheetList(payload).subscribe({
       next: (res: any) => {
         const records: any[] = res?.data?.data || [];
-        const first = records[0];
-        const history = first?.issueHistory || [];
+        const mrNumber = ctrl.get('mrNumber')?.value;
+        const matReqId = ctrl.get('materialRequestId')?.value;
+        const matId = ctrl.get('id')?.value;
+        const itemId = ctrl.get('itemCode')?.value || ctrl.get('itemId')?.value;
+
+        // Match record by mrNumber, materialRequestId, itemId or id; fallback to records[0]
+        let matchedRecord = mrNumber ? records.find(r => r.mrNumber === mrNumber) : null;
+        if (!matchedRecord && matReqId) {
+          matchedRecord = records.find(r => r.materialRequestId === matReqId || r.id === matReqId);
+        }
+        if (!matchedRecord && matId) {
+          matchedRecord = records.find(r => r.materialRequestId === matId || r.id === matId);
+        }
+        if (!matchedRecord && itemId) {
+          matchedRecord = records.find(r =>
+            (r.item?.id === itemId || r.item?.itemCode === itemId) ||
+            (Array.isArray(r.mrIssueHistory) && r.mrIssueHistory.some((h: any) => h.itemId === itemId))
+          );
+        }
+        if (!matchedRecord) {
+          matchedRecord = records[0];
+        }
+
+        let history: any[] = [];
+        if (Array.isArray(matchedRecord?.mrIssueHistory) && matchedRecord.mrIssueHistory.length > 0) {
+          history = matchedRecord.mrIssueHistory;
+          if (itemId && history.some((h: any) => h.itemId === itemId)) {
+            history = history.filter((h: any) => h.itemId === itemId);
+          }
+        } else if (Array.isArray(matchedRecord?.issueHistory) && matchedRecord.issueHistory.length > 0) {
+          history = matchedRecord.issueHistory;
+        } else {
+          const allHistories = records
+            .filter(r => !mrNumber || r.mrNumber === mrNumber || r.materialRequestId === matReqId || r.materialRequestId === matId)
+            .flatMap(r => r.mrIssueHistory || r.issueHistory || []);
+          history = allHistories;
+          if (itemId && history.some((h: any) => h.itemId === itemId)) {
+            history = history.filter((h: any) => h.itemId === itemId);
+          }
+        }
+
         this.selectedItemHistory = history.map((h: any) => ({
-          issueQty: h.issueQty ?? 0,
+          issueQty: Number(h.issueQty) || 0,
           issuedBy: h.issuedBy || '',
           remarks: h.remarks || '',
-          issuedAt: h.issuedAt || ''
+          issuedAt: h.issuedAt || '',
+          lotNo: h.lotNo || ''
         }));
-        this.selectedItemTotalIssued = this.selectedItemHistory.reduce((sum, h) => sum + (h.issueQty ?? 0), 0);
-        this.selectedItemTotalRequired = first?.requiredQty ?? this.selectedItemTotalRequired;
+
+        const totalIssuedFromHistory = this.selectedItemHistory.reduce((sum, h) => sum + (h.issueQty > 0 ? h.issueQty : 0), 0);
+        this.selectedItemTotalIssued = matchedRecord?.totalIssuedQty !== undefined && matchedRecord?.totalIssuedQty !== null
+          ? Number(matchedRecord.totalIssuedQty)
+          : (totalIssuedFromHistory > 0 ? totalIssuedFromHistory : (Number(ctrl.get('issuedQty')?.value) || 0));
+
+        this.selectedItemTotalRequired = matchedRecord?.totalRequestedQty !== undefined && matchedRecord?.totalRequestedQty !== null
+          ? Number(matchedRecord.totalRequestedQty)
+          : (matchedRecord?.totalApprovedQty ?? matchedRecord?.requiredQty ?? (Number(ctrl.get('requiredQty')?.value) || 0));
+
         this.issueHistoryLoading = false;
         this.issueHistoryLoadingId = null;
         this.cdr.markForCheck();
@@ -2827,14 +2926,14 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         label: detail?.type?.codeValue || 'Selected Type',
         value: detail.typeId
       };
-      
+
       this.jobSheetTypeOptions = [this.selectedTypeOption];
     } else if (detail.typeId) {
       this.selectedTypeOption = {
         label: detail?.type?.codeValue || 'Selected Type',
         value: detail.typeId
       };
-      
+
       this.jobSheetTypeOptions = [this.selectedTypeOption];
     }
 
@@ -3323,12 +3422,13 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         const data = res?.data?.data || [];
         const detailsMap = new Map<string, any>();
         data.forEach((item: any) => {
-          if (item?.item?.id) {
-            detailsMap.set(item.item.id, item);
-          }
-          if (item?.id) {
-            detailsMap.set(item.id, item); // Fallback mapping by ID
-          }
+          if (item?.item?.id) detailsMap.set(item.item.id, item);
+          if (item?.itemId) detailsMap.set(item.itemId, item);
+          if (item?.item?.itemCode) detailsMap.set(item.item.itemCode, item);
+          if (item?.materialRequirementId) detailsMap.set(item.materialRequirementId, item);
+          if (item?.mrDetailId) detailsMap.set(item.mrDetailId, item);
+          if (item?.materialRequestId) detailsMap.set(item.materialRequestId, item);
+          if (item?.id) detailsMap.set(item.id, item);
         });
         this.store.materialIssueDetails = detailsMap;
         this.mapIssueDetailsToFormControls();
@@ -3341,15 +3441,32 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     if (!this.materials || this.materials.length === 0) return;
     this.materials.controls.forEach((ctrl) => {
       const id = ctrl.get('id')?.value;
-      const itemId = ctrl.get('itemCode')?.value;
-      const issueData = this.store.materialIssueDetails.get(itemId) || this.store.materialIssueDetails.get(id);
+      const itemId = ctrl.get('itemCode')?.value || ctrl.get('itemId')?.value;
+      const mrDetailId = ctrl.get('mrDetailId')?.value;
+      const materialRequestId = ctrl.get('materialRequestId')?.value;
+      const issueData = (itemId ? this.store.materialIssueDetails.get(itemId) : null) ||
+        (id ? this.store.materialIssueDetails.get(id) : null) ||
+        (mrDetailId ? this.store.materialIssueDetails.get(mrDetailId) : null) ||
+        (materialRequestId ? this.store.materialIssueDetails.get(materialRequestId) : null);
       if (issueData) {
+        const issued = Number(issueData.issuedQty ?? ctrl.get('issuedQty')?.value) || 0;
+        const consumed = Number(issueData.consumedQty ?? ctrl.get('consumedQty')?.value) || 0;
+        const returned = Number(issueData.returnedQty ?? ctrl.get('returnedQty')?.value) || 0;
+        const rawPending = issueData.balanceQty ?? issueData.pendingQty ?? ctrl.get('pendingQty')?.value ?? ctrl.get('balanceQty')?.value;
+        const pending = (rawPending !== undefined && rawPending !== null && !isNaN(Number(rawPending)))
+          ? Number(rawPending)
+          : Math.max(0, (Number(ctrl.get('approvedQty')?.value || ctrl.get('requiredQty')?.value || 0)) - issued);
+        const toBeReturned = (issueData.toBeReturnedQty !== undefined && issueData.toBeReturnedQty !== null && !isNaN(Number(issueData.toBeReturnedQty)))
+          ? Number(issueData.toBeReturnedQty)
+          : Math.max(0, Number((issued - consumed - returned).toFixed(4)));
+
         ctrl.patchValue({
-          issuedQty: issueData.issuedQty ?? ctrl.get('issuedQty')?.value,
-          consumedQty: issueData.consumedQty ?? ctrl.get('consumedQty')?.value,
-          pendingQty: issueData.balanceQty ?? ctrl.get('pendingQty')?.value,
-          returnedQty: issueData.returnedQty ?? ctrl.get('returnedQty')?.value,
-          toBeReturnedQty: issueData.toBeReturnedQty ?? ctrl.get('toBeReturnedQty')?.value
+          issuedQty: issued,
+          consumedQty: consumed,
+          pendingQty: pending,
+          balanceQty: pending,
+          returnedQty: returned,
+          toBeReturnedQty: toBeReturned
         }, { emitEvent: false });
       }
     });
@@ -3440,7 +3557,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
 
   onJobSheetTypeSelect(option: any): void {
     this.selectedTypeOption = option;
-    
+
     if (option) {
       const exists = this.jobSheetTypeOptions.some(o => o.value === option.value);
       if (!exists) {
@@ -3620,8 +3737,8 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
         pmCtrl.get('remarks')?.value === 'From Driver Complaint';
       if (isComplaintItem) {
         if ((uniqueId && pmCtrl.get('uniqueId')?.value === uniqueId) ||
-            (complaintId && pmCtrl.get('complaintId')?.value === complaintId) ||
-            (workItemId && String(pmCtrl.get('workItemId')?.value) === String(workItemId))) {
+          (complaintId && pmCtrl.get('complaintId')?.value === complaintId) ||
+          (workItemId && String(pmCtrl.get('workItemId')?.value) === String(workItemId))) {
           this.preventiveMaintenances.removeAt(i, { emitEvent: false });
         }
       }
