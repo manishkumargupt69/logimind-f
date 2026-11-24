@@ -51,6 +51,12 @@
     [button7Tooltip]="isDueTripFilterActive ? t('tooltips.clearDueTrip', 'Clear Due Trip filter') : t('tooltips.dueTrip', 'Filter CNs with Due Trip')"
     [button7Class]="isDueTripFilterActive ? 'p-button-warning' : ''"
     (button7Function)="toggleDueTripFilter()"
+    [button8Show]="showPodListButton"
+    [button8Enable]="enablePodList && !loadingPodList"
+    [button8Label]="t('buttons.pod', 'POD')"
+    [button8Icon]="loadingPodList ? 'pi pi-spin pi-spinner' : 'pi pi-file-check'"
+    [button8Tooltip]="t('tooltips.pod', 'POD')"
+    (button8Function)="openPodList()"
   >
   </app-master-list>
 </div>
@@ -638,3 +644,10 @@
     </div>
   </ng-template>
 </p-dialog>
+
+<!-- POD List Dialog Component -->
+<app-pod-list-dialog
+  [(visible)]="podDialogVisible"
+  [referenceNumber]="selectedCnNumber"
+  [data]="podFlatList">
+</app-pod-list-dialog>

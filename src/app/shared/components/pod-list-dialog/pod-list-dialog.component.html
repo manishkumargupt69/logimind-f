@@ -47,7 +47,7 @@
           [pTooltip]="t('tooltips.previewDocument', 'Preview Document')"
           (click)="previewPodDoc(row)">
           <img
-            [src]="row.attachmentUrl || row.signedUrl"
+            [src]="row.signedUrl || row.attachmentUrl"
             [alt]="row.documentNumber || row.documentType"
             class="w-14 h-14 object-cover rounded-md border border-gray-300 shadow-xs group-hover:opacity-85 group-hover:scale-105 transition-all" />
           <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 rounded-md flex items-center justify-center transition-opacity">
@@ -67,7 +67,7 @@
 
         <!-- Other Document Card -->
         <div
-          *ngIf="row.hasDoc && !isDocImage(row) && !isDocPdf(row) && (row.attachmentUrl || row.signedUrl)"
+          *ngIf="row.hasDoc && !isDocImage(row) && !isDocPdf(row) && (row.signedUrl || row.attachmentUrl)"
           class="w-14 h-14 bg-blue-50 text-blue-600 rounded-md border border-blue-200 flex flex-col items-center justify-center cursor-pointer hover:bg-blue-100 hover:shadow-xs transition-all shrink-0"
           [pTooltip]="t('tooltips.previewDocument', 'Preview Document')"
           (click)="previewPodDoc(row)">
@@ -77,8 +77,8 @@
 
         <!-- Download Link -->
         <a
-          *ngIf="row.hasDoc && (row.attachmentUrl || row.signedUrl)"
-          [href]="row.attachmentUrl || row.signedUrl"
+          *ngIf="row.hasDoc && (row.signedUrl || row.attachmentUrl)"
+          [href]="row.signedUrl || row.attachmentUrl"
           target="_blank"
           download
           class="p-button p-component p-button-sm p-button-text p-button-secondary p-1 h-8 w-8 inline-flex items-center justify-center no-underline cursor-pointer shrink-0"
@@ -87,7 +87,7 @@
         </a>
 
         <!-- No Document Fallback -->
-        <span *ngIf="!row.hasDoc || (!row.attachmentUrl && !row.signedUrl)" class="text-gray-400 text-xs italic">-</span>
+        <span *ngIf="!row.hasDoc || (!row.signedUrl && !row.attachmentUrl)" class="text-gray-400 text-xs italic">-</span>
       </div>
     </ng-template>
   </div>
