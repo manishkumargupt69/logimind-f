@@ -92,7 +92,7 @@
                   "label": "Date From",
                   "type": "date",
                   "placeholder": "Select start date",
-                  "required": true,
+                  "required": false,
                   "order": 3,
                   "defaultValue": null,
                   "apiParameter": "dateFrom"
@@ -102,7 +102,7 @@
                   "label": "Date To",
                   "type": "date",
                   "placeholder": "Select end date",
-                  "required": true,
+                  "required": false,
                   "order": 4,
                   "defaultValue": null,
                   "validation": {
