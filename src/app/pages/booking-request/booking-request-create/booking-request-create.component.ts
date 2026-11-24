@@ -5,7 +5,7 @@ import { Component, OnInit, OnDestroy, HostListener, inject, Input, Output, Even
 import { FormBuilder, FormGroup, FormArray, Validators, FormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
-import { filter, from, repeat, Subject, takeUntil } from 'rxjs';
+import { filter, forkJoin, from, of, repeat, Subject, takeUntil } from 'rxjs';
 import { DecimalPipe } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -1235,9 +1235,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   rowValidating: { [index: number]: boolean } = {};
 
   // Getters for Dialog Counts
-  get articleValidCount(): number { return this.articleExcelRows.filter(r => r.isValid).length; }
-  get articleInvalidCount(): number { return this.articleExcelRows.filter(r => !r.isValid).length; }
-  get articleSelectedCount(): number { return this.articleExcelRows.filter(r => r.isValid && r.selected).length; }
+  get articleValidCount(): number { return this.articleExcelRows.filter(r => r.serverValid).length; }
+  get articleInvalidCount(): number { return this.articleExcelRows.filter(r => r.validated && !r.serverValid).length; }
+  get articlePendingCount(): number { return this.articleExcelRows.filter(r => !r.validated).length; }
+  get articleSelectedCount(): number { return this.articleExcelRows.filter(r => r.selected).length; }
   get articleCanImport(): boolean {
     const selectedRows = this.articleExcelRows.filter(r => r.selected);
     if (selectedRows.length === 0) return false;
@@ -1265,7 +1266,14 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
     const headers = ['Category*', 'Article*', 'Location*', 'Quantity*', 'Unit Price', 'Packing Required (Y/N)'];
     sheet.addRow(headers);
-    sheet.addRow([this.articleCategoryOptions[0]?.label, this.articleTypeOptions[0]?.label, this.articleLocationOptions[0]?.label, 1, 5000, 'Y']);
+    sheet.addRow([
+      this.articleCategoryOptions[0]?.label || 'Electronics',
+      this.articleTypeOptions[0]?.label || 'FRIDGE 300-399 LTS',
+      this.articleLocationOptions[0]?.label || 'Living Room',
+      1,
+      5000,
+      'Y'
+    ]);
 
     // Style Header
     sheet.getRow(1).eachCell(cell => {
@@ -1299,6 +1307,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   onArticleExcelUpload(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
+
+    if (!this.articleLocationOptions || this.articleLocationOptions.length === 0) {
+      this.loadArticleLocationOptions();
+    }
+
     const reader = new FileReader();
     reader.onload = (e: any) => {
       import('xlsx').then(XLSX => {
@@ -1307,9 +1320,15 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         const sheet = workbook.Sheets[workbook.SheetNames[0]];
         const rows: any[] = XLSX.utils.sheet_to_json(sheet, { defval: '' });
 
-        this.articleExcelRows = rows.map((row, idx) => this.validateArticleRowLocal(row, idx + 2));
+        const nonEmptyRows = rows.filter(r => {
+          if (!r || typeof r !== 'object') return false;
+          return Object.values(r).some(v => v !== null && v !== undefined && String(v).trim() !== '');
+        });
+
+        this.articleExcelRows = nonEmptyRows.map((row, idx) => this.validateArticleRowLocal(row, idx + 2));
         this.articleValidated = false;
         this.articleExcelDialogVisible = true;
+        this.cdr.markForCheck();
       });
     };
     reader.readAsArrayBuffer(file);
@@ -1317,30 +1336,57 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   }
 
   private validateArticleRowLocal(row: any, rowNum: number): ArticleExcelRow {
-    const n: any = {};
-    // Normalize keys from Excel (remove * and spaces)
-    Object.keys(row).forEach(k => { n[k.replace(/\*/g, '').trim()] = row[k]; });
+    const normalizedRow: { [cleanKey: string]: any } = {};
+    if (row && typeof row === 'object') {
+      Object.keys(row).forEach(k => {
+        const clean = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+        normalizedRow[clean] = row[k];
+      });
+    }
 
-    const qty = parseFloat(n['Quantity']) || 0;
-    const price = parseFloat(n['Unit Price']) || 0;
+    const getVal = (...candidateKeys: string[]): string => {
+      for (const k of candidateKeys) {
+        const ck = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (normalizedRow[ck] !== undefined && normalizedRow[ck] !== null) {
+          const v = String(normalizedRow[ck]).trim();
+          if (v !== '') return v;
+        }
+      }
+      return '';
+    };
 
-    // Try matching Excel Location string to existing Dropdown Options immediately
-    const locMatch = this.articleLocationOptions.find(opt =>
-      opt.label?.toLowerCase().trim() === n['Location']?.toString().toLowerCase().trim()
+    const categoryName = getVal('category', 'categoryname', 'articlecategory', 'itemcategory');
+    const articleName = getVal('article', 'articlename', 'itemname', 'item', 'itemdescription', 'description', 'particulars');
+    const locationName = getVal('location', 'locationname', 'articlelocation', 'room', 'roomlocation');
+    const qtyStr = getVal('quantity', 'qty', 'quantitynos', 'pieces', 'nos');
+    const priceStr = getVal('unitprice', 'price', 'rate', 'cost', 'amount');
+    const packingStr = getVal('packingrequiredyn', 'packingrequired', 'packing', 'packingneeded', 'packingreq').toLowerCase();
+
+    const qty = parseFloat(qtyStr.replace(/[^0-9.-]/g, '')) || 0;
+    const price = parseFloat(priceStr.replace(/[^0-9.-]/g, '')) || 0;
+    const packingRequired = ['y', 'yes', 'true', '1'].includes(packingStr) || packingStr.startsWith('y');
+
+    const locMatch = this.articleLocationOptions?.find(opt =>
+      opt.label?.toLowerCase().trim() === locationName.toLowerCase().trim()
     );
 
     return {
-      raw: row, errors: [], serverErrors: [],
-      isValid: true, serverValid: false, validated: false,
-      selected: true, editing: true,
+      raw: row,
+      errors: [],
+      serverErrors: [],
+      isValid: true,
+      serverValid: false,
+      validated: false,
+      selected: true,
+      editing: true,
       mapped: {
-        categoryName: n['Category'] || '',
-        articleName: n['Article'] || '',
-        locationName: locMatch ? locMatch.label : (n['Location'] || ''),
-        articleLocationId: locMatch ? locMatch.value : null, // Prefilled if matched
+        categoryName,
+        articleName,
+        locationName: locMatch ? locMatch.label : locationName,
+        articleLocationId: locMatch ? locMatch.value : null,
         quantity: qty,
         unitPrice: price,
-        packingRequired: n['Packing Required (Y/N)']?.toString().toUpperCase() === 'Y',
+        packingRequired,
         totalPrice: qty * price
       }
     };
@@ -1354,89 +1400,237 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     this.articleValidating = true;
     this.articleValidated = false;
 
-    const uniqueArticleNames = [...new Set(selectedRows.map(r => r.mapped.articleName.trim()))];
+    const uniqueArticleNames = [...new Set(selectedRows.map(r => (r.mapped.articleName || '').trim()))].filter(Boolean);
 
-    const payload = {
-      filters: { articleName: { in: uniqueArticleNames } },
-      include: { articleCategory: { select: { codeValue: true, id: true } } },
+    const articlePayload = {
+      filters: { articleName: { in: uniqueArticleNames.length > 0 ? uniqueArticleNames : ['__dummy__'] } },
+      include: {
+        articleCategory: { select: { codeValue: true, id: true } },
+        articleLocation: { select: { codeValue: true, id: true } }
+      },
       limit: 1000
     };
 
-    this.commonFunctionService.postApi(environment.baseUrls.api + this.endpoints.article, payload)
-      .subscribe({
-        next: (res: any) => {
-          this.articleValidating = false;
-          const apiArticles = res?.data?.data || [];
+    const fetchArticles$ = this.commonFunctionService.postApi(environment.baseUrls.api + this.endpoints.article, articlePayload);
+    const fetchLocations$ = (this.articleLocationOptions && this.articleLocationOptions.length > 0)
+      ? of({ data: { data: this.articleLocationOptions.map(o => ({ id: o.value, codeValue: o.label })) } })
+      : this.commonFunctionService.postApi(environment.baseUrls.api + this.endpoints.quickCode, {
+          sortBy: 'codeValue',
+          sortOrder: 'asc',
+          filters: { codeType: 'ArticleLocation' },
+          limit: 1000
+        });
 
-          // Keys of articles already saved in the main table
-          const savedKeys = new Set(this.ArticleArray.value.map((a: any) => this.getArticleKey(a.articleId, a.articleLocationId)));
+    forkJoin({ articlesRes: fetchArticles$, locationsRes: fetchLocations$ }).subscribe({
+      next: ({ articlesRes, locationsRes }: any) => {
+        this.articleValidating = false;
+        const apiArticles = articlesRes?.data?.data || [];
+        const apiLocations = locationsRes?.data?.data || [];
 
-          // Tracking keys within the current upload to find internal duplicates
-          const currentUploadKeys = new Set<string>();
+        if (apiLocations.length > 0 && (!this.articleLocationOptions || this.articleLocationOptions.length === 0)) {
+          this.articleLocationOptions = apiLocations.map((item: any) => ({
+            label: item.codeValue || item.name || 'Unknown',
+            value: item.id
+          }));
+        }
 
-          selectedRows.forEach(row => {
-            row.serverErrors = [];
-            const match = apiArticles.find((a: any) =>
-              a.articleName?.toLowerCase().trim() === row.mapped.articleName?.toLowerCase().trim()
-            );
+        // Keys of articles already saved in the main table
+        const savedKeys = new Set(this.ArticleArray.value.map((a: any) => this.getArticleKey(a.articleId, a.articleLocationId)));
+        const currentUploadKeys = new Set<string>();
 
-            if (match) {
-              const excelCat = row.mapped.categoryName?.toLowerCase().trim();
-              const masterCat = match.articleCategory?.codeValue?.toLowerCase().trim();
+        selectedRows.forEach(row => {
+          row.serverErrors = [];
+          const rowArtName = (row.mapped.articleName || '').toLowerCase().trim();
+          if (!rowArtName) {
+            row.serverErrors.push(this.t('errorMessages.articleRequired', 'Article is required.'));
+            row.serverValid = false;
+            row.editing = true;
+            row.validated = true;
+            return;
+          }
 
-              if (excelCat === masterCat) {
-                row.mapped.articleId = match.id;
-                row.mapped.articleCategoryId = match.articleCategoryId;
+          const match = apiArticles.find((a: any) =>
+            (a.articleName || '').toLowerCase().trim() === rowArtName
+          );
 
-                // Prefill Location from Master if Excel match failed
-                if (!row.mapped.articleLocationId && match.articleLocationId) {
-                  row.mapped.articleLocationId = match.articleLocationId;
-                  row.mapped.locationName = this.getLabelFromOptions(match.articleLocationId, this.articleLocationOptions);
-                }
+          if (match) {
+            const excelCat = (row.mapped.categoryName || '').toLowerCase().trim();
+            const masterCat = (match.articleCategory?.codeValue || '').toLowerCase().trim();
 
-                // --- DEDUPLICATION LOGIC ---
-                const key = this.getArticleKey(row.mapped.articleId, row.mapped.articleLocationId);
+            if (excelCat && masterCat && excelCat !== masterCat) {
+              row.serverErrors.push(this.t('errorMessages.categoryMismatch', 'Category mismatch'));
+            }
 
-                if (!row.mapped.articleLocationId) {
-                  row.serverErrors.push('Location is required.');
-                  row.serverValid = false;
-                } else if (savedKeys.has(key)) {
-                  row.serverErrors.push('Duplicate: This article already exists in the table below.');
-                  row.serverValid = false;
-                  row.editing = true;
-                } else if (currentUploadKeys.has(key)) {
-                  row.serverErrors.push('Duplicate: This article appears multiple times in this Excel file.');
-                  row.serverValid = false;
-                  row.editing = true;
-                } else {
-                  // Not a duplicate - mark as valid and add to tracking set
-                  currentUploadKeys.add(key);
-                  row.serverValid = true;
-                  row.editing = false;
-                }
+            row.mapped.articleId = match.id;
+            row.mapped.articleCategoryId = match.articleCategoryId;
+            if (!row.mapped.categoryName && match.articleCategory?.codeValue) {
+              row.mapped.categoryName = match.articleCategory.codeValue;
+            }
+
+            // Match location
+            const userLoc = (row.mapped.locationName || '').trim();
+            if (userLoc) {
+              const locMatch = this.articleLocationOptions.find(opt =>
+                opt.label?.toLowerCase().trim() === userLoc.toLowerCase()
+              );
+              if (locMatch) {
+                row.mapped.articleLocationId = locMatch.value;
+                row.mapped.locationName = locMatch.label;
+              } else if (match.articleLocation?.codeValue?.toLowerCase().trim() === userLoc.toLowerCase()) {
+                row.mapped.articleLocationId = match.articleLocationId;
+                row.mapped.locationName = match.articleLocation.codeValue;
               } else {
-                row.serverErrors.push(`Category mismatch. Master says: "${match.articleCategory?.codeValue}"`);
+                row.serverErrors.push(this.t('errorMessages.wrongLocation', 'Wrong Location'));
+                row.mapped.articleLocationId = null;
+              }
+            } else if (match.articleLocationId) {
+              row.mapped.articleLocationId = match.articleLocationId;
+              row.mapped.locationName = match.articleLocation?.codeValue || this.getLabelFromOptions(match.articleLocationId, this.articleLocationOptions);
+            } else {
+              row.serverErrors.push(this.t('errorMessages.missingLocation', 'Missing Location'));
+              row.mapped.articleLocationId = null;
+            }
+
+            // Check quantity
+            if (!row.mapped.quantity || row.mapped.quantity <= 0) {
+              row.serverErrors.push(this.t('errorMessages.articleQuantityRequired', 'Article Quantity is required.'));
+            }
+
+            // Deduplication
+            if (row.serverErrors.length === 0 && row.mapped.articleLocationId) {
+              const key = this.getArticleKey(row.mapped.articleId, row.mapped.articleLocationId);
+              if (savedKeys.has(key)) {
+                row.serverErrors.push(this.t('errorMessages.duplicateArticleInTable', 'Duplicate: This article already exists in the table below.'));
                 row.serverValid = false;
+                row.editing = true;
+              } else if (currentUploadKeys.has(key)) {
+                row.serverErrors.push(this.t('errorMessages.duplicateArticleInFile', 'Duplicate: This article appears multiple times in this Excel file.'));
+                row.serverValid = false;
+                row.editing = true;
+              } else {
+                currentUploadKeys.add(key);
+                row.serverValid = true;
+                row.editing = false;
               }
             } else {
-              row.serverErrors.push(`Article "${row.mapped.articleName}" not found.`);
               row.serverValid = false;
+              row.editing = true;
             }
-            row.validated = true;
-          });
-          this.articleValidated = true;
-          this.cdr.markForCheck();
-        },
-        error: () => { this.articleValidating = false; }
-      });
+          } else {
+            row.serverErrors.push(this.t('errorMessages.articleNotFound', 'Article not found.'));
+            const userLoc = (row.mapped.locationName || '').trim();
+            if (userLoc) {
+              const locMatch = this.articleLocationOptions.find(opt =>
+                opt.label?.toLowerCase().trim() === userLoc.toLowerCase()
+              );
+              if (locMatch) {
+                row.mapped.articleLocationId = locMatch.value;
+                row.mapped.locationName = locMatch.label;
+              } else {
+                row.serverErrors.push(this.t('errorMessages.wrongLocation', 'Wrong Location'));
+                row.mapped.articleLocationId = null;
+              }
+            } else {
+              row.serverErrors.push(this.t('errorMessages.missingLocation', 'Missing Location'));
+              row.mapped.articleLocationId = null;
+            }
+            if (!row.mapped.quantity || row.mapped.quantity <= 0) {
+              row.serverErrors.push(this.t('errorMessages.articleQuantityRequired', 'Article Quantity is required.'));
+            }
+            row.serverValid = false;
+            row.editing = true;
+          }
+          row.validated = true;
+        });
+
+        this.articleValidated = true;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.articleValidating = false;
+        this.utilityService.showError(this.t('errorMessages.failedToValidateExcel', 'Failed to validate Excel data.'));
+        this.cdr.markForCheck();
+      }
+    });
   }
 
-  onExcelLocationChange(row: ArticleExcelRow, newId: any) {
+  getRowMandatoryErrors(row: ArticleExcelRow): string[] {
+    const errs: string[] = [];
+    if (!row.mapped?.categoryName?.trim()) {
+      errs.push(this.t('errorMessages.missingCategory', 'Missing Category'));
+    }
+    if (!row.mapped?.articleName?.trim()) {
+      errs.push(this.t('errorMessages.missingArticle', 'Missing Article'));
+    }
+    if (!row.mapped?.locationName?.trim()) {
+      errs.push(this.t('errorMessages.missingLocation', 'Missing Location'));
+    }
+    if (!row.mapped?.quantity || row.mapped.quantity <= 0) {
+      errs.push(this.t('errorMessages.articleQuantityRequired', 'Article Quantity is required.'));
+    }
+    return errs;
+  }
+
+  isCategoryInvalid(row: ArticleExcelRow): boolean {
+    if (!row.validated) {
+      return !row.mapped?.categoryName?.trim();
+    }
+    return !row.serverValid && (!row.mapped?.categoryName?.trim() || (row.serverErrors && row.serverErrors.some(e => e.toLowerCase().includes('category'))));
+  }
+
+  isArticleInvalid(row: ArticleExcelRow): boolean {
+    if (!row.validated) {
+      return !row.mapped?.articleName?.trim();
+    }
+    return !row.serverValid && (!row.mapped?.articleName?.trim() || !row.mapped?.articleId || (row.serverErrors && row.serverErrors.some(e => e.toLowerCase().includes('article'))));
+  }
+
+  isLocationInvalid(row: ArticleExcelRow): boolean {
+    if (!row.validated) {
+      return !row.mapped?.locationName?.trim();
+    }
+    return !row.serverValid && (!row.mapped?.locationName?.trim() || !row.mapped?.articleLocationId || (row.serverErrors && row.serverErrors.some(e => e.toLowerCase().includes('location'))));
+  }
+
+  onExcelLocationNameChange(row: ArticleExcelRow): void {
+    row.validated = false;
+    row.serverValid = false;
+    row.serverErrors = [];
+    const userLoc = (row.mapped.locationName || '').trim().toLowerCase();
+    const locMatch = this.articleLocationOptions?.find(opt =>
+      opt.label?.toLowerCase().trim() === userLoc
+    );
+    row.mapped.articleLocationId = locMatch ? locMatch.value : null;
+    this.cdr.markForCheck();
+  }
+
+  onExcelCategoryNameChange(row: ArticleExcelRow): void {
+    row.validated = false;
+    row.serverValid = false;
+    row.serverErrors = [];
+    this.cdr.markForCheck();
+  }
+
+  onExcelArticleNameChange(row: ArticleExcelRow): void {
+    row.validated = false;
+    row.serverValid = false;
+    row.serverErrors = [];
+    row.mapped.articleId = null;
+    this.cdr.markForCheck();
+  }
+
+  onExcelLocationChange(row: ArticleExcelRow, newId: any): void {
     row.mapped.articleLocationId = newId;
     row.mapped.locationName = this.getLabelFromOptions(newId, this.articleLocationOptions);
+    row.serverErrors = [];
+    this.cdr.markForCheck();
+  }
 
-    // If the row was previously invalid due to missing location, clear that specific error
-    row.serverErrors = row.serverErrors.filter(e => !e.includes('Location'));
+  editArticleExcelRow(row: ArticleExcelRow): void {
+    row.editing = true;
+    row.serverValid = false;
+    row.validated = false;
+    row.serverErrors = [];
     this.cdr.markForCheck();
   }
 
@@ -1456,15 +1650,21 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         totalPrice: [r.mapped.totalPrice]
       }));
     });
+    this.displayArticleArray = this.ArticleArray.value;
     this.articleExcelDialogVisible = false;
     this.articleExcelRows = [];
   }
 
   // UI Helpers for Dialog
-  toggleAllArticleRows(checked: boolean) { this.articleExcelRows.filter(r => r.isValid).forEach(r => r.selected = checked); }
-  removeArticleExcelRow(index: number) { this.articleExcelRows.splice(index, 1); }
+  toggleAllArticleRows(checked: boolean): void {
+    this.articleExcelRows.forEach(r => r.selected = checked);
+  }
 
-  onArticleRowFieldChange(row: ArticleExcelRow) {
+  removeArticleExcelRow(index: number): void {
+    this.articleExcelRows.splice(index, 1);
+  }
+
+  onArticleRowFieldChange(row: ArticleExcelRow): void {
     row.editing = true;
     row.serverValid = false;
     row.validated = false;
@@ -2765,6 +2965,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     this.initSortableTableColumns();
     // Check for edit mode from query parameters
     this.loadRoleBasedSecuTypeOptions();
+    this.loadArticleLocationOptions();
     // this.loadInstructionTypeOptions();
     this.route.queryParams.subscribe(params => {
       if (!this.hasInputContext()) {
@@ -7264,7 +7465,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     const payload: any = {
       sortBy: 'codeValue',
       sortOrder: 'asc',
-      filters: { codeType: 'ArticleLocation' }
+      filters: { codeType: 'ArticleLocation' },
+      limit: 1000
     };
     if (searchTerm) {
       payload.filters = { ...payload.filters, codeValue: { contains: searchTerm } };
@@ -7278,6 +7480,20 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
           label: item.codeValue || item.name || 'Unknown',
           value: item.id,
         }));
+        if (this.articleExcelRows && this.articleExcelRows.length > 0) {
+          this.articleExcelRows.forEach(row => {
+            if (!row.mapped.articleLocationId && row.mapped.locationName) {
+              const locMatch = this.articleLocationOptions.find(opt =>
+                opt.label?.toLowerCase().trim() === row.mapped.locationName.toLowerCase().trim()
+              );
+              if (locMatch) {
+                row.mapped.articleLocationId = locMatch.value;
+                row.mapped.locationName = locMatch.label;
+              }
+            }
+          });
+        }
+        this.cdr.markForCheck();
       }, (error: any) => {
         this.articleLocationOptions = [];
       });
