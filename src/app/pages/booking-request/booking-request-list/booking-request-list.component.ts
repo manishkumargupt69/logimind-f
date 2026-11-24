@@ -34,6 +34,7 @@ import { BOOKING_DETAILS_POPUP_PAYLOAD } from '../services/booking-details.paylo
 
 import { QuickFilterComponent, QuickFilterOption } from '@/shared/components/quick-filter/quick-filter.component';
 import { ListStateService } from '@/shared/services/list-state.service';
+import { AuthService } from '@/pages/auth/auth.service';
 
 @Component({
   selector: 'app-booking-request-list',
@@ -70,6 +71,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   private hubService = inject(HubManagementService);
   private roleManagementService = inject(RoleManagementService);
   private translationService = inject(TranslationService);
+  private authService = inject(AuthService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
   printConfig = {
@@ -323,6 +325,12 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
           ...(this.lastPayload.filters || {}),
           ...((extra as any)?.filters || {}),
         };
+        if (this.authService.isCustomer()) {
+          const customerId = this.authService.getCustomerId();
+          if (customerId) {
+            f.customerId = customerId;
+          }
+        }
         if (this.activeStatusFilter) {
           if (this.isUuid(this.activeStatusFilter)) {
             f.brStatusId = this.activeStatusFilter;
@@ -362,6 +370,12 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     const apiPayload = this.buildPayload();
     if (payload?.filters) {
       apiPayload.filters = { ...apiPayload.filters, ...payload.filters };
+    }
+    if (this.authService.isCustomer()) {
+      const customerId = this.authService.getCustomerId();
+      if (customerId) {
+        apiPayload.filters = { ...(apiPayload.filters || {}), customerId };
+      }
     }
     this.bookingService.getAllBookings(apiPayload).subscribe({
       next: (response: any) => {

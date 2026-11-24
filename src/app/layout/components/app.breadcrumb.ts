@@ -58,7 +58,13 @@ export class AppBreadcrumb implements AfterViewInit {
     private readonly _breadcrumbs$ = new BehaviorSubject<Breadcrumb[]>([]);
 
     get dashboardUrl(): string {
-        return this.auth.isVendor() ? '/dashboards/vendor-dashboard' : '/dashboards/analytics';
+        if (this.auth.isVendor()) {
+            return '/dashboards/vendor-dashboard';
+        }
+        if (this.auth.isCustomer()) {
+            return '/dashboards/customer-dashboard';
+        }
+        return '/dashboards/analytics';
     }
 
     readonly breadcrumbs$ = this._breadcrumbs$.asObservable();

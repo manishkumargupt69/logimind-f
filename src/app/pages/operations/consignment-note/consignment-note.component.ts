@@ -32,6 +32,7 @@ import { TransportJobPlanningComponent } from '../transport-job-planning/transpo
 import { QuickFilterComponent, QuickFilterOption } from '@/shared/components/quick-filter/quick-filter.component';
 import { ListStateService } from '@/shared/services/list-state.service';
 import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
+import { AuthService } from '@/pages/auth/auth.service';
 @Component({
   selector: 'app-consignment-note',
   templateUrl: './consignment-note.component.html',
@@ -66,6 +67,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   private ghuLabelPrintService = inject(GhuLabelPrintService);
   private hubManagementService = inject(HubManagementService);
   private operationsService = inject(OperationsService);
+  private authService = inject(AuthService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
   printConfig = {
@@ -325,6 +327,12 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
           ...(this.lastPayload.filters || {}),
           ...((extra as any)?.filters || {}),
         };
+        if (this.authService.isCustomer()) {
+          const customerId = this.authService.getCustomerId();
+          if (customerId) {
+            f.customerId = customerId;
+          }
+        }
         if (this.activeStatusFilter) {
           if (this.isUuid(this.activeStatusFilter)) {
             f.gcStatusId = this.activeStatusFilter;
@@ -911,6 +919,12 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     const apiPayload = this.buildPayload();
     if (payload?.filters) {
       apiPayload.filters = { ...apiPayload.filters, ...payload.filters };
+    }
+    if (this.authService.isCustomer()) {
+      const customerId = this.authService.getCustomerId();
+      if (customerId) {
+        apiPayload.filters = { ...(apiPayload.filters || {}), customerId };
+      }
     }
     this.masterDataService.getAllConsignmentNotes(apiPayload).subscribe({
       next: (response: any) => {
