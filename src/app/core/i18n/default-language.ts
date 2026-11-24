@@ -3787,6 +3787,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "scanAtLeastOneBeforeLoading": "Please scan at least one consignment before loading.",
         "selectAtLeastOneScannedGhu": "Please select at least one scanned consignment / GHU to load trip.",
         "failedToFetchBookingDetails": "Failed to fetch booking details.",
+        "failedToFetchCnDetails": "Failed to fetch consignment details.",
         "balanceShiftedGhuCountMismatch": "Balance GHU and Shifted GHU count should be equal.",
         "noRouteLocationsForMap": "No route locations available to show on map.",
         "cnNumberRequired": "CN Number is required",
