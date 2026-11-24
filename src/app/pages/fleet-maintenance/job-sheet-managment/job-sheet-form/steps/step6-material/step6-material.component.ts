@@ -74,7 +74,10 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
           }
         }
       },
-      filters: isgId ? { itemSubGroupId: { equals: isgId } } : {}
+      filters: {
+        ...(isgId ? { itemSubGroupId: { equals: isgId } } : {}),
+        goodsService: { codeValue: 'Goods' }
+      }
     };
   }
 

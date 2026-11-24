@@ -481,44 +481,58 @@ export class ProcurementService {
   getCombinedOnHandQty(params: {
     locationId?: string | null;
     storeId?: string | null;
+    stockStatus?: any;
     items: Array<{
       itemId: string;
       stockStatusId?: string | null;
       inventoryStatusId?: string | null;
+      stockStatus?: any;
     }>;
   }): Observable<any> {
     const filters: any = {};
     if (params.locationId) filters.locationId = params.locationId;
     if (params.storeId) filters.storeId = params.storeId;
+    if (params.stockStatus) filters.stockStatus = params.stockStatus;
 
     const orConditions = params.items
       .filter(item => Boolean(item.itemId))
       .map(item => {
         const cond: any = { itemId: item.itemId };
         if (item.stockStatusId) cond.stockStatusId = item.stockStatusId;
+        if (item.stockStatus) cond.stockStatus = item.stockStatus;
         if (item.inventoryStatusId) cond.inventoryStatusId = item.inventoryStatusId;
         return cond;
       });
 
-    if (orConditions.length > 0) {
+    if (orConditions.length === 1) {
+      Object.assign(filters, orConditions[0]);
+    } else if (orConditions.length > 1) {
       filters.OR = orConditions;
     }
 
     const payload = {
       page: 1,
       limit: Math.max(100, params.items.length * 25),
-      sortBy: 'locationId',
+      sortBy: 'createdAt',
       sortOrder: 'desc',
-      select: {
-        id: true,
-        itemId: true,
-        stockQty: true,
-        uom: true,
-        stockStatusId: true,
-        inventoryStatusId: true,
-        item: {
+      include: {
+        itemGroup: {
           select: {
-            id: true,
+            nameCode: true
+          }
+        },
+        store: {
+          select: {
+            storeName: true
+          }
+        },
+        itemSubGroup: {
+          select: {
+            nameCode: true
+          }
+        },
+        location: {
+          select: {
             nameCode: true
           }
         },
@@ -528,16 +542,16 @@ export class ProcurementService {
             nameCode: true
           }
         },
-        inventoryStatus: {
+        item: {
           select: {
             id: true,
             nameCode: true
           }
         },
-        totalValue: true,
-        onHandInventoryLot: {
+        inventoryStatus: {
           select: {
-            totalValue: true
+            id: true,
+            nameCode: true
           }
         }
       },
