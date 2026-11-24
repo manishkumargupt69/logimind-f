@@ -208,15 +208,36 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
   });
 
   // Chart data objects
-  jobSheetAreaChartData: any = null;
-  ormAreaChartData: any = null;
+  jobSheetBarChartData: any = null;
+  ormBarChartData: any = null;
   vehiclePieChartData: any = null;
 
+  // Backward-compatibility accessors
+  get jobSheetAreaChartData(): any {
+    return this.jobSheetBarChartData;
+  }
+  set jobSheetAreaChartData(val: any) {
+    this.jobSheetBarChartData = val;
+  }
+
+  get ormAreaChartData(): any {
+    return this.ormBarChartData;
+  }
+  set ormAreaChartData(val: any) {
+    this.ormBarChartData = val;
+  }
+
   // Chart options
+  jobSheetBarOptions: any;
+  ormBarOptions: any;
   areaChartOptions: any;
   barChartOptions: any;
   donutChartOptions: any;
   vehicleDonutOptions: any;
+
+  // Tooltip full date reference arrays
+  private jobSheetFullDateLabels: string[] = [];
+  private ormFullDateLabels: string[] = [];
 
   // Today formatted string for header
   readonly todayDisplay = new Date().toLocaleDateString(undefined, {
@@ -561,8 +582,8 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
     this.breakdownCount.set(breakC);
     this.accidentCount.set(accC);
 
-    // Render Area Chart Trend
-    this.renderJobSheetAreaChart(jobSheets, filterFromYmd, filterToYmd);
+    // Render Bar Chart Trend
+    this.renderJobSheetBarChart(jobSheets, filterFromYmd, filterToYmd);
   }
 
   setOrmTimePeriod(period: 'thisWeek' | 'thisMonth'): void {
@@ -758,8 +779,8 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
     this.ormBreakdownCount.set(ormBrk);
     this.ormEmergencyCount.set(ormEmg);
 
-    // 2. Render ORM Area Chart Trend exclusively
-    this.renderOrmAreaChart(orm, filterFromYmd, filterToYmd);
+    // 2. Render ORM Bar Chart Trend exclusively
+    this.renderOrmBarChart(orm, filterFromYmd, filterToYmd);
   }
 
   loadKpiData(): void {
@@ -843,7 +864,62 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  private renderJobSheetAreaChart(
+  /**
+   * Format human-readable date & time labels for trend bar chart X-axis and tooltips
+   * Avoids bare numbers like "1", "24" and shows clear Days and Months (e.g. "Mon, 24 Nov" or "24 Nov")
+   */
+  private formatTrendLabel(
+    item: { date?: string; day?: string; dayOfMonth?: number },
+    period: 'thisWeek' | 'thisMonth' | 'custom'
+  ): { tickLabel: string; fullDateLabel: string } {
+    let dayNum = item.dayOfMonth;
+    let monthName = '';
+    let weekdayName = item.day ? item.day.slice(0, 3) : '';
+    let yearNum = new Date().getFullYear();
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    if (item.date) {
+      const cleanDate = item.date.slice(0, 10);
+      const parts = cleanDate.split('-');
+      if (parts.length === 3) {
+        yearNum = parseInt(parts[0], 10);
+        const mIdx = parseInt(parts[1], 10) - 1;
+        dayNum = parseInt(parts[2], 10);
+        monthName = months[mIdx] || '';
+        const dObj = new Date(yearNum, mIdx, dayNum);
+        if (!weekdayName && !isNaN(dObj.getTime())) {
+          weekdayName = days[dObj.getDay()] || '';
+        }
+      }
+    }
+
+    if (!monthName) {
+      monthName = months[new Date().getMonth()];
+    }
+
+    // Full date for tooltip header, e.g. "Tue, 24 Nov 2026"
+    const fullDateLabel = `${weekdayName ? weekdayName + ', ' : ''}${dayNum ?? ''} ${monthName} ${yearNum}`.trim();
+
+    // Tick label for X-axis
+    let tickLabel = '';
+    if (period === 'thisWeek') {
+      tickLabel = weekdayName
+        ? `${weekdayName}, ${dayNum} ${monthName}`.trim()
+        : `${dayNum} ${monthName}`.trim();
+    } else {
+      // thisMonth or custom: e.g. "24 Nov"
+      tickLabel = `${dayNum} ${monthName}`.trim();
+    }
+
+    if (!tickLabel) {
+      tickLabel = item.date || String(dayNum || '');
+    }
+
+    return { tickLabel, fullDateLabel };
+  }
+
+  private renderJobSheetBarChart(
     response: JobSheetDashboardResponse,
     filterFromYmd?: string,
     filterToYmd?: string
@@ -856,10 +932,11 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
     }
 
     if (!rawTrend.length) {
-      this.jobSheetAreaChartData = {
+      this.jobSheetBarChartData = {
         labels: [],
         datasets: []
       };
+      this.jobSheetFullDateLabels = [];
       this.trendAccidentCount.set(0);
       this.trendBreakdownCount.set(0);
       this.trendPreventiveCount.set(0);
@@ -871,29 +948,16 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
     // Build labels
     const period = this.jobSheetTimePeriod();
     const labels: string[] = [];
+    this.jobSheetFullDateLabels = [];
     const accidentData: number[] = [];
     const breakdownData: number[] = [];
     const preventiveData: number[] = [];
-    const totalData: number[] = [];
     let totalAcc = 0, totalBrk = 0, totalPrev = 0, totalAll = 0;
 
     for (const item of rawTrend) {
-      let label = item.date;
-      if (period === 'thisWeek') {
-        const shortDay = item.day ? item.day.slice(0, 3) : '';
-        const dayNum = item.date ? item.date.slice(8) : '';
-        label = `${shortDay} ${dayNum}`.trim();
-      } else if (period === 'thisMonth') {
-        label = item.dayOfMonth ? String(item.dayOfMonth) : (item.date ? item.date.slice(8) : '');
-      } else {
-        try {
-          const d = new Date(item.date);
-          label = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-        } catch {
-          label = item.date;
-        }
-      }
-      labels.push(label);
+      const { tickLabel, fullDateLabel } = this.formatTrendLabel(item, period);
+      labels.push(tickLabel);
+      this.jobSheetFullDateLabels.push(fullDateLabel);
 
       // Extract type counts
       let acc = 0, brk = 0, prev = 0;
@@ -915,7 +979,6 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
       breakdownData.push(brk);
       preventiveData.push(prev);
       const dayTotal = item.total ?? (acc + brk + prev);
-      totalData.push(dayTotal);
 
       totalAcc += acc;
       totalBrk += brk;
@@ -928,61 +991,32 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
     this.trendPreventiveCount.set(totalPrev);
     this.trendTotalCount.set(trendData?.total ?? totalAll);
 
-    this.jobSheetAreaChartData = {
+    this.jobSheetBarChartData = {
       labels,
       datasets: [
         {
           label: this.t('label.accidentRepairs', 'Accident'),
           data: accidentData,
-          borderColor: '#ef4444',
-          backgroundColor: 'rgba(239, 68, 68, 0.16)',
-          fill: true,
-          tension: 0.35,
-          borderWidth: 2,
-          pointRadius: rawTrend.length > 20 ? 1 : 2,
-          pointHoverRadius: 5,
-          pointBackgroundColor: '#ef4444',
-          pointBorderColor: '#ffffff'
+          backgroundColor: '#ef4444',
+          hoverBackgroundColor: '#dc2626',
+          borderRadius: 4,
+          borderSkipped: false
         },
         {
           label: this.t('label.breakdowns', 'Breakdown'),
           data: breakdownData,
-          borderColor: '#f59e0b',
-          backgroundColor: 'rgba(245, 158, 11, 0.16)',
-          fill: true,
-          tension: 0.35,
-          borderWidth: 2,
-          pointRadius: rawTrend.length > 20 ? 1 : 2,
-          pointHoverRadius: 5,
-          pointBackgroundColor: '#f59e0b',
-          pointBorderColor: '#ffffff'
+          backgroundColor: '#f59e0b',
+          hoverBackgroundColor: '#d97706',
+          borderRadius: 4,
+          borderSkipped: false
         },
         {
           label: this.t('label.preventiveMaintenanceType', 'Preventive'),
           data: preventiveData,
-          borderColor: '#0f8f8e',
-          backgroundColor: 'rgba(15, 143, 142, 0.16)',
-          fill: true,
-          tension: 0.35,
-          borderWidth: 2,
-          pointRadius: rawTrend.length > 20 ? 1 : 2,
-          pointHoverRadius: 5,
-          pointBackgroundColor: '#0f8f8e',
-          pointBorderColor: '#ffffff'
-        },
-        {
-          label: this.t('label.totalJobSheets', 'Total Job Sheets'),
-          data: totalData,
-          borderColor: '#0c3155',
-          backgroundColor: 'transparent',
-          fill: false,
-          tension: 0.35,
-          borderWidth: 2,
-          borderDash: [4, 4],
-          pointRadius: rawTrend.length > 20 ? 1 : 2,
-          pointHoverRadius: 5,
-          pointBackgroundColor: '#0c3155',
-          pointBorderColor: '#ffffff'
+          backgroundColor: '#0f8f8e',
+          hoverBackgroundColor: '#0d7675',
+          borderRadius: 4,
+          borderSkipped: false
         }
       ]
     };
@@ -1005,7 +1039,15 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
     this.jobSheetLoading.set(false);
   }
 
-  private renderOrmAreaChart(
+  private renderJobSheetAreaChart(
+    response: JobSheetDashboardResponse,
+    filterFromYmd?: string,
+    filterToYmd?: string
+  ): void {
+    this.renderJobSheetBarChart(response, filterFromYmd, filterToYmd);
+  }
+
+  private renderOrmBarChart(
     response: OrmDashboardResponse,
     filterFromYmd?: string,
     filterToYmd?: string
@@ -1018,10 +1060,11 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
     }
 
     if (!rawTrend.length) {
-      this.ormAreaChartData = {
+      this.ormBarChartData = {
         labels: [],
         datasets: []
       };
+      this.ormFullDateLabels = [];
       this.ormTrendAccidentCount.set(0);
       this.ormTrendBreakdownCount.set(0);
       this.ormTrendEmergencyCount.set(0);
@@ -1033,29 +1076,16 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
     // Build labels
     const period = this.ormTimePeriod();
     const labels: string[] = [];
+    this.ormFullDateLabels = [];
     const accidentData: number[] = [];
     const breakdownData: number[] = [];
     const emergencyData: number[] = [];
-    const totalData: number[] = [];
     let totalAcc = 0, totalBrk = 0, totalEmg = 0, totalAll = 0;
 
     for (const item of rawTrend) {
-      let label = item.date;
-      if (period === 'thisWeek') {
-        const shortDay = item.day ? item.day.slice(0, 3) : '';
-        const dayNum = item.date ? item.date.slice(8) : '';
-        label = `${shortDay} ${dayNum}`.trim();
-      } else if (period === 'thisMonth') {
-        label = item.dayOfMonth ? String(item.dayOfMonth) : (item.date ? item.date.slice(8) : '');
-      } else {
-        try {
-          const d = new Date(item.date);
-          label = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-        } catch {
-          label = item.date;
-        }
-      }
-      labels.push(label);
+      const { tickLabel, fullDateLabel } = this.formatTrendLabel(item, period);
+      labels.push(tickLabel);
+      this.ormFullDateLabels.push(fullDateLabel);
 
       // Extract type counts
       let acc = 0, brk = 0, emg = 0;
@@ -1077,7 +1107,6 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
       breakdownData.push(brk);
       emergencyData.push(emg);
       const dayTotal = item.total ?? (acc + brk + emg);
-      totalData.push(dayTotal);
 
       totalAcc += acc;
       totalBrk += brk;
@@ -1094,28 +1123,18 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
       {
         label: this.t('label.accidentRepairs', 'Accident Repair'),
         data: accidentData,
-        borderColor: '#ef4444',
-        backgroundColor: 'rgba(239, 68, 68, 0.16)',
-        fill: true,
-        tension: 0.35,
-        borderWidth: 2,
-        pointRadius: rawTrend.length > 20 ? 1 : 2,
-        pointHoverRadius: 5,
-        pointBackgroundColor: '#ef4444',
-        pointBorderColor: '#ffffff'
+        backgroundColor: '#ef4444',
+        hoverBackgroundColor: '#dc2626',
+        borderRadius: 4,
+        borderSkipped: false
       },
       {
         label: this.t('label.breakdowns', 'Breakdown'),
         data: breakdownData,
-        borderColor: '#f59e0b',
-        backgroundColor: 'rgba(245, 158, 11, 0.16)',
-        fill: true,
-        tension: 0.35,
-        borderWidth: 2,
-        pointRadius: rawTrend.length > 20 ? 1 : 2,
-        pointHoverRadius: 5,
-        pointBackgroundColor: '#f59e0b',
-        pointBorderColor: '#ffffff'
+        backgroundColor: '#f59e0b',
+        hoverBackgroundColor: '#d97706',
+        borderRadius: 4,
+        borderSkipped: false
       }
     ];
 
@@ -1123,34 +1142,14 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
       datasets.push({
         label: this.t('label.emergencyRepairs', 'Emergency Repair'),
         data: emergencyData,
-        borderColor: '#dc2626',
-        backgroundColor: 'rgba(220, 38, 38, 0.16)',
-        fill: true,
-        tension: 0.35,
-        borderWidth: 2,
-        pointRadius: rawTrend.length > 20 ? 1 : 2,
-        pointHoverRadius: 5,
-        pointBackgroundColor: '#dc2626',
-        pointBorderColor: '#ffffff'
+        backgroundColor: '#dc2626',
+        hoverBackgroundColor: '#b91c1c',
+        borderRadius: 4,
+        borderSkipped: false
       });
     }
 
-    datasets.push({
-      label: this.t('label.totalOrm', 'Total ORM'),
-      data: totalData,
-      borderColor: '#6366f1',
-      backgroundColor: 'transparent',
-      fill: false,
-      tension: 0.35,
-      borderWidth: 2,
-      borderDash: [4, 4],
-      pointRadius: rawTrend.length > 20 ? 1 : 2,
-      pointHoverRadius: 5,
-      pointBackgroundColor: '#6366f1',
-      pointBorderColor: '#ffffff'
-    });
-
-    this.ormAreaChartData = {
+    this.ormBarChartData = {
       labels,
       datasets
     };
@@ -1171,6 +1170,14 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
     }
 
     this.ormLoading.set(false);
+  }
+
+  private renderOrmAreaChart(
+    response: OrmDashboardResponse,
+    filterFromYmd?: string,
+    filterToYmd?: string
+  ): void {
+    this.renderOrmBarChart(response, filterFromYmd, filterToYmd);
   }
 
   private renderVehiclePieChart(): void {
@@ -1216,7 +1223,10 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
     const textColor = '#475569';
     const gridColor = '#f1f5f9';
 
-    this.areaChartOptions = {
+    const buildBarOptions = (
+      yAxisTitle: string,
+      getDateTitle: (index: number) => string
+    ) => ({
       responsive: true,
       maintainAspectRatio: false,
       interaction: {
@@ -1244,67 +1254,77 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
           padding: 10,
           cornerRadius: 8,
           callbacks: {
+            title: (tooltipItems: any[]) => {
+              if (!tooltipItems?.length) return '';
+              const index = tooltipItems[0].dataIndex;
+              return getDateTitle(index) || tooltipItems[0].label || '';
+            },
             label: (context: any) => {
               const label = context.dataset.label || '';
               const value = context.parsed.y !== undefined ? context.parsed.y : context.parsed;
               return ` ${label}: ${value}`;
+            },
+            footer: (tooltipItems: any[]) => {
+              if (!tooltipItems || tooltipItems.length <= 1) return '';
+              let sum = 0;
+              for (const item of tooltipItems) {
+                const val = item.parsed?.y !== undefined ? item.parsed.y : item.parsed;
+                sum += Number(val) || 0;
+              }
+              return ` ${this.t('label.total', 'Total')}: ${sum}`;
             }
           }
         }
       },
       scales: {
         x: {
+          stacked: true,
+          categoryPercentage: 0.92,
+          barPercentage: 0.9,
+          title: {
+            display: true,
+            text: `${this.t('label.day', 'Day')} & ${this.t('label.month', 'Month')}`,
+            color: '#64748b',
+            font: { size: 11, weight: '600' },
+            padding: { top: 6 }
+          },
           ticks: {
             color: textColor,
             font: { size: 11, weight: '600' },
             maxRotation: 0,
             autoSkip: true,
-            maxTicksLimit: 14
+            maxTicksLimit: 18
           },
           grid: { display: false }
         },
         y: {
+          stacked: true,
+          title: {
+            display: true,
+            text: yAxisTitle,
+            color: '#64748b',
+            font: { size: 11, weight: '600' },
+            padding: { bottom: 6 }
+          },
           ticks: { color: textColor, font: { size: 11 }, precision: 0 },
           grid: { color: gridColor },
           beginAtZero: true
         }
       }
-    };
+    });
 
-    this.barChartOptions = {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: {
-          display: false
-        },
-        tooltip: {
-          backgroundColor: '#0c3155',
-          titleFont: { size: 12, weight: 'bold' },
-          bodyFont: { size: 11, weight: '500' },
-          padding: 10,
-          cornerRadius: 8,
-          callbacks: {
-            label: (context: any) => {
-              const label = context.dataset.label || context.label || '';
-              const value = context.parsed.y !== undefined ? context.parsed.y : context.parsed;
-              return ` ${label}: ${value}`;
-            }
-          }
-        }
-      },
-      scales: {
-        x: {
-          ticks: { color: textColor, font: { size: 11, weight: '600' } },
-          grid: { display: false }
-        },
-        y: {
-          ticks: { color: textColor, font: { size: 11 }, precision: 0 },
-          grid: { color: gridColor },
-          beginAtZero: true
-        }
-      }
-    };
+    this.jobSheetBarOptions = buildBarOptions(
+      this.t('label.totalJobSheets', 'Total Job Sheets'),
+      (index) => this.jobSheetFullDateLabels[index]
+    );
+
+    this.ormBarOptions = buildBarOptions(
+      this.t('label.totalOrm', 'Total ORM'),
+      (index) => this.ormFullDateLabels[index]
+    );
+
+    this.barChartOptions = this.jobSheetBarOptions;
+    this.areaChartOptions = this.barChartOptions;
 
     this.donutChartOptions = {
       responsive: true,
