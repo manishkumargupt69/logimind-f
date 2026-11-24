@@ -84,8 +84,19 @@
 
     .chart-body {
       flex: 1;
+      width: 100%;
       min-height: 200px;
       position: relative;
+
+      :host ::ng-deep .p-chart,
+      .p-chart {
+        width: 100% !important;
+        display: block !important;
+
+        canvas {
+          width: 100% !important;
+        }
+      }
     }
   }
 }
