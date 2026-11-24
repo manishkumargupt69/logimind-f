@@ -5,6 +5,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { PodListDialogComponent } from '@/shared/components/pod-list-dialog/pod-list-dialog.component';
+import { PodCreateComponent } from './pod-create/pod-create.component';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { Subject, takeUntil } from 'rxjs';
@@ -17,7 +18,7 @@ import { OperationsService } from '../operations.service';
   selector: 'app-pod',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, PodListDialogComponent],
+  imports: [MasterListComponent, ConfirmDialogModule, PodListDialogComponent, PodCreateComponent],
   templateUrl: './pod.component.html',
   styleUrl: './pod.component.scss'
 })
@@ -60,6 +61,7 @@ export class PodComponent {
     }
   };
   podDialogVisible = false;
+  addDialogVisible = false;
   selectedPodRow: any = null;
 
   exportFn = (payload: any) => {
@@ -121,13 +123,11 @@ export class PodComponent {
     });
   }
   addData() {
-    this.router.navigate(['/operations/pod'], {
-      info: {
-        master: 'prefix',
-        initialValue: {},
-        returnUrl: this.router.url
-      }
-    });
+    this.addDialogVisible = true;
+  }
+
+  onPodSaved(event?: any) {
+    this.getData(this.lastPayload);
   }
 
   viewData(row: any) {

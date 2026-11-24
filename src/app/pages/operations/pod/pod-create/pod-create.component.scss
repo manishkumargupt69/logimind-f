@@ -1,0 +1,13 @@
+:host ::ng-deep {
+  .p-dropdown {
+    width: 100%;
+  }
+
+  .saved-doc-table {
+    .sft-table tbody tr td {
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+      vertical-align: middle;
+    }
+  }
+}

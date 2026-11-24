@@ -1,0 +1,545 @@
+<div class="vehicle-dashboard-container px-1 pt-0.5 pb-2">
+  <!-- Top Bar: Compact Refresh Button Only -->
+  <div class="flex justify-end items-center mb-1">
+    <button
+      pButton
+      type="button"
+      [label]="t('buttons.refresh', 'Refresh')"
+      [icon]="isRefreshing() ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'"
+      [disabled]="isLoading() || isRefreshing()"
+      (click)="onRefresh()"
+      class="p-button-primary p-button-sm text-[11px] font-semibold rounded shadow-none !py-0.5 !px-2 !h-6 leading-none">
+    </button>
+  </div>
+
+  <!-- Error Alert -->
+  <div *ngIf="errorMessage() && !isLoading()" class="mb-1.5 p-2 rounded bg-red-50 border border-red-200 flex items-center justify-between">
+    <div class="flex items-center gap-1.5">
+      <i class="pi pi-exclamation-circle text-red-500 text-xs"></i>
+      <span class="text-xs font-medium text-red-800">{{ errorMessage() }}</span>
+    </div>
+    <button
+      pButton
+      type="button"
+      [label]="t('buttons.tryAgain', 'Try Again')"
+      icon="pi pi-refresh"
+      (click)="loadData()"
+      class="p-button-outlined p-button-danger p-button-sm text-xs !py-0.5 !px-2 !h-6">
+    </button>
+  </div>
+
+  <!-- Loading Skeletons -->
+  <div *ngIf="isLoading()" class="space-y-1.5">
+    <!-- Top 4 KPI Skeletons -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5">
+      <div *ngFor="let i of [1,2,3,4]" class="bg-white rounded-md px-2.5 py-1.5 border border-slate-300 shadow-xs">
+        <div class="flex items-center gap-1.5 mb-1.5">
+          <p-skeleton shape="circle" size="1.5rem"></p-skeleton>
+          <p-skeleton width="5rem" height="0.75rem"></p-skeleton>
+        </div>
+        <p-skeleton width="4rem" height="1.4rem" styleClass="mb-1"></p-skeleton>
+        <p-skeleton width="6rem" height="0.65rem"></p-skeleton>
+      </div>
+    </div>
+
+    <!-- Documents Overview Skeleton -->
+    <div class="bg-white rounded-md p-2 border border-slate-300 shadow-xs">
+      <div class="flex justify-between items-center mb-1.5">
+        <p-skeleton width="9rem" height="1rem"></p-skeleton>
+        <p-skeleton width="6rem" height="1.4rem"></p-skeleton>
+      </div>
+      <div class="flex gap-2 overflow-hidden">
+        <div *ngFor="let i of [1,2,3,4,5,6,7]" class="flex-1 min-w-[125px] p-1.5 bg-slate-50 rounded border border-slate-200">
+          <p-skeleton shape="circle" size="1.5rem" styleClass="mx-auto mb-1"></p-skeleton>
+          <p-skeleton width="70%" height="0.65rem" styleClass="mx-auto mb-1"></p-skeleton>
+          <p-skeleton width="40%" height="1rem" styleClass="mx-auto mb-1.5"></p-skeleton>
+          <p-skeleton width="100%" height="0.45rem" styleClass="mb-1"></p-skeleton>
+          <p-skeleton width="100%" height="0.45rem" styleClass="mb-1"></p-skeleton>
+          <p-skeleton width="100%" height="0.45rem"></p-skeleton>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Skeletons (3 Columns) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-1.5">
+      <div class="lg:col-span-3 bg-white rounded-md p-2 border border-slate-300 shadow-xs">
+        <p-skeleton width="7rem" height="1rem" styleClass="mb-1.5"></p-skeleton>
+        <p-skeleton shape="circle" size="5.5rem" styleClass="mx-auto mb-2"></p-skeleton>
+        <p-skeleton width="100%" height="0.8rem" styleClass="mb-1"></p-skeleton>
+        <p-skeleton width="100%" height="0.8rem" styleClass="mb-1"></p-skeleton>
+        <p-skeleton width="100%" height="0.8rem"></p-skeleton>
+      </div>
+      <div class="lg:col-span-6 bg-white rounded-md p-2 border border-slate-300 shadow-xs">
+        <p-skeleton width="9rem" height="1rem" styleClass="mb-1.5"></p-skeleton>
+        <p-skeleton width="100%" height="8rem"></p-skeleton>
+      </div>
+      <div class="lg:col-span-3 bg-white rounded-md p-2 border border-slate-300 shadow-xs">
+        <p-skeleton width="7rem" height="1rem" styleClass="mb-1.5"></p-skeleton>
+        <p-skeleton width="100%" height="4rem" styleClass="mb-1.5"></p-skeleton>
+        <p-skeleton width="100%" height="4rem"></p-skeleton>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Dashboard Content -->
+  <div *ngIf="!isLoading() && summaryData()" class="space-y-1.5">
+    <!-- ROW 1: 4 KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5">
+      <!-- Card 1: Total Vehicles -->
+      <div class="kpi-card relative overflow-hidden bg-white rounded-md px-2.5 py-1.5 border border-slate-300 shadow-xs hover:shadow-sm transition-shadow">
+        <div class="flex items-center gap-1.5 mb-0.5">
+          <div class="w-6 h-6 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <i class="pi pi-truck text-xs"></i>
+          </div>
+          <span class="text-xs font-semibold text-slate-600 tracking-tight">
+            {{ t('label.totalVehicles', 'Total Vehicles') }}
+          </span>
+        </div>
+        <div class="text-xl font-bold text-slate-900 tracking-tight leading-tight">
+          {{ totalVehicles() | number }}
+        </div>
+        <div class="text-[10px] font-medium text-slate-400">
+          {{ t('label.fleetInventory', 'Fleet Inventory') }}
+        </div>
+        <!-- Watermark -->
+        <i class="kpi-watermark pi pi-truck"></i>
+      </div>
+
+      <!-- Card 2: GPS Equipped -->
+      <div class="kpi-card relative overflow-hidden bg-white rounded-md px-2.5 py-1.5 border border-slate-300 shadow-xs hover:shadow-sm transition-shadow">
+        <div class="flex items-center gap-1.5 mb-0.5">
+          <div class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <i class="pi pi-map-marker text-xs"></i>
+          </div>
+          <span class="text-xs font-semibold text-slate-600 tracking-tight">
+            {{ t('label.gpsEquipped', 'GPS Equipped') }}
+          </span>
+        </div>
+        <div class="text-xl font-bold text-slate-900 tracking-tight leading-tight">
+          {{ withGps() | number }}
+        </div>
+        <div class="text-[10px] font-semibold text-emerald-600">
+          {{ gpsCoveragePercent() }}% {{ t('label.gpsCoverage', 'GPS Coverage') }}
+        </div>
+        <!-- Watermark -->
+        <i class="kpi-watermark pi pi-map-marker"></i>
+      </div>
+
+      <!-- Card 3: Without GPS -->
+      <div class="kpi-card relative overflow-hidden bg-white rounded-md px-2.5 py-1.5 border border-slate-300 shadow-xs hover:shadow-sm transition-shadow">
+        <div class="flex items-center gap-1.5 mb-0.5">
+          <div class="w-6 h-6 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <i class="pi pi-compass text-xs"></i>
+          </div>
+          <span class="text-xs font-semibold text-slate-600 tracking-tight">
+            {{ t('label.withoutGps', 'Without GPS') }}
+          </span>
+        </div>
+        <div class="text-xl font-bold text-slate-900 tracking-tight leading-tight">
+          {{ withoutGps() | number }}
+        </div>
+        <div class="text-[10px] font-semibold text-amber-600">
+          {{ withoutGpsPercent() }}% {{ t('label.ofFleet', 'of Fleet') }}
+        </div>
+        <!-- Watermark -->
+        <i class="kpi-watermark pi pi-compass"></i>
+      </div>
+
+      <!-- Card 4: GPS Offline -->
+      <div class="kpi-card relative overflow-hidden bg-white rounded-md px-2.5 py-1.5 border border-slate-300 shadow-xs hover:shadow-sm transition-shadow">
+        <div class="flex items-center gap-1.5 mb-0.5">
+          <div class="w-6 h-6 rounded-full bg-red-50 text-red-500 flex items-center justify-center shrink-0">
+            <i class="pi pi-wifi text-xs"></i>
+          </div>
+          <span class="text-xs font-semibold text-slate-600 tracking-tight">
+            {{ t('label.gpsOffline', 'GPS Offline') }}
+          </span>
+        </div>
+        <div class="text-xl font-bold text-red-600 tracking-tight leading-tight">
+          {{ offlineGpsCount() | number }}
+        </div>
+        <div class="text-[10px] font-semibold text-red-500">
+          {{ offlineGpsPercent() }}% {{ t('label.ofGpsDevices', 'of GPS Devices') }}
+        </div>
+        <!-- Watermark -->
+        <i class="kpi-watermark pi pi-wifi"></i>
+      </div>
+    </div>
+
+    <!-- ROW 2: Documents Overview (Full-Width Card) -->
+    <div class="dashboard-card bg-white rounded-md p-2 border border-slate-300 shadow-xs">
+      <!-- Card Header with Title and Segment Filter -->
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <div class="flex items-center gap-1.5">
+          <div class="w-6 h-6 rounded bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <i class="pi pi-file text-xs"></i>
+          </div>
+          <h2 class="text-xs md:text-sm font-bold text-slate-800">
+            {{ t('label.documentsOverview', 'Documents Overview') }}
+          </h2>
+        </div>
+
+        <!-- Segment Filter Dropdown -->
+        <div class="w-32 sm:w-40">
+          <p-select
+            [options]="segmentOptions()"
+            [ngModel]="selectedSegment()"
+            (ngModelChange)="selectedSegment.set($event)"
+            optionLabel="label"
+            optionValue="value"
+            styleClass="w-full text-xs rounded border-slate-300 !py-0 !h-6">
+          </p-select>
+        </div>
+      </div>
+
+      <!-- Documents Scrollable Container -->
+      <div
+        class="docs-scroll-container flex items-stretch gap-2 overflow-x-auto py-0.5 px-0.5 w-full scroll-smooth">
+        <div
+          *ngFor="let card of documentCards()"
+          class="doc-item-card flex-1 min-w-[125px] bg-white border border-slate-200 rounded-md p-1.5 flex flex-col items-center justify-between text-center hover:shadow-xs hover:border-slate-300 transition-all">
+          <!-- Icon -->
+          <div
+            class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mb-0.5"
+            [style.background-color]="card.bgColor"
+            [style.color]="card.color">
+            <i [class]="card.icon + ' text-xs'"></i>
+          </div>
+
+          <!-- Doc Title -->
+          <div class="text-[10px] font-semibold text-slate-700 truncate w-full mb-0.5" [title]="card.label">
+            {{ card.label }}
+          </div>
+
+          <!-- Big Total Number -->
+          <div class="text-base font-extrabold text-slate-900 leading-tight mb-1">
+            {{ card.total | number }}
+          </div>
+
+          <!-- 3 Breakdown Rows -->
+          <div class="w-full space-y-0.5 text-xs text-left pt-1 border-t border-slate-100">
+            <!-- Expired -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0"></span>
+                <span class="text-slate-500 text-[9px] font-medium">{{ t('label.expired', 'Expired') }}</span>
+              </div>
+              <span class="font-bold text-slate-800 text-[10px]">{{ card.expired | number }}</span>
+            </div>
+
+            <!-- Expiring Soon -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+                <span class="text-slate-500 text-[9px] font-medium">{{ t('label.expSoon', 'Exp. Soon') }}</span>
+              </div>
+              <span class="font-bold text-slate-800 text-[10px]">{{ card.expiringSoon | number }}</span>
+            </div>
+
+            <!-- Detailed Expiry Sub-Buckets (1W, 2W, 1M for RC) -->
+            <div *ngIf="card.hasDetailedExpiry" class="grid grid-cols-3 gap-0.5 bg-amber-50/90 border border-amber-200/80 rounded p-0.5 text-center my-0.5">
+              <div>
+                <div class="text-[7.5px] text-slate-500 font-medium leading-none">1 Wk</div>
+                <div class="font-bold text-amber-700 text-[9px] leading-tight">{{ card.expiringIn1Week ?? 0 }}</div>
+              </div>
+              <div class="border-x border-amber-200">
+                <div class="text-[7.5px] text-slate-500 font-medium leading-none">2 Wks</div>
+                <div class="font-bold text-amber-700 text-[9px] leading-tight">{{ card.expiringIn2Weeks ?? 0 }}</div>
+              </div>
+              <div>
+                <div class="text-[7.5px] text-slate-500 font-medium leading-none">1 Mo</div>
+                <div class="font-bold text-amber-700 text-[9px] leading-tight">{{ card.expiringIn1Month ?? 0 }}</div>
+              </div>
+            </div>
+
+            <!-- Valid -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                <span class="text-slate-500 text-[9px] font-medium">{{ t('label.valid', 'Valid') }}</span>
+              </div>
+              <span class="font-bold text-slate-800 text-[10px]">{{ card.valid | number }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="!documentCards().length" class="py-3 text-center w-full text-xs text-slate-400 italic">
+          {{ t('info.noDataAvailable', 'No document data available') }}
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 3: 3 Columns (GPS Device Health, Vendor Performance, Fleet Summary) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-1.5">
+      <!-- Card 1: GPS Device Health (3 Cols) -->
+      <div class="dashboard-card lg:col-span-3 bg-white rounded-md p-2 border border-slate-300 shadow-xs flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center gap-1.5">
+              <i class="pi pi-chart-bar text-blue-600 text-xs"></i>
+              <h2 class="text-xs md:text-sm font-bold text-slate-800">
+                {{ t('label.gpsDeviceHealth', 'GPS Device Health') }}
+              </h2>
+            </div>
+            <!-- Status Pill -->
+            <span *ngIf="isAllOffline()" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-red-50 text-red-600 border border-red-200">
+              <i class="pi pi-exclamation-circle text-[9px]"></i>
+              {{ t('label.allOffline', 'All Offline') }}
+            </span>
+            <span *ngIf="!isAllOffline() && offlinePercent() === 0" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
+              <i class="pi pi-check-circle text-[9px]"></i>
+              {{ t('label.allOnline', 'All Online') }}
+            </span>
+          </div>
+
+          <!-- Doughnut Chart with Center Metric -->
+          <div class="relative flex items-center justify-center mx-auto my-0.5" style="width: 110px; height: 110px;">
+            <p-chart type="doughnut" [data]="donutChartData()" [options]="donutChartOptions" width="110px" height="110px"></p-chart>
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+              <span class="text-lg font-bold text-slate-900 tracking-tight leading-none">
+                {{ offlineGpsCount() | number }}
+              </span>
+              <span class="text-[9px] text-slate-500 font-medium mt-0.5">
+                {{ t('label.offlineDevices', 'Offline Devices') }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legend Breakdown -->
+        <div class="flex flex-col gap-1 pt-1.5 border-t border-slate-100 mt-0.5">
+          <!-- Running -->
+          <div class="flex items-center justify-between text-xs py-0.5">
+            <div class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+              <span class="text-slate-600 font-semibold text-[10px]">{{ t('label.running', 'Running') }}</span>
+            </div>
+            <div class="font-bold text-slate-800 text-[11px]">
+              {{ runningCount() | number }}
+              <span class="text-slate-400 font-normal ml-0.5">({{ runningPercent() }}%)</span>
+            </div>
+          </div>
+
+          <!-- Stopped -->
+          <div class="flex items-center justify-between text-xs py-0.5">
+            <div class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+              <span class="text-slate-600 font-semibold text-[10px]">{{ t('label.stopped', 'Stopped') }}</span>
+            </div>
+            <div class="font-bold text-slate-800 text-[11px]">
+              {{ stoppedCount() | number }}
+              <span class="text-slate-400 font-normal ml-0.5">({{ stoppedPercent() }}%)</span>
+            </div>
+          </div>
+
+          <!-- Offline -->
+          <div class="flex items-center justify-between text-xs py-0.5">
+            <div class="flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0"></span>
+              <span class="text-slate-600 font-semibold text-[10px]">{{ t('label.offline', 'Offline') }}</span>
+            </div>
+            <div class="font-bold text-slate-900 text-[11px]">
+              {{ offlineGpsCount() | number }}
+              <span class="text-slate-400 font-normal ml-0.5">({{ offlinePercent() }}%)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Vendor Performance (6 Cols) -->
+      <div class="dashboard-card lg:col-span-6 bg-white rounded-md p-2 border border-slate-300 shadow-xs flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-1.5 mb-1.5">
+            <i class="pi pi-chart-bar text-blue-600 text-xs"></i>
+            <h2 class="text-xs md:text-sm font-bold text-slate-800">
+              {{ t('label.vendorPerformance', 'Vendor Performance') }}
+            </h2>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="text-slate-400 font-semibold border-b border-slate-100">
+                  <th class="py-0.5 px-1 text-[10px]">{{ t('label.vendor', 'Vendor') }}</th>
+                  <th class="py-0.5 px-1 text-right text-[10px]">{{ t('label.totalDevices', 'Total Devices') }}</th>
+                  <th class="py-0.5 px-1 text-right text-[10px]">{{ t('label.onlineHrs', 'Online Hrs') }}</th>
+                  <th class="py-0.5 px-1 text-right text-[10px]">{{ t('label.offlineHrs', 'Offline Hrs') }}</th>
+                  <th class="py-0.5 px-1 text-right text-[10px]">{{ t('label.onlinePercent', 'Online %') }}</th>
+                  <th class="py-0.5 px-1 text-left pl-2 text-[10px]">{{ t('label.status', 'Status') }}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-50">
+                <tr *ngFor="let row of vendorPerformanceRows()" class="hover:bg-slate-50/60 transition-colors">
+                  <td class="py-1 px-1 font-bold text-slate-700 whitespace-nowrap text-[10px]">
+                    {{ row.vendor }}
+                  </td>
+                  <td class="py-1 px-1 text-right font-medium text-slate-800 text-[10px]">
+                    {{ row.totalDevices | number }}
+                  </td>
+                  <td class="py-1 px-1 text-right text-slate-600 text-[10px]">
+                    {{ row.onlineHrs | number }}h
+                  </td>
+                  <td class="py-1 px-1 text-right text-slate-600 text-[10px]">
+                    {{ row.offlineHrs | number }}h
+                  </td>
+                  <td class="py-1 px-1 text-right font-medium text-slate-700 text-[10px]">
+                    {{ row.onlinePercent }}%
+                  </td>
+                  <td class="py-1 px-1 text-left pl-2 whitespace-nowrap">
+                    <div class="flex items-center gap-1">
+                      <span
+                        class="w-1.5 h-1.5 rounded-full shrink-0"
+                        [ngClass]="row.onlinePercent > 0 ? 'bg-emerald-500' : 'bg-red-500'">
+                      </span>
+                      <span
+                        class="text-[9px] font-semibold"
+                        [ngClass]="row.onlinePercent > 0 ? 'text-emerald-600' : 'text-red-500'">
+                        {{ row.onlinePercent > 0 ? t('label.online', 'Online') : t('label.offline', 'Offline') }}
+                      </span>
+                      <!-- Mini horizontal bar -->
+                      <div class="w-8 h-1 rounded-full bg-slate-100 overflow-hidden ml-1">
+                        <div
+                          class="h-full rounded-full"
+                          [ngClass]="row.onlinePercent > 0 ? 'bg-emerald-500' : 'bg-red-500'"
+                          [style.width.%]="row.onlinePercent > 0 ? row.onlinePercent : 100">
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr *ngIf="!(vendorPerformanceRows().length)">
+                  <td colspan="6" class="text-center py-3 text-slate-400 italic text-xs">
+                    {{ t('info.noDataAvailable', 'No data available') }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- View Details / Show Less Toggle -->
+        <div *ngIf="totalPerformanceRowsCount() > 5" class="pt-1 border-t border-slate-100 mt-0.5">
+          <button
+            type="button"
+            (click)="toggleShowAllVendors()"
+            class="text-[10px] font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 transition-colors">
+            <span>{{ isAllVendorsVisible() ? t('label.showLess', 'Show Less') : t('label.viewDetails', 'View Details') }}</span>
+            <i class="pi" [ngClass]="isAllVendorsVisible() ? 'pi-arrow-up text-[9px]' : 'pi-arrow-right text-[9px]'"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 3: Fleet Summary (3 Cols) -->
+      <div class="dashboard-card lg:col-span-3 bg-white rounded-md p-2 border border-slate-300 shadow-xs flex flex-col justify-between overflow-hidden relative">
+        <div>
+          <!-- Header -->
+          <div class="flex items-center gap-1.5 mb-1.5">
+            <i class="pi pi-chart-pie text-blue-600 text-xs"></i>
+            <h2 class="text-xs md:text-sm font-bold text-slate-800">
+              {{ t('label.fleetSummary', 'Fleet Summary') }}
+            </h2>
+          </div>
+
+          <!-- Progress Rows -->
+          <div class="space-y-1 pt-0.5">
+            <!-- GPS Equipped -->
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-1 w-22 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0"></span>
+                <span class="font-semibold text-slate-700 truncate text-[10px]">{{ t('label.gpsEquipped', 'GPS Equipped') }}</span>
+              </div>
+              <div class="flex-1 mx-1.5 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full bg-blue-600" [style.width.%]="gpsEquippedBarWidth()"></div>
+              </div>
+              <span class="font-bold text-slate-800 w-10 text-right shrink-0 text-[10px]">{{ withGps() | number }}</span>
+            </div>
+
+            <!-- Without GPS -->
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-1 w-22 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+                <span class="font-semibold text-slate-700 truncate text-[10px]">{{ t('label.withoutGps', 'Without GPS') }}</span>
+              </div>
+              <div class="flex-1 mx-1.5 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full bg-amber-500" [style.width.%]="withoutGpsBarWidth()"></div>
+              </div>
+              <span class="font-bold text-slate-800 w-10 text-right shrink-0 text-[10px]">{{ withoutGps() | number }}</span>
+            </div>
+
+            <!-- GPS Offline -->
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-1 w-22 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0"></span>
+                <span class="font-semibold text-slate-700 truncate text-[10px]">{{ t('label.gpsOffline', 'GPS Offline') }}</span>
+              </div>
+              <div class="flex-1 mx-1.5 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full bg-red-500" [style.width.%]="gpsOfflineBarWidth()"></div>
+              </div>
+              <span class="font-bold text-slate-800 w-10 text-right shrink-0 text-[10px]">{{ offlineGpsCount() | number }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Truck Graphic Illustration with City Skyline Backdrop -->
+        <div class="fleet-summary-illustration mt-0.5 pt-0.5 flex items-end justify-center relative overflow-hidden">
+          <svg viewBox="0 0 320 90" class="w-full h-auto max-h-16" xmlns="http://www.w3.org/2000/svg">
+            <!-- Background City Buildings Silhouette -->
+            <rect x="20" y="28" width="22" height="62" fill="#e2e8f0" rx="1"/>
+            <rect x="46" y="18" width="26" height="72" fill="#cbd5e1" rx="1"/>
+            <rect x="76" y="38" width="18" height="52" fill="#e2e8f0" rx="1"/>
+            <rect x="98" y="14" width="30" height="76" fill="#cbd5e1" rx="1"/>
+            <rect x="132" y="34" width="20" height="56" fill="#e2e8f0" rx="1"/>
+            <rect x="156" y="22" width="24" height="68" fill="#cbd5e1" rx="1"/>
+            <rect x="184" y="42" width="22" height="48" fill="#e2e8f0" rx="1"/>
+            <rect x="210" y="24" width="28" height="66" fill="#cbd5e1" rx="1"/>
+            <rect x="242" y="36" width="20" height="54" fill="#e2e8f0" rx="1"/>
+            <rect x="266" y="16" width="26" height="74" fill="#cbd5e1" rx="1"/>
+            <rect x="296" y="34" width="18" height="56" fill="#e2e8f0" rx="1"/>
+
+            <!-- Road Line -->
+            <line x1="0" y1="88" x2="320" y2="88" stroke="#94a3b8" stroke-width="2"/>
+
+            <!-- Small Delivery Van (Left) -->
+            <g transform="translate(40, 52)">
+              <rect x="0" y="8" width="36" height="20" rx="2" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+              <path d="M26,8 L36,16 L36,28 L26,28 Z" fill="#e2e8f0"/>
+              <rect x="24" y="11" width="8" height="7" rx="1" fill="#38bdf8"/>
+              <circle cx="9" cy="28" r="4" fill="#334155"/>
+              <circle cx="9" cy="28" r="2" fill="#f8fafc"/>
+              <circle cx="28" cy="28" r="4" fill="#334155"/>
+              <circle cx="28" cy="28" r="2" fill="#f8fafc"/>
+            </g>
+
+            <!-- Heavy Cargo Truck (Right) -->
+            <g transform="translate(100, 28)">
+              <!-- Trailer Cargo Container -->
+              <rect x="0" y="8" width="85" height="42" rx="3" fill="#3b82f6"/>
+              <line x1="20" y1="8" x2="20" y2="50" stroke="#2563eb" stroke-width="1.5"/>
+              <line x1="42" y1="8" x2="42" y2="50" stroke="#2563eb" stroke-width="1.5"/>
+              <line x1="64" y1="8" x2="64" y2="50" stroke="#2563eb" stroke-width="1.5"/>
+              <!-- Truck Cabin -->
+              <path d="M85,18 L108,18 L116,30 L116,50 L85,50 Z" fill="#1d4ed8"/>
+              <!-- Windshield -->
+              <polygon points="90,21 106,21 112,30 90,30" fill="#7dd3fc"/>
+              <!-- Headlight -->
+              <rect x="112" y="42" width="4" height="4" rx="1" fill="#fef08a"/>
+              <!-- Front Bumper -->
+              <rect x="108" y="47" width="8" height="4" rx="1" fill="#0f172a"/>
+              <!-- Wheels -->
+              <circle cx="16" cy="52" r="7" fill="#0f172a"/>
+              <circle cx="16" cy="52" r="3" fill="#cbd5e1"/>
+              <circle cx="34" cy="52" r="7" fill="#0f172a"/>
+              <circle cx="34" cy="52" r="3" fill="#cbd5e1"/>
+              <circle cx="70" cy="52" r="7" fill="#0f172a"/>
+              <circle cx="70" cy="52" r="3" fill="#cbd5e1"/>
+              <circle cx="102" cy="52" r="7" fill="#0f172a"/>
+              <circle cx="102" cy="52" r="3" fill="#cbd5e1"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

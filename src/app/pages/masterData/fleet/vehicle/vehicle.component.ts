@@ -175,6 +175,10 @@ export class VehicleComponent {
     this.getData(this.lastPayload);
   }
 
+  openVehicleDashboard(): void {
+    this.router.navigate(['/dashboards/vehicle-master-dashboard']);
+  }
+
   openVehicleStatus(event: any) {
     const row = Array.isArray(event) ? event[0] : event;
     if (!row?.id) {
