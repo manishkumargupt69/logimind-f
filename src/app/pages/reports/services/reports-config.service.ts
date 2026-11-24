@@ -1,35 +1,23 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, from, map } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { CategoryDef, FilterDef, ReportDef, ReportsConfig } from '../models/reports.models';
 import { flattenFilters, isSafeEndpoint, isUnresolvedEndpoint } from '../models/reports.util';
 
 export const REPORTS_CONFIG_URL = 'assets/config/reports.config.json';
-const SUPPORTED_FILTER_TYPES = new Set(['select', 'date', 'lazy-dropdown', 'lazy-select', 'lazy-multiselect', 'lazy-multi-select']); // extend together with the renderer registry
+const SUPPORTED_FILTER_TYPES = new Set(['select', 'date', 'lazy-dropdown', 'lazy-select', 'lazy-multiselect', 'lazy-multi-select']);
 const API_PARAM = /^[A-Za-z_][\w.-]*$/;
 const byOrder = <T extends { order?: number }>(a: T, b: T) => (a.order ?? 999) - (b.order ?? 999);
 
 @Injectable({ providedIn: 'root' })
 export class ReportsConfigService {
-  private http = inject(HttpClient, { optional: true });
+  private readonly http = inject(HttpClient);
 
   load(url: string = REPORTS_CONFIG_URL): Observable<ReportsConfig> {
-    if (this.http) {
-      const cacheBustUrl = `${url}?t=${Date.now()}`;
-      return this.http.get<ReportsConfig>(cacheBustUrl).pipe(
-        map(c => this.normalise(c)),
-        catchError(() => this.loadFromChunk())
-      );
-    }
-    return this.loadFromChunk();
-  }
-
-  private loadFromChunk(): Observable<ReportsConfig> {
-    return from(
-      import('../assets-config/reports.config.json').then(
-        m => ((m as any).default ?? m) as unknown as ReportsConfig
-      )
-    ).pipe(map(c => this.normalise(c)));
+    const cacheBustUrl = `${url}?t=${Date.now()}`;
+    return this.http.get<ReportsConfig>(cacheBustUrl).pipe(
+      map(c => this.normalise(c))
+    );
   }
 
   private normalise(cfg: ReportsConfig): ReportsConfig {

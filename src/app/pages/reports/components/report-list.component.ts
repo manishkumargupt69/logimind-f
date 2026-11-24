@@ -153,8 +153,6 @@ export class ReportListComponent {
   readonly selectedId = input<string | null>(null);
   readonly search = input<string>('');
   readonly collapsed = input<boolean>(false);
-  readonly showDescription = input(true);
-  readonly emptyText = input('No reports available.');
 
   readonly searchChange = output<string>();
   readonly select = output<string>();
