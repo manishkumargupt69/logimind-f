@@ -59,6 +59,8 @@ export interface DriverDashboardFilterPayload {
   includeEmpty?: boolean;
 }
 
+export type DatePresetKey = 'today' | 'thisWeek' | 'thisMonth' | 'qtr' | 'year' | 'custom';
+
 export interface QuickDatePreset {
   key: string;
   label: string;
