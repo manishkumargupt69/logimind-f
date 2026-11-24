@@ -1,6 +1,7 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil, Observable } from 'rxjs';
 import { CommonModule, DatePipe } from '@angular/common';
@@ -27,6 +28,7 @@ import { HubManagementService } from '@/pages/operations/hub-management/hub.serv
 import { BookingService } from '../services/booking.service';
 import { ServiceJobsDialogComponent } from '@/shared/components/service-jobs-dialog/service-jobs-dialog.component';
 import { ServiceJobsEmbeddedComponent } from '@/shared/components/service-jobs-embedded/service-jobs-embedded.component';
+import { PodListDialogComponent } from '@/shared/components/pod-list-dialog/pod-list-dialog.component';
 import { MasterDataService } from '../services/master-data.service';
 import { BOOKING_ENDPOINTS } from '@/apiEndPoint';
 import { BOOKING_DETAILS_POPUP_PAYLOAD } from '../services/booking-details.payload';
@@ -57,7 +59,8 @@ import { AuthService } from '@/pages/auth/auth.service';
 
     ServiceJobsDialogComponent,
     ServiceJobsEmbeddedComponent,
-    QuickFilterComponent
+    QuickFilterComponent,
+    PodListDialogComponent
   ],
   providers: [ConfirmationService],
 })
@@ -105,6 +108,19 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
   tripDialogVisible = false;
   cnList: any[] = [];
   tripList: any[] = [];
+  showPodListButton = true;
+  enablePodList = false;
+  loadingPodList = false;
+  podDialogVisible = false;
+  podFlatList: any[] = [];
+  podColumns: SortableFilterColumn[] = [];
+  podPreviewDialogVisible = false;
+  previewSafeUrl: SafeResourceUrl | null = null;
+  rawPreviewUrl = '';
+  previewDocTitle = '';
+  isPreviewPdf = false;
+  isPreviewImage = false;
+  private sanitizer = inject(DomSanitizer);
   showExecutionPlanButton = true;
   enableExecutionPlan = false;
   loadingExecutionPlan = false;
@@ -234,12 +250,14 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
       this.enableCnList = false;
       this.enableTripList = false;
       this.enableExecutionPlan = false;
+      this.enablePodList = false;
       return this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please Select Single record only.'));
     }
     this.enableTrack = isSingle;
     this.enableCnList = isSingle;
     this.enableTripList = isSingle;
     this.enableExecutionPlan = isSingle;
+    this.enablePodList = isSingle;
     this.enableConfirmBr = singleRow && singleRow.brStatus && singleRow.brStatus.codeValue === 'Submitted';
   }
 
@@ -361,6 +379,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     this.showCnListButton = permissions.includes('read') || permissions.includes('write');
     this.showTripListButton = permissions.includes('read') || permissions.includes('write');
     this.showExecutionPlanButton = permissions.includes('read') || permissions.includes('write');
+    this.showPodListButton = permissions.includes('read') || permissions.includes('write');
   }
 
   getData(payload: any = {}) {
@@ -657,6 +676,208 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     });
   }
 
+  openPodList(row?: any): void {
+    const isEvent = row && (row instanceof Event || 'target' in row || 'stopPropagation' in row);
+    const target = (!isEvent && row !== undefined && row !== null) ? row : this.selectedRow;
+    if (!target || (Array.isArray(target) && target.length === 0)) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToView', 'Please select a row to view.'));
+      return;
+    }
+    if (Array.isArray(target) && target.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please Select Single record only.'));
+      return;
+    }
+    const selected = Array.isArray(target) ? target[0] : (target?.data ? target.data : target);
+    if (!selected?.id) {
+      this.utilityService.showWarn(this.t('errorMessages.invalidRecord', 'Invalid record selected.'));
+      return;
+    }
+    if (this.loadingPodList) return;
+
+    this.selectedBookingNumber = selected.bookingNo || selected.bookingNumber || selected.id;
+    this.loadingPodList = true;
+    this.bookingService.getBookingDetailsWithPayload(selected.id, BOOKING_DETAILS_POPUP_PAYLOAD).subscribe({
+      next: (res: any) => {
+        this.loadingPodList = false;
+        const bookingData = res?.data?.data || res?.data || {};
+        this.podFlatList = this.extractPodFlatList(bookingData, res);
+        this.podDialogVisible = true;
+      },
+      error: (err: any) => {
+        this.loadingPodList = false;
+        console.error('Error fetching booking details for POD:', err);
+        this.utilityService.showError(this.t('errorMessages.failedToFetchBookingDetails', 'Failed to fetch booking details.'));
+      }
+    });
+  }
+
+  isDocPdf(doc: any): boolean {
+    const url = (doc?.signedUrl || doc?.attachmentUrl || '').toLowerCase();
+    const docType = (doc?.documentType || '').toLowerCase();
+    const docNumber = (doc?.documentNumber || '').toLowerCase();
+    return url.includes('.pdf') || docType === 'pdf' || docNumber.endsWith('.pdf');
+  }
+
+  isDocImage(doc: any): boolean {
+    const url = (doc?.signedUrl || doc?.attachmentUrl || '').toLowerCase();
+    const docType = (doc?.documentType || '').toLowerCase();
+    const docNumber = (doc?.documentNumber || '').toLowerCase();
+    return (
+      url.includes('.jpg') ||
+      url.includes('.jpeg') ||
+      url.includes('.png') ||
+      url.includes('.webp') ||
+      url.includes('.gif') ||
+      ['jpg', 'jpeg', 'png', 'webp', 'gif', 'image'].includes(docType) ||
+      docNumber.endsWith('.jpg') ||
+      docNumber.endsWith('.jpeg') ||
+      docNumber.endsWith('.png')
+    );
+  }
+
+  private isPodDocument(att: any): boolean {
+    if (!att) return false;
+    const docType = String(att?.documentType || att?.docType || '').trim().toUpperCase();
+    return docType === 'POD';
+  }
+
+  previewPodDoc(doc: any): void {
+    const url = doc?.signedUrl || doc?.attachmentUrl || '';
+    if (!url) {
+      this.utilityService.showWarn(this.t('info.noPreviewAvailable', 'No preview available.'));
+      return;
+    }
+
+    this.isPreviewPdf = this.isDocPdf(doc);
+    this.isPreviewImage = this.isDocImage(doc);
+    this.rawPreviewUrl = url;
+    this.previewDocTitle = doc?.documentNumber || doc?.documentType || this.t('label.documentPreview', 'Document Preview');
+    this.previewSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+    this.podPreviewDialogVisible = true;
+  }
+
+  closePodPreview(): void {
+    this.podPreviewDialogVisible = false;
+    this.previewSafeUrl = null;
+    this.rawPreviewUrl = '';
+    this.previewDocTitle = '';
+    this.isPreviewPdf = false;
+    this.isPreviewImage = false;
+  }
+
+  private extractPodFlatList(bookingData: any, response: any): any[] {
+    const rawGcs = Array.isArray(bookingData?.gcs)
+      ? bookingData.gcs
+      : (Array.isArray(response?.gcs) ? response.gcs : []);
+
+    const rawRootAttachments: any[] = [
+      ...(Array.isArray(bookingData?.attachments) ? bookingData.attachments : []),
+      ...(Array.isArray(response?.attachments) ? response.attachments : []),
+      ...(Array.isArray(response?.data?.attachments) ? response.data.attachments : []),
+      ...(Array.isArray(response?.data?.data?.attachments) ? response.data.data.attachments : []),
+      ...(Array.isArray(bookingData?.podDocuments) ? bookingData.podDocuments : []),
+      ...(Array.isArray(bookingData?.documents) ? bookingData.documents : [])
+    ];
+
+    // Filter to strictly show and include only documentType === "POD"
+    const rootAttachments = rawRootAttachments.filter((att: any) => this.isPodDocument(att));
+
+    const flatList: any[] = [];
+    const usedAttachmentKeys = new Set<string>();
+
+    rawGcs.forEach((gc: any) => {
+      const cnNumber = gc.gcNumber || gc.cnNumber || gc.number || gc.id || '—';
+      const cnId = gc.id;
+
+      const rawGcAttachments: any[] = [
+        ...(Array.isArray(gc?.attachments) ? gc.attachments : []),
+        ...(Array.isArray(gc?.podDocuments) ? gc.podDocuments : []),
+        ...(Array.isArray(gc?.documents) ? gc.documents : [])
+      ];
+
+      // Filter to strictly show and include only documentType === "POD"
+      const gcAttachments = rawGcAttachments.filter((att: any) => this.isPodDocument(att));
+
+      const matchedRoot = rootAttachments.filter((att: any) => {
+        if (!att) return false;
+        const attGcId = att.goodsConsignmentId || att.gcId;
+        if (attGcId && (
+          String(attGcId).toLowerCase() === String(cnId).toLowerCase() ||
+          String(attGcId).toLowerCase() === String(cnNumber).toLowerCase()
+        )) {
+          return true;
+        }
+        if (rawGcs.length === 1) {
+          return true;
+        }
+        return false;
+      });
+
+      const uniqueAttMap = new Map<string, any>();
+      [...gcAttachments, ...matchedRoot].forEach((att: any) => {
+        if (!att) return;
+        const key = att.id || att.signedUrl || att.attachmentUrl || JSON.stringify(att);
+        if (!uniqueAttMap.has(key)) {
+          uniqueAttMap.set(key, att);
+          usedAttachmentKeys.add(key);
+        }
+      });
+
+      const cnDocs = Array.from(uniqueAttMap.values());
+      // Only include rows where POD documents exist; other non-POD types are not shown
+      if (cnDocs.length > 0) {
+        cnDocs.forEach((att: any) => {
+          flatList.push(this.createFlatRow(flatList.length + 1, cnNumber, cnId, att, true));
+        });
+      }
+    });
+
+    const remainingRoot = rootAttachments.filter((att: any) => {
+      if (!att) return false;
+      const key = att.id || att.signedUrl || att.attachmentUrl || JSON.stringify(att);
+      return !usedAttachmentKeys.has(key);
+    });
+
+    remainingRoot.forEach((att: any) => {
+      const key = att.id || att.signedUrl || att.attachmentUrl || JSON.stringify(att);
+      if (!usedAttachmentKeys.has(key)) {
+        usedAttachmentKeys.add(key);
+        let matchedGc = rawGcs.find((gc: any) => {
+          const attGcId = att.goodsConsignmentId || att.gcId;
+          return attGcId && (
+            String(attGcId).toLowerCase() === String(gc.id).toLowerCase() ||
+            String(attGcId).toLowerCase() === String(gc.gcNumber || gc.cnNumber).toLowerCase()
+          );
+        });
+        const fallbackCn = matchedGc
+          ? (matchedGc.gcNumber || matchedGc.cnNumber || matchedGc.number || matchedGc.id)
+          : (att.gcNumber || att.goodsConsignmentId || this.selectedBookingNumber || '—');
+        flatList.push(this.createFlatRow(flatList.length + 1, fallbackCn, att.goodsConsignmentId || '', att, true));
+      }
+    });
+
+    return flatList;
+  }
+
+  private createFlatRow(seq: number, cnNumber: string, cnId: string, att: any, hasDoc: boolean): any {
+    return {
+      seq: seq,
+      id: att.id || `${cnId}-${seq}`,
+      cnId: cnId,
+      cnNumber: cnNumber,
+      documentNumber: att.documentNumber || att.docNumber || att.number || '—',
+      documentType: att.documentType || att.docType || 'POD',
+      description: att.description || att.remark || att.remarks || '—',
+      attachmentUrl: att.attachmentUrl || '',
+      signedUrl: att.signedUrl || att.url || att.attachmentUrl || '',
+      createdBy: att.createdBy || '—',
+      createdByRole: att.createdByRole || '',
+      createdAt: att.createdAt ? (this.datePipe.transform(att.createdAt, 'dd-MMM-yyyy') || att.createdAt) : '—',
+      hasDoc: hasDoc,
+      raw: att
+    };
+  }
+
   private initDialogColumns(): void {
     this.cnColumns = [
       { key: 'gcNumber', header: this.t('label.cnNumber', 'CN Number'), sortable: true, filterable: false, minWidth: '150px' },
@@ -674,6 +895,16 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
       { key: 'driverName', header: this.t('label.driverName', 'Driver Name'), sortable: true, filterable: false, minWidth: '130px' },
       { key: 'status', header: this.t('label.status', 'Status'), sortable: true, filterable: false, minWidth: '120px', align: 'center' },
       { key: 'startDate', header: this.t('label.startDate', 'Start Date'), sortable: true, filterable: false, minWidth: '130px' }
+    ];
+
+    this.podColumns = [
+      { key: 'seq', header: '#', sortable: false, filterable: false, minWidth: '50px', width: '50px', align: 'center' },
+      { key: 'cnNumber', header: this.t('label.cnNo', 'CN No.'), sortable: true, filterable: true, minWidth: '130px' },
+      { key: 'documentNumber', header: this.t('label.docNumber', 'Document No.'), sortable: true, filterable: true, minWidth: '140px' },
+      { key: 'documentType', header: this.t('label.documentType', 'Transaction Document'), sortable: true, filterable: true, minWidth: '160px' },
+      { key: 'description', header: this.t('label.description', 'Description'), sortable: true, filterable: true, minWidth: '160px' },
+      { key: 'createdBy', header: this.t('label.createdBy', 'Created By'), sortable: true, filterable: true, minWidth: '140px' },
+      { key: 'createdAt', header: this.t('label.createdAt', 'Created At'), sortable: true, filterable: true, minWidth: '120px' }
     ];
   }
 
@@ -744,7 +975,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     const list = rawGcs.map((gc: any) => ({
       id: gc.id,
       gcNumber: gc.gcNumber || gc.cnNumber || gc.number || gc.id || '—',
-      gcDate: gc.gcDate ? (this.datePipe.transform(gc.gcDate, 'mediumDate') || gc.gcDate) : (gc.createdAt ? (this.datePipe.transform(gc.createdAt, 'mediumDate') || gc.createdAt) : '—'),
+      gcDate: gc.gcDate ? (this.datePipe.transform(gc.gcDate, 'dd-MMM-yyyy') || gc.gcDate) : (gc.createdAt ? (this.datePipe.transform(gc.createdAt, 'dd-MMM-yyyy') || gc.createdAt) : '—'),
       totalPackages: gc.totalPackages != null ? String(gc.totalPackages) : '—',
       totalWeight: gc.totalWeight != null ? `${gc.totalWeight} ${gc.raw?.loadWeightUom || gc.loadWeightUom || 'KG'}` : '—',
       status: gc.gcStatus?.codeValue || gc.status?.codeValue || gc.status || '—',

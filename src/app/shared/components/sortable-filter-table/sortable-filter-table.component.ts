@@ -342,9 +342,10 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
 
     this._columnKeyToIndexMap.set(keyToIndexMap);
     this._displayValueMatrix.set(precomputedMatrix);
-    this._data.set(sourceData);
+    this._data.set([...sourceData]);
     this._columns.set(columnDefinitions);
     this.seedFrozenLeftOffsets(columnDefinitions);
+    this.cdr.markForCheck();
 
     // Re-apply scroll height & frozen column offsets after Angular renders the new rows
     this.ngZone.runOutsideAngular(() =>
@@ -391,8 +392,20 @@ export class SortableFilterTableComponent implements OnChanges, OnInit, AfterVie
   }
 
   ngDoCheck(): void {
-    if (Array.isArray(this.data) && this.data.length !== this._data().length) {
-      this.recomputeData();
+    if (Array.isArray(this.data)) {
+      const prevData = this._data();
+      let hasChanged = this.data.length !== prevData.length;
+      if (!hasChanged) {
+        for (let i = 0; i < this.data.length; i++) {
+          if (this.data[i] !== prevData[i]) {
+            hasChanged = true;
+            break;
+          }
+        }
+      }
+      if (hasChanged) {
+        this.recomputeData();
+      }
     }
   }
 

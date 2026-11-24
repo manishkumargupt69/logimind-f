@@ -72,7 +72,7 @@ export class VehicleFormComponent implements OnInit {
   tableSelectedOptions: Partial<Record<TableName, Record<string, Record<string, any>>>> = {};
   uploadedFiles: any[] = [];
   displayDocumentArray: any[] = [];
-  readonly fileUploadConfig: FileUploadConfig = { maxFileSize: 10, allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png'], multipleFiles: true, showPreview: true, showDownload: true, showDelete: true, viewMode: 'both', groupByDocumentType: true };
+  readonly fileUploadConfig: FileUploadConfig = { maxFileSize: 10, allowedFileTypes: ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png'], multipleFiles: true, showPreview: true, showDownload: true, showDelete: true, viewMode: 'both', groupByDocumentType: true, showDateFields: true, showIssueExpiryDate: true };
   readonly steps: StepItem[] = [
     { label: 'Basic Information' }, { label: 'Manufacturer & Dealer' }, { label: 'Tyres' },
     { label: 'Ownership Histories' }, { label: 'GPS Devices' }, { label: 'Insurance' }, { label: 'Preferred Customers' }, { label: 'Documents' }
@@ -283,9 +283,21 @@ export class VehicleFormComponent implements OnInit {
     if (this.form.invalid) { this.utility.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields.')); return; }
     const formData = new FormData();
     formData.append('data', JSON.stringify(this.cleanPayload(this.form.getRawValue())));
-    this.uploadedFiles.forEach(file => { if (file?.originalFile instanceof File) { formData.append('files', file.originalFile, `${file.id}_${file.originalFile.name}`); formData.append('filesMeta', JSON.stringify({ ...file, uniqueId: file.id })); } });
+    this.uploadedFiles.forEach(file => {
+      if (file?.originalFile instanceof File) {
+        formData.append('files', file.originalFile, `${file.id}_${file.originalFile.name}`);
+        const issueDate = this.toIsoDate(file.issueDate);
+        const expiryDate = this.toIsoDate(file.expiryDate);
+        formData.append('filesMeta', JSON.stringify({ ...file, issueDate, expiryDate, uniqueId: file.id }));
+      }
+    });
     const request = this.vehicleId ? this.fleetService.updateVehicle(this.vehicleId, formData) : this.fleetService.addVehicle(formData);
     request.subscribe({ next: (res: any) => { this.router.navigateByUrl(this.returnUrl); this.utility.showSuccess(res?.message); }, error: (err: any) => this.utility.showError(err?.error?.message) });
+  }
+  private toIsoDate(value: any): string | null {
+    if (!value) return null;
+    const d = value instanceof Date ? value : new Date(value);
+    return isNaN(d.getTime()) ? null : d.toISOString();
   }
   cancel(): void { this.router.navigateByUrl(this.returnUrl); }
   onFilesChange(files: any[]): void { this.uploadedFiles = files.filter(file => file?.originalFile); }

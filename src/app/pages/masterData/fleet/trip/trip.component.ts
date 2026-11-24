@@ -65,6 +65,9 @@ import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/com
 })
 export class TripComponent implements OnInit, OnDestroy {
   @ViewChild('masterList') masterList?: MasterListComponent;
+  @ViewChild('vendorTable') vendorTable?: SortableFilterTableComponent;
+  @ViewChild('handlerVendorTable') handlerVendorTable?: SortableFilterTableComponent;
+  @ViewChild('equipmentVendorTable') equipmentVendorTable?: SortableFilterTableComponent;
   // ─── Injected Services ────────────────────────────────────────────────────────
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -2465,8 +2468,11 @@ export class TripComponent implements OnInit, OnDestroy {
 
   // ─── Vendor Form Array Removals ───────────────────────────────────────────────
 
-  removeVendor(indexOrRow: number | any): void {
-    const index = typeof indexOrRow === 'number' ? indexOrRow : this.vendors.controls.indexOf(indexOrRow);
+  removeVendor(indexOrRow: number | any, origIdx?: number): void {
+    let index = typeof indexOrRow === 'number' ? indexOrRow : this.vendors.controls.indexOf(indexOrRow);
+    if (index < 0 && typeof origIdx === 'number') {
+      index = origIdx;
+    }
     if (index < 0 || index >= this.vendors.length) return;
     const vendor = this.vendors.at(index);
     if (vendor?.get('hasResponses')?.value) {
@@ -2476,11 +2482,15 @@ export class TripComponent implements OnInit, OnDestroy {
       return;
     }
     this.vendors.removeAt(index);
+    this.vendorTable?.refresh();
     this.cdr.detectChanges();
   }
 
-  removeHandlerVendor(indexOrRow: number | any): void {
-    const index = typeof indexOrRow === 'number' ? indexOrRow : this.handlerVendors.controls.indexOf(indexOrRow);
+  removeHandlerVendor(indexOrRow: number | any, origIdx?: number): void {
+    let index = typeof indexOrRow === 'number' ? indexOrRow : this.handlerVendors.controls.indexOf(indexOrRow);
+    if (index < 0 && typeof origIdx === 'number') {
+      index = origIdx;
+    }
     if (index < 0 || index >= this.handlerVendors.length) return;
     const vendor = this.handlerVendors.at(index);
     if (vendor?.get('hasResponses')?.value) {
@@ -2490,11 +2500,15 @@ export class TripComponent implements OnInit, OnDestroy {
       return;
     }
     this.handlerVendors.removeAt(index);
+    this.handlerVendorTable?.refresh();
     this.cdr.detectChanges();
   }
 
-  removeEquipmentVendor(indexOrRow: number | any): void {
-    const index = typeof indexOrRow === 'number' ? indexOrRow : this.equipmentVendors.controls.indexOf(indexOrRow);
+  removeEquipmentVendor(indexOrRow: number | any, origIdx?: number): void {
+    let index = typeof indexOrRow === 'number' ? indexOrRow : this.equipmentVendors.controls.indexOf(indexOrRow);
+    if (index < 0 && typeof origIdx === 'number') {
+      index = origIdx;
+    }
     if (index < 0 || index >= this.equipmentVendors.length) return;
     const vendor = this.equipmentVendors.at(index);
     if (vendor?.get('hasResponses')?.value) {
@@ -2504,6 +2518,7 @@ export class TripComponent implements OnInit, OnDestroy {
       return;
     }
     this.equipmentVendors.removeAt(index);
+    this.equipmentVendorTable?.refresh();
     this.cdr.detectChanges();
   }
 

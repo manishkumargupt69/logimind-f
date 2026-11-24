@@ -762,7 +762,7 @@
 .files-list-view {
   .p-datatable {
     .p-datatable-thead > tr > th {
-      padding: 0 0.5rem;
+      padding: 0.5rem;
       font-size: 0.875rem;
     }
     
@@ -852,4 +852,27 @@
   border-color: #ef4444 !important;
   color: white !important;
   transform: none;
+}
+
+.view-mode-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.view-toggle-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  button {
+    width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
 }

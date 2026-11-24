@@ -426,7 +426,7 @@
                         <p class="text-sm">{{ t('info.addVendorsToBranchConfig', 'Add vendors to your branch configuration') }}</p>
                       </div>
                       <div *ngIf="vendors.length > 0">
-                        <app-sortable-filter-table
+                        <app-sortable-filter-table #vendorTable
                           [data]="vendors.controls"
                           [columns]="vendorColumns"
                           [actionTemplate]="vendorActionTemplate"
@@ -441,7 +441,7 @@
 
                       <ng-template #vendorActionTemplate let-row let-origIdx="origIdx">
                         <div class="flex items-center justify-center">
-                          <button *ngIf="!row.get('hasResponses')?.value && !readOnly" (click)="removeVendor(row)"
+                          <button *ngIf="!row.get('hasResponses')?.value && !readOnly" (click)="removeVendor(row, origIdx)"
                             type="button"
                             class="text-red-600 hover:text-red-800 transition-colors p-2 rounded hover:bg-red-50"
                             [pTooltip]="t('tooltips.delete', 'Delete')" tooltipPosition="top">
@@ -873,7 +873,7 @@
                       <p class="text-sm">{{ t('info.addVendorsToBranchConfig', 'Add vendors to your branch configuration') }}</p>
                     </div>
                     <div *ngIf="handlerVendors.length > 0">
-                      <app-sortable-filter-table
+                      <app-sortable-filter-table #handlerVendorTable
                         [data]="handlerVendors.controls"
                         [columns]="vendorColumns"
                         [actionTemplate]="handlerVendorActionTemplate"
@@ -889,7 +889,7 @@
                     <ng-template #handlerVendorActionTemplate let-row let-origIdx="origIdx">
                       <div class="flex items-center justify-center">
                         <button *ngIf="!row.get('hasResponses')?.value && !readOnly"
-                          (click)="removeHandlerVendor(row)" type="button"
+                          (click)="removeHandlerVendor(row, origIdx)" type="button"
                           class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50"
                           [pTooltip]="t('tooltips.delete', 'Delete')" tooltipPosition="top">
                           <i class="pi pi-trash text-sm"></i>
@@ -1210,7 +1210,7 @@
                       <p class="text-sm">{{ t('info.addVendorsToBranchConfig', 'Add vendors to your branch configuration') }}</p>
                     </div>
                     <div *ngIf="equipmentVendors.length > 0">
-                      <app-sortable-filter-table
+                      <app-sortable-filter-table #equipmentVendorTable
                         [data]="equipmentVendors.controls"
                         [columns]="vendorColumns"
                         [actionTemplate]="equipmentVendorActionTemplate"
@@ -1226,7 +1226,7 @@
                     <ng-template #equipmentVendorActionTemplate let-row let-origIdx="origIdx">
                       <div class="flex items-center justify-center">
                         <button *ngIf="!row.get('hasResponses')?.value && !readOnly"
-                          (click)="removeEquipmentVendor(row)" type="button"
+                          (click)="removeEquipmentVendor(row, origIdx)" type="button"
                           class="text-red-600 hover:text-red-800 p-2 rounded hover:bg-red-50"
                           [pTooltip]="t('tooltips.delete', 'Delete')" tooltipPosition="top">
                           <i class="pi pi-trash text-sm"></i>
