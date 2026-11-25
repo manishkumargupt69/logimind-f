@@ -4,6 +4,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { CategoryDef } from '../models/reports.models';
 import { piIcon } from '../models/reports.icons';
+import { translateCategoryLabel } from '../models/reports.util';
 
 @Component({
   selector: 'rpt-category-nav',
@@ -65,7 +66,7 @@ import { piIcon } from '../models/reports.icons';
                 <i [class]="icon(c.icon)" class="text-xs"></i>
               </div>
               <span class="rpt-cat-label flex-1 text-xs font-medium truncate" [class.text-primary-700]="c.id === selectedId()" [class.font-semibold]="c.id === selectedId()">
-                {{ c.label }}
+                {{ categoryLabel(c) }}
               </span>
               <span
                 class="rpt-cat-badge text-[10px] min-w-[1.25rem] px-1.5 py-0.5 rounded-full text-center shrink-0 font-semibold"
@@ -86,7 +87,7 @@ import { piIcon } from '../models/reports.icons';
               [class.text-slate-600]="c.id !== selectedId()"
               [class.hover:bg-slate-100]="c.id !== selectedId()"
               (click)="select.emit(c.id)"
-              [pTooltip]="c.label"
+              [pTooltip]="categoryLabel(c)"
               tooltipPosition="right">
               <i [class]="icon(c.icon)" class="text-sm"></i>
             </button>
@@ -131,5 +132,10 @@ export class ReportCategoryNavComponent {
 
   t(key: string, fallback: string): string {
     return this.i18n.translate(key, fallback);
+  }
+
+  categoryLabel(c: CategoryDef): string {
+    this.i18n.language();
+    return translateCategoryLabel(this.i18n, c);
   }
 }

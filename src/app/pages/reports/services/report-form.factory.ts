@@ -31,7 +31,7 @@ function compare(otherKey: string, otherLabel: string, op: 'gte' | 'lte'): Valid
 
 export function buildReportForm(r: ReportDef): ReportForm {
   const filters = flattenFilters(r);
-  const labels = Object.fromEntries(filters.map(f => [f.key, f.label]));
+  const labels = Object.fromEntries(filters.map(f => [f.key, f.label ?? f.key]));
   const controls: Record<string, FormControl<any>> = {};
 
   for (const f of filters) {
@@ -43,8 +43,12 @@ export function buildReportForm(r: ReportDef): ReportForm {
     if (val?.min != null) v.push(Validators.min(val.min));
     if (val?.max != null) v.push(Validators.max(val.max));
     if (val?.pattern) v.push(Validators.pattern(val.pattern));
-    if (val?.greaterThanOrEqual) v.push(compare(val.greaterThanOrEqual, labels[val.greaterThanOrEqual], 'gte'));
-    if (val?.lessThanOrEqual) v.push(compare(val.lessThanOrEqual, labels[val.lessThanOrEqual], 'lte'));
+    if (val?.greaterThanOrEqual) {
+      v.push(compare(val.greaterThanOrEqual, labels[val.greaterThanOrEqual] ?? val.greaterThanOrEqual, 'gte'));
+    }
+    if (val?.lessThanOrEqual) {
+      v.push(compare(val.lessThanOrEqual, labels[val.lessThanOrEqual] ?? val.lessThanOrEqual, 'lte'));
+    }
     controls[f.key] = new FormControl({ value: defaultValueOf(f), disabled: !!f.disabled }, v);
   }
   const form = new FormGroup(controls);
@@ -58,12 +62,13 @@ export function buildReportForm(r: ReportDef): ReportForm {
   return form;
 }
 
-export function errorMessage(f: FilterDef, e: ValidationErrors | null): string {
+export function errorMessage(f: FilterDef, e: ValidationErrors | null, label?: string): string {
   if (!e) return '';
-  if (e['required']) return `${f.label} is required`;
-  if (e['greaterThanOrEqual']) return `${f.label} must be on or after ${e['greaterThanOrEqual']}`;
-  if (e['lessThanOrEqual']) return `${f.label} must be on or before ${e['lessThanOrEqual']}`;
-  if (e['min']) return `${f.label} must be at least ${e['min'].min}`;
-  if (e['max']) return `${f.label} must be at most ${e['max'].max}`;
-  return `${f.label} is invalid`;
+  const lbl = label || f.label || f.key;
+  if (e['required']) return `${lbl} is required`;
+  if (e['greaterThanOrEqual']) return `${lbl} must be on or after ${e['greaterThanOrEqual']}`;
+  if (e['lessThanOrEqual']) return `${lbl} must be on or before ${e['lessThanOrEqual']}`;
+  if (e['min']) return `${lbl} must be at least ${e['min'].min}`;
+  if (e['max']) return `${lbl} must be at most ${e['max'].max}`;
+  return `${lbl} is invalid`;
 }

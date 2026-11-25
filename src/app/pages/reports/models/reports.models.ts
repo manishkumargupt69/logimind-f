@@ -32,9 +32,11 @@ export interface FilterValidation {
 
 export interface FilterDef {
   key: string;
-  label: string;
-  type: FilterType;
+  label?: string;
+  labelKey?: string;
+  type?: FilterType;
   placeholder?: string;
+  placeholderKey?: string;
   required?: boolean;
   defaultValue?: unknown;
   order?: number;
@@ -53,11 +55,13 @@ export interface FilterDef {
   labelField?: string;
   dependsOn?: string;
   colSpan?: number | 'full';
+  ref?: string;
 }
 
 export interface FilterGroupDef {
   id: string;
   label: string;
+  labelKey?: string;
   order?: number;
   columns?: number;
   collapsible?: boolean;
@@ -97,7 +101,9 @@ export interface ReportResultDef {
 export interface ReportDef {
   id: string;
   name: string;
+  nameKey?: string;
   description?: string;
+  descriptionKey?: string;
   icon?: string;
   enabled?: boolean;
   order?: number;
@@ -114,6 +120,7 @@ export interface ReportDef {
 export interface CategoryDef {
   id: string;
   label: string;
+  labelKey?: string;
   icon?: string;
   order?: number;
   enabled?: boolean;
@@ -131,6 +138,7 @@ export interface PageDef {
 export interface ReportsConfig {
   version: string;
   module: 'reports';
+  filtersConfigUrl?: string;
   page: PageDef;
   categories: CategoryDef[];
 }

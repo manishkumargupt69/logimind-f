@@ -33,82 +33,21 @@
               "filters": [
                 {
                   "key": "customerId",
-                  "label": "Customer",
-                  "type": "lazy-dropdown",
-                  "placeholder": "Select Customer",
-                  "required": false,
-                  "multiple": false,
-                  "searchable": true,
-                  "clearable": true,
-                  "order": 1,
-                  "endpoint": "customer/search-customer",
-                  "optionLabel": "nameCode",
-                  "optionValue": "id",
-                  "labelField": "nameCode",
-                  "payload": {
-                    "page": 1,
-                    "limit": 50,
-                    "sortBy": "nameCode",
-                    "sortOrder": "asc",
-                    "select": {
-                      "id": true,
-                      "name": true,
-                      "nameCode": true,
-                      "customerCode": true
-                    }
-                  },
-                  "apiParameter": "customerId"
+                  "order": 1
                 },
                 {
                   "key": "billingPartyId",
-                  "label": "Billing Party",
-                  "type": "lazy-dropdown",
-                  "placeholder": "Select Billing Party",
-                  "required": false,
-                  "multiple": false,
-                  "searchable": true,
-                  "clearable": true,
-                  "order": 2,
-                  "endpoint": "billingParty/search-billingParty",
-                  "optionLabel": "nameCode",
-                  "optionValue": "id",
-                  "labelField": "nameCode",
-                  "dependsOn": "customerId",
-                  "payload": {
-                    "page": 1,
-                    "limit": 100,
-                    "sortBy": "nameCode",
-                    "sortOrder": "asc",
-                    "select": {
-                      "id": true,
-                      "name": true,
-                      "nameCode": true
-                    }
-                  },
-                  "apiParameter": "billingPartyId"
+                  "order": 2
                 },
                 {
                   "key": "dateFrom",
-                  "label": "Date From",
-                  "type": "date",
-                  "placeholder": "Select start date",
-                  "required": false,
                   "order": 3,
-                  "defaultValue": null,
-                  "apiParameter": "dateFrom"
+                  "required": true
                 },
                 {
                   "key": "dateTo",
-                  "label": "Date To",
-                  "type": "date",
-                  "placeholder": "Select end date",
-                  "required": false,
                   "order": 4,
-                  "defaultValue": null,
-                  "validation": {
-                    "greaterThanOrEqual": "dateFrom"
-                  },
-                  "apiParameter": "dateTo"
+                  "required": true
                 }
               ]
             }
