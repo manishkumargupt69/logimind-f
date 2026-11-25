@@ -12,6 +12,7 @@
     {
       "id": "booking",
       "label": "Booking Reports",
+      "labelKey": "label.bookingReports",
       "icon": "calendar-check",
       "order": 1,
       "enabled": true,
@@ -19,7 +20,7 @@
         {
           "id": "booking-register",
           "name": "Booking Register",
-          "description": "Generate booking register report",
+          "nameKey": "label.bookingRegister",
           "icon": "file-text",
           "enabled": true,
           "order": 1,
@@ -27,6 +28,7 @@
             {
               "id": "general",
               "label": "General Filters",
+              "labelKey": "label.generalFilters",
               "order": 1,
               "columns": 2,
               "collapsible": false,
@@ -229,6 +231,7 @@
     {
       "id": "cn",
       "label": "CN Reports",
+      "labelKey": "label.cnReports",
       "icon": "package",
       "order": 2,
       "enabled": true,
@@ -237,6 +240,7 @@
     {
       "id": "trip",
       "label": "Trip Reports",
+      "labelKey": "label.tripReports",
       "icon": "route",
       "order": 3,
       "enabled": true,
@@ -245,6 +249,7 @@
     {
       "id": "vehicle",
       "label": "Vehicle Reports",
+      "labelKey": "label.vehicleReports",
       "icon": "truck",
       "order": 4,
       "enabled": true,
@@ -253,6 +258,7 @@
     {
       "id": "driver",
       "label": "Driver Reports",
+      "labelKey": "label.driverReports",
       "icon": "users",
       "order": 5,
       "enabled": true,
@@ -261,6 +267,7 @@
     {
       "id": "warehouse",
       "label": "Warehouse Reports",
+      "labelKey": "label.warehouseReports",
       "icon": "warehouse",
       "order": 6,
       "enabled": true,
@@ -269,6 +276,7 @@
     {
       "id": "tracking",
       "label": "Tracking Reports",
+      "labelKey": "label.trackingReports",
       "icon": "map-pin",
       "order": 7,
       "enabled": true,
@@ -277,6 +285,7 @@
     {
       "id": "accounting",
       "label": "Accounting Reports",
+      "labelKey": "label.accountingReports",
       "icon": "calculator",
       "order": 8,
       "enabled": true,

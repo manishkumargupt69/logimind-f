@@ -3,7 +3,7 @@ import { Subscription, finalize } from 'rxjs';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { CategoryDef, PageDef, ReportDef, ReportsConfig } from '../models/reports.models';
-import { flattenFilters, isVisible, translateFilterLabel } from '../models/reports.util';
+import { flattenFilters, isVisible, translateFilterLabel, translateReportName } from '../models/reports.util';
 import { FileDownloadService } from './file-download.service';
 import { ReportExecutionService } from './report-execution.service';
 import { ReportsConfigService } from './reports-config.service';
@@ -36,9 +36,15 @@ export class ReportsStore {
   readonly categories = computed<CategoryDef[]>(() => this.config()?.categories ?? []);
   readonly category = computed(() => this.categories().find(c => c.id === this.categoryId()) ?? null);
   readonly reports = computed<ReportDef[]>(() => {
+    this.i18n.language();
     const q = this.search().trim().toLowerCase();
     const list = this.category()?.reports ?? [];
-    return q ? list.filter(r => `${r.name} ${r.description ?? ''}`.toLowerCase().includes(q)) : list;
+    return q
+      ? list.filter(r => {
+          const translated = translateReportName(this.i18n, r).toLowerCase();
+          return r.name.toLowerCase().includes(q) || translated.includes(q) || r.id.toLowerCase().includes(q);
+        })
+      : list;
   });
   readonly report = computed(() => this.category()?.reports.find(r => r.id === this.reportId()) ?? null);
   readonly issues = computed(() => this.report()?.configIssues ?? []);
