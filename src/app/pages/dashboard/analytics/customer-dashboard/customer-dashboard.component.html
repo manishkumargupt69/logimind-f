@@ -1,0 +1,279 @@
+<div class="customer-dashboard-container">
+    <!-- Summary Cards Container (Row 1) -->
+    <section class="summary-cards-grid" aria-label="Shipment Summary Statistics">
+        <article *ngFor="let card of summaryCards" class="summary-card" [ngClass]="'theme-' + card.color">
+            <div class="card-inner">
+                <div class="card-top-section">
+                    <div class="card-metric-info">
+                        <span class="card-count">{{ card.count | number }}</span>
+                        <h2 class="card-label">{{ getLabel(card) }}</h2>
+                    </div>
+                    <div class="card-icon-wrapper" [attr.aria-hidden]="true">
+                        <i [class]="card.icon"></i>
+                    </div>
+                </div>
+                <div class="card-bottom-section">
+                    <p class="card-description">{{ getDescription(card) }}</p>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <!-- Shipment Analytics Container (Row 2) -->
+    <section class="analytics-row" aria-label="Shipment Analytics">
+        <!-- Panel 1: Shipment Performance (Bar Chart) -->
+        <article class="analytics-panel performance-panel">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <h2 class="panel-title">
+                        <i class="pi pi-chart-bar panel-title-icon text-blue-600"></i>
+                        {{ t('label.shipmentPerformance', 'Shipment Performance') }}
+                    </h2>
+                    <p class="panel-subtitle">
+                        {{ t('label.monthlyBookingsVsDeliveries', 'Monthly bookings vs deliveries') }}
+                    </p>
+                </div>
+            </div>
+            <div class="panel-body chart-panel-body">
+                <div class="bar-chart-container">
+                    <p-chart type="bar" [data]="performanceChartData" [options]="performanceChartOptions"
+                        [style]="{ width: '100%', height: '180px' }">
+                    </p-chart>
+                </div>
+            </div>
+        </article>
+
+        <!-- Panel 2: Shipment Distribution (Compact Doughnut Chart) -->
+        <article class="analytics-panel distribution-panel">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <h2 class="panel-title">
+                        <i class="pi pi-chart-pie panel-title-icon text-purple-600"></i>
+                        {{ t('label.shipmentDistribution', 'Shipment Distribution') }}
+                    </h2>
+                    <p class="panel-subtitle">
+                        {{ t('label.shipmentStatusBreakdown', 'Status breakdown and distribution') }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="panel-body distribution-panel-body">
+                <div class="doughnut-section">
+                    <div class="donut-chart-wrapper">
+                        <p-chart type="doughnut" [data]="distributionChartData" [options]="distributionChartOptions"
+                            width="140px" height="140px">
+                        </p-chart>
+                        <div class="donut-center-metric">
+                            <span class="donut-total">{{ distributionTotal }}</span>
+                            <span class="donut-sub">{{ t('label.shipments', 'Shipments') }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- Panel 3: Shipment Overview (Logistics Volume & Metrics) -->
+        <article class="analytics-panel overview-panel">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <h2 class="panel-title">
+                        <i class="pi pi-sliders-h panel-title-icon text-teal-600"></i>
+                        {{ t('label.shipmentOverview', 'Shipment Overview') }}
+                    </h2>
+                    <p class="panel-subtitle">
+                        {{ t('label.logisticsPerformanceOverview', 'Volume & logistics performance overview') }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="panel-body overview-panel-body">
+                <div class="overview-cards-container">
+                    <div *ngFor="let metric of overviewMetrics" class="overview-metric-card"
+                        [ngClass]="'theme-' + metric.theme">
+                        <div class="metric-icon-box">
+                            <i [class]="metric.icon"></i>
+                        </div>
+                        <div class="metric-body">
+                            <span class="metric-title">{{ metric.label }}</span>
+                            <span class="metric-subtext">{{ metric.description }}</span>
+                        </div>
+                        <div class="metric-stat">
+                            <span class="stat-number">{{ metric.value | number }}</span>
+                            <span *ngIf="metric.unit" class="stat-unit">{{ metric.unit }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <!-- Operational Details Container (Row 3) -->
+    <section class="operations-row" aria-label="Operational Details">
+        <!-- Panel 1: Upcoming Shipments -->
+        <article class="analytics-panel upcoming-panel">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <h2 class="panel-title">
+                        <i class="pi pi-calendar-plus panel-title-icon text-blue-600"></i>
+                        {{ t('label.upcomingShipments', 'Upcoming Shipments') }}
+                    </h2>
+                    <p class="panel-subtitle">
+                        {{ t('label.upcomingShipmentsSub', 'Scheduled bookings awaiting pickup') }}
+                    </p>
+                </div>
+                <button type="button" class="header-link-btn" (click)="goToBookings()">
+                    {{ t('label.viewAll', 'View All') }}
+                    <i class="pi pi-arrow-right"></i>
+                </button>
+            </div>
+
+            <div class="panel-body">
+                <div *ngIf="upcomingShipments.length > 0; else emptyUpcoming" class="operational-items-list">
+                    <div *ngFor="let shipment of upcomingShipments" class="operational-card">
+                        <div class="card-top-row">
+                            <div class="identifiers-group">
+                                <span class="badge-primary">{{ shipment.bookingNo }}</span>
+                                <span class="badge-secondary">{{ shipment.cnNumber }}</span>
+                            </div>
+                            <span class="status-pill status-confirmed">{{ shipment.status }}</span>
+                        </div>
+
+                        <div class="route-row">
+                            <span class="route-city">{{ shipment.origin }}</span>
+                            <i class="pi pi-arrow-right route-arrow"></i>
+                            <span class="route-city">{{ shipment.destination }}</span>
+                        </div>
+
+                        <div class="card-bottom-row">
+                            <span class="date-info">
+                                <i class="pi pi-calendar"></i>
+                                {{ shipment.pickupDate | date:'mediumDate' }}
+                            </span>
+                            <button type="button" class="action-text-btn" (click)="goToBookings()">
+                                {{ t('buttons.viewDetails', 'View Details') }}
+                                <i class="pi pi-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <ng-template #emptyUpcoming>
+                    <div class="empty-state-box">
+                        <i class="pi pi-inbox empty-icon"></i>
+                        <p class="empty-text">{{ t('label.noUpcomingShipments', 'No upcoming shipments found') }}</p>
+                    </div>
+                </ng-template>
+            </div>
+        </article>
+
+        <!-- Panel 2: Live Shipment Tracking -->
+        <article class="analytics-panel tracking-panel">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <h2 class="panel-title">
+                        <i class="pi pi-map-marker panel-title-icon text-rose-600"></i>
+                        {{ t('label.liveShipmentTracking', 'Live Shipment Tracking') }}
+                    </h2>
+                    <p class="panel-subtitle">
+                        {{ t('label.liveTrackingSub', 'Real-time updates of active cargo') }}
+                    </p>
+                </div>
+                <button type="button" class="header-link-btn" (click)="goToTracking()">
+                    {{ t('label.viewAll', 'View All') }}
+                    <i class="pi pi-arrow-right"></i>
+                </button>
+            </div>
+
+            <div class="panel-body">
+                <div *ngIf="liveTracking.length > 0; else emptyTracking" class="operational-items-list">
+                    <div *ngFor="let item of liveTracking" class="operational-card tracking-card">
+                        <div class="card-top-row">
+                            <div class="identifiers-group">
+                                <span class="badge-secondary">{{ item.cnNumber }}</span>
+                                <span class="live-pulse-badge">
+                                    <span class="pulse-dot"></span>
+                                    {{ item.status }}
+                                </span>
+                            </div>
+                            <span class="date-info">
+                                <i class="pi pi-clock"></i>
+                                ETA: {{ item.expectedDeliveryDate | date:'mediumDate' }}
+                            </span>
+                        </div>
+
+                        <div class="route-row">
+                            <span class="route-city">{{ item.origin }}</span>
+                            <i class="pi pi-arrow-right route-arrow"></i>
+                            <span class="route-city">{{ item.destination }}</span>
+                        </div>
+
+                        <div class="card-bottom-row">
+                            <div class="location-tag">
+                                <i class="pi pi-compass text-rose-500"></i>
+                                <span class="location-text">{{ item.currentLocation }}</span>
+                            </div>
+                            <button type="button" class="action-pill-btn" (click)="goToTracking(item.cnNumber)">
+                                {{ t('buttons.track', 'Track') }}
+                                <i class="pi pi-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <ng-template #emptyTracking>
+                    <div class="empty-state-box">
+                        <i class="pi pi-compass empty-icon"></i>
+                        <p class="empty-text">{{ t('label.noLiveTracking', 'No shipments currently in transit') }}</p>
+                    </div>
+                </ng-template>
+            </div>
+        </article>
+
+        <!-- Panel 3: Recent Activities -->
+        <article class="analytics-panel activities-panel">
+            <div class="panel-header">
+                <div class="panel-title-group">
+                    <h2 class="panel-title">
+                        <i class="pi pi-history panel-title-icon text-amber-600"></i>
+                        {{ t('label.recentActivities', 'Recent Activities') }}
+                    </h2>
+                    <p class="panel-subtitle">
+                        {{ t('label.recentActivitiesSub', 'Latest timeline events & status logs') }}
+                    </p>
+                </div>
+                <button type="button" class="header-link-btn" (click)="goToActivities()">
+                    {{ t('label.viewAll', 'View All') }}
+                    <i class="pi pi-arrow-right"></i>
+                </button>
+            </div>
+
+            <div class="panel-body">
+                <div *ngIf="recentActivities.length > 0; else emptyActivities" class="activities-timeline">
+                    <div *ngFor="let act of recentActivities" class="timeline-entry">
+                        <div class="timeline-node">
+                            <i [class]="getActivityIcon(act.activity)"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <span class="timeline-title">{{ act.activity }}</span>
+                                <span class="timeline-badge">{{ act.cnNumber }}</span>
+                            </div>
+                            <p class="timeline-desc">{{ act.description }}</p>
+                            <span class="timeline-time">
+                                <i class="pi pi-clock"></i>
+                                {{ act.dateTime | date:'mediumDate' }} • {{ act.dateTime | date:'shortTime' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <ng-template #emptyActivities>
+                    <div class="empty-state-box">
+                        <i class="pi pi-history empty-icon"></i>
+                        <p class="empty-text">{{ t('label.noRecentActivities', 'No recent activities recorded') }}</p>
+                    </div>
+                </ng-template>
+            </div>
+        </article>
+    </section>
+</div>
