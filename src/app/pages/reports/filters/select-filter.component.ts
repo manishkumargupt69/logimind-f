@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MultiSelect } from 'primeng/multiselect';
 import { Select } from 'primeng/select';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { FilterDef, FilterOption } from '../models/reports.models';
+import { translateFilterPlaceholder } from '../models/reports.util';
 import { FilterOptionsService } from '../services/filter-options.service';
 
 @Component({
@@ -14,12 +16,12 @@ import { FilterOptionsService } from '../services/filter-options.service';
     @if (def().multiple) {
       <p-multiselect
         [formControl]="control()" [options]="options()" optionLabel="label" optionValue="value"
-        [placeholder]="def().placeholder ?? ''" [filter]="!!def().searchable" [showClear]="!!def().clearable"
+        [placeholder]="placeholder()" [filter]="!!def().searchable" [showClear]="!!def().clearable"
         [loading]="loading()" display="chip" appendTo="body" styleClass="w-full" [inputId]="def().key" />
     } @else {
       <p-select
         [formControl]="control()" [options]="options()" optionLabel="label" optionValue="value"
-        [placeholder]="def().placeholder ?? ''" [filter]="!!def().searchable" [showClear]="!!def().clearable"
+        [placeholder]="placeholder()" [filter]="!!def().searchable" [showClear]="!!def().clearable"
         [loading]="loading()" appendTo="body" styleClass="w-full" [inputId]="def().key" />
     }
     @if (loadError()) { <small class="rpt-filter__err">Unable to load options</small> }
@@ -31,6 +33,13 @@ export class SelectFilterComponent {
   readonly control = input.required<FormControl>();
 
   private svc = inject(FilterOptionsService);
+  private readonly i18n = inject(TranslationService);
+
+  readonly placeholder = computed(() => {
+    this.i18n.language();
+    return translateFilterPlaceholder(this.i18n, this.def());
+  });
+
   readonly options = signal<FilterOption[]>([]);
   readonly loading = signal(false);
   readonly loadError = signal(false);

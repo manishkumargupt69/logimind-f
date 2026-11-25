@@ -8,6 +8,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { CategoryDef, ReportDef } from '../models/reports.models';
 import { piIcon } from '../models/reports.icons';
+import { translateCategoryLabel, translateReportName } from '../models/reports.util';
 
 @Component({
   selector: 'rpt-report-list',
@@ -22,7 +23,7 @@ import { piIcon } from '../models/reports.icons';
           <div class="flex items-center gap-2 min-w-0">
             <i class="pi pi-file-text text-primary text-sm"></i>
             <span class="text-xs font-bold text-slate-700 tracking-wide uppercase truncate">
-              {{ category()?.label || t('label.reports', 'Reports') }}
+              {{ category() ? categoryLabel(category()!) : t('label.reports', 'Reports') }}
             </span>
             <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700 font-semibold">
               {{ reports().length }}
@@ -94,7 +95,7 @@ import { piIcon } from '../models/reports.icons';
                   class="text-xs font-medium text-slate-800 truncate flex-1 min-w-0"
                   [class.text-primary-700]="r.id === selectedId()"
                   [class.font-semibold]="r.id === selectedId()">
-                  {{ r.name }}
+                  {{ reportName(r) }}
                 </span>
                 <i class="pi pi-chevron-right text-[10px] text-slate-400 shrink-0"></i>
               </div>
@@ -163,5 +164,15 @@ export class ReportListComponent {
 
   t(key: string, fallback: string): string {
     return this.i18n.translate(key, fallback);
+  }
+
+  categoryLabel(c: CategoryDef): string {
+    this.i18n.language();
+    return translateCategoryLabel(this.i18n, c);
+  }
+
+  reportName(r: ReportDef): string {
+    this.i18n.language();
+    return translateReportName(this.i18n, r);
   }
 }

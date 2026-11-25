@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { FilterFieldComponent } from '../filters/filter-field.component';
 import { FilterGroupDef, ReportDef } from '../models/reports.models';
+import { translateGroupLabel } from '../models/reports.util';
 import { ReportForm } from '../services/report-form.factory';
 
 @Component({
@@ -20,7 +22,7 @@ import { ReportForm } from '../services/report-form.factory';
               [attr.aria-expanded]="!isCollapsed(g)"
               (click)="toggle(g)">
               <i class="pi text-xs text-primary" [class.pi-chevron-down]="!isCollapsed(g)" [class.pi-chevron-right]="isCollapsed(g)"></i>
-              <span>{{ g.label }}</span>
+              <span>{{ groupLabel(g) }}</span>
             </button>
           }
           @if (!isCollapsed(g)) {
@@ -78,12 +80,19 @@ import { ReportForm } from '../services/report-form.factory';
   `],
 })
 export class DynamicFilterFormComponent {
+  private readonly i18n = inject(TranslationService);
+
   readonly report = input.required<ReportDef>();
   readonly form = input.required<ReportForm>();
   readonly hidden = input.required<ReadonlySet<string>>();
   readonly isDynamic = input<boolean>(false);
 
   private collapsed = signal<ReadonlySet<string>>(new Set());
+
+  groupLabel(g: FilterGroupDef): string {
+    this.i18n.language();
+    return translateGroupLabel(this.i18n, g);
+  }
 
   readonly groups = computed<FilterGroupDef[]>(() =>
     this.report().filterGroups.filter(g => g.filters.some(f => !this.hidden().has(f.key))));

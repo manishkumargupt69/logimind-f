@@ -12,6 +12,7 @@
     {
       "id": "booking",
       "label": "Booking Reports",
+      "labelKey": "label.bookingReports",
       "icon": "calendar-check",
       "order": 1,
       "enabled": true,
@@ -19,7 +20,7 @@
         {
           "id": "booking-register",
           "name": "Booking Register",
-          "description": "Generate booking register report",
+          "nameKey": "label.bookingRegister",
           "icon": "file-text",
           "enabled": true,
           "order": 1,
@@ -27,88 +28,28 @@
             {
               "id": "general",
               "label": "General Filters",
+              "labelKey": "label.generalFilters",
               "order": 1,
               "columns": 2,
               "collapsible": false,
               "filters": [
                 {
                   "key": "customerId",
-                  "label": "Customer",
-                  "type": "lazy-dropdown",
-                  "placeholder": "Select Customer",
-                  "required": false,
-                  "multiple": false,
-                  "searchable": true,
-                  "clearable": true,
-                  "order": 1,
-                  "endpoint": "customer/search-customer",
-                  "optionLabel": "nameCode",
-                  "optionValue": "id",
-                  "labelField": "nameCode",
-                  "payload": {
-                    "page": 1,
-                    "limit": 50,
-                    "sortBy": "nameCode",
-                    "sortOrder": "asc",
-                    "select": {
-                      "id": true,
-                      "name": true,
-                      "nameCode": true,
-                      "customerCode": true
-                    }
-                  },
-                  "apiParameter": "customerId"
+                  "order": 1
                 },
                 {
                   "key": "billingPartyId",
-                  "label": "Billing Party",
-                  "type": "lazy-dropdown",
-                  "placeholder": "Select Billing Party",
-                  "required": false,
-                  "multiple": false,
-                  "searchable": true,
-                  "clearable": true,
-                  "order": 2,
-                  "endpoint": "billingParty/search-billingParty",
-                  "optionLabel": "nameCode",
-                  "optionValue": "id",
-                  "labelField": "nameCode",
-                  "dependsOn": "customerId",
-                  "payload": {
-                    "page": 1,
-                    "limit": 100,
-                    "sortBy": "nameCode",
-                    "sortOrder": "asc",
-                    "select": {
-                      "id": true,
-                      "name": true,
-                      "nameCode": true
-                    }
-                  },
-                  "apiParameter": "billingPartyId"
+                  "order": 2
                 },
                 {
                   "key": "dateFrom",
-                  "label": "Date From",
-                  "type": "date",
-                  "placeholder": "Select start date",
-                  "required": false,
                   "order": 3,
-                  "defaultValue": null,
-                  "apiParameter": "dateFrom"
+                  "required": false
                 },
                 {
                   "key": "dateTo",
-                  "label": "Date To",
-                  "type": "date",
-                  "placeholder": "Select end date",
-                  "required": false,
                   "order": 4,
-                  "defaultValue": null,
-                  "validation": {
-                    "greaterThanOrEqual": "dateFrom"
-                  },
-                  "apiParameter": "dateTo"
+                  "required": false
                 }
               ]
             }
@@ -290,6 +231,7 @@
     {
       "id": "cn",
       "label": "CN Reports",
+      "labelKey": "label.cnReports",
       "icon": "package",
       "order": 2,
       "enabled": true,
@@ -298,6 +240,7 @@
     {
       "id": "trip",
       "label": "Trip Reports",
+      "labelKey": "label.tripReports",
       "icon": "route",
       "order": 3,
       "enabled": true,
@@ -306,6 +249,7 @@
     {
       "id": "vehicle",
       "label": "Vehicle Reports",
+      "labelKey": "label.vehicleReports",
       "icon": "truck",
       "order": 4,
       "enabled": true,
@@ -314,6 +258,7 @@
     {
       "id": "driver",
       "label": "Driver Reports",
+      "labelKey": "label.driverReports",
       "icon": "users",
       "order": 5,
       "enabled": true,
@@ -322,6 +267,7 @@
     {
       "id": "warehouse",
       "label": "Warehouse Reports",
+      "labelKey": "label.warehouseReports",
       "icon": "warehouse",
       "order": 6,
       "enabled": true,
@@ -330,6 +276,7 @@
     {
       "id": "tracking",
       "label": "Tracking Reports",
+      "labelKey": "label.trackingReports",
       "icon": "map-pin",
       "order": 7,
       "enabled": true,
@@ -338,6 +285,7 @@
     {
       "id": "accounting",
       "label": "Accounting Reports",
+      "labelKey": "label.accountingReports",
       "icon": "calculator",
       "order": 8,
       "enabled": true,

@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { LazyMultiselectDropdownComponent } from '@/shared/lazy-multiselect-dropdown/lazy-multiselect-dropdown.component';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { FilterDef } from '../models/reports.models';
+import { translateFilterPlaceholder } from '../models/reports.util';
 
 @Component({
   selector: 'rpt-lazy-dropdown-filter',
@@ -18,7 +20,7 @@ import { FilterDef } from '../models/reports.models';
         [optionLabel]="optionLabel()"
         [optionValue]="optionValue()"
         [labelField]="labelField()"
-        [placeholder]="def().placeholder || 'Select'"
+        [placeholder]="placeholder()"
         [disabled]="!!def().disabled"
         class="w-full">
       </app-lazy-multiselect-dropdown>
@@ -30,7 +32,7 @@ import { FilterDef } from '../models/reports.models';
         [optionLabel]="optionLabel()"
         [optionValue]="optionValue()"
         [labelField]="labelField()"
-        [placeholder]="def().placeholder || 'Select'"
+        [placeholder]="placeholder()"
         [showClear]="def().clearable !== false"
         [disabled]="!!def().disabled"
         class="w-full">
@@ -60,10 +62,18 @@ import { FilterDef } from '../models/reports.models';
   `],
 })
 export class LazyDropdownFilterComponent {
+  private readonly i18n = inject(TranslationService);
+
   readonly def = input.required<FilterDef>();
   readonly control = input.required<FormControl>();
 
   readonly currentPayload = signal<any>({});
+
+  readonly placeholder = computed(() => {
+    this.i18n.language();
+    const p = translateFilterPlaceholder(this.i18n, this.def());
+    return p || this.i18n.translate('common.select', 'Select');
+  });
 
   readonly isMultiple = computed(() => {
     const d = this.def();

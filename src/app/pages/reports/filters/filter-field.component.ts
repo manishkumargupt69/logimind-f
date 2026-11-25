@@ -1,7 +1,9 @@
 import { NgComponentOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { FilterDef } from '../models/reports.models';
+import { translateFilterLabel } from '../models/reports.util';
 import { FILTER_RENDERERS } from './filter-registry';
 
 @Component({
@@ -16,7 +18,7 @@ import { FILTER_RENDERERS } from './filter-registry';
   template: `
     <div class="form-field rpt-field">
       <label class="rpt-field__label" [attr.for]="def().key">
-        {{ def().label }}@if (isRequired()) {<span class="rpt-field__req" aria-hidden="true"> *</span>}
+        {{ displayLabel() }}@if (isRequired()) {<span class="rpt-field__req" aria-hidden="true"> *</span>}
       </label>
       @if (renderer(); as cmp) {
         <ng-container *ngComponentOutlet="cmp; inputs: { def: def(), control: control() }" />
@@ -75,8 +77,15 @@ import { FILTER_RENDERERS } from './filter-registry';
   `],
 })
 export class FilterFieldComponent {
+  private readonly i18n = inject(TranslationService);
+
   readonly def = input.required<FilterDef>();
   readonly control = input.required<FormControl>();
+
+  readonly displayLabel = computed(() => {
+    this.i18n.language();
+    return translateFilterLabel(this.i18n, this.def());
+  });
 
   readonly isInvalid = computed(() => {
     const c = this.control();
@@ -104,6 +113,7 @@ export class FilterFieldComponent {
     ) {
       return FILTER_RENDERERS['lazy-dropdown'] ?? null;
     }
+    if (!d.type) return null;
     return FILTER_RENDERERS[d.type] ?? null;
   });
 

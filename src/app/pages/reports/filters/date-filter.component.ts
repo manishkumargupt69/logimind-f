@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { DatePicker } from 'primeng/datepicker';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { FilterDef } from '../models/reports.models';
+import { translateFilterPlaceholder } from '../models/reports.util';
 
 @Component({
   selector: 'rpt-date-filter',
@@ -16,7 +18,7 @@ import { FilterDef } from '../models/reports.models';
       [showOnFocus]="false"
       [showButtonBar]="true"
       [showClear]="!!def().clearable"
-      [placeholder]="def().placeholder ?? ''"
+      [placeholder]="placeholder()"
       appendTo="body"
       class="w-full"
       [style]="{ width: '100%' }"
@@ -113,6 +115,13 @@ import { FilterDef } from '../models/reports.models';
   `],
 })
 export class DateFilterComponent {
+  private readonly i18n = inject(TranslationService);
+
   readonly def = input.required<FilterDef>();
   readonly control = input.required<FormControl>();
+
+  readonly placeholder = computed(() => {
+    this.i18n.language();
+    return translateFilterPlaceholder(this.i18n, this.def());
+  });
 }

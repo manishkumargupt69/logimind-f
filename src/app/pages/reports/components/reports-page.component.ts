@@ -58,6 +58,7 @@ import { ReportListComponent } from './report-list.component';
                 [selectedId]="store.categoryId()"
                 [collapsed]="section1Collapsed()"
                 (select)="onSelectCategory($event)"
+                (selectReport)="onSelectReportFromNav($event)"
                 (toggleCollapse)="toggleSection1()" />
             </div>
 
@@ -402,6 +403,16 @@ export class ReportsPageComponent {
     this.store.selectCategory(id);
     if (this.section2Collapsed()) {
       this.section2Collapsed.set(false);
+    }
+  }
+
+  onSelectReportFromNav(event: { categoryId: string; reportId: string }) {
+    this.store.navigateToReport(event.categoryId, event.reportId);
+    if (this.section2Collapsed()) {
+      this.section2Collapsed.set(false);
+    }
+    if (this.section3Collapsed()) {
+      this.section3Collapsed.set(false);
     }
   }
 
