@@ -98,10 +98,10 @@
                 "Excel": true
               },
               "pdf": {
-                "PDF": true
+                "Pdf": true
               },
               "csv": {
-                "CSV": true
+                "Csv": true
               }
             },
             "include": {
