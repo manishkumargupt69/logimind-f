@@ -2,7 +2,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { environment } from 'src/environment/environment';
 
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, AfterViewInit, OnDestroy, ElementRef, Renderer2, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl, FormsModule } from '@angular/forms';
 import { CommonModule, JsonPipe, NgClass, NgIf } from '@angular/common';
@@ -60,8 +60,6 @@ export class RoleMenuMappingComponent {
   private nodeLookup = new Map<string | number, TreeNode>();
   private actionOptionsCache = new Map<string, { label: string; value: string }[]>();
   private parentSelectedCache = new Map<string | number, boolean>();
-  private layoutContentEl: HTMLElement | null = null;
-  private previousLayoutOverflow: string | null = null;
   form!: FormGroup;
   clientId: any = null;
   showRoleDropdown: boolean = false;
@@ -76,8 +74,6 @@ export class RoleMenuMappingComponent {
     private fb: FormBuilder,
     private router: Router,
     private utilityService: UtilityService,
-    private hostElementRef: ElementRef<HTMLElement>,
-    private renderer: Renderer2,
   ) { this.clientId = this.commonFunctionService.getCurrentUserClientId(); }
 
   ngOnInit(): void {
@@ -111,25 +107,6 @@ export class RoleMenuMappingComponent {
         this.getRoleComponentMap(selectedRoleId);
       }
     });
-  }
-
-  ngAfterViewInit(): void {
-    const layoutContent = this.hostElementRef.nativeElement.closest('.layout-content') as HTMLElement | null;
-    if (!layoutContent) return;
-
-    this.layoutContentEl = layoutContent;
-    this.previousLayoutOverflow = layoutContent.style.overflow || null;
-    this.renderer.setStyle(layoutContent, 'overflow', 'hidden');
-  }
-
-  ngOnDestroy(): void {
-    if (!this.layoutContentEl) return;
-
-    if (this.previousLayoutOverflow) {
-      this.renderer.setStyle(this.layoutContentEl, 'overflow', this.previousLayoutOverflow);
-    } else {
-      this.renderer.removeStyle(this.layoutContentEl, 'overflow');
-    }
   }
 
   getRoles(searchTerm: string = '') {
