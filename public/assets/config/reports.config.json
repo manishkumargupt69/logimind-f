@@ -44,12 +44,12 @@
                 {
                   "key": "dateFrom",
                   "order": 3,
-                  "required": true
+                  "required": false
                 },
                 {
                   "key": "dateTo",
                   "order": 4,
-                  "required": true
+                  "required": false
                 }
               ]
             }
