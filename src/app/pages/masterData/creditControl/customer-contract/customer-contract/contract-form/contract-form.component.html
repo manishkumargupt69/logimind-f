@@ -636,6 +636,8 @@
                     [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')"
                     [download]="true"
                     [exportFileName]="'transport-rate-charts'"
+                    [paginator]="true"
+                    [rows]="10"
                 >
                 </app-sortable-filter-table>
             </div>
@@ -856,6 +858,8 @@
                     [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')"
                     [download]="true"
                     [exportFileName]="'non-transport-rate-charts'"
+                    [paginator]="true"
+                    [rows]="10"
                 >
                 </app-sortable-filter-table>
             </div>
@@ -988,6 +992,8 @@
                     [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')"
                     [download]="true"
                     [exportFileName]="'labour-rate-charts'"
+                    [paginator]="true"
+                    [rows]="10"
                 >
                 </app-sortable-filter-table>
             </div>
@@ -1414,6 +1420,8 @@
                         [frozenActionColumn]="true"
                         [download]="true"
                         [exportFileName]="'diesel-escalation'"
+                        [paginator]="true"
+                        [rows]="10"
                     >
                     </app-sortable-filter-table>
                 </div>
@@ -1448,6 +1456,8 @@
                         [frozenActionColumn]="true"
                         [download]="true"
                         [exportFileName]="'exception-time'"
+                        [paginator]="true"
+                        [rows]="10"
                     >
                     </app-sortable-filter-table>
                 </div>
