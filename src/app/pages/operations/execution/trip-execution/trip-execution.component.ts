@@ -2134,8 +2134,52 @@ export class TripExecutionComponent implements OnInit {
 
   private toOptionalDate(value: any): Date | null {
     if (!value) return null;
-    const parsed = new Date(value);
+    const parsed = value instanceof Date ? value : new Date(value);
     return isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  startTripMaxDate: Date = new Date();
+  endTripMinDate: Date | undefined = undefined;
+  endTripMaxDate: Date = new Date();
+
+  onStartTripDateSelect(newDate: Date | null): void {
+    if (!newDate) return;
+    const now = new Date();
+    const rowEndDate = this.toOptionalDate(this.selectedTrip?.endDate);
+    if (newDate.getTime() > now.getTime()) {
+      this.startTripForm.get('startDate')?.setValue(now);
+      this.utilityService.showWarn(
+        this.t('errorMessages.startDateCannotBeInFuture', 'Start date cannot be in the future.')
+      );
+      return;
+    }
+    if (rowEndDate && newDate.getTime() > rowEndDate.getTime()) {
+      this.startTripForm.get('startDate')?.setValue(rowEndDate);
+      this.utilityService.showWarn(
+        this.t('errorMessages.startDateCannotBeAfterEndDate', 'Start date cannot be after end date.')
+      );
+      return;
+    }
+  }
+
+  onEndTripDateSelect(newDate: Date | null): void {
+    if (!newDate) return;
+    const now = new Date();
+    const rowStartDate = this.toOptionalDate(this.selectedTrip?.startDate);
+    if (newDate.getTime() > now.getTime()) {
+      this.endTripForm.get('endDate')?.setValue(now);
+      this.utilityService.showWarn(
+        this.t('errorMessages.endDateCannotBeInFuture', 'End date cannot be in the future.')
+      );
+      return;
+    }
+    if (rowStartDate && newDate.getTime() < rowStartDate.getTime()) {
+      this.endTripForm.get('endDate')?.setValue(rowStartDate);
+      this.utilityService.showWarn(
+        this.t('errorMessages.endDateBeforeStartDate', 'End date cannot be before start date.')
+      );
+      return;
+    }
   }
 
   openStartTripDialog(row: any): void {
@@ -2148,8 +2192,21 @@ export class TripExecutionComponent implements OnInit {
     }
 
     this.selectedTrip = selected;
+    const now = new Date();
+    const rowEndDate = this.toOptionalDate(selected?.endDate);
+    this.startTripMaxDate = (rowEndDate && rowEndDate.getTime() < now.getTime()) ? rowEndDate : now;
+
+    const initialStart = this.toOptionalDate(selected?.startDate) || new Date();
+    let resolvedStart = initialStart;
+    if (resolvedStart.getTime() > now.getTime()) {
+      resolvedStart = now;
+    }
+    if (rowEndDate && resolvedStart.getTime() > rowEndDate.getTime()) {
+      resolvedStart = rowEndDate;
+    }
+
     this.startTripForm.reset({
-      startDate: this.toOptionalDate(selected?.startDate) || new Date(),
+      startDate: resolvedStart,
       remark: ''
     });
     this.showStartTripDialog = true;
@@ -2171,11 +2228,21 @@ export class TripExecutionComponent implements OnInit {
     }
 
     const payloadValue = this.startTripForm.value;
-    let startDateObj = new Date(payloadValue.startDate);
+    const startDateObj = new Date(payloadValue.startDate);
     const now = new Date();
-    if (startDateObj > now) {
-      startDateObj = now;
-      this.startTripForm.get('startDate')?.setValue(now);
+    if (startDateObj.getTime() > now.getTime()) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.startDateCannotBeInFuture', 'Start date cannot be in the future.')
+      );
+      return;
+    }
+
+    const rowEndDate = this.toOptionalDate(this.selectedTrip?.endDate);
+    if (rowEndDate && startDateObj.getTime() > rowEndDate.getTime()) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.startDateCannotBeAfterEndDate', 'Start date cannot be after end date.')
+      );
+      return;
     }
 
     const payload: { startDate: string; remark?: string } = {
@@ -2215,8 +2282,22 @@ export class TripExecutionComponent implements OnInit {
     }
 
     this.selectedTrip = selected;
+    const now = new Date();
+    this.endTripMaxDate = now;
+    const rowStartDate = this.toOptionalDate(selected?.startDate);
+    this.endTripMinDate = rowStartDate || undefined;
+
+    const initialEnd = this.toOptionalDate(selected?.endDate) || new Date();
+    let resolvedEnd = initialEnd;
+    if (resolvedEnd.getTime() > now.getTime()) {
+      resolvedEnd = now;
+    }
+    if (rowStartDate && resolvedEnd.getTime() < rowStartDate.getTime()) {
+      resolvedEnd = rowStartDate.getTime() > now.getTime() ? now : rowStartDate;
+    }
+
     this.endTripForm.reset({
-      endDate: this.toOptionalDate(selected?.endDate) || new Date(),
+      endDate: resolvedEnd,
       remark: ''
     });
     this.showEndTripDialog = true;
@@ -2238,11 +2319,21 @@ export class TripExecutionComponent implements OnInit {
     }
 
     const payloadValue = this.endTripForm.value;
-    let endDateObj = new Date(payloadValue.endDate);
+    const endDateObj = new Date(payloadValue.endDate);
     const now = new Date();
-    if (endDateObj > now) {
-      endDateObj = now;
-      this.endTripForm.get('endDate')?.setValue(now);
+    if (endDateObj.getTime() > now.getTime()) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.endDateCannotBeInFuture', 'End date cannot be in the future.')
+      );
+      return;
+    }
+
+    const rowStartDate = this.toOptionalDate(this.selectedTrip?.startDate);
+    if (rowStartDate && endDateObj.getTime() < rowStartDate.getTime()) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.endDateBeforeStartDate', 'End date cannot be before start date.')
+      );
+      return;
     }
 
     const payload: { endDate: string; remark?: string } = {

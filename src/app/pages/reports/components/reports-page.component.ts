@@ -365,8 +365,8 @@ export class ReportsPageComponent {
     const report = this.store.report();
     if (!report?.outputFormats?.length) {
       return [
-        { id: 'xlsx', label: 'Excel', extension: 'xlsx' },
         { id: 'pdf', label: 'PDF', extension: 'pdf' },
+        { id: 'xlsx', label: 'Excel', extension: 'xlsx' },
         { id: 'csv', label: 'CSV', extension: 'csv' },
       ];
     }
