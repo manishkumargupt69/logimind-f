@@ -74,7 +74,10 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
           }
         }
       },
-      filters: isgId ? { itemSubGroupId: { equals: isgId } } : {}
+      filters: {
+        ...(isgId ? { itemSubGroupId: { equals: isgId } } : {}),
+        goodsService: { codeValue: 'Goods' }
+      }
     };
   }
 
@@ -236,7 +239,24 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
   @ViewChild('remarksCol', { static: false }) remarksCol!: TemplateRef<any>;
   @ViewChild('materialActions', { static: false }) materialActions!: TemplateRef<any>;
 
+  @ViewChild('historyLineNoCol', { static: false }) historyLineNoCol!: TemplateRef<any>;
+  @ViewChild('historyLotNoCol', { static: false }) historyLotNoCol!: TemplateRef<any>;
+  @ViewChild('historyIssueQtyCol', { static: false }) historyIssueQtyCol!: TemplateRef<any>;
+  @ViewChild('historyIssuedByCol', { static: false }) historyIssuedByCol!: TemplateRef<any>;
+  @ViewChild('historyIssuedAtCol', { static: false }) historyIssuedAtCol!: TemplateRef<any>;
+  @ViewChild('historyRemarksCol', { static: false }) historyRemarksCol!: TemplateRef<any>;
+
   materialsCellTemplates: { [key: string]: TemplateRef<any> } = {};
+  issueHistoryCellTemplates: { [key: string]: TemplateRef<any> } = {};
+
+  readonly issueHistoryColumns: SortableFilterColumn[] = [
+    { key: 'lineNo', header: '#', sortable: false, filterable: false, minWidth: '3.5rem', align: 'center' },
+    { key: 'lotNo', header: this.t('label.lotNo', 'Lot No'), minWidth: '9rem' },
+    { key: 'issueQty', header: this.t('label.issueQty', 'Issue Qty'), minWidth: '7rem', align: 'center' },
+    { key: 'issuedBy', header: this.t('label.issuedBy', 'Issued By'), minWidth: '10rem' },
+    { key: 'issuedAt', header: this.t('label.issuedAt', 'Issued At'), minWidth: '11rem', align: 'center' },
+    { key: 'remarks', header: this.t('label.remarks', 'Remarks'), minWidth: '11rem' }
+  ];
 
   readonly materialTableColumns: SortableFilterColumn[] = [
     { key: 'lineNo', header: '#', sortable: false, filterable: false, minWidth: '3.5rem', align: 'center' },
@@ -278,6 +298,14 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
       issueHistory: this.issueHistoryCol,
       remarks: this.remarksCol
     };
+    this.issueHistoryCellTemplates = {
+      lineNo: this.historyLineNoCol,
+      lotNo: this.historyLotNoCol,
+      issueQty: this.historyIssueQtyCol,
+      issuedBy: this.historyIssuedByCol,
+      issuedAt: this.historyIssuedAtCol,
+      remarks: this.historyRemarksCol
+    };
     this.cdr.markForCheck();
   }
 
@@ -285,26 +313,76 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
     if (!this.formArray || !this.formArray.controls) return [];
     return this.formArray.controls.map((ctrl, index) => {
       const issueData = this.getMaterialIssueData(ctrl);
+      const getCtrlVal = (field: string) => {
+        if (!ctrl) return undefined;
+        if (typeof ctrl.get === 'function') {
+          const c = ctrl.get(field);
+          if (c !== null && c !== undefined) return c.value;
+        }
+        if (typeof ctrl.getRawValue === 'function') {
+          const raw = ctrl.getRawValue();
+          if (raw && raw[field] !== undefined) return raw[field];
+        }
+        return (ctrl as any)?.[field];
+      };
+
+      const availableQty = Number(getCtrlVal('availableQty')) || 0;
+      const requiredQty = Number(getCtrlVal('requiredQty')) || 0;
+      const approvedQty = Number(getCtrlVal('approvedQty')) || 0;
+
+      const rawIssued = issueData?.issuedQty ?? issueData?.issueQty ?? getCtrlVal('issuedQty');
+      const issuedQty = (rawIssued !== undefined && rawIssued !== null && !isNaN(Number(rawIssued)) && rawIssued !== '')
+        ? Number(rawIssued)
+        : 0;
+
+      const rawConsumed = issueData?.consumedQty ?? getCtrlVal('consumedQty');
+      const consumedQty = (rawConsumed !== undefined && rawConsumed !== null && !isNaN(Number(rawConsumed)) && rawConsumed !== '')
+        ? Number(rawConsumed)
+        : 0;
+
+      const rawReturned = issueData?.returnedQty ?? issueData?.returnQty ?? getCtrlVal('returnedQty') ?? getCtrlVal('returnQty');
+      const returnedQty = (rawReturned !== undefined && rawReturned !== null && !isNaN(Number(rawReturned)) && rawReturned !== '')
+        ? Number(rawReturned)
+        : 0;
+
+      const rawPending = issueData?.balanceQty ?? issueData?.pendingQty ?? getCtrlVal('pendingQty') ?? getCtrlVal('balanceQty');
+      let balanceQty = 0;
+      if (rawPending !== undefined && rawPending !== null && !isNaN(Number(rawPending)) && rawPending !== '') {
+        balanceQty = Number(rawPending);
+      } else {
+        const approvedOrReq = approvedQty > 0 ? approvedQty : requiredQty;
+        balanceQty = Math.max(0, approvedOrReq - issuedQty);
+      }
+
+      const rawToBeReturned = issueData?.toBeReturnedQty ?? getCtrlVal('toBeReturnedQty');
+      let toBeReturnedQty = 0;
+      if (rawToBeReturned !== undefined && rawToBeReturned !== null && !isNaN(Number(rawToBeReturned)) && rawToBeReturned !== '') {
+        toBeReturnedQty = Number(rawToBeReturned);
+      } else {
+        toBeReturnedQty = Math.max(0, Number((issuedQty - consumedQty - returnedQty).toFixed(4)));
+      }
+
       return {
         index,
         ctrl,
-        id: ctrl.get('id')?.value,
-        itemSubGroupName: ctrl.get('itemSubGroupName')?.value || '',
-        itemName: ctrl.get('itemName')?.value || '',
-        inventoryStatusName: ctrl.get('inventoryStatusName')?.value || '',
-        make: ctrl.get('make')?.value || '',
-        model: ctrl.get('model')?.value || '',
-        availableQty: Number(ctrl.get('availableQty')?.value) || 0,
-        requiredQty: Number(ctrl.get('requiredQty')?.value) || 0,
-        approvedQty: Number(ctrl.get('approvedQty')?.value) || 0,
-        issuedQty: Number(issueData?.issuedQty ?? ctrl.get('issuedQty')?.value) || 0,
-        balanceQty: Number(issueData?.balanceQty) || 0,
-        returnedQty: Number(issueData?.returnedQty) || 0,
-        consumedQty: Number(issueData?.consumedQty) || 0,
-        toBeReturnedQty: Number(issueData?.toBeReturnedQty) || 0,
+        id: getCtrlVal('id'),
+        itemSubGroupName: getCtrlVal('itemSubGroupName') || '',
+        itemName: getCtrlVal('itemName') || '',
+        inventoryStatusName: getCtrlVal('inventoryStatusName') || '',
+        make: getCtrlVal('make') || '',
+        model: getCtrlVal('model') || '',
+        availableQty,
+        requiredQty,
+        approvedQty,
+        issuedQty,
+        balanceQty,
+        pendingQty: balanceQty,
+        returnedQty,
+        consumedQty,
+        toBeReturnedQty,
         totalAmount: this.getMaterialTotalAmount(ctrl),
-        status: ctrl.get('approvalStatus')?.value || ctrl.get('status')?.value || '-',
-        remarks: ctrl.get('remarks')?.value || '',
+        status: getCtrlVal('approvalStatus') || getCtrlVal('status') || '-',
+        remarks: getCtrlVal('remarks') || '',
         issueData
       };
     });
@@ -326,10 +404,24 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
   }
 
   getMaterialIssueData(ctrl: any): any {
-    if (!ctrl) return {};
-    const id = typeof ctrl.get === 'function' ? ctrl.get('id')?.value : ctrl.id;
-    const itemId = typeof ctrl.get === 'function' ? ctrl.get('itemCode')?.value : ctrl.itemCode;
-    return this.materialIssueDetails.get(itemId) || this.materialIssueDetails.get(id) || {};
+    if (!ctrl || !this.materialIssueDetails) return {};
+    const getVal = (field: string) => {
+      if (typeof ctrl.get === 'function') {
+        const c = ctrl.get(field);
+        if (c !== null && c !== undefined) return c.value;
+      }
+      return (ctrl as any)?.[field];
+    };
+    const id = getVal('id');
+    const itemId = getVal('itemCode') || getVal('itemId');
+    const mrDetailId = getVal('mrDetailId');
+    const materialRequestId = getVal('materialRequestId');
+
+    return (itemId ? this.materialIssueDetails.get(itemId) : null) ||
+           (id ? this.materialIssueDetails.get(id) : null) ||
+           (mrDetailId ? this.materialIssueDetails.get(mrDetailId) : null) ||
+           (materialRequestId ? this.materialIssueDetails.get(materialRequestId) : null) ||
+           {};
   }
 
   getMaterialTotalAmount(ctrl: any): number {
@@ -344,7 +436,7 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
         const c = ctrl.get(field);
         if (c !== null && c !== undefined) return c.value;
       }
-      return ctrl?.[field];
+      return (ctrl as any)?.[field];
     };
 
     let singleValue = Number(getVal('singleValue')) || 0;
@@ -380,7 +472,7 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
   @Input() issueHistoryDialogVisible = false;
   @Input() issueHistoryLoading = false;
   @Input() issueHistoryLoadingId: string | null = null;
-  @Input() selectedItemHistory: Array<{ issueQty: number; issuedBy: string; remarks: string; issuedAt: string }> = [];
+  @Input() selectedItemHistory: Array<{ issueQty: number; issuedBy: string; remarks: string; issuedAt: string; lotNo?: string }> = [];
   @Input() selectedItemHistoryLabel = '';
   @Input() selectedItemTotalRequired = 0;
   @Input() selectedItemTotalIssued = 0;

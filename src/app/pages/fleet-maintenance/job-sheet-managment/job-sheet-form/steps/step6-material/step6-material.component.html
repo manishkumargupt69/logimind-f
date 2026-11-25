@@ -185,27 +185,27 @@
   </ng-template>
 
   <ng-template #requiredQtyCol let-row>
-    <span class="font-bold">{{ row.requiredQty }}</span>
+    <span class="font-bold">{{ row.requiredQty ?? 0 }}</span>
   </ng-template>
 
   <ng-template #issuedQtyCol let-row>
-    <span class="text-blue-600 font-semibold">{{ row.issuedQty }}</span>
+    <span class="text-blue-600 font-semibold">{{ row.issuedQty ?? 0 }}</span>
   </ng-template>
 
   <ng-template #balanceQtyCol let-row>
-    <span class="font-semibold text-orange-600">{{ row.balanceQty }}</span>
+    <span class="font-semibold text-orange-600">{{ row.balanceQty ?? 0 }}</span>
   </ng-template>
 
   <ng-template #returnedQtyCol let-row>
-    <span class="text-blue-600">{{ row.returnedQty }}</span>
+    <span class="text-blue-600">{{ row.returnedQty ?? 0 }}</span>
   </ng-template>
 
   <ng-template #consumedQtyCol let-row>
-    <span class="text-green-600">{{ row.consumedQty }}</span>
+    <span class="text-green-600">{{ row.consumedQty ?? 0 }}</span>
   </ng-template>
 
   <ng-template #toBeReturnedQtyCol let-row>
-    <span class="text-red-600">{{ row.toBeReturnedQty }}</span>
+    <span class="text-red-600">{{ row.toBeReturnedQty ?? 0 }}</span>
   </ng-template>
 
   <ng-template #totalAmountCol let-row>
@@ -258,9 +258,38 @@
     </div>
   </ng-template>
 
+  <!-- Issue History Custom Cell Templates -->
+  <ng-template #historyLineNoCol let-origIdx="origIdx">
+    <span class="text-xs text-gray-500 font-semibold">{{ origIdx + 1 }}</span>
+  </ng-template>
+
+  <ng-template #historyLotNoCol let-row>
+    <span class="text-sm font-medium text-gray-800">{{ row.lotNo || '—' }}</span>
+  </ng-template>
+
+  <ng-template #historyIssueQtyCol let-row>
+    <span class="font-bold text-sm" [class.text-blue-700]="row.issueQty > 0" [class.text-orange-600]="row.issueQty < 0">
+      {{ row.issueQty }}
+    </span>
+  </ng-template>
+
+  <ng-template #historyIssuedByCol let-row>
+    <span class="text-sm text-gray-700">{{ row.issuedBy || '—' }}</span>
+  </ng-template>
+
+  <ng-template #historyIssuedAtCol let-row>
+    <span class="text-xs text-gray-600">{{ row.issuedAt | date:'dd-MMM-yyyy HH:mm' }}</span>
+  </ng-template>
+
+  <ng-template #historyRemarksCol let-row>
+    <div class="truncate max-w-[180px] text-sm text-gray-600" [pTooltip]="row.remarks || ''" tooltipPosition="top">
+      {{ row.remarks || '—' }}
+    </div>
+  </ng-template>
+
   <!-- Issue History Dialog -->
   <p-dialog [(visible)]="issueHistoryDialogVisible" [modal]="true" [draggable]="false" [resizable]="false"
-    [style]="{ width: '720px', 'max-width': '95vw' }"
+    [style]="{ width: '820px', 'max-width': '95vw' }"
     [header]="t('label.issueHistoryFor', 'Issue History') + (selectedItemHistoryLabel ? ' — ' + selectedItemHistoryLabel : '')"
     appendTo=".layout-container"
     (visibleChange)="issueHistoryDialogVisibleChange.emit($event)">
@@ -294,39 +323,15 @@
         <i class="pi pi-spin pi-spinner text-2xl text-blue-500"></i>
       </div>
 
-      <div class="compact-table-container">
-        <p-table *ngIf="!issueHistoryLoading" [value]="selectedItemHistory"
-          styleClass="p-datatable-sm p-datatable-gridlines" responsiveLayout="scroll">
-          <ng-template pTemplate="header">
-            <tr>
-              <th style="width: 3rem" class="text-center">#</th>
-              <th style="width: 8rem" class="text-center">{{ t('label.issueQty', 'Issue Qty') }}</th>
-              <th>{{ t('label.issuedBy', 'Issued By') }}</th>
-              <th style="width: 12rem">{{ t('label.issuedAt', 'Issued At') }}</th>
-              <th>{{ t('label.remarks', 'Remarks') }}</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-row let-i="rowIndex">
-            <tr>
-              <td class="text-center text-sm">{{ i + 1 }}</td>
-              <td class="text-center font-bold text-blue-700">{{ row.issueQty }}</td>
-              <td>{{ row.issuedBy || '—' }}</td>
-              <td>{{ row.issuedAt | date:'dd-MMM-yyyy HH:mm' }}</td>
-              <td>{{ row.remarks || '—' }}</td>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="emptymessage">
-            <tr>
-              <td colspan="5" class="text-center p-6">
-                <div class="flex flex-col items-center gap-2">
-                  <i class="pi pi-info-circle text-2xl text-gray-300"></i>
-                  <span class="text-gray-500 text-sm">{{ t('label.noIssueHistory', 'No issue history found for this
-                    item.') }}</span>
-                </div>
-              </td>
-            </tr>
-          </ng-template>
-        </p-table>
+      <div *ngIf="!issueHistoryLoading" class="compact-table-container">
+        <app-sortable-filter-table
+          [data]="selectedItemHistory"
+          [columns]="issueHistoryColumns"
+          [cellTemplates]="issueHistoryCellTemplates"
+          [showActionColumn]="false"
+          [rowsVisible]="6"
+          [emptyMessage]="t('label.noIssueHistory', 'No issue history found for this item.')">
+        </app-sortable-filter-table>
       </div>
     </ng-container>
 

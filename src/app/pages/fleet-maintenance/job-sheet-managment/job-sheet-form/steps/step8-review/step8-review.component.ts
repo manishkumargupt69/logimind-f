@@ -5,7 +5,7 @@ import { CommonModule, DatePipe, CurrencyPipe } from '@angular/common';
 import { primeNgModules } from '@/importPrimeNg';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { inject, OnInit, ChangeDetectorRef } from '@angular/core';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormGroup, FormArray, ReactiveFormsModule } from '@angular/forms';
 import { JobSheetFacadeService } from '../../job-sheet-facade.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
@@ -199,10 +199,19 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
     return str;
   }
 
-  getMaterialIssueData(item: any): any {
-    const id = item?.id;
-    const itemId = item?.itemCode;
-    return this.materialIssueDetails.get(itemId) || this.materialIssueDetails.get(id) || {};
+  getMaterialIssueData(ctrl: any): any {
+    if (!ctrl || !this.materialIssueDetails) return {};
+    const getVal = (field: string) => typeof ctrl?.get === 'function' ? ctrl.get(field)?.value : (ctrl as any)?.[field];
+    const id = getVal('id');
+    const itemId = getVal('itemCode') || getVal('itemId');
+    const mrDetailId = getVal('mrDetailId');
+    const materialRequestId = getVal('materialRequestId');
+
+    return (itemId ? this.materialIssueDetails.get(itemId) : null) ||
+      (id ? this.materialIssueDetails.get(id) : null) ||
+      (mrDetailId ? this.materialIssueDetails.get(mrDetailId) : null) ||
+      (materialRequestId ? this.materialIssueDetails.get(materialRequestId) : null) ||
+      {};
   }
 
   getMaterialTotalAmount(item: any): number {
@@ -434,9 +443,9 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
     const list = this.formGroup?.get('step_preventive.preventiveMaintenances')?.value || [];
     const allMechanics: any[] = [];
     list.forEach((pm: any) => {
-       if (pm.mechanics && Array.isArray(pm.mechanics)) {
-          allMechanics.push(...pm.mechanics);
-       }
+      if (pm.mechanics && Array.isArray(pm.mechanics)) {
+        allMechanics.push(...pm.mechanics);
+      }
     });
     return allMechanics.map((item: any) => ({
       ...item,
@@ -447,7 +456,10 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
   }
 
   get materials() {
-    const list = this.formGroup?.get('step_material.materials')?.value || [];
+    const materialsArray = this.formGroup?.get('step_material.materials') as FormArray;
+    const list = (materialsArray && typeof materialsArray.getRawValue === 'function')
+      ? materialsArray.getRawValue()
+      : (this.formGroup?.get('step_material.materials')?.value || []);
     const currencyPipe = new CurrencyPipe('en-US');
 
     return list.map((item: any) => {
@@ -455,17 +467,54 @@ export class Step8ReviewComponent implements OnInit, AfterViewInit {
       const totalAmt = this.getMaterialTotalAmount(item);
       const formattedTotal = totalAmt > 0 ? (currencyPipe.transform(totalAmt, 'INR', 'symbol', '1.0-2') || '₹0.00') : '₹0.00';
 
+      const requiredQty = Number(item.requiredQty) || 0;
+      const approvedQty = Number(item.approvedQty) || 0;
+
+      const rawIssued = issueData?.issuedQty ?? issueData?.issueQty ?? item.issuedQty;
+      const issuedQty = (rawIssued !== undefined && rawIssued !== null && !isNaN(Number(rawIssued)) && rawIssued !== '')
+        ? Number(rawIssued)
+        : 0;
+
+      const rawConsumed = issueData?.consumedQty ?? item.consumedQty;
+      const consumedQty = (rawConsumed !== undefined && rawConsumed !== null && !isNaN(Number(rawConsumed)) && rawConsumed !== '')
+        ? Number(rawConsumed)
+        : 0;
+
+      const rawReturned = issueData?.returnedQty ?? issueData?.returnQty ?? item.returnedQty ?? item.returnQty;
+      const returnedQty = (rawReturned !== undefined && rawReturned !== null && !isNaN(Number(rawReturned)) && rawReturned !== '')
+        ? Number(rawReturned)
+        : 0;
+
+      const rawPending = issueData?.balanceQty ?? issueData?.pendingQty ?? item.pendingQty ?? item.balanceQty;
+      let balanceQty = 0;
+      if (rawPending !== undefined && rawPending !== null && !isNaN(Number(rawPending)) && rawPending !== '') {
+        balanceQty = Number(rawPending);
+      } else {
+        const approvedOrReq = approvedQty > 0 ? approvedQty : requiredQty;
+        balanceQty = Math.max(0, approvedOrReq - issuedQty);
+      }
+
+      const rawToBeReturned = issueData?.toBeReturnedQty ?? item.toBeReturnedQty;
+      let toBeReturnedQty = 0;
+      if (rawToBeReturned !== undefined && rawToBeReturned !== null && !isNaN(Number(rawToBeReturned)) && rawToBeReturned !== '') {
+        toBeReturnedQty = Number(rawToBeReturned);
+      } else {
+        toBeReturnedQty = Math.max(0, Number((issuedQty - consumedQty - returnedQty).toFixed(4)));
+      }
+
       return {
         ...item,
         itemGroupName: item.itemGroupName || '-',
         itemSubGroupName: item.itemSubGroupName || '-',
         itemName: item.itemName || '-',
-        requiredQty: item.requiredQty || 0,
-        issuedQty: issueData?.issuedQty || 0,
-        balanceQty: issueData?.balanceQty || 0,
-        returnedQty: issueData?.returnedQty || 0,
-        consumedQty: issueData?.consumedQty || 0,
-        toBeReturnedQty: issueData?.toBeReturnedQty || 0,
+        requiredQty,
+        approvedQty,
+        issuedQty,
+        balanceQty,
+        pendingQty: balanceQty,
+        returnedQty,
+        consumedQty,
+        toBeReturnedQty,
         status: item.approvalStatus || item.status || '-',
         totalAmount: totalAmt,
         totalAmountFormatted: formattedTotal,

@@ -34,6 +34,12 @@
   background: #fff;
 }
 
+.mobile-country-field__country-slot > p-dropdown {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
 .mobile-country-field__divider {
   background: #d7dfeb;
   align-self: stretch;

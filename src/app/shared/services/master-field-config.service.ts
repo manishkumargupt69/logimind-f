@@ -5226,8 +5226,8 @@ export class MasterFieldConfigService {
           },
           {
             group: 'label.documents',
-            fields:[
-               {
+            fields: [
+              {
                 name: 'documents',
                 label: 'label.documents',
                 colClass: 'col-span-12',
@@ -8181,7 +8181,7 @@ export class MasterFieldConfigService {
                   type: 'text',
                   editable: true,
                   validations: {
-                    required: false,
+                    required: true,
                     pattern: '^[A-Z]{2}[0-9]{1,2}[A-Z]{1,3}[0-9]{1,4}$'
                   },
                   errorMessages: {
@@ -8202,7 +8202,7 @@ export class MasterFieldConfigService {
                   editable: true,
                   type: 'select',
                   validations: {
-                    required: false
+                    required: true
                   },
                   errorMessages: {
                     required: 'Vehicle type is required'
@@ -8342,15 +8342,14 @@ export class MasterFieldConfigService {
                   }
                 },
                 placeholder: 'e.g. 12.5',
-                showWhen: { field: 'loadStatus', value: 'Load' },
-                specialCase: '.'
+                showWhen: { field: 'loadStatus', value: 'Load' }
               },
               {
                 name: 'fuelAvgKmPerLtr',
                 label: 'label.fuelAvgKmPerLtr',
                 colClass: 'col-span-3',
                 config: {
-                  type: 'text',
+                  type: 'number',
                   step: 'any',
                   editable: true,
                   validations: {
@@ -8364,15 +8363,14 @@ export class MasterFieldConfigService {
                     required: 'Fuel Average Km Per Litre is required'
                   }
                 },
-                placeholder: 'e.g. 12.5',
-                specialCase: '.'
+                placeholder: 'e.g. 12.5'
               },
               {
                 name: 'cashPerKm',
                 label: 'label.cashPerKm',
                 colClass: 'col-span-3',
                 config: {
-                  type: 'text',
+                  type: 'number',
                   step: 'any',
                   editable: true,
                   validations: {
@@ -8386,15 +8384,14 @@ export class MasterFieldConfigService {
                     pattern: 'Cash Per Km must be a valid number'
                   }
                 },
-                placeholder: 'e.g. 12.5',
-                specialCase: '.'
+                placeholder: 'e.g. 12.5'
               },
               {
                 name: 'additionalFuelAvgKmPerLtr',
                 label: 'label.additionalFuelAvgKmPerLtr',
                 colClass: 'col-span-3',
                 config: {
-                  type: 'text',
+                  type: 'number',
                   step: 'any',
                   editable: true,
                   validations: {
@@ -8406,8 +8403,7 @@ export class MasterFieldConfigService {
                     pattern: 'Additional Fuel Average Km Per Litre must be a valid number'
                   }
                 },
-                placeholder: 'e.g. 12.5',
-                specialCase: '.'
+                placeholder: 'e.g. 12.5'
               },
               {
                 name: 'remarks',

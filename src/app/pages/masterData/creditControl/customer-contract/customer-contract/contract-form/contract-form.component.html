@@ -382,101 +382,119 @@
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.subService', 'Sub Service') }} <span class="required-mark">*</span></label>
-                    <p-dropdown
+                    <app-lazy-dropdown
                         formControlName="subServiceId"
-                        [appendTo]="'body'"
-                        [options]="subServiceIdOptions"
-                        optionLabel="label"
-                        optionValue="value"
-                        [filter]="true"
+                        [appendToBody]="true"
+                        [endpoint]="subServiceEndpoints.GET_ALL"
+                        [payload]="{ sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: rateChartInputForm.get('serviceId')?.value } } }"
+                        optionLabel="name"
+                        optionValue="id"
                         [showClear]="true"
-                        (onFilter)="onSubServiceDropdownTypeahead($event)"
+                        [disabled]="!rateChartInputForm.get('serviceId')?.value"
+                        [selectedOptionData]="rateChartInputForm.get('subServiceId')?.value ? { id: rateChartInputForm.get('subServiceId')?.value, name: getSubServiceLabel(rateChartInputForm.get('subServiceId')?.value) } : null"
+                        (optionSelect)="onRowSubServiceSelect($event)"
                         [placeholder]="t('placeholder.selectSubService', 'Select Sub Service')"
-                        class="w-full"
                     >
-                    </p-dropdown>
+                    </app-lazy-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.materialGroup', 'Material Group') }}</label>
-                    <p-dropdown
+                    <app-lazy-dropdown
                         formControlName="materialGroup"
-                        [appendTo]="'body'"
-                        [options]="materialGroups"
-                        optionLabel="label"
-                        optionValue="value"
-                        [filter]="true"
+                        [appendToBody]="true"
+                        [endpoint]="quickCodeEndpoints.GET_ALL"
+                        [payload]="{ filters: { codeType: 'materialGroup' }, sortBy: 'codeValue', sortOrder: 'asc' }"
+                        optionLabel="codeValue"
+                        optionValue="codeValue"
                         [showClear]="true"
-                        (onFilter)="onMaterialGroupDropdownTypeahead($event)"
+                        [selectedOptionData]="rateChartInputForm.get('materialGroup')?.value ? { codeValue: getMaterialTypeLabel(rateChartInputForm.get('materialGroup')?.value) } : null"
+                        (optionSelect)="onRowMaterialGroupSelect($event, rateChartInputForm)"
                         [placeholder]="t('placeholder.selectMaterialGroup', 'Select Material Group')"
-                        class="w-full"
                     >
-                    </p-dropdown>
+                    </app-lazy-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.vehicleType', 'Vehicle Type') }}</label>
-                    <p-dropdown
+                    <app-lazy-dropdown
                         formControlName="vehicleTypeId"
-                        [appendTo]="'body'"
-                        [options]="vehicleTypes"
-                        optionLabel="label"
-                        optionValue="value"
-                        [filter]="true"
+                        [appendToBody]="true"
+                        [endpoint]="vehicleTypeEndpoints.GET_ALL"
+                        [payload]="{ sortBy: 'vehicleType', sortOrder: 'asc' }"
+                        optionLabel="vehicleType"
+                        optionValue="id"
                         [showClear]="true"
-                        (onFilter)="onVehicleTypeDropdownTypeahead($event)"
+                        [selectedOptionData]="rateChartInputForm.get('vehicleTypeId')?.value ? { id: rateChartInputForm.get('vehicleTypeId')?.value, vehicleType: getVehicleTypeLabel(rateChartInputForm.get('vehicleTypeId')?.value) } : null"
+                        (optionSelect)="onRowVehicleTypeSelect($event)"
                         [placeholder]="t('placeholder.selectVehicleType', 'Select Vehicle Type')"
-                        class="w-full"
                     >
-                    </p-dropdown>
+                    </app-lazy-dropdown>
                 </div>
 
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.fromGeoType', 'From Geo Type') }} <span class="required-mark">*</span></label>
-                    <p-dropdown
+                    <app-lazy-dropdown
                         formControlName="fromGeoType"
-                        [appendTo]="'body'"
-                        [options]="geoTypeOptions"
-                        optionLabel="label"
-                        optionValue="value"
-                        [filter]="true"
+                        [appendToBody]="true"
+                        [endpoint]="quickCodeEndpoints.GET_ALL"
+                        [payload]="{ filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc', select: { id: true, codeValue: true } }"
+                        optionLabel="codeValue"
+                        optionValue="codeValue"
+                        [showClear]="true"
+                        [selectedOptionData]="rateChartInputForm.get('fromGeoType')?.value ? { codeValue: rateChartInputForm.get('fromGeoType')?.value } : null"
                         [placeholder]="t('placeholder.selectFromGeoType', 'Select From Geo Type')"
-                        class="w-full"
                     >
-                    </p-dropdown>
+                    </app-lazy-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.fromGeoName', 'From Geo Name') }} <span class="required-mark">*</span></label>
-                    <p-dropdown
+                    <app-lazy-dropdown
                         formControlName="fromGeoName"
-                        [appendTo]="'body'"
-                        [options]="fromGeoNameOptions"
-                        optionLabel="label"
-                        optionValue="value"
-                        [filter]="true"
-                        (onFilter)="onFromGeoNameDropdownTypeahead($event)"
+                        [appendToBody]="true"
+                        [endpoint]="getGeoEndpoint(rateChartInputForm.get('fromGeoType')?.value ?? rateChartInputForm.get('geoType')?.value)"
+                        [payload]="getGeoPayload(rateChartInputForm.get('fromGeoType')?.value ?? rateChartInputForm.get('geoType')?.value)"
+                        optionLabel="customLabel"
+                        [optionValue]="getGeoOptionValue(rateChartInputForm.get('fromGeoType')?.value ?? rateChartInputForm.get('geoType')?.value)"
+                        labelField="name"
+                        [showClear]="true"
+                        [disabled]="!rateChartInputForm.get('fromGeoType')?.value && !rateChartInputForm.get('geoType')?.value"
+                        [responseTransform]="getGeoResponseTransform(rateChartInputForm.get('fromGeoType')?.value ?? rateChartInputForm.get('geoType')?.value)"
+                        [selectedOptionData]="getFromGeoSelectedOptionData(rateChartInputForm)"
                         [placeholder]="t('placeholder.selectFromGeoName', 'Select From Geo Name')"
-                        class="w-full"
                     >
-                    </p-dropdown>
+                    </app-lazy-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.toGeoType', 'To Geo Type') }} <span class="required-mark">*</span></label>
-                    <p-dropdown formControlName="toGeoType" [appendTo]="'body'" [options]="geoTypeOptions" optionLabel="label" optionValue="value" [filter]="true" [placeholder]="t('placeholder.selectToGeoType', 'Select To Geo Type')" class="w-full">
-                    </p-dropdown>
+                    <app-lazy-dropdown
+                        formControlName="toGeoType"
+                        [appendToBody]="true"
+                        [endpoint]="quickCodeEndpoints.GET_ALL"
+                        [payload]="{ filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc', select: { id: true, codeValue: true } }"
+                        optionLabel="codeValue"
+                        optionValue="codeValue"
+                        [showClear]="true"
+                        [selectedOptionData]="rateChartInputForm.get('toGeoType')?.value ? { codeValue: rateChartInputForm.get('toGeoType')?.value } : null"
+                        [placeholder]="t('placeholder.selectToGeoType', 'Select To Geo Type')"
+                    >
+                    </app-lazy-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.toGeoName', 'To Geo Name') }} <span class="required-mark">*</span></label>
-                    <p-dropdown
+                    <app-lazy-dropdown
                         formControlName="toGeoName"
-                        [appendTo]="'body'"
-                        [options]="toGeoNameOptions"
-                        optionLabel="label"
-                        optionValue="value"
-                        [filter]="true"
-                        (onFilter)="onToGeoNameDropdownTypeahead($event)"
+                        [appendToBody]="true"
+                        [endpoint]="getGeoEndpoint(rateChartInputForm.get('toGeoType')?.value ?? rateChartInputForm.get('geoType')?.value)"
+                        [payload]="getGeoPayload(rateChartInputForm.get('toGeoType')?.value ?? rateChartInputForm.get('geoType')?.value)"
+                        optionLabel="customLabel"
+                        [optionValue]="getGeoOptionValue(rateChartInputForm.get('toGeoType')?.value ?? rateChartInputForm.get('geoType')?.value)"
+                        labelField="name"
+                        [showClear]="true"
+                        [disabled]="!rateChartInputForm.get('toGeoType')?.value && !rateChartInputForm.get('geoType')?.value"
+                        [responseTransform]="getGeoResponseTransform(rateChartInputForm.get('toGeoType')?.value ?? rateChartInputForm.get('geoType')?.value)"
+                        [selectedOptionData]="getToGeoSelectedOptionData(rateChartInputForm)"
                         [placeholder]="t('placeholder.selectToGeoName', 'Select To Geo Name')"
-                        class="w-full"
                     >
-                    </p-dropdown>
+                    </app-lazy-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.kms', 'KMs') }} <span class="required-mark">*</span></label>
@@ -618,6 +636,8 @@
                     [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')"
                     [download]="true"
                     [exportFileName]="'transport-rate-charts'"
+                    [paginator]="true"
+                    [rows]="10"
                 >
                 </app-sortable-filter-table>
             </div>
@@ -661,41 +681,55 @@
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.subService', 'Sub Service') }} <span class="required-mark">*</span></label>
-                    <p-dropdown
+                    <app-lazy-dropdown
                         formControlName="subServiceId"
-                        [appendTo]="'body'"
-                        [options]="ntSubServiceIdOptions"
-                        optionLabel="label"
-                        optionValue="value"
-                        [filter]="true"
+                        [appendToBody]="true"
+                        [endpoint]="subServiceEndpoints.GET_ALL"
+                        [payload]="{ sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: ntRateChartInputForm.get('serviceId')?.value } } }"
+                        optionLabel="name"
+                        optionValue="id"
                         [showClear]="true"
-                        (onFilter)="onNtSubServiceDropdownTypeahead($event)"
+                        [disabled]="!ntRateChartInputForm.get('serviceId')?.value"
+                        [selectedOptionData]="ntRateChartInputForm.get('subServiceId')?.value ? { id: ntRateChartInputForm.get('subServiceId')?.value, name: getSubServiceLabel(ntRateChartInputForm.get('subServiceId')?.value) } : null"
+                        (optionSelect)="onRowSubServiceSelect($event)"
                         [placeholder]="t('placeholder.selectSubService', 'Select Sub Service')"
-                        class="w-full"
                     >
-                    </p-dropdown>
+                    </app-lazy-dropdown>
                 </div>
 
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.geoType', 'Geo Type') }} <span class="required-mark">*</span></label>
-                    <p-dropdown formControlName="geoType" [appendTo]="'body'" [options]="geoTypeOptions" optionLabel="label" optionValue="value" [filter]="true" [placeholder]="t('placeholder.selectGeoType', 'Select Geo Type')" class="w-full">
-                    </p-dropdown>
+                    <app-lazy-dropdown
+                        formControlName="geoType"
+                        [appendToBody]="true"
+                        [endpoint]="quickCodeEndpoints.GET_ALL"
+                        [payload]="{ filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc', select: { id: true, codeValue: true } }"
+                        optionLabel="codeValue"
+                        optionValue="codeValue"
+                        [showClear]="true"
+                        [selectedOptionData]="ntRateChartInputForm.get('geoType')?.value ? { codeValue: ntRateChartInputForm.get('geoType')?.value } : null"
+                        [placeholder]="t('placeholder.selectGeoType', 'Select Geo Type')"
+                    >
+                    </app-lazy-dropdown>
                 </div>
 
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.geoName', 'Geo Name') }} <span class="required-mark">*</span></label>
-                    <p-dropdown
+                    <app-lazy-dropdown
                         formControlName="GeoName"
-                        [appendTo]="'body'"
-                        [options]="geoNameOptions"
-                        optionLabel="label"
-                        optionValue="value"
-                        [filter]="true"
-                        (onFilter)="onGeoNameDropdownTypeahead($event)"
+                        [appendToBody]="true"
+                        [endpoint]="getGeoEndpoint(ntRateChartInputForm.get('geoType')?.value)"
+                        [payload]="getGeoPayload(ntRateChartInputForm.get('geoType')?.value)"
+                        optionLabel="customLabel"
+                        [optionValue]="getGeoOptionValue(ntRateChartInputForm.get('geoType')?.value)"
+                        labelField="name"
+                        [showClear]="true"
+                        [disabled]="!ntRateChartInputForm.get('geoType')?.value"
+                        [responseTransform]="getGeoResponseTransform(ntRateChartInputForm.get('geoType')?.value)"
+                        [selectedOptionData]="getNtGeoSelectedOptionData(ntRateChartInputForm)"
                         [placeholder]="t('placeholder.selectGeoName', 'Select Geo Name')"
-                        class="w-full"
                     >
-                    </p-dropdown>
+                    </app-lazy-dropdown>
                 </div>
                 <div class="form-field col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
                     <label class="form-label">{{ t('label.startDate', 'Start Date') }} <span class="required-mark">*</span></label>
@@ -824,6 +858,8 @@
                     [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')"
                     [download]="true"
                     [exportFileName]="'non-transport-rate-charts'"
+                    [paginator]="true"
+                    [rows]="10"
                 >
                 </app-sortable-filter-table>
             </div>
@@ -956,6 +992,8 @@
                     [emptyMessage]="t('label.noDataFound', 'No rate charts added yet.')"
                     [download]="true"
                     [exportFileName]="'labour-rate-charts'"
+                    [paginator]="true"
+                    [rows]="10"
                 >
                 </app-sortable-filter-table>
             </div>
@@ -1382,6 +1420,8 @@
                         [frozenActionColumn]="true"
                         [download]="true"
                         [exportFileName]="'diesel-escalation'"
+                        [paginator]="true"
+                        [rows]="10"
                     >
                     </app-sortable-filter-table>
                 </div>
@@ -1416,6 +1456,8 @@
                         [frozenActionColumn]="true"
                         [download]="true"
                         [exportFileName]="'exception-time'"
+                        [paginator]="true"
+                        [rows]="10"
                     >
                     </app-sortable-filter-table>
                 </div>
@@ -1646,18 +1688,19 @@
     <ng-template #trcFromGeoTypeCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readFromGeoType">
-                <p-dropdown
+                <app-lazy-dropdown
                     formControlName="fromGeoType"
-                    [appendTo]="'body'"
-                    [options]="geoTypeOptions"
-                    optionLabel="label"
-                    optionValue="value"
-                    [filter]="true"
+                    [appendToBody]="true"
+                    [endpoint]="quickCodeEndpoints.GET_ALL"
+                    [payload]="{ filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc', select: { id: true, codeValue: true } }"
+                    optionLabel="codeValue"
+                    optionValue="codeValue"
+                    [showClear]="true"
+                    [selectedOptionData]="(row.get('fromGeoType')?.value ?? row.get('geoType')?.value) ? { codeValue: getGeoTypeLabel(row.get('fromGeoType')?.value ?? row.get('geoType')?.value) || (row.get('fromGeoType')?.value ?? row.get('geoType')?.value) } : null"
                     (onChange)="onRowFromGeoTypeChange(origIdx, $event)"
                     [placeholder]="t('placeholder.selectFromGeoType', 'From Geo Type')"
-                    styleClass="w-full p-inputtext-sm"
                 >
-                </p-dropdown>
+                </app-lazy-dropdown>
             </ng-container>
             <ng-template #readFromGeoType>
                 <span class="trc-read-val">{{ getGeoTypeLabel(row.get('fromGeoType')?.value ?? row.get('geoType')?.value) || '—' }}</span>
@@ -1668,20 +1711,21 @@
     <ng-template #trcFromGeoNameCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readFromGeo">
-                <p-dropdown
+                <app-lazy-dropdown
                     formControlName="fromGeoName"
-                    [appendTo]="'body'"
-                    [filter]="true"
+                    [appendToBody]="true"
+                    [endpoint]="getGeoEndpoint(row.get('fromGeoType')?.value ?? row.get('geoType')?.value)"
+                    [payload]="getGeoPayload(row.get('fromGeoType')?.value ?? row.get('geoType')?.value)"
+                    optionLabel="customLabel"
+                    [optionValue]="getGeoOptionValue(row.get('fromGeoType')?.value ?? row.get('geoType')?.value)"
+                    labelField="name"
                     [showClear]="true"
-                    [options]="getRowFromGeoOptions(origIdx)"
-                    optionLabel="label"
-                    optionValue="value"
-                    (onFilter)="onRowFromGeoTypeahead(origIdx, $event)"
-                    [placeholder]="t('placeholder.selectFromGeoName', 'From Geo Name')"
                     [disabled]="!row.get('fromGeoType')?.value && !row.get('geoType')?.value"
-                    styleClass="w-full p-inputtext-sm"
+                    [responseTransform]="getGeoResponseTransform(row.get('fromGeoType')?.value ?? row.get('geoType')?.value)"
+                    [selectedOptionData]="getFromGeoSelectedOptionData(row)"
+                    [placeholder]="t('placeholder.selectFromGeoName', 'From Geo Name')"
                 >
-                </p-dropdown>
+                </app-lazy-dropdown>
             </ng-container>
             <ng-template #readFromGeo>
                 <span class="trc-read-val">{{ row.get('fromGeoName')?.value || '—' }}</span>
@@ -1692,18 +1736,19 @@
     <ng-template #trcToGeoTypeCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readToGeoType">
-                <p-dropdown
+                <app-lazy-dropdown
                     formControlName="toGeoType"
-                    [appendTo]="'body'"
-                    [options]="geoTypeOptions"
-                    optionLabel="label"
-                    optionValue="value"
-                    [filter]="true"
-                    (onChange)="onRowToGeoTypeChange(origIdx, $event)"
+                    [appendToBody]="true"
+                    [endpoint]="quickCodeEndpoints.GET_ALL"
+                    [payload]="{ filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc', select: { id: true, codeValue: true } }"
+                    optionLabel="codeValue"
+                    optionValue="codeValue"
+                    [showClear]="true"
+                    [selectedOptionData]="(row.get('toGeoType')?.value ?? row.get('geoType')?.value) ? { codeValue: getGeoTypeLabel(row.get('toGeoType')?.value ?? row.get('geoType')?.value) || (row.get('toGeoType')?.value ?? row.get('geoType')?.value) } : null"
+                    (onChange)="onRowToGeoTypeChange(origIdx)"
                     [placeholder]="t('placeholder.selectToGeoType', 'To Geo Type')"
-                    styleClass="w-full p-inputtext-sm"
                 >
-                </p-dropdown>
+                </app-lazy-dropdown>
             </ng-container>
             <ng-template #readToGeoType>
                 <span class="trc-read-val">{{ getGeoTypeLabel(row.get('toGeoType')?.value ?? row.get('geoType')?.value) || '—' }}</span>
@@ -1714,20 +1759,21 @@
     <ng-template #trcToGeoNameCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="transportEditingSet.has(origIdx); else readToGeo">
-                <p-dropdown
+                <app-lazy-dropdown
                     formControlName="toGeoName"
-                    [appendTo]="'body'"
-                    [filter]="true"
+                    [appendToBody]="true"
+                    [endpoint]="getGeoEndpoint(row.get('toGeoType')?.value ?? row.get('geoType')?.value)"
+                    [payload]="getGeoPayload(row.get('toGeoType')?.value ?? row.get('geoType')?.value)"
+                    optionLabel="customLabel"
+                    [optionValue]="getGeoOptionValue(row.get('toGeoType')?.value ?? row.get('geoType')?.value)"
+                    labelField="name"
                     [showClear]="true"
-                    [options]="getRowToGeoOptions(origIdx)"
-                    optionLabel="label"
-                    optionValue="value"
-                    (onFilter)="onRowToGeoTypeahead(origIdx, $event)"
-                    [placeholder]="t('placeholder.selectToGeoName', 'To Geo Name')"
                     [disabled]="!row.get('toGeoType')?.value && !row.get('geoType')?.value"
-                    styleClass="w-full p-inputtext-sm"
+                    [responseTransform]="getGeoResponseTransform(row.get('toGeoType')?.value ?? row.get('geoType')?.value)"
+                    [selectedOptionData]="getToGeoSelectedOptionData(row)"
+                    [placeholder]="t('placeholder.selectToGeoName', 'To Geo Name')"
                 >
-                </p-dropdown>
+                </app-lazy-dropdown>
             </ng-container>
             <ng-template #readToGeo>
                 <span class="trc-read-val">{{ row.get('toGeoName')?.value || '—' }}</span>
@@ -2178,18 +2224,19 @@
     <ng-template #ntGeoTypeCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="ntEditingSet.has(origIdx); else readGeoT">
-                <p-dropdown
+                <app-lazy-dropdown
                     formControlName="geoType"
-                    [appendTo]="'body'"
-                    [filter]="true"
-                    (onChange)="onNtRowGeoTypeChange(origIdx, $event)"
-                    [options]="geoTypeOptions"
-                    optionLabel="label"
-                    optionValue="value"
+                    [appendToBody]="true"
+                    [endpoint]="quickCodeEndpoints.GET_ALL"
+                    [payload]="{ filters: { codeType: 'Geo' }, sortBy: 'codeValue', sortOrder: 'asc', select: { id: true, codeValue: true } }"
+                    optionLabel="codeValue"
+                    optionValue="codeValue"
+                    [showClear]="true"
+                    [selectedOptionData]="row.get('geoType')?.value ? { codeValue: getGeoTypeLabel(row.get('geoType')?.value) || row.get('geoType')?.value } : null"
+                    (onChange)="onNtRowGeoTypeChange(origIdx)"
                     [placeholder]="t('placeholder.selectGeoType', 'Select Geo Type')"
-                    styleClass="w-full p-inputtext-sm"
                 >
-                </p-dropdown>
+                </app-lazy-dropdown>
             </ng-container>
             <ng-template #readGeoT>
                 <span class="trc-read-val">{{ getGeoTypeLabel(row.get('geoType')?.value) || '—' }}</span>
@@ -2200,20 +2247,21 @@
     <ng-template #ntGeoNameCol let-row let-origIdx="origIdx">
         <div [formGroup]="row" class="trc-cell">
             <ng-container *ngIf="ntEditingSet.has(origIdx); else readGeoN">
-                <p-dropdown
+                <app-lazy-dropdown
                     formControlName="GeoName"
-                    [appendTo]="'body'"
-                    [filter]="true"
+                    [appendToBody]="true"
+                    [endpoint]="getGeoEndpoint(row.get('geoType')?.value)"
+                    [payload]="getGeoPayload(row.get('geoType')?.value)"
+                    optionLabel="customLabel"
+                    [optionValue]="getGeoOptionValue(row.get('geoType')?.value)"
+                    labelField="name"
                     [showClear]="true"
-                    [options]="getNtRowGeoNameOptions(origIdx)"
-                    optionLabel="label"
-                    optionValue="value"
-                    (onFilter)="onNtRowGeoNameTypeahead(origIdx, $event)"
-                    [placeholder]="t('placeholder.selectGeoName', 'Select Geo Name')"
                     [disabled]="!row.get('geoType')?.value"
-                    styleClass="w-full p-inputtext-sm"
+                    [responseTransform]="getGeoResponseTransform(row.get('geoType')?.value)"
+                    [selectedOptionData]="getNtGeoSelectedOptionData(row)"
+                    [placeholder]="t('placeholder.selectGeoName', 'Select Geo Name')"
                 >
-                </p-dropdown>
+                </app-lazy-dropdown>
             </ng-container>
             <ng-template #readGeoN>
                 <span class="trc-read-val">{{ row.get('GeoName')?.value || '—' }}</span>
