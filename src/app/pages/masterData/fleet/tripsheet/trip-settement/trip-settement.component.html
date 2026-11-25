@@ -54,13 +54,23 @@
           </div>
           <div class="info-divider"></div>
           <div class="info-field">
-            <span class="info-label">{{ t('label.gpsLastLocation', 'GPS Location') }}</span>
-            <span class="info-value">{{ detail.vehicle?.gpsLastLocation || '—' }}</span>
+            <span class="info-label">{{ t('label.operationalClosed', 'Operational') }}</span>
+            <span class="info-value">
+              <span class="ts-status-chip text-xs" [ngClass]="detail.isOperationallyClosed ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'">
+                <i class="pi" [ngClass]="detail.isOperationallyClosed ? 'pi-check-circle' : 'pi-clock'"></i>
+                {{ detail.isOperationallyClosed ? t('label.closed', 'Closed') : t('label.open', 'Open') }}
+              </span>
+            </span>
           </div>
           <div class="info-divider"></div>
           <div class="info-field">
-            <span class="info-label">{{ t('label.capacityRcTon', 'Capacity (T)') }}</span>
-            <span class="info-value">{{ detail.vehicle?.capacityRcTon ?? '—' }}</span>
+            <span class="info-label">{{ t('label.financialClosed', 'Financial') }}</span>
+            <span class="info-value">
+              <span class="ts-status-chip text-xs" [ngClass]="detail.isFinanciallyClosed ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' : (detail.isReadyForFinancialClose ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300')">
+                <i class="pi" [ngClass]="detail.isFinanciallyClosed ? 'pi-check-circle' : (detail.isReadyForFinancialClose ? 'pi-bolt' : 'pi-lock')"></i>
+                {{ detail.isFinanciallyClosed ? t('label.closed', 'Closed') : (detail.isReadyForFinancialClose ? t('label.readyForFinancialClose', 'Ready to Close') : t('label.open', 'Open')) }}
+              </span>
+            </span>
           </div>
         </div>
 
@@ -142,6 +152,20 @@
             </span>
           </div>
 
+          <!-- Executive Settlement Description Banner -->
+          <div class="settlement-description-banner flex items-center justify-between flex-wrap gap-2 px-3 py-2 border-b border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-800/50" *ngIf="settlementCalculation()?.description">
+            <div class="flex items-center gap-2">
+              <i class="pi pi-info-circle text-primary text-base"></i>
+              <span class="font-medium text-xs md:text-sm text-surface-800 dark:text-surface-100">{{ settlementCalculation()?.description }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="settlement-action-badge" [ngClass]="getSettlementActionClass(settlementCalculation()?.settlementAction)">
+                <i class="pi" [ngClass]="settlementCalculation()?.settlementAction === 'PAYABLE_TO_DRIVER' ? 'pi-arrow-up-right' : (settlementCalculation()?.settlementAction === 'RECEIVABLE_FROM_DRIVER' ? 'pi-arrow-down-left' : 'pi-check')"></i>
+                {{ getSettlementActionLabel(settlementCalculation()?.settlementAction) }}
+              </span>
+            </div>
+          </div>
+
           <div class="rt-stats-full-grid">
             <!-- 1. Total Budgeted Amount (Fuel + Advance) -->
             <div class="rt-stat-card rt-stat-card--budgeted">
@@ -153,38 +177,53 @@
               </div>
             </div>
 
-            <!-- 2. Fuel Budgeted Amount -->
+            <!-- 2. Fuel / Diesel Summary -->
             <div class="rt-stat-card rt-stat-card--fuel">
               <div class="rt-stat-icon"><i class="pi pi-filter"></i></div>
               <div class="rt-stat-body">
-                <span class="rt-stat-label">{{ t('label.fuelBudgeted', 'Fuel Budgeted') }}</span>
-                <span class="rt-stat-value">₹{{ budgetedFuelAmount() | number:'1.0-2' }}</span>
-                <span class="rt-stat-sub text-xs text-muted" *ngIf="budgetedFuelQty() > 0">
-                  {{ budgetedFuelQty() | number:'1.0-2' }} {{ fuelUnit() }}
+                <span class="rt-stat-label">{{ t('label.dieselSummary', 'Diesel Summary') }}</span>
+                <span class="rt-stat-value">
+                  <ng-container *ngIf="dieselSummary() as ds">
+                    {{ ds.actualHsdLitreGiven | number:'1.0-2' }} {{ fuelUnit() }}
+                  </ng-container>
+                  <ng-container *ngIf="!dieselSummary()">
+                    ₹{{ budgetedFuelAmount() | number:'1.0-2' }}
+                  </ng-container>
                 </span>
-                <span class="rt-stat-sub text-xs text-muted" *ngIf="budgetedFuelQty() === 0">
-                  {{ fuelUnit() }}
+                <span class="rt-stat-sub text-xs text-muted" *ngIf="dieselSummary() as ds">
+                  Cost: ₹{{ ds.totalHsdCost | number:'1.0-2' }} | Budget: {{ ds.budgetedHsdLitre | number:'1.0-2' }} {{ fuelUnit() }}
+                </span>
+                <span class="rt-stat-sub text-xs text-muted" *ngIf="!dieselSummary()">
+                  {{ budgetedFuelQty() | number:'1.0-2' }} {{ fuelUnit() }}
                 </span>
               </div>
             </div>
 
-            <!-- 3. Advance Budgeted Amount -->
+            <!-- 3. Advance Cash Budgeted / Given -->
             <div class="rt-stat-card rt-stat-card--advance">
               <div class="rt-stat-icon"><i class="pi pi-wallet"></i></div>
               <div class="rt-stat-body">
-                <span class="rt-stat-label">{{ t('label.advanceBudgeted', 'Advance Budgeted') }}</span>
+                <span class="rt-stat-label">{{ t('label.advanceBudgeted', 'Cash Advance') }}</span>
                 <span class="rt-stat-value">₹{{ budgetedAdvanceAmount() | number:'1.0-2' }}</span>
-                <span class="rt-stat-sub text-xs text-muted">{{ t('label.cash', 'Cash') }}</span>
+                <span class="rt-stat-sub text-xs text-muted">
+                  <ng-container *ngIf="financialSummary() as fs">Given: ₹{{ fs.totalCashAdvanceGiven | number:'1.0-2' }}</ng-container>
+                  <ng-container *ngIf="!financialSummary()">{{ t('label.cash', 'Cash') }}</ng-container>
+                </span>
               </div>
             </div>
 
-            <!-- 4. Expense Amount -->
+            <!-- 4. Expense Amount (Approved Driver Expenditure) -->
             <div class="rt-stat-card rt-stat-card--expense">
               <div class="rt-stat-icon"><i class="pi pi-receipt"></i></div>
               <div class="rt-stat-body">
-                <span class="rt-stat-label">{{ t('label.expenseAmount', 'Expense Amount') }}</span>
+                <span class="rt-stat-label">{{ t('label.expenseAmount', 'Driver Expenditure') }}</span>
                 <span class="rt-stat-value">₹{{ totalExpenseAmount() | number:'1.0-2' }}</span>
-                <span class="rt-stat-sub text-xs text-muted">{{ expenseRequests().length }} {{ t('label.expenses', 'Expenses') }}</span>
+                <span class="rt-stat-sub text-xs text-muted" *ngIf="expensesBreakdown() as eb">
+                  Trip: ₹{{ eb.tripExpensesApproved | number:'1.0-2' }} | ORM: ₹{{ eb.ormPaidByDriverApproved | number:'1.0-2' }}
+                </span>
+                <span class="rt-stat-sub text-xs text-muted" *ngIf="!expensesBreakdown()">
+                  {{ expenseRequests().length }} {{ t('label.expenses', 'Expenses') }}
+                </span>
               </div>
             </div>
 
@@ -197,7 +236,7 @@
                 <i class="pi" [ngClass]="driverPayable() > 0 ? 'pi-arrow-up-right' : (driverPayable() < 0 ? 'pi-arrow-down-left' : 'pi-check')"></i>
               </div>
               <div class="rt-stat-body">
-                <span class="rt-stat-label">{{ t('label.driverPayable', 'Driver Payable') }}</span>
+                <span class="rt-stat-label">{{ t('label.driverPayable', 'Driver Settlement') }}</span>
                 <span class="rt-stat-value">
                   <ng-container *ngIf="driverPayable() > 0">+₹{{ driverPayable() | number:'1.0-2' }}</ng-container>
                   <ng-container *ngIf="driverPayable() < 0">-₹{{ -driverPayable() | number:'1.0-2' }}</ng-container>
@@ -424,7 +463,7 @@
       <div class="trips-section mt-4">
         <p-tabs [value]="detailTab()" (valueChange)="setDetailTab($any($event))" class="settlement-tabs">
 
-          <!-- Main Navigation Tab Headers (1. Expenses First, 2. All Trips, 3. Driver Counselling) -->
+          <!-- Main Navigation Tab Headers (1. Expenses, 2. ORM, 3. All Trips, 4. Driver Counselling) -->
           <p-tablist class="settlement-tablist">
             <p-tab value="expenses">
               <div class="settlement-tab-label">
@@ -432,6 +471,16 @@
                 <span class="tab-title">{{ t('label.expenses', 'Expenses') }}</span>
                 <span class="tab-count-badge tab-count-badge--expenses">
                   {{ expenseRequests().length }}
+                </span>
+              </div>
+            </p-tab>
+
+            <p-tab value="orm">
+              <div class="settlement-tab-label">
+                <i class="pi pi-wrench tab-icon--orm"></i>
+                <span class="tab-title">{{ t('label.onRouteMaintenance', 'ORM Maintenance') }}</span>
+                <span class="tab-count-badge tab-count-badge--orm" [class.badge-has-driver-paid]="ormDriverPaidCount() > 0">
+                  {{ ormList().length }}
                 </span>
               </div>
             </p-tab>
@@ -524,7 +573,56 @@
               </div>
             </p-tabpanel>
 
-            <!-- ── TAB 2: ALL TRIPS (COLLAPSIBLE ROW SHOWING EXPENSES UNDER EACH TRIP) ── -->
+            <!-- ── TAB 2: ON-ROUTE MAINTENANCE (ORM) ── -->
+            <p-tabpanel value="orm">
+              <div class="mt-2">
+                <!-- ORM Subtoolbar -->
+                <div class="orm-subtoolbar flex items-center justify-between flex-wrap gap-2 mb-3">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <div class="stat-pill stat-pill--total">
+                      <i class="pi pi-wrench text-xs mr-1"></i>
+                      <span class="stat-pill-label">{{ t('label.total', 'Total') }}:</span>
+                      <span class="stat-pill-value font-bold">{{ ormList().length }}</span>
+                    </div>
+                    <div class="stat-pill stat-pill--driver-paid" *ngIf="ormDriverPaidCount() > 0">
+                      <i class="pi pi-user text-xs mr-1 text-green-600"></i>
+                      <span class="stat-pill-label">{{ t('label.driverPaid', 'Driver Paid') }}:</span>
+                      <span class="stat-pill-value font-bold text-green-700 dark:text-green-300">₹{{ ormPaidByDriverTotal() | number:'1.0-2' }} ({{ ormDriverPaidCount() }})</span>
+                    </div>
+                    <div class="stat-pill stat-pill--company-paid">
+                      <i class="pi pi-building text-xs mr-1"></i>
+                      <span class="stat-pill-label">{{ t('label.companyPaid', 'Company Paid') }}:</span>
+                      <span class="stat-pill-value">{{ ormCompanyPaidCount() }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="empty-state" *ngIf="ormList().length === 0">
+                  <i class="pi pi-wrench"></i>
+                  <p>{{ t('label.noDataFound', 'No On-Route Maintenance records found for this tripsheet.') }}</p>
+                </div>
+
+                <div class="trips-table-wrapper" *ngIf="ormList().length > 0">
+                  <app-sortable-filter-table
+                    [data]="ormList()"
+                    [columns]="ormColumns"
+                    [actionTemplate]="ormActionTemplate"
+                    [actionHeader]="t('label.paidByDriver', 'Driver Paid?')"
+                    [rowsVisible]="10"
+                    [download]="true">
+                  </app-sortable-filter-table>
+                </div>
+
+                <ng-template #ormActionTemplate let-orm>
+                  <span class="orm-paid-chip" [ngClass]="orm.paidByDriver ? 'orm-paid-chip--driver' : 'orm-paid-chip--company'">
+                    <i class="pi" [ngClass]="orm.paidByDriver ? 'pi-check-circle' : 'pi-minus-circle'"></i>
+                    {{ orm.paidByDriver ? t('label.driverPaid', 'Driver Paid') : t('label.companyPaid', 'Company Paid') }}
+                  </span>
+                </ng-template>
+              </div>
+            </p-tabpanel>
+
+            <!-- ── TAB 3: ALL TRIPS (COLLAPSIBLE ROW SHOWING EXPENSES & ORM UNDER EACH TRIP) ── -->
             <p-tabpanel value="trips">
               <!-- Trips Sub-toolbar: Status Filter Chips & Table/Card View Toggle -->
               <div class="trips-subtoolbar flex items-center justify-between flex-wrap gap-2 mt-2 mb-3">
@@ -561,7 +659,7 @@
                 <p>{{ t('label.noTripsFound', 'No trips found for the selected filter.') }}</p>
               </div>
 
-              <!-- Trips Table View (Interactive with Row Expansion for Trip Expenses) -->
+              <!-- Trips Table View (Interactive with Row Expansion for Trip Expenses and ORM) -->
               <div class="trips-table-wrapper" *ngIf="filteredTrips().length > 0 && tripsView() === 'table'">
 
                 <!-- Trips Filter & Action Toolbar -->
@@ -626,8 +724,11 @@
                           {{ t('label.km', 'KM') }}
                           <i class="pi sort-icon" [ngClass]="tripSortColumn() === 'routeKm' ? (tripSortDirection() === 'asc' ? 'pi-sort-amount-up' : 'pi-sort-amount-down') : 'pi-sort-alt'"></i>
                         </th>
+                        <th>{{ t('label.loadStatus', 'Load') }}</th>
                         <th>{{ t('label.mode', 'Mode') }}</th>
                         <th>{{ t('label.driver', 'Driver') }}</th>
+                        <th class="text-right">{{ t('label.approvedAmount', 'Approved Exp.') }}</th>
+                        <th class="text-right">{{ t('label.tripNetBalance', 'Net Balance') }}</th>
                         <th class="cursor-pointer" (click)="toggleTripSort('endDate')">
                           {{ t('label.endDate', 'End Date') }}
                           <i class="pi sort-icon" [ngClass]="tripSortColumn() === 'endDate' ? (tripSortDirection() === 'asc' ? 'pi-sort-amount-up' : 'pi-sort-amount-down') : 'pi-sort-alt'"></i>
@@ -651,7 +752,7 @@
                               type="button"
                               class="expand-toggle-btn"
                               [class.is-expanded]="isTripExpanded(trip)"
-                              [pTooltip]="isTripExpanded(trip) ? t('label.collapse', 'Collapse') : t('label.expand', 'Expand expenses')"
+                              [pTooltip]="isTripExpanded(trip) ? t('label.collapse', 'Collapse') : t('label.expand', 'Expand expenses & ORM')"
                               tooltipPosition="top">
                               <i class="pi" [ngClass]="isTripExpanded(trip) ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
                             </button>
@@ -687,6 +788,13 @@
                             {{ trip.routeKm ? (trip.routeKm | number) : '—' }}
                           </td>
 
+                          <!-- Load Status -->
+                          <td class="text-xs whitespace-nowrap">
+                            <span class="trip-load-chip" [ngClass]="trip.loadStatus === 'LOADED' ? 'trip-load-chip--loaded' : 'trip-load-chip--empty'">
+                              {{ trip.loadStatus || '—' }}
+                            </span>
+                          </td>
+
                           <!-- Mode -->
                           <td class="text-xs whitespace-nowrap">
                             <span class="badge-subtle">{{ trip.mode || '—' }}</span>
@@ -695,6 +803,21 @@
                           <!-- Driver Name -->
                           <td class="text-xs font-medium whitespace-nowrap">
                             {{ trip.driverName || '—' }}
+                          </td>
+
+                          <!-- Approved Expenses -->
+                          <td class="text-right font-semibold text-xs text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
+                            ₹{{ getTripExpenseApprovedTotal(trip) | number:'1.0-2' }}
+                          </td>
+
+                          <!-- Net Balance -->
+                          <td class="text-right whitespace-nowrap">
+                            <span class="trip-balance-badge" [ngClass]="getTripBalanceClass(trip.tripNetBalance)">
+                              <ng-container *ngIf="trip.tripNetBalance !== undefined">
+                                {{ trip.tripNetBalance < 0 ? ('-₹' + (-trip.tripNetBalance | number:'1.0-2')) : ('₹' + (trip.tripNetBalance | number:'1.0-2')) }}
+                              </ng-container>
+                              <ng-container *ngIf="trip.tripNetBalance === undefined">—</ng-container>
+                            </span>
                           </td>
 
                           <!-- End Date -->
@@ -714,20 +837,23 @@
                           <td class="whitespace-nowrap">
                             <span
                               class="trip-exp-chip"
-                              [class.trip-exp-chip--has]="getExpensesForTrip(trip).length > 0"
-                              [class.trip-exp-chip--empty]="getExpensesForTrip(trip).length === 0">
+                              [class.trip-exp-chip--has]="getExpensesForTrip(trip).length > 0 || getOrmForTrip(trip).length > 0"
+                              [class.trip-exp-chip--empty]="getExpensesForTrip(trip).length === 0 && getOrmForTrip(trip).length === 0">
                               <i class="pi pi-receipt mr-1"></i>
-                              {{ getExpensesForTrip(trip).length }} {{ t('label.expenses', 'exp') }}
-                              <span class="ml-1 font-semibold" *ngIf="getExpensesForTrip(trip).length > 0">
+                              {{ getExpensesForTrip(trip).length }} exp
+                              <span class="ml-1" *ngIf="getOrmForTrip(trip).length > 0">
+                                + {{ getOrmForTrip(trip).length }} orm
+                              </span>
+                              <span class="ml-1 font-semibold" *ngIf="getTripExpenseClaimedTotal(trip) > 0">
                                 (₹{{ getTripExpenseClaimedTotal(trip) | number:'1.0-2' }})
                               </span>
                             </span>
                           </td>
                         </tr>
 
-                        <!-- Collapsible Sub-Row: Shows all expenses under this trip -->
+                        <!-- Collapsible Sub-Row: Shows all expenses & ORM under this trip -->
                         <tr class="trip-expansion-row" *ngIf="isTripExpanded(trip)">
-                          <td colspan="12" class="trip-expansion-cell">
+                          <td colspan="15" class="trip-expansion-cell">
                             <div class="trip-expansion-card">
 
                               <!-- Sub-panel Header -->
@@ -738,113 +864,177 @@
                                   </span>
                                   <div>
                                     <h4 class="expansion-title">
-                                      {{ t('label.tripExpensesFor', 'Trip Expenses') }}:
+                                      {{ t('label.tripExpensesFor', 'Trip Financial Breakdown') }}:
                                       <span class="font-bold text-primary">{{ trip.tripNumber }}</span>
                                       <span class="expansion-route text-muted text-xs ml-2">({{ trip.source }} → {{ trip.destination }})</span>
                                     </h4>
                                     <span class="expansion-subtitle text-xs text-muted">
-                                      {{ getExpensesForTrip(trip).length }} {{ t('label.expensesRecorded', 'expense(s) recorded under this trip') }}
+                                      {{ getExpensesForTrip(trip).length }} {{ t('label.expenses', 'expense(s)') }}
+                                      <ng-container *ngIf="getOrmForTrip(trip).length > 0">
+                                        | {{ getOrmForTrip(trip).length }} ORM record(s)
+                                      </ng-container>
                                     </span>
                                   </div>
                                 </div>
 
                                 <!-- Mini Totals on right -->
-                                <div class="flex items-center gap-3" *ngIf="getExpensesForTrip(trip).length > 0">
-                                  <div class="exp-mini-stat">
-                                    <span class="stat-lbl">{{ t('label.actual', 'Claimed') }}:</span>
-                                    <span class="stat-val text-purple-600 font-bold">₹{{ getTripExpenseClaimedTotal(trip) | number:'1.0-2' }}</span>
+                                <div class="flex items-center gap-3">
+                                  <div class="exp-mini-stat" *ngIf="trip.advances">
+                                    <span class="stat-lbl">{{ t('label.advance', 'Advances') }}:</span>
+                                    <span class="stat-val text-blue-600 font-bold">
+                                      {{ trip.advances.hsdLitre }} Ltr / ₹{{ trip.advances.cashAdvance }}
+                                    </span>
                                   </div>
                                   <div class="exp-mini-stat">
-                                    <span class="stat-lbl">{{ t('label.approved', 'Approved') }}:</span>
+                                    <span class="stat-lbl">{{ t('label.approved', 'Approved Exp.') }}:</span>
                                     <span class="stat-val text-emerald-600 font-bold">₹{{ getTripExpenseApprovedTotal(trip) | number:'1.0-2' }}</span>
                                   </div>
+                                  <div class="exp-mini-stat" *ngIf="trip.tripNetBalance !== undefined">
+                                    <span class="stat-lbl">{{ t('label.tripNetBalance', 'Net Balance') }}:</span>
+                                    <span class="stat-val font-bold" [ngClass]="trip.tripNetBalance < 0 ? 'text-amber-600 dark:text-amber-400' : 'text-green-600'">
+                                      {{ trip.tripNetBalance < 0 ? ('-₹' + (-trip.tripNetBalance | number:'1.0-2')) : ('₹' + (trip.tripNetBalance | number:'1.0-2')) }}
+                                    </span>
+                                  </div>
                                 </div>
                               </div>
 
-                              <!-- Sub-panel Body: Table of expenses under this trip -->
-                              <div class="sub-expense-table-container" *ngIf="getExpensesForTrip(trip).length > 0; else noTripExp">
-                                <table class="sub-expense-table">
-                                  <thead>
-                                    <tr>
-                                      <th>#</th>
-                                      <th>{{ t('label.expenseNo', 'Expense No.') }}</th>
-                                      <th>{{ t('label.expenseType', 'Type') }}</th>
-                                      <th>{{ t('label.date', 'Date') }}</th>
-                                      <th class="text-right">{{ t('label.claimAmount', 'Claim Amount') }}</th>
-                                      <th class="text-right">{{ t('label.approvedAmount', 'Approved Amount') }}</th>
-                                      <th>{{ t('label.approvalStatus', 'Approval') }}</th>
-                                      <th>{{ t('label.status', 'Status') }}</th>
-                                      <th>{{ t('label.remarks', 'Remarks') }}</th>
-                                      <th class="text-center">{{ t('label.settle', 'Settle') }}</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    <tr *ngFor="let exp of getExpensesForTrip(trip); let expIdx = index">
-                                      <td class="text-muted text-xs">{{ expIdx + 1 }}</td>
-                                      <td class="font-medium text-xs whitespace-nowrap">
-                                        {{ getExpenseNumber(exp) }}
-                                      </td>
-                                      <td>
-                                        <span class="expense-type-badge" [ngClass]="getExpenseTypeBadgeClass(exp)">
-                                          {{ exp.expenseType?.codeValue || exp.expenseType || '—' }}
-                                        </span>
-                                      </td>
-                                      <td class="text-xs text-muted whitespace-nowrap">{{ formatShortDate(exp.expenseDate) }}</td>
-                                      <td class="text-right font-semibold text-xs text-purple-700 dark:text-purple-300 whitespace-nowrap">
-                                        {{ exp.expenseAmount ? ('₹' + (exp.expenseAmount | number:'1.0-2')) : '—' }}
-                                      </td>
-                                      <td class="text-right font-semibold text-xs text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
-                                        {{ (exp.approvedAmount !== null && exp.approvedAmount !== undefined) ? ('₹' + (exp.approvedAmount | number:'1.0-2')) : '—' }}
-                                      </td>
-                                      <td>
-                                        <span class="mini-status-chip" [class.mini-status-chip--approved]="exp.approvalStatus === 'Approved' || exp.status?.codeValue === 'Approved'">
-                                          <i class="pi pi-check text-xs" *ngIf="exp.approvalStatus === 'Approved' || exp.status?.codeValue === 'Approved'"></i>
-                                          {{ exp.approvalStatus || exp.status?.codeValue || '—' }}
-                                        </span>
-                                      </td>
-                                      <td>
-                                        <span class="text-xs text-muted">
-                                          {{ exp.expenseStatus || exp.status?.codeValue || '—' }}
-                                        </span>
-                                      </td>
-                                      <td class="text-xs text-muted max-w-[200px] truncate" [pTooltip]="exp.remarks || ''" tooltipPosition="top">
-                                        {{ exp.remarks || '—' }}
-                                      </td>
-                                      <td class="text-center whitespace-nowrap">
-                                        <button
-                                          type="button"
-                                          pButton
-                                          [label]="isExpenseSettled(exp) ? t('label.settled', 'Settled') : t('label.settle', 'Settle')"
-                                          [icon]="isExpenseSettled(exp) ? 'pi pi-check' : 'pi pi-check-circle'"
-                                          class="p-button-xs"
-                                          [ngClass]="isExpenseSettled(exp) ? 'p-button-outlined p-button-success' : 'p-button-primary'"
-                                          (click)="toggleSettleExpense(exp, $event)"
-                                          [pTooltip]="isExpenseSettled(exp) ? t('tooltips.markUnsettled', 'Click to mark Unsettled') : t('tooltips.markSettled', 'Click to mark Settled')">
-                                        </button>
-                                      </td>
-                                    </tr>
-                                  </tbody>
-                                  <tfoot>
-                                    <tr class="sub-total-row">
-                                      <td colspan="4" class="font-bold text-xs uppercase">{{ t('label.tripTotal', 'Trip Total') }}</td>
-                                      <td class="text-right font-bold text-xs text-purple-700 dark:text-purple-300 whitespace-nowrap">
-                                        ₹{{ getTripExpenseClaimedTotal(trip) | number:'1.0-2' }}
-                                      </td>
-                                      <td class="text-right font-bold text-xs text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
-                                        ₹{{ getTripExpenseApprovedTotal(trip) | number:'1.0-2' }}
-                                      </td>
-                                      <td colspan="4"></td>
-                                    </tr>
-                                  </tfoot>
-                                </table>
+                              <!-- 1. Sub-panel: Table of Trip Expenses -->
+                              <div class="sub-exp-section mt-2" *ngIf="getExpensesForTrip(trip).length > 0">
+                                <h5 class="text-xs font-bold text-surface-600 dark:text-surface-300 uppercase mb-1.5 flex items-center gap-1.5">
+                                  <i class="pi pi-receipt text-primary"></i>
+                                  {{ t('label.tripExpenses', 'Trip Expenses') }} ({{ getExpensesForTrip(trip).length }})
+                                </h5>
+                                <div class="sub-expense-table-container">
+                                  <table class="sub-expense-table">
+                                    <thead>
+                                      <tr>
+                                        <th>#</th>
+                                        <th>{{ t('label.expenseNo', 'Expense No.') }}</th>
+                                        <th>{{ t('label.expenseType', 'Type') }}</th>
+                                        <th>{{ t('label.date', 'Date') }}</th>
+                                        <th class="text-right">{{ t('label.claimAmount', 'Claim Amount') }}</th>
+                                        <th class="text-right">{{ t('label.approvedAmount', 'Approved Amount') }}</th>
+                                        <th>{{ t('label.approvalStatus', 'Approval') }}</th>
+                                        <th>{{ t('label.status', 'Status') }}</th>
+                                        <th>{{ t('label.remarks', 'Remarks') }}</th>
+                                        <th class="text-center">{{ t('label.settle', 'Settle') }}</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      <tr *ngFor="let exp of getExpensesForTrip(trip); let expIdx = index">
+                                        <td class="text-muted text-xs">{{ expIdx + 1 }}</td>
+                                        <td class="font-medium text-xs whitespace-nowrap">
+                                          {{ getExpenseNumber(exp) }}
+                                        </td>
+                                        <td>
+                                          <span class="expense-type-badge" [ngClass]="getExpenseTypeBadgeClass(exp)">
+                                            {{ exp.expenseType?.codeValue || exp.expenseType || '—' }}
+                                          </span>
+                                        </td>
+                                        <td class="text-xs text-muted whitespace-nowrap">{{ formatShortDate(exp.expenseDate) }}</td>
+                                        <td class="text-right font-semibold text-xs text-purple-700 dark:text-purple-300 whitespace-nowrap">
+                                          {{ exp.expenseAmount ? ('₹' + (exp.expenseAmount | number:'1.0-2')) : (exp.claimedAmount ? ('₹' + (exp.claimedAmount | number:'1.0-2')) : '—') }}
+                                        </td>
+                                        <td class="text-right font-semibold text-xs text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
+                                          {{ (exp.approvedAmount !== null && exp.approvedAmount !== undefined) ? ('₹' + (exp.approvedAmount | number:'1.0-2')) : '—' }}
+                                        </td>
+                                        <td>
+                                          <span class="mini-status-chip" [class.mini-status-chip--approved]="exp.approvalStatus === 'Approved' || exp.status?.codeValue === 'Approved'">
+                                            <i class="pi pi-check text-xs" *ngIf="exp.approvalStatus === 'Approved' || exp.status?.codeValue === 'Approved'"></i>
+                                            {{ exp.approvalStatus || exp.status?.codeValue || '—' }}
+                                          </span>
+                                        </td>
+                                        <td>
+                                          <span class="text-xs text-muted">
+                                            {{ exp.expenseStatus || exp.status?.codeValue || '—' }}
+                                          </span>
+                                        </td>
+                                        <td class="text-xs text-muted max-w-[200px] truncate" [pTooltip]="exp.remarks || ''" tooltipPosition="top">
+                                          {{ exp.remarks || '—' }}
+                                        </td>
+                                        <td class="text-center whitespace-nowrap">
+                                          <button
+                                            type="button"
+                                            pButton
+                                            [label]="isExpenseSettled(exp) ? t('label.settled', 'Settled') : t('label.settle', 'Settle')"
+                                            [icon]="isExpenseSettled(exp) ? 'pi pi-check' : 'pi pi-check-circle'"
+                                            class="p-button-xs"
+                                            [ngClass]="isExpenseSettled(exp) ? 'p-button-outlined p-button-success' : 'p-button-primary'"
+                                            (click)="toggleSettleExpense(exp, $event)"
+                                            [pTooltip]="isExpenseSettled(exp) ? t('tooltips.markUnsettled', 'Click to mark Unsettled') : t('tooltips.markSettled', 'Click to mark Settled')">
+                                          </button>
+                                        </td>
+                                      </tr>
+                                    </tbody>
+                                    <tfoot>
+                                      <tr class="sub-total-row">
+                                        <td colspan="4" class="font-bold text-xs uppercase">{{ t('label.tripTotal', 'Trip Total') }}</td>
+                                        <td class="text-right font-bold text-xs text-purple-700 dark:text-purple-300 whitespace-nowrap">
+                                          ₹{{ getTripExpenseClaimedTotal(trip) | number:'1.0-2' }}
+                                        </td>
+                                        <td class="text-right font-bold text-xs text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
+                                          ₹{{ getTripExpenseApprovedTotal(trip) | number:'1.0-2' }}
+                                        </td>
+                                        <td colspan="4"></td>
+                                      </tr>
+                                    </tfoot>
+                                  </table>
+                                </div>
                               </div>
 
-                              <ng-template #noTripExp>
-                                <div class="empty-sub-panel flex items-center justify-center p-4 text-muted text-xs gap-2">
-                                  <i class="pi pi-info-circle text-base"></i>
-                                  <span>{{ t('label.noExpensesForThisTrip', 'No expenses recorded for this trip.') }}</span>
+                              <!-- 2. Sub-panel: Table of ORM records under this trip -->
+                              <div class="sub-orm-section mt-4 pt-3 border-t border-surface-200 dark:border-surface-700" *ngIf="getOrmForTrip(trip).length > 0">
+                                <div class="flex items-center justify-between mb-2">
+                                  <div class="flex items-center gap-2">
+                                    <i class="pi pi-wrench text-amber-600 text-xs"></i>
+                                    <h5 class="font-bold text-xs uppercase tracking-wider text-surface-700 dark:text-surface-300">
+                                      {{ t('label.onRouteMaintenance', 'On-Route Maintenance (ORM)') }} ({{ getOrmForTrip(trip).length }})
+                                    </h5>
+                                  </div>
+                                  <span class="text-xs font-semibold text-surface-700 dark:text-surface-200">
+                                    Total: ₹{{ getOrmTripTotal(trip) | number:'1.0-2' }}
+                                  </span>
                                 </div>
-                              </ng-template>
+                                <div class="sub-expense-table-container">
+                                  <table class="sub-expense-table">
+                                    <thead>
+                                      <tr>
+                                        <th>#</th>
+                                        <th>{{ t('label.ormNumber', 'ORM No.') }}</th>
+                                        <th>{{ t('label.repairType', 'Type') }}</th>
+                                        <th>{{ t('label.repairNature', 'Nature') }}</th>
+                                        <th>{{ t('label.place', 'Place') }}</th>
+                                        <th class="text-right">{{ t('label.approvedAmount', 'Approved Amount') }}</th>
+                                        <th class="text-center">{{ t('label.paidByDriver', 'Paid By') }}</th>
+                                        <th>{{ t('label.status', 'Status') }}</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      <tr *ngFor="let o of getOrmForTrip(trip); let oIdx = index">
+                                        <td class="text-muted text-xs">{{ oIdx + 1 }}</td>
+                                        <td class="font-medium text-xs whitespace-nowrap">{{ o.ormNumber }}</td>
+                                        <td class="text-xs">{{ o.ormType }}</td>
+                                        <td class="text-xs text-muted">{{ o.ormNature }}</td>
+                                        <td class="text-xs text-muted truncate max-w-[180px]" [pTooltip]="o.ormPlace || ''">{{ o.ormPlace }}</td>
+                                        <td class="text-right font-semibold text-xs text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
+                                          ₹{{ (o.approvedAmount || o.approxAmount) | number:'1.0-2' }}
+                                        </td>
+                                        <td class="text-center whitespace-nowrap">
+                                          <span class="orm-paid-chip" [ngClass]="o.paidByDriver ? 'orm-paid-chip--driver' : 'orm-paid-chip--company'">
+                                            {{ o.paidByDriver ? t('label.driverPaid', 'Driver Paid') : t('label.companyPaid', 'Company Paid') }}
+                                          </span>
+                                        </td>
+                                        <td class="text-xs">{{ o.status }}</td>
+                                      </tr>
+                                    </tbody>
+                                  </table>
+                                </div>
+                              </div>
+
+                              <div *ngIf="getExpensesForTrip(trip).length === 0 && getOrmForTrip(trip).length === 0" class="empty-sub-panel flex items-center justify-center p-4 text-muted text-xs gap-2">
+                                <i class="pi pi-info-circle text-base"></i>
+                                <span>{{ t('label.noExpensesForThisTrip', 'No expenses or maintenance recorded for this trip.') }}</span>
+                              </div>
 
                             </div>
                           </td>
@@ -862,9 +1052,9 @@
                     <ng-container *ngFor="let item of sRow.items; let itemIdx = index; let lastInRow = last">
                       <div class="snake-node-wrapper">
                         <div class="trip-card"
-                          [class.trip-card--ongoing]="!item.trip.isCancelled && item.trip.startDate && !item.trip.endDate"
-                          [class.trip-card--ended]="!item.trip.isCancelled && !!item.trip.endDate"
-                          [class.trip-card--cancelled]="item.trip.isCancelled"
+                          [class.trip-card--ongoing]="!item.trip.isCancelled && (item.trip.tripStatus?.toLowerCase() === 'started' || (item.trip.startDate && !item.trip.endDate))"
+                          [class.trip-card--ended]="!item.trip.isCancelled && (item.trip.tripStatus?.toLowerCase() === 'closed' || !!item.trip.endDate)"
+                          [class.trip-card--cancelled]="item.trip.isCancelled || item.trip.tripStatus?.toLowerCase() === 'cancelled'"
                           [class.trip-card--not-started]="!item.trip.isCancelled && !item.trip.startDate">
 
                           <!-- Card Header -->
@@ -879,10 +1069,15 @@
                             </span>
                           </div>
 
-                          <!-- Route Name -->
-                          <div class="trip-route-compact mt-2">
-                            <i class="pi pi-map-marker text-primary text-xs mr-1"></i>
-                            <span class="route-name-text font-semibold">{{ item.trip.routeName || (item.trip.source + ' → ' + item.trip.destination) }}</span>
+                          <!-- Route Name & Load Status -->
+                          <div class="trip-route-compact mt-2 flex items-center justify-between gap-1">
+                            <div class="truncate">
+                              <i class="pi pi-map-marker text-primary text-xs mr-1"></i>
+                              <span class="route-name-text font-semibold">{{ item.trip.routeName || (item.trip.source + ' → ' + item.trip.destination) }}</span>
+                            </div>
+                            <span class="trip-load-chip" *ngIf="item.trip.loadStatus" [ngClass]="item.trip.loadStatus === 'LOADED' ? 'trip-load-chip--loaded' : 'trip-load-chip--empty'">
+                              {{ item.trip.loadStatus }}
+                            </span>
                           </div>
 
                           <!-- Start Date -->
@@ -891,18 +1086,21 @@
                             <span class="cf-value font-medium">{{ formatShortDate(item.trip.startDate) }}</span>
                           </div>
 
-                          <!-- Trip Expenses Info in Card -->
+                          <!-- Trip Expenses & Net Balance Info in Card -->
                           <div class="trip-card-exp-row mt-2 pt-2 border-t border-surface-100 dark:border-surface-700 flex items-center justify-between">
                             <span class="text-xs text-muted flex items-center gap-1">
                               <i class="pi pi-receipt"></i>
-                              {{ getExpensesForTrip(item.trip).length }} {{ t('label.expenses', 'Expenses') }}
+                              {{ getExpensesForTrip(item.trip).length }} exp
+                              <span *ngIf="getOrmForTrip(item.trip).length > 0">+ {{ getOrmForTrip(item.trip).length }} orm</span>
                             </span>
-                            <span class="text-xs font-bold text-purple-600" *ngIf="getExpensesForTrip(item.trip).length > 0">
-                              ₹{{ getTripExpenseClaimedTotal(item.trip) | number:'1.0-2' }}
-                            </span>
-                            <span class="text-xs text-muted" *ngIf="getExpensesForTrip(item.trip).length === 0">
-                              —
-                            </span>
+                            <div class="flex items-center gap-2">
+                              <span class="text-xs font-bold text-purple-600" *ngIf="getTripExpenseClaimedTotal(item.trip) > 0">
+                                ₹{{ getTripExpenseClaimedTotal(item.trip) | number:'1.0-2' }}
+                              </span>
+                              <span class="trip-balance-badge" *ngIf="item.trip.tripNetBalance !== undefined" [ngClass]="getTripBalanceClass(item.trip.tripNetBalance)">
+                                {{ item.trip.tripNetBalance < 0 ? ('-₹' + (-item.trip.tripNetBalance | number:'1.0-2')) : ('₹' + (item.trip.tripNetBalance | number:'1.0-2')) }}
+                              </span>
+                            </div>
                           </div>
                         </div>
 
@@ -928,10 +1126,10 @@
 
             </p-tabpanel>
 
-            <!-- ── TAB 3: DRIVER COUNSELLING TABLE ── -->
+            <!-- ── TAB 4: DRIVER COUNSELLING TABLE ── -->
             <p-tabpanel value="counselling">
               <div class="mt-2">
-                <div class="empty-state" *ngIf="counsellingRecords().length === 0 && !isLoadingCounselling()">
+                <div class="empty-state" *ngIf="counsellingRecords().length === 0">
                   <i class="pi pi-user-edit"></i>
                   <p>{{ t('label.noDataFound', 'No driver counselling records found for this driver/vehicle.') }}</p>
                 </div>
@@ -949,12 +1147,12 @@
           </p-tabpanels>
         </p-tabs>
 
-      </div><!-- /trips-section -->
+  </div><!-- /trips-section -->
 
-      <!-- Sticky Action Bar (Standard layout matching TMS master forms) -->
-      <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-6 flex justify-between items-center gap-4">
-        <div class="sticky-actions-left flex gap-2">
-          <button
+  <!-- Sticky Action Bar (Standard layout matching TMS master forms) -->
+  <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-6 flex justify-between items-center gap-4">
+    <div class="sticky-actions-left flex gap-2">
+      <button
             pButton
             type="button"
             (click)="goBack()"
@@ -962,8 +1160,8 @@
             icon="pi pi-arrow-left"
             class="p-button-success"
           >
-          </button>
-          <button
+      </button>
+      <button
             pButton
             type="button"
             (click)="onResetDraft()"
@@ -971,10 +1169,10 @@
             icon="pi pi-refresh"
             class="p-button-success"
           >
-          </button>
-        </div>
-        <div class="sticky-actions-right flex gap-2">
-          <button
+      </button>
+    </div>
+    <div class="sticky-actions-right flex gap-2">
+      <button
             pButton
             type="button"
             (click)="onSave()"
@@ -982,8 +1180,8 @@
             icon="pi pi-save"
             class="p-button-success"
           >
-          </button>
-          <button
+      </button>
+      <button
             pButton
             type="button"
             (click)="onSettleTripsheet()"
@@ -991,20 +1189,20 @@
             icon="pi pi-check"
             class="p-button-success"
             [loading]="isSubmitting()">
-          </button>
-        </div>
-      </div>
-
-    </form>
-  </ng-container>
-
-  <!-- ══════════ NOT FOUND ══════════ -->
-  <ng-container *ngIf="!isLoading() && !tripsheetDetail()">
-    <div class="empty-full-page">
-      <i class="pi pi-exclamation-circle"></i>
-      <h3>{{ t('label.tripsheetNotFound', 'Tripsheet not found') }}</h3>
-      <button pButton icon="pi pi-arrow-left" [label]="t('buttons.back', 'Back')" class="p-button-outlined mt-3" (click)="goBack()"></button>
+      </button>
     </div>
-  </ng-container>
+  </div>
+
+</form>
+</ng-container>
+
+<!-- ══════════ NOT FOUND ══════════ -->
+<ng-container *ngIf="!isLoading() && !tripsheetDetail()">
+  <div class="empty-full-page">
+    <i class="pi pi-exclamation-circle"></i>
+    <h3>{{ t('label.tripsheetNotFound', 'Tripsheet not found') }}</h3>
+    <button pButton icon="pi pi-arrow-left" [label]="t('buttons.back', 'Back')" class="p-button-outlined mt-3" (click)="goBack()"></button>
+  </div>
+</ng-container>
 
 </div>

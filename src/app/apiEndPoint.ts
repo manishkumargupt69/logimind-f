@@ -1025,7 +1025,8 @@ export const TRIPSHEET_ENDPOINTS = {
     BIDDING_VEHICLE: `tripSheet/biddingVehicle`,
     RELEASE_TRIP: `trip/release-trip`,
     OPERATIONAL_CLOSE: `tripSheet/operational-close`,
-    FINANCIAL_CLOSE: `tripSheet/financial-close`
+    FINANCIAL_CLOSE: `tripSheet/financial-close`,
+    SETTLEMENT_DETAILS: `tripSheet/settlement-details`
 }
 export const VEHICLE_WITHOUT_CHALLAN = {
     GET_VEHICLE: 'vehicleWithoutChallan/search-history',
