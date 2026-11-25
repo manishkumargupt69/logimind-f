@@ -2119,41 +2119,43 @@
 
     <!-- Summary Bar -->
     <div class="excel-dialog-summary">
-        <span class="excel-badge excel-badge--green">
-            <i class="pi pi-check-circle"></i> {{ articleValidCount }} {{ t('label.valid', 'Valid') }}
-        </span>
-        <span class="excel-badge excel-badge--red">
-            <i class="pi pi-times-circle"></i> {{ articleInvalidCount }} {{ t('label.invalid', 'Invalid') }}
-        </span>
-        <span class="excel-badge excel-badge--blue">
-            <i class="pi pi-check-square"></i> {{ articleSelectedCount }} {{ t('label.selected', 'Selected') }}
-        </span>
-        <div class="excel-dialog-summary__select-all">
-            <label class="flex items-center gap-2">
-                <p-checkbox [binary]="true"
-                    [ngModel]="articleExcelRows.length > 0 && articleSelectedCount === articleExcelRows.length"
-                    (onChange)="toggleAllArticleRows($event.checked)">
-                </p-checkbox>
-                <span>{{ t('label.selectAll', 'Select all') }}</span>
-            </label>
+        <div class="excel-dialog-summary__badges">
+            <span class="excel-badge excel-badge--green">
+                <i class="pi pi-check-circle"></i> {{ articleValidCount }} {{ t('label.valid', 'Valid') }}
+            </span>
+            <span class="excel-badge excel-badge--red">
+                <i class="pi pi-times-circle"></i> {{ articleInvalidCount }} {{ t('label.invalid', 'Invalid') }}
+            </span>
+            <span *ngIf="articlePendingCount > 0" class="excel-badge excel-badge--gray">
+                <i class="pi pi-clock"></i> {{ articlePendingCount }} {{ t('label.pending', 'Pending') }}
+            </span>
+            <span class="excel-badge excel-badge--blue">
+                <i class="pi pi-check-square"></i> {{ articleSelectedCount }} / {{ articleExcelRows.length }} {{ t('label.selected', 'Selected') }}
+            </span>
         </div>
     </div>
 
-    <div class="overflow-x-auto">
+    <div class="excel-preview-scroll-wrapper">
         <table class="excel-preview-table">
             <thead>
                 <tr>
-                    <th class="excel-th excel-th--num">#</th>
-                    <th class="excel-th excel-th--cb"></th>
-                    <th class="excel-th">{{ t('label.status', 'Status') }}</th>
-                    <th class="excel-th">{{ t('label.category', 'Category') }}</th>
-                    <th class="excel-th">{{ t('label.item', 'Article') }}</th>
-                    <th class="excel-th" style="min-width: 220px;">{{ t('label.location', 'Location') }}</th>
-                    <th class="excel-th">{{ t('label.quantity', 'Qty') }}</th>
-                    <th class="excel-th">{{ t('label.price', 'Price') }}</th>
-                    <th class="excel-th">{{ t('label.total', 'Total') }}</th>
+                    <th class="excel-th excel-th--num text-center">#</th>
+                    <th class="excel-th excel-th--cb text-center">
+                        <p-checkbox [binary]="true"
+                            [ngModel]="articleExcelRows.length > 0 && articleSelectedCount === articleExcelRows.length"
+                            (onChange)="toggleAllArticleRows($event.checked)"
+                            [pTooltip]="t('label.selectAll', 'Select all')">
+                        </p-checkbox>
+                    </th>
+                    <th class="excel-th excel-th--status text-center">{{ t('label.status', 'Status') }}</th>
+                    <th class="excel-th excel-th--category">{{ t('label.category', 'Category') }}</th>
+                    <th class="excel-th excel-th--item">{{ t('label.item', 'Item Name') }}</th>
+                    <th class="excel-th excel-th--location">{{ t('label.location', 'Location') }}</th>
+                    <th class="excel-th excel-th--qty text-center">{{ t('label.quantity', 'Qty') }}</th>
+                    <th class="excel-th excel-th--price text-right">{{ t('label.price', 'Price') }}</th>
+                    <th class="excel-th excel-th--total text-right">{{ t('label.total', 'Total') }}</th>
                     <th class="excel-th excel-th--errors">{{ t('label.errors', 'Errors') }}</th>
-                    <th class="excel-th excel-th--action"></th>
+                    <th class="excel-th excel-th--action text-center">{{ t('label.actions', 'Actions') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -2161,74 +2163,97 @@
                     [class.excel-row--valid-selected]="row.serverValid && row.selected"
                     [class.excel-row--invalid]="!row.serverValid && row.validated">
 
-                    <td class="excel-td excel-td--num">{{ i + 2 }}</td>
-                    <td class="excel-td excel-td--cb">
+                    <td class="excel-td excel-td--num text-center">{{ i + 1 }}</td>
+                    <td class="excel-td excel-td--cb text-center">
                         <p-checkbox [binary]="true" [(ngModel)]="row.selected"></p-checkbox>
                     </td>
-                    <td class="excel-td">
+                    <td class="excel-td excel-td--status text-center">
                         <span *ngIf="row.serverValid && !row.editing" class="excel-status excel-status--ok">
                             <i class="pi pi-check"></i> {{ t('label.ready', 'Ready') }}
                         </span>
                         <span *ngIf="!row.serverValid && row.validated" class="excel-status excel-status--err">
                             <i class="pi pi-times"></i> {{ t('label.actionRequired', 'Action Required') }}
                         </span>
-                        <span *ngIf="!row.validated" class="excel-status" style="background:#e5e7eb; color:#6b7280;">
+                        <span *ngIf="!row.validated" class="excel-status excel-status--pending">
                             <i class="pi pi-clock"></i> {{ t('label.pending', 'Pending') }}
                         </span>
                     </td>
 
-                    <!-- Category: Editable text if validation fails -->
-                    <td class="excel-td">
+                    <!-- Category: Text input -->
+                    <td class="excel-td excel-td--category">
                         <input *ngIf="row.editing" class="excel-inline-input" 
-                            [(ngModel)]="row.mapped.categoryName" (ngModelChange)="row.validated = false" />
-                        <span *ngIf="!row.editing">{{ row.mapped.categoryName || '-' }}</span>
+                            [class.excel-inline-input--error]="isCategoryInvalid(row)"
+                            [(ngModel)]="row.mapped.categoryName" 
+                            (ngModelChange)="onExcelCategoryNameChange(row)" 
+                            [placeholder]="t('placeholder.enterCategory', 'Enter Category')" />
+                        <span *ngIf="!row.editing" class="excel-cell-text">{{ row.mapped.categoryName || '-' }}</span>
                     </td>
 
-                    <!-- Article: Editable text if validation fails -->
-                    <td class="excel-td">
+                    <!-- Article / Item Name: Text input -->
+                    <td class="excel-td excel-td--item">
                         <input *ngIf="row.editing" class="excel-inline-input" 
-                            [(ngModel)]="row.mapped.articleName" (ngModelChange)="row.validated = false" />
-                        <span *ngIf="!row.editing">{{ row.mapped.articleName || '-' }}</span>
+                            [class.excel-inline-input--error]="isArticleInvalid(row)"
+                            [(ngModel)]="row.mapped.articleName" 
+                            (ngModelChange)="onExcelArticleNameChange(row)" 
+                            [placeholder]="t('placeholder.enterArticleName', 'Enter Article Name')" />
+                        <span *ngIf="!row.editing" class="excel-cell-text font-medium">{{ row.mapped.articleName || '-' }}</span>
                     </td>
 
-                    <!-- Location: ALWAYS EDITABLE DROPDOWN -->
-                    <td class="excel-td" style="overflow: visible;">
-                        <p-dropdown [options]="articleLocationOptions" 
-                            [(ngModel)]="row.mapped.articleLocationId" 
-                            [appendTo]="'body'" 
-                            [filter]="true"
-                            (onChange)="onExcelLocationChange(row, $event.value)"
-                            [placeholder]="t('placeholder.selectLocation', 'Select Location')"
-                            class="w-full">
-                        </p-dropdown>
+                    <!-- Location: Simple text box like category and item name -->
+                    <td class="excel-td excel-td--location">
+                        <input *ngIf="row.editing" class="excel-inline-input" 
+                            [class.excel-inline-input--error]="isLocationInvalid(row)"
+                            [(ngModel)]="row.mapped.locationName" 
+                            (ngModelChange)="onExcelLocationNameChange(row)" 
+                            [placeholder]="t('placeholder.enterLocation', 'Enter Location')" />
+                        <span *ngIf="!row.editing" class="excel-cell-text">{{ row.mapped.locationName || '-' }}</span>
                     </td>
 
-                    <!-- Quantity: ALWAYS READONLY -->
-                    <td class="excel-td" style="text-align: center;">
-                        <span class="font-bold text-gray-800">{{ row.mapped.quantity }}</span>
+                    <!-- Quantity: Readonly / Centered -->
+                    <td class="excel-td excel-td--qty text-center">
+                        <span class="font-semibold text-gray-800">{{ row.mapped.quantity }}</span>
                     </td>
 
-                    <td class="excel-td">{{ row.mapped.unitPrice | number:'1.2-2' }}</td>
-                    <td class="excel-td">{{ row.mapped.totalPrice | number:'1.2-2' }}</td>
+                    <td class="excel-td excel-td--price text-right font-mono">{{ row.mapped.unitPrice | number:'1.2-2' }}</td>
+                    <td class="excel-td excel-td--total text-right font-mono font-semibold">{{ row.mapped.totalPrice | number:'1.2-2' }}</td>
 
                     <td class="excel-td excel-td--errors">
-                        <div *ngFor="let err of row.serverErrors" class="excel-error-item" style="color: #dc2626;">
-                            <i class="pi pi-exclamation-circle"></i> {{ err }}
-                        </div>
-                        <div *ngIf="!row.mapped.articleLocationId" class="excel-error-item" style="color: #92400e;">
-                            <i class="pi pi-info-circle"></i> {{ t('errorMessages.missingLocation', 'Missing Location') }}
-                        </div>
+                        <!-- When validated via API: show server/master errors -->
+                        <ng-container *ngIf="row.validated">
+                            <div *ngFor="let err of row.serverErrors" class="excel-error-item excel-error-item--danger">
+                                <i class="pi pi-exclamation-circle"></i> <span>{{ err }}</span>
+                            </div>
+                            <span *ngIf="row.serverValid && (!row.serverErrors || row.serverErrors.length === 0)" 
+                                class="text-xs text-green-600 flex items-center gap-1 font-medium">
+                                <i class="pi pi-check-circle"></i> {{ t('label.ready', 'Ready') }}
+                            </span>
+                        </ng-container>
+
+                        <!-- When not yet validated (upload time): only show if mandatory field is not filled -->
+                        <ng-container *ngIf="!row.validated">
+                            <div *ngFor="let err of getRowMandatoryErrors(row)" class="excel-error-item excel-error-item--warning">
+                                <i class="pi pi-info-circle"></i> <span>{{ err }}</span>
+                            </div>
+                            <span *ngIf="getRowMandatoryErrors(row).length === 0" class="text-xs text-gray-400">
+                                -
+                            </span>
+                        </ng-container>
                     </td>
 
-                    <td class="excel-td excel-td--action">
-                        <div class="flex flex-col gap-1">
-                            <button type="button" class="excel-row-validate-btn" 
+                    <td class="excel-td excel-td--action text-center">
+                        <div class="flex items-center justify-center gap-1">
+                            <button *ngIf="!row.editing" type="button" class="excel-action-btn excel-action-btn--edit"
+                                (click)="editArticleExcelRow(row)"
+                                [pTooltip]="t('tooltips.editRow', 'Edit Row')">
+                                <i class="pi pi-pencil"></i>
+                            </button>
+                            <button *ngIf="row.editing" type="button" class="excel-action-btn excel-action-btn--validate" 
                                 (click)="validateArticleExcel()" 
                                 [disabled]="articleValidating" 
                                 [pTooltip]="t('tooltips.validateRowData', 'Validate Row Data')">
                                 <i class="pi pi-refresh"></i>
                             </button>
-                            <button type="button" class="excel-remove-btn" 
+                            <button type="button" class="excel-action-btn excel-action-btn--remove" 
                                 (click)="removeArticleExcelRow(i)"
                                 [pTooltip]="t('tooltips.removeRow', 'Remove Row')">
                                 <i class="pi pi-trash"></i>

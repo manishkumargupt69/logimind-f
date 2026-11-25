@@ -4,7 +4,7 @@ import { MasterDataService } from '@/pages/booking-request/services/master-data.
 import { ConfigService } from '@/pages/master/config/config.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
@@ -25,6 +25,7 @@ import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.comp
 import { SimpleDocumentUploadComponent } from '@/shared/components/simple-document-upload/simple-document-upload.component';
 import { FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+import { PodListDialogComponent } from '@/shared/components/pod-list-dialog/pod-list-dialog.component';
 import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 import { finalize } from 'rxjs';
 import { OperationsService } from '../operations.service';
@@ -32,6 +33,7 @@ import { TransportJobPlanningComponent } from '../transport-job-planning/transpo
 import { QuickFilterComponent, QuickFilterOption } from '@/shared/components/quick-filter/quick-filter.component';
 import { ListStateService } from '@/shared/services/list-state.service';
 import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
+import { AuthService } from '@/pages/auth/auth.service';
 @Component({
   selector: 'app-consignment-note',
   templateUrl: './consignment-note.component.html',
@@ -48,6 +50,7 @@ import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
     LazyDropdownComponent,
     SimpleDocumentUploadComponent,
     SortableFilterTableComponent,
+    PodListDialogComponent,
     TransportJobPlanningComponent,
     QuickFilterComponent
   ],
@@ -66,6 +69,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   private ghuLabelPrintService = inject(GhuLabelPrintService);
   private hubManagementService = inject(HubManagementService);
   private operationsService = inject(OperationsService);
+  private authService = inject(AuthService);
   readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
   printConfig = {
@@ -110,6 +114,13 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   isConfirmingCn = false;
   isCnPrePrinted = false;
   isCheckingPrePrinted = false;
+
+  private readonly datePipe = new DatePipe('en-US');
+  showPodListButton = true;
+  enablePodList = false;
+  loadingPodList = false;
+  podDialogVisible = false;
+  podFlatList: any[] = [];
 
   tripSearchEndpoint = TRIP_ENDPOINTS.GET_ALL;
   tripSearchPayload: any = {
@@ -325,6 +336,12 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
           ...(this.lastPayload.filters || {}),
           ...((extra as any)?.filters || {}),
         };
+        if (this.authService.isCustomer()) {
+          const customerId = this.authService.getCustomerId();
+          if (customerId) {
+            f.customerId = customerId;
+          }
+        }
         if (this.activeStatusFilter) {
           if (this.isUuid(this.activeStatusFilter)) {
             f.gcStatusId = this.activeStatusFilter;
@@ -468,6 +485,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     this.showTrackButton = permissions.includes('read') || permissions.includes('write');
     this.showAddToExistingTrip = permissions.includes('write');
     this.showDueTripButton = permissions.length === 0 || permissions.includes('read') || permissions.includes('write');
+    this.showPodListButton = permissions.includes('read') || permissions.includes('write');
   }
 
 
@@ -912,6 +930,12 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     if (payload?.filters) {
       apiPayload.filters = { ...apiPayload.filters, ...payload.filters };
     }
+    if (this.authService.isCustomer()) {
+      const customerId = this.authService.getCustomerId();
+      if (customerId) {
+        apiPayload.filters = { ...(apiPayload.filters || {}), customerId };
+      }
+    }
     this.masterDataService.getAllConsignmentNotes(apiPayload).subscribe({
       next: (response: any) => {
         this.rowData = response?.data?.data || [];
@@ -944,9 +968,11 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     if (Array.isArray(selected)) {
       this.enableConfirm = selected.length === 1 && selected[0]?.gcStatus?.codeValue === 'Submitted';
       this.enableTrack = selected.length === 1;
+      this.enablePodList = selected.length === 1;
     } else {
       this.enableConfirm = selected?.gcStatus?.codeValue === 'Submitted';
       this.enableTrack = !!selected;
+      this.enablePodList = !!selected;
     }
   }
 
@@ -1412,6 +1438,126 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
         ...(selected?.id ? { id: selected.id } : {})
       }
     });
+  }
+
+  openPodList(row?: any): void {
+    const isEvent = row && (row instanceof Event || 'target' in row || 'stopPropagation' in row);
+    const target = (!isEvent && row !== undefined && row !== null) ? row : this.selectedRow;
+    if (!target || (Array.isArray(target) && target.length === 0)) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToView', 'Please select a row to view.'));
+      return;
+    }
+    if (Array.isArray(target) && target.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please Select Single record only.'));
+      return;
+    }
+    const selected = Array.isArray(target) ? target[0] : (target?.data ? target.data : target);
+    if (!selected?.id) {
+      this.utilityService.showWarn(this.t('errorMessages.invalidRecord', 'Invalid record selected.'));
+      return;
+    }
+    if (this.loadingPodList) return;
+
+    this.selectedCnNumber = selected.gcNumber || selected.cnNumber || selected.id;
+    this.loadingPodList = true;
+    const payload = {
+      select: {
+        attachments: true,
+        gcNumber: true,
+        gcDate: true
+      }
+    };
+    this.operationsService.getGcDetails(selected.id, payload)
+      .pipe(
+        finalize(() => {
+          this.loadingPodList = false;
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: (res: any) => {
+          const gcData = res?.data?.data || res?.data || {};
+          this.podFlatList = this.extractPodFlatList(gcData, res, selected);
+          this.podDialogVisible = true;
+        },
+        error: (err: any) => {
+          console.error('Error fetching GC details for POD:', err);
+          this.utilityService.showError(this.t('errorMessages.failedToFetchCnDetails', 'Failed to fetch consignment details.'));
+        }
+      });
+  }
+
+  private isPodDocument(att: any): boolean {
+    if (!att) return false;
+    if (typeof att === 'string') return true;
+    const docType = String(att?.documentType || att?.docType || att?.type || '').trim().toUpperCase();
+    return docType === 'POD';
+  }
+
+  private extractPodFlatList(gcData: any, response: any, selected: any): any[] {
+    const cnNumber = gcData?.gcNumber || selected?.gcNumber || selected?.cnNumber || this.selectedCnNumber || '—';
+    const cnId = selected?.id || gcData?.id || '';
+
+    const rawAttachments: any[] = [
+      ...(Array.isArray(gcData?.attachments) ? gcData.attachments : []),
+      ...(Array.isArray(gcData?.podDocuments) ? gcData.podDocuments : []),
+      ...(Array.isArray(gcData?.documents) ? gcData.documents : []),
+      ...(Array.isArray(response?.attachments) ? response.attachments : []),
+      ...(Array.isArray(response?.data?.attachments) ? response.data.attachments : []),
+      ...(Array.isArray(response?.data?.data?.attachments) ? response.data.data.attachments : [])
+    ];
+
+    // Filter to strictly show and include only documentType === "POD"
+    let podAttachments = rawAttachments.filter((att: any) => this.isPodDocument(att));
+
+    // Fallback: if attachments exist but none explicitly labeled 'POD', include those that have no documentType or have 'POD' in title
+    if (podAttachments.length === 0 && rawAttachments.length > 0) {
+      const possiblePods = rawAttachments.filter((att: any) => {
+        const dt = String(att?.documentType || att?.docType || '').trim().toUpperCase();
+        const dn = String(att?.documentNumber || att?.docNumber || att?.name || '').trim().toUpperCase();
+        return !dt || dt === 'POD' || dn.includes('POD');
+      });
+      if (possiblePods.length > 0) {
+        podAttachments = possiblePods;
+      }
+    }
+
+    const flatList: any[] = [];
+    const usedKeys = new Set<string>();
+
+    podAttachments.forEach((att: any) => {
+      if (!att) return;
+      const key = att.id || att.signedUrl || att.attachmentUrl || att.url || JSON.stringify(att);
+      if (!usedKeys.has(key)) {
+        usedKeys.add(key);
+        flatList.push(this.createPodFlatRow(flatList.length + 1, cnNumber, cnId, att, true));
+      }
+    });
+
+    return flatList;
+  }
+
+  private createPodFlatRow(seq: number, cnNumber: string, cnId: string, att: any, hasDoc: boolean): any {
+    const isStr = typeof att === 'string';
+    const url = isStr ? att : (att.signedUrl || att.attachmentUrl || att.url || '');
+    return {
+      seq: seq,
+      id: isStr ? `${cnId}-${seq}` : (att.id || `${cnId}-${seq}`),
+      cnId: cnId,
+      cnNumber: cnNumber,
+      documentNumber: isStr ? '—' : (att.documentNumber || att.docNumber || att.number || att.name || '—'),
+      documentType: isStr ? 'POD' : (att.documentType || att.docType || 'POD'),
+      description: isStr ? '—' : (att.description || att.remark || att.remarks || '—'),
+      attachmentUrl: isStr ? url : (att.attachmentUrl || url),
+      signedUrl: url,
+      createdBy: isStr ? '—' : (att.createdBy || '—'),
+      createdByRole: isStr ? '' : (att.createdByRole || ''),
+      createdAt: (!isStr && att.createdAt)
+        ? (this.datePipe.transform(att.createdAt, 'dd-MMM-yyyy') || att.createdAt)
+        : ((!isStr && att.issueDate) ? (this.datePipe.transform(att.issueDate, 'dd-MMM-yyyy') || att.issueDate) : '—'),
+      hasDoc: hasDoc && !!url,
+      raw: att
+    };
   }
 
   ngOnDestroy(): void {
