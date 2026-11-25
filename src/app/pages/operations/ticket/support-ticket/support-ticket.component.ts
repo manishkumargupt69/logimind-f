@@ -23,7 +23,7 @@ import { TicketService } from '../ticket.service';
 import { ConfigurationService } from '@/pages/masterData/configuration/configuration.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { STATUS_MANAGEMENT_ENDPOINTS } from '@/apiEndPoint';
+import { STATUS_MANAGEMENT_ENDPOINTS, USER_ENDPOINTS } from '@/apiEndPoint';
 
 @Component({
   selector: 'app-support-ticket',
@@ -105,13 +105,16 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
   userOptions: any[] = [];
   statusOptions: any[] = [];
   statusEndpoint = STATUS_MANAGEMENT_ENDPOINTS.GET_ALL;
+  userEndpoint = USER_ENDPOINTS.GET_ALL;
   selectedStatusOption: any = null;
+  selectedUserOption: any = null;
   statusPayload: any = {};
+  userPayload: any = {};
   statusForm: FormGroup;
   updateStatusForm: FormGroup;
   selectedTicket: any = null;
   endpoints = {
-    user: 'user/search-user',
+    user: USER_ENDPOINTS.GET_ALL,
     status: STATUS_MANAGEMENT_ENDPOINTS.GET_ALL
   };
   activeStatusFilter: string | null = null;
@@ -546,9 +549,9 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     let allStatusOptions = (res?.data?.data || []).flatMap((item: any) =>
       Array.isArray(item.nextStatusIds)
         ? item.nextStatusIds.map((statusObj: any) => ({
-            label: statusObj.nextStatus?.codeValue,
-            value: statusObj.nextStatusId
-          }))
+          label: statusObj.nextStatus?.codeValue,
+          value: statusObj.nextStatusId
+        }))
         : []
     );
     const currentStatusObj = (res?.data?.data || []).find((item: any) => item.currentStatus);
@@ -592,10 +595,40 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     });
   }
 
+  transformUserResponse = (res: any): any[] => {
+    return (res?.data?.data || []).map((user: any) => ({
+      ...user,
+      id: user.id,
+      nameCode: user.nameCode || user.name || '',
+      label: user.nameCode || user.name || '',
+      value: user.id
+    }));
+  };
+
   openAssignDialog(row: any): void {
+    if (!row || (Array.isArray(row) && row.length === 0)) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToAssign', 'Please select a row to assign.'));
+      return;
+    }
     const selected = Array.isArray(row) ? row[0] : row;
+    if (!selected) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToAssign', 'Please select a row to assign.'));
+      return;
+    }
     this.selectedTicket = selected;
-    this.loadUserOptions();
+    const assignedName = typeof selected.assignedTo === 'string'
+      ? selected.assignedTo
+      : selected.assignedTo?.nameCode || selected.assignedTo?.name || '';
+    this.selectedUserOption = selected?.assignedToId
+      ? { id: selected.assignedToId, nameCode: assignedName, label: assignedName, value: selected.assignedToId }
+      : null;
+    this.userPayload = {
+      sortBy: 'nameCode',
+      sortOrder: 'asc',
+      filters: {
+        ...(selected?.departmentId ? { departmentId: { equals: selected.departmentId } } : {})
+      }
+    };
     this.statusForm.patchValue({
       assignedToId: selected.assignedToId || null,
       remarks: ''
@@ -615,7 +648,6 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
       ? { label: currentStatusName, value: selected.statusId }
       : null;
     this.loadStatusOptions(selected.statusId);
-    this.loadUserOptions();
     this.updateStatusForm.patchValue({
       statusId: selected.statusId || null,
       remarks: ''
@@ -670,6 +702,7 @@ export class SupportTicketComponent implements OnInit, OnDestroy {
     this.showStatusDialog = false;
     this.statusForm.reset();
     this.selectedTicket = null;
+    this.selectedUserOption = null;
   }
 
   closeUpdateStatusDialog(): void {

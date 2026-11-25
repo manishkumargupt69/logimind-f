@@ -5,6 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { primeNgModules } from '@/importPrimeNg';
 import { OperationService } from '@/pages/masterData/operation/operation.service';
+import { finalize } from 'rxjs';
 
 interface CountryOption {
   id: string | null;
@@ -155,6 +156,7 @@ export class MobileCountryInputComponent {
 
   private loadCountries(): void {
     this.loadingCountries = true;
+    this.cdr.markForCheck();
 
     this.geoService.getCountry({
       page: 1,
@@ -163,22 +165,25 @@ export class MobileCountryInputComponent {
       sortOrder: 'asc',
       select: { name: true, code: true, callingCode: true, maxMobileLength: true, id: true }
     })
-
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.loadingCountries = false;
+          this.cdr.markForCheck();
+        })
+      )
       .subscribe({
         next: (response: any) => {
-          this.loadingCountries = false;
           this.countries = (response?.data?.data || [])
             .map((item: any) => this.normalizeCountry(item))
             .filter((country: CountryOption) => !!country.id && !!country.code);
           this.applySelectedCompanyCountry();
-          this.syncSelectedCountry(this.countryControl.value ?? null);
+          this.syncSelectedCountry(this.countryControl?.value ?? null);
           this.cdr.markForCheck();
         },
         error: () => {
-          this.loadingCountries = false;
           this.countries = [];
-          this.syncSelectedCountry(this.countryControl.value ?? null);
+          this.syncSelectedCountry(this.countryControl?.value ?? null);
           this.cdr.markForCheck();
         }
       });

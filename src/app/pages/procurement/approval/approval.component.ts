@@ -424,6 +424,18 @@ export class ApprovalComponent implements OnInit, OnDestroy {
                   'itemCode': true,
                   uom: true
                 }
+              },
+              stockStatus: {
+                select: {
+                  id: true,
+                  nameCode: true
+                }
+              },
+              inventoryStatus: {
+                select: {
+                  id: true,
+                  nameCode: true
+                }
               }
             },
             orderBy: {
@@ -435,7 +447,6 @@ export class ApprovalComponent implements OnInit, OnDestroy {
 
       this.jobSheetService.getJobSheetDetail(jobSheetId, payload).subscribe({
         next: (response) => {
-          this.loadingJobSheetDetails = false;
           const detail = response?.data?.data || response?.data || response || {};
           // Merge location from the detail response so openRaisePrModal can read it
           if (detail.locationId) {
@@ -446,32 +457,150 @@ export class ApprovalComponent implements OnInit, OnDestroy {
             };
           }
           const materialsList = detail?.materialRequirements || detail?.materials || [];
-          this.jobSheetMaterials = materialsList.map((m: any) => {
-            const itemName = m.itemName || m.item?.nameCode || m.item?.itemName || 'Unknown Item';
-            const requiredQty = m.requiredQty ?? 0;
-            const availableQty = m.availableQty ?? m.stockQty ?? 0;
-            const approvedQty = m.approvedQty || requiredQty;
-            const itemCode = m.item?.itemCode ?? m.itemCode ?? null;
 
-            return {
-              id: m.id,
-              itemName,
-              requiredQty,
-              availableQty,
-              approvedQty,
-              // Preserve full nested data for PR prefill
-              itemGroupId: m.itemGroupId ?? m.item?.itemGroupId ?? null,
-              itemGroup: m.itemGroup ?? null,
-              itemSubGroupId: m.itemSubGroupId ?? m.item?.itemSubGroupId ?? null,
-              itemSubGroup: m.itemSubGroup ?? null,
-              itemId: m.itemId ?? m.item?.id ?? null,
-              item: m.item ? { ...m.item, itemCode } : null,
-              itemCode,
-              uom: m.uom ?? m.item?.uom ?? null
-            };
+          if (!materialsList || materialsList.length === 0) {
+            this.loadingJobSheetDetails = false;
+            this.jobSheetMaterials = [];
+            this.validateJobSheetMaterials();
+            return;
+          }
+
+          const itemsToQuery = materialsList
+            .filter((m: any) => Boolean(m.itemId || m.item?.id))
+            .map((m: any) => ({
+              itemId: m.itemId || m.item?.id,
+              stockStatusId: m.stockStatusId || m.stockStatus?.id || null,
+              inventoryStatusId: m.inventoryStatusId || m.inventoryStatus?.id || null
+            }));
+
+          if (itemsToQuery.length === 0) {
+            this.loadingJobSheetDetails = false;
+            this.jobSheetMaterials = materialsList.map((m: any) => {
+              const itemName = m.itemName || m.item?.nameCode || m.item?.itemName || 'Unknown Item';
+              const requiredQty = m.requiredQty ?? 0;
+              const availableQty = m.availableQty ?? m.stockQty ?? 0;
+              const approvedQty = m.approvedQty || requiredQty;
+              const itemCode = m.item?.itemCode ?? m.itemCode ?? null;
+
+              return {
+                id: m.id,
+                itemName,
+                requiredQty,
+                availableQty,
+                approvedQty,
+                itemGroupId: m.itemGroupId ?? m.item?.itemGroupId ?? null,
+                itemGroup: m.itemGroup ?? null,
+                itemSubGroupId: m.itemSubGroupId ?? m.item?.itemSubGroupId ?? null,
+                itemSubGroup: m.itemSubGroup ?? null,
+                itemId: m.itemId ?? m.item?.id ?? null,
+                item: m.item ? { ...m.item, itemCode } : null,
+                itemCode,
+                uom: m.uom ?? m.item?.uom ?? null
+              };
+            });
+            this.validateJobSheetMaterials();
+            this.resolveMissingItemGroups(this.jobSheetMaterials);
+            return;
+          }
+
+          this.process_Service.getCombinedOnHandQty({
+            stockStatus: { code: 'AVL' },
+            items: itemsToQuery
+          }).subscribe({
+            next: (res: any) => {
+              this.loadingJobSheetDetails = false;
+              const dataArray = Array.isArray(res?.data?.data)
+                ? res.data.data
+                : Array.isArray(res?.data)
+                  ? res.data
+                  : Array.isArray(res)
+                    ? res
+                    : [];
+
+              this.jobSheetMaterials = materialsList.map((m: any) => {
+                const targetItemId = m.itemId || m.item?.id;
+                const targetInvStatusId = m.inventoryStatusId || m.inventoryStatus?.id;
+                const targetStockStatusId = m.stockStatusId || m.stockStatus?.id;
+
+                let itemRecords = dataArray.filter((rec: any) => {
+                  const recItemId = rec.itemId || rec.item?.id;
+                  const matchesItem = recItemId === targetItemId;
+                  const matchesInvStatus = !targetInvStatusId || !rec.inventoryStatusId || rec.inventoryStatusId === targetInvStatusId;
+                  const matchesStockStatus = !targetStockStatusId || !rec.stockStatusId || rec.stockStatusId === targetStockStatusId;
+                  return matchesItem && matchesInvStatus && matchesStockStatus;
+                });
+
+                if (itemRecords.length === 0) {
+                  // Fallback: match by item if specific inventory/stock status didn't match records
+                  itemRecords = dataArray.filter((rec: any) => {
+                    const recItemId = rec.itemId || rec.item?.id;
+                    return recItemId === targetItemId;
+                  });
+                }
+
+                let availableQty = 0;
+                if (itemRecords.length > 0) {
+                  availableQty = itemRecords.reduce((acc: number, item: any) => {
+                    const q = item?.stockQty ?? item?.availableQty ?? item?.stockQuantity ?? 0;
+                    return acc + (Number(q) || 0);
+                  }, 0);
+                } else if (m.availableQty !== undefined && m.availableQty !== null) {
+                  availableQty = Number(m.availableQty) || 0;
+                }
+
+                const itemName = m.itemName || m.item?.nameCode || m.item?.itemName || 'Unknown Item';
+                const requiredQty = m.requiredQty ?? 0;
+                const approvedQty = m.approvedQty || requiredQty;
+                const itemCode = m.item?.itemCode ?? m.itemCode ?? null;
+
+                return {
+                  id: m.id,
+                  itemName,
+                  requiredQty,
+                  availableQty,
+                  approvedQty,
+                  itemGroupId: m.itemGroupId ?? m.item?.itemGroupId ?? null,
+                  itemGroup: m.itemGroup ?? null,
+                  itemSubGroupId: m.itemSubGroupId ?? m.item?.itemSubGroupId ?? null,
+                  itemSubGroup: m.itemSubGroup ?? null,
+                  itemId: targetItemId ?? null,
+                  item: m.item ? { ...m.item, itemCode } : null,
+                  itemCode,
+                  uom: m.uom ?? m.item?.uom ?? null
+                };
+              });
+              this.validateJobSheetMaterials();
+              this.resolveMissingItemGroups(this.jobSheetMaterials);
+            },
+            error: () => {
+              this.loadingJobSheetDetails = false;
+              this.jobSheetMaterials = materialsList.map((m: any) => {
+                const itemName = m.itemName || m.item?.nameCode || m.item?.itemName || 'Unknown Item';
+                const requiredQty = m.requiredQty ?? 0;
+                const availableQty = m.availableQty ?? m.stockQty ?? 0;
+                const approvedQty = m.approvedQty || requiredQty;
+                const itemCode = m.item?.itemCode ?? m.itemCode ?? null;
+
+                return {
+                  id: m.id,
+                  itemName,
+                  requiredQty,
+                  availableQty,
+                  approvedQty,
+                  itemGroupId: m.itemGroupId ?? m.item?.itemGroupId ?? null,
+                  itemGroup: m.itemGroup ?? null,
+                  itemSubGroupId: m.itemSubGroupId ?? m.item?.itemSubGroupId ?? null,
+                  itemSubGroup: m.itemSubGroup ?? null,
+                  itemId: m.itemId ?? m.item?.id ?? null,
+                  item: m.item ? { ...m.item, itemCode } : null,
+                  itemCode,
+                  uom: m.uom ?? m.item?.uom ?? null
+                };
+              });
+              this.validateJobSheetMaterials();
+              this.resolveMissingItemGroups(this.jobSheetMaterials);
+            }
           });
-          this.validateJobSheetMaterials();
-          this.resolveMissingItemGroups(this.jobSheetMaterials);
         },
         error: (err) => {
           this.loadingJobSheetDetails = false;

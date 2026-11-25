@@ -94,7 +94,14 @@ export interface MaterialItemRow {
   requiredQty: number;
   issuedQty?: number;
   pendingQty?: number;
+  balanceQty?: number;
+  consumedQty?: number;
+  returnedQty?: number;
+  toBeReturnedQty?: number;
   approvedQty?: number;
+  materialRequestId?: string | null;
+  mrDetailId?: string | null;
+  mrNumber?: string | null;
   uom?: string;
   uomId?: string;
   uomName?: string;

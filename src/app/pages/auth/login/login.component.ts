@@ -476,9 +476,11 @@ export class Login implements OnInit, OnDestroy {
       }
       await this.authService.saveLoginInfo(updatedLoginData);
       void this.fcmMessaging.enableForLoggedInUser();
-      // Check if vendor
+      // Check if vendor or customer
       if (this.authService.isVendor()) {
         this.authService.navigateAfterLogin('/dashboards/vendor-dashboard');
+      } else if (this.authService.isCustomer()) {
+        this.authService.navigateAfterLogin('/dashboards/customer-dashboard');
       } else {
         this.authService.navigateAfterLogin('/dashboards');
       }

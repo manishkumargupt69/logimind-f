@@ -10,6 +10,122 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { TripsheetService } from '../tripsheet.service';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 
+export interface SettlementResponseData {
+  tripSheetId: string;
+  tripSheetNumber: string;
+  tripSheetStatus: string;
+  isOperationallyClosed: boolean;
+  isFinanciallyClosed: boolean;
+  isReadyForFinancialClose: boolean;
+  vehicle: {
+    id: string;
+    vehicleNumber: string;
+    vehicleType?: string | null;
+  };
+  driver: {
+    id: string;
+    driverName: string;
+    driverCode: string;
+    mobile: string;
+    licenseNumber: string;
+  };
+  branch: {
+    id: string;
+    name: string | null;
+    code: string;
+  };
+  timeline: {
+    fromDate: string;
+    toDate: string | null;
+    operationalClosedAt: string | null;
+    financialClosedAt: string | null;
+  };
+  financialSummary: {
+    totalBudgetAmount: number;
+    totalCashAdvanceGiven: number;
+    expensesBreakdown: {
+      tripExpensesApproved: number;
+      ormPaidByDriverApproved: number;
+      totalDriverExpenditure: number;
+    };
+    dieselSummary: {
+      budgetedHsdLitre: number;
+      actualHsdLitreGiven: number;
+      varianceLitre: number;
+      totalHsdCost: number;
+    };
+    settlementCalculation: {
+      totalCashAdvance: number;
+      totalApprovedExpenses: number;
+      netAmount: number;
+      signedNetAmount: number;
+      settlementAction: 'PAYABLE_TO_DRIVER' | 'RECEIVABLE_FROM_DRIVER' | 'SETTLED' | string;
+      description: string;
+    };
+  };
+  tripsBreakdown: SettlementTripBreakdown[];
+  detailedExpenseList: SettlementExpenseItem[];
+  detailedOrmList: SettlementOrmItem[];
+}
+
+export interface SettlementTripBreakdown {
+  tripId: string;
+  tripNumber: string;
+  source: string;
+  destination: string;
+  routeName: string;
+  routeKm: number;
+  loadStatus: string;
+  tripStatus: string;
+  budget: {
+    budgetedCash: number;
+    budgetedHsdLtr: number;
+    budgetTotal: number;
+  };
+  advances: {
+    cashAdvance: number;
+    hsdLitre: number;
+    hsdCost: number;
+  };
+  expenses: {
+    tripExpensesApproved: number;
+    ormPaidByDriverApproved: number;
+    totalExpenditure: number;
+  };
+  tripNetBalance: number;
+}
+
+export interface SettlementExpenseItem {
+  id: string;
+  expenseRequestNo: string;
+  expenseDate: string;
+  tripId: string;
+  expenseType: string;
+  claimedAmount: number;
+  approvedAmount: number;
+  approvalStatus: string;
+  expenseStatus: string;
+  remarks: string;
+  attachments?: any;
+}
+
+export interface SettlementOrmItem {
+  id: string;
+  ormNumber: string;
+  ormDate: string;
+  tripId: string;
+  tripSheetId: string | null;
+  ormType: string;
+  ormNature: string;
+  ormPlace: string;
+  approxAmount: number;
+  approvedAmount: number;
+  paidByDriver: boolean;
+  vendorName: string | null;
+  status: string;
+  attachments?: any;
+}
+
 interface TripSheetDetail {
   id: string;
   tripSheetNumber: string;
@@ -18,11 +134,15 @@ interface TripSheetDetail {
   toDate: string | null;
   operationalClosedAt: string | null;
   financialClosedAt: string | null;
+  isOperationallyClosed?: boolean;
+  isFinanciallyClosed?: boolean;
+  isReadyForFinancialClose?: boolean;
   createdBy: string;
   vehicleId?: string;
   vehicle: {
     id?: string;
     vehicleNumber: string;
+    vehicleType?: string | null;
     ownershipType: string;
     fleetSupervisor: string;
     currentDriverName: string;
@@ -47,28 +167,47 @@ interface TripSheetDetail {
 
 interface TripRow {
   id: string;
+  tripId?: string;
   tripNumber: string;
   source: string;
   destination: string;
-  via: string | null;
+  via?: string | null;
   routeName: string;
   routeKm: number;
-  mode: string;
-  ownershipType: string;
-  driverName: string;
-  driverContact: string;
-  startDate: string | null;
-  endDate: string | null;
-  totalWeight: number;
-  totalVolume: number;
+  mode?: string;
+  loadStatus?: string;
+  tripStatus?: string;
+  ownershipType?: string;
+  driverName?: string;
+  driverContact?: string;
+  startDate?: string | null;
+  endDate?: string | null;
+  totalWeight?: number;
+  totalVolume?: number;
   isCancelled: boolean;
   status: { codeValue: string } | null;
   branch: { nameCode: string } | null;
-  advanceBudgetMatrix: {
+  advanceBudgetMatrix?: {
     cashPerKm: number;
     fuelAvgKmPerLtr: number;
     loadStatus: string;
   } | null;
+  budget?: {
+    budgetedCash: number;
+    budgetedHsdLtr: number;
+    budgetTotal: number;
+  };
+  advances?: {
+    cashAdvance: number;
+    hsdLitre: number;
+    hsdCost: number;
+  };
+  expenses?: {
+    tripExpensesApproved: number;
+    ormPaidByDriverApproved: number;
+    totalExpenditure: number;
+  };
+  tripNetBalance?: number;
 }
 
 export interface SummaryTableRow {
@@ -90,7 +229,7 @@ export interface AdvanceSummaryGroupedRow {
 
 type TripsView = 'table' | 'card';
 type ActiveTab = 'all' | 'ongoing' | 'ended' | 'cancelled';
-type DetailTab = 'expenses' | 'trips' | 'counselling';
+type DetailTab = 'expenses' | 'orm' | 'trips' | 'counselling';
 type ExpenseFilterType = 'all' | 'tripAdvance' | 'driverExpenses';
 
 @Component({
@@ -117,6 +256,7 @@ export class TripSettementComponent implements OnInit {
   // ── UI View State Signals ──────────────────────────────────────────────────
   tripsheetId = signal<string>('');
   tripsheetDetail = signal<TripSheetDetail | null>(null);
+  settlementData = signal<SettlementResponseData | null>(null);
   isLoading = signal(true);
   isSubmitting = signal(false);
   activeTab = signal<ActiveTab>('all');
@@ -131,42 +271,34 @@ export class TripSettementComponent implements OnInit {
   tripSortColumn = signal<string>('tripNumber');
   tripSortDirection = signal<'asc' | 'desc'>('asc');
 
-  // ── Data Signals for Budget, Expenses, and Driver Counselling ────────────
-  budgetAssignments = signal<any[]>([]);
+  // ── Data Signals for Expenses, ORM, and Driver Counselling ───────
   expenseRequests = signal<any[]>([]);
+  ormList = signal<SettlementOrmItem[]>([]);
   counsellingRecords = signal<any[]>([]);
-  isLoadingBudget = signal<boolean>(false);
   isLoadingExpenses = signal<boolean>(false);
   isLoadingCounselling = signal<boolean>(false);
   readonly isLoadingAdvances = computed<boolean>(() => this.isLoadingExpenses());
 
+  // ── Settlement Data Convenience Computed Signals ─────────────────────────
+  readonly settlementCalculation = computed(() => this.settlementData()?.financialSummary?.settlementCalculation || null);
+  readonly financialSummary = computed(() => this.settlementData()?.financialSummary || null);
+  readonly dieselSummary = computed(() => this.settlementData()?.financialSummary?.dieselSummary || null);
+  readonly expensesBreakdown = computed(() => this.settlementData()?.financialSummary?.expensesBreakdown || null);
+
+  readonly ormPaidByDriverTotal = computed<number>(() =>
+    this.expensesBreakdown()?.ormPaidByDriverApproved ?? 0
+  );
+  readonly ormDriverPaidCount = computed<number>(() =>
+    this.ormList().filter(o => o.paidByDriver).length
+  );
+  readonly ormCompanyPaidCount = computed<number>(() =>
+    this.ormList().filter(o => !o.paidByDriver).length
+  );
+
   // ── Fuel Type & Unit Detection (HSD -> Ltr vs CNG -> Kg) ───────────────────
   readonly isCngFuel = computed<boolean>(() => {
-    // 1. Check tripsheet vehicle for CNG fuel indicator
-    const vehicle = this.tripsheetDetail()?.vehicle as any;
-    if (vehicle) {
-      const vFuel = (vehicle.fuelType?.codeValue || vehicle.fuelType || vehicle.fuel || vehicle.fuelCategory || vehicle.ownershipType || '').toLowerCase();
-      if (vFuel.includes('cng')) return true;
-    }
-
-    // 2. Check all expense records for CNG indicators
-    const hasCngExpense = this.expenseRequests().some(e => {
-      const typeCode = (e.expenseType?.codeValue || e.expenseType || '').toLowerCase();
-      const remarks = (e.remarks || '').toLowerCase();
-      const fuelType = (e.fuelType?.codeValue || e.fuelType || '').toLowerCase();
-      const advFuelType = (e.tripAdvanceRequest?.fuelType?.codeValue || e.tripAdvanceRequest?.fuelType || '').toLowerCase();
-      return typeCode.includes('cng') || remarks.includes('cng') || fuelType.includes('cng') || advFuelType.includes('cng');
-    });
-    if (hasCngExpense) return true;
-
-    // 3. Check budget assignments
-    const hasCngBudget = this.budgetAssignments().some(b => {
-      const bStr = JSON.stringify(b).toLowerCase();
-      return bStr.includes('cng');
-    });
-    if (hasCngBudget) return true;
-
-    return false;
+    const vType = (this.settlementData()?.vehicle?.vehicleType || '').toLowerCase();
+    return vType.includes('cng');
   });
 
   /** Dynamic unit for fuel quantity ('Kg' for CNG, 'Ltr' for HSD/Diesel) */
@@ -174,129 +306,88 @@ export class TripSettementComponent implements OnInit {
     return this.isCngFuel() ? 'Kg' : 'Ltr';
   });
 
-  // ── Helper to check if expense or advance is Fuel ───────────────────────────
+  // ── Helper to check if expense is Fuel ─────────────────────────────────────
   isFuel(item: any): boolean {
-    const code = (item?.expenseType?.codeValue || item?.expenseType || item?.fuelType?.codeValue || item?.fuelType || '').toLowerCase();
-    const remarks = (item?.remarks || '').toLowerCase();
-    const tarFuel = (item?.tripAdvanceRequest?.fuelType?.codeValue || item?.tripAdvanceRequest?.fuelType || '').toLowerCase();
-    const hasFuelField = Boolean(
-      item?.tripAdvanceRequest?.hsdLtr ||
-      item?.tripAdvanceRequest?.hstLtr ||
-      item?.tripAdvanceRequest?.cngKg ||
-      item?.tripAdvanceRequest?.hsdRatePerLitere ||
-      item?.tripAdvanceRequest?.hsdSourceId ||
-      item?.hsdLtr ||
-      item?.hstLtr ||
-      item?.cngKg
-    );
-    return code.includes('hsd') || code.includes('fuel') || code.includes('diesel') || code.includes('cng') ||
-      remarks.includes('hsd') || remarks.includes('diesel') || remarks.includes('cng') || remarks.includes('fuel') ||
-      tarFuel.includes('hsd') || tarFuel.includes('diesel') || tarFuel.includes('cng') || tarFuel.includes('fuel') ||
-      hasFuelField;
+    const code = (item?.expenseType?.codeValue || item?.expenseType || '').toLowerCase();
+    return code.includes('hsd') || code.includes('fuel') || code.includes('diesel') || code.includes('cng');
   }
 
   // ── Derived list of advance requests from expenseRequests ─────────────────
   readonly advanceRequests = computed<any[]>(() => {
     return this.expenseRequests()
-      .filter(e => e.tripAdvanceRequestId || e.tripAdvanceRequest)
+      .filter(e => e.remarks?.includes('TADV') || Boolean(e.tripAdvanceRequestId || e.tripAdvanceRequest))
       .map(e => ({
         ...e,
-        advanceRequestNo: e.remarks?.match(/TADV[0-9A-Za-z]+/)?.[0] || e.remarks?.match(/ORM[0-9A-Za-z]+/)?.[0] || e.tripAdvanceRequestId || '—',
-        advanceAmount: e.tripAdvanceRequest?.advanceAmount ?? e.expenseAmount,
-        approvedAmount: e.tripAdvanceRequest?.approvedAmount ?? e.approvedAmount,
-        disburseAmount: e.tripAdvanceRequest?.disburseAmount ?? e.expenseAmount,
-        tripNumber: e.trip?.tripNumber || e.tripNumber || '—'
+        advanceRequestNo: e.expenseNumber || e.expenseRequestNo || '—',
+        advanceAmount: e.claimedAmount ?? e.expenseAmount ?? 0,
+        approvedAmount: e.approvedAmount ?? e.expenseAmount ?? 0,
+        disburseAmount: e.approvedAmount ?? e.expenseAmount ?? 0,
+        tripNumber: e.tripNumber || '—'
       }));
   });
 
   // ── Filtered Expenses (All vs Trip Advances vs Driver Expenses) ───────────
   readonly expenseTripAdvanceCount = computed<number>(() =>
-    this.expenseRequests().filter(e => Boolean(e.tripAdvanceRequestId || e.tripAdvanceRequest)).length
+    this.expenseRequests().filter(e => e.remarks?.includes('TADV') || Boolean(e.tripAdvanceRequestId || e.tripAdvanceRequest)).length
   );
 
   readonly expenseDriverCount = computed<number>(() =>
-    this.expenseRequests().filter(e => !e.tripAdvanceRequestId && !e.tripAdvanceRequest).length
+    this.expenseRequests().filter(e => !e.remarks?.includes('TADV') && !e.tripAdvanceRequestId && !e.tripAdvanceRequest).length
   );
 
   readonly filteredExpenseRequests = computed<any[]>(() => {
     const list = this.expenseRequests();
     switch (this.expenseFilterType()) {
       case 'tripAdvance':
-        return list.filter(e => Boolean(e.tripAdvanceRequestId || e.tripAdvanceRequest));
+        return list.filter(e => e.remarks?.includes('TADV') || Boolean(e.tripAdvanceRequestId || e.tripAdvanceRequest));
       case 'driverExpenses':
-        return list.filter(e => !e.tripAdvanceRequestId && !e.tripAdvanceRequest);
+        return list.filter(e => !e.remarks?.includes('TADV') && !e.tripAdvanceRequestId && !e.tripAdvanceRequest);
       default:
         return list;
     }
   });
 
-  // ── Budget Totals from tripBudgetAssignment ───────────────────────────────
-  /** Fuel Budgeted: Sum of budgetedHSD across all trip budget assignments */
+  // ── Budget Totals directly from settlementData (Zero Fallbacks) ───────────
+  /** Fuel Budgeted: directly from dieselSummary */
   readonly budgetedFuel = computed<number>(() =>
-    this.budgetAssignments().reduce((sum, b) => sum + (Number(b.budgetedHSD) || 0), 0)
+    this.dieselSummary()?.budgetedHsdLitre ?? 0
   );
 
-  /** Cash Budgeted: Sum of budgetAmount across all trip budget assignments */
+  /** Cash Budgeted: directly from financialSummary */
   readonly budgetedCash = computed<number>(() =>
-    this.budgetAssignments().reduce((sum, b) => sum + (Number(b.budgetAmount) || 0), 0)
+    this.financialSummary()?.totalBudgetAmount ?? 0
   );
 
-  /** Total Bought / Budgeted Cash across the tripsheet (fuel excluded) */
+  /** Total Bought / Budgeted Cash: directly from financialSummary */
   readonly totalBought = computed<number>(() =>
-    this.budgetedCash()
+    this.financialSummary()?.totalBudgetAmount ?? 0
   );
 
-  // ── Advance Summary Matrix (Fuel Liters/Kg vs Cash Money Breakdown) ────────
+  // ── Advance Summary Matrix (Directly from dieselSummary & financialSummary) ──
   readonly advanceMatrix = computed<{
     fuel: { budgeted: number; requested: number; approved: number; disbursed: number };
     cash: { budgeted: number; requested: number; approved: number; disbursed: number };
   }>(() => {
-    const fuelBudgeted = this.budgetedFuel();
-    const cashBudgeted = this.budgetedCash();
+    const ds = this.dieselSummary();
+    const fs = this.financialSummary();
 
-    // Deduplicate advance requests by tripAdvanceRequestId
-    const seen = new Set<string>();
-    const uniqueAdvances: any[] = [];
-    for (const item of this.advanceRequests()) {
-      const id = item.tripAdvanceRequestId || item.id;
-      if (id && !seen.has(id)) {
-        seen.add(id);
-        uniqueAdvances.push(item);
-      } else if (!id) {
-        uniqueAdvances.push(item);
-      }
-    }
-
-    let fuelReq = 0, fuelApp = 0, fuelDis = 0;
-    let cashReq = 0, cashApp = 0, cashDis = 0;
-
-    for (const adv of uniqueAdvances) {
-      const isF = this.isFuel(adv);
-      if (isF) {
-        // Fuel in Liters or Kg (hsdlitr / cngKg)
-        fuelReq += this.getAdvanceFuelQuantity(adv, 'advanceAmount');
-        fuelApp += this.getAdvanceFuelQuantity(adv, 'approvedAmount');
-        fuelDis += this.getAdvanceFuelQuantity(adv, 'disburseAmount');
-      } else {
-        // Cash in Rupees
-        cashReq += Number(adv.tripAdvanceRequest?.advanceAmount ?? adv.expenseAmount) || 0;
-        cashApp += Number(adv.tripAdvanceRequest?.approvedAmount ?? adv.approvedAmount) || 0;
-        cashDis += Number(adv.tripAdvanceRequest?.disburseAmount ?? adv.expenseAmount) || 0;
-      }
-    }
+    const fuelBudgeted = ds?.budgetedHsdLitre ?? 0;
+    const fuelActual = ds?.actualHsdLitreGiven ?? 0;
+    const cashBudgeted = fs?.totalBudgetAmount ?? 0;
+    const cashDisbursed = fs?.totalCashAdvanceGiven ?? 0;
 
     return {
       fuel: {
         budgeted: fuelBudgeted,
-        requested: fuelReq,
-        approved: fuelApp,
-        disbursed: fuelDis
+        requested: fuelActual,
+        approved: fuelActual,
+        disbursed: fuelActual
       },
       cash: {
         budgeted: cashBudgeted,
-        requested: cashReq,
-        approved: cashApp,
-        disbursed: cashDis
+        requested: cashDisbursed,
+        approved: cashDisbursed,
+        disbursed: cashDisbursed
       }
     };
   });
@@ -307,10 +398,14 @@ export class TripSettementComponent implements OnInit {
   readonly filteredTrips = computed<TripRow[]>(() => {
     const trips = this.allTrips();
     switch (this.activeTab()) {
-      case 'ongoing': return trips.filter(t => !t.isCancelled && t.startDate && !t.endDate);
-      case 'ended': return trips.filter(t => !t.isCancelled && t.endDate != null);
-      case 'cancelled': return trips.filter(t => t.isCancelled);
-      default: return trips;
+      case 'ongoing':
+        return trips.filter(t => !t.isCancelled && (t.tripStatus?.toLowerCase() === 'started' || (t.startDate && !t.endDate)));
+      case 'ended':
+        return trips.filter(t => !t.isCancelled && (t.tripStatus?.toLowerCase() === 'closed' || t.endDate != null));
+      case 'cancelled':
+        return trips.filter(t => t.isCancelled || t.tripStatus?.toLowerCase() === 'cancelled');
+      default:
+        return trips;
     }
   });
 
@@ -324,7 +419,8 @@ export class TripSettementComponent implements OnInit {
         (t.destination && t.destination.toLowerCase().includes(query)) ||
         (t.routeName && t.routeName.toLowerCase().includes(query)) ||
         (t.driverName && t.driverName.toLowerCase().includes(query)) ||
-        (t.mode && t.mode.toLowerCase().includes(query))
+        (t.mode && t.mode.toLowerCase().includes(query)) ||
+        (t.loadStatus && t.loadStatus.toLowerCase().includes(query))
       );
     }
 
@@ -346,9 +442,15 @@ export class TripSettementComponent implements OnInit {
     return list;
   });
 
-  readonly ongoingCount = computed(() => this.allTrips().filter(t => !t.isCancelled && t.startDate && !t.endDate).length);
-  readonly endedCount = computed(() => this.allTrips().filter(t => !t.isCancelled && t.endDate != null).length);
-  readonly cancelledCount = computed(() => this.allTrips().filter(t => t.isCancelled).length);
+  readonly ongoingCount = computed(() =>
+    this.allTrips().filter(t => !t.isCancelled && (t.tripStatus?.toLowerCase() === 'started' || (t.startDate && !t.endDate))).length
+  );
+  readonly endedCount = computed(() =>
+    this.allTrips().filter(t => !t.isCancelled && (t.tripStatus?.toLowerCase() === 'closed' || t.endDate != null)).length
+  );
+  readonly cancelledCount = computed(() =>
+    this.allTrips().filter(t => t.isCancelled || t.tripStatus?.toLowerCase() === 'cancelled').length
+  );
 
   /** Sum of routeKm for all trips in current filter */
   readonly totalFilteredKm = computed<number>(() =>
@@ -398,20 +500,20 @@ export class TripSettementComponent implements OnInit {
     return rows;
   });
 
-  // ── Financial Computed Totals (Monetary Values in Rupees - Fuel Excluded) ──
-  /** Disbursed cash advance (excluding fuel) */
+  // ── Financial Computed Totals (Directly from settlementData - Zero Fallbacks) ──
+  /** Disbursed cash advance */
   readonly totalAdvanceDisbursed = computed<number>(() =>
-    this.advanceMatrix().cash.disbursed
+    this.financialSummary()?.totalCashAdvanceGiven ?? 0
   );
 
-  /** Requested cash advance (excluding fuel) */
+  /** Requested cash advance */
   readonly totalAdvanceRequested = computed<number>(() =>
-    this.advanceMatrix().cash.requested
+    this.financialSummary()?.totalCashAdvanceGiven ?? 0
   );
 
-  /** Approved cash advance (excluding fuel) */
+  /** Approved cash advance */
   readonly totalAdvanceApproved = computed<number>(() =>
-    this.advanceMatrix().cash.approved
+    this.financialSummary()?.totalCashAdvanceGiven ?? 0
   );
 
   /** Non-fuel expense requests */
@@ -419,28 +521,24 @@ export class TripSettementComponent implements OnInit {
     this.expenseRequests().filter(e => !this.isFuel(e))
   );
 
-  /** Total expense claimed excluding fuel (for RT / Tripsheet Details and driver settlement) */
+  /** Total expense claimed */
   readonly totalExpenseClaimed = computed<number>(() =>
-    this.nonFuelExpenseRequests().reduce((sum, e) => sum + (Number(e.expenseAmount) || 0), 0)
+    this.expensesBreakdown()?.totalDriverExpenditure ?? 0
   );
 
-  /** Total expense approved excluding fuel */
+  /** Total expense approved */
   readonly totalExpenseApproved = computed<number>(() =>
-    this.nonFuelExpenseRequests()
-      .filter(e => e.approvalStatus === 'Approved' || e.status?.codeValue === 'Submitted' || e.status?.codeValue === 'Approved')
-      .reduce((sum, e) => sum + (Number(e.approvedAmount ?? e.expenseAmount) || 0), 0)
+    this.expensesBreakdown()?.totalDriverExpenditure ?? 0
   );
 
-  /** Total all expenses claimed including fuel (for Settle Summary table total) */
+  /** Total all expenses claimed (Trip Expenses Approved + ORM Paid by Driver Approved) */
   readonly totalAllExpenseClaimed = computed<number>(() =>
-    this.expenseRequests().reduce((sum, e) => sum + (Number(e.expenseAmount) || 0), 0)
+    this.expensesBreakdown()?.totalDriverExpenditure ?? 0
   );
 
-  /** Total all expenses approved including fuel (for Settle Summary table total) */
+  /** Total all expenses approved */
   readonly totalAllExpenseApproved = computed<number>(() =>
-    this.expenseRequests()
-      .filter(e => e.approvalStatus === 'Approved' || e.status?.codeValue === 'Submitted' || e.status?.codeValue === 'Approved')
-      .reduce((sum, e) => sum + (Number(e.approvedAmount ?? e.expenseAmount) || 0), 0)
+    this.expensesBreakdown()?.totalDriverExpenditure ?? 0
   );
 
   readonly totalDriverUtilization = computed<number>(() =>
@@ -451,9 +549,7 @@ export class TripSettementComponent implements OnInit {
     if (this.boughtAmountValue !== null && this.boughtAmountValue !== undefined && !isNaN(Number(this.boughtAmountValue))) {
       return Number(this.boughtAmountValue);
     }
-    const cashBudget = this.totalBought();
-    if (cashBudget > 0) return cashBudget;
-    return this.allTrips().reduce((sum, t) => sum + ((t.advanceBudgetMatrix?.cashPerKm || 0) * (t.routeKm || 0)), 0);
+    return this.financialSummary()?.totalBudgetAmount ?? 0;
   });
 
   readonly budgetVariance = computed<number>(() =>
@@ -464,103 +560,89 @@ export class TripSettementComponent implements OnInit {
     this.budgetVariance() > 0
   );
 
-  readonly netDriverPayable = computed<number>(() =>
-    this.totalExpenseClaimed() - this.totalAdvanceDisbursed()
-  );
-
-  // ── RT / Tripsheet Details Metrics (Executive Financial Settlement) ───────
-  /** Fuel Rate fallback from any expense or advance that recorded a rate */
-  readonly detectedFuelRate = computed<number>(() => {
-    for (const exp of this.expenseRequests()) {
-      const rate = Number(exp.tripAdvanceRequest?.hsdRatePerLitere || exp.tripAdvanceRequest?.fuelRate || exp.hsdRatePerLitere || exp.rate);
-      if (rate && rate > 0) return rate;
+  readonly netDriverPayable = computed<number>(() => {
+    const sc = this.settlementCalculation();
+    if (sc) {
+      return sc.signedNetAmount ?? (sc.settlementAction === 'PAYABLE_TO_DRIVER' ? sc.netAmount : -sc.netAmount);
     }
     return 0;
   });
 
-  /** Fuel Budgeted Quantity (Ltr or Kg) */
-  readonly budgetedFuelQty = computed<number>(() =>
-    this.budgetAssignments().reduce((sum, b) => sum + (Number(b.budgetedHSD || b.budgetedHSDLtr) || 0), 0)
-  );
-
-  /** Fuel Budgeted Amount in Rupees */
-  readonly budgetedFuelAmount = computed<number>(() => {
-    const fromAssignments = this.budgetAssignments().reduce((sum, b) => {
-      const amt = Number(b.budgetedHSDAmount) || 0;
-      return sum + amt;
-    }, 0);
-    if (fromAssignments > 0) return fromAssignments;
-
-    const qty = this.budgetedFuelQty();
-    const rate = this.detectedFuelRate();
-    if (qty > 0 && rate > 0) return qty * rate;
-
-    // Fallback: check disbursed fuel advance requests
-    const fuelAdvances = this.expenseRequests()
-      .filter(e => this.isFuel(e))
-      .reduce((sum, e) => sum + (Number(e.expenseAmount) || 0), 0);
-    if (fuelAdvances > 0) return fuelAdvances;
-
+  // ── RT / Tripsheet Details Metrics (Directly from settlementData) ───────────
+  /** Fuel Rate directly from dieselSummary (totalHsdCost / actualHsdLitreGiven) */
+  readonly detectedFuelRate = computed<number>(() => {
+    const ds = this.dieselSummary();
+    if (ds && ds.actualHsdLitreGiven && ds.actualHsdLitreGiven > 0 && ds.totalHsdCost) {
+      return Math.round((ds.totalHsdCost / ds.actualHsdLitreGiven) * 100) / 100;
+    }
     return 0;
   });
 
-  /** Advance Budgeted Amount (Cash Advance Budgeted in Rupees) */
-  readonly budgetedAdvanceAmount = computed<number>(() => {
-    const cashBudget = this.budgetAssignments().reduce((sum, b) => sum + (Number(b.budgetAmount) || 0), 0);
-    if (cashBudget > 0) return cashBudget;
-    return this.allTrips().reduce((sum, t) => sum + ((t.advanceBudgetMatrix?.cashPerKm || 0) * (t.routeKm || 0)), 0);
-  });
+  /** Fuel Budgeted Quantity (Ltr or Kg) directly from dieselSummary */
+  readonly budgetedFuelQty = computed<number>(() =>
+    this.dieselSummary()?.actualHsdLitreGiven ?? this.dieselSummary()?.budgetedHsdLitre ?? 0
+  );
 
-  /** Total Budgeted Amount = Fuel Budgeted Amount + Advance Budgeted Amount */
+  /** Fuel Budgeted Amount in Rupees directly from dieselSummary */
+  readonly budgetedFuelAmount = computed<number>(() =>
+    this.dieselSummary()?.totalHsdCost ?? 0
+  );
+
+  /** Advance Budgeted Amount directly from financialSummary */
+  readonly budgetedAdvanceAmount = computed<number>(() =>
+    this.financialSummary()?.totalCashAdvanceGiven ?? 0
+  );
+
+  /** Total Budgeted Amount directly from financialSummary */
   readonly totalBudgetedAmount = computed<number>(() =>
-    this.budgetedFuelAmount() + this.budgetedAdvanceAmount()
+    this.financialSummary()?.totalBudgetAmount ?? 0
   );
 
-  /** Total Expenses Claimed across the tripsheet */
+  /** Total Driver Expenses directly from expensesBreakdown */
   readonly totalExpenseAmount = computed<number>(() =>
-    this.totalAllExpenseClaimed()
+    this.expensesBreakdown()?.totalDriverExpenditure ?? 0
   );
 
-  /** Driver Payable = Total Expenses - Total Budgeted
-   * +ve: We need to pay driver (Company pays Driver)
-   * -ve: Driver need to pay us (Driver to Return)
-   */
-  readonly driverPayable = computed<number>(() =>
-    this.totalExpenseAmount() - this.totalBudgetedAmount()
-  );
-
-  // ── Advance Summary by Expense Type (Expenses linked to a Trip Advance) ────
-  readonly advanceSummaryGroupedRows = computed<AdvanceSummaryGroupedRow[]>(() => {
-    // Show only those expenses that have a trip advance
-    const advances = this.expenseRequests().filter(e => Boolean(e.tripAdvanceRequestId || e.tripAdvanceRequest));
-    if (!advances.length) return [];
-
-    const map = new Map<string, AdvanceSummaryGroupedRow>();
-
-    for (const item of advances) {
-      const type = item.expenseType?.codeValue || item.expenseType?.name || (this.isFuel(item) ? 'Fuel' : 'Cash');
-      const req = Number(item.tripAdvanceRequest?.advanceAmount ?? item.expenseAmount) || 0;
-      const app = Number(item.tripAdvanceRequest?.approvedAmount ?? item.approvedAmount ?? item.expenseAmount) || 0;
-      const dis = Number(item.tripAdvanceRequest?.disburseAmount ?? item.expenseAmount) || 0;
-
-      const existing = map.get(type);
-      if (existing) {
-        existing.requested += req;
-        existing.approved += app;
-        existing.disbursed += dis;
-        existing.count += 1;
+  /** Driver Payable directly from settlementCalculation */
+  readonly driverPayable = computed<number>(() => {
+    const sc = this.settlementCalculation();
+    if (sc) {
+      if (sc.settlementAction === 'PAYABLE_TO_DRIVER') {
+        return Math.abs(sc.netAmount);
+      } else if (sc.settlementAction === 'RECEIVABLE_FROM_DRIVER') {
+        return -Math.abs(sc.netAmount);
       } else {
-        map.set(type, {
-          expenseType: type,
-          requested: req,
-          approved: app,
-          disbursed: dis,
-          count: 1
-        });
+        return sc.signedNetAmount ?? 0;
       }
     }
+    return 0;
+  });
 
-    return Array.from(map.values());
+  // ── Advance Summary by Expense Type (Directly from dieselSummary & financialSummary) ──
+  readonly advanceSummaryGroupedRows = computed<AdvanceSummaryGroupedRow[]>(() => {
+    const ds = this.dieselSummary();
+    const fs = this.financialSummary();
+    const rows: AdvanceSummaryGroupedRow[] = [];
+
+    if (ds && (ds.actualHsdLitreGiven > 0 || ds.totalHsdCost > 0)) {
+      rows.push({
+        expenseType: 'Diesel (HSD)',
+        requested: ds.actualHsdLitreGiven,
+        approved: ds.actualHsdLitreGiven,
+        disbursed: ds.totalHsdCost,
+        count: 1
+      });
+    }
+    if (fs) {
+      rows.push({
+        expenseType: 'Cash Advance',
+        requested: fs.totalCashAdvanceGiven,
+        approved: fs.totalCashAdvanceGiven,
+        disbursed: fs.totalCashAdvanceGiven,
+        count: fs.totalCashAdvanceGiven > 0 ? 1 : 0
+      });
+    }
+    return rows;
   });
 
   readonly advanceSummaryTotalRequested = computed<number>(() =>
@@ -575,66 +657,31 @@ export class TripSettementComponent implements OnInit {
     this.advanceSummaryGroupedRows().reduce((sum, r) => sum + r.disbursed, 0)
   );
 
+  // ── Settle Summary Rows (Directly from dieselSummary & expensesBreakdown) ──
   readonly settleSummaryRows = computed<SummaryTableRow[]>(() => {
-    const list = this.expenseRequests();
-    if (list.length === 0) {
-      return [
-        { label: 'Diesel Expense', budgeted: '—', actual: '—', approved: '—' },
-        { label: 'Toll / Fastag', budgeted: '—', actual: '—', approved: '—' },
-        { label: 'Driver Cash Expenses', budgeted: '—', actual: '—', approved: '—' },
-        { label: 'Loading / Unloading', budgeted: '—', actual: '—', approved: '—' },
-        { label: 'Repair & Maintenance', budgeted: '—', actual: '—', approved: '—' },
-        { label: 'Other Expenses', budgeted: '—', actual: '—', approved: '—' },
-      ];
-    }
+    const ds = this.dieselSummary();
+    const eb = this.expensesBreakdown();
 
-    const categories = [
-      { key: 'Diesel Expense', matcher: (item: any) => (item.expenseType?.codeValue || '').toLowerCase().includes('fuel') || (item.expenseType?.codeValue || '').toLowerCase().includes('diesel') },
-      { key: 'Toll / Fastag', matcher: (item: any) => (item.expenseType?.codeValue || item.remarks || '').toLowerCase().includes('toll') || (item.remarks || '').toLowerCase().includes('fastag') },
-      { key: 'Loading / Unloading', matcher: (item: any) => (item.expenseType?.codeValue || item.remarks || '').toLowerCase().includes('loading') || (item.remarks || '').toLowerCase().includes('unloading') },
-      { key: 'Repair & Maintenance', matcher: (item: any) => (item.expenseType?.codeValue || item.remarks || '').toLowerCase().includes('repair') || (item.expenseType?.codeValue || '').toLowerCase().includes('puncher') || (item.expenseType?.codeValue || '').toLowerCase().includes('tyre') },
-      { key: 'Driver Cash Expenses', matcher: (item: any) => (item.expenseType?.codeValue || '').toLowerCase().includes('driver') || (item.expenseType?.codeValue || '').toLowerCase().includes('food') || (item.expenseType?.codeValue || '').toLowerCase().includes('bhatta') }
+    return [
+      {
+        label: 'Diesel / Fuel Advance',
+        budgeted: ds ? `${ds.budgetedHsdLitre} ${this.fuelUnit()}` : '—',
+        actual: ds ? `${ds.actualHsdLitreGiven} ${this.fuelUnit()}` : '—',
+        approved: ds ? `₹${ds.totalHsdCost}` : '—'
+      },
+      {
+        label: 'Trip Expenses (Approved)',
+        budgeted: '—',
+        actual: eb ? `₹${eb.tripExpensesApproved}` : '—',
+        approved: eb ? `₹${eb.tripExpensesApproved}` : '—'
+      },
+      {
+        label: 'ORM (Paid by Driver)',
+        budgeted: '—',
+        actual: eb ? `₹${eb.ormPaidByDriverApproved}` : '—',
+        approved: eb ? `₹${eb.ormPaidByDriverApproved}` : '—'
+      }
     ];
-
-    const matchedIds = new Set<string>();
-    const rows: SummaryTableRow[] = [];
-
-    categories.forEach(cat => {
-      const catItems = list.filter(item => {
-        if (matchedIds.has(item.id)) return false;
-        if (cat.matcher(item)) {
-          matchedIds.add(item.id);
-          return true;
-        }
-        return false;
-      });
-
-      const actual = catItems.reduce((s, i) => s + (Number(i.expenseAmount) || 0), 0);
-      const approved = catItems.filter(i => i.approvalStatus === 'Approved' || i.status?.codeValue === 'Submitted' || i.status?.codeValue === 'Approved')
-                                .reduce((s, i) => s + (Number(i.expenseAmount) || 0), 0);
-
-      rows.push({
-        label: cat.key,
-        budgeted: '—',
-        actual: actual ? `₹${actual}` : '—',
-        approved: approved ? `₹${approved}` : '—'
-      });
-    });
-
-    const leftover = list.filter(item => !matchedIds.has(item.id));
-    if (leftover.length > 0) {
-      const actual = leftover.reduce((s, i) => s + (Number(i.expenseAmount) || 0), 0);
-      const approved = leftover.filter(i => i.approvalStatus === 'Approved' || i.status?.codeValue === 'Submitted' || i.status?.codeValue === 'Approved')
-                               .reduce((s, i) => s + (Number(i.expenseAmount) || 0), 0);
-      rows.push({
-        label: 'Other Expenses',
-        budgeted: '—',
-        actual: actual ? `₹${actual}` : '—',
-        approved: approved ? `₹${approved}` : '—'
-      });
-    }
-
-    return rows;
   });
 
   // ── Columns for SortableFilterTableComponent ──────────────────────────────
@@ -654,13 +701,28 @@ export class TripSettementComponent implements OnInit {
       key: 'routeKm', header: 'KM', sortable: true, filterable: false, minWidth: '70px', align: 'right',
       getValue: (row: TripRow) => row.routeKm ? String(row.routeKm) : '—'
     },
+    {
+      key: 'loadStatus', header: 'Load', sortable: true, filterable: true, minWidth: '80px',
+      getValue: (row: TripRow) => row.loadStatus || '—'
+    },
     { key: 'mode', header: 'Mode', sortable: true, filterable: true, minWidth: '80px' },
     { key: 'driverName', header: 'Driver', sortable: true, filterable: true, minWidth: '120px' },
+    {
+      key: 'totalExpenditure', header: 'Approved Exp.', sortable: true, filterable: false, minWidth: '110px', align: 'right',
+      getValue: (row: TripRow) => row.expenses?.totalExpenditure !== undefined ? `₹${row.expenses.totalExpenditure}` : '—'
+    },
+    {
+      key: 'tripNetBalance', header: 'Net Balance', sortable: true, filterable: false, minWidth: '110px', align: 'right',
+      getValue: (row: TripRow) => row.tripNetBalance !== undefined ? (row.tripNetBalance < 0 ? `-₹${Math.abs(row.tripNetBalance)}` : `₹${row.tripNetBalance}`) : '—'
+    },
     {
       key: 'endDate', header: 'End Date', sortable: true, filterable: false, minWidth: '110px',
       getValue: (row: TripRow) => this.formatShortDate(row.endDate)
     },
-    { key: 'status', header: 'Status', sortable: false, filterable: false, minWidth: '110px' }
+    {
+      key: 'status', header: 'Status', sortable: false, filterable: false, minWidth: '110px',
+      getValue: (row: TripRow) => this.getTripStatusLabel(row)
+    }
   ];
 
   readonly advanceColumns: SortableFilterColumn[] = [
@@ -711,11 +773,11 @@ export class TripSettementComponent implements OnInit {
     },
     {
       key: 'tripNumber', header: 'Trip No.', sortable: true, filterable: true, minWidth: '120px',
-      getValue: (row: any) => row.tripNumber || row.trip?.tripNumber || '—'
+      getValue: (row: any) => row.tripNumber || row.trip?.tripNumber || this.getTripNumberById(row.tripId)
     },
     {
       key: 'expenseAmount', header: 'Claim Amount', sortable: true, filterable: false, minWidth: '110px', align: 'right',
-      getValue: (row: any) => row.expenseAmount ? `₹${row.expenseAmount}` : '—'
+      getValue: (row: any) => row.expenseAmount ? `₹${row.expenseAmount}` : (row.claimedAmount ? `₹${row.claimedAmount}` : '—')
     },
     {
       key: 'approvedAmount', header: 'Approved Amount', sortable: true, filterable: false, minWidth: '120px', align: 'right',
@@ -730,6 +792,37 @@ export class TripSettementComponent implements OnInit {
       getValue: (row: any) => row.status?.codeValue || row.expenseStatus || '—'
     },
     { key: 'remarks', header: 'Remarks', sortable: false, filterable: true, minWidth: '160px' }
+  ];
+
+  readonly ormColumns: SortableFilterColumn[] = [
+    { key: 'ormNumber', header: 'ORM No.', sortable: true, filterable: true, minWidth: '150px' },
+    {
+      key: 'ormDate', header: 'Date', sortable: true, filterable: false, minWidth: '110px',
+      getValue: (row: SettlementOrmItem) => this.formatShortDate(row.ormDate)
+    },
+    {
+      key: 'tripNumber', header: 'Trip No.', sortable: true, filterable: true, minWidth: '130px',
+      getValue: (row: SettlementOrmItem) => this.getTripNumberById(row.tripId)
+    },
+    { key: 'ormType', header: 'Repair Type', sortable: true, filterable: true, minWidth: '130px' },
+    { key: 'ormNature', header: 'Nature / Problem', sortable: true, filterable: true, minWidth: '130px' },
+    {
+      key: 'ormPlace', header: 'Place', sortable: false, filterable: true, minWidth: '160px',
+      getValue: (row: SettlementOrmItem) => row.ormPlace || '—'
+    },
+    {
+      key: 'approxAmount', header: 'Approx Amount', sortable: true, filterable: false, minWidth: '110px', align: 'right',
+      getValue: (row: SettlementOrmItem) => (row.approxAmount !== null && row.approxAmount !== undefined) ? `₹${row.approxAmount}` : '—'
+    },
+    {
+      key: 'approvedAmount', header: 'Approved Amount', sortable: true, filterable: false, minWidth: '120px', align: 'right',
+      getValue: (row: SettlementOrmItem) => (row.approvedAmount !== null && row.approvedAmount !== undefined) ? `₹${row.approvedAmount}` : '—'
+    },
+    {
+      key: 'paidByDriver', header: 'Paid By', sortable: true, filterable: true, minWidth: '120px',
+      getValue: (row: SettlementOrmItem) => row.paidByDriver ? 'Driver (Paid)' : 'Company'
+    },
+    { key: 'status', header: 'Status', sortable: true, filterable: true, minWidth: '110px' }
   ];
 
   readonly counsellingColumns: SortableFilterColumn[] = [
@@ -777,30 +870,6 @@ export class TripSettementComponent implements OnInit {
     return `${Number(val).toLocaleString('en-IN', { maximumFractionDigits: 2 })} ${this.fuelUnit()}`;
   }
 
-  getAdvanceFuelQuantity(adv: any, field: 'advanceAmount' | 'approvedAmount' | 'disburseAmount'): number {
-    const tar = adv?.tripAdvanceRequest;
-    if (!tar) return Number(adv?.expenseAmount) || 0;
-
-    const baseQty = Number(tar.hsdLtr ?? tar.hstLtr ?? tar.cngKg ?? tar.hsdLiter) || 0;
-    const amount = Number(tar[field] ?? adv.expenseAmount) || 0;
-    const reqAmount = Number(tar.advanceAmount) || 0;
-    const rate = Number(tar.hsdRatePerLitere ?? tar.cngRatePerKg) || 0;
-
-    if (baseQty > 0) {
-      if (field === 'advanceAmount') return baseQty;
-      if (reqAmount > 0 && amount !== reqAmount) {
-        return Math.round(((amount / reqAmount) * baseQty) * 100) / 100;
-      }
-      return baseQty;
-    }
-
-    if (rate > 0 && amount > 0) {
-      return Math.round((amount / rate) * 100) / 100;
-    }
-
-    return amount;
-  }
-
   formatAmount(val: number | null | undefined): string {
     if (val === null || val === undefined || isNaN(val)) return '—';
     if (val === 0) return '₹0';
@@ -827,13 +896,7 @@ export class TripSettementComponent implements OnInit {
     if (formVal !== null && formVal !== undefined && !isNaN(Number(formVal))) {
       return Number(formVal);
     }
-    const fastagExpenses = this.expenseRequests()
-      .filter(e => {
-        const t = (e.expenseType?.codeValue || e.remarks || '').toLowerCase();
-        return t.includes('fastag') || t.includes('toll');
-      })
-      .reduce((s, e) => s + (Number(e.expenseAmount) || 0), 0);
-    return fastagExpenses > 0 ? fastagExpenses : null;
+    return null;
   }
 
   // ── Calculated Rate Getters (Per KM metrics) ──────────────────────────────
@@ -865,7 +928,7 @@ export class TripSettementComponent implements OnInit {
       this.tripsheetId.set(id);
       if (id) {
         this.settlementForm.patchValue({ tripsheetId: id }, { emitEvent: false });
-        this.loadTripsheetDetail(id);
+        this.loadSettlementDetails(id);
       } else {
         this.isLoading.set(false);
       }
@@ -887,116 +950,132 @@ export class TripSettementComponent implements OnInit {
   }
 
   // ── Data loading ───────────────────────────────────────────────────────────
-  private loadTripsheetDetail(id: string): void {
+  private loadSettlementDetails(id: string): void {
     this.isLoading.set(true);
-    const payload = {
-      include: {
-        "customer": true,
-        vehicle: true,
-        driver: true,
-        status: { select: { codeValue: true } },
-        branch: { select: { nameCode: true } },
-        trips: {
-          include: {
-            status: { select: { codeValue: true } },
-            branch: { select: { nameCode: true } },
-            route: { select: { name: true, googleKm: true, routeKm: true } },
-            advanceBudgetMatrix: true
-          }
-        }
-      }
-    };
-    this.tripsheetService.detailTripsheet(id, payload).subscribe({
+    this.tripsheetService.getSettlementDetails(id, {}).subscribe({
       next: (res: any) => {
-        const detail = res?.data?.data || null;
-        this.tripsheetDetail.set(detail);
-        this.isLoading.set(false);
-
-        if (detail) {
-          const tripIds = (detail.trips || []).map((t: any) => t.id).filter(Boolean);
-          const vehicleId = detail.vehicle?.id || detail.vehicleId;
-          const driverId = detail.driver?.id || detail.driverId;
-          this.loadTripBudgetAssignments(tripIds);
-          this.loadTripExpenses(tripIds);
-          this.loadDriverCounselling(vehicleId, driverId);
+        const data: SettlementResponseData = res?.data || null;
+        if (data) {
+          this.settlementData.set(data);
+          this.applySettlementData(data);
         }
-
+        this.isLoading.set(false);
         this.cdr.markForCheck();
       },
       error: (err: any) => {
-        this.utilityService.showError(err?.error?.message || err?.message || 'Failed to load tripsheet details.');
+        this.utilityService.showError(err?.error?.message || err?.message || 'Failed to load settlement details.');
         this.isLoading.set(false);
         this.cdr.markForCheck();
       }
     });
   }
 
-  private loadTripBudgetAssignments(tripIds: string[]): void {
-    if (!tripIds || tripIds.length === 0) {
-      this.budgetAssignments.set([]);
-      return;
-    }
-    this.isLoadingBudget.set(true);
-    this.tripsheetService.getTripBudgetAssignments(tripIds).subscribe({
-      next: (res: any) => {
-        const list = res?.data?.data || res?.data?.value || res?.data || [];
-        this.budgetAssignments.set(Array.isArray(list) ? list : []);
-        this.isLoadingBudget.set(false);
-        this.syncFormTotals();
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.budgetAssignments.set([]);
-        this.isLoadingBudget.set(false);
-        this.cdr.markForCheck();
-      }
-    });
-  }
+  private applySettlementData(data: SettlementResponseData): void {
+    const tripMap = new Map((data.tripsBreakdown || []).map(tb => [tb.tripId, tb.tripNumber]));
 
-  private loadTripExpenses(tripIds: string[]): void {
-    if (!tripIds || tripIds.length === 0) {
-      this.expenseRequests.set([]);
-      return;
+    // 1. Detailed Expenses
+    if (data.detailedExpenseList && Array.isArray(data.detailedExpenseList)) {
+      const mapped = data.detailedExpenseList.map(e => ({
+        ...e,
+        expenseAmount: e.claimedAmount ?? (e as any).expenseAmount,
+        expenseNumber: e.expenseRequestNo,
+        tripNumber: tripMap.get(e.tripId) || (e.tripId ? e.tripId.substring(0, 8) : '—')
+      }));
+      this.expenseRequests.set(mapped);
     }
-    this.isLoadingExpenses.set(true);
-    this.tripsheetService.getTripExpenses(tripIds).subscribe({
-      next: (res: any) => {
-        const list = res?.data?.data || res?.data?.value || res?.data || [];
-        this.expenseRequests.set(Array.isArray(list) ? list : []);
-        this.isLoadingExpenses.set(false);
-        this.syncFormTotals();
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.expenseRequests.set([]);
-        this.isLoadingExpenses.set(false);
-        this.cdr.markForCheck();
-      }
-    });
-  }
 
-  private loadDriverCounselling(vehicleId?: string, driverId?: string): void {
-    this.isLoadingCounselling.set(true);
-    this.tripsheetService.getDriverCounselling(vehicleId, driverId).subscribe({
-      next: (res: any) => {
-        const list = res?.data?.data || res?.data?.value || res?.data || [];
-        this.counsellingRecords.set(Array.isArray(list) ? list : []);
-        this.isLoadingCounselling.set(false);
-        this.cdr.markForCheck();
+    // 2. Detailed ORM list
+    if (data.detailedOrmList && Array.isArray(data.detailedOrmList)) {
+      this.ormList.set(data.detailedOrmList);
+    }
+
+    // 3. Trips Breakdown
+    const mappedTrips: TripRow[] = (data.tripsBreakdown || []).map(tb => ({
+      id: tb.tripId,
+      tripId: tb.tripId,
+      tripNumber: tb.tripNumber,
+      source: tb.source,
+      destination: tb.destination,
+      via: null,
+      routeName: tb.routeName,
+      routeKm: tb.routeKm,
+      mode: 'Road',
+      loadStatus: tb.loadStatus,
+      tripStatus: tb.tripStatus,
+      ownershipType: '',
+      driverName: data.driver?.driverName || '',
+      driverContact: data.driver?.mobile || '',
+      startDate: null,
+      endDate: null,
+      totalWeight: 0,
+      totalVolume: 0,
+      isCancelled: tb.tripStatus?.toLowerCase() === 'cancelled',
+      status: { codeValue: tb.tripStatus },
+      branch: { nameCode: data.branch?.code || data.branch?.name || '—' },
+      advanceBudgetMatrix: null,
+      budget: tb.budget,
+      advances: tb.advances,
+      expenses: tb.expenses,
+      tripNetBalance: tb.tripNetBalance
+    }));
+
+    // 4. Construct TripsheetDetail from settlement data
+    this.tripsheetDetail.set({
+      id: data.tripSheetId,
+      tripSheetNumber: data.tripSheetNumber,
+      creationDate: data.timeline?.fromDate,
+      fromDate: data.timeline?.fromDate,
+      toDate: data.timeline?.toDate,
+      operationalClosedAt: data.timeline?.operationalClosedAt,
+      financialClosedAt: data.timeline?.financialClosedAt,
+      isOperationallyClosed: data.isOperationallyClosed,
+      isFinanciallyClosed: data.isFinanciallyClosed,
+      isReadyForFinancialClose: data.isReadyForFinancialClose,
+      createdBy: '',
+      vehicleId: data.vehicle?.id,
+      vehicle: {
+        id: data.vehicle?.id,
+        vehicleNumber: data.vehicle?.vehicleNumber,
+        vehicleType: data.vehicle?.vehicleType,
+        ownershipType: '—',
+        fleetSupervisor: '—',
+        currentDriverName: data.driver?.driverName || '',
+        currentDriverCode: data.driver?.driverCode || '',
+        currentDriverMobile: data.driver?.mobile || '',
+        gpsLastLocation: null,
+        capacityRcTon: 0
       },
-      error: () => {
-        this.isLoadingCounselling.set(false);
-        this.cdr.markForCheck();
-      }
+      driver: {
+        id: data.driver?.id,
+        name: data.driver?.driverName,
+        code: data.driver?.driverCode,
+        nameCode: `${data.driver?.driverName} (${data.driver?.driverCode})`,
+        licenseNumber: data.driver?.licenseNumber,
+        licenseValidTill: null,
+        mobile: data.driver?.mobile
+      },
+      status: { codeValue: data.tripSheetStatus },
+      branch: { nameCode: data.branch?.code || data.branch?.name || '—' },
+      trips: mappedTrips
     });
+
+    this.syncFormTotals();
   }
 
   /** Keep settlement form in sync with calculated totals */
   private syncFormTotals(): void {
-    const adv = this.budgetedAdvanceAmount();
-    const exp = this.totalExpenseAmount();
-    const payable = this.driverPayable();
-    const budgeted = this.totalBudgetedAmount();
+    const sc = this.settlementCalculation();
+    const fs = this.financialSummary();
+    const eb = this.expensesBreakdown();
+
+    const adv = fs?.totalCashAdvanceGiven ?? 0;
+    const exp = eb?.totalDriverExpenditure ?? 0;
+    const payable = sc
+      ? (sc.settlementAction === 'PAYABLE_TO_DRIVER'
+        ? Math.abs(sc.netAmount)
+        : (sc.settlementAction === 'RECEIVABLE_FROM_DRIVER' ? -Math.abs(sc.netAmount) : 0))
+      : 0;
+    const budgeted = fs?.totalBudgetAmount ?? 0;
 
     this.settlementForm.patchValue({
       advanceAmount: adv,
@@ -1132,7 +1211,7 @@ export class TripSettementComponent implements OnInit {
   getExpensesForTrip(trip: TripRow): any[] {
     if (!trip) return [];
     const list = this.expenseRequests();
-    const tripId = (trip.id ? String(trip.id) : '').trim().toLowerCase();
+    const tripId = (trip.id || trip.tripId ? String(trip.id || trip.tripId) : '').trim().toLowerCase();
     const tripNum = (trip.tripNumber ? String(trip.tripNumber) : '').trim().toLowerCase();
 
     return list.filter(exp => {
@@ -1145,8 +1224,28 @@ export class TripSettementComponent implements OnInit {
     });
   }
 
+  getOrmForTrip(trip: TripRow): SettlementOrmItem[] {
+    if (!trip) return [];
+    const tripId = (trip.id || trip.tripId ? String(trip.id || trip.tripId) : '').trim().toLowerCase();
+    return this.ormList().filter(o => {
+      const oTripId = (o.tripId ? String(o.tripId) : '').trim().toLowerCase();
+      return Boolean(tripId && oTripId && tripId === oTripId);
+    });
+  }
+
+  getOrmTripTotal(trip: TripRow): number {
+    return this.getOrmForTrip(trip).reduce((sum, o) => sum + (Number(o.approvedAmount ?? o.approxAmount) || 0), 0);
+  }
+
+  getTripNumberById(tripId?: string | null): string {
+    if (!tripId) return '—';
+    const match = this.allTrips().find(t => t.id === tripId || t.tripId === tripId);
+    return match?.tripNumber || tripId.substring(0, 8);
+  }
+
   getExpenseNumber(exp: any): string {
     if (!exp) return '—';
+    if (exp.expenseRequestNo) return exp.expenseRequestNo;
     const match = exp.remarks?.match(/TADV[0-9A-Za-z]+/) || exp.remarks?.match(/ORM[0-9A-Za-z]+/);
     if (match?.[0]) return match[0];
     if (exp.tripAdvanceRequestId) return exp.tripAdvanceRequestId;
@@ -1155,13 +1254,42 @@ export class TripSettementComponent implements OnInit {
   }
 
   getTripExpenseClaimedTotal(trip: TripRow): number {
-    return this.getExpensesForTrip(trip).reduce((sum, e) => sum + (Number(e.expenseAmount) || 0), 0);
+    return trip.expenses?.totalExpenditure ?? 0;
   }
 
   getTripExpenseApprovedTotal(trip: TripRow): number {
-    return this.getExpensesForTrip(trip)
-      .filter(e => e.approvalStatus === 'Approved' || e.status?.codeValue === 'Submitted' || e.status?.codeValue === 'Approved')
-      .reduce((sum, e) => sum + (Number(e.approvedAmount ?? e.expenseAmount) || 0), 0);
+    return trip.expenses?.totalExpenditure ?? 0;
+  }
+
+  getSettlementActionLabel(action?: string | null): string {
+    switch (action) {
+      case 'PAYABLE_TO_DRIVER':
+        return this.t('label.payableToDriver', 'Payable to Driver');
+      case 'RECEIVABLE_FROM_DRIVER':
+        return this.t('label.driverToReturn', 'Driver to Return');
+      case 'SETTLED':
+        return this.t('label.settled', 'Settled');
+      default:
+        return action || '—';
+    }
+  }
+
+  getSettlementActionClass(action?: string | null): string {
+    switch (action) {
+      case 'PAYABLE_TO_DRIVER':
+        return 'settlement-action--payable';
+      case 'RECEIVABLE_FROM_DRIVER':
+        return 'settlement-action--receivable';
+      case 'SETTLED':
+        return 'settlement-action--settled';
+      default:
+        return 'settlement-action--default';
+    }
+  }
+
+  getTripBalanceClass(val?: number): string {
+    if (val === undefined || val === null || isNaN(val) || val === 0) return 'balance-zero';
+    return val > 0 ? 'balance-positive' : 'balance-negative';
   }
 
   getExpenseTypeBadgeClass(item: any): string {
@@ -1176,17 +1304,17 @@ export class TripSettementComponent implements OnInit {
 
   // ── Helpers ────────────────────────────────────────────────────────────────
   getTripStatusLabel(trip: TripRow): string {
-    if (trip.isCancelled) return 'Cancelled';
-    if (!trip.startDate) return 'Not Started';
-    if (trip.startDate && !trip.endDate) return 'Ongoing';
-    return 'Ended';
+    return trip.tripStatus || '—';
   }
 
   getTripStatusClass(trip: TripRow): string {
-    if (trip.isCancelled) return 'status-cancelled';
-    if (!trip.startDate) return 'status-not-started';
-    if (trip.startDate && !trip.endDate) return 'status-ongoing';
-    return 'status-ended';
+    const s = (trip.tripStatus || '').toLowerCase();
+    if (s === 'cancelled') return 'status-cancelled';
+    if (s === 'started') return 'status-ongoing';
+    if (s === 'closed') return 'status-ended';
+    if (s === 'released') return 'status-released';
+    if (s === 'created') return 'status-created';
+    return 'status-not-started';
   }
 
   trackByTripId(_index: number, trip: TripRow): string { return trip.id; }

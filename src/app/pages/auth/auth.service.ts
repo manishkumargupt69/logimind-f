@@ -400,6 +400,16 @@ export class AuthService {
     return userData?.vendorId || userData?.userVendor?.[0]?.vendorId || null;
   }
 
+  isCustomer(): boolean {
+    return !!this.getCustomerId();
+  }
+
+  getCustomerId(): string | null {
+    const loginInfo = this.getLoginInfo();
+    const userData = loginInfo?.userData || JSON.parse(sessionStorage.getItem('userData') || '{}');
+    return userData?.customerId || userData?.userCustomer?.[0]?.customerId || null;
+  }
+
   getUserData(): any {
     const loginInfo = this.getLoginInfo();
     return loginInfo?.userData || JSON.parse(sessionStorage.getItem('userData') || '{}');

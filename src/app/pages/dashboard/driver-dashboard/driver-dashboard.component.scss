@@ -1,0 +1,246 @@
+.driver-dashboard-container {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  position: relative;
+
+  // Top Controls Bar (Date Inputs & Action Button in exact 32px sync)
+  .dashboard-top-bar {
+    .preset-filter-group {
+      display: inline-flex;
+      align-items: center;
+      height: 32px;
+      box-sizing: border-box;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 2px;
+
+      .preset-btn {
+        height: 26px;
+        line-height: 26px;
+        padding: 0 0.55rem;
+        font-size: 11px;
+        font-weight: 500;
+        color: #475569;
+        background: transparent;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        white-space: nowrap;
+
+        &:hover {
+          color: #0f172a;
+          background: rgba(255, 255, 255, 0.6);
+        }
+
+        &.active {
+          color: #2563eb;
+          background: #ffffff;
+          font-weight: 600;
+          box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        }
+      }
+    }
+
+    .custom-date-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+
+      .date-control-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+
+        label {
+          font-size: 11px;
+          font-weight: 600;
+          color: #475569;
+          white-space: nowrap;
+          margin: 0;
+        }
+      }
+    }
+
+    .date-control-group {
+      display: inline-flex;
+      align-items: center;
+
+      label {
+        margin: 0;
+      }
+    }
+
+    ::ng-deep {
+      .dashboard-datepicker,
+      p-datepicker.dashboard-datepicker {
+        display: inline-flex !important;
+        align-items: stretch !important;
+        position: relative !important;
+        width: 155px !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        max-height: 32px !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+        background: #ffffff !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+
+        &:hover,
+        &:focus-within {
+          border-color: #3b82f6 !important;
+        }
+
+        input,
+        .p-inputtext,
+        .p-datepicker-input {
+          flex: 1 1 auto !important;
+          width: 100% !important;
+          height: 100% !important;
+          min-height: 100% !important;
+          max-height: 100% !important;
+          padding: 0.25rem 0.55rem !important;
+          font-size: 12px !important;
+          font-weight: 500 !important;
+          line-height: 1.25 !important;
+          color: #1e293b !important;
+          box-sizing: border-box !important;
+          margin: 0 !important;
+          border: none !important;
+          border-radius: 0 !important;
+          background: transparent !important;
+          box-shadow: none !important;
+          outline: none !important;
+        }
+
+        .p-datepicker-trigger {
+          flex: 0 0 28px !important;
+          width: 28px !important;
+          height: 100% !important;
+          min-height: 100% !important;
+          max-height: 100% !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          box-sizing: border-box !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          background: #f8fafc !important;
+          color: #64748b !important;
+          border: none !important;
+          border-left: 1px solid #e2e8f0 !important;
+
+          &:hover {
+            color: #2563eb !important;
+            background: #eff6ff !important;
+          }
+
+          .p-icon,
+          .pi {
+            font-size: 12px !important;
+          }
+        }
+      }
+    }
+
+    .btn-search,
+    .btn-refresh {
+      height: 32px !important;
+      min-height: 32px !important;
+      max-height: 32px !important;
+      padding: 0 0.85rem !important;
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      border-radius: 6px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 0.35rem !important;
+      line-height: 1 !important;
+      box-shadow: none !important;
+    }
+  }
+
+  .dashboard-card,
+  .kpi-card {
+    border: 1px solid #cbd5e1 !important; /* Visible, clean slate-300 border */
+    box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.05) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+
+    &:hover {
+      border-color: #94a3b8 !important;
+    }
+  }
+
+  .kpi-card {
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 5px -1px rgba(15, 23, 42, 0.08) !important;
+    }
+
+    .kpi-watermark {
+      position: absolute;
+      right: 6px;
+      bottom: -4px;
+      font-size: 3.5rem;
+      opacity: 0.07;
+      pointer-events: none;
+      line-height: 1;
+    }
+  }
+
+  // Registration Cards Scroll Container
+  .docs-scroll-container {
+    scrollbar-width: thin;
+    scrollbar-color: #94a3b8 #f1f5f9;
+
+    &::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 4px;
+
+      &:hover {
+        background: #64748b;
+      }
+    }
+
+    .doc-item-card {
+      border: 1px solid #cbd5e1 !important;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+
+      &:hover {
+        transform: translateY(-1px);
+        border-color: #94a3b8 !important;
+      }
+    }
+  }
+
+  // Smooth custom scrollbar for tables and lists
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+
+    &:hover {
+      background: #94a3b8;
+    }
+  }
+}

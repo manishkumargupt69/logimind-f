@@ -8,12 +8,16 @@ export const vendorDashboardGuard: CanActivateFn = () => {
     if (authService.isVendor()) {
         return router.createUrlTree(['/dashboards/vendor-dashboard']);
     }
+    if (authService.isCustomer()) {
+        return router.createUrlTree(['/dashboards/customer-dashboard']);
+    }
     return true;
 };
 
 export default [
     { path: '', redirectTo: 'analytics', pathMatch: 'full' },
     { path: 'vendor-dashboard', data: { breadcrumb: 'Vendor Dashboard' }, loadComponent: () => import('./analytics/vendor-dashboard/vendor-dashboard.component').then((c) => c.VendorDashboardComponent) },
+    { path: 'customer-dashboard', data: { breadcrumb: 'Customer Dashboard' }, loadComponent: () => import('./analytics/customer-dashboard/customer-dashboard.component').then((c) => c.CustomerDashboardComponent) },
     { path: 'analytics', data: { breadcrumb: 'Analytics Dashboard' }, canActivate: [vendorDashboardGuard], loadComponent: () => import('./analytics/dashboardanalytics').then((c) => c.DashboardAnalytics) },
     { path: 'apiLog-dashboard', data: { breadcrumb: 'API Log Dashboard' }, loadChildren: () => import('./api-logs/api-logs.routes').then((m) => m.API_LOG_ROUTES) },
     { path: 'call-analytics-dashboard', data: { breadcrumb: 'Call Analytics Dashboard' }, loadChildren: () => import('./call-analytics/call-analytics.routes').then((m) => m.CALL_ANALYTICS_ROUTES) },
@@ -25,6 +29,8 @@ export default [
     { path: 'vehicle-master-dashboard', data: { breadcrumb: 'Vehicle Master Dashboard' }, loadComponent: () => import('./vehicle-master-dashboard/vehicle-master-dashboard.component').then((c) => c.VehicleMasterDashboardComponent) },
     { path: 'vehicle-master', redirectTo: 'vehicle-master-dashboard' },
     { path: 'vehicle-performance-dashboard', data: { breadcrumb: 'Vehicle Performance Dashboard' }, loadComponent: () => import('./vehicle-performance-dashboard/vehicle-performance-dashboard.component').then((c) => c.VehiclePerformanceDashboardComponent) },
-    { path: 'vehicle-performance', redirectTo: 'vehicle-performance-dashboard' }
+    { path: 'vehicle-performance', redirectTo: 'vehicle-performance-dashboard' },
+    { path: 'driver-dashboard', data: { breadcrumb: 'Driver Dashboard' }, loadComponent: () => import('./driver-dashboard/driver-dashboard.component').then((c) => c.DriverDashboardComponent) },
+    { path: 'driver', redirectTo: 'driver-dashboard' }
 
 ] as Routes;

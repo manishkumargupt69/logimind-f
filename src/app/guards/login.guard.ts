@@ -33,7 +33,9 @@ export class LoginGuard implements CanActivate {
         return true;
       }
       // User is already logged in, redirect to dashboard
-      const targetUrl = this.authService.isVendor() ? '/dashboards/vendor-dashboard' : '/dashboards';
+      const targetUrl = this.authService.isVendor()
+        ? '/dashboards/vendor-dashboard'
+        : (this.authService.isCustomer() ? '/dashboards/customer-dashboard' : '/dashboards');
       this.router.navigate([targetUrl]);
       return false;
     }

@@ -153,7 +153,7 @@
 
 <!-- Assign To Dialog -->
 <p-dialog [(visible)]="showStatusDialog" [modal]="true" [closable]="true" [draggable]="true" [resizable]="false"
-  [style]="{width: '500px'}" [header]="t('dialogs.assignTo', 'Assign To')">
+  [style]="{width: '500px'}" [header]="t('dialogs.assignTo', 'Assign To')" (onHide)="closeStatusDialog()">
 
   <form [formGroup]="statusForm">
     <div class="flex flex-col gap-4 p-4">
@@ -161,11 +161,12 @@
         <label for="assignedToId" class="form-label">
           {{ t('label.assignedTo', 'Assigned To') }} <span class="text-red-500">*</span>
         </label>
-        <p-dropdown id="assignedToId" formControlName="assignedToId" [appendTo]="'body'" [options]="userOptions"
-          optionLabel="label" optionValue="value"
-          [placeholder]="t('placeholder.selectAssignedTo', 'Select Assigned To')" class="w-full" [filter]="true"
-          (onFilter)="onUserDropdownTypeahead($event)">
-        </p-dropdown>
+        <app-lazy-dropdown id="assignedToId" formControlName="assignedToId" [endpoint]="userEndpoint"
+          [payload]="userPayload" [optionLabel]="'nameCode'" [optionValue]="'id'" [labelField]="'nameCode'"
+          [placeholder]="t('placeholder.selectAssignedTo', 'Select Assigned To')"
+          [selectedOptionData]="selectedUserOption" [responseTransform]="transformUserResponse"
+          [appendToBody]="true" class="w-full">
+        </app-lazy-dropdown>
         <small class="text-red-500"
           *ngIf="statusForm.get('assignedToId')?.invalid && statusForm.get('assignedToId')?.touched">
           {{ t('errorMessages.assignedToRequired', 'Assigned To is required') }}

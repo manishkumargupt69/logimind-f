@@ -15,6 +15,7 @@
         [showClear]="!required"
         [loading]="loadingCountries"
         [appendTo]="'body'"
+        [panelStyle]="{ minWidth: '17rem', maxWidth: '22rem' }"
         [placeholder]="t(countryPlaceholderKey, countryPlaceholderFallback)"
         styleClass="mobile-country-field__country-dropdown">
         <ng-template pTemplate="selectedItem">

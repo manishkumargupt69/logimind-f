@@ -1,7 +1,7 @@
-<div class="card w-full mt-1.5 p-6">
-    <form [formGroup]="form">
+<div class="card w-full role-menu-card">
+    <form [formGroup]="form" class="role-menu-form">
         <div class="scroll-body">
-            <div class="grid grid-cols-12 gap-4">
+            <div class="role-select-section grid grid-cols-12 gap-4">
                 <!-- Role Dropdown -->
                 <div *ngIf="showRoleDropdown" class="col-span-12 md:col-span-4">
                     <label for="mapcontrole" class="block text-gray-700 font-medium mb-2">{{t('label.roleName',
@@ -19,7 +19,7 @@
             <span style="color: red;" *ngIf="!showRoleDropdown">{{ t('info.onlyClientAdminAccess', 'Only Client Admin Can Access This Page') }}</span>
 
             <!-- Tree Structure -->
-            <div class="col-span-12 md:col-span-6 mt-6" *ngIf="treeStructure.length">
+            <div class="tree-container mt-4" *ngIf="treeStructure.length">
                 <div class="tree-header">
                     <div class="flex items-center gap-2">
                         <p-checkbox inputId="selectAllRoles" [binary]="true" [ngModel]="isAllSelected()"
@@ -46,7 +46,7 @@
                                     </span>
                                 </div>
                                 <div *ngIf="node?.data?.availableActions?.length && node.data.hasAccess"
-                                    class="tree-action-wrap min-w-[300px] max-w-sm" (click)="$event.stopPropagation()">
+                                    class="tree-action-wrap min-w-[200px] sm:min-w-[260px] md:min-w-[300px] max-w-sm" (click)="$event.stopPropagation()">
                                     <p-multiSelect #actionDropdown
                                         [options]="getActionOptions(node.data.availableActions)"
                                         [(ngModel)]="node.data.assignedActions" [ngModelOptions]="{ standalone: true }"

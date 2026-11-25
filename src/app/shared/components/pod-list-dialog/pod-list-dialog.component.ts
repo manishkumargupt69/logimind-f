@@ -154,14 +154,14 @@ export class PodListDialogComponent implements OnInit, OnChanges {
   }
 
   isDocPdf(doc: any): boolean {
-    const target = `${doc?.attachmentUrl || ''} ${doc?.signedUrl || ''} ${doc?.url || ''}`.toLowerCase();
+    const target = `${doc?.signedUrl || ''} ${doc?.attachmentUrl || ''} ${doc?.url || ''}`.toLowerCase();
     const docType = (doc?.documentType || doc?.docType || '').toLowerCase();
     const docNumber = (doc?.documentNumber || doc?.docNumber || '').toLowerCase();
     return target.includes('.pdf') || docType === 'pdf' || docNumber.endsWith('.pdf');
   }
 
   isDocImage(doc: any): boolean {
-    const target = `${doc?.attachmentUrl || ''} ${doc?.signedUrl || ''} ${doc?.url || ''}`.toLowerCase();
+    const target = `${doc?.signedUrl || ''} ${doc?.attachmentUrl || ''} ${doc?.url || ''}`.toLowerCase();
     const docType = (doc?.documentType || doc?.docType || '').toLowerCase();
     const docNumber = (doc?.documentNumber || doc?.docNumber || '').toLowerCase();
     return (
@@ -179,7 +179,7 @@ export class PodListDialogComponent implements OnInit, OnChanges {
   }
 
   previewPodDoc(doc: any): void {
-    const url = doc?.attachmentUrl || doc?.signedUrl || doc?.url || '';
+    const url = doc?.signedUrl || doc?.attachmentUrl || doc?.url || '';
     if (!url) {
       this.utilityService.showWarn(this.t('info.noPreviewAvailable', 'No preview available.'));
       return;
@@ -213,8 +213,10 @@ export class PodListDialogComponent implements OnInit, OnChanges {
   private createFlatRow(seq: number, fallbackCn: string, fallbackId: string, att: any): PodFlatRow {
     const cnNumber = att?.cnNumber || att?.gcNumber || fallbackCn || '—';
     const cnId = att?.goodsConsignmentId || att?.gcId || fallbackId || '';
-    const url = att?.attachmentUrl || att?.signedUrl || att?.url || '';
-    const hasDoc = !!(url || att?.id);
+    const signedUrl = att?.signedUrl || att?.url || '';
+    const attachmentUrl = att?.attachmentUrl || '';
+    const primaryUrl = signedUrl || attachmentUrl;
+    const hasDoc = !!(primaryUrl || att?.id);
 
     return {
       seq: seq,
@@ -224,8 +226,8 @@ export class PodListDialogComponent implements OnInit, OnChanges {
       documentNumber: att?.documentNumber || att?.docNumber || att?.number || '—',
       documentType: att?.documentType || att?.docType || 'POD',
       description: att?.description || att?.remark || att?.remarks || '—',
-      attachmentUrl: url,
-      signedUrl: url,
+      attachmentUrl: attachmentUrl || signedUrl,
+      signedUrl: signedUrl || attachmentUrl,
       createdBy: att?.createdBy || '—',
       createdByRole: att?.createdByRole || '',
       createdAt: att?.createdAt
@@ -254,7 +256,14 @@ export class PodListDialogComponent implements OnInit, OnChanges {
     if (this.data && this.data.length > 0) {
       this.processedList = this.data.map((item: any, index: number) => {
         if (item && item.hasDoc !== undefined && item.seq !== undefined) {
-          return { ...item, seq: index + 1 };
+          const signedUrl = item.signedUrl || item.url || '';
+          const attachmentUrl = item.attachmentUrl || '';
+          return {
+            ...item,
+            seq: index + 1,
+            signedUrl: signedUrl || attachmentUrl,
+            attachmentUrl: attachmentUrl || signedUrl
+          };
         }
         return this.createFlatRow(index + 1, fallbackCn, fallbackId, item);
       });

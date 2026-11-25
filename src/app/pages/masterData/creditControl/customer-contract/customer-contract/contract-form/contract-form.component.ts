@@ -1035,25 +1035,25 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
             endpoint: 'state/search-state',
             optionLabel: (item: any) => item.nameCode || (item.code ? `${item.code} - ${item.name}` : item.name) || item.code || '',
             optionValue: 'name',
-            payload: {}
+            payload: { select: { id: true, name: true, code: true, nameCode: true } }
         },
         City: {
             endpoint: 'city/search-city',
             optionLabel: (item: any) => item.name || item.nameCode || '',
             optionValue: 'name',
-            payload: {}
+            payload: { select: { id: true, name: true, nameCode: true } }
         },
         Country: {
             endpoint: 'country/search-country',
             optionLabel: (item: any) => item.nameCode || (item.code ? `${item.code} - ${item.name}` : item.name) || item.code || '',
             optionValue: 'name',
-            payload: {}
+            payload: { select: { id: true, name: true, code: true, nameCode: true } }
         },
         ShipPoint: {
             endpoint: 'shipPoint/search-shipPoint',
             optionLabel: (item: any) => item.name || item.nameCode || '',
             optionValue: 'name',
-            payload: {}
+            payload: { select: { id: true, name: true, nameCode: true } }
         }
     };
 
@@ -1099,14 +1099,14 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     getFromGeoSelectedOptionData(row: any): any {
         const val = row?.get('fromGeoName')?.value;
         if (!val) return null;
-        const propName = this.getGeoOptionValue(row?.get('geoType')?.value);
+        const propName = this.getGeoOptionValue(row?.get('fromGeoType')?.value ?? row?.get('geoType')?.value);
         return { [propName]: val, customLabel: val };
     }
 
     getToGeoSelectedOptionData(row: any): any {
         const val = row?.get('toGeoName')?.value;
         if (!val) return null;
-        const propName = this.getGeoOptionValue(row?.get('geoType')?.value);
+        const propName = this.getGeoOptionValue(row?.get('toGeoType')?.value ?? row?.get('geoType')?.value);
         return { [propName]: val, customLabel: val };
     }
 
@@ -1563,6 +1563,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
                         subServiceId: true,
                         baseValue: true,
                         incrementRate: true,
+                        vehicleType:true,
                         baseUom: true,
                         reverse: true,
                         service: { select: { id: true, nameCode: true } },
@@ -2056,67 +2057,24 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         this.rateChartInputForm.get('fromGeoType')?.valueChanges.subscribe((geoType: string) => {
             this.fromGeoNameOptions = [];
             this.rateChartInputForm.patchValue({ fromGeoName: null });
-            if (!this.rateChartInputForm.get('toGeoType')?.value) {
+            if (!this.rateChartInputForm.get('toGeoType')?.value && geoType) {
                 this.rateChartInputForm.patchValue({ toGeoType: geoType });
             }
-            if (geoType) {
-                const config = this.getGeoConfig(geoType);
-                if (config) {
-                    this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }).subscribe({
-                        next: (res: any) => {
-                            this.fromGeoNameOptions = this.mapGeoNameOptions(res?.data?.data || [], config);
-                            this.cdr.markForCheck();
-                        },
-                        error: () => {
-                            this.fromGeoNameOptions = [];
-                            this.cdr.markForCheck();
-                        }
-                    });
-                }
-            }
+            this.cdr.markForCheck();
         });
 
-        this.rateChartInputForm.get('toGeoType')?.valueChanges.subscribe((geoType: string) => {
+        this.rateChartInputForm.get('toGeoType')?.valueChanges.subscribe(() => {
             this.toGeoNameOptions = [];
             this.rateChartInputForm.patchValue({ toGeoName: null });
-            if (geoType) {
-                const config = this.getGeoConfig(geoType);
-                if (config) {
-                    this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }).subscribe({
-                        next: (res: any) => {
-                            this.toGeoNameOptions = this.mapGeoNameOptions(res?.data?.data || [], config);
-                            this.cdr.markForCheck();
-                        },
-                        error: () => {
-                            this.toGeoNameOptions = [];
-                            this.cdr.markForCheck();
-                        }
-                    });
-                }
-            }
+            this.cdr.markForCheck();
         });
     }
 
     ntGeoTypeChangeListener() {
-        this.ntRateChartInputForm.get('geoType')?.valueChanges.subscribe((geoTypeId: string) => {
-            const config = this.getGeoConfig(geoTypeId);
-            if (config) {
-                this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }).subscribe({
-                    next: (res: any) => {
-                        this.geoNameOptions = this.mapGeoNameOptions(res.data?.data || [], config);
-                        this.allGeoNames = [...this.geoNameOptions];
-                        this.cdr.markForCheck();
-                    },
-                    error: () => {
-                        this.geoNameOptions = [];
-                        this.cdr.markForCheck();
-                    }
-                });
-            } else {
-                this.geoNameOptions = [];
-                this.cdr.markForCheck();
-            }
+        this.ntRateChartInputForm.get('geoType')?.valueChanges.subscribe(() => {
+            this.geoNameOptions = [];
             this.ntRateChartInputForm.patchValue({ GeoName: null });
+            this.cdr.markForCheck();
         });
     }
 
@@ -3454,26 +3412,18 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
     serviceChangeListener() {
         this.rateChartInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
-            if (serviceId) {
-                this.loadSubServiceIdOptions(serviceId).then(() => {
-                    if (this.rateChartEditIndex != null) {
-                        this.rateChartInputForm.patchValue({ subServiceId: null });
-                        this.cdr.markForCheck();
-                    }
-                });
+            if (!serviceId || this.rateChartEditIndex != null) {
+                this.rateChartInputForm.patchValue({ subServiceId: null });
+                this.cdr.markForCheck();
             }
         });
     }
 
     ntServiceChangeListener() {
         this.ntRateChartInputForm.get('serviceId')?.valueChanges.subscribe((serviceId: string) => {
-            if (serviceId) {
-                this.ntLoadSubServiceIdOptions(serviceId).then(() => {
-                    if (this.ntRateChartEditIndex != null) {
-                        this.ntRateChartInputForm.patchValue({ subServiceId: null });
-                        this.cdr.markForCheck();
-                    }
-                });
+            if (!serviceId || this.ntRateChartEditIndex != null) {
+                this.ntRateChartInputForm.patchValue({ subServiceId: null });
+                this.cdr.markForCheck();
             }
         });
     }
@@ -3950,48 +3900,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         this.cdr.markForCheck();
     }
 
-    /** Enter edit mode for an existing (saved) row and restore its per-row options. */
+    /** Enter edit mode for an existing (saved) row. */
     editRateChartRow(index: number): void {
         this._initRowOpts(index);
-        const rc = this.rateCharts.at(index).value;
-        const slot = this._transportRowOpts.get(index)!;
-
-        // Seed geo-name options so the dropdowns show current values immediately.
-        slot.fromGeoNameOptions = this.ensureStringOption(slot.fromGeoNameOptions, rc.fromGeoName);
-        slot.toGeoNameOptions = this.ensureStringOption(slot.toGeoNameOptions, rc.toGeoName);
-
-        const fromName = rc.fromGeoName?.toString().trim();
-        const toName = rc.toGeoName?.toString().trim();
-        const fromGeoType = rc.fromGeoType || rc.geoType;
-        const toGeoType = rc.toGeoType || rc.geoType;
-        if (fromGeoType && fromName) {
-            const config = this.getGeoConfig(fromGeoType);
-            if (config) {
-                this.loadGeoNameOptionsByName(fromGeoType, fromName)?.subscribe((res: any) => {
-                    slot.fromGeoNameOptions = this.ensureStringOption(this.mapGeoNameOptions(res?.data?.data || [], config), fromName);
-                    this.cdr.markForCheck();
-                });
-            }
-        }
-        if (toGeoType && toName) {
-            const config = this.getGeoConfig(toGeoType);
-            if (config) {
-                this.loadGeoNameOptionsByName(toGeoType, toName)?.subscribe((res: any) => {
-                    slot.toGeoNameOptions = this.ensureStringOption(this.mapGeoNameOptions(res?.data?.data || [], config), toName);
-                    this.cdr.markForCheck();
-                });
-            }
-        }
-
-        // Seed sub-service options for the current service.
-        if (rc.serviceId) {
-            const payload = { select: { id: true, name: true }, sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: rc.serviceId } } };
-            this.http.post<any>(environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL, payload).subscribe((res: any) => {
-                slot.subServiceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id }));
-                this.cdr.markForCheck();
-            });
-        }
-
         this.transportEditingSet = new Set([...this.transportEditingSet, index]);
         this.cdr.markForCheck();
     }
@@ -4103,55 +4014,25 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         });
     }
 
-    /** Called when a row's From Geo Type changes. Loads fromGeoName options for that row. */
+    /** Called when a row's From Geo Type changes. Clears fromGeoName and mirrors toGeoType if unset. */
     onRowFromGeoTypeChange(index: number, event: any): void {
-        const geoTypeValue = event?.value;
-        const config = this.getGeoConfig(geoTypeValue);
+        const geoTypeValue = typeof event === 'object' ? (event?.codeValue ?? event?.value ?? null) : event;
         this._initRowOpts(index);
         const slot = this._transportRowOpts.get(index)!;
         slot.fromGeoNameOptions = [];
         const row = this.rateCharts.at(index);
         row.patchValue({ fromGeoName: null });
-        if (!row.get('toGeoType')?.value) {
-            row.patchValue({ toGeoType: geoTypeValue });
-            this.onRowToGeoTypeChange(index, { value: geoTypeValue });
+        if (!row.get('toGeoType')?.value && geoTypeValue) {
+            row.patchValue({ toGeoType: geoTypeValue, toGeoName: null });
+            slot.toGeoNameOptions = [];
         }
-        if (config) {
-            this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }).subscribe({
-                next: (res: any) => {
-                    slot.fromGeoNameOptions = this.mapGeoNameOptions(res?.data?.data || [], config);
-                    this.cdr.markForCheck();
-                },
-                error: () => {
-                    slot.fromGeoNameOptions = [];
-                    this.cdr.markForCheck();
-                }
-            });
-        } else {
-            this.cdr.markForCheck();
-        }
+        this.cdr.markForCheck();
     }
-    onRowToGeoTypeChange(index: number, event: any): void {
-        const geoTypeValue = event?.value;
-        const config = this.getGeoConfig(geoTypeValue);
+    onRowToGeoTypeChange(index: number): void {
         this._initRowOpts(index);
-        const slot = this._transportRowOpts.get(index)!;
-        slot.toGeoNameOptions = [];
+        this._transportRowOpts.get(index)!.toGeoNameOptions = [];
         this.rateCharts.at(index).patchValue({ toGeoName: null });
-        if (config) {
-            this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }).subscribe({
-                next: (res: any) => {
-                    slot.toGeoNameOptions = this.mapGeoNameOptions(res?.data?.data || [], config);
-                    this.cdr.markForCheck();
-                },
-                error: () => {
-                    slot.toGeoNameOptions = [];
-                    this.cdr.markForCheck();
-                }
-            });
-        } else {
-            this.cdr.markForCheck();
-        }
+        this.cdr.markForCheck();
     }
 
     /** Called when a row's From Geo Name typeahead fires. */
@@ -4242,30 +4123,6 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
     editNtRateChartRow(index: number): void {
         this._initNtRowOpts(index);
-        const rc = this.ntRateCharts.at(index).value;
-        const slot = this._ntRowOpts.get(index)!;
-
-        const geoName = rc.GeoName?.toString().trim();
-        const geoType = rc.geoType;
-        if (geoType && geoName) {
-            const config = this.getGeoConfig(geoType);
-            if (config) {
-                this.loadGeoNameOptionsByName(geoType, geoName)?.subscribe((res: any) => {
-                    const opts = this.mapGeoNameOptions(res?.data?.data || [], config);
-                    slot.geoNameOptions = this.ensureStringOption(opts, geoName);
-                    this.cdr.markForCheck();
-                });
-            }
-        }
-
-        if (rc.serviceId) {
-            const payload = { select: { id: true, name: true }, sortBy: 'name', sortOrder: 'asc', filters: { serviceMasterId: { equals: rc.serviceId } } };
-            this.http.post<any>(environment.baseUrls.api + SUB_SERVICE_ENDPOINTS.GET_ALL, payload).subscribe((res: any) => {
-                slot.subServiceIdOptions = (res?.data?.data || []).map((item: any) => ({ label: item.name, value: item.id }));
-                this.cdr.markForCheck();
-            });
-        }
-
         this.ntEditingSet = new Set([...this.ntEditingSet, index]);
         this.cdr.markForCheck();
     }
@@ -4341,28 +4198,11 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         });
     }
 
-    onNtRowGeoTypeChange(index: number, event: any): void {
-        const geoTypeValue = event?.value;
-        const config = this.getGeoConfig(geoTypeValue);
+    onNtRowGeoTypeChange(index: number): void {
         this._initNtRowOpts(index);
-        const slot = this._ntRowOpts.get(index)!;
-        slot.geoNameOptions = [];
+        this._ntRowOpts.get(index)!.geoNameOptions = [];
         this.ntRateCharts.at(index).patchValue({ GeoName: null });
-        if (config) {
-            this.http.post<any>(environment.baseUrls.api + config.endpoint, { ...config.payload, sortBy: config.optionValue, sortOrder: 'asc' }).subscribe({
-                next: (res: any) => {
-                    const opts = this.mapGeoNameOptions(res?.data?.data || [], config);
-                    slot.geoNameOptions = opts;
-                    this.cdr.markForCheck();
-                },
-                error: () => {
-                    slot.geoNameOptions = [];
-                    this.cdr.markForCheck();
-                }
-            });
-        } else {
-            this.cdr.markForCheck();
-        }
+        this.cdr.markForCheck();
     }
 
     onNtRowGeoNameTypeahead(index: number, event: { filter: string }): void {

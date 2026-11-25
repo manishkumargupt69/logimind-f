@@ -27,6 +27,14 @@ export class TripsheetService {
         return this.apiClient.post(`${TRIPSHEET_ENDPOINTS.GET_DETAIL}/${id}`, payload);
     }
 
+    getSettlementDetails(id: string, payload: any = {}): Observable<any> {
+        return this.apiClient.post(`${TRIPSHEET_ENDPOINTS.SETTLEMENT_DETAILS}/${id}`, payload);
+    }
+
+    financialClose(payload: any): Observable<any> {
+        return this.apiClient.post(TRIPSHEET_ENDPOINTS.FINANCIAL_CLOSE, payload);
+    }
+
     getTripBudgetAssignments(tripIds: string[]): Observable<any> {
         const payload = {
             page: 1,

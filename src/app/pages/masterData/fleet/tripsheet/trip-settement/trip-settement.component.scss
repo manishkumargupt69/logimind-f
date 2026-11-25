@@ -2639,3 +2639,253 @@ $border-radius: 0.625rem;
     }
   }
 }
+
+// ─── Settlement Description Banner & Badges ──────────────────────────────────
+.settlement-description-banner {
+  background: var(--p-surface-50);
+  border-bottom: 1px solid var(--p-surface-200);
+
+  .dark & {
+    background: rgb(15 23 42 / 0.5);
+    border-color: var(--p-surface-700);
+  }
+}
+
+.settlement-action-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+
+  &.settlement-action--payable {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+
+    .dark & {
+      background: rgb(21 128 61 / 0.3);
+      color: #86efac;
+      border-color: rgb(74 222 128 / 0.35);
+    }
+  }
+
+  &.settlement-action--receivable {
+    background: #ffedd5;
+    color: #c2410c;
+    border: 1px solid #fdba74;
+
+    .dark & {
+      background: rgb(194 65 12 / 0.3);
+      color: #fdba74;
+      border-color: rgb(251 146 60 / 0.35);
+    }
+  }
+
+  &.settlement-action--settled {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+
+    .dark & {
+      background: rgb(51 65 85 / 0.3);
+      color: #cbd5e1;
+      border-color: rgb(100 116 139 / 0.35);
+    }
+  }
+
+  &.settlement-action--default {
+    background: var(--p-surface-100);
+    color: var(--p-surface-700);
+    border: 1px solid var(--p-surface-300);
+  }
+}
+
+// ─── Load Status & Balance Badges for Trips ──────────────────────────────────
+.trip-load-chip {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+
+  &--loaded {
+    background: #dbeafe;
+    color: #1e40af;
+
+    .dark & {
+      background: rgb(30 58 138 / 0.35);
+      color: #93c5fd;
+    }
+  }
+
+  &--empty {
+    background: #f3f4f6;
+    color: #4b5563;
+
+    .dark & {
+      background: rgb(55 65 81 / 0.35);
+      color: #9ca3af;
+    }
+  }
+}
+
+.trip-balance-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+
+  &.balance-positive {
+    background: #dcfce7;
+    color: #15803d;
+
+    .dark & {
+      background: rgb(21 128 61 / 0.25);
+      color: #86efac;
+    }
+  }
+
+  &.balance-negative {
+    background: #fee2e2;
+    color: #b91c1c;
+
+    .dark & {
+      background: rgb(185 28 28 / 0.25);
+      color: #fca5a5;
+    }
+  }
+
+  &.balance-zero {
+    background: var(--p-surface-100);
+    color: var(--p-surface-600);
+
+    .dark & {
+      background: var(--p-surface-800);
+      color: var(--p-surface-400);
+    }
+  }
+}
+
+// ─── ORM Badges and Sub-table ────────────────────────────────────────────────
+.tab-icon--orm {
+  color: #d97706;
+}
+
+.tab-count-badge--orm {
+  background: #fef3c7;
+  color: #b45309;
+
+  .dark & {
+    background: rgb(180 83 9 / 0.3);
+    color: #fde68a;
+  }
+
+  &.badge-has-driver-paid {
+    background: #dcfce7;
+    color: #15803d;
+
+    .dark & {
+      background: rgb(21 128 61 / 0.3);
+      color: #86efac;
+    }
+  }
+}
+
+.orm-paid-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+
+  &--driver {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+
+    .dark & {
+      background: rgb(21 128 61 / 0.3);
+      color: #86efac;
+      border-color: rgb(74 222 128 / 0.35);
+    }
+  }
+
+  &--company {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+
+    .dark & {
+      background: rgb(14 116 144 / 0.3);
+      color: #7dd3fc;
+      border-color: rgb(56 189 248 / 0.35);
+    }
+  }
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  border: 1px solid var(--p-surface-200);
+  background: var(--p-surface-50);
+
+  .dark & {
+    border-color: var(--p-surface-700);
+    background: var(--p-surface-800);
+  }
+
+  &--total {
+    color: var(--p-surface-700);
+    .dark & { color: var(--p-surface-200); }
+  }
+
+  &--driver-paid {
+    background: #f0fdf4;
+    border-color: #86efac;
+    color: #166534;
+
+    .dark & {
+      background: rgb(22 101 52 / 0.25);
+      border-color: rgb(74 222 128 / 0.35);
+      color: #86efac;
+    }
+  }
+
+  &--company-paid {
+    background: #f0f9ff;
+    border-color: #bae6fd;
+    color: #075985;
+
+    .dark & {
+      background: rgb(3 105 161 / 0.25);
+      border-color: rgb(56 189 248 / 0.35);
+      color: #bae6fd;
+    }
+  }
+}
+
+.sub-orm-section {
+  .sub-expense-table {
+    th {
+      font-size: 0.65rem;
+      padding: 0.35rem 0.5rem;
+    }
+    td {
+      font-size: 0.72rem;
+      padding: 0.35rem 0.5rem;
+    }
+  }
+}
