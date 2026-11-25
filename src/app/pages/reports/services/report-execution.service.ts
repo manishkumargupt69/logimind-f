@@ -69,7 +69,12 @@ export function buildPayload(report: ReportDef, values: Record<string, unknown>,
   }
 
   const payload: Record<string, unknown> = { ...filterValues };
-  payload[report.api.formatParameter ?? 'format'] = formatId;
+  const normFormat = (formatId ?? 'xlsx').toLowerCase();
+  if (report.api.formatMapping && report.api.formatMapping[normFormat]) {
+    Object.assign(payload, report.api.formatMapping[normFormat]);
+  } else {
+    payload[report.api.formatParameter ?? 'format'] = formatId;
+  }
   return payload;
 }
 
