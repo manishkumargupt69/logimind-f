@@ -1,277 +1,271 @@
-<div class="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-2" style="overflow: hidden;">
-    <!-- Header -->
-    <div class="flex items-center justify-between bg-white rounded-xl shadow-sm px-5 py-1 mb-2 border">
-
-        <!-- Left Section -->
-        <div>
-            <h1 class="text-lg font-semibold text-slate-800 tracking-wide flex items-center gap-2">
-                <div
-                    class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
-                    <i class="pi pi-chart-bar text-white text-xl"></i>
+<div class="vendor-dashboard-container">
+    <!-- Top Header -->
+    <!-- <header class="dashboard-header-card">
+        <div class="header-left">
+            <div class="header-avatar">
+                <i class="pi pi-briefcase"></i>
+            </div>
+            <div class="header-text">
+                <div class="header-title-row">
+                    <h1 class="dashboard-title">{{ vendorName }}</h1>
                 </div>
-                <span class="uppercase">{{ t('label.bidSummary', 'Bid Summary') }}</span>
-            </h1>
-        </div>
-
-        <!-- Right Section -->
-        <div class="hidden md:flex items-center gap-3">
-            <div class="text-right">
-                <p class="text-xs text-slate-400">{{ t('label.today', 'Today') }}</p>
-                <p class="text-sm font-medium text-slate-700">{{ todayDate }}</p>
+                <p class="dashboard-subtitle" *ngIf="vendorEmail || vendorPhone">
+                    <span *ngIf="vendorEmail">{{ vendorEmail }}</span>
+                    <span *ngIf="vendorEmail && vendorPhone"> • </span>
+                    <span *ngIf="vendorPhone">{{ vendorPhone }}</span>
+                </p>
             </div>
         </div>
 
-    </div>
+        <div class="header-actions">
+            <div class="date-chip">
+                <i class="pi pi-calendar"></i>
+                <span>{{ todayDate }}</span>
+            </div>
+            <button type="button" class="action-btn secondary" (click)="goToVendorTeam()"
+                [pTooltip]="t('label.vendorTeam', 'Vendor Team')">
+                <i class="pi pi-users"></i>
+                <span>{{ t('label.vendorTeam', 'Vendor Team') }}</span>
+            </button>
+            <button type="button" class="action-btn primary" (click)="loadBidStatus()" [disabled]="isLoading"
+                [pTooltip]="t('buttons.refresh', 'Refresh')">
+                <i class="pi pi-refresh" [class.pi-spin]="isLoading"></i>
+                <span>{{ t('buttons.refresh', 'Refresh') }}</span>
+            </button>
+        </div>
+    </header> -->
 
     <!-- Loading State -->
-    <div *ngIf="isLoading" class="flex items-center justify-center py-6">
-        <div class="text-center">
-            <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
-            <p class="text-slate-600">{{ t('info.loadingBidData', 'Loading bid data...') }}</p>
-        </div>
+    <div *ngIf="isLoading" class="state-card loading-state">
+        <div class="spinner"></div>
+        <p>{{ t('info.loadingBidData', 'Loading bid data...') }}</p>
     </div>
 
     <!-- Error State -->
-    <div *ngIf="error && !isLoading" class="bg-red-50 border-l-4 border-red-500 p-2 mb-4 rounded">
-        <p class="text-red-700 font-semibold">{{ t('errorMessages.errorLoadingData', 'Error Loading Data') }}</p>
-        <p class="text-red-600 text-sm">{{ error }}</p>
-        <button (click)="loadBidStatus()" class="text-red-600 hover:text-red-800 mt-2 font-medium">
-            {{ t('buttons.tryAgain', 'Try Again') }}
+    <div *ngIf="error && !isLoading" class="state-card error-state">
+        <div class="error-content">
+            <i class="pi pi-exclamation-triangle"></i>
+            <div>
+                <h3>{{ t('errorMessages.errorLoadingData', 'Error Loading Data') }}</h3>
+                <p>{{ error }}</p>
+            </div>
+        </div>
+        <button type="button" class="action-btn primary" (click)="loadBidStatus()">
+            <i class="pi pi-refresh"></i>
+            <span>{{ t('buttons.tryAgain', 'Try Again') }}</span>
         </button>
     </div>
 
-    <!-- Main Content -->
-    <div *ngIf="!isLoading && bidData" class="space-y-3">
-
-        <!-- Summary Cards Row 1 -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+    <!-- Main Dashboard Content -->
+    <main *ngIf="!isLoading && bidData" class="dashboard-content">
+        <!-- Row 1: Primary KPI Cards -->
+        <section class="kpi-grid-primary" aria-label="Primary Bid Metrics">
             <!-- Total Bids -->
-            <div class="bg-white rounded-lg shadow p-3 border-l-4 border-blue-500 hover:shadow-lg transition">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-slate-600 text-sm font-medium font-semibold">{{ t('label.totalBids', 'Total Bids') }}</p>
-                        <p class="text-3xl font-bold text-blue-600 mt-2">{{ bidData.total }}</p>
+            <article class="kpi-card theme-blue">
+                <div class="kpi-body">
+                    <div class="kpi-info">
+                        <span class="kpi-label">{{ t('label.totalBids', 'Total Bids') }}</span>
+                        <span class="kpi-value">{{ bidData.total | number }}</span>
+                        <span class="kpi-sub">{{ t('label.allAssignedBids', 'All assigned bids') }}</span>
                     </div>
-                    <div
-                        class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-300 to-blue-500 flex items-center justify-center">
-                        <i class="pi pi-list text-white text-2xl"></i>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Pending Bids - CLICKABLE -->
-            <div (click)="goToBidPending()"
-                class="bg-white rounded-lg shadow p-3 border-l-4 border-yellow-500 hover:shadow-lg transition cursor-pointer">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-slate-600 text-sm font-medium font-semibold">{{ t('label.pending', 'Pending') }}</p>
-                        <p class="text-3xl font-bold text-yellow-600 mt-2">{{ bidData.pending }}</p>
-                    </div>
-                    <div
-                        class="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-300 to-yellow-500 flex items-center justify-center">
-                        <i class="pi pi-hourglass text-white text-2xl"></i>
+                    <div class="kpi-icon">
+                        <i class="pi pi-list"></i>
                     </div>
                 </div>
-            </div>
+            </article>
 
-            <!-- Completed Bids - CLICKABLE -->
-            <div (click)="goToBidCompleted()"
-                class="bg-white rounded-lg shadow p-3 border-l-4 border-green-500 hover:shadow-lg transition cursor-pointer">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-slate-600 text-sm font-medium font-semibold">{{ t('label.completed', 'Completed') }}</p>
-                        <p class="text-3xl font-bold text-green-600 mt-2">{{ bidData.completed }}</p>
+            <!-- Pending Bids (Clickable) -->
+            <article class="kpi-card theme-amber clickable" (click)="goToBidPending()">
+                <div class="kpi-body">
+                    <div class="kpi-info">
+                        <span class="kpi-label">{{ t('label.pending', 'Pending') }}</span>
+                        <span class="kpi-value">{{ bidData.pending | number }}</span>
+                        <span class="kpi-sub link-hint">
+                            {{ t('label.viewPendingBids', 'View pending bids') }} <i class="pi pi-arrow-right"></i>
+                        </span>
                     </div>
-                    <div
-                        class="w-12 h-12 rounded-full bg-gradient-to-br from-green-300 to-green-500 flex items-center justify-center">
-                        <i class="pi pi-check-circle text-white text-2xl"></i>
+                    <div class="kpi-icon">
+                        <i class="pi pi-hourglass"></i>
                     </div>
                 </div>
-            </div>
+            </article>
 
-        </div>
-
-        <!-- Summary Cards Row 2 -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-            <!-- Interested -->
-            <div class="bg-white rounded-lg shadow p-3 border-l-4 border-indigo-500">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-slate-600 text-sm font-medium font-semibold">{{ t('label.interested', 'Interested') }}</p>
-                        <p class="text-2xl font-bold text-indigo-600 mt-2">{{ bidData.interested }}</p>
+            <!-- Completed Bids (Clickable) -->
+            <article class="kpi-card theme-green clickable" (click)="goToBidCompleted()">
+                <div class="kpi-body">
+                    <div class="kpi-info">
+                        <span class="kpi-label">{{ t('label.completed', 'Completed') }}</span>
+                        <span class="kpi-value">{{ bidData.completed | number }}</span>
+                        <span class="kpi-sub link-hint">
+                            {{ t('label.viewCompletedBids', 'View completed bids') }} <i class="pi pi-arrow-right"></i>
+                        </span>
                     </div>
-                    <div
-                        class="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-300 to-indigo-500 flex items-center justify-center">
-                        <i class="pi pi-eye text-white text-xl"></i>
+                    <div class="kpi-icon">
+                        <i class="pi pi-check-circle"></i>
                     </div>
                 </div>
-            </div>
+            </article>
 
-            <!-- Responded -->
-            <div class="bg-white rounded-lg shadow p-3 border-l-4 border-cyan-500">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-slate-600 text-sm font-medium font-semibold">{{ t('label.responded', 'Responded') }}</p>
-                        <p class="text-2xl font-bold text-cyan-600 mt-2">{{ bidData.responded }}</p>
+            <!-- Selected Bids -->
+            <article class="kpi-card theme-teal">
+                <div class="kpi-body">
+                    <div class="kpi-info">
+                        <span class="kpi-label">{{ t('label.selected', 'Selected') }}</span>
+                        <span class="kpi-value">{{ bidData.selected | number }}</span>
+                        <span class="kpi-sub">{{ t('label.awardedBids', 'Awarded / selected bids') }}</span>
                     </div>
-                    <div
-                        class="w-12 h-12 rounded-full bg-gradient-to-br from-cyan-300 to-cyan-500 flex items-center justify-center">
-                        <i class="pi pi-comments text-white text-xl"></i>
+                    <div class="kpi-icon">
+                        <i class="pi pi-verified"></i>
                     </div>
                 </div>
-            </div>
+            </article>
+        </section>
 
-            <!-- Not Interested -->
-            <div class="bg-white rounded-lg shadow p-3 border-l-4 border-red-500">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-slate-600 text-sm font-medium font-semibold">{{ t('label.notInterested', 'Not Interested') }}</p>
-                        <p class="text-2xl font-bold text-red-600 mt-2">{{ bidData.notInterested }}</p>
-                    </div>
-                    <div
-                        class="w-14 h-14 rounded-full bg-gradient-to-br from-red-300 to-red-500 flex items-center justify-center">
-                        <i class="pi pi-times-circle text-white text-xl"></i>
-                    </div>
+        <!-- Row 2: Response / Engagement Strip -->
+        <section class="kpi-grid-secondary" aria-label="Bid Engagement Metrics">
+            <article class="mini-stat-card theme-indigo">
+                <div class="mini-stat-icon">
+                    <i class="pi pi-eye"></i>
                 </div>
-            </div>
-        </div>
-
-        <!-- Bid Type Breakdown with Chart -->
-        <div class="bg-white rounded-lg shadow overflow-hidden">
-            <div class="px-3 py-1 bg-gradient-to-r from-slate-900 to-slate-700">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-xl font-bold text-white flex items-center gap-2 m-0">
-                        <i class="pi pi-th text-white"></i>
-                        {{ t('label.bidByType', 'Bid by Type') }}
-                    </h2>
-                    <button pButton pRipple [label]="t('buttons.semiFullData', 'Semi/Full Data')" class="p-button-text p-button-sm"
-                        (click)="toggleChartView()"></button>
+                <div class="mini-stat-info">
+                    <span class="mini-stat-label">{{ t('label.interested', 'Interested') }}</span>
+                    <span class="mini-stat-sub">{{ t('label.markedInterested', 'Bids marked interested') }}</span>
                 </div>
-            </div>
-            <div class="p-1">
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-1">
-                    <!-- Doughnut Chart -->
-                    <div class="lg:col-span-1 flex items-start justify-start p-3">
-                        <p-chart #bidTypeChart type="doughnut" [data]="chartData" [options]="chartOptions"
-                            [style]="{'width': '100%', 'height': '200px'}"></p-chart>
+                <span class="mini-stat-value">{{ bidData.interested | number }}</span>
+            </article>
+
+            <article class="mini-stat-card theme-cyan">
+                <div class="mini-stat-icon">
+                    <i class="pi pi-comments"></i>
+                </div>
+                <div class="mini-stat-info">
+                    <span class="mini-stat-label">{{ t('label.responded', 'Responded') }}</span>
+                    <span class="mini-stat-sub">{{ t('label.submittedResponses', 'Quotations submitted') }}</span>
+                </div>
+                <span class="mini-stat-value">{{ bidData.responded | number }}</span>
+            </article>
+
+            <article class="mini-stat-card theme-red">
+                <div class="mini-stat-icon">
+                    <i class="pi pi-times-circle"></i>
+                </div>
+                <div class="mini-stat-info">
+                    <span class="mini-stat-label">{{ t('label.notInterested', 'Not Interested') }}</span>
+                    <span class="mini-stat-sub">{{ t('label.declinedBids', 'Bids declined') }}</span>
+                </div>
+                <span class="mini-stat-value">{{ bidData.notInterested | number }}</span>
+            </article>
+        </section>
+
+        <!-- Row 3: Bid by Type & Bid by Status -->
+        <section class="analytics-grid" aria-label="Detailed Bid Analytics">
+            <!-- Panel 1: Bid by Type (Chart + Breakdown Cards) -->
+            <article class="panel-card type-panel">
+                <div class="panel-header">
+                    <div class="panel-title-group">
+                        <h2 class="panel-title">
+                            <i class="pi pi-th-large text-blue-600"></i>
+                            {{ t('label.bidByType', 'Bid by Type') }}
+                        </h2>
+                        <p class="panel-subtitle">{{ t('label.categoryWiseBreakdown', 'Category-wise total, pending and
+                            completed') }}</p>
+                    </div>
+                    <button type="button" class="chart-toggle-btn" (click)="toggleChartView()">
+                        <i class="pi pi-chart-pie"></i>
+                        <span>{{ isChartFullView ? t('buttons.semiView', 'Semi View') : t('buttons.fullView', 'Full
+                            View') }}</span>
+                    </button>
+                </div>
+
+                <div class="panel-body type-panel-body">
+                    <div class="doughnut-wrapper">
+                        <div class="chart-box">
+                            <p-chart #bidTypeChart type="doughnut" [data]="chartData" [options]="chartOptions"
+                                [style]="{ width: '100%', height: '230px' }"></p-chart>
+                        </div>
                     </div>
 
-                    <!-- Bid Type Details -->
-                    <div class="lg:col-span-2">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-                            <!-- Vehicle -->
-                            <div class="border rounded-lg p-2" *ngIf="bidData.byType.VEHICLE">
-                                <div class="flex items-center gap-2 mb-1">
-                                    <div
-                                        class="w-12 h-12 rounded-full bg-gradient-to-br from-orange-300 to-orange-500 flex items-center justify-center">
-                                        <i class="pi pi-car text-white text-lg"></i>
-                                    </div>
-                                    <p class="text-slate-700 font-semibold">{{ t('label.vehicle', 'Vehicle') }}</p>
+                    <div class="type-cards-grid">
+                        <div *ngFor="let card of typeCards" class="type-detail-card" [ngClass]="'theme-' + card.theme">
+                            <div class="type-card-header">
+                                <div class="type-icon-box">
+                                    <i [class]="card.icon"></i>
                                 </div>
-                                <div class="space-y-1 pl-1">
-                                    <div class="flex justify-between">
-                                        <span class="text-sm text-slate-600">{{ t('label.total', 'Total') }}:</span>
-                                        <span class="font-bold text-slate-900">{{ bidData.byType.VEHICLE.total }}</span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span class="text-sm text-slate-600">{{ t('label.pending', 'Pending') }}:</span>
-                                        <span class="font-bold text-yellow-600">{{ bidData.byType.VEHICLE.pending
-                                            }}</span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span class="text-sm text-slate-600">{{ t('label.completed', 'Completed') }}:</span>
-                                        <span class="font-bold text-green-600">{{ bidData.byType.VEHICLE.completed
-                                            }}</span>
-                                    </div>
+                                <div class="type-title-wrap">
+                                    <span class="type-name">{{ card.label }}</span>
+                                    <span class="type-pct">{{ card.completionPct }}% {{ t('label.completed',
+                                        'Completed') }}</span>
                                 </div>
+                                <span class="type-total-pill">{{ card.metrics.total }}</span>
                             </div>
 
-                            <!-- Handler -->
-                            <div class="border rounded-lg p-2" *ngIf="bidData.byType.HANDLER">
-                                <div class="flex items-center gap-2 mb-1">
-                                    <div
-                                        class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-300 to-blue-500 flex items-center justify-center">
-                                        <i class="pi pi-user text-white text-lg"></i>
-                                    </div>
-                                    <p class="text-slate-700 font-semibold">{{ t('label.handler', 'Handler') }}</p>
-                                </div>
-                                <div class="space-y-1 pl-1">
-                                    <div class="flex justify-between">
-                                        <span class="text-sm text-slate-600">{{ t('label.total', 'Total') }}:</span>
-                                        <span class="font-bold text-slate-900">{{ bidData.byType.HANDLER.total }}</span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span class="text-sm text-slate-600">{{ t('label.pending', 'Pending') }}:</span>
-                                        <span class="font-bold text-yellow-600">{{ bidData.byType.HANDLER.pending
-                                            }}</span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span class="text-sm text-slate-600">{{ t('label.completed', 'Completed') }}:</span>
-                                        <span class="font-bold text-green-600">{{ bidData.byType.HANDLER.completed
-                                            }}</span>
-                                    </div>
-                                </div>
+                            <div class="type-progress-track">
+                                <div class="type-progress-fill" [style.width.%]="card.completionPct"></div>
                             </div>
 
-                            <!-- Equipment -->
-                            <div class="border rounded-lg p-2" *ngIf="bidData.byType.EQUIPMENT">
-                                <div class="flex items-center gap-2 mb-1">
-                                    <div
-                                        class="w-12 h-12 rounded-full bg-gradient-to-br from-cyan-300 to-cyan-500 flex items-center justify-center">
-                                        <i class="pi pi-cog text-white text-lg"></i>
-                                    </div>
-                                    <p class="text-slate-700 font-semibold">{{ t('label.equipment', 'Equipment') }}</p>
+                            <div class="type-metrics-row">
+                                <div class="type-metric">
+                                    <span class="metric-label">{{ t('label.total', 'Total') }}</span>
+                                    <span class="metric-val">{{ card.metrics.total }}</span>
                                 </div>
-                                <div class="space-y-1 pl-1">
-                                    <div class="flex justify-between">
-                                        <span class="text-sm text-slate-600">{{ t('label.total', 'Total') }}:</span>
-                                        <span class="font-bold text-slate-900">{{ bidData.byType.EQUIPMENT.total
-                                            }}</span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span class="text-sm text-slate-600">{{ t('label.pending', 'Pending') }}:</span>
-                                        <span class="font-bold text-yellow-600">{{ bidData.byType.EQUIPMENT.pending
-                                            }}</span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span class="text-sm text-slate-600">{{ t('label.completed', 'Completed') }}:</span>
-                                        <span class="font-bold text-green-600">{{ bidData.byType.EQUIPMENT.completed
-                                            }}</span>
-                                    </div>
+                                <div class="type-metric">
+                                    <span class="metric-label">{{ t('label.pending', 'Pending') }}</span>
+                                    <span class="metric-val pending">{{ card.metrics.pending }}</span>
                                 </div>
-                            </div>
-
-                            <!-- Goods & Services -->
-                            <div class="border rounded-lg p-2" *ngIf="bidData.byType.GOODS_AND_SERVICES">
-                                <div class="flex items-center gap-2 mb-1">
-                                    <div
-                                        class="w-12 h-12 rounded-full bg-gradient-to-br from-red-300 to-red-500 flex items-center justify-center">
-                                        <i class="pi pi-shopping-cart text-white text-lg"></i>
-                                    </div>
-                                    <p class="text-slate-700 font-semibold">{{ t('label.goodsAndServices', 'Goods & Services') }}</p>
-                                </div>
-                                <div class="space-y-1 pl-1">
-                                    <div class="flex justify-between">
-                                        <span class="text-sm text-slate-600">{{ t('label.total', 'Total') }}:</span>
-                                        <span class="font-bold text-slate-900">{{
-                                            bidData.byType.GOODS_AND_SERVICES.total }}</span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span class="text-sm text-slate-600">{{ t('label.pending', 'Pending') }}:</span>
-                                        <span class="font-bold text-yellow-600">{{
-                                            bidData.byType.GOODS_AND_SERVICES.pending }}</span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span class="text-sm text-slate-600">{{ t('label.completed', 'Completed') }}:</span>
-                                        <span class="font-bold text-green-600">{{
-                                            bidData.byType.GOODS_AND_SERVICES.completed }}</span>
-                                    </div>
+                                <div class="type-metric">
+                                    <span class="metric-label">{{ t('label.completed', 'Completed') }}</span>
+                                    <span class="metric-val completed">{{ card.metrics.completed }}</span>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
+            </article>
+
+            <!-- Panel 2: Bid by Status -->
+            <article class="panel-card status-panel">
+                <div class="panel-header">
+                    <div class="panel-title-group">
+                        <h2 class="panel-title">
+                            <i class="pi pi-sliders-h text-indigo-600"></i>
+                            {{ t('label.bidByStatus', 'Bid by Status') }}
+                        </h2>
+                        <p class="panel-subtitle">{{ t('label.statusWiseDistribution', 'Current status distribution
+                            across all bids') }}</p>
+                    </div>
+                    <span class="status-total-badge">
+                        {{ bidData.total }} {{ t('label.total', 'Total') }}
+                    </span>
+                </div>
+
+                <div class="panel-body status-panel-body">
+                    <div *ngIf="statusBreakdown.length > 0; else emptyStatus" class="status-list">
+                        <div *ngFor="let item of statusBreakdown" class="status-row">
+                            <div class="status-row-top">
+                                <div class="status-name-wrap">
+                                    <span class="status-dot" [style.background-color]="item.color"></span>
+                                    <span class="status-name">{{ item.statusName }}</span>
+                                </div>
+                                <div class="status-count-wrap">
+                                    <span class="status-count">{{ item.count }}</span>
+                                    <span class="status-pct">({{ item.percentage }}%)</span>
+                                </div>
+                            </div>
+                            <div class="status-bar-track">
+                                <div class="status-bar-fill" [style.width.%]="item.percentage"
+                                    [style.background-color]="item.color"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <ng-template #emptyStatus>
+                        <div class="empty-status">
+                            <i class="pi pi-inbox"></i>
+                            <p>{{ t('info.noStatusData', 'No status breakdown available') }}</p>
+                        </div>
+                    </ng-template>
+                </div>
+            </article>
+        </section>
+    </main>
 </div>
