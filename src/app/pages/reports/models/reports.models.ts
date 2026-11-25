@@ -79,6 +79,13 @@ export interface OutputFormatDef {
   icon?: string;
 }
 
+export interface ReportFormatsConfig {
+  version?: string;
+  defaultOutputFormat?: string;
+  outputFormats?: OutputFormatDef[] | Record<string, OutputFormatDef>;
+  formatMapping?: Record<string, Record<string, unknown>>;
+}
+
 export interface ReportApiDef {
   method: 'GET' | 'POST';
   endpoint: string;
@@ -113,6 +120,8 @@ export interface ReportDef {
   defaultOutputFormat?: string;
   api: ReportApiDef;
   result?: ReportResultDef;
+  formatMapping?: Record<string, Record<string, unknown>>;
+  formats?: (OutputFormatDef | string)[] | string;
   /** runtime only – populated by config validation */
   configIssues?: string[];
 }
@@ -139,6 +148,10 @@ export interface ReportsConfig {
   version: string;
   module: 'reports';
   filtersConfigUrl?: string;
+  formatsConfigUrl?: string;
+  defaultOutputFormat?: string;
+  outputFormats?: (OutputFormatDef | string)[] | Record<string, OutputFormatDef>;
+  formatMapping?: Record<string, Record<string, unknown>>;
   page: PageDef;
   categories: CategoryDef[];
 }

@@ -1,6 +1,8 @@
 {
   "version": "1.0",
   "module": "reports",
+  "formatsConfigUrl": "assets/config/report-formats.config.json",
+  "filtersConfigUrl": "assets/config/report-filters.config.json",
   "page": {
     "title": "Reports",
     "description": "Select, configure and generate reports",
@@ -54,33 +56,6 @@
               ]
             }
           ],
-          "outputFormats": [
-            {
-              "id": "pdf",
-              "label": "PDF",
-              "extension": "pdf",
-              "mimeType": "application/pdf",
-              "enabled": true,
-              "icon": "file-pdf"
-            },
-            {
-              "id": "xlsx",
-              "label": "Excel",
-              "extension": "xlsx",
-              "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-              "enabled": true,
-              "icon": "file-spreadsheet"
-            },
-            {
-              "id": "csv",
-              "label": "CSV",
-              "extension": "csv",
-              "mimeType": "text/csv",
-              "enabled": true,
-              "icon": "file-spreadsheet"
-            }
-          ],
-          "defaultOutputFormat": "xlsx",
           "api": {
             "method": "POST",
             "endpoint": "BOOKING_ENDPOINTS.GET_ALL",
@@ -89,20 +64,6 @@
             "defaultPayload": {
               "page": 1,
               "limit": 25
-            },
-            "formatMapping": {
-              "xlsx": {
-                "Excel": true
-              },
-              "excel": {
-                "Excel": true
-              },
-              "pdf": {
-                "PDF": true
-              },
-              "csv": {
-                "CSV": true
-              }
             },
             "include": {
               "customer": {
@@ -223,7 +184,7 @@
           "result": {
             "action": "download",
             "filename": "booking-register",
-            "showPreview": false
+            "showPreview": true
           }
         }
       ]

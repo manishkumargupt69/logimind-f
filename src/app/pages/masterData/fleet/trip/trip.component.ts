@@ -607,8 +607,52 @@ export class TripComponent implements OnInit, OnDestroy {
 
   private toOptionalDate(value: any): Date | null {
     if (!value) return null;
-    const parsed = new Date(value);
+    const parsed = value instanceof Date ? value : new Date(value);
     return isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  startTripMaxDate: Date = new Date();
+  endTripMinDate: Date | undefined = undefined;
+  endTripMaxDate: Date = new Date();
+
+  onStartTripDateChange(newDate: Date | null): void {
+    if (!newDate) return;
+    const now = new Date();
+    const rowEndDate = this.toOptionalDate(this.selectedRow?.endDate);
+    if (newDate.getTime() > now.getTime()) {
+      this.startTripDate = now;
+      this.utilityService.showWarn(
+        this.t('errorMessages.startDateCannotBeInFuture', 'Start date cannot be in the future.')
+      );
+      return;
+    }
+    if (rowEndDate && newDate.getTime() > rowEndDate.getTime()) {
+      this.startTripDate = rowEndDate;
+      this.utilityService.showWarn(
+        this.t('errorMessages.startDateCannotBeAfterEndDate', 'Start date cannot be after end date.')
+      );
+      return;
+    }
+  }
+
+  onEndTripDateChange(newDate: Date | null): void {
+    if (!newDate) return;
+    const now = new Date();
+    const rowStartDate = this.toOptionalDate(this.selectedRow?.startDate);
+    if (newDate.getTime() > now.getTime()) {
+      this.endTripDate = now;
+      this.utilityService.showWarn(
+        this.t('errorMessages.endDateCannotBeInFuture', 'End date cannot be in the future.')
+      );
+      return;
+    }
+    if (rowStartDate && newDate.getTime() < rowStartDate.getTime()) {
+      this.endTripDate = rowStartDate;
+      this.utilityService.showWarn(
+        this.t('errorMessages.endDateBeforeStartDate', 'End date cannot be before start date.')
+      );
+      return;
+    }
   }
 
   // ─── Unit Conversion Helpers (Delegated to UomService) ─────────────────────
@@ -635,7 +679,17 @@ export class TripComponent implements OnInit, OnDestroy {
     }
 
     this.selectedRow = selected;
-    this.startTripDate = this.toOptionalDate(selected?.startDate);
+    const now = new Date();
+    const rowEndDate = this.toOptionalDate(selected?.endDate);
+    this.startTripMaxDate = (rowEndDate && rowEndDate.getTime() < now.getTime()) ? rowEndDate : now;
+
+    const initialStart = this.toOptionalDate(selected?.startDate);
+    let resolvedStart = initialStart;
+    if (resolvedStart) {
+      if (resolvedStart.getTime() > now.getTime()) resolvedStart = now;
+      if (rowEndDate && resolvedStart.getTime() > rowEndDate.getTime()) resolvedStart = rowEndDate;
+    }
+    this.startTripDate = resolvedStart;
     this.startTripRemark = '';
     this.showStartTripDialog = true;
   }
@@ -651,7 +705,20 @@ export class TripComponent implements OnInit, OnDestroy {
     }
 
     this.selectedRow = selected;
-    this.endTripDate = this.toOptionalDate(selected?.endDate);
+    const now = new Date();
+    this.endTripMaxDate = now;
+    const rowStartDate = this.toOptionalDate(selected?.startDate);
+    this.endTripMinDate = rowStartDate || undefined;
+
+    const initialEnd = this.toOptionalDate(selected?.endDate);
+    let resolvedEnd = initialEnd;
+    if (resolvedEnd) {
+      if (resolvedEnd.getTime() > now.getTime()) resolvedEnd = now;
+      if (rowStartDate && resolvedEnd.getTime() < rowStartDate.getTime()) {
+        resolvedEnd = rowStartDate.getTime() > now.getTime() ? now : rowStartDate;
+      }
+    }
+    this.endTripDate = resolvedEnd;
     this.endTripRemark = '';
     this.showEndTripDialog = true;
   }
@@ -679,6 +746,22 @@ export class TripComponent implements OnInit, OnDestroy {
     const tripId = this.selectedRow?.id;
     if (!tripId) {
       this.utilityService.showWarn(this.t('errorMessages.selectRowToUpdate', 'Please select a row first'));
+      return;
+    }
+
+    const now = new Date();
+    if (this.startTripDate.getTime() > now.getTime()) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.startDateCannotBeInFuture', 'Start date cannot be in the future.')
+      );
+      return;
+    }
+
+    const rowEndDate = this.toOptionalDate(this.selectedRow?.endDate);
+    if (rowEndDate && this.startTripDate.getTime() > rowEndDate.getTime()) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.startDateCannotBeAfterEndDate', 'Start date cannot be after end date.')
+      );
       return;
     }
 
@@ -714,6 +797,22 @@ export class TripComponent implements OnInit, OnDestroy {
     const tripId = this.selectedRow?.id;
     if (!tripId) {
       this.utilityService.showWarn(this.t('errorMessages.selectRowToUpdate', 'Please select a row first'));
+      return;
+    }
+
+    const now = new Date();
+    if (this.endTripDate.getTime() > now.getTime()) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.endDateCannotBeInFuture', 'End date cannot be in the future.')
+      );
+      return;
+    }
+
+    const rowStartDate = this.toOptionalDate(this.selectedRow?.startDate);
+    if (rowStartDate && this.endTripDate.getTime() < rowStartDate.getTime()) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.endDateBeforeStartDate', 'End date cannot be before start date.')
+      );
       return;
     }
 
