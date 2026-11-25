@@ -72,6 +72,16 @@ export class ReportsStore {
     }
   }
 
+  navigateToReport(categoryId: string, reportId: string) {
+    const categoryChanged = this.categoryId() !== categoryId;
+    this.categoryId.set(categoryId);
+    this.search.set('');
+    if (categoryChanged && this.reportId() === reportId) {
+      this.reportId.set(null);
+    }
+    this.selectReport(reportId);
+  }
+
   selectReport(id: string) {
     const report = this.category()?.reports.find(r => r.id === id);
     if (!report || report.id === this.reportId()) return;
