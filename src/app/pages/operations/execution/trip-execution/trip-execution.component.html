@@ -547,13 +547,13 @@
   </ng-template>
 </p-dialog>
 
-<p-dialog [(visible)]="showStartTripDialog" [modal]="true" [header]="t('dialogs.startTrip', 'Start Trip')"
+<p-dialog *ngIf="showStartTripDialog" [(visible)]="showStartTripDialog" [modal]="true" [header]="t('dialogs.startTrip', 'Start Trip')"
   [style]="{ width: '440px' }" (onHide)="closeStartTripDialog()">
 
   <form [formGroup]="startTripForm" class="flex flex-col gap-3 p-2">
     <div class="form-field">
       <label class="form-label">{{ t('label.startDate', 'Start Date') }} <span class="text-red-500">*</span></label>
-      <p-calendar formControlName="startDate" [showTime]="true" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy" [appendTo]="'body'" [maxDate]="maxDate"
+      <p-calendar formControlName="startDate" [showTime]="true" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false" [readonlyInput]="true" dateFormat="dd-M-yy" [appendTo]="'body'" [maxDate]="startTripMaxDate" (onSelect)="onStartTripDateSelect($event)"
         [placeholder]="t('placeholder.selectStartDate', 'Select Start Date')" styleClass="w-full">
       </p-calendar>
     </div>
@@ -576,13 +576,13 @@
   </ng-template>
 </p-dialog>
 
-<p-dialog [(visible)]="showEndTripDialog" [modal]="true" [header]="t('dialogs.endTrip', 'End Trip')"
+<p-dialog *ngIf="showEndTripDialog" [(visible)]="showEndTripDialog" [modal]="true" [header]="t('dialogs.endTrip', 'End Trip')"
   [style]="{ width: '440px' }" (onHide)="closeEndTripDialog()">
 
   <form [formGroup]="endTripForm" class="flex flex-col gap-3 p-2">
     <div class="form-field">
       <label class="form-label">{{ t('label.endDate', 'End Date') }} <span class="text-red-500">*</span></label>
-      <p-calendar formControlName="endDate" [showTime]="true" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false" dateFormat="dd-M-yy" [appendTo]="'body'" [maxDate]="maxDate"
+      <p-calendar formControlName="endDate" [showTime]="true" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false" [readonlyInput]="true" dateFormat="dd-M-yy" [appendTo]="'body'" [minDate]="endTripMinDate" [maxDate]="endTripMaxDate" (onSelect)="onEndTripDateSelect($event)"
         [placeholder]="t('placeholder.selectEndDate', 'Select End Date')" styleClass="w-full">
       </p-calendar>
     </div>

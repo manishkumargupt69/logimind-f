@@ -1,7 +1,7 @@
 import { TranslationService } from '@/core/i18n/translation.service';
 import { Component, OnInit, inject, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DatePickerModule } from 'primeng/datepicker';
 import { ButtonModule } from 'primeng/button';
@@ -47,6 +47,53 @@ export class EmptyTripFormComponent implements OnInit {
   @Output() formSubmitted = new EventEmitter<any>();
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
+
+  toOptionalDate(value: any): Date | null {
+    if (!value) return null;
+    const parsed = value instanceof Date ? value : new Date(value);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  maxStartDate: Date = new Date();
+  minEndDate: Date | undefined = undefined;
+  maxEndDate: Date = new Date();
+
+  updateDateConstraints(): void {
+    const now = new Date();
+    this.maxEndDate = now;
+
+    const startDateVal = this.toOptionalDate(this.emptyTripForm?.get('startDate')?.value);
+    const endDateVal = this.toOptionalDate(this.emptyTripForm?.get('endDate')?.value);
+
+    if (endDateVal && endDateVal.getTime() < now.getTime()) {
+      this.maxStartDate = endDateVal;
+    } else {
+      this.maxStartDate = now;
+    }
+
+    this.minEndDate = startDateVal || undefined;
+  }
+
+  private emptyTripDateRangeValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+    const start = this.toOptionalDate(control.get('startDate')?.value);
+    const end = this.toOptionalDate(control.get('endDate')?.value);
+    const now = new Date();
+
+    const errors: ValidationErrors = {};
+
+    if (start && start.getTime() > now.getTime()) {
+      errors['startDateInFuture'] = true;
+    }
+    if (end && end.getTime() > now.getTime()) {
+      errors['endDateInFuture'] = true;
+    }
+    if (start && end && end.getTime() < start.getTime()) {
+      errors['endDateBeforeStartDate'] = true;
+      errors['startDateCannotBeAfterEndDate'] = true;
+    }
+
+    return Object.keys(errors).length ? errors : null;
+  };
 
   get locationPayload(): any {
     return {
@@ -107,6 +154,43 @@ export class EmptyTripFormComponent implements OnInit {
       startDate: [null],
       endDate: [null],
       vehicleId: [null, Validators.required]
+    }, { validators: [this.emptyTripDateRangeValidator] });
+
+    this.updateDateConstraints();
+
+    this.emptyTripForm.get('startDate')?.valueChanges.subscribe((val) => {
+      const start = this.toOptionalDate(val);
+      const now = new Date();
+      if (start && start.getTime() > now.getTime()) {
+        this.emptyTripForm.get('startDate')?.setValue(now, { emitEvent: false });
+        this.utilityService.showWarn(
+          this.t('errorMessages.startDateCannotBeInFuture', 'Start date cannot be in the future.')
+        );
+      }
+      const end = this.toOptionalDate(this.emptyTripForm.get('endDate')?.value);
+      if (start && end && end.getTime() < start.getTime()) {
+        this.emptyTripForm.get('endDate')?.setValue(null, { emitEvent: false });
+      }
+      this.updateDateConstraints();
+    });
+
+    this.emptyTripForm.get('endDate')?.valueChanges.subscribe((val) => {
+      const end = this.toOptionalDate(val);
+      const now = new Date();
+      if (end && end.getTime() > now.getTime()) {
+        this.emptyTripForm.get('endDate')?.setValue(now, { emitEvent: false });
+        this.utilityService.showWarn(
+          this.t('errorMessages.endDateCannotBeInFuture', 'End date cannot be in the future.')
+        );
+      }
+      const start = this.toOptionalDate(this.emptyTripForm.get('startDate')?.value);
+      if (end && start && end.getTime() < start.getTime()) {
+        this.emptyTripForm.get('endDate')?.setValue(start, { emitEvent: false });
+        this.utilityService.showWarn(
+          this.t('errorMessages.endDateBeforeStartDate', 'End date cannot be before start date.')
+        );
+      }
+      this.updateDateConstraints();
     });
 
     this.rowData = this.selectedTrip || this.rowData;
@@ -155,6 +239,7 @@ export class EmptyTripFormComponent implements OnInit {
             endDate: data?.endDate ? new Date(data.endDate) : null,
             vehicleId: data?.vehicleId
           });
+          this.updateDateConstraints();
 
           if (this.isViewOnly) {
             this.emptyTripForm.disable();
@@ -280,6 +365,31 @@ export class EmptyTripFormComponent implements OnInit {
 
   onSubmit(): void {
     if (this.isViewOnly) {
+      return;
+    }
+
+    const startDate = this.toOptionalDate(this.emptyTripForm.get('startDate')?.value);
+    const endDate = this.toOptionalDate(this.emptyTripForm.get('endDate')?.value);
+    const now = new Date();
+
+    if (startDate && startDate.getTime() > now.getTime()) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.startDateCannotBeInFuture', 'Start date cannot be in the future.')
+      );
+      return;
+    }
+
+    if (endDate && endDate.getTime() > now.getTime()) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.endDateCannotBeInFuture', 'End date cannot be in the future.')
+      );
+      return;
+    }
+
+    if (startDate && endDate && endDate.getTime() < startDate.getTime()) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.endDateBeforeStartDate', 'End date cannot be before start date.')
+      );
       return;
     }
 

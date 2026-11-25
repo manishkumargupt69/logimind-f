@@ -102,11 +102,20 @@
           [hourFormat]="'12'"
           [showIcon]="true"
           [showOnFocus]="false"
+          [readonlyInput]="true"
           dateFormat="dd-M-yy"
           appendTo="body"
+          [maxDate]="maxStartDate"
           [placeholder]="t('placeholder.selectStartDate', 'Select Start Date')"
+          (onSelect)="updateDateConstraints()"
           styleClass="w-full">
         </p-datepicker>
+        <small *ngIf="emptyTripForm.errors?.['startDateInFuture'] && (emptyTripForm.get('startDate')?.touched || emptyTripForm.get('startDate')?.dirty)" class="text-red-500 text-xs mt-1 block">
+          {{ t('errorMessages.startDateCannotBeInFuture', 'Start date cannot be in the future.') }}
+        </small>
+        <small *ngIf="emptyTripForm.errors?.['startDateCannotBeAfterEndDate'] && (emptyTripForm.get('startDate')?.touched || emptyTripForm.get('startDate')?.dirty)" class="text-red-500 text-xs mt-1 block">
+          {{ t('errorMessages.startDateCannotBeAfterEndDate', 'Start date cannot be after end date.') }}
+        </small>
       </div>
 
       <!-- End Date -->
@@ -118,11 +127,21 @@
           [hourFormat]="'12'"
           [showIcon]="true"
           [showOnFocus]="false"
+          [readonlyInput]="true"
           dateFormat="dd-M-yy"
           appendTo="body"
+          [minDate]="minEndDate"
+          [maxDate]="maxEndDate"
           [placeholder]="t('placeholder.selectEndDate', 'Select End Date')"
+          (onSelect)="updateDateConstraints()"
           styleClass="w-full">
         </p-datepicker>
+        <small *ngIf="emptyTripForm.errors?.['endDateInFuture'] && (emptyTripForm.get('endDate')?.touched || emptyTripForm.get('endDate')?.dirty)" class="text-red-500 text-xs mt-1 block">
+          {{ t('errorMessages.endDateCannotBeInFuture', 'End date cannot be in the future.') }}
+        </small>
+        <small *ngIf="emptyTripForm.errors?.['endDateBeforeStartDate'] && (emptyTripForm.get('endDate')?.touched || emptyTripForm.get('endDate')?.dirty)" class="text-red-500 text-xs mt-1 block">
+          {{ t('errorMessages.endDateBeforeStartDate', 'End date cannot be before start date.') }}
+        </small>
       </div>
 
     </div>
