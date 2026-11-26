@@ -248,7 +248,7 @@ export class TripDocumentUploadDialogComponent implements OnInit, OnChanges {
     });
 
     this.submitting.set(true);
-    this.tripService.uploadTripDocument(formData, this.tripId).subscribe({
+    this.tripService.uploadTripDocument(formData).subscribe({
       next: (res: any) => {
         this.submitting.set(false);
         this.utilityService.showSuccess(
