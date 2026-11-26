@@ -1252,7 +1252,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.store.materialForm.patchValue({
       workItemId: ctrl.get('workItemId')?.value || null,
       itemGroupId: ctrl.get('itemGroupId')?.value,
+      itemGroupName: ctrl.get('itemGroupName')?.value || '',
       itemSubGroupId: ctrl.get('itemSubGroupId')?.value,
+      itemSubGroupName: ctrl.get('itemSubGroupName')?.value || '',
       itemCode: ctrl.get('itemCode')?.value,
       itemName: ctrl.get('itemName')?.value,
       stockStatusId: ctrl.get('stockStatusId')?.value || null,
@@ -1283,6 +1285,9 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     }
 
     this.showMaterialFormPanel = true;
+    if (this.step6MaterialComponent) {
+      this.step6MaterialComponent.syncSelectedOptionDataFromForm();
+    }
     this.cdr.markForCheck();
   }
 
@@ -1427,6 +1432,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.materialItemOptions = [];
     this.store.materialForm.patchValue({
       itemSubGroupName: selectedOpt?.label || selectedOpt?.nameCode || selectedOpt?.itemSubGroupName || '',
+      itemName: '',
       make: '', model: '', availableQty: 0, issuedQty: 0, pendingQty: 0, uom: '', uomId: null, uomName: ''
     });
 
@@ -1454,7 +1460,7 @@ export class JobSheetFormComponent implements OnInit, OnChanges {
     this.store.materialForm.get('inventoryStatusId')?.enable();
 
     if (!selectedOpt) {
-      this.store.materialForm.patchValue({ make: '', model: '', availableQty: 0, totalValue: 0, singleValue: 0, approxTotalAmount: 0, issuedQty: 0, pendingQty: 0, uom: '', uomId: null, uomName: '' });
+      this.store.materialForm.patchValue({ itemName: '', make: '', model: '', availableQty: 0, totalValue: 0, singleValue: 0, approxTotalAmount: 0, issuedQty: 0, pendingQty: 0, uom: '', uomId: null, uomName: '' });
       this.cdr.markForCheck();
       return;
     }

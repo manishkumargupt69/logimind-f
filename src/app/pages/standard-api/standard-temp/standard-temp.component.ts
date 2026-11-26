@@ -11,6 +11,7 @@ import { RoleManagementService } from '@/shared/services/role-management.service
 import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { ListStateService } from '@/shared/services/list-state.service';
 import { StandardTempService } from './standard-temp.service';
 
 @Component({
@@ -32,6 +33,7 @@ export class StandardTempComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly listStateService = inject(ListStateService);
 
   private readonly destroy$ = new Subject<void>();
   readonly t = this.translationService.translate.bind(this.translationService);
@@ -90,7 +92,10 @@ export class StandardTempComponent implements OnInit, OnDestroy {
       this.setToolbarPermissions();
     });
 
-    this.getData(this.lastPayload);
+    const hasPreservedFilter = this.listStateService.hasPreservedFilters('STANDARD-API-TEMP');
+    if (!hasPreservedFilter) {
+      this.getData(this.lastPayload);
+    }
   }
 
   setToolbarPermissions(): void {
@@ -104,20 +109,24 @@ export class StandardTempComponent implements OnInit, OnDestroy {
   }
 
   buildPayload(extra: Record<string, any> = {}): Record<string, any> {
-    const searchParam = this.lastPayload.search
-      ? typeof this.lastPayload.search === 'string'
-        ? { name: this.lastPayload.search }
-        : this.lastPayload.search
+    const rawSearch = extra['search'] !== undefined ? extra['search'] : this.lastPayload.search;
+    const searchParam = rawSearch
+      ? typeof rawSearch === 'string'
+        ? { name: rawSearch }
+        : rawSearch
       : undefined;
+
+    const { search: _ignoredSearch, ...restExtra } = extra;
 
     return {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
-      ...(searchParam ? { search: searchParam } : {}),
       sortBy: this.lastPayload.sortBy || 'status',
       sortOrder: this.lastPayload.sortOrder || 'asc',
+      ...(this.lastPayload.sortModels?.length ? { sortModels: this.lastPayload.sortModels } : {}),
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
-      ...extra
+      ...restExtra,
+      ...(searchParam ? { search: searchParam } : {})
     };
   }
 
@@ -142,7 +151,11 @@ export class StandardTempComponent implements OnInit, OnDestroy {
   }
 
   onTablePayload(payload: any): void {
-    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.lastPayload = {
+      ...payload,
+      sortBy: payload?.sortBy || 'status',
+      sortOrder: payload?.sortOrder || 'asc'
+    };
     this.getData(this.lastPayload);
   }
 

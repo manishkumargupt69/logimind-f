@@ -9,6 +9,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import type { ColDef } from 'ag-grid-community';
 import { forkJoin } from 'rxjs';
 import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
+import { ListStateService } from '@/shared/services/list-state.service';
 import { ORM_FLEET_MAINTENANCE } from '@/apiEndPoint';
 
 @Component({
@@ -26,6 +27,7 @@ export class OrmComponent implements OnInit {
   private confirmationService = inject(ConfirmationService);
   private utilityService = inject(UtilityService);
   private translationService = inject(TranslationService);
+  private listStateService = inject(ListStateService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
   readonly tableKey = 'ORM';
@@ -68,7 +70,10 @@ export class OrmComponent implements OnInit {
     print: true
   }
   ngOnInit(): void {
-    this.getData(this.lastPayload);
+    const hasPreservedFilter = this.listStateService.hasPreservedFilters(this.tableKey);
+    if (!hasPreservedFilter) {
+      this.getData(this.lastPayload);
+    }
   }
 
   onSelectionChange(selected: any): void {
