@@ -49,6 +49,13 @@ export class TripService {
         return this.apiClient.put(endpoint, {});
     }
 
+    uploadTripDocument(formData: FormData, tripId?: string): Observable<any> {
+        const endpoint = tripId
+            ? `${TRIP_ENDPOINTS.UPLOAD_DOCUMENT}/${tripId}`
+            : TRIP_ENDPOINTS.UPLOAD_DOCUMENT;
+        return this.apiClient.post(endpoint, formData);
+    }
+
     allocateResources(payload: any): Observable<any> {
         const endpoint = `${TRIPSHEET_ENDPOINTS.ALLOCATE_TRIP}/${payload.tripId}`;
         return this.apiClient.put(endpoint, payload);
