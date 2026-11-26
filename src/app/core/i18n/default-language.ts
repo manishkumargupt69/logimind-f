@@ -244,6 +244,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "endSelectedTrip": "End selected trip",
         "cancelSelectedTrip": "Cancel selected trip",
         "viewCancelledTrips": "View cancelled trips",
+        "tripDocuments": "Upload / View Trip Documents",
         "lockedInEditMode": "Locked in edit mode",
         "vendorAlreadySelected": "Vendor already selected",
         "someRowsAlreadySelected": "Some rows already selected",
@@ -330,6 +331,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "transhipment": "Trip Transhipment",
         "addToExistingTrip": "Add CNs to Existing Trip",
         "tripPlanning": "Trip Planning",
+        "tripDocuments": "Trip Documents",
         "confirmCn": "Confirm CN",
         "tripExecutionSkip": "Skip",
         "tripExecutionDeparture": "Departure",
@@ -636,6 +638,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "cnNumbers": "CN Numbers",
         "fcaNumbers": "FCA Numbers",
         "transhipment": "Transhipment",
+        "documents": "Documents",
+        "saveDocuments": "Save Documents",
         "proceedToLogin": "Proceed to Sign In",
         "logoutSession": "Logout",
         "scan": "Scan",
@@ -3822,6 +3826,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     },
 
     "errorMessages": {
+        "noNewFilesToUpload": "Please select or add at least one document to upload.",
+        "noTripSelected": "Please select a trip first.",
+        "loadTripDocumentsFailed": "Failed to load trip documents.",
         "failedToLoadDriverDashboard": "Failed to load driver dashboard summary.",
         "failedToLoadVehicleDashboard": "Failed to load vehicle master dashboard summary.",
         "failedToLoadVehiclePerformanceDashboard": "Failed to load vehicle performance dashboard summary.",
@@ -4659,6 +4666,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "source": "Source"
     },
     "info": {
+        "documentsUploadedSuccess": "Documents uploaded successfully.",
+        "loadingDocuments": "Loading documents...",
         "loadingDriverDashboard": "Loading driver dashboard summary...",
         "noDriversFound": "No drivers found matching criteria.",
         "loadingVehicleDashboard": "Loading vehicle master dashboard summary...",

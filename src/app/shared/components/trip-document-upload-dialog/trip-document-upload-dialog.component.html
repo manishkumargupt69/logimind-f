@@ -1,0 +1,70 @@
+<p-dialog
+  *ngIf="visible"
+  [visible]="visible"
+  (visibleChange)="onDialogVisibleChange($event)"
+  [modal]="true"
+  [style]="{ width: '92vw', maxWidth: '1400px', maxHeight: 'calc(100dvh - 1.5rem)' }"
+  [contentStyle]="{ overflowY: 'auto' }"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="true"
+  [closeOnEscape]="true"
+  closeIcon="pi pi-times"
+  styleClass="trip-document-upload-dialog"
+  (onHide)="close()">
+
+  <ng-template pTemplate="header">
+    <div class="flex items-center gap-3">
+      <i class="pi pi-paperclip text-primary text-xl"></i>
+      <div class="flex items-center gap-2 flex-wrap">
+        <h2 class="text-base font-semibold text-gray-800 m-0">
+          {{ t('dialogs.tripDocuments', 'Trip Documents') }}
+        </h2>
+        <span
+          class="text-xs px-2.5 py-0.5 rounded font-semibold bg-blue-50 text-blue-700 border border-blue-200"
+          *ngIf="displayTripNumber()">
+          {{ t('label.tripNumber', 'Trip No.') }}: {{ displayTripNumber() }}
+        </span>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Loading State -->
+  <div *ngIf="loading()" class="flex flex-col justify-center items-center py-16 gap-3">
+    <i class="pi pi-spin pi-spinner text-3xl text-primary"></i>
+    <span class="text-sm text-gray-600 font-medium">{{ t('info.loadingDocuments', 'Loading documents...') }}</span>
+  </div>
+
+  <div class="flex flex-col gap-4 py-2" [class.hidden]="loading()">
+    <app-file-upload
+      *ngIf="visible"
+      [config]="fileUploadConfig"
+      [docType]="'Trip'"
+      [isReadOnly]="isReadOnly"
+      [existingFiles]="existingFiles()"
+      (filesChange)="onFilesChange($event)">
+    </app-file-upload>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button
+        type="button"
+        [label]="t('buttons.cancel', 'Cancel')"
+        styleClass="p-button-outlined p-button-secondary p-button-sm"
+        [disabled]="submitting()"
+        (onClick)="close()">
+      </p-button>
+      <p-button
+        *ngIf="!isReadOnly"
+        type="button"
+        icon="pi pi-check"
+        [label]="t('buttons.saveDocuments', 'Save Documents')"
+        styleClass="p-button-sm p-button-primary"
+        [loading]="submitting()"
+        [disabled]="submitting() || !hasNewFiles()"
+        (onClick)="submit()">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>
