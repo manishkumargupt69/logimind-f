@@ -245,6 +245,16 @@ export class TransportJobPlanningComponent implements OnInit {
 
   toggleTableViewMode(): void {
     this.tableViewMode = this.tableViewMode === 'side' ? 'focus' : 'side';
+    if (this.tableViewMode === 'focus') {
+      this.expandedTable = null;
+      if (!this.focusedTable) {
+        this.focusedTable = this.plannedJobs.length ? 'planned' : 'eligible';
+      }
+    }
+  }
+
+  setFocusedTable(table: 'eligible' | 'planned'): void {
+    this.focusedTable = table;
   }
 
   quickCodeEndpoint = QUICK_CODE_ENDPOINTS.GET_ALL;

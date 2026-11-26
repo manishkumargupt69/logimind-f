@@ -127,19 +127,35 @@ export class TripViewDialogComponent implements OnChanges {
   }
 
   get defaultBidTab(): string {
-    if (!this.bidData) return '0';
+    if (!this.bidData) {
+      if (this.bookingJobs?.length) return '3';
+      if (this.routeSegments?.length) return '4';
+      return '0';
+    }
     if (this.bidData.vehicle) return '0';
     if (this.bidData.handler) return '1';
     if (this.bidData.equipment) return '2';
+    if (this.bookingJobs?.length) return '3';
+    if (this.routeSegments?.length) return '4';
     return '0';
   }
 
   get bookingJobs(): any[] {
-    return this.tripData?.bookingJobs || [];
+    return (
+      this.tripData?.bookingJobs ||
+      this.bidData?.trip?.bookingJobs ||
+      []
+    );
   }
 
   get routeSegments(): any[] {
-    const segments = this.tripData?.routeSegment || [];
+    const segments =
+      this.tripData?.routeSegment ||
+      this.tripData?.routeSegments ||
+      this.bidData?.trip?.routeSegment ||
+      this.bidData?.trip?.routeSegments ||
+      [];
+    if (!Array.isArray(segments)) return [];
     return [...segments].sort(
       (a: any, b: any) => (a.sequence ?? 0) - (b.sequence ?? 0)
     );
@@ -147,8 +163,31 @@ export class TripViewDialogComponent implements OnChanges {
 
   formatCns(cns: any): string {
     if (!cns) return '—';
-    if (Array.isArray(cns)) return cns.join(', ') || '—';
+    if (Array.isArray(cns)) {
+      if (cns.length === 0) return '—';
+      return (
+        cns
+          .map((c: any) =>
+            typeof c === 'object' ? c?.cnNumber || c?.gcNumber || c?.number || '—' : c
+          )
+          .filter(Boolean)
+          .join(', ') || '—'
+      );
+    }
+    if (typeof cns === 'object') {
+      return cns.cnNumber || cns.gcNumber || '—';
+    }
     return String(cns);
+  }
+
+  formatSegmentDistance(val: any): string {
+    if (val == null || val === '') return '—';
+    const num = Number(val);
+    if (isNaN(num)) return String(val);
+    if (num > 10000) {
+      return (num / 1000).toFixed(2) + ' km';
+    }
+    return num.toFixed(2) + ' km';
   }
 
   // ── Bid helpers ─────────────────────────────────────────────────────────────

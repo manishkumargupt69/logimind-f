@@ -1701,11 +1701,71 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   get defaultViewTripBidTab(): string {
-    if (!this.viewTripBidData) return '0';
+    if (!this.viewTripBidData) {
+      if (this.viewTripBookingJobs?.length) return '3';
+      if (this.viewTripRouteSegments?.length) return '4';
+      return '0';
+    }
     if (this.viewTripBidData.vehicle) return '0';
     if (this.viewTripBidData.handler) return '1';
     if (this.viewTripBidData.equipment) return '2';
+    if (this.viewTripBookingJobs?.length) return '3';
+    if (this.viewTripRouteSegments?.length) return '4';
     return '0';
+  }
+
+  get defaultViewTripFallbackTab(): string {
+    return '0';
+  }
+
+  get viewTripBookingJobs(): any[] {
+    return (
+      this.viewTripData?.bookingJobs ||
+      this.viewTripBidData?.trip?.bookingJobs ||
+      []
+    );
+  }
+
+  get viewTripRouteSegments(): any[] {
+    const raw =
+      this.viewTripData?.routeSegment ||
+      this.viewTripData?.routeSegments ||
+      this.viewTripBidData?.trip?.routeSegment ||
+      this.viewTripBidData?.trip?.routeSegments ||
+      [];
+    if (!Array.isArray(raw)) return [];
+    return [...raw].sort(
+      (a: any, b: any) => (a.sequence ?? 0) - (b.sequence ?? 0)
+    );
+  }
+
+  formatCns(cns: any): string {
+    if (!cns) return '—';
+    if (Array.isArray(cns)) {
+      if (cns.length === 0) return '—';
+      return (
+        cns
+          .map((c: any) =>
+            typeof c === 'object' ? c?.cnNumber || c?.gcNumber || c?.number || '—' : c
+          )
+          .filter(Boolean)
+          .join(', ') || '—'
+      );
+    }
+    if (typeof cns === 'object') {
+      return cns.cnNumber || cns.gcNumber || '—';
+    }
+    return String(cns);
+  }
+
+  formatSegmentDistance(val: any): string {
+    if (val == null || val === '') return '—';
+    const num = Number(val);
+    if (isNaN(num)) return String(val);
+    if (num > 10000) {
+      return (num / 1000).toFixed(2) + ' km';
+    }
+    return num.toFixed(2) + ' km';
   }
 
   addEquipmentDetail(): void {
