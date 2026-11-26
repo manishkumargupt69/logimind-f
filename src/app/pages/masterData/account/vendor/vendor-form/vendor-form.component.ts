@@ -137,26 +137,14 @@ export class VendorFormComponent implements OnInit, OnDestroy {
     groupByDocumentType: true
   };
 
-  readonly documentTypeOptionsConfig = {
-    apiUrl: environment.baseUrls.api + DOCUMENT_TYPE_ENDPOINTS.GET_ALL,
-    payload: {
-      "filters": {
-        "documentType": {
-          "codeValue": {
-            "equals": "Vendor"
-          }
-        }
-      },
-      "sortBy": "createdAt",
-      "sortOrder": "asc",
-      "select": {
-        "id": true,
-        "category": true
-      }
-    },
-    labelField: 'codeValue',
-    valueField: 'id'
-  };
+  // readonly documentTypeOptionsConfig = {
+  //   apiUrl: environment.baseUrls.api + DOCUMENT_TYPE_ENDPOINTS.GET_ALL,
+  //   payload: {
+  //     // sortBy: 'createdAt',
+  //     // sortOrder: 'desc',
+  //     filters: { documentType: { codeValue: { equals: 'Vendor' } } },
+  //   },
+  // };
 
   // Selected Option Data for Lazy Dropdowns (prevents blank display before search)
   selectedVendorTypesData: any[] = [];
