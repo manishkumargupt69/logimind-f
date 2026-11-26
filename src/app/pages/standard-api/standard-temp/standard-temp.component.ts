@@ -116,6 +116,7 @@ export class StandardTempComponent implements OnInit, OnDestroy {
       ...(searchParam ? { search: searchParam } : {}),
       sortBy: this.lastPayload.sortBy || 'status',
       sortOrder: this.lastPayload.sortOrder || 'asc',
+      ...(this.lastPayload.sortModels?.length ? { sortModels: this.lastPayload.sortModels } : {}),
       ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}),
       ...extra
     };
@@ -142,7 +143,11 @@ export class StandardTempComponent implements OnInit, OnDestroy {
   }
 
   onTablePayload(payload: any): void {
-    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.lastPayload = {
+      ...payload,
+      sortBy: payload?.sortBy || 'status',
+      sortOrder: payload?.sortOrder || 'asc'
+    };
     this.getData(this.lastPayload);
   }
 
