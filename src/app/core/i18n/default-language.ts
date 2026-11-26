@@ -2681,6 +2681,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "instruction": "Instruction",
         "subServiceName": "Sub Service Name",
         "jobName": "Job Name",
+        "eligibleJobs": "Eligible Jobs",
+        "scannedJobs": "Scanned Jobs",
         "startEnd": "Start/End",
         "taskInstructions": "Task Instructions",
         "taskActions": "Task Actions",
