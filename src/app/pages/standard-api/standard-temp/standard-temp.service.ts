@@ -63,8 +63,8 @@ export class StandardTempService {
     getStandardTempList(payload: StandardTempSearchPayload): Observable<StandardTempApiResponse> {
         const finalPayload: StandardTempSearchPayload = {
             ...payload,
-            sortBy: 'status',
-            sortOrder: 'asc'
+            sortBy: payload.sortBy || 'status',
+            sortOrder: payload.sortOrder || 'asc'
         };
         return this.apiClient.post<StandardTempApiResponse>(STANDARD_API.GET_ALL, finalPayload);
     }

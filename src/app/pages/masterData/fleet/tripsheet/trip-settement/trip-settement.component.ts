@@ -43,6 +43,12 @@ export interface SettlementResponseData {
   financialSummary: {
     totalBudgetAmount: number;
     totalCashAdvanceGiven: number;
+    advancesSummary?: {
+      totalRequestedCash: number;
+      totalApprovedCash: number;
+      totalDisbursedCash: number;
+      pendingDisbursementCash: number;
+    };
     expensesBreakdown: {
       tripExpensesApproved: number;
       ormPaidByDriverApproved: number;
@@ -64,8 +70,27 @@ export interface SettlementResponseData {
     };
   };
   tripsBreakdown: SettlementTripBreakdown[];
+  detailedAdvanceList?: SettlementAdvanceItem[];
   detailedExpenseList: SettlementExpenseItem[];
   detailedOrmList: SettlementOrmItem[];
+}
+
+export interface SettlementAdvanceItem {
+  id: string;
+  advanceRequestNo: string;
+  requestDate: string;
+  tripId: string;
+  advanceType: string;
+  advancePurpose: string;
+  isFuelAdvance: boolean;
+  isOrmAdvance: boolean;
+  requestedAmount: number;
+  approvedAmount: number;
+  disbursedAmount: number;
+  balanceAmount: number;
+  status: string;
+  remarks: string;
+  tripNumber?: string;
 }
 
 export interface SettlementTripBreakdown {
@@ -83,7 +108,11 @@ export interface SettlementTripBreakdown {
     budgetTotal: number;
   };
   advances: {
+    requestedCash?: number;
+    approvedCash?: number;
     cashAdvance: number;
+    disbursedCash?: number;
+    balanceCash?: number;
     hsdLitre: number;
     hsdCost: number;
   };
@@ -198,7 +227,11 @@ interface TripRow {
     budgetTotal: number;
   };
   advances?: {
+    requestedCash?: number;
+    approvedCash?: number;
     cashAdvance: number;
+    disbursedCash?: number;
+    balanceCash?: number;
     hsdLitre: number;
     hsdCost: number;
   };
@@ -271,7 +304,8 @@ export class TripSettementComponent implements OnInit {
   tripSortColumn = signal<string>('tripNumber');
   tripSortDirection = signal<'asc' | 'desc'>('asc');
 
-  // ── Data Signals for Expenses, ORM, and Driver Counselling ───────
+  // ── Data Signals for Advances, Expenses, ORM, and Driver Counselling ───────
+  advanceList = signal<SettlementAdvanceItem[]>([]);
   expenseRequests = signal<any[]>([]);
   ormList = signal<SettlementOrmItem[]>([]);
   counsellingRecords = signal<any[]>([]);
@@ -312,8 +346,18 @@ export class TripSettementComponent implements OnInit {
     return code.includes('hsd') || code.includes('fuel') || code.includes('diesel') || code.includes('cng');
   }
 
-  // ── Derived list of advance requests from expenseRequests ─────────────────
+  // ── Derived list of advance requests from detailedAdvanceList (fallback to expenseRequests) ──
   readonly advanceRequests = computed<any[]>(() => {
+    const detailed = this.advanceList();
+    if (detailed.length > 0) {
+      return detailed.map(a => ({
+        ...a,
+        advanceAmount: a.requestedAmount ?? 0,
+        approvedAmount: a.approvedAmount ?? 0,
+        disburseAmount: a.disbursedAmount ?? 0,
+        tripNumber: a.tripNumber || '—'
+      }));
+    }
     return this.expenseRequests()
       .filter(e => e.remarks?.includes('TADV') || Boolean(e.tripAdvanceRequestId || e.tripAdvanceRequest))
       .map(e => ({
@@ -374,7 +418,9 @@ export class TripSettementComponent implements OnInit {
     const fuelBudgeted = ds?.budgetedHsdLitre ?? 0;
     const fuelActual = ds?.actualHsdLitreGiven ?? 0;
     const cashBudgeted = fs?.totalBudgetAmount ?? 0;
-    const cashDisbursed = fs?.totalCashAdvanceGiven ?? 0;
+    const cashRequested = fs?.advancesSummary?.totalRequestedCash ?? fs?.totalCashAdvanceGiven ?? 0;
+    const cashApproved = fs?.advancesSummary?.totalApprovedCash ?? fs?.totalCashAdvanceGiven ?? 0;
+    const cashDisbursed = fs?.advancesSummary?.totalDisbursedCash ?? fs?.totalCashAdvanceGiven ?? 0;
 
     return {
       fuel: {
@@ -385,8 +431,8 @@ export class TripSettementComponent implements OnInit {
       },
       cash: {
         budgeted: cashBudgeted,
-        requested: cashDisbursed,
-        approved: cashDisbursed,
+        requested: cashRequested,
+        approved: cashApproved,
         disbursed: cashDisbursed
       }
     };
@@ -503,17 +549,17 @@ export class TripSettementComponent implements OnInit {
   // ── Financial Computed Totals (Directly from settlementData - Zero Fallbacks) ──
   /** Disbursed cash advance */
   readonly totalAdvanceDisbursed = computed<number>(() =>
-    this.financialSummary()?.totalCashAdvanceGiven ?? 0
+    this.financialSummary()?.advancesSummary?.totalDisbursedCash ?? this.financialSummary()?.totalCashAdvanceGiven ?? 0
   );
 
   /** Requested cash advance */
   readonly totalAdvanceRequested = computed<number>(() =>
-    this.financialSummary()?.totalCashAdvanceGiven ?? 0
+    this.financialSummary()?.advancesSummary?.totalRequestedCash ?? this.financialSummary()?.totalCashAdvanceGiven ?? 0
   );
 
   /** Approved cash advance */
   readonly totalAdvanceApproved = computed<number>(() =>
-    this.financialSummary()?.totalCashAdvanceGiven ?? 0
+    this.financialSummary()?.advancesSummary?.totalApprovedCash ?? this.financialSummary()?.totalCashAdvanceGiven ?? 0
   );
 
   /** Non-fuel expense requests */
@@ -590,7 +636,7 @@ export class TripSettementComponent implements OnInit {
 
   /** Advance Budgeted Amount directly from financialSummary */
   readonly budgetedAdvanceAmount = computed<number>(() =>
-    this.financialSummary()?.totalCashAdvanceGiven ?? 0
+    this.financialSummary()?.advancesSummary?.totalDisbursedCash ?? this.financialSummary()?.totalCashAdvanceGiven ?? 0
   );
 
   /** Total Budgeted Amount directly from financialSummary */
@@ -618,10 +664,11 @@ export class TripSettementComponent implements OnInit {
     return 0;
   });
 
-  // ── Advance Summary by Expense Type (Directly from dieselSummary & financialSummary) ──
+  // ── Advance Summary by Expense Type (From dieselSummary, detailedAdvanceList & financialSummary) ──
   readonly advanceSummaryGroupedRows = computed<AdvanceSummaryGroupedRow[]>(() => {
     const ds = this.dieselSummary();
     const fs = this.financialSummary();
+    const advances = this.advanceList();
     const rows: AdvanceSummaryGroupedRow[] = [];
 
     if (ds && (ds.actualHsdLitreGiven > 0 || ds.totalHsdCost > 0)) {
@@ -633,13 +680,39 @@ export class TripSettementComponent implements OnInit {
         count: 1
       });
     }
-    if (fs) {
+
+    const nonFuelAdvances = advances.filter(a => !a.isFuelAdvance);
+    if (nonFuelAdvances.length > 0) {
+      const grouped = new Map<string, AdvanceSummaryGroupedRow>();
+      for (const adv of nonFuelAdvances) {
+        const label = adv.advancePurpose || adv.advanceType || 'Cash Advance';
+        const existing = grouped.get(label);
+        if (existing) {
+          existing.requested += adv.requestedAmount ?? 0;
+          existing.approved += adv.approvedAmount ?? 0;
+          existing.disbursed += adv.disbursedAmount ?? 0;
+          existing.count += 1;
+        } else {
+          grouped.set(label, {
+            expenseType: label,
+            requested: adv.requestedAmount ?? 0,
+            approved: adv.approvedAmount ?? 0,
+            disbursed: adv.disbursedAmount ?? 0,
+            count: 1
+          });
+        }
+      }
+      rows.push(...grouped.values());
+    } else if (fs) {
+      const requested = fs.advancesSummary?.totalRequestedCash ?? fs.totalCashAdvanceGiven;
+      const approved = fs.advancesSummary?.totalApprovedCash ?? fs.totalCashAdvanceGiven;
+      const disbursed = fs.advancesSummary?.totalDisbursedCash ?? fs.totalCashAdvanceGiven;
       rows.push({
         expenseType: 'Cash Advance',
-        requested: fs.totalCashAdvanceGiven,
-        approved: fs.totalCashAdvanceGiven,
-        disbursed: fs.totalCashAdvanceGiven,
-        count: fs.totalCashAdvanceGiven > 0 ? 1 : 0
+        requested,
+        approved,
+        disbursed,
+        count: disbursed > 0 ? 1 : 0
       });
     }
     return rows;
@@ -729,11 +802,11 @@ export class TripSettementComponent implements OnInit {
     { key: 'advanceRequestNo', header: 'Advance No.', sortable: true, filterable: true, minWidth: '140px' },
     {
       key: 'advanceType', header: 'Advance Type', sortable: true, filterable: true, minWidth: '130px',
-      getValue: (row: any) => row.advanceType?.advanceType?.codeValue || row.advanceType?.description || '—'
+      getValue: (row: any) => row.advanceType?.advanceType?.codeValue || row.advanceType?.description || (typeof row.advanceType === 'string' ? row.advanceType : '—')
     },
     {
       key: 'advancePurpose', header: 'Purpose', sortable: true, filterable: true, minWidth: '110px',
-      getValue: (row: any) => row.advancePurpose?.subAdvType || '—'
+      getValue: (row: any) => row.advancePurpose?.subAdvType || (typeof row.advancePurpose === 'string' ? row.advancePurpose : '—')
     },
     {
       key: 'tripNumber', header: 'Trip No.', sortable: true, filterable: true, minWidth: '120px',
@@ -973,7 +1046,17 @@ export class TripSettementComponent implements OnInit {
   private applySettlementData(data: SettlementResponseData): void {
     const tripMap = new Map((data.tripsBreakdown || []).map(tb => [tb.tripId, tb.tripNumber]));
 
-    // 1. Detailed Expenses
+    // 1. Detailed Advances
+    if (data.detailedAdvanceList && Array.isArray(data.detailedAdvanceList)) {
+      this.advanceList.set(data.detailedAdvanceList.map(a => ({
+        ...a,
+        tripNumber: tripMap.get(a.tripId) || (a.tripId ? a.tripId.substring(0, 8) : '—')
+      })));
+    } else {
+      this.advanceList.set([]);
+    }
+
+    // 2. Detailed Expenses
     if (data.detailedExpenseList && Array.isArray(data.detailedExpenseList)) {
       const mapped = data.detailedExpenseList.map(e => ({
         ...e,

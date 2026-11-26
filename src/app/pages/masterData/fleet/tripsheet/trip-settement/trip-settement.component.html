@@ -397,8 +397,8 @@
                       {{ row.expenseType }}
                       <span class="text-xs text-muted ml-1" *ngIf="row.count > 1">({{ row.count }})</span>
                     </td>
-                    <td class="text-right">{{ formatAmount(row.requested) }}</td>
-                    <td class="text-right text-emerald-600 dark:text-emerald-400 font-medium">{{ formatAmount(row.approved) }}</td>
+                    <td class="text-right">{{ isFuel(row) ? formatFuel(row.requested) : formatAmount(row.requested) }}</td>
+                    <td class="text-right text-emerald-600 dark:text-emerald-400 font-medium">{{ isFuel(row) ? formatFuel(row.approved) : formatAmount(row.approved) }}</td>
                     <td class="text-right text-blue-600 dark:text-blue-400 font-bold">{{ formatAmount(row.disbursed) }}</td>
                   </tr>
                   <tr *ngIf="advanceSummaryGroupedRows().length === 0">
