@@ -151,7 +151,10 @@ export class JobSheetManagmentComponent implements OnInit {
         this.statusFilterOptions = savedFilter.statusFilterOptions;
       }
     }
-    this.getData(this.lastPayload);
+    const hasPreservedFilter = this.listStateService.hasPreservedFilters(this.tableKey);
+    if (!hasPreservedFilter) {
+      this.getData(this.lastPayload);
+    }
   }
 
   private buildFilterOptionsFromStatusSummary(byStatus: any[], totalCount: number): void {
@@ -244,7 +247,7 @@ export class JobSheetManagmentComponent implements OnInit {
   onAddAction(): void {
     try {
       sessionStorage.removeItem('job_sheet_form_session');
-    } catch (_) {}
+    } catch (_) { }
     this.router.navigate(['/fleet-maintenance/job-sheet/job-sheet-form'], {
       info: {
         initialValue: {},

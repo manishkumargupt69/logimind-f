@@ -332,6 +332,30 @@
     [disabled]="isRouteLoading || !plannedJobs.length" (click)="onReshuffleRoute()"></button>
 </ng-template>
 
+<!-- Focus Mode Table Switcher Tabs Template -->
+<ng-template #tplFocusTabs>
+  <div *ngIf="tableViewMode === 'focus'" class="focus-segment-selector">
+    <button type="button"
+      class="focus-tab-btn"
+      [class.active]="focusedTable === 'eligible'"
+      (click)="setFocusedTable('eligible')"
+      [attr.aria-pressed]="focusedTable === 'eligible'">
+      <i class="pi pi-list focus-tab-icon"></i>
+      <span>{{ t('label.eligibleJobs', 'Eligible Jobs') }}</span>
+      <span class="focus-tab-badge">{{ filteredEligibleJobs.length || 0 }}</span>
+    </button>
+    <button type="button"
+      class="focus-tab-btn"
+      [class.active]="focusedTable === 'planned'"
+      (click)="setFocusedTable('planned')"
+      [attr.aria-pressed]="focusedTable === 'planned'">
+      <i class="pi pi-check-circle focus-tab-icon"></i>
+      <span>{{ t('label.scannedJobs', 'Scanned Jobs') }}</span>
+      <span class="focus-tab-badge">{{ plannedJobs.length || 0 }}</span>
+    </button>
+  </div>
+</ng-template>
+
 <!-- Jobs Content Template (Eligible + Scanned Jobs Tables) -->
 <ng-template #tplJobsContent>
   <div class="trip-table-layout flex flex-col xl:flex-row gap-2" *ngIf="!tablesCollapsed">
@@ -346,8 +370,9 @@
           [title]="t('tooltips.showSideBySide', 'Show side by side')"></button>
         <div
           class="trip-table-header bg-gray-50 px-3 py-1.5 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
-          <div class="trip-table-title">
-            <h3 class="text-xs font-bold text-gray-700 m-0">{{ t('label.eligibleJobs', 'Eligible Jobs') }}
+          <div class="trip-table-title flex items-center gap-2">
+            <ng-container [ngTemplateOutlet]="tplFocusTabs"></ng-container>
+            <h3 *ngIf="tableViewMode === 'side'" class="text-xs font-bold text-gray-700 m-0">{{ t('label.eligibleJobs', 'Eligible Jobs') }}
               ({{filteredEligibleJobs.length || 0}})</h3>
           </div>
           <div class="table-header-summary text-[11px] text-gray-500 flex flex-wrap gap-1.5">
@@ -443,8 +468,9 @@
           [title]="t('tooltips.showSideBySide', 'Show side by side')"></button>
         <div
           class="trip-table-header bg-gray-50 px-3 py-1.5 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
-          <div class="trip-table-title">
-            <h3 class="text-xs font-bold text-gray-700 m-0">{{ t('label.scannedJobs', 'Scanned Jobs') }}
+          <div class="trip-table-title flex items-center gap-2">
+            <ng-container [ngTemplateOutlet]="tplFocusTabs"></ng-container>
+            <h3 *ngIf="tableViewMode === 'side'" class="text-xs font-bold text-gray-700 m-0">{{ t('label.scannedJobs', 'Scanned Jobs') }}
               ({{plannedJobs.length || 0}})</h3>
           </div>
           <div class="table-header-summary text-[11px] text-gray-500 flex flex-wrap gap-1.5">

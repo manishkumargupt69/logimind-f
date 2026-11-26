@@ -122,6 +122,7 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
 
   onLocalItemSubGroupChange(event: any): void {
     this.selectedItemSubGroupData = event;
+    this.selectedItemData = null;
     if (this.materialForm) {
       if (event) {
         const id = event.value !== undefined ? event.value : (event.id ?? event);
@@ -501,8 +502,12 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
     if (this.defaultItemGroupId) {
       if (this.showMaterialFormPanel && this.editingMaterialIndex === null && !this.materialForm?.get('itemGroupId')?.value) {
         this.materialForm.get('itemGroupId')?.setValue(this.defaultItemGroupId);
+        this.materialForm.get('itemGroupName')?.setValue(this.itemGroupName, { emitEvent: false });
         this.materialForm.get('itemSubGroupId')?.enable();
         this.itemGroupChange.emit();
+      }
+      if (this.showMaterialFormPanel) {
+        this.syncSelectedOptionDataFromForm();
       }
       return;
     }
@@ -537,6 +542,8 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
 
           if (this.showMaterialFormPanel && this.editingMaterialIndex === null && !this.materialForm.get('itemGroupId')?.value) {
             this.materialForm.get('itemGroupId')?.setValue(this.defaultItemGroupId);
+            this.materialForm.get('itemGroupName')?.setValue(this.itemGroupName, { emitEvent: false });
+            this.selectedItemGroupData = { value: this.defaultItemGroupId, label: this.itemGroupName || this.defaultItemGroupId };
             this.materialForm.get('itemSubGroupId')?.enable();
             this.itemGroupChange.emit();
           }
@@ -546,48 +553,57 @@ export class Step6MaterialComponent implements OnInit, OnChanges, AfterViewInit 
     });
   }
 
+  syncSelectedOptionDataFromForm(): void {
+    const fallbackCtrl = this.editingMaterialIndex !== null && this.formArray
+      ? this.formArray.at(this.editingMaterialIndex)
+      : null;
+
+    const getOptionFromForm = (idField: string, nameField: string, defaultLabel = ''): { value: any; label: string } | null => {
+      const id = this.materialForm?.get(idField)?.value;
+      if (id === null || id === undefined || id === '') {
+        return null;
+      }
+      let name = this.materialForm?.get(nameField)?.value;
+      if ((!name || String(name).trim() === '') && fallbackCtrl && fallbackCtrl.get(idField)?.value === id) {
+        name = fallbackCtrl.get(nameField)?.value;
+      }
+      if ((!name || String(name).trim() === '') && defaultLabel) {
+        name = defaultLabel;
+      }
+      return {
+        value: id,
+        label: (name !== null && name !== undefined && String(name).trim() !== '') ? String(name) : String(id)
+      };
+    };
+
+    this.selectedItemGroupData = getOptionFromForm('itemGroupId', 'itemGroupName', this.itemGroupName);
+    this.selectedItemSubGroupData = getOptionFromForm('itemSubGroupId', 'itemSubGroupName');
+    this.selectedItemData = getOptionFromForm('itemCode', 'itemName');
+    this.selectedStockStatusData = getOptionFromForm('stockStatusId', 'stockStatusName');
+    this.selectedInventoryStatusData = getOptionFromForm('inventoryStatusId', 'inventoryStatusName');
+  }
+
+  private clearSelectedOptionData(): void {
+    this.selectedItemGroupData = null;
+    this.selectedItemSubGroupData = null;
+    this.selectedItemData = null;
+    this.selectedStockStatusData = null;
+    this.selectedInventoryStatusData = null;
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['editingMaterialIndex'] || changes['showMaterialFormPanel']) {
-      if (this.editingMaterialIndex !== null && this.formArray) {
-        const ctrl = this.formArray.at(this.editingMaterialIndex);
-        if (ctrl) {
-          this.selectedItemGroupData = {
-            value: ctrl.get('itemGroupId')?.value,
-            label: ctrl.get('itemGroupName')?.value || ctrl.get('itemGroupId')?.value
-          };
-          this.selectedItemSubGroupData = {
-            value: ctrl.get('itemSubGroupId')?.value,
-            label: ctrl.get('itemSubGroupName')?.value || ctrl.get('itemSubGroupId')?.value
-          };
-          this.selectedItemData = {
-            value: ctrl.get('itemCode')?.value,
-            label: ctrl.get('itemName')?.value || ctrl.get('itemCode')?.value
-          };
-          this.selectedStockStatusData = {
-            value: ctrl.get('stockStatusId')?.value,
-            label: ctrl.get('stockStatusName')?.value || ctrl.get('stockStatusId')?.value
-          };
-          this.selectedInventoryStatusData = {
-            value: ctrl.get('inventoryStatusId')?.value,
-            label: ctrl.get('inventoryStatusName')?.value || ctrl.get('inventoryStatusId')?.value
-          };
-        }
-      } else if (this.showMaterialFormPanel && this.editingMaterialIndex === null) {
-        this.selectedItemSubGroupData = null;
-        this.selectedItemData = null;
-        this.selectedStockStatusData = null;
-        this.selectedInventoryStatusData = null;
-        if (this.defaultItemGroupId) {
+    if (changes['editingMaterialIndex'] || changes['showMaterialFormPanel'] || changes['materialForm']) {
+      if (this.showMaterialFormPanel) {
+        this.syncSelectedOptionDataFromForm();
+        if (this.editingMaterialIndex === null && this.defaultItemGroupId && !this.materialForm?.get('itemGroupId')?.value) {
           this.materialForm.get('itemGroupId')?.setValue(this.defaultItemGroupId);
+          this.materialForm.get('itemGroupName')?.setValue(this.itemGroupName, { emitEvent: false });
+          this.selectedItemGroupData = { value: this.defaultItemGroupId, label: this.itemGroupName || this.defaultItemGroupId };
           this.materialForm.get('itemSubGroupId')?.enable();
           this.itemGroupChange.emit();
         }
-      } else if (!this.materialForm?.get('itemGroupId')?.value) {
-        this.selectedItemGroupData = null;
-        this.selectedItemSubGroupData = null;
-        this.selectedItemData = null;
-        this.selectedStockStatusData = null;
-        this.selectedInventoryStatusData = null;
+      } else {
+        this.clearSelectedOptionData();
       }
     }
   }
