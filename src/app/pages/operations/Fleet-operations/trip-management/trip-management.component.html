@@ -19,6 +19,11 @@
   [button3Icon]="'pi pi-stopwatch'" 
   [button3Tooltip]="t('tooltips.status', 'View Status')"
   (button3Function)="openTripExecutionStatusDialog($event)"
+  [button4Show]="showTripDocuments" 
+  [button4Label]="t('buttons.documents', 'Documents')"
+  [button4Icon]="'pi pi-paperclip'" 
+  [button4Tooltip]="t('tooltips.tripDocuments', 'Upload / View Trip Documents')"
+  (button4Function)="openTripDocumentsDialog($event)"
   [showView]="false" [moduleName]="moduleName" [componentName]="componentName">
 </app-master-list>
 
@@ -28,3 +33,12 @@
   [routeSegments]="statusRouteSegments()"
   [tripNumber]="statusTripNumber()"
 ></app-trip-execution-status-dialog>
+
+<app-trip-document-upload-dialog
+  *ngIf="showTripDocumentDialog()"
+  [visible]="showTripDocumentDialog()"
+  (visibleChange)="showTripDocumentDialog.set($event)"
+  [tripId]="selectedTripId()"
+  [tripNumber]="selectedTripNumber()"
+  (documentsSaved)="onTripDocumentsSaved($event)"
+></app-trip-document-upload-dialog>

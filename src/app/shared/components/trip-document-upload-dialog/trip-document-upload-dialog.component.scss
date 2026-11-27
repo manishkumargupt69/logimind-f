@@ -1,0 +1,74 @@
+:host {
+  display: block;
+}
+
+.trip-document-upload-dialog {
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: calc(100dvh - 1.5rem) !important;
+  max-height: calc(100vh - 1.5rem) !important;
+  margin: auto !important;
+
+  .p-dialog-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0.85rem 1.25rem !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    flex-shrink: 0 !important;
+  }
+
+  .p-dialog-content {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 1rem 1.25rem !important;
+  }
+
+  .p-dialog-footer {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 0.5rem !important;
+    padding: 0.75rem 1.25rem !important;
+    border-top: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    flex-shrink: 0 !important;
+  }
+
+  .p-dialog-header-actions {
+    display: flex !important;
+    align-items: center !important;
+    margin-left: auto !important;
+  }
+
+  .p-dialog-close-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 2rem !important;
+    height: 2rem !important;
+    border-radius: 6px !important;
+    border: 1px solid #e2e8f0 !important;
+    background: transparent !important;
+    color: #64748b !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+
+    &:hover {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+
+    .pi, i, svg {
+      font-size: 0.875rem !important;
+      width: 0.875rem !important;
+      height: 0.875rem !important;
+      color: inherit !important;
+    }
+  }
+}

@@ -12,6 +12,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
 import { TripExecutionStatusDialogComponent } from '@/shared/components/trip-execution-status-dialog/trip-execution-status-dialog.component';
+import { TripDocumentUploadDialogComponent } from '@/shared/components/trip-document-upload-dialog';
 import { QuickFilterComponent, QuickFilterOption } from '@/shared/components/quick-filter/quick-filter.component';
 import { ListStateService } from '@/shared/services/list-state.service';
 
@@ -19,7 +20,7 @@ import { ListStateService } from '@/shared/services/list-state.service';
   selector: 'app-trip-management',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, CommonModule, TripExecutionStatusDialogComponent, QuickFilterComponent],
+  imports: [MasterListComponent, ConfirmDialogModule, CommonModule, TripExecutionStatusDialogComponent, TripDocumentUploadDialogComponent, QuickFilterComponent],
   templateUrl: './trip-management.component.html',
   styleUrl: './trip-management.component.scss'
 })
@@ -154,6 +155,36 @@ export class TripManagementComponent {
   statusRouteSegments = signal<any[]>([]);
   statusTripNumber = signal<string>('');
 
+  showTripDocuments: boolean = true;
+  showTripDocumentDialog = signal<boolean>(false);
+  selectedTripId = signal<string>('');
+  selectedTripNumber = signal<string>('');
+
+  openTripDocumentsDialog(event: any): void {
+    const selected = Array.isArray(event) ? event[0] : event;
+    if (!selected?.id) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectRowToUpdate', 'Please select a row first')
+      );
+      return;
+    }
+    const tripNo =
+      selected.tripNumber ||
+      selected.tripNo ||
+      selected.number ||
+      selected.code ||
+      selected.tripCode ||
+      selected.trip?.tripNumber ||
+      '';
+    this.selectedTripId.set(selected.id);
+    this.selectedTripNumber.set(tripNo);
+    this.showTripDocumentDialog.set(true);
+  }
+
+  onTripDocumentsSaved(event: any): void {
+    // Documents saved callback
+  }
+
   openTripExecutionStatusDialog(event: any): void {
     const selected = Array.isArray(event) ? event[0] : event;
     if (!selected?.id) {
@@ -197,6 +228,7 @@ export class TripManagementComponent {
     this.showEdit = permissions.includes('write');
     this.showDelete = permissions.includes('delete');
     this.showTripExecutionStatus = permissions.includes('write');
+    this.showTripDocuments = permissions.length === 0 || permissions.includes('read') || permissions.includes('write');
   }
 
   getData(payload: any = {}) {

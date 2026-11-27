@@ -1920,6 +1920,24 @@
               </span>
             </span>
           </p-tab>
+          <p-tab value="3">
+            <span class="vtd-tab-item">
+              <i class="pi pi-briefcase" style="color:#0284c7; font-size:0.85rem;"></i>
+              {{ t('tabs.jobs', 'Jobs') }}
+              <span class="vtd-tab-count brd-count--blue">
+                {{ viewTripBookingJobs.length }}
+              </span>
+            </span>
+          </p-tab>
+          <p-tab value="4">
+            <span class="vtd-tab-item">
+              <i class="pi pi-map-marker" style="color:#059669; font-size:0.85rem;"></i>
+              {{ t('tabs.routeSegments', 'Route Segment') }}
+              <span class="vtd-tab-count brd-count--green">
+                {{ viewTripRouteSegments.length }}
+              </span>
+            </span>
+          </p-tab>
         </p-tablist>
         <p-tabpanels class="vtd-tabpanels">
           <p-tabpanel value="0" *ngIf="viewTripBidData.vehicle">
@@ -1934,6 +1952,14 @@
             <ng-container
               *ngTemplateOutlet="vtdDetailPanel; context: { data: viewTripBidData.equipment, type: 'equipment' }"></ng-container>
           </p-tabpanel>
+          <p-tabpanel value="3">
+            <ng-container
+              *ngTemplateOutlet="vtdJobsPanel; context: { $implicit: viewTripBookingJobs }"></ng-container>
+          </p-tabpanel>
+          <p-tabpanel value="4">
+            <ng-container
+              *ngTemplateOutlet="vtdRouteSegmentPanel; context: { $implicit: viewTripRouteSegments }"></ng-container>
+          </p-tabpanel>
         </p-tabpanels>
       </p-tabs>
     </ng-container>
@@ -1942,7 +1968,7 @@
          CASE B: No bid summary → read-only allocation fallback from row data
     ══════════════════════════════════════════════════════════════════════════ -->
     <ng-container *ngIf="!viewTripBidLoading && !viewTripBidError && !viewTripBidData">
-      <p-tabs value="0">
+      <p-tabs [value]="defaultViewTripFallbackTab">
         <p-tablist class="vtd-tablist">
           <p-tab value="0">
             <span class="vtd-tab-item">
@@ -1964,6 +1990,20 @@
               <span class="vtd-tab-count brd-count--orange">{{ getTotalEquipmentDetails(viewTripData) }}</span>
             </span>
           </p-tab>
+          <p-tab value="3">
+            <span class="vtd-tab-item">
+              <i class="pi pi-briefcase" style="color:#0284c7; font-size:0.85rem;"></i>
+              {{ t('tabs.jobs', 'Jobs') }}
+              <span class="vtd-tab-count brd-count--blue">{{ viewTripBookingJobs.length }}</span>
+            </span>
+          </p-tab>
+          <p-tab value="4">
+            <span class="vtd-tab-item">
+              <i class="pi pi-map-marker" style="color:#059669; font-size:0.85rem;"></i>
+              {{ t('tabs.routeSegments', 'Route Segment') }}
+              <span class="vtd-tab-count brd-count--green">{{ viewTripRouteSegments.length }}</span>
+            </span>
+          </p-tab>
         </p-tablist>
         <p-tabpanels class="vtd-tabpanels">
           <p-tabpanel value="0">
@@ -1977,6 +2017,14 @@
           <p-tabpanel value="2" *ngIf="viewTripData?.tripEquipments?.length > 0">
             <ng-container
               *ngTemplateOutlet="vtdFallbackEquipmentPanel; context: { $implicit: viewTripData }"></ng-container>
+          </p-tabpanel>
+          <p-tabpanel value="3">
+            <ng-container
+              *ngTemplateOutlet="vtdJobsPanel; context: { $implicit: viewTripBookingJobs }"></ng-container>
+          </p-tabpanel>
+          <p-tabpanel value="4">
+            <ng-container
+              *ngTemplateOutlet="vtdRouteSegmentPanel; context: { $implicit: viewTripRouteSegments }"></ng-container>
           </p-tabpanel>
         </p-tabpanels>
       </p-tabs>
@@ -2885,4 +2933,106 @@
       </ng-container>
     </ng-container>
   </ng-container>
+</ng-template>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!--  TEMPLATE: Jobs Panel                                                      -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<ng-template #vtdJobsPanel let-jobs>
+  <div *ngIf="!jobs || jobs.length === 0" class="brd-empty">
+    <i class="pi pi-briefcase"></i><span>{{ t('common.noJobsAvailable', 'No jobs available for this trip.') }}</span>
+  </div>
+  <div *ngIf="jobs && jobs.length > 0" class="brd-table-wrap vtd-no-wrap-table">
+    <table class="brd-table">
+      <thead>
+        <tr>
+          <th style="min-width:36px; text-align:center;">#</th>
+          <th style="min-width:160px;">{{ t('label.jobName', 'Job Name') }}</th>
+          <th style="min-width:130px;">{{ t('label.jobType', 'Job Type') }}</th>
+          <th style="min-width:160px;">{{ t('label.serviceName', 'Service') }}</th>
+          <th style="min-width:120px;">{{ t('label.cnNumber', 'CN Number') }}</th>
+          <th style="min-width:110px;">{{ t('label.legBehaviour', 'Leg Behaviour') }}</th>
+          <th style="min-width:90px;">{{ t('label.mode', 'Mode') }}</th>
+          <th style="min-width:180px;">{{ t('label.from', 'From') }}</th>
+          <th style="min-width:180px;">{{ t('label.to', 'To') }}</th>
+          <th style="min-width:90px; text-align:center;">{{ t('label.packages', 'Packages') }}</th>
+          <th style="min-width:100px;">{{ t('label.weight', 'Weight') }}</th>
+          <th style="min-width:100px;">{{ t('label.volume', 'Volume') }}</th>
+          <th style="min-width:100px;">{{ t('label.status', 'Status') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let job of jobs; let i = index" class="brd-table__row" style="cursor:default;">
+          <td style="font-weight:600;color:#64748b;text-align:center;">{{ job.sequence ?? (i + 1) }}</td>
+          <td class="vtd-td--nowrap font-medium">{{ job.jobName || job.bookingJob?.jobName || '—' }}</td>
+          <td class="vtd-td--nowrap">{{ job.jobType || '—' }}</td>
+          <td class="vtd-td--nowrap" [title]="job.serviceName || ''">{{ job.serviceName || '—' }}</td>
+          <td class="vtd-td--nowrap">
+            <code *ngIf="job.cnNumber || job.goodsConsignment?.gcNumber || job.bookingRequest?.gcNumber || job.bookingRequest?.bookingNo" class="brd-code font-mono text-xs">
+              {{ job.cnNumber || job.goodsConsignment?.gcNumber || job.bookingRequest?.gcNumber || job.bookingRequest?.bookingNo }}
+            </code>
+            <span *ngIf="!job.cnNumber && !job.goodsConsignment?.gcNumber && !job.bookingRequest?.gcNumber && !job.bookingRequest?.bookingNo" class="vtd-info-empty">—</span>
+          </td>
+          <td class="vtd-td--nowrap">
+            <span *ngIf="job.legBehavior" class="vtd-interest-chip vtd-interest-chip--yes">{{ job.legBehavior }}</span>
+            <span *ngIf="!job.legBehavior" class="vtd-info-empty">—</span>
+          </td>
+          <td class="vtd-td--nowrap">{{ job.mode || '—' }}</td>
+          <td class="vtd-td--nowrap" [title]="job.from || job.sourceLocation?.address || ''">{{ job.from || job.sourceLocation?.address || '—' }}</td>
+          <td class="vtd-td--nowrap" [title]="job.to || job.destinationLocation?.address || ''">{{ job.to || job.destinationLocation?.address || '—' }}</td>
+          <td class="vtd-td--nowrap" style="text-align:center;">{{ (job.totalPackages ?? job.totalPackage) != null ? (job.totalPackages ?? job.totalPackage) : '—' }}</td>
+          <td class="vtd-td--nowrap">{{ (job.totalWeight ?? job.weight) != null ? ((job.totalWeight ?? job.weight) + ' Ton') : '—' }}</td>
+          <td class="vtd-td--nowrap">{{ (job.totalVolume ?? job.volume) != null ? ((job.totalVolume ?? job.volume) + ' CFT') : '—' }}</td>
+          <td class="vtd-td--nowrap">
+            <span *ngIf="job.status" class="vtd-status-chip">{{ job.status }}</span>
+            <span *ngIf="!job.status" class="vtd-info-empty">—</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</ng-template>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<!--  TEMPLATE: Route Segment Panel                                             -->
+<!-- ═══════════════════════════════════════════════════════════════════════════ -->
+<ng-template #vtdRouteSegmentPanel let-segments>
+  <div *ngIf="!segments || segments.length === 0" class="brd-empty">
+    <i class="pi pi-map-marker"></i><span>{{ t('common.noRouteSegmentsAvailable', 'No route segments available for this trip.') }}</span>
+  </div>
+  <div *ngIf="segments && segments.length > 0" class="brd-table-wrap vtd-no-wrap-table">
+    <table class="brd-table">
+      <thead>
+        <tr>
+          <th style="min-width:36px; text-align:center;">#</th>
+          <th style="min-width:260px;">{{ t('label.location', 'Location') }}</th>
+          <th style="min-width:110px;">{{ t('label.pickupWeight', 'Pickup Wt') }}</th>
+          <th style="min-width:110px;">{{ t('label.deliveryWeight', 'Delivery Wt') }}</th>
+          <th style="min-width:110px;">{{ t('label.balanceWeight', 'Balance Wt') }}</th>
+          <th style="min-width:180px;">{{ t('label.loadCns', 'Load CNs') }}</th>
+          <th style="min-width:180px;">{{ t('label.unloadCns', 'Unload CNs') }}</th>
+          <th style="min-width:120px;">{{ t('label.distance', 'Distance') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let seg of segments; let i = index" class="brd-table__row" style="cursor:default;">
+          <td style="font-weight:600;color:#64748b;text-align:center;">{{ seg.sequence ?? (i + 1) }}</td>
+          <td class="vtd-td--nowrap font-medium" [title]="seg.location || ''">{{ seg.location || '—' }}</td>
+          <td class="vtd-td--nowrap">{{ seg.pickupWeight != null ? (seg.pickupWeight + ' Ton') : '—' }}</td>
+          <td class="vtd-td--nowrap">{{ seg.deliveryWeight != null ? (seg.deliveryWeight + ' Ton') : '—' }}</td>
+          <td class="vtd-td--nowrap">{{ seg.balanceWeight != null ? (seg.balanceWeight + ' Ton') : '—' }}</td>
+          <td class="vtd-td--nowrap">
+            <span *ngIf="formatCns(seg.loadCns) !== '—'" class="vtd-interest-chip vtd-interest-chip--yes">{{ formatCns(seg.loadCns) }}</span>
+            <span *ngIf="formatCns(seg.loadCns) === '—'" class="vtd-info-empty">—</span>
+          </td>
+          <td class="vtd-td--nowrap">
+            <span *ngIf="formatCns(seg.unloadCns) !== '—'" class="vtd-interest-chip vtd-interest-chip--no">{{ formatCns(seg.unloadCns) }}</span>
+            <span *ngIf="formatCns(seg.unloadCns) === '—'" class="vtd-info-empty">—</span>
+          </td>
+          <td class="vtd-td--nowrap">{{ formatSegmentDistance(seg.distance) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </ng-template>

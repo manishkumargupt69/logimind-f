@@ -101,6 +101,12 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    if (changes['autoExpand'] && this.autoExpand) {
+      this.tabularVisibility['documentDetails'] = true;
+    }
+    if (changes['defaultDocumentType'] && this.defaultDocumentType && !this.documentForm.get('documentType')?.value) {
+      this.documentForm.patchValue({ documentType: this.defaultDocumentType });
+    }
     if (changes['isDocumentNumberRequired']) {
       this.updateDocumentNumberValidation();
     }
@@ -170,6 +176,8 @@ readonly t = this.translationService.translate.bind(this.translationService);
     }
   }
   @Input() isDocumentNumberRequired: boolean = true;
+  @Input() autoExpand: boolean = false;
+  @Input() defaultDocumentType: string = '';
   @Input() showDateFields: boolean = false;
   @Input() showIssueExpiryDate: boolean = false;
 
@@ -240,6 +248,12 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   ngOnInit() {
+    if (this.autoExpand) {
+      this.tabularVisibility['documentDetails'] = true;
+    }
+    if (this.defaultDocumentType && !this.documentForm.get('documentType')?.value) {
+      this.documentForm.patchValue({ documentType: this.defaultDocumentType });
+    }
     if (this.config?.viewMode === 'list') {
       this.currentViewMode = 'list';
     } else {
@@ -255,9 +269,24 @@ readonly t = this.translationService.translate.bind(this.translationService);
           };
           this.commonFunctionService.postApi(endpoint, payload)
             .subscribe((response: any) => {
-              this.documentTypeOptions = response?.data?.data[0]?.category?.map((item:any)=>({label:item,value:item}));
+              const apiOpts = response?.data?.data[0]?.category?.map((item:any)=>({label:item,value:item})) || [];
+              if (apiOpts.length > 0) {
+                this.documentTypeOptions = apiOpts;
+              } else if (this.documentTypeOptionsConfig?.staticOptions) {
+                this.documentTypeOptions = this.mapDropdownOptions(this.documentTypeOptionsConfig.staticOptions);
+              }
+              if (this.defaultDocumentType && !this.documentForm.get('documentType')?.value) {
+                this.documentForm.patchValue({ documentType: this.defaultDocumentType });
+              }
             }, (error: any) => {
-              this.documentTypeOptions = [];
+              if (this.documentTypeOptionsConfig?.staticOptions) {
+                this.documentTypeOptions = this.mapDropdownOptions(this.documentTypeOptionsConfig.staticOptions);
+              } else {
+                this.documentTypeOptions = [];
+              }
+              if (this.defaultDocumentType && !this.documentForm.get('documentType')?.value) {
+                this.documentForm.patchValue({ documentType: this.defaultDocumentType });
+              }
             });
 
     }else if (this.documentTypeOptionsConfig) {
@@ -268,6 +297,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
             if (!Array.isArray(data)) {
             }
             this.documentTypeOptions = this.mapDropdownOptions(data);
+            if (this.defaultDocumentType && !this.documentForm.get('documentType')?.value) {
+              this.documentForm.patchValue({ documentType: this.defaultDocumentType });
+            }
           },
           error: (err) => {
             if (err && err.error) {
@@ -278,6 +310,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
         });
       } else if (this.documentTypeOptionsConfig.staticOptions) {
         this.documentTypeOptions = this.mapDropdownOptions(this.documentTypeOptionsConfig.staticOptions);
+        if (this.defaultDocumentType && !this.documentForm.get('documentType')?.value) {
+          this.documentForm.patchValue({ documentType: this.defaultDocumentType });
+        }
       }
     }
 
@@ -399,7 +434,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
           objectURL: URL.createObjectURL(file),
           originalFile: file,
           documentType: currentFormValues.documentType,
-          documentNumber: currentFormValues.documentNumber,
+          documentNumber: currentFormValues.documentNumber || file.name.replace(/\.[^/.]+$/, ''),
           description: currentFormValues.description,
           issueDate: this.formatDateToIso(currentFormValues.issueDate),
           expiryDate: this.formatDateToIso(currentFormValues.expiryDate)
@@ -515,13 +550,27 @@ readonly t = this.translationService.translate.bind(this.translationService);
   // Auto-reset form after file upload to allow new document type selection
   private resetFormAfterUpload() {
     // Reset form after file upload to allow new document type selection
-    this.documentForm.reset();
+    this.documentForm.reset({
+      documentType: this.defaultDocumentType || '',
+      documentNumber: '',
+      description: '',
+      issueDate: null,
+      expiryDate: null
+    });
     this.currentDocumentDetails = null;
+    this.updateDocumentNumberValidation();
   }
 
   clearDocumentForm() {
-    this.documentForm.reset();
+    this.documentForm.reset({
+      documentType: this.defaultDocumentType || '',
+      documentNumber: '',
+      description: '',
+      issueDate: null,
+      expiryDate: null
+    });
     this.currentDocumentDetails = null;
+    this.updateDocumentNumberValidation();
   }
 
   // Document management methods
@@ -600,7 +649,7 @@ readonly t = this.translationService.translate.bind(this.translationService);
           objectURL: URL.createObjectURL(file),
           originalFile: file,
           documentType: currentFormValues.documentType,
-          documentNumber: currentFormValues.documentNumber,
+          documentNumber: currentFormValues.documentNumber || file.name.replace(/\.[^/.]+$/, ''),
           description: currentFormValues.description,
           issueDate: this.formatDateToIso(currentFormValues.issueDate),
           expiryDate: this.formatDateToIso(currentFormValues.expiryDate)

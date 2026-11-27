@@ -3,9 +3,12 @@
   [page]="lastPayload.page" [limit]="lastPayload.limit" (add)="addData()" (edit)="editData($event)"
   (view)="viewData($event)" [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true"
   [showPagination]="true" [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" [showAdd]="showAdd"
-  [showEdit]="showEdit" [showView]="showView" [showDelete]="false" (delete)="toggleVendorStatus($event, true)"
+  [showEdit]="showEdit" [enableEdit]="canEditVendor" [showView]="showView" [showDelete]="false" (delete)="toggleVendorStatus($event, true)"
   [button1Show]="showToggleStatus" [button1Enable]="canToggleActiveStatus" [button1Label]="toggleButtonLabel"
   [button1Icon]="toggleButtonIcon" [button1Tooltip]="toggleButtonLabel" (button1Function)="toggleVendorStatus($event)"
+  [button2Show]="true" [button2Enable]="true" [button2Label]="deletedFilterButtonLabel"
+  [button2Icon]="deletedFilterButtonIcon" [button2Tooltip]="deletedFilterButtonTooltip"
+  (button2Function)="toggleDeletedFilter()"
   (selectionChange)="onSelectionChange($event)" [moduleName]="moduleName"
   [componentName]="componentName"></app-master-list>
 
