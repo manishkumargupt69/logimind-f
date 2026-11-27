@@ -98,6 +98,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noActiveSessions": "No active sessions found."
     },
     "tooltips": {
+        "showBlockedVendors": "Show Blocked Vendors",
+        "showDeletedVendors": "Show Deleted Vendors",
+        "showActiveVendors": "Show Active Vendors",
         "collapseSection": "Collapse section",
         "expandSection": "Expand section",
         "dragToResize": "Drag to resize (double-click to reset)",
@@ -585,6 +588,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "refreshInventorySummary": "Refresh inventory stock summary"
     },
     "buttons": {
+        "blockedVendors": "Blocked Vendors",
+        "deletedVendors": "Deleted Vendors",
+        "activeVendors": "Active Vendors",
         "generateReport": "Generate Report",
         "resetLayout": "Reset Layout",
         "modify": "Modify",
@@ -4057,6 +4063,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "requiredValidation": "Please fill all the required fields.",
         "selectRow": "Please select a row.",
         "selectRowToEdit": "Please select a row to edit.",
+        "blockedVendorCannotBeEdited": "Blocked vendor cannot be edited.",
         "selectAtLeastOneRecordToDelete": "Please select at least one record to delete.",
         "tableSelectionRequired": "Table selection is required.",
         "selectAtLeastOneColumn": "Please select at least one column.",
