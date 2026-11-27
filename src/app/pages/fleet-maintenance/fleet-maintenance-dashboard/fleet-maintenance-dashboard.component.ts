@@ -4,6 +4,7 @@ import {
   Component,
   OnInit,
   OnDestroy,
+  ViewChild,
   inject,
   signal,
   computed
@@ -15,7 +16,7 @@ import { Subject, forkJoin } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 import { ButtonModule } from 'primeng/button';
-import { ChartModule } from 'primeng/chart';
+import { ChartModule, UIChart } from 'primeng/chart';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { SkeletonModule } from 'primeng/skeleton';
@@ -23,16 +24,27 @@ import { SelectModule } from 'primeng/select';
 import { ProgressBarModule } from 'primeng/progressbar';
 import { Popover, PopoverModule } from 'primeng/popover';
 import { DatePickerModule } from 'primeng/datepicker';
+import { DialogModule } from 'primeng/dialog';
 
 import { TranslationService } from '@/core/i18n/translation.service';
-import { DashboardKpiCardComponent } from '@/pages/dashboard/analytics/components/dashboard-kpi-card.component';
 import { MetricCardData } from '@/pages/dashboard/analytics/dashboardanalytics.service';
 import {
   FleetMaintenanceDashboardService,
   JobSheetDashboardResponse,
+  JobSheetDelayAnalytics,
+  JobSheetDelayItem,
   JobSheetSearchPayload,
+  JobSheetSummaryApiResponse,
+  MechanicDashboardItem,
+  MechanicDashboardPagination,
+  MechanicDashboardResponse,
+  MechanicDashboardSummaryMetrics,
   OrmDashboardResponse,
   OrmSearchPayload,
+  PreventiveOverdueVehicle,
+  PreventiveOverdueWithoutJobSheet,
+  TopItemUsed,
+  TopJobWorkItem,
   VehicleDashboardResponse
 } from './fleet-maintenance-dashboard.service';
 
@@ -52,7 +64,7 @@ import {
     ProgressBarModule,
     PopoverModule,
     DatePickerModule,
-    DashboardKpiCardComponent
+    DialogModule
   ],
   templateUrl: './fleet-maintenance-dashboard.component.html',
   styleUrl: './fleet-maintenance-dashboard.component.scss',
@@ -101,6 +113,135 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
   readonly ormLoading = signal<boolean>(true);
   readonly vehicleLoading = signal<boolean>(true);
   readonly kpiLoading = signal<boolean>(true);
+  readonly summaryLoading = signal<boolean>(true);
+  readonly summaryError = signal<boolean>(false);
+  readonly mechanicLoading = signal<boolean>(true);
+  readonly mechanicError = signal<boolean>(false);
+
+  // Mechanic Dashboard Summary (jobsheet/mechanic-dashboard-summary) signals
+  readonly mechanicLimit = signal<number>(5);
+  readonly mechanicPage = signal<number>(1);
+  readonly mechanicSummary = signal<MechanicDashboardSummaryMetrics | null>(null);
+  readonly mechanicsList = signal<MechanicDashboardItem[]>([]);
+  readonly mechanicPagination = signal<MechanicDashboardPagination | null>(null);
+
+  // JobSheet Insights Summary (fleetDashboard/jobsheet-summary) signals
+  readonly topLimit = signal<number>(5);
+  readonly summaryPeriodLabel = signal<string>('');
+  readonly delayedJobSheetsCount = signal<number>(0);
+  readonly delayRatePercent = signal<number>(0);
+  readonly vehiclesDueForPmWithoutJobSheet = signal<number>(0);
+  readonly delayAnalytics = signal<JobSheetDelayAnalytics | null>(null);
+  readonly preventiveOverdueData = signal<PreventiveOverdueWithoutJobSheet | null>(null);
+  readonly topItemsUsed = signal<TopItemUsed[]>([]);
+  readonly topJobWork = signal<TopJobWorkItem[]>([]);
+  readonly expandedOverdueVehicleIds = signal<string[]>([]);
+  readonly activeDetailDialog = signal<'delay' | 'pmOverdue' | 'topItems' | 'topJobWork' | 'mechanics' | null>(null);
+
+  // Switchable Insights Horizontal Bar Chart state
+  @ViewChild('insightChart') insightChart?: UIChart;
+  readonly selectedInsightChart = signal<'topItemsUsed' | 'topJobWork' | 'delayAnalytics' | 'preventiveOverdue'>('topItemsUsed');
+  insightChartData: any = null;
+  insightChartOptions: any = null;
+
+  readonly insightChartDropdownOptions = computed(() => [
+    { label: this.t('label.topItemsUsed', 'Top Items Used'), value: 'topItemsUsed' as const },
+    { label: this.t('label.topJobWork', 'Top Job Work'), value: 'topJobWork' as const },
+    { label: this.t('label.delayAnalytics', 'Delay Analytics'), value: 'delayAnalytics' as const },
+    { label: this.t('label.pmOverdueShort', 'PM Overdue'), value: 'preventiveOverdue' as const }
+  ]);
+
+  readonly insightChartItemCount = computed<number>(() => {
+    switch (this.selectedInsightChart()) {
+      case 'topItemsUsed':
+        return this.topItemsUsed().length;
+      case 'topJobWork':
+        return this.topJobWork().length;
+      case 'delayAnalytics':
+        return this.delayedList().length;
+      case 'preventiveOverdue':
+        return this.preventiveOverdueVehicles().length;
+    }
+  });
+
+  readonly insightChartHeight = computed<number>(() => 250);
+
+  readonly insightChartEmptyMessage = computed<string>(() => {
+    switch (this.selectedInsightChart()) {
+      case 'topItemsUsed':
+        return this.t('info.noTopItemsUsed', 'No item consumption data found for this period.');
+      case 'topJobWork':
+        return this.t('info.noTopJobWork', 'No job work data found for this period.');
+      case 'delayAnalytics':
+        return this.t('info.noDelayedJobSheets', 'No delayed job sheets found for this period.');
+      case 'preventiveOverdue':
+        return this.t('info.noPreventiveOverdueVehicles', 'All preventive maintenance schedules are covered by job sheets.');
+    }
+  });
+
+  readonly delayedList = computed<JobSheetDelayItem[]>(() => {
+    return this.delayAnalytics()?.delayedList ?? [];
+  });
+
+  readonly preventiveOverdueVehicles = computed<PreventiveOverdueVehicle[]>(() => {
+    return this.preventiveOverdueData()?.vehicles ?? [];
+  });
+
+  readonly totalOverduePmItemsCount = computed<number>(() => {
+    return this.preventiveOverdueVehicles().reduce(
+      (acc, v) => acc + (Number(v.overdueWorkItemsCount) || v.overdueWorkItems?.length || 0),
+      0
+    );
+  });
+
+  readonly topItemsTotalAmount = computed<number>(() => {
+    return this.topItemsUsed().reduce((acc, item) => acc + (Number(item.totalAmount) || 0), 0);
+  });
+
+  readonly topJobWorkTotalAssigned = computed<number>(() => {
+    return this.topJobWork().reduce((acc, item) => acc + (Number(item.assignedCount) || 0), 0);
+  });
+
+  readonly topItemPreview = computed<TopItemUsed | null>(() => {
+    return this.topItemsUsed()[0] ?? null;
+  });
+
+  readonly topJobWorkPreview = computed<TopJobWorkItem | null>(() => {
+    return this.topJobWork()[0] ?? null;
+  });
+
+  readonly topMechanicPreview = computed<MechanicDashboardItem | null>(() => {
+    return this.mechanicsList()[0] ?? null;
+  });
+
+  readonly topItemsMaxConsumed = computed<number>(() => {
+    const list = this.topItemsUsed();
+    if (!list.length) return 1;
+    return Math.max(1, ...list.map(i => Number(i.totalConsumedQty) || 0));
+  });
+
+  readonly topJobWorkMaxAssigned = computed<number>(() => {
+    const list = this.topJobWork();
+    if (!list.length) return 1;
+    return Math.max(1, ...list.map(i => Number(i.assignedCount) || 0));
+  });
+
+  readonly activeDetailDialogHeader = computed<string>(() => {
+    switch (this.activeDetailDialog()) {
+      case 'delay':
+        return this.t('label.delayAnalytics', 'Delay Analytics');
+      case 'pmOverdue':
+        return this.t('label.preventiveOverdueWithoutJobSheet', 'Preventive Overdue (No Job Sheet)');
+      case 'topItems':
+        return this.t('label.topItemsUsed', 'Top Items Used');
+      case 'topJobWork':
+        return this.t('label.topJobWork', 'Top Job Work');
+      case 'mechanics':
+        return this.t('label.mechanicSummary', 'Mechanic Performance & Live Roster');
+      default:
+        return '';
+    }
+  });
 
   // JobSheet real count signals
   readonly totalJobSheets = signal<number>(0);
@@ -788,6 +929,8 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
     this.jobSheetLoading.set(true);
     this.ormLoading.set(true);
     this.vehicleLoading.set(true);
+    this.loadJobSheetSummary();
+    this.loadMechanicSummary();
 
     const trendPeriod = this.jobSheetTimePeriod() === 'thisWeek' ? 'WEEKLY' : 'MONTHLY';
     const ormTrendPeriod = this.ormTimePeriod() === 'thisWeek' ? 'WEEKLY' : 'MONTHLY';
@@ -1216,6 +1359,575 @@ export class FleetMaintenanceDashboardComponent implements OnInit, OnDestroy {
       // Normalize leading '0/' if present to ensure proper Angular router resolution
       const target = route.startsWith('0/') ? '/' + route.slice(2) : route;
       this.router.navigate([target]);
+    }
+  }
+
+  loadJobSheetSummary(): void {
+    this.summaryLoading.set(true);
+    this.summaryError.set(false);
+    this.dashboardService.getJobSheetDashboardSummary({ limit: this.topLimit() })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res) => {
+          this.applyJobSheetSummaryResponse(res);
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.summaryLoading.set(false);
+          this.summaryError.set(true);
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  private applyJobSheetSummaryResponse(res: JobSheetSummaryApiResponse): void {
+    const data = res?.data;
+    if (!data) {
+      this.summaryLoading.set(false);
+      return;
+    }
+
+    const summary = data.summary;
+    const delay = data.delayAnalytics;
+    const pmOverdue = data.preventiveOverdueWithoutJobSheet;
+
+    this.delayedJobSheetsCount.set(Number(summary?.delayedJobSheets ?? delay?.totalDelayed) || 0);
+    this.delayRatePercent.set(Number(summary?.delayRatePercent ?? delay?.delayRatePercent) || 0);
+    this.vehiclesDueForPmWithoutJobSheet.set(
+      Number(summary?.vehiclesDueForPmWithoutJobSheet ?? pmOverdue?.totalVehicles) || 0
+    );
+
+    this.delayAnalytics.set(delay ?? null);
+    this.preventiveOverdueData.set(pmOverdue ?? null);
+    this.topItemsUsed.set(Array.isArray(data.topItemsUsed) ? data.topItemsUsed : []);
+    this.topJobWork.set(Array.isArray(data.topJobWork) ? data.topJobWork : []);
+
+    if (data.startDate && data.endDate) {
+      const sStr = this.formatDisplayDate(data.startDate, false);
+      const eStr = this.formatDisplayDate(data.endDate, true);
+      this.summaryPeriodLabel.set(sStr && eStr ? `${sStr} - ${eStr}` : '');
+    } else {
+      this.summaryPeriodLabel.set('');
+    }
+
+    const vehicles = pmOverdue?.vehicles ?? [];
+    const validIds = new Set(vehicles.map(v => v.vehicleId));
+    this.expandedOverdueVehicleIds.update(ids => ids.filter(id => validIds.has(id)));
+
+    this.buildInsightChart();
+    this.summaryLoading.set(false);
+  }
+
+  onInsightChartChange(mode: 'topItemsUsed' | 'topJobWork' | 'delayAnalytics' | 'preventiveOverdue'): void {
+    if (!mode || this.selectedInsightChart() === mode) return;
+    this.selectedInsightChart.set(mode);
+    this.buildInsightChart(true);
+  }
+
+  openSelectedInsightDetailDialog(): void {
+    switch (this.selectedInsightChart()) {
+      case 'topItemsUsed':
+        this.openDetailDialog('topItems');
+        break;
+      case 'topJobWork':
+        this.openDetailDialog('topJobWork');
+        break;
+      case 'delayAnalytics':
+        this.openDetailDialog('delay');
+        break;
+      case 'preventiveOverdue':
+        this.openDetailDialog('pmOverdue');
+        break;
+    }
+  }
+
+  private truncateAxisLabel(label: string, maxLen = 15): string {
+    if (!label) return '';
+    return label.length > maxLen ? `${label.slice(0, maxLen - 1)}…` : label;
+  }
+
+  private buildInsightChart(forceReinit = false): void {
+    const mode = this.selectedInsightChart();
+    const textColor = '#475569';
+    const gridColor = '#f1f5f9';
+
+    const baseHorizontalOptions = (
+      xAxisTitle: string,
+      stacked: boolean,
+      showLegend: boolean,
+      titleCallback: (index: number) => string,
+      afterBodyCallback: (index: number) => string[]
+    ) => ({
+      indexAxis: 'y' as const,
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: {
+        padding: { top: 4, right: 12, bottom: 0, left: 0 }
+      },
+      interaction: {
+        mode: 'index' as const,
+        axis: 'y' as const,
+        intersect: false
+      },
+      plugins: {
+        legend: {
+          display: showLegend,
+          position: 'top' as const,
+          align: 'end' as const,
+          labels: {
+            color: textColor,
+            font: { size: 11, weight: '600' },
+            usePointStyle: true,
+            boxWidth: 8,
+            boxHeight: 8,
+            padding: 8
+          }
+        },
+        tooltip: {
+          backgroundColor: '#0c3155',
+          titleFont: { size: 12, weight: 'bold' },
+          bodyFont: { size: 11, weight: '500' },
+          padding: 10,
+          cornerRadius: 8,
+          callbacks: {
+            title: (items: any[]) => {
+              if (!items?.length) return '';
+              return titleCallback(items[0].dataIndex);
+            },
+            afterBody: (items: any[]) => {
+              if (!items?.length) return [];
+              return afterBodyCallback(items[0].dataIndex);
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          stacked,
+          beginAtZero: true,
+          title: {
+            display: true,
+            text: xAxisTitle,
+            color: '#64748b',
+            font: { size: 11, weight: '600' }
+          },
+          ticks: {
+            color: textColor,
+            font: { size: 11 },
+            precision: mode === 'delayAnalytics' ? 1 : 0
+          },
+          grid: { color: gridColor }
+        },
+        y: {
+          stacked,
+          afterFit: (axis: any) => {
+            axis.width = Math.min(Math.max(axis.width, 90), 120);
+          },
+          ticks: {
+            color: '#0c3155',
+            font: { size: 10.5, weight: '600' },
+            padding: 6,
+            autoSkip: false
+          },
+          grid: { display: false }
+        }
+      }
+    });
+
+    if (mode === 'topItemsUsed') {
+      const items = this.topItemsUsed();
+      this.insightChartData = {
+        labels: items.map(i => this.truncateAxisLabel(i.itemName, 15)),
+        datasets: [
+          {
+            label: this.t('label.consumedQty', 'Consumed Qty'),
+            data: items.map(i => Number(i.totalConsumedQty) || 0),
+            backgroundColor: '#0f8f8e',
+            hoverBackgroundColor: '#0d7675',
+            borderRadius: 6,
+            barPercentage: 0.65,
+            categoryPercentage: 0.78,
+            maxBarThickness: 26
+          }
+        ]
+      };
+      this.insightChartOptions = baseHorizontalOptions(
+        this.t('label.consumedQty', 'Total Consumed Qty'),
+        false,
+        false,
+        (idx) => {
+          const item = items[idx];
+          return item ? `${item.itemName} (${item.itemCode})` : '';
+        },
+        (idx) => {
+          const item = items[idx];
+          if (!item) return [];
+          const amount = Number(item.totalAmount || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+          return [
+            `${this.t('label.issuedQty', 'Issued Qty')}: ${item.totalIssuedQty} ${item.uom}`,
+            `${this.t('label.totalAmount', 'Total Amount')}: ₹${amount}`,
+            `${this.t('label.jobSheetsCount', 'Job Sheets')}: ${item.jobSheetsCount}`
+          ];
+        }
+      );
+    } else if (mode === 'topJobWork') {
+      const list = this.topJobWork();
+      this.insightChartData = {
+        labels: list.map(j => this.truncateAxisLabel(j.workItemName, 15)),
+        datasets: [
+          {
+            label: this.t('label.completedCount', 'Completed'),
+            data: list.map(j => Number(j.completedCount) || 0),
+            backgroundColor: '#10b981',
+            hoverBackgroundColor: '#059669',
+            borderRadius: 4,
+            barPercentage: 0.65,
+            categoryPercentage: 0.78,
+            maxBarThickness: 24
+          },
+          {
+            label: this.t('label.pendingCount', 'Pending'),
+            data: list.map(j => Number(j.pendingCount) || 0),
+            backgroundColor: '#f59e0b',
+            hoverBackgroundColor: '#d97706',
+            borderRadius: 4,
+            barPercentage: 0.65,
+            categoryPercentage: 0.78,
+            maxBarThickness: 24
+          }
+        ]
+      };
+      this.insightChartOptions = baseHorizontalOptions(
+        this.t('label.assignedCount', 'Assigned Count'),
+        true,
+        true,
+        (idx) => {
+          const jw = list[idx];
+          return jw ? `${jw.workItemName} (${jw.workItemCode})` : '';
+        },
+        (idx) => {
+          const jw = list[idx];
+          if (!jw) return [];
+          return [
+            `${this.t('label.workGroup', 'Work Group')}: ${jw.workGroup}`,
+            `${this.t('label.assignedCount', 'Assigned')}: ${jw.assignedCount}`,
+            `${this.t('label.jobSheetsCount', 'Job Sheets')}: ${jw.jobSheetsCount}`
+          ];
+        }
+      );
+    } else if (mode === 'delayAnalytics') {
+      const delayed = this.delayedList();
+      this.insightChartData = {
+        labels: delayed.map(d => this.truncateAxisLabel(d.jobSheetNumber, 15)),
+        datasets: [
+          {
+            label: this.t('label.delayDays', 'Delay Days'),
+            data: delayed.map(d => Number(d.delayDays) || 0),
+            backgroundColor: delayed.map(d => (d.delayDays >= 10 ? '#ef4444' : '#f59e0b')),
+            hoverBackgroundColor: delayed.map(d => (d.delayDays >= 10 ? '#dc2626' : '#d97706')),
+            borderRadius: 6,
+            barPercentage: 0.65,
+            categoryPercentage: 0.78,
+            maxBarThickness: 26
+          }
+        ]
+      };
+      this.insightChartOptions = baseHorizontalOptions(
+        this.t('label.delayDays', 'Delay Days'),
+        false,
+        false,
+        (idx) => {
+          const d = delayed[idx];
+          return d ? `${d.jobSheetNumber} • ${d.vehicleNumber}` : '';
+        },
+        (idx) => {
+          const d = delayed[idx];
+          if (!d) return [];
+          return [
+            `${this.t('label.delayHours', 'Delay Hours')}: ${d.delayHours} ${this.t('label.hours', 'hrs')}`,
+            `${this.t('label.status', 'Status')}: ${d.status}`,
+            `${this.t('label.location', 'Location')}: ${d.locationName}`,
+            `${this.t('label.expectedCompletionDate', 'Expected Date')}: ${this.formatDisplayDate(d.expectedCompletionDate)}`,
+            `${this.t('label.delayType', 'Delay Type')}: ${this.getDelayTypeLabel(d.delayType)}`
+          ];
+        }
+      );
+    } else {
+      const vehicles = this.preventiveOverdueVehicles();
+      this.insightChartData = {
+        labels: vehicles.map(v => this.truncateAxisLabel(v.vehicleNumber, 15)),
+        datasets: [
+          {
+            label: this.t('label.overdueWorkItems', 'Overdue Work Items'),
+            data: vehicles.map(v => Number(v.overdueWorkItemsCount) || 0),
+            backgroundColor: '#6366f1',
+            hoverBackgroundColor: '#4f46e5',
+            borderRadius: 6,
+            barPercentage: 0.65,
+            categoryPercentage: 0.78,
+            maxBarThickness: 26
+          }
+        ]
+      };
+      this.insightChartOptions = baseHorizontalOptions(
+        this.t('label.overdueWorkItems', 'Overdue Work Items'),
+        false,
+        false,
+        (idx) => {
+          const v = vehicles[idx];
+          return v ? `${v.vehicleNumber} • ${v.make} ${v.model}` : '';
+        },
+        (idx) => {
+          const v = vehicles[idx];
+          if (!v) return [];
+          return [
+            `${this.t('label.maxOverdueDays', 'Max Overdue Days')}: ${v.maxOverdueDays} ${this.t('label.days', 'Days')}`,
+            `${this.t('label.maxOverdueKm', 'Max Overdue KM')}: ${v.maxOverdueKm} ${this.t('label.km', 'KM')}`,
+            `${this.t('label.status', 'Status')}: ${v.vehicleStatus}`,
+            `${this.t('label.currentKm', 'Current KM')}: ${v.currentKm} ${this.t('label.km', 'KM')}`
+          ];
+        }
+      );
+    }
+
+    if (forceReinit) {
+      this.cdr.markForCheck();
+      setTimeout(() => this.insightChart?.reinit());
+    }
+  }
+
+  openDetailDialog(type: 'delay' | 'pmOverdue' | 'topItems' | 'topJobWork' | 'mechanics'): void {
+    this.activeDetailDialog.set(type);
+  }
+
+  onKpiCardClick(card: MetricCardData): void {
+    if (card.titleKey === 'label.workshopMechanics') {
+      this.openDetailDialog('mechanics');
+      return;
+    }
+    this.navigate(card.routeLink);
+  }
+
+  loadMechanicSummary(): void {
+    this.mechanicLoading.set(true);
+    this.mechanicError.set(false);
+    this.dashboardService.getMechanicDashboardSummary({
+      limit: this.mechanicLimit(),
+      page: this.mechanicPage()
+    })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res) => {
+          this.applyMechanicSummaryResponse(res);
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.mechanicLoading.set(false);
+          this.mechanicError.set(true);
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  private applyMechanicSummaryResponse(res: MechanicDashboardResponse): void {
+    const data = res?.data;
+    if (!data) {
+      this.mechanicLoading.set(false);
+      return;
+    }
+    this.mechanicSummary.set(data.summary ?? null);
+    this.mechanicsList.set(Array.isArray(data.mechanics) ? data.mechanics : []);
+    this.mechanicPagination.set(data.pagination ?? null);
+    this.mechanicLoading.set(false);
+  }
+
+  changeMechanicLimit(limit: number): void {
+    if (this.mechanicLimit() === limit) return;
+    this.mechanicLimit.set(limit);
+    this.mechanicPage.set(1);
+    this.loadMechanicSummary();
+  }
+
+  changeMechanicPage(page: number): void {
+    const totalPages = this.mechanicPagination()?.totalPages ?? 1;
+    if (page < 1 || page > totalPages || page === this.mechanicPage()) return;
+    this.mechanicPage.set(page);
+    this.loadMechanicSummary();
+  }
+
+  openAssignmentJobSheet(jobSheetId: string, jobSheetNumber: string, status?: string): void {
+    if (!jobSheetId) return;
+    const normalizedStatus = (status || '').toUpperCase();
+    const isClosedOrCancelled = normalizedStatus.includes('CLOSE') || normalizedStatus.includes('CANCEL');
+    this.router.navigate(['/fleet-maintenance/job-sheet/job-sheet-form'], {
+      info: {
+        initialValue: {
+          id: jobSheetId,
+          jobSheetNumber,
+          status: status || ''
+        },
+        returnUrl: this.router.url,
+        viewOnly: isClosedOrCancelled
+      }
+    } as any);
+  }
+
+  getMechanicLiveStatusClass(liveStatus: string): string {
+    const s = (liveStatus || '').toUpperCase();
+    if (s.includes('WORK') || s.includes('PROGRESS') || s.includes('ACTIVE')) {
+      return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+    }
+    if (s.includes('HOLD')) {
+      return 'bg-rose-50 text-rose-700 border-rose-200';
+    }
+    if (s.includes('PEND')) {
+      return 'bg-amber-50 text-amber-800 border-amber-200';
+    }
+    if (s.includes('AVAIL')) {
+      return 'bg-teal-50 text-teal-800 border-teal-200';
+    }
+    return 'bg-slate-100 text-slate-700 border-slate-200';
+  }
+
+  formatMechanicLiveStatus(liveStatus: string): string {
+    if (!liveStatus) return '-';
+    return liveStatus
+      .toLowerCase()
+      .split('_')
+      .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ');
+  }
+
+  closeDetailDialog(): void {
+    this.activeDetailDialog.set(null);
+  }
+
+  changeTopLimit(limit: number): void {
+    if (this.topLimit() === limit) return;
+    this.topLimit.set(limit);
+    this.loadJobSheetSummary();
+  }
+
+  toggleOverdueVehicle(vehicleId: string): void {
+    this.expandedOverdueVehicleIds.update(curr =>
+      curr.includes(vehicleId) ? curr.filter(id => id !== vehicleId) : [...curr, vehicleId]
+    );
+  }
+
+  isOverdueVehicleExpanded(vehicleId: string): boolean {
+    return this.expandedOverdueVehicleIds().includes(vehicleId);
+  }
+
+  expandAllOverdueVehicles(): void {
+    this.expandedOverdueVehicleIds.set(this.preventiveOverdueVehicles().map(v => v.vehicleId));
+  }
+
+  collapseAllOverdueVehicles(): void {
+    this.expandedOverdueVehicleIds.set([]);
+  }
+
+  openDelayedJobSheet(item: JobSheetDelayItem): void {
+    if (!item?.jobSheetId) return;
+    const normalizedStatus = (item.status || '').toUpperCase();
+    const isClosedOrCancelled = normalizedStatus.includes('CLOSE') || normalizedStatus.includes('CANCEL');
+    this.router.navigate(['/fleet-maintenance/job-sheet/job-sheet-form'], {
+      info: {
+        initialValue: {
+          id: item.jobSheetId,
+          jobSheetNumber: item.jobSheetNumber,
+          status: item.status
+        },
+        returnUrl: this.router.url,
+        viewOnly: isClosedOrCancelled
+      }
+    } as any);
+  }
+
+  createJobSheetForOverdueVehicle(): void {
+    try {
+      sessionStorage.removeItem('job_sheet_form_session');
+    } catch {
+      // ignore storage errors
+    }
+    this.router.navigate(['/fleet-maintenance/job-sheet/job-sheet-form'], {
+      info: {
+        initialValue: {},
+        returnUrl: this.router.url
+      }
+    } as any);
+  }
+
+  formatDisplayDate(dateStr: string | null | undefined, includeYear = true): string {
+    if (!dateStr) return '-';
+    const normalized = dateStr.includes(' ') && !dateStr.includes('T')
+      ? dateStr.replace(' ', 'T')
+      : dateStr;
+    const parsed = new Date(normalized);
+    if (isNaN(parsed.getTime())) {
+      return dateStr.slice(0, 10);
+    }
+    return parsed.toLocaleDateString(undefined, {
+      day: 'numeric',
+      month: 'short',
+      ...(includeYear ? { year: 'numeric' } : {})
+    });
+  }
+
+  getDelayTypeLabel(delayType: string): string {
+    const normalized = (delayType || '').toUpperCase();
+    if (normalized === 'CURRENTLY_OVERDUE') {
+      return this.t('label.currentlyOverdueStatus', 'Currently Overdue');
+    }
+    if (normalized === 'COMPLETED_WITH_DELAY') {
+      return this.t('label.completedLateStatus', 'Completed Late');
+    }
+    return delayType || '-';
+  }
+
+  getDelaySeverityClass(delayDays: number): string {
+    if (delayDays >= 10) return 'bg-rose-50 text-rose-700 border-rose-200';
+    if (delayDays >= 3) return 'bg-amber-50 text-amber-800 border-amber-200';
+    return 'bg-orange-50 text-orange-700 border-orange-200';
+  }
+
+  getJobSheetStatusClass(status: string): string {
+    const s = (status || '').toUpperCase();
+    if (s.includes('CLOSE')) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    if (s.includes('SUBMIT')) return 'bg-sky-50 text-sky-700 border-sky-200';
+    if (s.includes('DRAFT')) return 'bg-slate-100 text-slate-700 border-slate-200';
+    if (s.includes('CANCEL')) return 'bg-rose-50 text-rose-700 border-rose-200';
+    return 'bg-amber-50 text-amber-800 border-amber-200';
+  }
+
+  getVehicleStatusClass(status: string): string {
+    const s = (status || '').toUpperCase();
+    if (s.includes('TRIP')) return 'bg-teal-50 text-teal-800 border-teal-200';
+    if (s.includes('AVAIL')) return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+    if (s.includes('MAINT')) return 'bg-amber-50 text-amber-800 border-amber-200';
+    if (s.includes('BREAK')) return 'bg-rose-50 text-rose-700 border-rose-200';
+    return 'bg-slate-100 text-slate-700 border-slate-200';
+  }
+
+  getItemConsumptionPercent(item: TopItemUsed): number {
+    const issued = Number(item.totalIssuedQty) || 0;
+    const consumed = Number(item.totalConsumedQty) || 0;
+    if (issued > 0) {
+      return Math.min(100, Math.round((consumed / issued) * 100));
+    }
+    return Math.min(100, Math.round((consumed / this.topItemsMaxConsumed()) * 100));
+  }
+
+  getJobWorkCompletionPercent(item: TopJobWorkItem): number {
+    const assigned = Number(item.assignedCount) || 0;
+    const completed = Number(item.completedCount) || 0;
+    if (assigned <= 0) return 0;
+    return Math.min(100, Math.round((completed / assigned) * 100));
+  }
+
+  scrollToSection(elementId: string): void {
+    const el = document.getElementById(elementId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
 
