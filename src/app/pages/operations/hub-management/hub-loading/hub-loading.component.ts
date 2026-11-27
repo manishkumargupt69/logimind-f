@@ -381,12 +381,6 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.initForm();
     this.loadBranches();
 
-    // Auto-fetch inventory if initial branch is present
-    const initialBranchId = this.hubLoadingForm.get('branchId')?.value;
-    if (initialBranchId) {
-      this.searchInventory(true);
-    }
-
     this.scannerSubscription = this.scannerService.getScanObservable().subscribe(serial => {
       this.handleScan(serial);
     });
@@ -683,12 +677,8 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.selectedScannedConsignment = null;
     this.lastScannedGhu.set('');
 
-    if (branchId) {
-      this.searchInventory(true);
-    } else {
-      this.hasSearched = false;
-      this.cdr.markForCheck();
-    }
+    this.hasSearched = false;
+    this.cdr.markForCheck();
   }
 
   private loadInitialBranch(branchId: string): void {
@@ -745,11 +735,14 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const bayId = this.hubLoadingForm.get('bayId')?.value;
+
     this.isSearching = true;
     const payload = {
       filters: {
         status: 'received',
-        branchId: branchId
+        branchId: branchId,
+        ...(bayId ? { 'transactions.bayNumberId': bayId } : {})
       },
       select: {
         id: true,
@@ -794,7 +787,10 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     };
 
     this.hubService.geteligibleCnList(payload)
-      .pipe(finalize(() => (this.isSearching = false)))
+      .pipe(finalize(() => {
+        this.isSearching = false;
+        this.cdr.markForCheck();
+      }))
       .subscribe({
         next: (response: any) => {
           const mapped = this.mapInventoryResponse(response);
