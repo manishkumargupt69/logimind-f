@@ -49,6 +49,7 @@ export class VendorComponent implements OnDestroy {
   showView = false;
   showToggleStatus = false;
   hasDeletePermission = false;
+  isDeletedFilterActive = false;
   showVendorStatusDialog = false;
   isUpdatingVendorStatus = false;
   selectedRowForStatus: any = null;
@@ -85,14 +86,23 @@ export class VendorComponent implements OnDestroy {
     const finalPayload = this.buildPayload(payload);
     return this.accountService.getVendor(finalPayload);
   };
-  buildPayload(extra = {}) {
-    return {
+  buildPayload(extra: any = {}) {
+    const filters: any = {
+      ...(this.lastPayload.filters ? this.lastPayload.filters : {}),
+      ...(extra?.filters ? extra.filters : {}),
+      ...(this.isDeletedFilterActive ? { deleted: true } : {})
+    };
+    if (!this.isDeletedFilterActive && filters.deleted !== undefined) {
+      delete filters.deleted;
+    }
+
+    const payload: any = {
       page: this.lastPayload.page,
       limit: this.lastPayload.limit,
       ...(this.lastPayload.search ? { search: { name: this.lastPayload.search } } : {}),
       sortBy: this.lastPayload.sortBy || 'createdAt',
       sortOrder: this.lastPayload.sortOrder || 'desc',
-      ...(this.lastPayload.filters ? { filters: this.lastPayload.filters } : {}), ...extra,
+      ...extra,
       include: {
         paymentTerm: { select: { name: true } },
         account: { select: { accountLedgerName: true } },
@@ -129,6 +139,14 @@ export class VendorComponent implements OnDestroy {
         vendorEquipments: { select: { serials: true, equipment: { select: { nameCode: true, id: true } } } },
       }
     };
+
+    if (Object.keys(filters).length > 0) {
+      payload.filters = filters;
+    } else {
+      delete payload.filters;
+    }
+
+    return payload;
   }
   constructor(private route: ActivatedRoute) { }
 
@@ -167,17 +185,59 @@ export class VendorComponent implements OnDestroy {
   }
 
   get canToggleActiveStatus(): boolean {
-    return !!this.selectedRowForStatus?.id && this.isApprovedVendor(this.selectedRowForStatus);
+    if (!this.selectedRowForStatus?.id) {
+      return false;
+    }
+    const isBlocked = this.isVendorDeletedOrInactive(this.selectedRowForStatus);
+    if (isBlocked) {
+      return true;
+    }
+    return this.isApprovedVendor(this.selectedRowForStatus);
+  }
+
+  get canEditVendor(): boolean {
+    if (!this.selectedRowForStatus?.id) {
+      return false;
+    }
+    if (this.isVendorDeletedOrInactive(this.selectedRowForStatus)) {
+      return false;
+    }
+    return true;
+  }
+
+  get deletedFilterButtonLabel(): string {
+    return this.isDeletedFilterActive
+      ? this.t('buttons.activeVendors', 'Active Vendors')
+      : this.t('buttons.blockedVendors', 'Blocked Vendors');
+  }
+
+  get deletedFilterButtonIcon(): string {
+    return this.isDeletedFilterActive ? 'pi pi-users' : 'pi pi-ban';
+  }
+
+  get deletedFilterButtonTooltip(): string {
+    return this.isDeletedFilterActive
+      ? this.t('tooltips.showActiveVendors', 'Show Active Vendors')
+      : this.t('tooltips.showBlockedVendors', 'Show Blocked Vendors');
+  }
+
+  toggleDeletedFilter(): void {
+    this.isDeletedFilterActive = !this.isDeletedFilterActive;
+    this.selectedRowForStatus = null;
+    this.lastPayload.page = 1;
+    this.getData(this.lastPayload);
   }
 
   get toggleButtonLabel(): string {
-    return this.hasDeletePermission
-      ? this.t('buttons.blocked', 'Blocked')
-      : this.t('buttons.unblocked', 'Unblocked');
+    return this.isVendorDeletedOrInactive(this.selectedRowForStatus)
+      ? this.t('buttons.unblock', 'Unblock')
+      : this.t('buttons.block', 'Block');
   }
 
   get toggleButtonIcon(): string {
-    return this.hasDeletePermission ? 'pi pi-ban' : 'pi pi-check-circle';
+    return this.isVendorDeletedOrInactive(this.selectedRowForStatus)
+      ? 'pi pi-check-circle'
+      : 'pi pi-ban';
   }
 
   get dialogTitle(): string {
@@ -194,6 +254,17 @@ export class VendorComponent implements OnDestroy {
 
   private isApprovedVendor(vendor: any): boolean {
     return vendor?.status?.codeValue === 'Approved';
+  }
+
+  isVendorDeletedOrInactive(vendor: any): boolean {
+    if (!vendor) return this.isDeletedFilterActive;
+    if (vendor.deleted === true || vendor.deleted === 'true') {
+      return true;
+    }
+    if (vendor.isActive === false || vendor.isActive === 'false') {
+      return true;
+    }
+    return this.isDeletedFilterActive;
   }
 
   private isVendorActive(vendor: any): boolean {
@@ -216,17 +287,14 @@ export class VendorComponent implements OnDestroy {
       this.utilityService.showWarn(this.t('errorMessages.selectRow', 'Please select a vendor.'));
       return;
     }
-    if (!this.isApprovedVendor(selected)) {
-      this.utilityService.showWarn(this.t('errorMessages.vendorStatusToggleRequiresApproval', 'Only approved vendors can be blocked or unblocked.'));
+    const isDeletedOrInactive = this.isVendorDeletedOrInactive(selected);
+    if (!isDeletedOrInactive && !this.isApprovedVendor(selected)) {
+      this.utilityService.showWarn(this.t('errorMessages.vendorStatusToggleRequiresApproval', 'Only approved vendors can be blocked.'));
       return;
     }
 
     this.pendingStatusVendor = selected;
-    if (typeof isDeleteAction === 'boolean') {
-      this.pendingIsActive = !isDeleteAction;
-    } else {
-      this.pendingIsActive = !this.hasDeletePermission;
-    }
+    this.pendingIsActive = isDeletedOrInactive ? true : false;
     this.statusForm.reset({ reason: '', remark: '' });
     this.showVendorStatusDialog = true;
   }
@@ -323,6 +391,10 @@ export class VendorComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(row) ? row[0] : row;
+    if (this.isVendorDeletedOrInactive(selected)) {
+      this.utilityService.showWarn(this.t('errorMessages.blockedVendorCannotBeEdited', 'Blocked vendor cannot be edited.'));
+      return;
+    }
     if (!this.commonfunctionservice.canEditByClientId(selected?.clientId)) {
       this.utilityService.showWarn(this.t('errorMessages.notAllowedToEdit', 'You are not allowed to edit this record.'));
       return;
