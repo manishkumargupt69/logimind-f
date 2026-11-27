@@ -415,6 +415,7 @@ export class HtmlTooltipComponent {
                                     tableKey === 'JOBSHEET-WORK-REASSIGN' ||
                                     tableKey === 'VEHICLE' ||
                                     tableKey === 'STATIONARY' ||
+                                    tableKey === 'VENDOR' ||
                                     tableKey === 'BOOKING-REQUEST') &&
                                 button2Show
                             "
@@ -4292,7 +4293,15 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         }
     }
 
-    get enableEdit() {
+    private _enableEdit?: boolean;
+    @Input()
+    set enableEdit(value: boolean | undefined) {
+        this._enableEdit = value;
+    }
+    get enableEdit(): boolean {
+        if (this._enableEdit !== undefined) {
+            return this._enableEdit;
+        }
         if (Array.isArray(this.selectedRow)) {
             return this.selectedRow.length === 1;
         }
