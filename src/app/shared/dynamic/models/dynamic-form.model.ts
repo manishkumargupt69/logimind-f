@@ -10,7 +10,7 @@ export interface FieldValidations {
 }
 
 export interface FieldConfig {
-  type: 'text' | 'number' | 'email' | 'password' | 'textarea' | 'select' | 'multi-select' | 'checkbox' | 'radio' | 'date' | 'dateTime' | 'chips' | string;
+  type: 'text' | 'number' | 'email' | 'password' | 'textarea' | 'select' | 'multi-select' | 'checkbox' | 'radio' | 'date' | 'dateTime' | 'chips' | 'file-upload' | string;
   editable?: boolean;
   editableInEdit?: boolean;
   validations?: FieldValidations;

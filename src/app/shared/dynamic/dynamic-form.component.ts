@@ -16,6 +16,7 @@ import { DynamicSelectComponent } from './components/dynamic-select/dynamic-sele
 import { DynamicMultiSelectComponent } from './components/dynamic-multi-select/dynamic-multi-select.component';
 import { DynamicChipsComponent } from './components/dynamic-chips/dynamic-chips.component';
 import { DynamicNestedTableComponent } from './components/dynamic-nested-table/dynamic-nested-table.component';
+import { DocumentUploadDynamicComponent } from './components/document-upload-dynamic/document-upload-dynamic.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 
 @Component({
@@ -35,7 +36,8 @@ import { TranslationService } from '@/core/i18n/translation.service';
     DynamicSelectComponent,
     DynamicMultiSelectComponent,
     DynamicChipsComponent,
-    DynamicNestedTableComponent
+    DynamicNestedTableComponent,
+    DocumentUploadDynamicComponent
   ],
   templateUrl: './dynamic-form.component.html',
   styleUrls: ['./dynamic-form.component.scss'],
@@ -471,15 +473,31 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
 
   onSubmitDialogYes(): void {
     this.isSubmitDialogVisible = false;
-    const payload = {
-      ...this.builder.toPayload(this.form, this.fieldGroups, {
-        isAddMode: this.isAddMode,
-        isEditMode: this.isEditMode,
-        initialValue: this.initialValue
-      }),
-      submit: true
-    };
-    this.submitConfirmed.emit(payload);
+    const basePayload = this.builder.toPayload(this.form, this.fieldGroups, {
+      isAddMode: this.isAddMode,
+      isEditMode: this.isEditMode,
+      initialValue: this.initialValue
+    });
+
+    if (basePayload instanceof FormData) {
+      const rawData = basePayload.get('data');
+      if (typeof rawData === 'string') {
+        try {
+          const parsed = JSON.parse(rawData);
+          basePayload.set('data', JSON.stringify({ ...parsed, submit: true }));
+        } catch {
+          basePayload.append('submit', 'true');
+        }
+      } else {
+        basePayload.append('submit', 'true');
+      }
+      this.submitConfirmed.emit(basePayload);
+    } else {
+      this.submitConfirmed.emit({
+        ...basePayload,
+        submit: true
+      });
+    }
     this.cdr.markForCheck();
   }
 
