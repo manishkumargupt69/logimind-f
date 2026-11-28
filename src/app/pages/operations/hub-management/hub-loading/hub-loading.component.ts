@@ -742,7 +742,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       filters: {
         status: 'received',
         branchId: branchId,
-        ...(bayId ? { 'transactions.bayNumberId': bayId } : {})
+        ...(bayId ? { bayId } : {})
       },
       select: {
         id: true,
