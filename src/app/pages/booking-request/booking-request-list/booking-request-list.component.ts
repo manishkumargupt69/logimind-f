@@ -994,7 +994,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
               if (item?.incidents && Array.isArray(item.incidents)) {
                 count += item.incidents.length;
               } else if (item) {
-                count++;
+                count;
               }
             });
             cnItem.depsCount = count;
