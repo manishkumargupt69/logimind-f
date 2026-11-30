@@ -80,6 +80,7 @@ export interface InvoiceItem {
 export interface CheckPrePrintedPayload {
   customerId: string;
   date: string;
+  branchId?: string;
 }
 
 export interface CheckPrePrintedResponse {

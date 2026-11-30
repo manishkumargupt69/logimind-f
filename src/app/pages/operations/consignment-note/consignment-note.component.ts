@@ -1249,10 +1249,11 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     const customerId = selected?.customerId || selected?.customer?.id;
     const rawDate = selected?.gcDate || selected?.createdAt || new Date();
     const formattedDate = this.formatDateToYMD(rawDate);
+    const servingBranchId = selected?.servingBranchId ||"";
 
     if (customerId && formattedDate) {
       this.isCheckingPrePrinted = true;
-      this.bookingService.checkPrePrinted({ customerId, date: formattedDate })
+      this.bookingService.checkPrePrinted({ customerId, branchId: servingBranchId, date: formattedDate })
         .pipe(
           finalize(() => {
             this.isCheckingPrePrinted = false;
