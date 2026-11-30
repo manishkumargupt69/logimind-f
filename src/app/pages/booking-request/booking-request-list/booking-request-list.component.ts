@@ -257,7 +257,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     this.enableTripList = isSingle;
     this.enableExecutionPlan = isSingle;
     this.enablePodList = isSingle;
-    this.enableConfirmBr = selected?true:false;
+    this.enableConfirmBr = Array.isArray(selected) ? selected.length > 0 : !!selected;
   }
 
   buildPayload(extra = {}) {
@@ -489,17 +489,107 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     }
   }
 
-  async confirmBr(row: any) {
-    if (!row) {
+  async confirmBr(row?: any) {
+    const isEvent = row && (row instanceof Event || 'target' in row || 'stopPropagation' in row);
+    const target = (!isEvent && row !== undefined && row !== null) ? row : this.selectedRow;
+
+    if (!target || (Array.isArray(target) && target.length === 0)) {
       this.utilityService.showWarn(this.t('errorMessages.selectRowToConfirm', 'Please select a row to confirm.'));
       return;
     }
-    // Before calling api, resolve your options:
-    const selected = Array.isArray(row) ? row[0] : row;
-    this.bookingService.confirmBooking(selected?.id).subscribe(response => {
-      if (response && response['status'] === 'success') {
-        this.utilityService.showSuccess(response?.message || 'Booking confirmed successfully.');
-        this.getData(this.lastPayload);
+
+    const rawRows: any[] = Array.isArray(target) ? target : [target];
+    const selectedRows: any[] = rawRows.map(r => (r?.data ? r.data : r)).filter(Boolean);
+
+    if (selectedRows.length === 0) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToConfirm', 'Please select a row to confirm.'));
+      return;
+    }
+
+    const getRowStatus = (r: any): string => {
+      return (
+        r?.brStatus?.codeValue ||
+        (typeof r?.brStatus === 'string' ? r.brStatus : '') ||
+        r?.status?.codeValue ||
+        (typeof r?.status === 'string' ? r.status : '') ||
+        r?.statusCode ||
+        r?.statusName ||
+        ''
+      );
+    };
+
+    const getBrNumber = (r: any): string => {
+      return r?.bookingNo || r?.bookingNumber || r?.docNumber || r?.number || r?.id || '-';
+    };
+
+    const isSubmitted = (r: any): boolean => {
+      const code = getRowStatus(r);
+      return code?.trim() === 'Submitted' || code?.trim().toLowerCase() === 'submitted';
+    };
+
+    const nonSubmittedRows = selectedRows.filter(r => !isSubmitted(r));
+    if (nonSubmittedRows.length > 0) {
+      const nonSubmittedList = nonSubmittedRows
+        .map(r => `${getBrNumber(r)} (${getRowStatus(r) || this.t('label.unknown', 'Unknown')})`)
+        .join(', ');
+      this.utilityService.showWarn(
+        this.t(
+          'errorMessages.brNotSubmittedWarning',
+          'Only booking requests with "Submitted" status can be confirmed. The following BR(s) are not submitted: {list}',
+          { list: nonSubmittedList }
+        )
+      );
+      return;
+    }
+
+    const brNos = selectedRows.map(r => getBrNumber(r)).join(', ');
+    const count = selectedRows.length;
+    const confirmMessage = count === 1
+      ? this.t(
+          'dialogs.confirmSingleBr',
+          'Are you sure you want to confirm Booking Request {brNo}?',
+          { brNo: brNos }
+        )
+      : this.t(
+          'dialogs.confirmMultipleBr',
+          'Are you sure you want to confirm the selected {count} Booking Request(s)?\n\nBR No(s): {brNos}',
+          { count, brNos }
+        );
+
+    this.confirmationService.confirm({
+      header: this.t('dialogs.confirmBr', 'Confirm BR'),
+      message: confirmMessage,
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: this.t('buttons.yes', 'Yes'),
+      rejectLabel: this.t('buttons.no', 'No'),
+      accept: () => {
+        const ids = selectedRows.map(r => r?.id).filter(Boolean);
+        if (ids.length === 0) {
+          this.utilityService.showWarn(this.t('errorMessages.invalidRecord', 'Selected record is invalid or missing ID.'));
+          return;
+        }
+
+        this.bookingService.confirmBooking(ids).subscribe({
+          next: (response: any) => {
+            if (response && (response.status === 'success' || response.success !== false)) {
+              this.utilityService.showSuccess(
+                response?.message || this.t('info.brConfirmedSuccess', 'Booking Request(s) confirmed successfully.')
+              );
+              this.selectedRow = null;
+              this.enableConfirmBr = false;
+              this.getData(this.lastPayload);
+            } else {
+              this.utilityService.showError(
+                response?.message || this.t('errorMessages.failedToConfirmBr', 'Failed to confirm Booking Request(s).')
+              );
+            }
+          },
+          error: (err: any) => {
+            this.utilityService.showError(
+              err?.error?.message || err?.message || this.t('errorMessages.failedToConfirmBr', 'Failed to confirm Booking Request(s).')
+            );
+          }
+        });
       }
     });
   }
