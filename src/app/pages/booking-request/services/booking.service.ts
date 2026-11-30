@@ -225,9 +225,17 @@ completeBookingTaskAction(actionId: string, payload:any): Observable<BookingResp
   deleteBooking(id: string[]): Observable<BookingResponse> {
     return this.http.delete<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.DELETE}/${id}`);
   }
-  // Delete booking
-  confirmBooking(id: string): Observable<BookingResponse> {
-    return this.http.put<BookingResponse>(`${this.baseUrl}${BOOKING_ENDPOINTS.CONFIRM}/${id}`, {});
+  // Confirm booking
+  confirmBooking(payload: string | string[] | { ids: string[] }): Observable<BookingResponse> {
+    let body: any;
+    if (typeof payload === 'string') {
+      body = { ids: [payload] };
+    } else if (Array.isArray(payload)) {
+      body = { ids: payload };
+    } else {
+      body = payload;
+    }
+    return this.apiClient.put<BookingResponse>(BOOKING_ENDPOINTS.CONFIRM, body);
   }
 
   // Get booking details

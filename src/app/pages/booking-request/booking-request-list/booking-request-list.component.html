@@ -10,7 +10,7 @@
   </div>
 
   <app-master-list [tableKey]="'BOOKING-REQUEST'" [printConfig]="printConfig" [rowData]="rowData"
-    [columnDefs]="columnDefs" [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems"
+    [columnDefs]="columnDefs" [rowSelection]="'multiple'" [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems"
     [page]="lastPayload.page" [limit]="lastPayload.limit" (add)="addData()" (edit)="editData($event)"
     (view)="viewData($event)" (delete)="confirmDelete($event)" (selectionChange)="onSelectionChange($event)"
     [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true" [showPagination]="true"

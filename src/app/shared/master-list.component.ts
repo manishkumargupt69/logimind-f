@@ -1592,7 +1592,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     @Input() showRejectApproval = false;
     @Input() enableRejectApproval = false;
     @Output() addApproval = new EventEmitter<void>();
-    @Output() confirmBr = new EventEmitter<void>();
+    @Output() confirmBr = new EventEmitter<any>();
     @Output() confirmCn = new EventEmitter<void>();
     @Input() hyperLinkFields: string[] = [];
     @Input() hyperLinkLabels: { [field: string]: string } = {};
