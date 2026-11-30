@@ -396,6 +396,12 @@
 
   .sft-cell-content {
     font-size: 11px !important;
+
+    &:has(.serial-select-btn),
+    &:has(button) {
+      max-width: none !important;
+      overflow: visible !important;
+    }
   }
 
   .p-checkbox .p-checkbox-box {
@@ -419,10 +425,13 @@
 }
 
 .serial-select-btn.p-button {
+  flex-shrink: 0;
   height: 22px !important;
-  padding: 0 0.45rem !important;
+  min-width: max-content !important;
+  padding: 0 0.5rem !important;
   font-size: 10.5px !important;
   white-space: nowrap;
+  overflow: visible !important;
 }
 
 .serial-badge {

@@ -1,5 +1,10 @@
 import { Injectable, inject } from '@angular/core';
-import { INTERNAL_STOCK_TRANSFER_ENDPOINTS, ISTN_DISPATCH_ENDPOINTS, ISTN_RECEIVE_ENDPOINTS } from '@/apiEndPoint';
+import {
+    GHU_ENDPOINTS,
+    INTERNAL_STOCK_TRANSFER_ENDPOINTS,
+    ISTN_DISPATCH_ENDPOINTS,
+    ISTN_RECEIVE_ENDPOINTS
+} from '@/apiEndPoint';
 import { ApiClientService } from '@/core/api/api-client.service';
 
 export interface PickStnLinePayload {
@@ -12,6 +17,18 @@ export interface PickStnLinePayload {
 export interface PickStnPayload {
     pickDate: string;
     lines: PickStnLinePayload[];
+}
+
+export interface PackStnLinePayload {
+    id: string;
+    packedQty: number;
+}
+
+export interface PackStnPayload {
+    ghuId: string;
+    ghuSerialNo?: string;
+    remarks?: string;
+    lines: PackStnLinePayload[];
 }
 
 export interface StnDetailsApiResponse {
@@ -29,6 +46,7 @@ export interface StnDetailsApiResponse {
 export class StockTransferService {
     private readonly apiClient = inject(ApiClientService);
     readonly stnSearchEndpoint = INTERNAL_STOCK_TRANSFER_ENDPOINTS.GET_ALL;
+    readonly ghuSearchEndpoint = GHU_ENDPOINTS.GET_ALL;
 
     getStockTransfers(payload: any) {
         return this.apiClient.post(INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_ALL'], payload);
@@ -75,6 +93,10 @@ export class StockTransferService {
 
     pickStockTransfer(id: string, data: PickStnPayload) {
         return this.apiClient.put(`${INTERNAL_STOCK_TRANSFER_ENDPOINTS['PICK']}/${id}`, data);
+    }
+
+    packStockTransfer(id: string, data: PackStnPayload) {
+        return this.apiClient.put(`${INTERNAL_STOCK_TRANSFER_ENDPOINTS['PACK']}/${id}`, data);
     }
     // istn dispatch
     getIStnDispatchList(payload: any) {

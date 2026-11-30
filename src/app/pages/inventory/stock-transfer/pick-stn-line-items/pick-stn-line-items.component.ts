@@ -442,7 +442,8 @@ export class PickStnLineItemsComponent implements OnInit, OnDestroy {
       {
         key: 'serialNo',
         header: this.t('label.serialNo', 'Serial No'),
-        minWidth: '145px',
+        width: '185px',
+        minWidth: '185px',
         sortable: false,
         filterable: false
       },
@@ -523,7 +524,8 @@ export class PickStnLineItemsComponent implements OnInit, OnDestroy {
       {
         key: 'serialNo',
         header: this.t('label.serialNo', 'Serial No'),
-        minWidth: '135px',
+        width: '185px',
+        minWidth: '185px',
         sortable: false,
         filterable: false
       },
@@ -1356,10 +1358,17 @@ export class PickStnLineItemsComponent implements OnInit, OnDestroy {
   }
 
   onPack(): void {
-    if (!this.canPack) return;
-    this.utilityService.showInfo(
-      this.t('info.packActionReady', 'STN is picked and ready to pack. Pack workflow will be integrated here.')
-    );
+    if (!this.canPack || !this.stnDetails?.id) return;
+    this.router.navigate(['/inventory/stock-transfer/pack-stn'], {
+      queryParams: { id: this.stnDetails.id },
+      state: {
+        info: {
+          stnId: this.stnDetails.id,
+          stnNo: this.stnDetails.stnNo,
+          returnUrl: this.returnUrl || '/inventory/stock-transfer/generate-stn'
+        }
+      }
+    });
   }
 
   onResetStaged(): void {

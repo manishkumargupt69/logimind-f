@@ -323,7 +323,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "unpickItem": "Move back to pending",
         "packStn": "Pack picked STN items",
         "selectOnHandSerials": "Select serial numbers from on-hand inventory",
-        "selectStnSerials": "Select serial numbers from STN details"
+        "selectStnSerials": "Select serial numbers from STN details",
+        "editGhu": "Edit GHU package",
+        "removeGhu": "Remove GHU and unpack items",
+        "printGhuLabels": "Print GHU labels",
+        "packItemToGhu": "Pack item into active GHU",
+        "removeFromGhu": "Remove item from GHU",
+        "dispatchStn": "Proceed to Dispatch STN"
     },
     "dialogs": {
         "confirmTransferWork": "Confirm Work Transfer",
@@ -533,7 +539,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "shortItemsConfirmQuestion": "Do you want to proceed or cancel?",
         "selectSerialNumbers": "Select Serial Numbers",
         "confirmPickTitle": "Confirm Pick",
-        "confirmPickMessage": "Are you sure you want to confirm picking for all {count} line item(s)?"
+        "confirmPickMessage": "Are you sure you want to confirm picking for all {count} line item(s)?",
+        "confirmPackTitle": "Confirm Pack",
+        "confirmPackMessage": "Are you sure you want to confirm packing {count} line item(s) into this GHU?",
+        "ghuLabels": "GHU Labels",
+        "selectPickedSerials": "Select Picked Serial Numbers",
+        "packedItemsInGhu": "Packed Items in GHU"
     },
     "tabs": {
         "mechanicAssign": "Mechanic Assign",
@@ -944,7 +955,15 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectSerials": "Select Serials",
         "applyAndPick": "Apply & Pick",
         "autoSelect": "Auto-Select",
-        "unpick": "Unpick"
+        "unpick": "Unpick",
+        "packSelected": "Pack Selected",
+        "packAll": "Pack All",
+        "addToGhu": "Add to GHU",
+        "saveGhu": "Save GHU",
+        "updateGhu": "Update GHU",
+        "cancelEdit": "Cancel Edit",
+        "confirmPack": "Confirm Pack",
+        "printAllLabels": "Print All Labels"
     },
     "group": {
         "tyres": "Tyres",
@@ -1535,7 +1554,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterPickRemarks": "Enter pick remarks...",
         "enterPickQty": "Enter Pick Qty",
         "searchPendingItems": "Search items, sub-group, status...",
-        "searchOrScanSerial": "Search or scan serial number..."
+        "searchOrScanSerial": "Search or scan serial number...",
+        "selectPackDate": "Select Pack Date & Time",
+        "searchPickedItems": "Search picked items...",
+        "enterQtyToPack": "Qty to pack"
     },
     "label": {
         "reportModules": "Report Modules",
@@ -3927,7 +3949,22 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "countMatches": "Count Matches",
         "noneSelected": "None Selected",
         "reqQtyShort": "Req Qty",
-        "pickQtyShort": "Pick Qty"
+        "pickQtyShort": "Pick Qty",
+        "packDate": "Pack Date & Time",
+        "pickedItemsReady": "Picked Items",
+        "ghuPacking": "GHU Packing",
+        "packedGhus": "Packed GHUs",
+        "pickedQtyShort": "Picked",
+        "packedQtyShort": "Packed",
+        "remainingQtyShort": "Remaining",
+        "qtyToPack": "Pack Qty",
+        "ghuQty": "GHU Qty",
+        "itemsInGhu": "Packed Items",
+        "packedTotalQty": "Packed Qty",
+        "remainingTotalQty": "Remaining Qty",
+        "activeGhuContainer": "Active GHU Container",
+        "prePrintedLabels": "Pre-printed Labels",
+        "availablePickedSerials": "Available Picked Serials"
     },
 
     "errorMessages": {
@@ -4604,7 +4641,23 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "pickQtyInvalid": "Pick Qty must be greater than 0.",
         "pickQtyExceedsRequested": "Pick Qty cannot be greater than Requested Qty.",
         "pickQtyExceedsAvailable": "Pick Qty cannot be greater than Available Qty.",
-        "pickAllLinesBeforeConfirm": "Please move all line items to the Picked list before confirming."
+        "pickAllLinesBeforeConfirm": "Please move all line items to the Picked list before confirming.",
+        "onlyPickedStnCanBePacked": "Only STN with status 'Picked' can be packed.",
+        "packDateRequired": "Pack Date & Time is required.",
+        "failedToPackStn": "Failed to pack STN line items.",
+        "packQtyInvalid": "Pack Qty must be greater than 0.",
+        "packQtyExceedsRemaining": "Pack Qty cannot exceed remaining Picked Qty.",
+        "selectGhuFirst": "Please select a GHU before saving.",
+        "ghuDescriptionRequired": "GHU Description is required.",
+        "ghuQuantityInvalid": "GHU Quantity must be at least 1.",
+        "ghuWeightOrVolumeRequired": "Please enter Weight or Volume dimensions for the GHU.",
+        "addItemsToGhuFirst": "Please add at least one picked item to this GHU.",
+        "packAllPickedBeforeConfirm": "Please pack all picked quantities into GHUs before confirming.",
+        "packSerialCountMismatch": "Selected serial count must match Pack Qty ({count}) for {item}.",
+        "noReadyPickedItemsToPack": "No valid picked items selected to add to the GHU.",
+        "addAtLeastOneGhu": "Please create at least one GHU before confirming pack.",
+        "ghuSerialNoRequired": "GHU Serial No is required for a serialized GHU.",
+        "addLinesToPackFirst": "Please move at least one picked item to pack into the GHU."
     },
     "common": {
         "currentPageReportTemplate": "Showing {first} to {last} of {totalRecords} entries",
@@ -4962,6 +5015,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "transportRouteSaved": "Transport route saved successfully.",
         "cannotEditAlreadySubmitted": "You can't edit this form because it has already been submitted.",
         "dispatchAllowedForSubmittedStatus": "Dispatch is allowed for Submitted status.",
+        "dispatchAllowedForPickedStatus": "Dispatch is allowed for Picked status.",
         "countMismatch": "Count mismatch",
         "fillRequiredFields": "Please fill all required fields",
         "vendorIdNotFound": "Vendor ID not found. Please login again.",
@@ -5108,7 +5162,15 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "clickSerialToSelect": "Click a serial number or scan/press Enter to select:",
         "onlySubmittedCanBePickedBanner": "This STN has status '{status}'. Only STNs with status 'Submitted' can be picked.",
         "stnAlreadyPickedBanner": "All line items for this STN are already picked and ready for Pack.",
-        "stnPickedStatusBanner": "This STN has status 'Picked'. Picked items can be reviewed or packed."
+        "stnPickedStatusBanner": "This STN has status 'Picked'. Picked items can be reviewed or packed.",
+        "searchToViewPickedStn": "Select a Picked STN and click Search to pack items into GHUs",
+        "noPickedItemsToPack": "All picked quantities have been assigned to GHUs",
+        "noPackedGhusYet": "No GHUs packed yet",
+        "noItemsStagedInGhu": "Select picked item(s) from the left panel to assign into this GHU",
+        "stnPackedSuccess": "STN items packed into GHU(s) successfully.",
+        "onlyPickedCanBePackedBanner": "This STN has status '{status}'. Only STNs with status 'Picked' can be packed.",
+        "stnAlreadyPackedBanner": "All picked items for this STN are packed in GHU(s) and ready for Dispatch.",
+        "allStnLineItemsPacked": "All line items for this STN are already packed."
     },
     "meta": {
         "lang": "en",
