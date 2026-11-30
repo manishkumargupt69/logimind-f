@@ -1653,6 +1653,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "cargoIntact": "Cargo Intact",
         "filterByGhu": "Filter Incidents by GHU Unit",
         "labelSerials": "Tracked Serials",
+        "deps": "DEPS",
         "depsHistory": "DEPS History",
         "skipped": "Skipped",
         "fromBooking": "from booking",
