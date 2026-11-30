@@ -246,19 +246,18 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
     const singleRow = Array.isArray(selected) ? selected[0] : selected;
     if (Array.isArray(selected) && selected.length > 1) {
       this.enableTrack = false;
-      this.enableConfirmBr = false;
+      // this.enableConfirmBr = false;
       this.enableCnList = false;
       this.enableTripList = false;
       this.enableExecutionPlan = false;
       this.enablePodList = false;
-      return this.utilityService.showWarn(this.t('errorMessages.selectSingleRecord', 'Please Select Single record only.'));
     }
     this.enableTrack = isSingle;
     this.enableCnList = isSingle;
     this.enableTripList = isSingle;
     this.enableExecutionPlan = isSingle;
     this.enablePodList = isSingle;
-    this.enableConfirmBr = singleRow && singleRow.brStatus && singleRow.brStatus.codeValue === 'Submitted';
+    this.enableConfirmBr = selected?true:false;
   }
 
   buildPayload(extra = {}) {
