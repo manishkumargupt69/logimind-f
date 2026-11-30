@@ -70,7 +70,8 @@ export const CALL_ANALYTICS_ENDPOINTS = {
 export const FLEET_DASHBOARD_ENDPOINTS = {
     VEHICLE_MASTER_SUMMARY: `fleetDashboard/vehicle-master-summary`,
     VEHICLE_PERFORMANCE_SUMMARY: `fleetDashboard/vehicle-performance-summary`,
-    DRIVER_SUMMARY: `fleetDashboard/driver-summary`
+    DRIVER_SUMMARY: `fleetDashboard/driver-summary`,
+    JOBSHEET_SUMMARY: `fleetDashboard/jobsheet-summary`
 };
 
 
@@ -1328,7 +1329,8 @@ export const JOB_SHEET_MANAGMENT_ENDPOINTS = {
     DELETE: `jobSheet/delete-jobSheet`,
     CLOSE_JOB_SHEET: `jobSheet/close-jobSheet`,
     CANCEL_JOB_SHEET: `jobSheet/cancel-jobSheet`,
-    PREVENTIVE_WORK_ITEMS: 'jobSheet/preventive-work-items' //METHOD:POST PAYLOAD : {"vehicleId": "1cbbd97b-9b92-44bb-8de7-7cc536a68e35","currentKm": 3500,"currentDate": "2026-08-31"} currentDate = VehicleInDate  
+    PREVENTIVE_WORK_ITEMS: 'jobSheet/preventive-work-items', //METHOD:POST PAYLOAD : {"vehicleId": "1cbbd97b-9b92-44bb-8de7-7cc536a68e35","currentKm": 3500,"currentDate": "2026-08-31"} currentDate = VehicleInDate  
+    MECHANIC_DASHBOARD_SUMMARY: 'jobsheet/mechanic-dashboard-summary'
 }
 export const JOB_SHEET_DETAIL_ENDPOINTS = {
     GET_ALL: `jobSheet/search-work-items`

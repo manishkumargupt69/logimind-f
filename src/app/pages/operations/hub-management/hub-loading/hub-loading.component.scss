@@ -151,6 +151,26 @@
 	}
 }
 
+.bay-field-row {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	width: 100%;
+	min-width: 0;
+}
+
+.bay-search-btn.p-button {
+	height: 32px;
+	width: 32px;
+	min-width: 32px;
+	padding: 0;
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 6px;
+}
+
 // --- Action / Scan Bar ---
 .eligible-action-bar {
 	display: flex;

@@ -1,0 +1,14 @@
+<ng-container *ngIf="control">
+  <app-file-upload
+    [existingFiles]="existingFiles"
+    [config]="uploadConfig"
+    [documentTypeOptionsConfig]="documentTypeOptionsConfig"
+    [docType]="docType"
+    [isDocumentNumberRequired]="isDocumentNumberRequired"
+    [showDateFields]="showDateFields"
+    [showIssueExpiryDate]="showIssueExpiryDate"
+    [isReadOnly]="isReadonly"
+    [disabled]="isDisabled || isReadonly"
+    (filesChange)="onFilesChange($event)">
+  </app-file-upload>
+</ng-container>
