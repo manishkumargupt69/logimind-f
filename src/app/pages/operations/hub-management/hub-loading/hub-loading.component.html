@@ -1,196 +1,197 @@
-  <!-- Confirmation Dialog for Scanner Disconnect etc. -->
-  <p-confirmDialog [style]="{ width: '450px' }" appendTo="body"></p-confirmDialog>
+<!-- Confirmation Dialog for Scanner Disconnect etc. -->
+<p-confirmDialog [style]="{ width: '450px' }" appendTo="body"></p-confirmDialog>
 
-  <!-- Mark Damage / Pilferage Dialog (DEPS) — matching trip execution -->
-  <p-dialog [visible]="showDepsDialog()" [modal]="true" [closable]="!isMarkingDamage" [draggable]="true" [resizable]="true" position="top"
-    [style]="{ width: '90vw', maxWidth: '1200px' }" [header]="'DEPS - Incident ' + selectedGhuForDamage()"
-    (visibleChange)="showDepsDialog.set($event)" (onHide)="closeDamageDialog()">
+<!-- Mark Damage / Pilferage Dialog (DEPS) — matching trip execution -->
+<p-dialog [visible]="showDepsDialog()" [modal]="true" [closable]="!isMarkingDamage" [draggable]="true" [resizable]="true" position="top"
+  [style]="{ width: '90vw', maxWidth: '1200px' }" [header]="'DEPS - Incident ' + selectedGhuForDamage()"
+  (visibleChange)="showDepsDialog.set($event)" (onHide)="closeDamageDialog()">
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 p-2">
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 p-2">
+    <div class="form-field">
+      <label class="form-label">{{ t('label.docNumber', 'Doc Number') }}</label>
+      <input pInputText [value]="selectedCnForDamage()" [disabled]="true" class="w-full" />
+    </div>
+
+    <div class="form-field">
+      <label class="form-label">{{ t('label.ghuNumber', 'GHU Number') }} <span class="text-red-500">*</span></label>
+      <input pInputText [ngModel]="selectedGhuForDamage()" (ngModelChange)="selectedGhuForDamage.set($event)"
+        [disabled]="isGhuFieldDisabled()"
+        [placeholder]="t('placeholder.enterGhuNumber', 'Enter GHU Number')"
+        [ngClass]="{ 'ng-invalid ng-dirty': isGhuNumberBlank(selectedGhuForDamage()) }"
+        class="w-full" />
+      <small class="text-red-500 block text-xs mt-0.5" *ngIf="isGhuNumberBlank(selectedGhuForDamage())">
+        {{ t('errorMessages.ghuNumberRequired', 'GHU Number is required to save DEPS case.') }}
+      </small>
+    </div>
+
+    <div class="form-field">
+      <label class="form-label">{{ t('label.depsType', 'Type') }} <span class="text-red-500">*</span></label>
+      <p-dropdown [ngModel]="depsType()" (ngModelChange)="onDepsTypeChange($event)"
+        [options]="[{label: 'Damage', value: 'Damage'}, {label: 'Pilferage', value: 'Pilferage'}]"
+        optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectDepsType', 'Select Type')"
+        appendTo="body" styleClass="w-full">
+      </p-dropdown>
+    </div>
+
+    <div class="form-field" (click)="updateMaxDate()">
+      <label class="form-label">{{ t('label.incidentDate', 'Incident Date') }} <span class="text-red-500">*</span></label>
+      <p-datepicker [(ngModel)]="damageDialogData.incidentDateTime" [showTime]="true"
+        [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate" [showOnFocus]="false" [hourFormat]="'12'"
+        [placeholder]="t('placeholder.selectDate', 'Select Date & Time')" appendTo="body" class="w-full" styleClass="w-full"
+        (onShow)="updateMaxDate()">
+      </p-datepicker>
+    </div>
+
+    <div class="form-field">
+      <label class="form-label">{{ t('label.incidentType', 'Incident Type') }} <span class="text-red-500">*</span></label>
+      <app-lazy-dropdown [(ngModel)]="damageDialogData.damageType"
+        [endpoint]="quickCodeUrl" [payload]="depsTypePayload()"
+        optionLabel="codeValue" optionValue="codeValue"
+        [placeholder]="t('placeholder.selectType', 'Select Type')">
+      </app-lazy-dropdown>
+    </div>
+
+    <div class="form-field">
+      <label class="form-label">{{ t('label.severity', 'Severity') }} <span class="text-red-500">*</span></label>
+      <app-lazy-dropdown [(ngModel)]="damageDialogData.damageSeverity"
+        [endpoint]="quickCodeUrl" [payload]="depsSeverityPayload"
+        optionLabel="codeValue" optionValue="codeValue"
+        [placeholder]="t('placeholder.selectSeverity', 'Select Severity')">
+      </app-lazy-dropdown>
+    </div>
+
+    <div class="form-field md:col-span-2 lg:col-span-2">
+      <label class="form-label">{{ t('label.remarks', 'Remarks') }} <span class="text-red-500">*</span></label>
+      <textarea pTextarea [(ngModel)]="damageDialogData.damageRemark" rows="3"
+        [placeholder]="t('placeholder.enterRemarks', 'Enter remarks...')" class="w-full">
+      </textarea>
+    </div>
+
+    <div class="form-field md:col-span-2 lg:col-span-4">
+      <label class="form-label">{{ t('label.uploadImages', 'Upload Images') }} <span class="text-red-500">*</span></label>
+      <app-simple-document-upload [config]="imageUploadConfig" [existingFiles]="depsImages()" (filesChange)="onDepsImagesChange($event)">
+      </app-simple-document-upload>
+    </div>
+  </div>
+
+  <div class="mt-4 border-t pt-4 p-2">
+    <h3 class="text-lg font-bold text-gray-800 mb-2">{{ t('label.history', 'History') }}</h3>
+    <div *ngIf="loadingGhuHistory()" class="flex justify-center p-4">
+      <i class="pi pi-spin pi-spinner text-2xl"></i>
+    </div>
+    <div *ngIf="!loadingGhuHistory()">
+      <p-table [value]="ghuHistoryList()" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped" [scrollable]="true" scrollHeight="300px">
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="w-12 text-center">Seq</th>
+            <th>{{ t('label.caseNumber', 'Case Number') }}</th>
+            <th>{{ t('label.incidentNumber', 'Incident Number') }}</th>
+            <th>{{ t('label.locationEvent', 'Location / Event') }}</th>
+            <th>{{ t('label.incidentDate', 'Incident Date') }}</th>
+            <th>{{ t('label.reportedDate', 'Reported Date') }}</th>
+            <th>{{ t('label.type', 'Type') }}</th>
+            <th>{{ t('label.damageType', 'Damage Type') }}</th>
+            <th>{{ t('label.severity', 'Severity') }}</th>
+            <th>{{ t('label.remarks', 'Remarks') }}</th>
+            <th>{{ t('label.images', 'Images') }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-row let-i="rowIndex">
+          <tr>
+            <td class="text-center">{{ i + 1 }}</td>
+            <td class="font-semibold text-gray-700">{{ row.depsCaseNumber }}</td>
+            <td class="text-gray-600">{{ row.depsIncidentNumber }}</td>
+            <td>
+              <span class="font-medium">{{ row.incidentEvent }}</span>
+              <span class="text-xs text-gray-500 block">&#64; {{ row.incidentLocation }}</span>
+            </td>
+            <td>{{ row.incidentDateTime | date:'dd-MMM-yyyy hh:mm a' }}</td>
+            <td>{{ row.incidentReportingDateTime | date:'dd-MMM-yyyy hh:mm a' }}</td>
+            <td>{{ row.depsType }}</td>
+            <td>{{ row.damageType }}</td>
+            <td>{{ row.damageSeverity }}</td>
+            <td>{{ row.damageRemark || '-' }}</td>
+            <td>
+              <div class="flex gap-1 flex-wrap">
+                <ng-container *ngFor="let imgUrl of row.images">
+                  <div class="block border rounded p-1 hover:bg-gray-100 cursor-pointer" (click)="activeHistoryImage.set(imgUrl)">
+                    <img [src]="imgUrl" alt="DEPS Incident" class="w-8 h-8 object-cover" />
+                  </div>
+                </ng-container>
+                <span *ngIf="!row.images?.length">-</span>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="11" class="text-center p-4 text-gray-500">
+              {{ t('empty.history', 'No history records found.') }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" styleClass="p-button-text"
+        [disabled]="isMarkingDamage" (onClick)="closeDamageDialog()">
+      </p-button>
+      <p-button [label]="t('buttons.confirm', 'Confirm')" icon="pi pi-check" styleClass="p-button-danger"
+        [loading]="isMarkingDamage"
+        [disabled]="isGhuNumberBlank(selectedGhuForDamage()) || !damageDialogData.incidentDateTime || !damageDialogData.damageRemark || !damageDialogData.damageType || !damageDialogData.damageSeverity || isMarkingDamage"
+        (onClick)="confirmDepsSubmit()">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- DEPS History Image Preview Dialog -->
+<p-dialog [visible]="!!activeHistoryImage()" (visibleChange)="activeHistoryImage.set(null)" [modal]="true"
+  [header]="t('dialogs.imagePreview', 'Image Preview')" [style]="{ width: '50vw', maxWidth: '600px' }">
+  <div class="flex justify-center p-2">
+    <img *ngIf="activeHistoryImage()" [src]="activeHistoryImage()!" class="max-w-full max-h-[60vh] object-contain rounded border" alt="DEPS Preview" />
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-between items-center w-full">
+      <a *ngIf="activeHistoryImage()" [href]="activeHistoryImage()!" target="_blank" download class="p-button p-component p-button-primary no-underline flex items-center gap-2">
+        <i class="pi pi-download"></i> <span>Download</span>
+      </a>
+      <p-button [label]="t('buttons.close', 'Close')" icon="pi pi-times" styleClass="p-button-secondary" (onClick)="activeHistoryImage.set(null)"></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<div class="p-card">
+  <form [formGroup]="hubLoadingForm">
+    <div class="form-grid">
       <div class="form-field">
-        <label class="form-label">{{ t('label.docNumber', 'Doc Number') }}</label>
-        <input pInputText [value]="selectedCnForDamage()" [disabled]="true" class="w-full" />
-      </div>
-
-      <div class="form-field">
-        <label class="form-label">{{ t('label.ghuNumber', 'GHU Number') }} <span class="text-red-500">*</span></label>
-        <input pInputText [ngModel]="selectedGhuForDamage()" (ngModelChange)="selectedGhuForDamage.set($event)"
-          [disabled]="isGhuFieldDisabled()"
-          [placeholder]="t('placeholder.enterGhuNumber', 'Enter GHU Number')"
-          [ngClass]="{ 'ng-invalid ng-dirty': isGhuNumberBlank(selectedGhuForDamage()) }"
-          class="w-full" />
-        <small class="text-red-500 block text-xs mt-0.5" *ngIf="isGhuNumberBlank(selectedGhuForDamage())">
-          {{ t('errorMessages.ghuNumberRequired', 'GHU Number is required to save DEPS case.') }}
+        <label for="branchId">{{ t('label.locationBranch', 'Location (Branch)') }} <span class="text-red-500">*</span></label>
+        <app-lazy-dropdown
+          id="branchId"
+          formControlName="branchId"
+          [endpoint]="LOCATION_ENDPOINTS.GET_ALL"
+          [payload]="branchPayload"
+          optionLabel="nameCode"
+          optionValue="id"
+          labelField="nameCode"
+          [responseTransform]="branchResponseTransform"
+          [selectedOptionData]="selectedLocationBranchData"
+          [placeholder]="t('placeholder.selectLocation', 'Select Location')"
+          [showClear]="true"
+          (optionSelect)="onLocationBranchSelect($event)"
+          class="w-full">
+        </app-lazy-dropdown>
+        <small class="text-red-500 text-xs mt-0.5 block" *ngIf="hubLoadingForm.get('branchId')?.touched && hubLoadingForm.get('branchId')?.invalid">
+          {{ t('errorMessages.locationBranchRequired', 'Location (Branch) is required.') }}
         </small>
       </div>
 
       <div class="form-field">
-        <label class="form-label">{{ t('label.depsType', 'Type') }} <span class="text-red-500">*</span></label>
-        <p-dropdown [ngModel]="depsType()" (ngModelChange)="onDepsTypeChange($event)"
-          [options]="[{label: 'Damage', value: 'Damage'}, {label: 'Pilferage', value: 'Pilferage'}]"
-          optionLabel="label" optionValue="value" [placeholder]="t('placeholder.selectDepsType', 'Select Type')"
-          appendTo="body" styleClass="w-full">
-        </p-dropdown>
-      </div>
-
-      <div class="form-field" (click)="updateMaxDate()">
-        <label class="form-label">{{ t('label.incidentDate', 'Incident Date') }} <span class="text-red-500">*</span></label>
-        <p-datepicker [(ngModel)]="damageDialogData.incidentDateTime" [showTime]="true"
-          [showIcon]="true" dateFormat="dd-M-yy" [maxDate]="maxDate" [showOnFocus]="false" [hourFormat]="'12'"
-          [placeholder]="t('placeholder.selectDate', 'Select Date & Time')" appendTo="body" class="w-full" styleClass="w-full"
-          (onShow)="updateMaxDate()">
-        </p-datepicker>
-      </div>
-
-      <div class="form-field">
-        <label class="form-label">{{ t('label.incidentType', 'Incident Type') }} <span class="text-red-500">*</span></label>
-        <app-lazy-dropdown [(ngModel)]="damageDialogData.damageType"
-          [endpoint]="quickCodeUrl" [payload]="depsTypePayload()"
-          optionLabel="codeValue" optionValue="codeValue"
-          [placeholder]="t('placeholder.selectType', 'Select Type')">
-        </app-lazy-dropdown>
-      </div>
-
-      <div class="form-field">
-        <label class="form-label">{{ t('label.severity', 'Severity') }} <span class="text-red-500">*</span></label>
-        <app-lazy-dropdown [(ngModel)]="damageDialogData.damageSeverity"
-          [endpoint]="quickCodeUrl" [payload]="depsSeverityPayload"
-          optionLabel="codeValue" optionValue="codeValue"
-          [placeholder]="t('placeholder.selectSeverity', 'Select Severity')">
-        </app-lazy-dropdown>
-      </div>
-
-      <div class="form-field md:col-span-2 lg:col-span-2">
-        <label class="form-label">{{ t('label.remarks', 'Remarks') }} <span class="text-red-500">*</span></label>
-        <textarea pTextarea [(ngModel)]="damageDialogData.damageRemark" rows="3"
-          [placeholder]="t('placeholder.enterRemarks', 'Enter remarks...')" class="w-full">
-        </textarea>
-      </div>
-
-      <div class="form-field md:col-span-2 lg:col-span-4">
-        <label class="form-label">{{ t('label.uploadImages', 'Upload Images') }} <span class="text-red-500">*</span></label>
-        <app-simple-document-upload [config]="imageUploadConfig" [existingFiles]="depsImages()" (filesChange)="onDepsImagesChange($event)">
-        </app-simple-document-upload>
-      </div>
-    </div>
-
-    <div class="mt-4 border-t pt-4 p-2">
-      <h3 class="text-lg font-bold text-gray-800 mb-2">{{ t('label.history', 'History') }}</h3>
-      <div *ngIf="loadingGhuHistory()" class="flex justify-center p-4">
-        <i class="pi pi-spin pi-spinner text-2xl"></i>
-      </div>
-      <div *ngIf="!loadingGhuHistory()">
-        <p-table [value]="ghuHistoryList()" styleClass="p-datatable-sm p-datatable-gridlines p-datatable-striped" [scrollable]="true" scrollHeight="300px">
-          <ng-template pTemplate="header">
-            <tr>
-              <th class="w-12 text-center">Seq</th>
-              <th>{{ t('label.caseNumber', 'Case Number') }}</th>
-              <th>{{ t('label.incidentNumber', 'Incident Number') }}</th>
-              <th>{{ t('label.locationEvent', 'Location / Event') }}</th>
-              <th>{{ t('label.incidentDate', 'Incident Date') }}</th>
-              <th>{{ t('label.reportedDate', 'Reported Date') }}</th>
-              <th>{{ t('label.type', 'Type') }}</th>
-              <th>{{ t('label.damageType', 'Damage Type') }}</th>
-              <th>{{ t('label.severity', 'Severity') }}</th>
-              <th>{{ t('label.remarks', 'Remarks') }}</th>
-              <th>{{ t('label.images', 'Images') }}</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-row let-i="rowIndex">
-            <tr>
-              <td class="text-center">{{ i + 1 }}</td>
-              <td class="font-semibold text-gray-700">{{ row.depsCaseNumber }}</td>
-              <td class="text-gray-600">{{ row.depsIncidentNumber }}</td>
-              <td>
-                <span class="font-medium">{{ row.incidentEvent }}</span>
-                <span class="text-xs text-gray-500 block">&#64; {{ row.incidentLocation }}</span>
-              </td>
-              <td>{{ row.incidentDateTime | date:'dd-MMM-yyyy hh:mm a' }}</td>
-              <td>{{ row.incidentReportingDateTime | date:'dd-MMM-yyyy hh:mm a' }}</td>
-              <td>{{ row.depsType }}</td>
-              <td>{{ row.damageType }}</td>
-              <td>{{ row.damageSeverity }}</td>
-              <td>{{ row.damageRemark || '-' }}</td>
-              <td>
-                <div class="flex gap-1 flex-wrap">
-                  <ng-container *ngFor="let imgUrl of row.images">
-                    <div class="block border rounded p-1 hover:bg-gray-100 cursor-pointer" (click)="activeHistoryImage.set(imgUrl)">
-                      <img [src]="imgUrl" alt="DEPS Incident" class="w-8 h-8 object-cover" />
-                    </div>
-                  </ng-container>
-                  <span *ngIf="!row.images?.length">-</span>
-                </div>
-              </td>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="emptymessage">
-            <tr>
-              <td colspan="11" class="text-center p-4 text-gray-500">
-                {{ t('empty.history', 'No history records found.') }}
-              </td>
-            </tr>
-          </ng-template>
-        </p-table>
-      </div>
-    </div>
-
-    <ng-template pTemplate="footer">
-      <div class="flex justify-end gap-2">
-        <p-button [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times" styleClass="p-button-text"
-          [disabled]="isMarkingDamage" (onClick)="closeDamageDialog()">
-        </p-button>
-        <p-button [label]="t('buttons.confirm', 'Confirm')" icon="pi pi-check" styleClass="p-button-danger"
-          [loading]="isMarkingDamage"
-          [disabled]="isGhuNumberBlank(selectedGhuForDamage()) || !damageDialogData.incidentDateTime || !damageDialogData.damageRemark || !damageDialogData.damageType || !damageDialogData.damageSeverity || isMarkingDamage"
-          (onClick)="confirmDepsSubmit()">
-        </p-button>
-      </div>
-    </ng-template>
-  </p-dialog>
-
-  <!-- DEPS History Image Preview Dialog -->
-  <p-dialog [visible]="!!activeHistoryImage()" (visibleChange)="activeHistoryImage.set(null)" [modal]="true"
-    [header]="t('dialogs.imagePreview', 'Image Preview')" [style]="{ width: '50vw', maxWidth: '600px' }">
-    <div class="flex justify-center p-2">
-      <img *ngIf="activeHistoryImage()" [src]="activeHistoryImage()!" class="max-w-full max-h-[60vh] object-contain rounded border" alt="DEPS Preview" />
-    </div>
-    <ng-template pTemplate="footer">
-      <div class="flex justify-between items-center w-full">
-        <a *ngIf="activeHistoryImage()" [href]="activeHistoryImage()!" target="_blank" download class="p-button p-component p-button-primary no-underline flex items-center gap-2">
-          <i class="pi pi-download"></i> <span>Download</span>
-        </a>
-        <p-button [label]="t('buttons.close', 'Close')" icon="pi pi-times" styleClass="p-button-secondary" (onClick)="activeHistoryImage.set(null)"></p-button>
-      </div>
-    </ng-template>
-  </p-dialog>
-
-  <div class="p-card">
-    <form [formGroup]="hubLoadingForm">
-      <div class="form-grid">
-        <div class="form-field">
-          <label for="branchId">{{ t('label.locationBranch', 'Location (Branch)') }} <span class="text-red-500">*</span></label>
-          <app-lazy-dropdown
-            id="branchId"
-            formControlName="branchId"
-            [endpoint]="LOCATION_ENDPOINTS.GET_ALL"
-            [payload]="branchPayload"
-            optionLabel="nameCode"
-            optionValue="id"
-            labelField="nameCode"
-            [responseTransform]="branchResponseTransform"
-            [selectedOptionData]="selectedLocationBranchData"
-            [placeholder]="t('placeholder.selectLocation', 'Select Location')"
-            [showClear]="true"
-            (optionSelect)="onLocationBranchSelect($event)"
-            class="w-full">
-          </app-lazy-dropdown>
-          <small class="text-red-500 text-xs mt-0.5 block" *ngIf="hubLoadingForm.get('branchId')?.touched && hubLoadingForm.get('branchId')?.invalid">
-            {{ t('errorMessages.locationBranchRequired', 'Location (Branch) is required.') }}
-          </small>
-        </div>
-
-        <div class="form-field">
-          <label for="bayId">{{ t('label.bay', 'Bay') }} <span class="text-red-500">*</span></label>
+        <label for="bayId">{{ t('label.bay', 'Bay') }} <span class="text-red-500">*</span></label>
+        <div class="bay-field-row">
           <app-lazy-dropdown
             id="bayId"
             formControlName="bayId"
@@ -205,48 +206,61 @@
             [disabled]="!hubLoadingForm.get('branchId')?.value"
             [showClear]="true"
             (optionSelect)="onBaySelect($event)"
-            class="w-full">
+            class="flex-1 min-w-0">
           </app-lazy-dropdown>
-          <small class="text-red-500 text-xs mt-0.5 block" *ngIf="hubLoadingForm.get('bayId')?.touched && hubLoadingForm.get('bayId')?.invalid">
-            {{ t('errorMessages.bayRequired', 'Bay is required.') }}
-          </small>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-search"
+            class="p-button-primary bay-search-btn"
+            [pTooltip]="t('buttons.search', 'Search')"
+            tooltipPosition="top"
+            [attr.aria-label]="t('buttons.search', 'Search')"
+            [loading]="isSearching"
+            [disabled]="isSearching || !hubLoadingForm.get('branchId')?.value"
+            (click)="searchInventory()">
+          </button>
         </div>
-
-        <div class="form-field">
-          <label for="destinationBranchId">{{ t('label.destinationBranch', 'Destination (Branch)') }} <span class="text-red-500">*</span></label>
-          <app-lazy-dropdown
-            id="destinationBranchId"
-            formControlName="destinationBranchId"
-            [endpoint]="LOCATION_ENDPOINTS.GET_ALL"
-            [payload]="branchPayload"
-            optionLabel="nameCode"
-            optionValue="id"
-            labelField="nameCode"
-            [responseTransform]="branchResponseTransform"
-            [selectedOptionData]="selectedDestBranchData"
-            [placeholder]="t('placeholder.selectDestination', 'Select Destination')"
-            [showClear]="true"
-            (optionSelect)="onDestBranchSelect($event)"
-            class="w-full">
-          </app-lazy-dropdown>
-          <small class="text-red-500 text-xs mt-0.5 block" *ngIf="hubLoadingForm.get('destinationBranchId')?.touched && hubLoadingForm.get('destinationBranchId')?.invalid">
-            {{ t('errorMessages.destinationBranchRequired', 'Destination (Branch) is required.') }}
-          </small>
-        </div>
-
-        <div class="form-field">
-          <label for="dateTime">{{ t('label.dateTime', 'Date & Time') }}</label>
-          <p-datepicker id="dateTime" appendTo="body" formControlName="dateTime" dateFormat="dd-M-yy"
-            [showTime]="true" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false" [placeholder]="t('placeholder.selectDateTime', 'Select date & time')">
-          </p-datepicker>
-        </div>
+        <small class="text-red-500 text-xs mt-0.5 block" *ngIf="hubLoadingForm.get('bayId')?.touched && hubLoadingForm.get('bayId')?.invalid">
+          {{ t('errorMessages.bayRequired', 'Bay is required.') }}
+        </small>
       </div>
 
-      <!-- Bottom Card: Search/Clear, Scanner toolbar & view toggle always shown, tables shown on search -->
-      <div class="hub-tables-card">
+      <div class="form-field">
+        <label for="destinationBranchId">{{ t('label.destinationBranch', 'Destination (Branch)') }} <span class="text-red-500">*</span></label>
+        <app-lazy-dropdown
+          id="destinationBranchId"
+          formControlName="destinationBranchId"
+          [endpoint]="LOCATION_ENDPOINTS.GET_ALL"
+          [payload]="branchPayload"
+          optionLabel="nameCode"
+          optionValue="id"
+          labelField="nameCode"
+          [responseTransform]="branchResponseTransform"
+          [selectedOptionData]="selectedDestBranchData"
+          [placeholder]="t('placeholder.selectDestination', 'Select Destination')"
+          [showClear]="true"
+          (optionSelect)="onDestBranchSelect($event)"
+          class="w-full">
+        </app-lazy-dropdown>
+        <small class="text-red-500 text-xs mt-0.5 block" *ngIf="hubLoadingForm.get('destinationBranchId')?.touched && hubLoadingForm.get('destinationBranchId')?.invalid">
+          {{ t('errorMessages.destinationBranchRequired', 'Destination (Branch) is required.') }}
+        </small>
+      </div>
 
-        <!-- Tables section shown once user clicks search -->
-        <div *ngIf="hasSearched">
+      <div class="form-field">
+        <label for="dateTime">{{ t('label.dateTime', 'Date & Time') }}</label>
+        <p-datepicker id="dateTime" appendTo="body" formControlName="dateTime" dateFormat="dd-M-yy"
+          [showTime]="true" [hourFormat]="'12'" [showIcon]="true" [showOnFocus]="false" [placeholder]="t('placeholder.selectDateTime', 'Select date & time')">
+        </p-datepicker>
+      </div>
+    </div>
+
+    <!-- Bottom Card: Search/Clear, Scanner toolbar & view toggle always shown, tables shown on search -->
+    <div class="hub-tables-card">
+
+      <!-- Tables section shown once user clicks search -->
+      <div *ngIf="hasSearched">
 
         <!-- SIDE VIEW -->
         <div class="consignment-flex-row" *ngIf="layoutMode === 'side'">
@@ -255,11 +269,11 @@
           <div class="consignment-list eligible" style="height: 270px; display: flex; flex-direction: column;">
             <div class="consignment-header shrink-0">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="consignment-title"><i class="pi pi-inbox text-blue-500 mr-1"></i>Eligible Consignments</span>
+                <span class="consignment-title"><i class="pi pi-inbox text-blue-500 mr-1"></i>Eligible</span>
                 <p-button
                   [icon]="isScanningActive() ? 'pi pi-stop-circle' : 'pi pi-barcode'"
                   [severity]="isScanningActive() ? 'danger' : 'success'"
-                  [label]="isScanningActive() ? t('buttons.stopScanning', 'Stop Scanning') : t('buttons.startScanning', 'Start Scanning')"
+                  [label]="isScanningActive() ? t('buttons.stopScanning', 'Stop Scanning') : t('buttons.scan', 'Scan')"
                   size="small"
                   styleClass="shrink-0 h-6 text-xs px-2"
                   (onClick)="toggleScanner()">
@@ -301,7 +315,7 @@
           <!-- Scanned Consignments (DEPS marking button in each row) -->
           <div class="consignment-list scanned" style="height: 270px; display: flex; flex-direction: column;">
             <div class="consignment-header shrink-0">
-              <span class="consignment-title"><i class="pi pi-check-circle text-emerald-500 mr-1"></i>Scanned Consignments</span>
+              <span class="consignment-title"><i class="pi pi-check-circle text-emerald-500 mr-1"></i>Scanned</span>
               <div class="flex items-center gap-2">
                 <span class="consignment-metrics">
                   <span class="metric">Count: {{ scannedCount }}</span>
@@ -351,7 +365,7 @@
             <div class="hub-list-section-header shrink-0">
               <div class="flex items-center gap-1.5 min-w-0">
                 <i class="pi pi-inbox text-blue-500"></i>
-                <span class="font-semibold text-sm">Eligible Consignments</span>
+                <span class="font-semibold text-sm">Eligible</span>
                 <p-button
                   [icon]="isScanningActive() ? 'pi pi-stop-circle' : 'pi pi-barcode'"
                   [severity]="isScanningActive() ? 'danger' : 'success'"
@@ -399,7 +413,7 @@
             <div class="hub-list-section-header shrink-0">
               <div class="flex items-center gap-2">
                 <i class="pi pi-check-circle text-emerald-500"></i>
-                <span class="font-semibold text-sm">Scanned Consignments</span>
+                <span class="font-semibold text-sm">Scanned</span>
               </div>
               <div class="flex items-center gap-2">
                 <span class="consignment-metrics">
@@ -443,72 +457,72 @@
 
         </div>
 
-        </div>
-
-        <!-- Placeholder before branch is selected -->
-        <div *ngIf="!hasSearched" class="hub-tables-placeholder">
-          <i class="pi pi-search"></i>
-          <span>{{ t('info.selectLocationToViewConsignments', 'Select Location (Branch) to view consignments') }}</span>
-        </div>
-
-        <!-- Shared Cell Templates for Sortable Filter Tables -->
-        <ng-template #eligibleSelectTpl let-row>
-          <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
-            <p-checkbox [binary]="true" [(ngModel)]="row.selected" [ngModelOptions]="{standalone: true}" (onChange)="onRowSelect($event, row)">
-            </p-checkbox>
-          </div>
-        </ng-template>
-
-        <ng-template #scannedSelectTpl let-row>
-          <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
-            <p-checkbox [binary]="true" [(ngModel)]="row.selected" [ngModelOptions]="{standalone: true}" (onChange)="onScannedRowSelect($event, row)">
-            </p-checkbox>
-          </div>
-        </ng-template>
-
-        <ng-template #scannedActionTpl let-row>
-          <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
-            <button type="button" class="p-button p-component p-button-icon-only p-button-danger p-button-sm h-5 w-5 p-0"
-              [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" tooltipPosition="top"
-              (click)="openDepsDialog(row, $event)">
-              <i class="p-button-icon pi pi-exclamation-triangle" style="font-size: 0.7rem;"></i>
-            </button>
-          </div>
-        </ng-template>
-
-        <ng-template #damageTpl let-row>
-          <span [class]="(row.damage || row.damaged) ? 'text-red-600 font-semibold text-xs' : 'text-gray-600 text-xs'">
-            {{ (row.damage || row.damaged) ? 'Yes' : 'No' }}
-          </span>
-        </ng-template>
       </div>
 
-      <div class="p-mt-3" *ngIf="hasSearched" style="display: flex; justify-content: flex-end; width: 100%;">
-        <button pButton type="button" [label]="t('buttons.loadTrip', 'Load Trip')" icon="pi pi-save" class="p-button-primary"
-          (click)="onLoadTrip()" [disabled]="isFetchingTripJobs || selectedScannedConsignments.length === 0 || hubLoadingForm.get('branchId')?.invalid || hubLoadingForm.get('bayId')?.invalid || hubLoadingForm.get('destinationBranchId')?.invalid">
-        </button>
+      <!-- Placeholder before search is clicked -->
+      <div *ngIf="!hasSearched" class="hub-tables-placeholder">
+        <i class="pi pi-search"></i>
+        <span>{{ t('info.searchToViewConsignments', 'Select criteria and click Search to view consignments') }}</span>
       </div>
-    </form>
-  </div>
 
-  <!-- Trip Planning Modal Dialog -->
-  <p-dialog
-    *ngIf="showTripPlanningPopup"
-    [(visible)]="showTripPlanningPopup"
-    [modal]="true"
-    appendTo="body"
-    [header]="t('dialogs.tripPlanning', 'Trip Planning')"
-    [style]="{ width: '95vw', maxWidth: '1680px', maxHeight: '94vh' }"
-    styleClass="trip-planning-modal-dialog"
-    [draggable]="false"
-    [resizable]="true"
-    [maximizable]="true"
-    (onHide)="closeTripPlanningDialog()">
-    <app-transport-job-planning
-      [isDialog]="true"
-      [initialJobs]="tripPlanningJobs"
-      [initialFilters]="tripPlanningFilters"
-      (saveSuccess)="onTripPlanningSaved($event)"
-      (cancel)="closeTripPlanningDialog()">
-    </app-transport-job-planning>
-  </p-dialog>
+      <!-- Shared Cell Templates for Sortable Filter Tables -->
+      <ng-template #eligibleSelectTpl let-row>
+        <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
+          <p-checkbox [binary]="true" [(ngModel)]="row.selected" [ngModelOptions]="{standalone: true}" (onChange)="onRowSelect($event, row)">
+          </p-checkbox>
+        </div>
+      </ng-template>
+
+      <ng-template #scannedSelectTpl let-row>
+        <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
+          <p-checkbox [binary]="true" [(ngModel)]="row.selected" [ngModelOptions]="{standalone: true}" (onChange)="onScannedRowSelect($event, row)">
+          </p-checkbox>
+        </div>
+      </ng-template>
+
+      <ng-template #scannedActionTpl let-row>
+        <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
+          <button type="button" class="p-button p-component p-button-icon-only p-button-danger p-button-sm h-5 w-5 p-0"
+            [pTooltip]="t('buttons.damagePilferage', 'Damage / Pilferage')" tooltipPosition="top"
+            (click)="openDepsDialog(row, $event)">
+            <i class="p-button-icon pi pi-exclamation-triangle" style="font-size: 0.7rem;"></i>
+          </button>
+        </div>
+      </ng-template>
+
+      <ng-template #damageTpl let-row>
+        <span [class]="(row.damage || row.damaged) ? 'text-red-600 font-semibold text-xs' : 'text-gray-600 text-xs'">
+          {{ (row.damage || row.damaged) ? 'Yes' : 'No' }}
+        </span>
+      </ng-template>
+    </div>
+
+    <div class="p-mt-3" *ngIf="hasSearched" style="display: flex; justify-content: flex-end; width: 100%;">
+      <button pButton type="button" [label]="t('buttons.loadTrip', 'Load Trip')" icon="pi pi-save" class="p-button-primary"
+        (click)="onLoadTrip()" [disabled]="isFetchingTripJobs || selectedScannedConsignments.length === 0 || hubLoadingForm.get('branchId')?.invalid || hubLoadingForm.get('bayId')?.invalid || hubLoadingForm.get('destinationBranchId')?.invalid">
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Trip Planning Modal Dialog -->
+<p-dialog
+  *ngIf="showTripPlanningPopup"
+  [(visible)]="showTripPlanningPopup"
+  [modal]="true"
+  appendTo="body"
+  [header]="t('dialogs.tripPlanning', 'Trip Planning')"
+  [style]="{ width: '95vw', maxWidth: '1680px', maxHeight: '94vh' }"
+  styleClass="trip-planning-modal-dialog"
+  [draggable]="false"
+  [resizable]="true"
+  [maximizable]="true"
+  (onHide)="closeTripPlanningDialog()">
+  <app-transport-job-planning
+    [isDialog]="true"
+    [initialJobs]="tripPlanningJobs"
+    [initialFilters]="tripPlanningFilters"
+    (saveSuccess)="onTripPlanningSaved($event)"
+    (cancel)="closeTripPlanningDialog()">
+  </app-transport-job-planning>
+</p-dialog>
