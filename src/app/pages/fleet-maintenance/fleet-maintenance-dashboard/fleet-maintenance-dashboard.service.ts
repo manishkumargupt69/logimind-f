@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
 import {
+  FLEET_DASHBOARD_ENDPOINTS,
   JOB_SHEET_MANAGMENT_ENDPOINTS,
   ORM_FLEET_MAINTENANCE,
   VEHICLE_ENDPOINTS
@@ -222,6 +223,197 @@ export interface VehicleSearchPayload {
   sortOrder: 'asc' | 'desc';
 }
 
+// JobSheet Dashboard Summary (fleetDashboard/jobsheet-summary) interfaces
+export interface JobSheetSummaryPayload {
+  limit?: number;
+}
+
+export interface JobSheetSummaryStatusBreakdown {
+  status: string;
+  count: number;
+}
+
+export interface JobSheetSummaryTypeBreakdown {
+  type: string;
+  count: number;
+}
+
+export interface JobSheetSummaryMetrics {
+  totalJobSheets: number;
+  openJobSheets: number;
+  closedJobSheets: number;
+  statusBreakdown: JobSheetSummaryStatusBreakdown[];
+  typeBreakdown: JobSheetSummaryTypeBreakdown[];
+  delayedJobSheets: number;
+  delayRatePercent: number;
+  vehiclesDueForPmWithoutJobSheet: number;
+}
+
+export interface JobSheetDelayItem {
+  jobSheetId: string;
+  jobSheetNumber: string;
+  vehicleNumber: string;
+  locationName: string;
+  status: string;
+  vehicleInDate: string;
+  expectedCompletionDate: string;
+  actualCompletionDate: string | null;
+  delayType: string;
+  delayHours: number;
+  delayDays: number;
+}
+
+export interface JobSheetDelayAnalytics {
+  totalEvaluatedWithDeadline: number;
+  totalDelayed: number;
+  currentlyOverdue: number;
+  completedWithDelay: number;
+  onTimeCompleted: number;
+  delayRatePercent: number;
+  delayedList: JobSheetDelayItem[];
+}
+
+export interface PreventiveOverdueWorkItem {
+  workItemId: string;
+  workItemName: string;
+  workGroup: string;
+  dueByRunKm: boolean;
+  dueByDays: boolean;
+  everyRunKm: number | null;
+  periodDays: number | null;
+  kmSinceLastDone: number;
+  daysSinceLastDone: number;
+  overdueKm: number;
+  overdueDays: number;
+}
+
+export interface PreventiveOverdueVehicle {
+  vehicleId: string;
+  vehicleNumber: string;
+  make: string;
+  model: string;
+  vehicleStatus: string;
+  currentKm: number;
+  overdueWorkItemsCount: number;
+  maxOverdueDays: number;
+  maxOverdueKm: number;
+  overdueWorkItems: PreventiveOverdueWorkItem[];
+}
+
+export interface PreventiveOverdueWithoutJobSheet {
+  totalVehicles: number;
+  vehicles: PreventiveOverdueVehicle[];
+}
+
+export interface TopItemUsed {
+  itemId: string;
+  itemCode: string;
+  itemName: string;
+  uom: string;
+  itemGroup: string;
+  totalConsumedQty: number;
+  totalIssuedQty: number;
+  totalAmount: number;
+  jobSheetsCount: number;
+}
+
+export interface TopJobWorkItem {
+  workItemId: string;
+  workItemCode: string;
+  workItemName: string;
+  workGroup: string;
+  assignedCount: number;
+  completedCount: number;
+  pendingCount: number;
+  jobSheetsCount: number;
+}
+
+export interface JobSheetSummaryApiData {
+  period: string;
+  startDate: string;
+  endDate: string;
+  summary: JobSheetSummaryMetrics;
+  delayAnalytics: JobSheetDelayAnalytics;
+  preventiveOverdueWithoutJobSheet: PreventiveOverdueWithoutJobSheet;
+  topItemsUsed: TopItemUsed[];
+  topJobWork: TopJobWorkItem[];
+}
+
+export interface JobSheetSummaryApiResponse {
+  status?: string;
+  message?: string;
+  data: JobSheetSummaryApiData;
+}
+
+// Mechanic Dashboard Summary (jobsheet/mechanic-dashboard-summary) interfaces
+export interface MechanicDashboardSummaryPayload {
+  limit?: number;
+  page?: number;
+}
+
+export interface MechanicDashboardSummaryMetrics {
+  totalMechanics: number;
+  workingOnJobSheet: number;
+  onHold: number;
+  assignedPending: number;
+  available: number;
+  completelyIdle: number;
+}
+
+export interface MechanicWorkGroup {
+  id: string;
+  itemWorkGroupId?: string;
+  itemWorkGroupName: string;
+  description?: string;
+  itemGroupName?: string;
+  itemGroupCode?: string | null;
+}
+
+export interface MechanicActiveAssignment {
+  assignmentId: string;
+  jobSheetId: string;
+  jobSheetNumber: string;
+  vehicleNumber: string;
+  locationId?: string;
+  locationName?: string;
+  workItemName: string;
+  status: string;
+  holdDate?: string | null;
+}
+
+export interface MechanicDashboardItem {
+  id: string;
+  name: string;
+  email?: string | null;
+  phone?: string | null;
+  employeeCode?: string | null;
+  mechanicType?: string | null;
+  workGroup?: MechanicWorkGroup | null;
+  baseLocation?: string | null;
+  liveStatus: string;
+  activeAssignment?: MechanicActiveAssignment | null;
+  pendingTasksCount: number;
+}
+
+export interface MechanicDashboardPagination {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface MechanicDashboardData {
+  summary: MechanicDashboardSummaryMetrics;
+  mechanics: MechanicDashboardItem[];
+  pagination?: MechanicDashboardPagination;
+}
+
+export interface MechanicDashboardResponse {
+  status?: string;
+  message?: string;
+  data: MechanicDashboardData;
+}
+
 @Injectable({ providedIn: 'root' })
 export class FleetMaintenanceDashboardService {
   private readonly apiClient = inject(ApiClientService);
@@ -298,5 +490,27 @@ export class FleetMaintenanceDashboardService {
       ...payload
     };
     return this.apiClient.post<VehicleDashboardResponse>(VEHICLE_ENDPOINTS.GET_ALL, body);
+  }
+
+  /**
+   * Fetch JobSheet Dashboard Summary (delay analytics, PM overdue without job sheet, top items used, top job work)
+   * Matches: POST fleetDashboard/jobsheet-summary
+   */
+  getJobSheetDashboardSummary(payload: JobSheetSummaryPayload = { limit: 5 }): Observable<JobSheetSummaryApiResponse> {
+    return this.apiClient.post<JobSheetSummaryApiResponse>(
+      FLEET_DASHBOARD_ENDPOINTS.JOBSHEET_SUMMARY,
+      payload
+    );
+  }
+
+  /**
+   * Fetch Mechanic Dashboard Summary (summary counts, live status, active assignments, top mechanics)
+   * Matches: POST jobsheet/mechanic-dashboard-summary
+   */
+  getMechanicDashboardSummary(payload: MechanicDashboardSummaryPayload = { limit: 5 }): Observable<MechanicDashboardResponse> {
+    return this.apiClient.post<MechanicDashboardResponse>(
+      JOB_SHEET_MANAGMENT_ENDPOINTS.MECHANIC_DASHBOARD_SUMMARY,
+      payload
+    );
   }
 }

@@ -1,57 +1,301 @@
 <div class="jivonex-dashboard-container flex flex-col gap-2">
 
   <!-- Row 1: 3 Core KPI Scorecards (Real API Data) -->
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+  <!-- <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
     @for (card of kpiCardList(); track card.title) {
       <app-dashboard-kpi-card
         [card]="card"
         (cardClick)="navigate($event.routeLink)">
       </app-dashboard-kpi-card>
     }
+  </div> -->
+
+  <!-- Row 2: Job Sheet Operational Insights Cards (Click any card for details) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2">
+    @if (summaryLoading()) {
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <p-skeleton width="110px" height="14px" borderRadius="4px"></p-skeleton>
+            <p-skeleton shape="circle" size="26px"></p-skeleton>
+          </div>
+          <p-skeleton width="64px" height="24px" borderRadius="4px"></p-skeleton>
+          <p-skeleton width="150px" height="14px" borderRadius="4px"></p-skeleton>
+        </div>
+      }
+    } @else {
+      <!-- Card 1: Delayed Job Sheets & Delay Rate -->
+      <div
+        (click)="openDetailDialog('delay')"
+        class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-rose-300 cursor-pointer relative overflow-hidden group">
+        <div class="absolute top-0 left-0 right-0 h-[3px] bg-[#ef4444]"></div>
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-xs font-bold text-[#0c3155] truncate">
+            {{ t('label.delayedJobSheets', 'Delayed Job Sheets') }}
+          </span>
+          <div class="w-7 h-7 rounded-lg bg-rose-50 text-rose-700 flex items-center justify-center text-xs shrink-0">
+            <i class="pi pi-clock"></i>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-baseline gap-1.5">
+            <span class="text-xl font-extrabold text-rose-700 leading-tight">
+              {{ delayedJobSheetsCount() }}
+            </span>
+            <span class="text-[11px] font-semibold text-slate-500">
+              / {{ delayAnalytics()?.totalEvaluatedWithDeadline ?? 0 }}
+            </span>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80">
+            {{ delayRatePercent() | number:'1.0-2' }}% {{ t('label.delayRate', 'Delay Rate') }}
+          </span>
+        </div>
+        <div class="text-[11px] text-slate-500 flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <span class="truncate">
+            {{ t('label.currentlyOverdue', 'Overdue') }}: <strong class="text-rose-700">{{ delayAnalytics()?.currentlyOverdue ?? 0 }}</strong> · {{ t('label.onTimeCompleted', 'On-Time') }}: <strong class="text-emerald-700">{{ delayAnalytics()?.onTimeCompleted ?? 0 }}</strong>
+          </span>
+          <span class="text-[10.5px] font-semibold text-rose-700 group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-0.5 shrink-0">
+            {{ t('label.viewDetails', 'View Details') }} <i class="pi pi-chevron-right text-[9px]"></i>
+          </span>
+        </div>
+      </div>
+
+      <!-- Card 2: Preventive Overdue (No Job Sheet) -->
+      <div
+        (click)="openDetailDialog('pmOverdue')"
+        class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-indigo-300 cursor-pointer relative overflow-hidden group">
+        <div class="absolute top-0 left-0 right-0 h-[3px] bg-[#6366f1]"></div>
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-xs font-bold text-[#0c3155] truncate">
+            {{ t('label.pmOverdueNoJobSheet', 'PM Overdue (No Job Sheet)') }}
+          </span>
+          <div class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center text-xs shrink-0">
+            <i class="pi pi-shield"></i>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-baseline gap-1.5">
+            <span class="text-xl font-extrabold text-indigo-700 leading-tight">
+              {{ vehiclesDueForPmWithoutJobSheet() }}
+            </span>
+            <span class="text-[11px] font-semibold text-slate-500">
+              {{ t('label.vehicles', 'Vehicles') }}
+            </span>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200/80">
+            {{ totalOverduePmItemsCount() }} {{ t('label.overdueWorkItems', 'Overdue Items') }}
+          </span>
+        </div>
+        <div class="text-[11px] text-slate-500 flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <span class="truncate">
+            @if (preventiveOverdueVehicles().length > 0) {
+              <strong class="text-slate-700">{{ preventiveOverdueVehicles()[0].vehicleNumber }}</strong>
+              @if (preventiveOverdueVehicles().length > 1) {
+                <span> (+{{ preventiveOverdueVehicles().length - 1 }})</span>
+              }
+            } @else {
+              {{ t('label.vehiclesDueForPm', 'Vehicles Due for PM') }}
+            }
+          </span>
+          <span class="text-[10.5px] font-semibold text-indigo-700 group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-0.5 shrink-0">
+            {{ t('label.viewDetails', 'View Details') }} <i class="pi pi-chevron-right text-[9px]"></i>
+          </span>
+        </div>
+      </div>
+
+      <!-- Card 3: Top Items Used -->
+      <div
+        (click)="openDetailDialog('topItems')"
+        class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-teal-300 cursor-pointer relative overflow-hidden group">
+        <div class="absolute top-0 left-0 right-0 h-[3px] bg-[#0f8f8e]"></div>
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-xs font-bold text-[#0c3155] truncate">
+            {{ t('label.topItemsUsed', 'Top Items Used') }}
+          </span>
+          <div class="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center text-xs shrink-0">
+            <i class="pi pi-box"></i>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-baseline gap-1.5">
+            <span class="text-xl font-extrabold text-[#0c3155] leading-tight">
+              {{ topItemsUsed().length }}
+            </span>
+            <span class="text-[11px] font-semibold text-slate-500">
+              {{ t('label.items', 'Items') }}
+            </span>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-800 border border-teal-200/80">
+            ₹{{ topItemsTotalAmount() | number:'1.0-2' }}
+          </span>
+        </div>
+        <div class="text-[11px] text-slate-500 flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <span class="truncate">
+            @if (topItemPreview(); as topItem) {
+              #1 <strong class="text-slate-700">{{ topItem.itemName }}</strong> ({{ topItem.totalConsumedQty }} {{ topItem.uom }})
+            } @else {
+              {{ t('info.noTopItemsUsed', 'No item data') }}
+            }
+          </span>
+          <span class="text-[10.5px] font-semibold text-teal-700 group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-0.5 shrink-0">
+            {{ t('label.viewDetails', 'View Details') }} <i class="pi pi-chevron-right text-[9px]"></i>
+          </span>
+        </div>
+      </div>
+
+      <!-- Card 4: Top Job Work -->
+      <div
+        (click)="openDetailDialog('topJobWork')"
+        class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-amber-300 cursor-pointer relative overflow-hidden group">
+        <div class="absolute top-0 left-0 right-0 h-[3px] bg-[#f59e0b]"></div>
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-xs font-bold text-[#0c3155] truncate">
+            {{ t('label.topJobWork', 'Top Job Work') }}
+          </span>
+          <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-xs shrink-0">
+            <i class="pi pi-cog"></i>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-baseline gap-1.5">
+            <span class="text-xl font-extrabold text-[#0c3155] leading-tight">
+              {{ topJobWorkTotalAssigned() }}
+            </span>
+            <span class="text-[11px] font-semibold text-slate-500">
+              {{ t('label.assignedCount', 'Assigned') }}
+            </span>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/80">
+            {{ t('label.topCount', 'Top') }} {{ topJobWork().length }}
+          </span>
+        </div>
+        <div class="text-[11px] text-slate-500 flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <span class="truncate">
+            @if (topJobWorkPreview(); as topWork) {
+              #1 <strong class="text-slate-700">{{ topWork.workItemName }}</strong> ({{ topWork.assignedCount }})
+            } @else {
+              {{ t('info.noTopJobWork', 'No job work data') }}
+            }
+          </span>
+          <span class="text-[10.5px] font-semibold text-amber-700 group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-0.5 shrink-0">
+            {{ t('label.viewDetails', 'View Details') }} <i class="pi pi-chevron-right text-[9px]"></i>
+          </span>
+        </div>
+      </div>
+    }
+
+    <!-- Card 5: Workshop Mechanics (Independent API Loading) -->
+    @if (mechanicLoading()) {
+      <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <p-skeleton width="110px" height="14px" borderRadius="4px"></p-skeleton>
+          <p-skeleton shape="circle" size="26px"></p-skeleton>
+        </div>
+        <p-skeleton width="64px" height="24px" borderRadius="4px"></p-skeleton>
+        <p-skeleton width="150px" height="14px" borderRadius="4px"></p-skeleton>
+      </div>
+    } @else {
+      <div
+        (click)="openDetailDialog('mechanics')"
+        class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-cyan-300 cursor-pointer relative overflow-hidden group">
+        <div class="absolute top-0 left-0 right-0 h-[3px] bg-[#0284c7]"></div>
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-xs font-bold text-[#0c3155] truncate">
+            {{ t('label.workshopMechanics', 'Workshop Mechanics') }}
+          </span>
+          <div class="w-7 h-7 rounded-lg bg-cyan-50 text-cyan-700 flex items-center justify-center text-xs shrink-0">
+            <i class="pi pi-users"></i>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-baseline gap-1.5">
+            <span class="text-xl font-extrabold text-[#0c3155] leading-tight">
+              {{ mechanicSummary()?.totalMechanics ?? 0 }}
+            </span>
+            <span class="text-[11px] font-semibold text-slate-500">
+              {{ t('label.total', 'Total') }}
+            </span>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200/80">
+            {{ mechanicSummary()?.available ?? 0 }} {{ t('label.available', 'Available') }}
+          </span>
+        </div>
+        <div class="text-[11px] text-slate-500 flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <span class="truncate">
+            @if (topMechanicPreview(); as topMech) {
+              #1 <strong class="text-slate-700">{{ topMech.name }}</strong> ({{ topMech.pendingTasksCount }})
+            } @else {
+              {{ t('label.onHold', 'On Hold') }}: <strong class="text-rose-700">{{ mechanicSummary()?.onHold ?? 0 }}</strong>
+            }
+          </span>
+          <span class="text-[10.5px] font-semibold text-cyan-700 group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-0.5 shrink-0">
+            {{ t('label.viewDetails', 'View Details') }} <i class="pi pi-chevron-right text-[9px]"></i>
+          </span>
+        </div>
+      </div>
+    }
   </div>
 
-  <!-- Row 2: Workshop Job Sheet Trend (Full-Width Time-Series Bar Graph) -->
+  @if (summaryError() && !summaryLoading()) {
+    <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-xs font-medium text-rose-800">
+        <i class="pi pi-exclamation-circle text-rose-600"></i>
+        <span>{{ t('info.failedToLoadJobSheetSummary', 'Failed to load job sheet insights summary.') }}</span>
+      </div>
+      <p-button
+        type="button"
+        [label]="t('buttons.tryAgain', 'Try Again')"
+        icon="pi pi-refresh"
+        severity="danger"
+        [outlined]="true"
+        size="small"
+        (click)="loadJobSheetSummary()">
+      </p-button>
+    </div>
+  }
+
+  <!-- Row 2: Workshop Job Sheet Trend & Switchable Job Sheet Insights Analytics (Side by Side) -->
   <div class="grid grid-cols-12 gap-2 items-stretch">
 
-    <!-- Card 1: JobSheet Trend (Real Bar Trend API Data) -->
-    <div class="col-span-12 flex flex-col">
+    <!-- Left Card: Workshop Job Sheet Trend (Real Bar Trend API Data) -->
+    <div class="col-span-12 lg:col-span-6 flex flex-col">
       <div class="chart-card flex flex-col justify-between flex-1">
-        <div class="chart-header flex flex-wrap items-center justify-between gap-2">
-          <div class="title-group">
-            <div class="chart-main-title flex items-center gap-2">
-              <i class="pi pi-chart-bar text-amber-600"></i>
-              {{ t('label.jobSheetTrend', 'Workshop Job Sheet Trend') }}
+        <div class="chart-header !flex-nowrap items-center justify-between gap-2">
+          <div class="title-group min-w-0">
+            <div class="chart-main-title flex items-center gap-2 truncate">
+              <i class="pi pi-chart-bar text-amber-600 shrink-0"></i>
+              <span class="truncate">{{ t('label.jobSheetTrend', 'Workshop Job Sheet Trend') }}</span>
             </div>
-            <div class="chart-subtitle">
+            <div class="chart-subtitle truncate">
               {{ t('label.jobSheetTrendSub', 'Time-series maintenance volume across categories') }}
             </div>
           </div>
 
           <!-- Controls: Time Period Filter (This Week / This Month / Custom Range) -->
-          <div class="flex items-center gap-2 flex-wrap">
-            <div class="flex items-center bg-slate-100 p-0.5 rounded-lg text-xs font-semibold">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center bg-slate-100 p-0.5 rounded-lg text-[11px] font-semibold">
               <button
                 type="button"
                 (click)="setJobSheetTimePeriod('thisWeek')"
-                class="py-1 px-2.5 rounded transition-all cursor-pointer"
+                class="py-1 px-2 rounded transition-all cursor-pointer whitespace-nowrap"
                 [ngClass]="jobSheetTimePeriod() === 'thisWeek' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'">
                 {{ t('label.thisWeek', 'This Week') }}
               </button>
               <button
                 type="button"
                 (click)="setJobSheetTimePeriod('thisMonth')"
-                class="py-1 px-2.5 rounded transition-all cursor-pointer"
+                class="py-1 px-2 rounded transition-all cursor-pointer whitespace-nowrap"
                 [ngClass]="jobSheetTimePeriod() === 'thisMonth' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'">
                 {{ t('label.thisMonth', 'This Month') }}
               </button>
               <button
                 type="button"
                 (click)="customDateOp.toggle($event)"
-                class="py-1 px-2.5 rounded transition-all cursor-pointer flex items-center gap-1.5"
+                class="py-1 px-2 rounded transition-all cursor-pointer flex items-center gap-1 whitespace-nowrap"
                 [ngClass]="jobSheetTimePeriod() === 'custom' ? 'bg-white text-indigo-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'"
                 [pTooltip]="hasCustomDateFilter() ? customDateRangeLabel() : t('label.customRange', 'Custom Date Range')"
                 tooltipPosition="top">
-                <i class="pi pi-calendar text-xs"></i>
+                <i class="pi pi-calendar text-[11px]"></i>
                 <span>{{ hasCustomDateFilter() ? customDateRangeLabel() : t('label.customRange', 'Custom') }}</span>
               </button>
             </div>
@@ -192,9 +436,130 @@
         </div>
       </div>
     </div>
+
+    <!-- Right Card: Switchable JobSheet Insights Horizontal Bar Chart -->
+    <div class="col-span-12 lg:col-span-6 flex flex-col">
+      <div class="chart-card flex flex-col justify-between flex-1">
+        <div class="chart-header !flex-nowrap items-center justify-between gap-2">
+          <div class="title-group min-w-0">
+            <div class="chart-main-title flex items-center gap-2 truncate">
+              <i class="pi pi-chart-bar text-teal-600 shrink-0"></i>
+              <span class="truncate">{{ t('label.jobSheetAnalyticsChart', 'Job Sheet Insights Analytics') }}</span>
+            </div>
+            <div class="chart-subtitle truncate">
+              {{ t('label.jobSheetAnalyticsChartSub', 'Switchable horizontal breakdown of top items, job work, delays & PM overdue') }}
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <!-- Concise Switchable Dropdown -->
+            <p-select
+              [options]="insightChartDropdownOptions()"
+              [ngModel]="selectedInsightChart()"
+              (ngModelChange)="onInsightChartChange($event)"
+              optionLabel="label"
+              optionValue="value"
+              size="small"
+              [placeholder]="t('label.selectChartView', 'Select Chart View')"
+              appendTo="body"
+              styleClass="text-xs w-[160px]">
+            </p-select>
+
+            <p-button
+              type="button"
+              icon="pi pi-list"
+              size="small"
+              [outlined]="true"
+              severity="secondary"
+              [pTooltip]="t('label.viewDetails', 'View Details')"
+              tooltipPosition="top"
+              (click)="openSelectedInsightDetailDialog()">
+            </p-button>
+          </div>
+        </div>
+
+        <div class="chart-body flex flex-col gap-3 justify-between">
+          <!-- Contextual Micro-Stat Ribbon matching left card -->
+          <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-2 text-xs">
+            @switch (selectedInsightChart()) {
+              @case ('topItemsUsed') {
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-[#0f8f8e]"></span>
+                    {{ t('label.items', 'Items') }}: <strong class="text-teal-900">{{ topItemsUsed().length }}</strong>
+                  </span>
+                </div>
+                <span class="text-xs font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200/80">
+                  {{ t('label.totalAmount', 'Total') }}: ₹{{ topItemsTotalAmount() | number:'1.0-2' }}
+                </span>
+              }
+              @case ('topJobWork') {
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-[#f59e0b]"></span>
+                    {{ t('label.workItem', 'Work Items') }}: <strong class="text-amber-900">{{ topJobWork().length }}</strong>
+                  </span>
+                </div>
+                <span class="text-xs font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                  {{ topJobWorkTotalAssigned() }} {{ t('label.assignedCount', 'Assigned') }}
+                </span>
+              }
+              @case ('delayAnalytics') {
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-800 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-[#ef4444]"></span>
+                    {{ t('label.currentlyOverdue', 'Overdue') }}: <strong class="text-rose-900">{{ delayAnalytics()?.currentlyOverdue ?? 0 }}</strong>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-[#10b981]"></span>
+                    {{ t('label.onTimeCompleted', 'On-Time') }}: <strong class="text-emerald-900">{{ delayAnalytics()?.onTimeCompleted ?? 0 }}</strong>
+                  </span>
+                </div>
+                <span class="text-xs font-bold text-rose-800 bg-rose-50 px-2 py-0.5 rounded border border-rose-200/80">
+                  {{ delayRatePercent() | number:'1.0-2' }}% {{ t('label.delayRate', 'Delay Rate') }}
+                </span>
+              }
+              @case ('preventiveOverdue') {
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200/80 text-indigo-800 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-[#6366f1]"></span>
+                    {{ t('label.vehicles', 'Vehicles') }}: <strong class="text-indigo-900">{{ preventiveOverdueData()?.totalVehicles ?? 0 }}</strong>
+                  </span>
+                </div>
+                <span class="text-xs font-bold text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200/80">
+                  {{ totalOverduePmItemsCount() }} {{ t('label.overdueWorkItems', 'Overdue Items') }}
+                </span>
+              }
+            }
+          </div>
+
+          @if (summaryLoading()) {
+            <p-skeleton height="250px" borderRadius="8px"></p-skeleton>
+          } @else if (insightChartItemCount() > 0 && insightChartData) {
+            <div class="flex-1 w-full min-h-[250px]">
+              <p-chart
+                #insightChart
+                type="bar"
+                [data]="insightChartData"
+                [options]="insightChartOptions"
+                styleClass="w-full block"
+                [style]="{'width': '100%'}"
+                height="250px">
+              </p-chart>
+            </div>
+          } @else {
+            <div class="flex-1 flex flex-col items-center justify-center min-h-[250px] text-center text-slate-400 bg-slate-50/60 rounded-lg border border-dashed border-slate-200">
+              <i class="pi pi-chart-bar text-2xl text-slate-300 mb-1.5"></i>
+              <span class="text-xs font-medium text-slate-500">{{ insightChartEmptyMessage() }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
   </div>
 
-  <!-- Row 3: Vehicle Fleet Distribution & Maintenance Modules Hub (Balanced 6 / 6 Grid) -->
+  <!-- Row 4: Vehicle Fleet Distribution & Maintenance Modules Hub (Balanced 6 / 6 Grid) -->
   <div class="grid grid-cols-12 gap-2 items-stretch">
 
     <!-- Card 2: Vehicle Fleet Distribution (Real API Data: Donut + Progress Breakdown) -->
@@ -665,5 +1030,643 @@
     </div>
 
   </div>
+
+  <!-- Detail Modal for Operational Insight Cards -->
+  <p-dialog
+    [visible]="activeDetailDialog() !== null"
+    (visibleChange)="!$event && closeDetailDialog()"
+    [header]="activeDetailDialogHeader()"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [dismissableMask]="true"
+    [style]="{ width: '920px', 'max-width': '95vw' }"
+    appendTo="body">
+
+    @switch (activeDetailDialog()) {
+      @case ('delay') {
+        <div class="flex flex-col gap-3">
+          <!-- Delay Analytics Summary Ribbon -->
+          <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-2.5 text-xs">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-slate-700 font-medium">
+                {{ t('label.evaluatedWithDeadline', 'Evaluated') }}: <strong class="text-[#0c3155]">{{ delayAnalytics()?.totalEvaluatedWithDeadline ?? 0 }}</strong>
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-800 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#ef4444]"></span>
+                {{ t('label.currentlyOverdue', 'Currently Overdue') }}: <strong class="text-rose-900">{{ delayAnalytics()?.currentlyOverdue ?? 0 }}</strong>
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#f59e0b]"></span>
+                {{ t('label.completedWithDelay', 'Completed Late') }}: <strong class="text-amber-900">{{ delayAnalytics()?.completedWithDelay ?? 0 }}</strong>
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#10b981]"></span>
+                {{ t('label.onTimeCompleted', 'On-Time Completed') }}: <strong class="text-emerald-900">{{ delayAnalytics()?.onTimeCompleted ?? 0 }}</strong>
+              </span>
+            </div>
+            <span class="text-xs font-bold text-rose-800 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200/80">
+              {{ delayRatePercent() | number:'1.0-2' }}% {{ t('label.delayRate', 'Delay Rate') }}
+            </span>
+          </div>
+
+          <!-- Delayed Job Sheets Table -->
+          @if (delayedList().length > 0) {
+            <div class="overflow-x-auto max-h-[60vh] overflow-y-auto rounded-lg border border-slate-200/80">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="sticky top-0 bg-slate-50 z-10 border-b border-slate-200 text-slate-600">
+                  <tr>
+                    <th class="py-2 px-2.5 font-semibold whitespace-nowrap">{{ t('label.jobSheetNumber', 'Job Sheet Number') }}</th>
+                    <th class="py-2 px-2.5 font-semibold whitespace-nowrap">{{ t('label.vehicleNumber', 'Vehicle Number') }}</th>
+                    <th class="py-2 px-2.5 font-semibold whitespace-nowrap">{{ t('label.status', 'Status') }}</th>
+                    <th class="py-2 px-2.5 font-semibold whitespace-nowrap">{{ t('label.expectedCompletionDate', 'Expected Date') }}</th>
+                    <th class="py-2 px-2.5 font-semibold whitespace-nowrap">{{ t('label.delayType', 'Delay Type') }}</th>
+                    <th class="py-2 px-2.5 font-semibold text-right whitespace-nowrap">{{ t('label.delayDuration', 'Delay') }}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  @for (item of delayedList(); track item.jobSheetId) {
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                      <td class="py-2 px-2.5 whitespace-nowrap">
+                        <button
+                          type="button"
+                          (click)="closeDetailDialog(); openDelayedJobSheet(item)"
+                          [pTooltip]="t('label.openJobSheet', 'Open Job Sheet')"
+                          tooltipPosition="top"
+                          class="font-bold text-[#0f8f8e] hover:text-[#0c3155] hover:underline cursor-pointer inline-flex items-center gap-1">
+                          <span>{{ item.jobSheetNumber }}</span>
+                          <i class="pi pi-external-link text-[10px]"></i>
+                        </button>
+                      </td>
+                      <td class="py-2 px-2.5">
+                        <div class="font-bold text-[#0c3155] whitespace-nowrap">{{ item.vehicleNumber }}</div>
+                        <div class="text-[10.5px] text-slate-500">{{ item.locationName }}</div>
+                      </td>
+                      <td class="py-2 px-2.5 whitespace-nowrap">
+                        <span
+                          class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold border"
+                          [ngClass]="getJobSheetStatusClass(item.status)">
+                          {{ item.status }}
+                        </span>
+                      </td>
+                      <td class="py-2 px-2.5 whitespace-nowrap">
+                        <div class="font-medium text-slate-700">{{ formatDisplayDate(item.expectedCompletionDate) }}</div>
+                        <div class="text-[10px] text-slate-400">
+                          {{ t('label.vehicleInDate', 'Vehicle In Date') }}: {{ formatDisplayDate(item.vehicleInDate, false) }}
+                        </div>
+                      </td>
+                      <td class="py-2 px-2.5 whitespace-nowrap">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10.5px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/70">
+                          {{ getDelayTypeLabel(item.delayType) }}
+                        </span>
+                      </td>
+                      <td class="py-2 px-2.5 text-right whitespace-nowrap">
+                        <span
+                          class="inline-flex flex-col items-end px-2 py-0.5 rounded border text-[11px] font-bold"
+                          [ngClass]="getDelaySeverityClass(item.delayDays)">
+                          <span>{{ item.delayDays | number:'1.1-2' }} {{ t('label.days', 'Days') }}</span>
+                          <span class="text-[9.5px] font-normal opacity-80">{{ item.delayHours | number:'1.0-1' }} {{ t('label.hours', 'hrs') }}</span>
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="flex flex-col items-center justify-center py-8 text-center text-slate-400 bg-slate-50/60 rounded-lg border border-dashed border-slate-200">
+              <i class="pi pi-check-circle text-2xl text-emerald-500 mb-1.5"></i>
+              <span class="text-xs font-medium text-slate-500">{{ t('info.noDelayedJobSheets', 'No delayed job sheets found for this period.') }}</span>
+            </div>
+          }
+        </div>
+      }
+
+      @case ('pmOverdue') {
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-2.5">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="font-bold text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-200/80">
+                {{ preventiveOverdueData()?.totalVehicles ?? 0 }} {{ t('label.vehicles', 'Vehicles') }}
+              </span>
+              <span class="font-bold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200/80">
+                {{ totalOverduePmItemsCount() }} {{ t('label.overdueWorkItems', 'Overdue Work') }}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              @if (preventiveOverdueVehicles().length > 0) {
+                <p-button
+                  type="button"
+                  [label]="expandedOverdueVehicleIds().length === preventiveOverdueVehicles().length ? t('label.collapseAll', 'Collapse All') : t('label.expandAll', 'Expand All')"
+                  size="small"
+                  [text]="true"
+                  severity="secondary"
+                  (click)="expandedOverdueVehicleIds().length === preventiveOverdueVehicles().length ? collapseAllOverdueVehicles() : expandAllOverdueVehicles()">
+                </p-button>
+              }
+              <p-button
+                type="button"
+                [label]="t('label.createJobSheet', 'Create Job Sheet')"
+                icon="pi pi-plus"
+                size="small"
+                severity="primary"
+                (click)="closeDetailDialog(); createJobSheetForOverdueVehicle()">
+              </p-button>
+            </div>
+          </div>
+
+          @if (preventiveOverdueVehicles().length > 0) {
+            <div class="flex flex-col gap-2 max-h-[60vh] overflow-y-auto pr-0.5">
+              @for (veh of preventiveOverdueVehicles(); track veh.vehicleId) {
+                <div class="rounded-lg border border-slate-200/90 bg-white overflow-hidden transition-colors hover:border-indigo-200">
+                  <div
+                    (click)="toggleOverdueVehicle(veh.vehicleId)"
+                    class="p-2.5 flex items-center justify-between gap-2 cursor-pointer bg-slate-50/70 hover:bg-indigo-50/40 transition-colors">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <button
+                        type="button"
+                        class="w-6 h-6 rounded-md bg-white border border-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+                        <i class="pi text-[10px]" [ngClass]="isOverdueVehicleExpanded(veh.vehicleId) ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
+                      </button>
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-xs font-extrabold text-[#0c3155]">{{ veh.vehicleNumber }}</span>
+                          <span
+                            class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold border"
+                            [ngClass]="getVehicleStatusClass(veh.vehicleStatus)">
+                            {{ veh.vehicleStatus }}
+                          </span>
+                        </div>
+                        <div class="text-[11px] text-slate-500 truncate">
+                          {{ veh.make }} · {{ veh.model }} · {{ t('label.currentKm', 'Current KM') }}: <strong class="text-slate-700">{{ veh.currentKm | number }} {{ t('label.km', 'KM') }}</strong>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0 text-right">
+                      <div>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/80">
+                          {{ veh.overdueWorkItemsCount }} {{ t('label.items', 'Items') }}
+                        </span>
+                        <div class="text-[10.5px] text-slate-500 mt-0.5">
+                          @if (veh.maxOverdueDays > 0) {
+                            <span>{{ t('label.maxOverdue', 'Max Overdue') }}: <strong class="text-rose-700">{{ veh.maxOverdueDays | number }}d</strong></span>
+                          }
+                          @if (veh.maxOverdueKm > 0) {
+                            <span class="ml-1"><strong class="text-amber-700">{{ veh.maxOverdueKm | number }} {{ t('label.km', 'KM') }}</strong></span>
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  @if (isOverdueVehicleExpanded(veh.vehicleId)) {
+                    <div class="border-t border-slate-200 bg-white overflow-x-auto">
+                      <table class="w-full text-left text-[11px] border-collapse">
+                        <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                          <tr>
+                            <th class="py-1.5 px-2.5 font-semibold">{{ t('label.workItem', 'Work Item') }}</th>
+                            <th class="py-1.5 px-2.5 font-semibold">{{ t('label.workGroup', 'Work Group') }}</th>
+                            <th class="py-1.5 px-2.5 font-semibold whitespace-nowrap">{{ t('label.scheduleInterval', 'Interval') }}</th>
+                            <th class="py-1.5 px-2.5 font-semibold whitespace-nowrap">{{ t('label.sinceLastDone', 'Since Last Done') }}</th>
+                            <th class="py-1.5 px-2.5 font-semibold text-right whitespace-nowrap">{{ t('label.overdueBy', 'Overdue By') }}</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                          @for (wi of veh.overdueWorkItems; track wi.workItemId) {
+                            <tr class="hover:bg-slate-50/70">
+                              <td class="py-1.5 px-2.5 font-semibold text-slate-800">{{ wi.workItemName }}</td>
+                              <td class="py-1.5 px-2.5 text-slate-500">{{ wi.workGroup }}</td>
+                              <td class="py-1.5 px-2.5 whitespace-nowrap text-slate-600">
+                                @if (wi.periodDays) {
+                                  <span>{{ wi.periodDays }} {{ t('label.days', 'Days') }}</span>
+                                }
+                                @if (wi.everyRunKm) {
+                                  <span class="ml-1">{{ wi.everyRunKm | number }} {{ t('label.km', 'KM') }}</span>
+                                }
+                              </td>
+                              <td class="py-1.5 px-2.5 whitespace-nowrap text-slate-600">
+                                @if (wi.dueByDays) {
+                                  <span>{{ wi.daysSinceLastDone | number }} {{ t('label.days', 'Days') }}</span>
+                                }
+                                @if (wi.dueByRunKm) {
+                                  <span class="ml-1">{{ wi.kmSinceLastDone | number }} {{ t('label.km', 'KM') }}</span>
+                                }
+                              </td>
+                              <td class="py-1.5 px-2.5 text-right whitespace-nowrap">
+                                @if (wi.overdueDays > 0) {
+                                  <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 font-bold border border-rose-200/70">
+                                    {{ wi.overdueDays | number }} {{ t('label.days', 'Days') }}
+                                  </span>
+                                }
+                                @if (wi.overdueKm > 0) {
+                                  <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 font-bold border border-amber-200/70 ml-1">
+                                    {{ wi.overdueKm | number }} {{ t('label.km', 'KM') }}
+                                  </span>
+                                }
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="flex flex-col items-center justify-center py-8 text-center text-slate-400 bg-slate-50/60 rounded-lg border border-dashed border-slate-200">
+              <i class="pi pi-check-circle text-2xl text-emerald-500 mb-1.5"></i>
+              <span class="text-xs font-medium text-slate-500">{{ t('info.noPreventiveOverdueVehicles', 'All preventive maintenance schedules are covered by job sheets.') }}</span>
+            </div>
+          }
+        </div>
+      }
+
+      @case ('topItems') {
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-2.5">
+            <span class="text-xs font-bold text-teal-800 bg-teal-50 px-2.5 py-1 rounded-full border border-teal-200/80">
+              {{ t('label.totalAmount', 'Total Amount') }}: ₹{{ topItemsTotalAmount() | number:'1.0-2' }}
+            </span>
+          </div>
+
+          @if (summaryLoading()) {
+            <div class="flex flex-col gap-2">
+              <p-skeleton height="44px" borderRadius="8px"></p-skeleton>
+              <p-skeleton height="44px" borderRadius="8px"></p-skeleton>
+              <p-skeleton height="44px" borderRadius="8px"></p-skeleton>
+            </div>
+          } @else if (topItemsUsed().length > 0) {
+            <div class="overflow-x-auto max-h-[60vh] overflow-y-auto rounded-lg border border-slate-200/80">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="sticky top-0 bg-slate-50 z-10 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-2 px-2.5 font-semibold w-8 text-center">#</th>
+                    <th class="py-2 px-2.5 font-semibold">{{ t('label.itemName', 'Item Name') }}</th>
+                    <th class="py-2 px-2.5 font-semibold whitespace-nowrap">{{ t('label.consumedIssued', 'Consumed / Issued') }}</th>
+                    <th class="py-2 px-2.5 font-semibold text-center whitespace-nowrap">{{ t('label.jobSheetsCount', 'Job Sheets') }}</th>
+                    <th class="py-2 px-2.5 font-semibold text-right whitespace-nowrap">{{ t('label.totalAmount', 'Total Amount') }}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  @for (item of topItemsUsed(); track item.itemId; let idx = $index) {
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                      <td class="py-2 px-2.5 text-center">
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-800 border border-teal-200">
+                          {{ idx + 1 }}
+                        </span>
+                      </td>
+                      <td class="py-2 px-2.5">
+                        <div class="font-bold text-[#0c3155]">{{ item.itemName }}</div>
+                        <div class="text-[10.5px] text-slate-500 flex items-center gap-1.5">
+                          <span class="font-mono text-slate-600">{{ item.itemCode }}</span>
+                          <span>•</span>
+                          <span>{{ item.itemGroup }}</span>
+                        </div>
+                      </td>
+                      <td class="py-2 px-2.5 min-w-[140px]">
+                        <div class="flex items-center justify-between gap-1 text-[11px] mb-1">
+                          <span class="font-bold text-slate-800">{{ item.totalConsumedQty | number }} / {{ item.totalIssuedQty | number }}</span>
+                          <span class="text-[10px] text-slate-500 font-medium">{{ item.uom }}</span>
+                        </div>
+                        <div class="w-full bg-slate-200/70 rounded-full h-1.5 overflow-hidden">
+                          <div
+                            class="h-1.5 rounded-full bg-[#0f8f8e] transition-all duration-300"
+                            [style.width.%]="getItemConsumptionPercent(item)">
+                          </div>
+                        </div>
+                      </td>
+                      <td class="py-2 px-2.5 text-center">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[11px] border border-slate-200">
+                          {{ item.jobSheetsCount }}
+                        </span>
+                      </td>
+                      <td class="py-2 px-2.5 text-right font-extrabold text-[#0c3155] whitespace-nowrap">
+                        ₹{{ item.totalAmount | number:'1.0-2' }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="flex flex-col items-center justify-center py-8 text-center text-slate-400 bg-slate-50/60 rounded-lg border border-dashed border-slate-200">
+              <i class="pi pi-box text-2xl text-slate-300 mb-1.5"></i>
+              <span class="text-xs font-medium text-slate-500">{{ t('info.noTopItemsUsed', 'No item consumption data found for this period.') }}</span>
+            </div>
+          }
+        </div>
+      }
+
+      @case ('topJobWork') {
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-2.5">
+            <span class="text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200/80">
+              {{ t('label.totalAssigned', 'Total Assigned') }}: {{ topJobWorkTotalAssigned() }}
+            </span>
+          </div>
+
+          @if (summaryLoading()) {
+            <div class="flex flex-col gap-2">
+              <p-skeleton height="44px" borderRadius="8px"></p-skeleton>
+              <p-skeleton height="44px" borderRadius="8px"></p-skeleton>
+              <p-skeleton height="44px" borderRadius="8px"></p-skeleton>
+            </div>
+          } @else if (topJobWork().length > 0) {
+            <div class="overflow-x-auto max-h-[60vh] overflow-y-auto rounded-lg border border-slate-200/80">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="sticky top-0 bg-slate-50 z-10 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-2 px-2.5 font-semibold w-8 text-center">#</th>
+                    <th class="py-2 px-2.5 font-semibold">{{ t('label.workItem', 'Work Item') }}</th>
+                    <th class="py-2 px-2.5 font-semibold text-center whitespace-nowrap">{{ t('label.assignedCount', 'Assigned') }}</th>
+                    <th class="py-2 px-2.5 font-semibold text-center whitespace-nowrap">{{ t('label.completedCount', 'Completed') }}</th>
+                    <th class="py-2 px-2.5 font-semibold text-center whitespace-nowrap">{{ t('label.pendingCount', 'Pending') }}</th>
+                    <th class="py-2 px-2.5 font-semibold text-center whitespace-nowrap">{{ t('label.jobSheetsCount', 'Job Sheets') }}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  @for (jw of topJobWork(); track jw.workItemId; let idx = $index) {
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                      <td class="py-2 px-2.5 text-center">
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                          {{ idx + 1 }}
+                        </span>
+                      </td>
+                      <td class="py-2 px-2.5">
+                        <div class="font-bold text-[#0c3155]">{{ jw.workItemName }}</div>
+                        <div class="text-[10.5px] text-slate-500 flex items-center gap-1.5">
+                          <span class="font-mono text-slate-600">{{ jw.workItemCode }}</span>
+                          <span>•</span>
+                          <span>{{ jw.workGroup }}</span>
+                        </div>
+                      </td>
+                      <td class="py-2 px-2.5 text-center">
+                        <span class="font-extrabold text-[#0c3155]">{{ jw.assignedCount }}</span>
+                      </td>
+                      <td class="py-2 px-2.5 text-center">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80">
+                          {{ jw.completedCount }}
+                        </span>
+                      </td>
+                      <td class="py-2 px-2.5 text-center">
+                        <span
+                          class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border"
+                          [ngClass]="jw.pendingCount > 0 ? 'bg-amber-50 text-amber-800 border-amber-200/80' : 'bg-slate-100 text-slate-600 border-slate-200'">
+                          {{ jw.pendingCount }}
+                        </span>
+                      </td>
+                      <td class="py-2 px-2.5 text-center">
+                        <div class="flex flex-col items-center gap-1">
+                          <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[11px] border border-slate-200">
+                            {{ jw.jobSheetsCount }}
+                          </span>
+                          <div class="w-12 bg-slate-200/70 rounded-full h-1 overflow-hidden">
+                            <div
+                              class="h-1 rounded-full bg-[#10b981] transition-all duration-300"
+                              [style.width.%]="getJobWorkCompletionPercent(jw)">
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="flex flex-col items-center justify-center py-8 text-center text-slate-400 bg-slate-50/60 rounded-lg border border-dashed border-slate-200">
+              <i class="pi pi-cog text-2xl text-slate-300 mb-1.5"></i>
+              <span class="text-xs font-medium text-slate-500">{{ t('info.noTopJobWork', 'No job work data found for this period.') }}</span>
+            </div>
+          }
+        </div>
+      }
+
+      @case ('mechanics') {
+        <div class="flex flex-col gap-3">
+          @if (mechanicError() && !mechanicLoading()) {
+            <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-medium text-rose-800">
+                <i class="pi pi-exclamation-circle text-rose-600"></i>
+                <span>{{ t('info.failedToLoadMechanicSummary', 'Failed to load mechanic dashboard summary.') }}</span>
+              </div>
+              <p-button
+                type="button"
+                [label]="t('buttons.tryAgain', 'Try Again')"
+                icon="pi pi-refresh"
+                severity="danger"
+                [outlined]="true"
+                size="small"
+                (click)="loadMechanicSummary()">
+              </p-button>
+            </div>
+          }
+
+          <!-- Mechanic Summary Pills & Controls -->
+          <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-2.5 text-xs">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-slate-700 font-medium">
+                {{ t('label.totalMechanics', 'Total Mechanics') }}: <strong class="text-[#0c3155]">{{ mechanicSummary()?.totalMechanics ?? 0 }}</strong>
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#10b981]"></span>
+                {{ t('label.workingOnJobSheet', 'Working') }}: <strong class="text-emerald-900">{{ mechanicSummary()?.workingOnJobSheet ?? 0 }}</strong>
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#f59e0b]"></span>
+                {{ t('label.assignedPending', 'Assigned Pending') }}: <strong class="text-amber-900">{{ mechanicSummary()?.assignedPending ?? 0 }}</strong>
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-800 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#ef4444]"></span>
+                {{ t('label.onHold', 'On Hold') }}: <strong class="text-rose-900">{{ mechanicSummary()?.onHold ?? 0 }}</strong>
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 font-medium">
+                {{ t('label.available', 'Available') }}: <strong class="text-teal-900">{{ mechanicSummary()?.available ?? 0 }}</strong>
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 font-medium">
+                {{ t('label.completelyIdle', 'Completely Idle') }}: <strong class="text-slate-800">{{ mechanicSummary()?.completelyIdle ?? 0 }}</strong>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <p-button
+                type="button"
+                [label]="t('buttons.assignMechanic', 'Assign Mechanic')"
+                icon="pi pi-users"
+                size="small"
+                [outlined]="true"
+                severity="secondary"
+                (click)="closeDetailDialog(); navigate('/fleet-maintenance/job-sheet/assign-mechanic')">
+              </p-button>
+            </div>
+          </div>
+
+          <!-- Mechanics Table -->
+          @if (mechanicLoading()) {
+            <div class="flex flex-col gap-2">
+              <p-skeleton height="48px" borderRadius="8px"></p-skeleton>
+              <p-skeleton height="48px" borderRadius="8px"></p-skeleton>
+              <p-skeleton height="48px" borderRadius="8px"></p-skeleton>
+            </div>
+          } @else if (mechanicsList().length > 0) {
+            <div class="overflow-x-auto max-h-[58vh] overflow-y-auto rounded-lg border border-slate-200/80">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="sticky top-0 bg-slate-50 z-10 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-2 px-2.5 font-semibold w-8 text-center">#</th>
+                    <th class="py-2 px-2.5 font-semibold">{{ t('label.mechanicName', 'Mechanic Name') }}</th>
+                    <th class="py-2 px-2.5 font-semibold whitespace-nowrap">{{ t('label.workGroup', 'Work Group') }}</th>
+                    <th class="py-2 px-2.5 font-semibold text-center whitespace-nowrap">{{ t('label.liveStatus', 'Live Status') }}</th>
+                    <th class="py-2 px-2.5 font-semibold text-center whitespace-nowrap">{{ t('label.pendingTasks', 'Pending Tasks') }}</th>
+                    <th class="py-2 px-2.5 font-semibold">{{ t('label.activeAssignment', 'Active Assignment') }}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  @for (mech of mechanicsList(); track mech.id; let idx = $index) {
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                      <td class="py-2 px-2.5 text-center">
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold bg-cyan-50 text-cyan-800 border border-cyan-200">
+                          {{ ((mechanicPage() - 1) * mechanicLimit()) + idx + 1 }}
+                        </span>
+                      </td>
+                      <td class="py-2 px-2.5">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="font-bold text-[#0c3155]">{{ mech.name }}</span>
+                          @if (mech.mechanicType) {
+                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                              {{ mech.mechanicType }}
+                            </span>
+                          }
+                        </div>
+                        <div class="text-[10.5px] text-slate-500 flex items-center gap-1.5 flex-wrap">
+                          @if (mech.employeeCode) {
+                            <span class="font-mono text-slate-600">{{ mech.employeeCode }}</span>
+                            <span>•</span>
+                          }
+                          @if (mech.phone) {
+                            <span>{{ mech.phone }}</span>
+                          }
+                          @if (mech.email) {
+                            <span>•</span>
+                            <span>{{ mech.email }}</span>
+                          }
+                        </div>
+                      </td>
+                      <td class="py-2 px-2.5 whitespace-nowrap">
+                        <div class="font-medium text-slate-700">{{ mech.workGroup?.itemWorkGroupName || '-' }}</div>
+                        @if (mech.baseLocation) {
+                          <div class="text-[10px] text-slate-400">{{ mech.baseLocation }}</div>
+                        }
+                      </td>
+                      <td class="py-2 px-2.5 text-center whitespace-nowrap">
+                        <span
+                          class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold border"
+                          [ngClass]="getMechanicLiveStatusClass(mech.liveStatus)">
+                          {{ formatMechanicLiveStatus(mech.liveStatus) }}
+                        </span>
+                      </td>
+                      <td class="py-2 px-2.5 text-center">
+                        <span
+                          class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border"
+                          [ngClass]="mech.pendingTasksCount > 0 ? 'bg-amber-50 text-amber-800 border-amber-200/80' : 'bg-slate-100 text-slate-600 border-slate-200'">
+                          {{ mech.pendingTasksCount }}
+                        </span>
+                      </td>
+                      <td class="py-2 px-2.5">
+                        @if (mech.activeAssignment; as assign) {
+                          <div class="flex flex-col gap-0.5">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                              <button
+                                type="button"
+                                (click)="closeDetailDialog(); openAssignmentJobSheet(assign.jobSheetId, assign.jobSheetNumber, assign.status)"
+                                [pTooltip]="t('label.openJobSheet', 'Open Job Sheet')"
+                                tooltipPosition="top"
+                                class="font-bold text-[#0f8f8e] hover:text-[#0c3155] hover:underline cursor-pointer inline-flex items-center gap-1">
+                                <span>{{ assign.jobSheetNumber }}</span>
+                                <i class="pi pi-external-link text-[10px]"></i>
+                              </button>
+                              <span class="text-slate-400">•</span>
+                              <span class="font-bold text-[#0c3155]">{{ assign.vehicleNumber }}</span>
+                              @if (assign.status) {
+                                <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                                  {{ assign.status }}
+                                </span>
+                              }
+                            </div>
+                            <div class="text-[10.5px] text-slate-600">
+                              <span class="font-medium">{{ assign.workItemName }}</span>
+                              @if (assign.locationName) {
+                                <span class="text-slate-400"> · {{ assign.locationName }}</span>
+                              }
+                            </div>
+                            @if (assign.holdDate) {
+                              <div class="text-[10px] text-rose-600">
+                                {{ t('label.holdDate', 'Hold Date') }}: {{ formatDisplayDate(assign.holdDate) }}
+                              </div>
+                            }
+                          </div>
+                        } @else {
+                          <span class="text-slate-400 italic text-[11px]">{{ t('info.noActiveAssignment', 'No active assignment') }}</span>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            @if ((mechanicPagination()?.totalPages ?? 1) > 1) {
+              <div class="flex items-center justify-between text-xs text-slate-600 pt-1">
+                <span>
+                  {{ mechanicPagination()?.page }} / {{ mechanicPagination()?.totalPages }} ({{ mechanicPagination()?.total }} {{ t('label.total', 'Total') }})
+                </span>
+                <div class="flex items-center gap-1">
+                  <p-button
+                    type="button"
+                    icon="pi pi-chevron-left"
+                    size="small"
+                    [outlined]="true"
+                    severity="secondary"
+                    [disabled]="mechanicPage() <= 1"
+                    (click)="changeMechanicPage(mechanicPage() - 1)">
+                  </p-button>
+                  <p-button
+                    type="button"
+                    icon="pi pi-chevron-right"
+                    size="small"
+                    [outlined]="true"
+                    severity="secondary"
+                    [disabled]="mechanicPage() >= (mechanicPagination()?.totalPages ?? 1)"
+                    (click)="changeMechanicPage(mechanicPage() + 1)">
+                  </p-button>
+                </div>
+              </div>
+            }
+          } @else {
+            <div class="flex flex-col items-center justify-center py-8 text-center text-slate-400 bg-slate-50/60 rounded-lg border border-dashed border-slate-200">
+              <i class="pi pi-users text-2xl text-slate-300 mb-1.5"></i>
+              <span class="text-xs font-medium text-slate-500">{{ t('info.noMechanicsAvailable', 'No mechanics data found.') }}</span>
+            </div>
+          }
+        </div>
+      }
+    }
+
+    <ng-template pTemplate="footer">
+      <div class="flex items-center justify-end">
+        <p-button
+          type="button"
+          [label]="t('buttons.close', 'Close')"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          (click)="closeDetailDialog()">
+        </p-button>
+      </div>
+    </ng-template>
+  </p-dialog>
 
 </div>

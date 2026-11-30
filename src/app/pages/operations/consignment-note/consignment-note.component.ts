@@ -166,7 +166,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   selectedCnForDeps: any = null;
   selectedCnNumber = '';
   selectedCnId = '';
-  cnGhuSerialList: Array<{ ghuName: string; serialNo: string; shipmentId?: string; ghuId?: string }> = [];
+  cnGhuSerialList: Array<{ ghuName: string; serialNo: string; shipmentId?: string; ghuId?: string; depsCount?: number }> = [];
   cnDepsHistoryList: any[] = [];
   loadingCnDeps = false;
   activeHistoryImage: string | null = null;
@@ -697,7 +697,8 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
                   ghuName,
                   serialNo,
                   shipmentId: shipment.id,
-                  ghuId: shipment.ghuid || shipment.id
+                  ghuId: shipment.ghuid || shipment.id,
+                  depsCount: typeof s?.depsCount === 'number' ? s.depsCount : (Number(s?.depsCount) || 0)
                 });
               }
             });
@@ -778,7 +779,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     return trimmed === '' || trimmed === '-' || trimmed.toLowerCase() === 'unknown' || trimmed.toLowerCase() === 'null';
   }
 
-  openMarkDepsDialog(item?: { ghuName?: string; serialNo?: string }): void {
+  openMarkDepsDialog(item?: { ghuName?: string; serialNo?: string; depsCount?: number }): void {
     this.maxDate = new Date();
     const isBlank = this.isGhuNumberBlank(item?.serialNo);
     this.selectedGhuForDamage = isBlank ? '' : String(item?.serialNo || '').trim();

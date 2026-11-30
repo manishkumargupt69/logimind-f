@@ -5814,11 +5814,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
           }
         },
         error: (error) => {
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: `Failed to update ${this.fromPage} request. Please try again.`
-          });
+         console.error(error);
         }
       });
     } else {

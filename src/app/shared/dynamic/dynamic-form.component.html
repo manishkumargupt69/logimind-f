@@ -55,6 +55,12 @@
                     [disabled]="viewOnly || isViewMode" (optionSelect)="onFieldOptionSelect(field.name, $event)">
                   </app-dynamic-multi-select>
 
+                  <!-- Document Upload -->
+                  <app-document-upload-dynamic *ngSwitchCase="'file-upload'" [field]="field" [form]="form"
+                    [initialValue]="initialValue" [readonly]="viewOnly || isViewMode"
+                    [disabled]="viewOnly || isViewMode">
+                  </app-document-upload-dynamic>
+
                   <!-- Default: Text / Number / Email / Password Input -->
                   <app-dynamic-text *ngSwitchDefault [field]="field" [form]="form" [readonly]="viewOnly || isViewMode"
                     [disabled]="viewOnly || isViewMode">
