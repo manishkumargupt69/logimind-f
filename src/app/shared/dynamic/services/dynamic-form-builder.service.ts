@@ -43,7 +43,7 @@ export class DynamicFormBuilderService {
       let initialVal: any;
 
       if (rawVal !== undefined && rawVal !== null) {
-        if (fieldType === 'tabular') {
+        if (fieldType === 'tabular' || fieldType === 'file-upload') {
           initialVal = Array.isArray(rawVal) ? [...rawVal] : [];
         } else if (fieldType === 'checkbox') {
           initialVal = Boolean(rawVal);
@@ -84,7 +84,7 @@ export class DynamicFormBuilderService {
         }
 
         if (def !== undefined && def !== null) {
-          if (fieldType === 'tabular') {
+          if (fieldType === 'tabular' || fieldType === 'file-upload') {
             initialVal = Array.isArray(def) ? [...def] : [];
           } else if (fieldType === 'checkbox') {
             initialVal = Boolean(def);
@@ -105,7 +105,7 @@ export class DynamicFormBuilderService {
             initialVal = def;
           }
         } else {
-          if (fieldType === 'tabular') {
+          if (fieldType === 'tabular' || fieldType === 'file-upload') {
             initialVal = [];
           } else if (fieldType === 'checkbox') {
             initialVal = false;
@@ -199,7 +199,7 @@ export class DynamicFormBuilderService {
         const field = fieldMap.get(key);
         const type = field?.config?.type;
 
-        if (type === 'tabular') {
+        if (type === 'tabular' || type === 'file-upload') {
           control.patchValue(Array.isArray(val) ? [...val] : [], { emitEvent: false });
         } else if (type === 'checkbox') {
           control.patchValue(val !== undefined && val !== null ? Boolean(val) : false, { emitEvent: false });
@@ -373,7 +373,7 @@ export class DynamicFormBuilderService {
       isEditMode?: boolean;
       initialValue?: Record<string, any>;
     }
-  ): Record<string, any> {
+  ): Record<string, any> | FormData {
     if (!form) return {};
     const rawValues = form.getRawValue();
     const flatFields = this.flattenFields(groupsOrFields);
@@ -491,6 +491,50 @@ export class DynamicFormBuilderService {
       if (options?.initialValue?.['id'] && payload['id'] === undefined) {
         payload['id'] = options.initialValue['id'];
       }
+    }
+
+    const fileUploadFields = flatFields.filter(field => field.config?.type === 'file-upload');
+    if (fileUploadFields.length > 0) {
+      const formData = new FormData();
+      const payloadForJson = { ...payload };
+
+      for (const field of fileUploadFields) {
+        const docs = rawValues[field.name];
+        delete payloadForJson[field.name];
+
+        if (Array.isArray(docs)) {
+          for (const doc of docs) {
+            const originalFile = doc?.originalFile instanceof File ? doc.originalFile : null;
+            if (!originalFile) continue;
+
+            const uniqueId = doc.id;
+            const fileName = originalFile.name ? `${uniqueId}_${originalFile.name}` : originalFile.name;
+            formData.append('files', originalFile, fileName);
+
+            const meta: Record<string, any> = {
+              uniqueId,
+              id: doc.id || null,
+              name: doc.name || originalFile.name,
+              size: originalFile.size,
+              type: originalFile.type,
+              lastModified: originalFile.lastModified,
+              documentType: doc.documentType || '',
+              documentNumber: doc.documentNumber || '',
+              description: doc.description || '',
+              objectUrl: doc.objectURL,
+              originalFile: doc.originalFile
+            };
+
+            if (doc.attachmentUrl) meta['attachmentUrl'] = doc.attachmentUrl;
+            if (doc.signedUrl) meta['signedUrl'] = doc.signedUrl;
+
+            formData.append('filesMeta', JSON.stringify(meta));
+          }
+        }
+      }
+
+      formData.append('data', JSON.stringify(payloadForJson));
+      return formData;
     }
 
     return payload;
