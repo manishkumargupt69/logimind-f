@@ -11,6 +11,7 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { Router, ActivatedRoute } from '@angular/router';
 import { UtilityService } from '@/layout/service/utility.service';
 import { DialogModule } from 'primeng/dialog';
+import { TooltipModule } from 'primeng/tooltip';
 import { SerialNoDialogComponent } from '@/shared/components/serial-no-dialog/serialNo-dialog.component';
 import { InventoryService } from '@/pages/masterData/inventory/inventory.service';
 import { StockTransferService } from '../../stock-transfer.service';
@@ -44,6 +45,7 @@ import {
         TextareaModule,
         ButtonModule,
         DialogModule,
+        TooltipModule,
         LazyDropdownComponent,
         SortableFilterTableComponent,
     ],
@@ -108,6 +110,10 @@ export class StockTransferFormComponent implements OnInit {
 
     tabularVisibility: { [key: string]: boolean } = { lines: false };
     locationError: string | null = null;
+    currentTransferId: string | null = null;
+    currentStnNo: string = '';
+    currentStatus: string = '';
+    currentTransferData: any = null;
 
     readonly translationService = inject(TranslationService);
     readonly t = this.translationService.translate.bind(this.translationService);
@@ -319,6 +325,14 @@ export class StockTransferFormComponent implements OnInit {
 
         const transferId = info?.initialValue?.id || this.activatedRoute.snapshot.queryParamMap.get('id');
         this.isEditMode = !!transferId;
+        if (info?.initialValue) {
+            this.currentTransferData = info.initialValue;
+            this.currentTransferId = info.initialValue?.id || transferId || null;
+            this.currentStnNo = info.initialValue?.stnNo || '';
+            this.currentStatus = info.initialValue?.status?.codeValue || '';
+        } else if (transferId) {
+            this.currentTransferId = transferId;
+        }
         if (this.isEditMode && transferId) {
             this.fetchAndPatchStockTransfer(transferId);
         }
@@ -443,6 +457,11 @@ export class StockTransferFormComponent implements OnInit {
             next: (res: any) => {
                 const data = res?.data?.data;
                 if (!data) return;
+
+                this.currentTransferData = data;
+                this.currentTransferId = data.id || id;
+                this.currentStnNo = data.stnNo || this.currentStnNo;
+                this.currentStatus = data.status?.codeValue || this.currentStatus;
 
                 this._patchingFromAPI = true;
 
@@ -824,6 +843,36 @@ export class StockTransferFormComponent implements OnInit {
 
     get isSaveDisabled(): boolean {
         return this.stockTransferForm.invalid || this.lines.length === 0;
+    }
+
+    private readonly pickAllowedStatuses = new Set(['Submitted', 'Picked']);
+
+    get canPickCurrentStn(): boolean {
+        return this.pageFrom === 'stockTransfer'
+            && this.isEditMode
+            && !!this.currentTransferId
+            && this.pickAllowedStatuses.has(this.currentStatus);
+    }
+
+    onPickStockTransfer(): void {
+        if (!this.currentTransferId) return;
+        if (!this.pickAllowedStatuses.has(this.currentStatus)) {
+            this.utilityService.showWarn(
+                this.t('errorMessages.onlySubmittedOrPickedStnCanBePicked', "Only STN with status 'Submitted' or 'Picked' can be opened in Pick.")
+            );
+            return;
+        }
+        this.router.navigate(['/inventory/stock-transfer/pick-stn'], {
+            queryParams: { id: this.currentTransferId },
+            state: {
+                info: {
+                    stnId: this.currentTransferId,
+                    stnNo: this.currentStnNo,
+                    initialValue: this.currentTransferData,
+                    returnUrl: this.router.url
+                }
+            }
+        });
     }
 
     onCancel(): void {

@@ -2,11 +2,33 @@ import { Injectable, inject } from '@angular/core';
 import { INTERNAL_STOCK_TRANSFER_ENDPOINTS, ISTN_DISPATCH_ENDPOINTS, ISTN_RECEIVE_ENDPOINTS } from '@/apiEndPoint';
 import { ApiClientService } from '@/core/api/api-client.service';
 
+export interface PickStnLinePayload {
+    id: string;
+    pickQty: number;
+    pickRemarks: string;
+    serialNo: string[];
+}
+
+export interface PickStnPayload {
+    pickDate: string;
+    lines: PickStnLinePayload[];
+}
+
+export interface StnDetailsApiResponse {
+    status?: string;
+    message?: string;
+    data?: {
+        data?: Record<string, any>;
+        id?: string;
+    } & Record<string, any>;
+}
+
 @Injectable({
     providedIn: 'root'
 })
 export class StockTransferService {
     private readonly apiClient = inject(ApiClientService);
+    readonly stnSearchEndpoint = INTERNAL_STOCK_TRANSFER_ENDPOINTS.GET_ALL;
 
     getStockTransfers(payload: any) {
         return this.apiClient.post(INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_ALL'], payload);
@@ -31,8 +53,8 @@ export class StockTransferService {
         return this.apiClient.post(INTERNAL_STOCK_TRANSFER_ENDPOINTS['ADD'], data);
     }
 
-    detailStockTransfer(id: string, payload: any) {
-        return this.apiClient.post(`${INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
+    detailStockTransfer<T = StnDetailsApiResponse>(id: string, payload: unknown) {
+        return this.apiClient.post<T>(`${INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_DETAIL']}/${id}`, payload);
     }
 
     detailDispatchStockTransfer(id: string, payload: any) {
@@ -49,6 +71,10 @@ export class StockTransferService {
 
     receiveStockTransfer(id: string, data: any) {
         return this.apiClient.put(`${INTERNAL_STOCK_TRANSFER_ENDPOINTS['RECEIVE']}/${id}`, data);
+    }
+
+    pickStockTransfer(id: string, data: PickStnPayload) {
+        return this.apiClient.put(`${INTERNAL_STOCK_TRANSFER_ENDPOINTS['PICK']}/${id}`, data);
     }
     // istn dispatch
     getIStnDispatchList(payload: any) {
