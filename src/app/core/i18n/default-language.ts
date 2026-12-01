@@ -5016,6 +5016,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "cannotEditAlreadySubmitted": "You can't edit this form because it has already been submitted.",
         "dispatchAllowedForSubmittedStatus": "Dispatch is allowed for Submitted status.",
         "dispatchAllowedForPickedStatus": "Dispatch is allowed for Picked status.",
+        "dispatchAllowedForPackedStatus": "Dispatch is allowed for Packed status.",
         "countMismatch": "Count mismatch",
         "fillRequiredFields": "Please fill all required fields",
         "vendorIdNotFound": "Vendor ID not found. Please login again.",
