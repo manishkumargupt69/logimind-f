@@ -151,8 +151,8 @@ export class PendingDispatchComponent {
       return;
     }
     const selected = Array.isArray(dataRow) ? dataRow[0] : dataRow;
-    if (selected?.status?.codeValue !== 'Picked') {
-      this.utilityService.showWarn(this.t('errorMessages.dispatchAllowedForPickedStatus', 'Dispatch is allowed for Picked status.'));
+    if (selected?.status?.codeValue !== 'Packed') {
+      this.utilityService.showWarn(this.t('errorMessages.dispatchAllowedForPackedStatus', 'Dispatch is allowed for Packed status.'));
       return;
     }
     this.router.navigate(['/inventory/stock-transfer/dispatch-stn/form'], {
