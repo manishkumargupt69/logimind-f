@@ -42,7 +42,7 @@
 
       <div class="form-field col-span-12 md:col-span-3">
         <label for="tripId" class="form-label">
-          {{ t('label.tripNo', 'Trip No.') }}
+          {{ t('label.tripNo', 'Trip No.') }} <span class="text-red-500">*</span>
         </label>
         <app-lazy-dropdown
           id="tripId"
@@ -58,11 +58,14 @@
           (optionSelect)="onTripSelect($event)"
           class="w-full"
         ></app-lazy-dropdown>
+        <div *ngIf="form.get('tripId')?.invalid && (form.get('tripId')?.touched || formSubmitted)" class="form-error">
+          {{ t('errorMessages.required', 'Required') }}
+        </div>
       </div>
 
       <div class="form-field col-span-12 md:col-span-3">
         <label for="tripDate" class="form-label">
-          {{ t('label.tripDate', 'Trip Date') }}
+          {{ t('label.tripDate', 'Trip Date') }} <span class="text-red-500">*</span>
         </label>
         <p-datepicker
           id="tripDate"
@@ -74,12 +77,15 @@
           class="w-full bg-slate-50 cursor-not-allowed"
           [disabled]="true"
         ></p-datepicker>
+        <div *ngIf="!form.getRawValue().tripDate && (form.get('tripId')?.touched || formSubmitted)" class="form-error">
+          {{ t('errorMessages.required', 'Required') }}
+        </div>
       </div>
 
       <!-- Row 2 -->
       <div class="form-field col-span-12 md:col-span-3">
         <label for="vehicleNo" class="form-label">
-          {{ t('label.vehicleNo', 'Vehicle No') }}
+          {{ t('label.vehicleNo', 'Vehicle No') }} <span class="text-red-500">*</span>
         </label>
         <input
           pInputText
@@ -89,6 +95,9 @@
           [readOnly]="true"
           [placeholder]="t('placeholder.enterVehicleNumber', 'Enter Vehicle Number')"
         />
+        <div *ngIf="!form.getRawValue().vehicleNo && (form.get('tripId')?.touched || formSubmitted)" class="form-error">
+          {{ t('errorMessages.required', 'Required') }}
+        </div>
       </div>
 
       <div class="form-field col-span-12 md:col-span-3">
@@ -200,7 +209,7 @@
 
       <div class="form-field col-span-12 md:col-span-3">
         <label for="advanceAmount" class="form-label">
-          {{ t('label.advanceAmount', 'Advance Amount') }} <span class="text-red-500">*</span>
+          {{ t('label.advanceAmount', 'Advance Amount') }}
         </label>
         <p-inputNumber
           id="advanceAmount"
@@ -214,15 +223,12 @@
           [disabled]="isViewMode"
           (onInput)="onAdvanceAmountChange($event.value)"
         ></p-inputNumber>
-        <div *ngIf="form.get('advanceAmount')?.invalid && form.get('advanceAmount')?.touched" class="form-error">
-          {{ t('errorMessages.required', 'Required') }}
-        </div>
       </div>
 
       <!-- Row 4 -->
       <div class="form-field col-span-12 md:col-span-3">
         <label for="paymentToId" class="form-label">
-          {{ t('label.paymentTo', 'Payment To') }} <span class="text-red-500">*</span>
+          {{ t('label.paymentTo', 'Payment To') }}
         </label>
         <app-lazy-dropdown
           id="paymentToId"
@@ -239,9 +245,6 @@
           (optionSelect)="onPaymentToVendorSelect($event)"
           class="w-full"
         ></app-lazy-dropdown>
-        <div *ngIf="form.get('paymentToId')?.invalid && form.get('paymentToId')?.touched" class="form-error">
-          {{ t('errorMessages.paymentToRequired', 'Payment To is required') }}
-        </div>
       </div>
 
       <div class="form-field col-span-12 md:col-span-3">

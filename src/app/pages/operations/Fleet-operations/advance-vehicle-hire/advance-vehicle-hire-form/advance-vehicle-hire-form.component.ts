@@ -59,6 +59,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   isEditMode = false;
   isViewMode = false;
   isSubmitting = false;
+  formSubmitted = false;
   recordId: string | null = null;
   returnUrl: string = '/operations/fleet-operations/advance-vehicle-hire';
 
@@ -182,9 +183,9 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       id: [null],
       voucherNo: [{ value: '', disabled: true }],
       voucherDate: [new Date(), Validators.required],
-      tripId: [null],
-      tripDate: [{ value: null, disabled: true }],
-      vehicleNo: [{ value: '', disabled: true }],
+      tripId: [null, Validators.required],
+      tripDate: [{ value: null, disabled: true }, Validators.required],
+      vehicleNo: [{ value: '', disabled: true }, Validators.required],
       remarks: [''],
 
       totalAdvance: [null, [Validators.min(0)]],
@@ -193,8 +194,8 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       advanceTdsAmount: [null, [Validators.min(0)]],
       balanceTdsAmount: [{ value: null, disabled: true }],
       paidAdvance: [null, [Validators.min(0)]],
-      advanceAmount: [null, [Validators.required, Validators.min(0)]],
-      paymentToId: [null, Validators.required],
+      advanceAmount: [null, [Validators.min(0)]],
+      paymentToId: [null],
       bankAccountId: [null],
       typeId: [null],
 
@@ -508,14 +509,21 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
    * Prompt: "for save and save and pay use api for now dummy same api but in payload key based differenciate now"
    */
   onSubmit(isSaveAndPay: boolean = false): void {
-    if (this.form.invalid) {
+    this.formSubmitted = true;
+    const formRaw = this.form.getRawValue();
+    const isTripFieldsMissing =
+      !formRaw.tripId ||
+      !formRaw.tripDate ||
+      !String(formRaw.vehicleNo || '').trim();
+
+    if (this.form.invalid || isTripFieldsMissing) {
       this.form.markAllAsTouched();
       this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields.'));
+      this.cdr.markForCheck();
       return;
     }
 
     this.isSubmitting = true;
-    const formRaw = this.form.getRawValue();
     const paymentToVendorName =
       this.selectedPaymentToVendorOption?.nameCode ||
       this.selectedPaymentToVendorOption?.vendorName ||
