@@ -635,7 +635,8 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
     this.selectedStnOption = { id: data['id'], stnNo };
     this.syncStnQueryParam(data['id']);
 
-    const pickTxnSerials = this.extractPickTransactionSerials(data);
+    const pickTxnEntries = this.extractPickTransactionEntries(data);
+    const usedPickSerials = new Set<string>();
     const rawLines: any[] = Array.isArray(data['lines']) ? data['lines'] : [];
 
     this.allLines = rawLines
@@ -653,7 +654,7 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
         // Any line item already carrying packedQty from API is considered packed and excluded from the Picked Items list
         const alreadyPackedInBackend = rawStatusCode === 'Packed' || hasLinePackedQty;
         const remainingQty = alreadyPackedInBackend ? 0 : Math.max(0, pickedQty - packedFromApi);
-        const pickedSerials = this.extractLineSerials(line, data, pickTxnSerials, pickedQty);
+        const pickedSerials = this.extractLineSerials(line, data, pickTxnEntries, pickedQty, usedPickSerials);
 
         return {
           id: line?.id || '',
@@ -807,24 +808,33 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
     return result;
   }
 
-  private extractPickTransactionSerials(data: Record<string, any>): string[] {
+  private extractPickTransactionEntries(data: Record<string, any>): any[] {
     const transactions = Array.isArray(data['InventoryTransaction']) ? data['InventoryTransaction'] : [];
-    const pickEntries: any[] = [];
+    const exactPickEntries: any[] = [];
+    const fallbackPickEntries: any[] = [];
     transactions.forEach((tx: any) => {
-      const docType = String(tx?.docType || '').toLowerCase();
-      if (docType.includes('pick') && Array.isArray(tx?.inventoryTransactionSerial)) {
-        pickEntries.push(...tx.inventoryTransactionSerial);
+      if (!Array.isArray(tx?.inventoryTransactionSerial)) return;
+      const docType = String(tx?.docType || '').trim().toUpperCase();
+      if (docType === 'ISTN-PICK') {
+        exactPickEntries.push(...tx.inventoryTransactionSerial);
+      } else if (docType.includes('PICK')) {
+        fallbackPickEntries.push(...tx.inventoryTransactionSerial);
       }
     });
-    return this.extractSerialStrings(pickEntries);
+    return exactPickEntries.length > 0 ? exactPickEntries : fallbackPickEntries;
   }
 
   private extractLineSerials(
     line: any,
     parentData: Record<string, any>,
-    pickTxnSerials: string[],
-    pickedQty: number
+    pickTxnEntries: any[],
+    pickedQty: number,
+    usedPickSerials: Set<string>
   ): string[] {
+    if (!line?.item?.serialNumber) {
+      return [];
+    }
+
     const parentSerials = Array.isArray(parentData['internalStockSerial']) ? parentData['internalStockSerial'] : [];
     const matchedParent = parentSerials.filter((s: any) =>
       (s?.internalStockLineId && s.internalStockLineId === line?.id) ||
@@ -837,11 +847,40 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
       ...matchedParent
     ]);
 
-    if (direct.length > 0) return direct;
-    if (line?.item?.serialNumber && pickTxnSerials.length > 0) {
-      return pickTxnSerials.slice(0, pickedQty);
+    const pickTxnSerials = this.extractSerialStrings(pickTxnEntries);
+    if (pickTxnSerials.length > 0) {
+      const matchedPickEntries = pickTxnEntries.filter((s: any) =>
+        (s?.internalStockLineId && s.internalStockLineId === line?.id) ||
+        (s?.itemId && s.itemId === line?.itemId)
+      );
+      const taggedPickSerials = this.extractSerialStrings(matchedPickEntries).filter(
+        sn => !usedPickSerials.has(sn)
+      );
+      if (taggedPickSerials.length > 0) {
+        const chosen = pickedQty > 0 ? taggedPickSerials.slice(0, pickedQty) : taggedPickSerials;
+        chosen.forEach(sn => usedPickSerials.add(sn));
+        return chosen;
+      }
+
+      if (direct.length > 0) {
+        const directSet = new Set(direct);
+        const intersected = pickTxnSerials.filter(
+          sn => directSet.has(sn) && !usedPickSerials.has(sn)
+        );
+        if (intersected.length > 0) {
+          const chosen = pickedQty > 0 ? intersected.slice(0, pickedQty) : intersected;
+          chosen.forEach(sn => usedPickSerials.add(sn));
+          return chosen;
+        }
+      }
+
+      const remainingPickSerials = pickTxnSerials.filter(sn => !usedPickSerials.has(sn));
+      const chosen = pickedQty > 0 ? remainingPickSerials.slice(0, pickedQty) : remainingPickSerials;
+      chosen.forEach(sn => usedPickSerials.add(sn));
+      return chosen;
     }
-    return [];
+
+    return direct;
   }
 
   // --- Filtering & Selection ---
