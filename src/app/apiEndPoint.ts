@@ -1380,6 +1380,13 @@ export const BUDGET_ASSIGNMENT_ENDPOINTS = {
     GET_BY_VEHICLE: `budgetAssignment/get-by-vehicle`,
     SEARCH: `tripBudgetAssignment/search-tripBudgetAssignment`
 };
+export const ADVANCE_VEHICLE_HIRE_ENDPOINTS = {
+    ADD: 'advanceVehicleHire/add-advanceVehicleHire',
+    GET_ALL: 'advanceVehicleHire/search-advanceVehicleHire',
+    UPDATE: 'advanceVehicleHire/update-advanceVehicleHire',
+    DELETE: 'advanceVehicleHire/delete-advanceVehicleHire',
+    GET_DETAIL: 'advanceVehicleHire/details-advanceVehicleHire'
+};
 export const TRIP_ADVANCE_DISBURSE_ENDPOINTS = {
     ADD: `tripAdvanceRequest/add-disburse`,
     GET_ALL: `tripAdvanceRequest/search-disburse`,

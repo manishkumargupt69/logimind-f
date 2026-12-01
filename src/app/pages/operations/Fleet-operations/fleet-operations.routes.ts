@@ -3,6 +3,16 @@ import { FormAccessGuard } from '@/shared/guards/form-access.guard';
 
 export const FLEET_OPERATIONS_ROUTES: Routes = [
     {
+        path: 'advance-vehicle-hire/form',
+        loadComponent: () => import('./advance-vehicle-hire/advance-vehicle-hire-form/advance-vehicle-hire-form.component').then((c) => c.AdvanceVehicleHireFormComponent),
+        data: { breadcrumb: 'Advance Vehicle Hire Form' }
+    },
+    {
+        path: 'advance-vehicle-hire',
+        loadComponent: () => import('./advance-vehicle-hire/advance-vehicle-hire-list/advance-vehicle-hire-list.component').then((c) => c.AdvanceVehicleHireListComponent),
+        data: { breadcrumb: 'Advance Vehicle Hire' }
+    },
+    {
         path: 'trip-advance-request/form',
         loadComponent: () => import('./Trip-Advance-Request/trip-advance-request-form/trip-advance-request-form.component').then((c) => c.TripAdvanceRequestFormComponent),
         data: { breadcrumb: 'Trip Advance Request' }
