@@ -1,0 +1,141 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.advance-vehicle-hire-form {
+  width: 100%;
+}
+
+.user-form__section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.user-form__table-wrap {
+  overflow-x: auto;
+}
+
+.user-form__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.5rem 0.65rem;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th {
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5px;
+  min-width: 0;
+
+  .form-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #374151;
+    margin: 0;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.form-error {
+  color: #dc2626 !important;
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-top: 0.2rem;
+  display: block;
+}
+
+/* Compact input styling matching standard system design */
+::ng-deep {
+  .advance-vehicle-hire-form {
+    .p-inputtext {
+      height: 32px !important;
+      padding: 0.25rem 0.5rem !important;
+      font-size: 12px !important;
+    }
+
+    .p-dropdown,
+    .p-select {
+      height: 32px !important;
+      min-height: 32px !important;
+      width: 100%;
+
+      .p-dropdown-label,
+      .p-select-label {
+        font-size: 12px !important;
+        padding: 0.25rem 0.5rem !important;
+        line-height: 24px !important;
+      }
+    }
+
+    .p-datepicker {
+      height: 32px !important;
+      min-height: 32px !important;
+      width: 100% !important;
+
+      .p-inputtext {
+        height: 32px !important;
+        font-size: 12px !important;
+        padding: 0.25rem 0.5rem !important;
+      }
+    }
+
+    .p-inputnumber {
+      height: 32px !important;
+      min-height: 32px !important;
+      width: 100%;
+
+      input {
+        height: 32px !important;
+        font-size: 12px !important;
+        padding: 0.25rem 0.5rem !important;
+        width: 100%;
+      }
+    }
+
+    app-lazy-dropdown {
+      display: block;
+      width: 100%;
+
+      .lazy-dropdown-container {
+        height: 32px !important;
+        min-height: 32px !important;
+      }
+
+      .dropdown-input-wrapper {
+        height: 32px !important;
+        min-height: 32px !important;
+        font-size: 12px !important;
+      }
+    }
+
+    .user-form__table {
+      .p-inputtext,
+      .p-dropdown,
+      .p-inputnumber,
+      .p-inputnumber input {
+        height: 28px !important;
+        min-height: 28px !important;
+        font-size: 12px !important;
+      }
+    }
+  }
+}

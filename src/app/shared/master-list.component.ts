@@ -435,6 +435,7 @@ export class HtmlTooltipComponent {
                                     tableKey === 'CONSIGNMENT-NOTE' ||
                                     tableKey === 'TRIPSHEET' ||
                                     tableKey === 'JOB-SHEET' ||
+                                    tableKey === 'VENDOR' ||
                                     tableKey === 'BOOKING-REQUEST') &&
                                 button3Show
                             "

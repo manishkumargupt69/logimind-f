@@ -1,9 +1,30 @@
 <p-confirmDialog></p-confirmDialog>
 
+<ng-template #pickActionTpl>
+  <span
+    *ngIf="showAdd || showEdit"
+    class="inline-flex"
+    [pTooltip]="isSingleRowSelected && !isSelectedPickable
+    ? t('errorMessages.onlySubmittedOrPickedStnCanBePicked', 'Only STN with status \'Submitted\' or \'Picked\' can be opened in Pick.')
+    : t('tooltips.pickStn', 'Pick STN line items')"
+    tooltipPosition="top">
+    <button
+      pButton
+      type="button"
+      icon="pi pi-box"
+      [label]="t('buttons.pick', 'PICK')"
+      class="p-button-sm rounded-lg px-4 py-2 font-medium transition-all"
+      style="height: 2rem; font-size: 13px; background: var(--topbar-menu-button-bg); border: var(--topbar-menu-button-bg); color: var(--topbar-menu-button-text-color);"
+      [disabled]="!isSingleRowSelected"
+      (click)="onPick()">
+    </button>
+  </span>
+</ng-template>
+
 <app-master-list [printConfig]="printConfig" [tableKey]="'STOCK-TRANSFER'" [rowData]="rowData" [columnDefs]="columnDefs"
   [defaultColDef]="defaultColDef" [gridOptions]="gridOptions" [totalItems]="totalItems" [page]="lastPayload.page"
   [limit]="lastPayload.limit" (add)="addData()" (edit)="editData($event)" (delete)="confirmDelete($event)"
   (view)="viewData($event)" [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true"
   [exportFn]="exportFn" [showPagination]="true" (payloadChange)="onTablePayload($event)" [showAdd]="showAdd"
   [showEdit]="showEdit" [showDelete]="showDelete" [showView]="showView" [moduleName]="moduleName"
-  [componentName]="componentName" (selectionChange)="selectedRow = $event"></app-master-list>
+  [componentName]="componentName" [extraActionsTemplate]="pickActionTpl" (selectionChange)="selectedRow = $event"></app-master-list>

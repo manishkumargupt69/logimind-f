@@ -1,0 +1,758 @@
+<p-confirmDialog key="pickStnConfirm" [style]="{ width: '440px' }" appendTo="body"></p-confirmDialog>
+
+<!-- STN Serial Numbers Selection Dialog -->
+<p-dialog
+  [(visible)]="serialDialogVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="true"
+  [dismissableMask]="true"
+  [style]="{ width: '640px', maxWidth: '95vw' }"
+  appendTo="body"
+  (onHide)="closeSerialDialog()">
+
+  <ng-template #header>
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
+        <i class="pi pi-list text-sm"></i>
+      </div>
+      <div>
+        <h3 class="text-sm font-bold text-slate-800 m-0 leading-snug">
+          {{ serialDialogReadOnly ? t('dialogs.viewSerialNumbers', 'View Serial Numbers') : t('dialogs.selectSerialNumbers', 'Select Serial Numbers') }}
+        </h3>
+        <p class="text-xs text-slate-500 m-0 mt-0.5" *ngIf="activeSerialRow">
+          {{ activeSerialRow.itemName }}
+          <span *ngIf="activeSerialRow.itemSubGroupName" class="text-slate-400"> • {{ activeSerialRow.itemSubGroupName }}</span>
+        </p>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="p-1 flex flex-col gap-3">
+    <!-- Status & Counter Banner -->
+    <div class="flex items-center justify-between p-3 rounded-lg border bg-slate-50 border-slate-200">
+      <div class="flex items-center gap-2.5">
+        <i class="pi pi-barcode text-blue-600 text-xl"></i>
+        <div>
+          <div class="text-xs font-semibold text-slate-700">
+            {{ t('label.selected', 'Selected') }}:
+            <span class="text-sm font-bold text-blue-700">{{ tempSelectedSerials.length }}</span>
+            <span class="text-slate-500"> / {{ activeSerialRequiredQty }}</span>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-0.5" *ngIf="!serialDialogReadOnly">
+            {{ t('label.totalFound', 'Total Found') }}: {{ availableSerialOptions.length }}
+          </div>
+        </div>
+      </div>
+      <div>
+        <span
+          *ngIf="activeSerialRequiredQty > 0 && tempSelectedSerials.length === activeSerialRequiredQty"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 border border-green-200">
+          <i class="pi pi-check-circle text-xs"></i>
+          {{ t('label.countMatches', 'Count Matches') }}
+        </span>
+        <span
+          *ngIf="tempSelectedSerials.length > 0 && tempSelectedSerials.length !== activeSerialRequiredQty"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+          <i class="pi pi-info-circle text-xs"></i>
+          {{ tempSelectedSerials.length }} / {{ activeSerialRequiredQty }}
+        </span>
+        <span
+          *ngIf="tempSelectedSerials.length === 0"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+          {{ t('label.noneSelected', 'None Selected') }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Search / Scan & Quick Selection Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-2" *ngIf="!serialDialogReadOnly">
+      <div class="relative flex-1 min-w-[200px]">
+        <input
+          type="text"
+          pInputText
+          [(ngModel)]="serialSearchText"
+          [ngModelOptions]="{ standalone: true }"
+          (keydown.enter)="onSerialScanEnter($event)"
+          [placeholder]="t('placeholder.searchOrScanSerial', 'Search or scan serial number...')"
+          class="w-full h-8 text-xs rounded-md pr-7" />
+        <i
+          *ngIf="serialSearchText"
+          class="pi pi-times-circle absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer"
+          (click)="serialSearchText = ''">
+        </i>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button
+          pButton
+          type="button"
+          [label]="t('buttons.autoSelect', 'Auto-Select') + ' (' + activeSerialRequiredQty + ')'"
+          icon="pi pi-bolt"
+          class="p-button-outlined p-button-primary p-button-sm text-xs h-8 py-0 px-2.5"
+          [disabled]="availableSerialOptions.length === 0 || tempSelectedSerials.length >= activeSerialRequiredQty"
+          (click)="autoSelectSerials()">
+        </button>
+        <button
+          pButton
+          type="button"
+          [label]="t('buttons.clear', 'Clear')"
+          icon="pi pi-times"
+          class="p-button-outlined p-button-secondary p-button-sm text-xs h-8 py-0 px-2.5"
+          [disabled]="tempSelectedSerials.length === 0"
+          (click)="clearTempSelectedSerials()">
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="availableSerialOptions.length === 0"
+      class="flex flex-col items-center justify-center py-8 px-4 border border-dashed border-slate-300 rounded-lg text-center bg-slate-50">
+      <i class="pi pi-exclamation-circle text-amber-500 text-2xl mb-2"></i>
+      <span class="text-xs font-semibold text-slate-700">
+        {{ t('errorMessages.noSerialsInStnDetails', 'No serial numbers found in STN details for this item.') }}
+      </span>
+    </div>
+
+    <!-- Selectable Serial Chips -->
+    <div *ngIf="availableSerialOptions.length > 0" class="flex flex-col gap-1.5">
+      <div class="flex items-center justify-between text-[11px] text-slate-500 px-0.5" *ngIf="!serialDialogReadOnly">
+        <span>{{ t('info.clickSerialToSelect', 'Click a serial number or scan/press Enter to select:') }}</span>
+        <span>{{ filteredSerialOptions.length }} / {{ availableSerialOptions.length }}</span>
+      </div>
+
+      <div class="max-h-64 overflow-y-auto p-3 border border-slate-200 rounded-lg bg-slate-50/70 flex flex-wrap gap-2 content-start">
+        <button
+          type="button"
+          *ngFor="let item of filteredSerialOptions"
+          (click)="toggleSerialSelection(item)"
+          [disabled]="serialDialogReadOnly || !!item.usedByOtherLine"
+          [ngClass]="isSerialTempSelected(item.serialNo)
+          ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+          : (item.usedByOtherLine
+          ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+          : 'bg-white text-slate-700 border-slate-300 hover:border-blue-400 hover:bg-blue-50/50')"
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium transition-all cursor-pointer select-none">
+          <i class="pi text-[11px]"
+            [ngClass]="isSerialTempSelected(item.serialNo) ? 'pi-check-circle text-white' : 'pi-circle text-slate-400'">
+          </i>
+          <span class="font-mono">{{ item.serialNo }}</span>
+          <span *ngIf="item.storeName" class="text-[10px] opacity-75">({{ item.storeName }})</span>
+        </button>
+
+        <div *ngIf="filteredSerialOptions.length === 0 && serialSearchText"
+          class="w-full text-center py-4 text-xs text-slate-400">
+          {{ t('common.noResults', 'No results found') }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #footer>
+    <div class="flex items-center justify-between w-full pt-2 border-t border-slate-200">
+      <div class="text-xs text-slate-500">
+        {{ t('label.selected', 'Selected') }}: <strong>{{ tempSelectedSerials.length }}</strong> / {{ activeSerialRequiredQty }}
+      </div>
+      <div class="flex gap-2">
+        <button
+          pButton
+          type="button"
+          [label]="serialDialogReadOnly ? t('buttons.close', 'Close') : t('buttons.cancel', 'Cancel')"
+          class="p-button-secondary p-button-outlined p-button-sm text-xs"
+          (click)="closeSerialDialog()">
+        </button>
+        <button
+          *ngIf="!serialDialogReadOnly"
+          pButton
+          type="button"
+          icon="pi pi-check"
+          [label]="pickAfterSerialSave ? t('buttons.applyAndPick', 'Apply & Pick') : t('buttons.apply', 'Apply')"
+          class="p-button-primary p-button-sm text-xs"
+          [disabled]="tempSelectedSerials.length !== activeSerialRequiredQty"
+          (click)="confirmSelectedSerials()">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<div class="p-card">
+  <form [formGroup]="pickStnForm">
+    <!-- Top 4-column Criteria Grid (matching Hub Loading layout & compact 32px spacing) -->
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="stnId">{{ t('label.stnNo', 'STN No') }} <span class="text-red-500">*</span></label>
+        <div class="stn-field-row">
+          <app-lazy-dropdown
+            id="stnId"
+            formControlName="stnId"
+            [endpoint]="stnSearchEndpoint"
+            [payload]="stnDropdownPayload"
+            optionLabel="stnNo"
+            optionValue="id"
+            labelField="stnNo"
+            [selectedOptionData]="selectedStnOption"
+            [placeholder]="t('placeholder.selectStn', 'Select STN')"
+            [showClear]="true"
+            (optionSelect)="onStnSelect($event)"
+            class="flex-1 min-w-0">
+          </app-lazy-dropdown>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-search"
+            class="p-button-primary stn-search-btn"
+            [pTooltip]="t('buttons.search', 'Search')"
+            tooltipPosition="top"
+            [attr.aria-label]="t('buttons.search', 'Search')"
+            [loading]="isSearching"
+            [disabled]="isSearching || !pickStnForm.get('stnId')?.value"
+            (click)="searchStnDetails()">
+          </button>
+        </div>
+        <small class="error-hint" *ngIf="pickStnForm.get('stnId')?.touched && pickStnForm.get('stnId')?.invalid">
+          {{ t('errorMessages.selectStnFirst', 'Please select an STN first.') }}
+        </small>
+      </div>
+
+      <div class="form-field" *ngIf="showStnDetailsFields" (click)="updateMaxDate()">
+        <label for="pickDate">{{ t('label.pickDate', 'Pick Date & Time') }} <span class="text-red-500">*</span></label>
+        <p-datepicker
+          id="pickDate"
+          appendTo="body"
+          formControlName="pickDate"
+          dateFormat="dd-M-yy"
+          [showTime]="true"
+          [hourFormat]="'12'"
+          [showIcon]="true"
+          [showOnFocus]="false"
+          [maxDate]="maxDate"
+          [placeholder]="t('placeholder.selectPickDate', 'Select Pick Date & Time')"
+          (onShow)="updateMaxDate()">
+        </p-datepicker>
+        <small class="error-hint" *ngIf="pickStnForm.get('pickDate')?.touched && pickStnForm.get('pickDate')?.invalid">
+          {{ t('errorMessages.pickDateRequired', 'Pick Date & Time is required.') }}
+        </small>
+      </div>
+
+      <div class="form-field" *ngIf="showStnDetailsFields">
+        <label for="fromLocationStore">{{ t('label.fromLocationStore', 'From Location / Store') }}</label>
+        <input
+          id="fromLocationStore"
+          pInputText
+          [value]="fromLocationStoreDisplay"
+          [readonly]="true"
+          [disabled]="true"
+          class="w-full" />
+      </div>
+
+      <div class="form-field" *ngIf="showStnDetailsFields">
+        <label for="toLocationStore">{{ t('label.toLocationStore', 'To Location / Store') }}</label>
+        <input
+          id="toLocationStore"
+          pInputText
+          [value]="toLocationStoreDisplay"
+          [readonly]="true"
+          [disabled]="true"
+          class="w-full" />
+      </div>
+    </div>
+
+    <!-- Compact STN Summary & Rule Strip -->
+    <!-- <div *ngIf="hasSearched && stnDetails" class="stn-summary-strip">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="summary-chip">
+          <strong>{{ t('label.stnNo', 'STN No') }}:</strong> {{ stnDetails.stnNo }}
+        </span>
+        <p-tag
+          [value]="stnDetails.statusCode || '—'"
+          [severity]="isStnPicked ? 'success' : (isStnSubmitted ? 'info' : 'warn')"
+          [rounded]="true">
+        </p-tag>
+        <span class="summary-chip" *ngIf="stnDetails.itemGroupLabel">
+          <strong>{{ t('label.itemGroup', 'Item Group') }}:</strong> {{ stnDetails.itemGroupLabel }}
+        </span>
+        <span class="summary-chip" *ngIf="stnDetails.stockTransferDate">
+          <strong>{{ t('label.stockTransferDate', 'Stock Transfer Date') }}:</strong> {{ stnDetails.stockTransferDate }}
+        </span>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span *ngIf="!isStnSubmitted && !isStnPicked" class="warn-pill">
+          <i class="pi pi-exclamation-triangle"></i>
+          {{ t('info.onlySubmittedCanBePickedBanner', "This STN has status '{status}'. Only STNs with status 'Submitted' can be picked.", { status: stnDetails.statusCode || 'Unknown' }) }}
+        </span>
+        <span *ngIf="isPickConfirmed || isStnPicked" class="success-pill">
+          <i class="pi pi-check-circle"></i>
+          {{ isPickConfirmed
+            ? t('info.stnAlreadyPickedBanner', 'All line items for this STN are already picked and ready for Pack.')
+            : t('info.stnPickedStatusBanner', "This STN has status 'Picked'. Picked items can be reviewed or packed.") }}
+        </span>
+      </div>
+    </div> -->
+
+    <!-- Bottom Tables Card (matching Hub Loading Dual-Table Container) -->
+    <div class="hub-tables-card">
+      <div *ngIf="hasSearched">
+
+        <!-- SIDE VIEW -->
+        <div class="stn-flex-row" *ngIf="layoutMode === 'side'">
+
+          <!-- Left Table: Pending Pick Lines -->
+          <div class="stn-list pending">
+            <div class="stn-panel-header shrink-0">
+              <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                <span class="stn-panel-title">
+                  <i class="pi pi-inbox text-blue-500 mr-1"></i>{{ t('label.pendingPick', 'Pending Pick') }}
+                </span>
+                <!-- <div class="stn-table-search">
+                  <i class="pi pi-search stn-search-icon"></i>
+                  <input
+                    type="text"
+                    pInputText
+                    formControlName="filterText"
+                    [placeholder]="t('placeholder.searchPendingItems', 'Search items, sub-group, status...')"
+                    class="stn-search-input" />
+                  <button
+                    *ngIf="pickStnForm.get('filterText')?.value"
+                    type="button"
+                    class="stn-search-clear"
+                    (click)="pickStnForm.patchValue({ filterText: '' })">
+                    <i class="pi pi-times"></i>
+                  </button>
+                </div> -->
+                <p-button
+                  *ngIf="selectedPendingLines.length > 0 && isStnSubmitted && !isPickConfirmed"
+                  type="button"
+                  [label]="t('buttons.pickSelected', 'Pick Selected') + ' (' + selectedPendingLines.length + ')'"
+                  icon="pi pi-arrow-right"
+                  size="small"
+                  styleClass="p-button-outlined p-button-success shrink-0 h-6 text-xs px-2"
+                  (onClick)="onPickSelected()">
+                </p-button>
+                <p-button
+                  *ngIf="pendingLines.length > 0 && isStnSubmitted && !isPickConfirmed"
+                  type="button"
+                  [label]="t('buttons.pickAll', 'Pick All')"
+                  icon="pi pi-forward"
+                  size="small"
+                  styleClass="p-button-outlined p-button-primary shrink-0 h-6 text-xs px-2"
+                  (onClick)="onPickAllReady()">
+                </p-button>
+              </div>
+              <span class="stn-metrics">
+                <span class="metric">{{ t('label.count', 'Count') }}: {{ pendingCount }}</span>
+                <span class="metric">{{ t('label.reqQtyShort', 'Req Qty') }}: {{ pendingTotalReqQty }}</span>
+              </span>
+            </div>
+            <div class="flex-1 min-h-0 relative">
+              <app-sortable-filter-table
+                [data]="filteredPendingLines"
+                [columns]="pendingColumns"
+                [cellTemplates]="{
+                select: pendingSelectTpl,
+                action: pendingActionTpl,
+                itemName: pendingItemTpl,
+                availableQty: availableQtyTpl,
+                pickQty: pickQtyTpl,
+                serialNo: pendingSerialTpl,
+                pickRemarks: pendingRemarksTpl
+                }"
+                [headerCheckboxState]="isAllPendingSelected"
+                [headerCheckboxDisabled]="!isStnSubmitted || isPickConfirmed"
+                (headerCheckboxToggle)="onToggleAllPending($event)"
+                [rowClickable]="false"
+                [paginator]="false"
+                [emptyMessage]="t('info.noPendingItemsToPick', 'All items have been picked')">
+              </app-sortable-filter-table>
+            </div>
+          </div>
+
+          <!-- Right Table: Picked Lines -->
+          <div class="stn-list picked">
+            <div class="stn-panel-header shrink-0">
+              <span class="stn-panel-title">
+                <i class="pi pi-check-circle text-emerald-500 mr-1"></i>{{ t('label.pickedItems', 'Picked') }}
+              </span>
+              <div class="flex items-center gap-2">
+                <span class="stn-metrics">
+                  <span class="metric">{{ t('label.pickedItems', 'Picked') }}: {{ pickedCount }} / {{ totalLineCount }}</span>
+                  <span class="metric">{{ t('label.pickQtyShort', 'Pick Qty') }}: {{ pickedTotalQty }}</span>
+                </span>
+                <div class="view-toggle-segment" role="group">
+                  <button
+                    type="button"
+                    class="view-toggle-btn active"
+                    (click)="layoutMode = 'side'"
+                    [pTooltip]="t('tooltips.gridView', 'Grid View')"
+                    tooltipPosition="top">
+                    <i class="pi pi-th-large"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="view-toggle-btn"
+                    (click)="layoutMode = 'list'"
+                    [pTooltip]="t('tooltips.listView', 'List View')"
+                    tooltipPosition="top">
+                    <i class="pi pi-list"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="flex-1 min-h-0 relative">
+              <app-sortable-filter-table
+                [data]="pickedLines"
+                [columns]="pickedColumns"
+                [cellTemplates]="{
+                action: pickedActionTpl,
+                itemName: pickedItemTpl,
+                pickQty: pickQtyTpl,
+                serialNo: pickedSerialTpl,
+                pickRemarks: pickedRemarksTpl
+                }"
+                [rowClickable]="false"
+                [paginator]="false"
+                [emptyMessage]="t('info.noPickedItemsYet', 'No items picked yet')">
+              </app-sortable-filter-table>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIST VIEW -->
+        <div *ngIf="layoutMode === 'list'">
+          <!-- Pending Pick Section -->
+          <div class="stn-list-section border-b border-gray-200">
+            <div class="stn-list-section-header shrink-0">
+              <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                <i class="pi pi-inbox text-blue-500"></i>
+                <span class="font-semibold text-sm">{{ t('label.pendingPick', 'Pending Pick') }}</span>
+                <div class="stn-table-search">
+                  <i class="pi pi-search stn-search-icon"></i>
+                  <input
+                    type="text"
+                    pInputText
+                    formControlName="filterText"
+                    [placeholder]="t('placeholder.searchPendingItems', 'Search items, sub-group, status...')"
+                    class="stn-search-input" />
+                  <button
+                    *ngIf="pickStnForm.get('filterText')?.value"
+                    type="button"
+                    class="stn-search-clear"
+                    (click)="pickStnForm.patchValue({ filterText: '' })">
+                    <i class="pi pi-times"></i>
+                  </button>
+                </div>
+                <p-button
+                  *ngIf="selectedPendingLines.length > 0 && isStnSubmitted && !isPickConfirmed"
+                  type="button"
+                  [label]="t('buttons.pickSelected', 'Pick Selected') + ' (' + selectedPendingLines.length + ')'"
+                  icon="pi pi-arrow-right"
+                  size="small"
+                  styleClass="p-button-outlined p-button-success shrink-0 h-6 text-xs px-2"
+                  (onClick)="onPickSelected()">
+                </p-button>
+                <p-button
+                  *ngIf="pendingLines.length > 0 && isStnSubmitted && !isPickConfirmed"
+                  type="button"
+                  [label]="t('buttons.pickAll', 'Pick All')"
+                  icon="pi pi-forward"
+                  size="small"
+                  styleClass="p-button-outlined p-button-primary shrink-0 h-6 text-xs px-2"
+                  (onClick)="onPickAllReady()">
+                </p-button>
+              </div>
+              <span class="stn-metrics">
+                <span class="metric">{{ t('label.count', 'Count') }}: {{ pendingCount }}</span>
+                <span class="metric">{{ t('label.reqQtyShort', 'Req Qty') }}: {{ pendingTotalReqQty }}</span>
+              </span>
+            </div>
+            <div class="p-2" style="height: 250px;">
+              <app-sortable-filter-table
+                [data]="filteredPendingLines"
+                [columns]="pendingColumns"
+                [cellTemplates]="{
+                select: pendingSelectTpl,
+                action: pendingActionTpl,
+                itemName: pendingItemTpl,
+                availableQty: availableQtyTpl,
+                pickQty: pickQtyTpl,
+                serialNo: pendingSerialTpl,
+                pickRemarks: pendingRemarksTpl
+                }"
+                [headerCheckboxState]="isAllPendingSelected"
+                [headerCheckboxDisabled]="!isStnSubmitted || isPickConfirmed"
+                (headerCheckboxToggle)="onToggleAllPending($event)"
+                [rowClickable]="false"
+                [paginator]="false"
+                [emptyMessage]="t('info.noPendingItemsToPick', 'All items have been picked')">
+              </app-sortable-filter-table>
+            </div>
+          </div>
+
+          <!-- Picked Items Section -->
+          <div class="stn-list-section">
+            <div class="stn-list-section-header shrink-0">
+              <div class="flex items-center gap-2">
+                <i class="pi pi-check-circle text-emerald-500"></i>
+                <span class="font-semibold text-sm">{{ t('label.pickedItems', 'Picked') }}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="stn-metrics">
+                  <span class="metric">{{ t('label.pickedItems', 'Picked') }}: {{ pickedCount }} / {{ totalLineCount }}</span>
+                  <span class="metric">{{ t('label.pickQtyShort', 'Pick Qty') }}: {{ pickedTotalQty }}</span>
+                </span>
+                <div class="view-toggle-segment" role="group">
+                  <button
+                    type="button"
+                    class="view-toggle-btn"
+                    (click)="layoutMode = 'side'"
+                    [pTooltip]="t('tooltips.gridView', 'Grid View')"
+                    tooltipPosition="top">
+                    <i class="pi pi-th-large"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="view-toggle-btn active"
+                    (click)="layoutMode = 'list'"
+                    [pTooltip]="t('tooltips.listView', 'List View')"
+                    tooltipPosition="top">
+                    <i class="pi pi-list"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="p-2" style="height: 250px;">
+              <app-sortable-filter-table
+                [data]="pickedLines"
+                [columns]="pickedColumns"
+                [cellTemplates]="{
+                action: pickedActionTpl,
+                itemName: pickedItemTpl,
+                pickQty: pickQtyTpl,
+                serialNo: pickedSerialTpl,
+                pickRemarks: pickedRemarksTpl
+                }"
+                [rowClickable]="false"
+                [paginator]="false"
+                [emptyMessage]="t('info.noPickedItemsYet', 'No items picked yet')">
+              </app-sortable-filter-table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Placeholder before search is clicked -->
+      <div *ngIf="!hasSearched" class="hub-tables-placeholder">
+        <i class="pi pi-search"></i>
+        <span>{{ t('info.searchToViewStnLines', 'Select a Submitted STN and click Search to view line items') }}</span>
+      </div>
+
+      <!-- Shared Cell Templates -->
+      <ng-template #pendingSelectTpl let-row>
+        <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
+          <p-checkbox
+            [binary]="true"
+            [(ngModel)]="row.selected"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="!isStnSubmitted || isPickConfirmed"
+            (onChange)="onPendingRowSelect($event, row)">
+          </p-checkbox>
+        </div>
+      </ng-template>
+
+      <ng-template #pendingActionTpl let-row>
+        <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
+          <button
+            pButton
+            type="button"
+            icon="pi pi-arrow-right"
+            [label]="t('buttons.pick', 'PICK')"
+            class="p-button-sm p-button-success pick-row-btn"
+            [pTooltip]="t('tooltips.pickItem', 'Pick item')"
+            tooltipPosition="top"
+            [disabled]="!isStnSubmitted || isPickConfirmed"
+            (click)="onPickSingleRow(row, $event)">
+          </button>
+        </div>
+      </ng-template>
+
+      <ng-template #pendingItemTpl let-row>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="font-medium text-slate-800">{{ row.itemName }}</span>
+          <span *ngIf="row.requiresSerial" class="serial-badge">
+            {{ t('label.serialRequired', 'Serial Required') }}
+          </span>
+        </div>
+      </ng-template>
+
+      <ng-template #pickedItemTpl let-row>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="font-medium text-slate-800">{{ row.itemName }}</span>
+          <span *ngIf="row.requiresSerial" class="serial-badge">
+            {{ t('label.serialRequired', 'Serial Required') }}
+          </span>
+        </div>
+      </ng-template>
+
+      <ng-template #availableQtyTpl let-row>
+        <span
+          [class]="row.availableQty !== null && row.availableQty < row.requestedQty
+          ? 'text-amber-600 font-semibold'
+          : 'text-slate-700'">
+          {{ row.availableQty ?? '-' }}
+        </span>
+      </ng-template>
+
+      <ng-template #pickQtyTpl let-row>
+        <div class="flex items-center justify-center" (click)="$event.stopPropagation()">
+          <ng-container *ngIf="!isPickConfirmed && !row.alreadyPickedInBackend && isStnSubmitted; else readonlyPickQtyTpl">
+            <input
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              pInputText
+              [value]="row.pickQty ?? ''"
+              (input)="onPickQtyInput($event, row)"
+              (blur)="validatePickQty(row)"
+              [placeholder]="t('placeholder.enterPickQty', 'Enter Pick Qty')"
+              [pTooltip]="getPickQtyValidationError(row) || ''"
+              tooltipPosition="top"
+              [ngClass]="{ 'inline-qty-invalid': isPickQtyInvalid(row) }"
+              class="inline-qty-input" />
+          </ng-container>
+          <ng-template #readonlyPickQtyTpl>
+            <span class="font-semibold text-slate-800">{{ row.pickQty ?? 0 }}</span>
+          </ng-template>
+        </div>
+      </ng-template>
+
+      <ng-template #pendingSerialTpl let-row>
+        <div class="flex items-center gap-1" (click)="$event.stopPropagation()">
+          <ng-container *ngIf="row.requiresSerial; else noSerialRequiredTpl">
+            <button
+              pButton
+              type="button"
+              icon="pi pi-list"
+              [label]="t('buttons.selectSerials', 'Select Serials') + ' (' + (row.serialNo?.length || 0) + '/' + (row.pickQty ?? 0) + ')'"
+              class="p-button-sm serial-select-btn"
+              [ngClass]="(row.pickQty ?? 0) > 0 && (row.serialNo?.length || 0) === (row.pickQty ?? 0) ? 'p-button-success p-button-outlined' : 'p-button-warning p-button-outlined'"
+              [pTooltip]="t('tooltips.selectStnSerials', 'Select serial numbers from STN details')"
+              tooltipPosition="top"
+              [disabled]="!isStnSubmitted || isPickConfirmed"
+              (click)="openSerialDialog(row, false, false, $event)">
+            </button>
+          </ng-container>
+        </div>
+      </ng-template>
+
+      <ng-template #pendingRemarksTpl let-row>
+        <div (click)="$event.stopPropagation()">
+          <input
+            type="text"
+            pInputText
+            [(ngModel)]="row.pickRemarks"
+            [ngModelOptions]="{ standalone: true }"
+            [readonly]="!isStnSubmitted || isPickConfirmed"
+            [placeholder]="t('placeholder.enterPickRemarks', 'Enter pick remarks...')"
+            class="inline-remarks-input" />
+        </div>
+      </ng-template>
+
+      <ng-template #pickedActionTpl let-row>
+        <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
+          <button
+            pButton
+            type="button"
+            icon="pi pi-undo"
+            class="p-button-sm p-button-text p-button-danger unpick-row-btn"
+            [pTooltip]="t('tooltips.unpickItem', 'Move back to pending')"
+            tooltipPosition="top"
+            [disabled]="isPickConfirmed || row.alreadyPickedInBackend"
+            (click)="onUnpickRow(row, $event)">
+          </button>
+        </div>
+      </ng-template>
+
+      <ng-template #pickedSerialTpl let-row>
+        <div class="flex items-center gap-1" (click)="$event.stopPropagation()">
+          <ng-container *ngIf="row.requiresSerial; else noSerialRequiredTpl">
+            <button
+              pButton
+              type="button"
+              icon="pi pi-list"
+              [label]="(isPickConfirmed || row.alreadyPickedInBackend ? t('buttons.viewSerials', 'View Serials') : t('buttons.editSerials', 'Edit Serials')) + ' (' + (row.serialNo?.length || 0) + '/' + (row.pickQty ?? 0) + ')'"
+              class="p-button-sm p-button-outlined serial-select-btn"
+              [ngClass]="(row.pickQty ?? 0) > 0 && (row.serialNo?.length || 0) === (row.pickQty ?? 0) ? 'p-button-success' : 'p-button-danger'"
+              (click)="openSerialDialog(row, isPickConfirmed || row.alreadyPickedInBackend, false, $event)">
+            </button>
+          </ng-container>
+        </div>
+      </ng-template>
+
+      <ng-template #pickedRemarksTpl let-row>
+        <div (click)="$event.stopPropagation()">
+          <input
+            *ngIf="!isPickConfirmed && !row.alreadyPickedInBackend; else readonlyRemarkTpl"
+            type="text"
+            pInputText
+            [(ngModel)]="row.pickRemarks"
+            [ngModelOptions]="{ standalone: true }"
+            [placeholder]="t('placeholder.enterPickRemarks', 'Enter pick remarks...')"
+            class="inline-remarks-input" />
+          <ng-template #readonlyRemarkTpl>
+            <span class="text-slate-700">{{ row.pickRemarks || '-' }}</span>
+          </ng-template>
+        </div>
+      </ng-template>
+
+      <ng-template #noSerialRequiredTpl>
+        <span class="text-slate-400 text-[11px]">{{ t('label.notRequired', 'Not Required') }}</span>
+      </ng-template>
+    </div>
+
+    <!-- Footer Actions Bar -->
+    <div *ngIf="showStnDetailsFields" class="stn-footer-bar">
+      <div class="flex items-center gap-2">
+        
+        <button
+          *ngIf="hasSearched && !isPickConfirmed && !isStnPicked"
+          pButton
+          type="button"
+          icon="pi pi-refresh"
+          [label]="t('buttons.reset', 'Reset')"
+          class="p-button-secondary p-button-outlined"
+          [disabled]="isSearching || isSubmittingPick"
+          (click)="onResetStaged()">
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2" *ngIf="hasSearched">
+        <button
+          *ngIf="!isPickConfirmed && !isStnPicked"
+          pButton
+          type="button"
+          icon="pi pi-check-circle"
+          [label]="t('buttons.confirmPick', 'Confirm Pick')"
+          class="p-button-primary"
+          [loading]="isSubmittingPick"
+          [disabled]="!canConfirmPick"
+          (click)="onConfirmPick()">
+        </button>
+
+        <span
+          class="inline-flex"
+          [pTooltip]="t('tooltips.packStn', 'Pack picked STN items')"
+          tooltipPosition="top">
+          <button
+            pButton
+            type="button"
+            icon="pi pi-box"
+            [label]="t('buttons.pack', 'PACK')"
+            class="p-button-success"
+            [disabled]="!canPack"
+            (click)="onPack()">
+          </button>
+        </span>
+      </div>
+    </div>
+  </form>
+</div>

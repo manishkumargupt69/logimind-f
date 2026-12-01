@@ -13,12 +13,14 @@ import { CommonFunctionService } from '@/shared/services/common-function.service
 import { StockTransferService } from '../stock-transfer.service';
 import { INTERNAL_STOCK_TRANSFER_ENDPOINTS } from '@/apiEndPoint';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { ButtonModule } from 'primeng/button';
+import { TooltipModule } from 'primeng/tooltip';
 
 @Component({
   selector: 'app-stock-transfer',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule, CommonModule],
+  imports: [MasterListComponent, ConfirmDialogModule, CommonModule, ButtonModule, TooltipModule],
   templateUrl: './stock-transfer.component.html',
   styleUrl: './stock-transfer.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -217,6 +219,49 @@ export class StockTransferComponent implements OnDestroy {
       state: {
         info: {
           master: 'stock transfer',
+          initialValue: selected,
+          returnUrl: this.router.url
+        }
+      }
+    });
+  }
+
+  get selectedSingleRow(): any {
+    if (!this.selectedRow) return null;
+    return Array.isArray(this.selectedRow)
+      ? (this.selectedRow.length === 1 ? this.selectedRow[0] : null)
+      : this.selectedRow;
+  }
+
+  get isSingleRowSelected(): boolean {
+    return !!this.selectedSingleRow;
+  }
+
+  private readonly pickAllowedStatuses = new Set(['Submitted', 'Picked']);
+
+  get isSelectedPickable(): boolean {
+    return this.pickAllowedStatuses.has(this.selectedSingleRow?.status?.codeValue);
+  }
+
+  onPick(row?: any) {
+    const raw = row ?? this.selectedRow;
+    if (!raw || (Array.isArray(raw) && raw.length !== 1)) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToPick', 'Please select a single STN row to pick.'));
+      return;
+    }
+    const selected = Array.isArray(raw) ? raw[0] : raw;
+    if (!this.pickAllowedStatuses.has(selected?.status?.codeValue)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.onlySubmittedOrPickedStnCanBePicked', "Only STN with status 'Submitted' or 'Picked' can be opened in Pick.")
+      );
+      return;
+    }
+    this.router.navigate(['/inventory/stock-transfer/pick-stn'], {
+      queryParams: { id: selected.id },
+      state: {
+        info: {
+          stnId: selected.id,
+          stnNo: selected.stnNo,
           initialValue: selected,
           returnUrl: this.router.url
         }
