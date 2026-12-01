@@ -294,6 +294,7 @@
       [title]="(initialSerials && initialSerials.length > 0) ? (isReadOnly ? t('dialogs.viewSerialNumbers', 'View Serial Numbers') : t('dialogs.editSerialNumbers', 'Edit Serial Numbers')) : t('dialogs.addSerialNumbers', 'Add Serial Numbers')"
       [serialQty]="serialQty"
       [initialSerials]="initialSerials"
+      [allowedSerials]="allowedSerialsForDialog"
       [readonly]="isReadOnly"
       (onClose)="closeSerialDialog()"
       (onSave)="saveSerials($event)">
