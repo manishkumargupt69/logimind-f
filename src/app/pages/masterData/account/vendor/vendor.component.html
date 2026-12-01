@@ -9,6 +9,10 @@
   [button2Show]="true" [button2Enable]="true" [button2Label]="deletedFilterButtonLabel"
   [button2Icon]="deletedFilterButtonIcon" [button2Tooltip]="deletedFilterButtonTooltip"
   (button2Function)="toggleDeletedFilter()"
+  [button3Show]="isDeletedFilterActive" [button3Enable]="canViewBlockedHistory"
+  [button3Label]="t('buttons.blockedHistory', 'Blocked History')" [button3Icon]="'pi pi-history'"
+  [button3Tooltip]="t('tooltips.viewBlockedHistory', 'View Blocked History')"
+  (button3Function)="openBlockedHistory($event)"
   (selectionChange)="onSelectionChange($event)" [moduleName]="moduleName"
   [componentName]="componentName"></app-master-list>
 
@@ -54,5 +58,72 @@
     <button pButton type="button" [label]="dialogSubmitLabel"
       [icon]="pendingIsActive ? 'pi pi-check-circle' : 'pi pi-ban'" [loading]="isUpdatingVendorStatus"
       [disabled]="isUpdatingVendorStatus" (click)="submitVendorStatus()"></button>
+  </ng-template>
+</p-dialog>
+
+<!-- Vendor Blocked History Dialog -->
+<p-dialog [(visible)]="showBlockedHistoryDialog" [modal]="true" [draggable]="false" [resizable]="true"
+  [maximizable]="true" [dismissableMask]="true" [style]="{ width: '75vw', maxWidth: '1200px' }"
+  [breakpoints]="{ '960px': '95vw', '640px': '98vw' }" (onHide)="closeBlockedHistoryDialog()">
+  <ng-template pTemplate="header">
+    <div class="flex items-center gap-2 font-semibold text-lg">
+      <i class="pi pi-history text-primary"></i>
+      <span>{{ t('dialogs.blockedHistory', 'Blocked History') }}</span>
+      <span *ngIf="blockedHistoryVendor?.nameCode || blockedHistoryVendor?.name"
+        class="text-sm font-normal text-gray-500">
+        — {{ blockedHistoryVendor?.nameCode || blockedHistoryVendor?.name }}
+      </span>
+    </div>
+  </ng-template>
+
+  <div *ngIf="isLoadingBlockedHistory" class="flex flex-col items-center justify-center gap-3 py-8">
+    <p-progressSpinner strokeWidth="4" animationDuration=".8s" [style]="{ width: '40px', height: '40px' }">
+    </p-progressSpinner>
+    <span class="text-sm text-gray-500">
+      {{ t('info.loadingBlockedHistory', 'Loading blocked history...') }}
+    </span>
+  </div>
+
+  <div *ngIf="!isLoadingBlockedHistory && blockedHistoryError"
+    class="flex flex-col items-center justify-center gap-3 py-8 text-center">
+    <i class="pi pi-exclamation-triangle text-4xl text-red-500 opacity-75"></i>
+    <p class="text-sm text-gray-600 m-0">{{ blockedHistoryError }}</p>
+    <button pButton type="button" size="small" severity="secondary" icon="pi pi-refresh"
+      [label]="t('buttons.retry', 'Retry')" (click)="loadBlockedHistory()"></button>
+  </div>
+
+  <div *ngIf="!isLoadingBlockedHistory && !blockedHistoryError" class="py-2">
+    <app-sortable-filter-table
+      [data]="blockedHistoryList"
+      [columns]="blockedHistoryColumns"
+      [cellTemplates]="{ changedBy: historyChangedByTpl, action: historyActionTpl }"
+      [emptyMessage]="t('info.noHistoryRecordsFound', 'No history records found.')"
+      [rowsVisible]="10"
+      [paginator]="blockedHistoryTotalRecords > 0"
+      [serverSidePagination]="true"
+      [rows]="blockedHistoryLimit"
+      [rowsPerPageOptions]="[10, 20, 50, 100]"
+      [totalRecords]="blockedHistoryTotalRecords"
+      [firstIndex]="(blockedHistoryPage - 1) * blockedHistoryLimit"
+      [showCurrentPageReport]="true"
+      (pageChange)="onBlockedHistoryPageChange($event)">
+    </app-sortable-filter-table>
+
+    <ng-template #historyChangedByTpl let-row>
+      <span>{{ row?.changedBy || '-' }}</span>
+      <span *ngIf="row?.changedByRole" class="block text-xs text-gray-500">{{ row.changedByRole }}</span>
+    </ng-template>
+
+    <ng-template #historyActionTpl let-row>
+      <p-tag
+        [value]="getHistoryActionLabel(row?.action)"
+        [severity]="row?.action === 'ACTIVATE' ? 'success' : (row?.action === 'DEACTIVATE' ? 'danger' : 'info')">
+      </p-tag>
+    </ng-template>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button pButton type="button" severity="secondary" icon="pi pi-times" [label]="t('buttons.close', 'Close')"
+      (click)="closeBlockedHistoryDialog()"></button>
   </ng-template>
 </p-dialog>

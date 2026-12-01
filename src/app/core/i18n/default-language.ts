@@ -101,6 +101,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "showBlockedVendors": "Show Blocked Vendors",
         "showDeletedVendors": "Show Deleted Vendors",
         "showActiveVendors": "Show Active Vendors",
+        "viewBlockedHistory": "View Blocked History",
         "collapseSection": "Collapse section",
         "expandSection": "Expand section",
         "dragToResize": "Drag to resize (double-click to reset)",
@@ -387,6 +388,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "confirmUnblockVendor": "Are you sure you want to unblock?",
         "blockVendor": "Block Vendor",
         "unblockVendor": "Unblock Vendor",
+        "blockedHistory": "Blocked History",
         "verifyTool": "Verify Tool",
         "warning": "Warning",
         'detachVehicle': 'Detach Vehicle',
@@ -628,6 +630,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "blockedVendors": "Blocked Vendors",
         "deletedVendors": "Deleted Vendors",
         "activeVendors": "Active Vendors",
+        "blockedHistory": "Blocked History",
         "generateReport": "Generate Report",
         "resetLayout": "Reset Layout",
         "modify": "Modify",
@@ -4056,10 +4059,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "availablePickedSerials": "Available Picked Serials",
         "packedQty": "Packed Qty",
         "packedSerials": "Packed Serials",
-        "serialNotInPackList": "Serial not in packed list"
+        "serialNotInPackList": "Serial not in packed list",
+        "blockedUnblockedBy": "Blocked By | Unblocked By",
+        "blockedUnblockedAt": "Blocked At | Unblocked At"
     },
 
     "errorMessages": {
+        "failedToLoadBlockedHistory": "Failed to load blocked history.",
         "noNewFilesToUpload": "Please select or add at least one document to upload.",
         "noTripSelected": "Please select a trip first.",
         "loadTripDocumentsFailed": "Failed to load trip documents.",
@@ -4961,6 +4967,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "loadingVehicleDashboard": "Loading vehicle master dashboard summary...",
         "downloadingApk": "Downloading {app}... Check your downloads folder.",
         "vendorStatusUpdatedSuccessfully": "Vendor status updated successfully.",
+        "loadingBlockedHistory": "Loading blocked history...",
         "uomSavedSuccessfully": "Default measurement units updated successfully.",
         "uomResetSuccessfully": "Default measurement units reset to factory defaults.",
         "uomNotSavedServerDefaultApplied": "Not saved to server, but default units applied locally.",

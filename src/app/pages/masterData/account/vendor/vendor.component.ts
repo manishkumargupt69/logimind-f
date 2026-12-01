@@ -8,18 +8,34 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
-import { Subject } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
-import { AccountService } from '../account.service';
+import { AccountService, VendorActiveInactiveHistoryItem } from '../account.service';
 import { VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { TagModule } from 'primeng/tag';
+import {
+  SortableFilterColumn,
+  SortableFilterTableComponent
+} from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 
 @Component({
   selector: 'app-vendor',
   standalone: true,
-  imports: [CommonModule, MasterListComponent, DialogModule, ButtonModule, InputTextModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    MasterListComponent,
+    DialogModule,
+    ButtonModule,
+    InputTextModule,
+    ReactiveFormsModule,
+    ProgressSpinnerModule,
+    TagModule,
+    SortableFilterTableComponent
+  ],
   templateUrl: './vendor.component.html',
   styleUrl: './vendor.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -59,6 +75,58 @@ export class VendorComponent implements OnDestroy {
     reason: new FormControl('', { nonNullable: true }),
     remark: new FormControl('', { nonNullable: true })
   });
+  showBlockedHistoryDialog = false;
+  isLoadingBlockedHistory = false;
+  blockedHistoryVendor: any = null;
+  blockedHistoryList: VendorActiveInactiveHistoryItem[] = [];
+  blockedHistoryError: string | null = null;
+  blockedHistoryPage = 1;
+  blockedHistoryLimit = 50;
+  blockedHistoryTotalRecords = 0;
+  readonly blockedHistoryColumns: SortableFilterColumn[] = [
+    {
+      key: 'changedBy',
+      header: this.t('label.blockedUnblockedBy', 'Blocked By | Unblocked By'),
+      sortable: true,
+      filterable: true,
+      minWidth: '200px',
+      getValue: (row: VendorActiveInactiveHistoryItem) => row?.changedBy || '-'
+    },
+    {
+      key: 'reason',
+      header: this.t('label.reason', 'Reason'),
+      sortable: true,
+      filterable: true,
+      minWidth: '160px',
+      getValue: (row: VendorActiveInactiveHistoryItem) => row?.reason || '-'
+    },
+    {
+      key: 'remark',
+      header: this.t('label.remarks', 'Remarks'),
+      sortable: true,
+      filterable: true,
+      minWidth: '180px',
+      getValue: (row: VendorActiveInactiveHistoryItem) => row?.remark || '-'
+    },
+    {
+      key: 'createdAt',
+      header: this.t('label.blockedUnblockedAt', 'Blocked At | Unblocked At'),
+      sortable: true,
+      filterable: true,
+      minWidth: '180px',
+      wrap: false,
+      getValue: (row: VendorActiveInactiveHistoryItem) => row?.createdAt || '-'
+    },
+    {
+      key: 'action',
+      header: this.t('label.action', 'Action'),
+      sortable: true,
+      filterable: true,
+      minWidth: '120px',
+      align: 'center',
+      getValue: (row: VendorActiveInactiveHistoryItem) => this.getHistoryActionLabel(row?.action)
+    }
+  ];
   showAddLabel = this.t('buttons.add', 'Add');
   showEditLabel = this.t('buttons.edit', 'Edit');
   showViewLabel = this.t('buttons.view', 'View');
@@ -205,6 +273,10 @@ export class VendorComponent implements OnDestroy {
     return true;
   }
 
+  get canViewBlockedHistory(): boolean {
+    return this.isDeletedFilterActive && !!this.selectedRowForStatus?.id;
+  }
+
   get deletedFilterButtonLabel(): string {
     return this.isDeletedFilterActive
       ? this.t('buttons.activeVendors', 'Active Vendors')
@@ -275,7 +347,7 @@ export class VendorComponent implements OnDestroy {
     this.selectedRowForStatus = Array.isArray(row) ? row[0] : row;
   }
 
-  toggleVendorStatus(row?: any, isDeleteAction?: boolean): void {
+  private resolveSelectedVendor(row?: any): any {
     let selected = Array.isArray(row) ? row[0] : (row || this.selectedRowForStatus);
     if (typeof selected === 'string') {
       selected = this.rowData.find((r: any) => r.id === selected) || this.selectedRowForStatus;
@@ -283,6 +355,11 @@ export class VendorComponent implements OnDestroy {
     if (!selected?.id && this.selectedRowForStatus?.id) {
       selected = this.selectedRowForStatus;
     }
+    return selected;
+  }
+
+  toggleVendorStatus(row?: any, isDeleteAction?: boolean): void {
+    const selected = this.resolveSelectedVendor(row);
     if (!selected?.id) {
       this.utilityService.showWarn(this.t('errorMessages.selectRow', 'Please select a vendor.'));
       return;
@@ -333,6 +410,82 @@ export class VendorComponent implements OnDestroy {
     this.pendingStatusVendor = null;
     this.pendingIsActive = null;
     this.statusForm.reset({ reason: '', remark: '' });
+  }
+
+  getHistoryActionLabel(action?: string): string {
+    if (action === 'ACTIVATE') {
+      return this.t('buttons.unblocked', 'Unblocked');
+    }
+    if (action === 'DEACTIVATE') {
+      return this.t('buttons.blocked', 'Blocked');
+    }
+    return action || '-';
+  }
+
+  openBlockedHistory(row?: any): void {
+    const selected = this.resolveSelectedVendor(row);
+    if (!selected?.id) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRow', 'Please select a row.'));
+      return;
+    }
+
+    this.blockedHistoryVendor = selected;
+    this.blockedHistoryPage = 1;
+    this.blockedHistoryLimit = 50;
+    this.blockedHistoryTotalRecords = 0;
+    this.blockedHistoryList = [];
+    this.blockedHistoryError = null;
+    this.showBlockedHistoryDialog = true;
+    this.loadBlockedHistory();
+  }
+
+  loadBlockedHistory(): void {
+    if (!this.blockedHistoryVendor?.id) {
+      return;
+    }
+
+    this.isLoadingBlockedHistory = true;
+    this.blockedHistoryError = null;
+
+    this.accountService
+      .getVendorActiveInactiveHistory(this.blockedHistoryVendor.id, {
+        page: this.blockedHistoryPage,
+        limit: this.blockedHistoryLimit,
+        include: {}
+      })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res) => {
+          this.isLoadingBlockedHistory = false;
+          this.blockedHistoryList = res?.data?.data || [];
+          this.blockedHistoryTotalRecords = res?.data?.totalRecords ?? this.blockedHistoryList.length;
+          this.blockedHistoryPage = res?.data?.currentPage ?? this.blockedHistoryPage;
+        },
+        error: (err) => {
+          this.isLoadingBlockedHistory = false;
+          this.blockedHistoryList = [];
+          this.blockedHistoryError =
+            err?.error?.message ||
+            err?.message ||
+            this.t('errorMessages.failedToLoadBlockedHistory', 'Failed to load blocked history.');
+        }
+      });
+  }
+
+  onBlockedHistoryPageChange(event: { page?: number; first?: number; rows?: number }): void {
+    this.blockedHistoryPage = event?.page !== undefined ? event.page + 1 : 1;
+    this.blockedHistoryLimit = event?.rows ?? this.blockedHistoryLimit;
+    this.loadBlockedHistory();
+  }
+
+  closeBlockedHistoryDialog(): void {
+    this.showBlockedHistoryDialog = false;
+    this.isLoadingBlockedHistory = false;
+    this.blockedHistoryVendor = null;
+    this.blockedHistoryList = [];
+    this.blockedHistoryError = null;
+    this.blockedHistoryPage = 1;
+    this.blockedHistoryTotalRecords = 0;
   }
 
   async addData() {
