@@ -13,6 +13,16 @@ export const FLEET_OPERATIONS_ROUTES: Routes = [
         data: { breadcrumb: 'Advance Vehicle Hire' }
     },
     {
+        path: 'balance-vehicle-hire/form',
+        loadComponent: () => import('./balance-vehicle-hire/balance-vehicle-hire-form/balance-vehicle-hire-form.component').then((c) => c.BalanceVehicleHireFormComponent),
+        data: { breadcrumb: 'Balance Vehicle Hire Form' }
+    },
+    {
+        path: 'balance-vehicle-hire',
+        loadComponent: () => import('./balance-vehicle-hire/balance-vehicle-hire-list/balance-vehicle-hire-list.component').then((c) => c.BalanceVehicleHireListComponent),
+        data: { breadcrumb: 'Balance Vehicle Hire' }
+    },
+    {
         path: 'trip-advance-request/form',
         loadComponent: () => import('./Trip-Advance-Request/trip-advance-request-form/trip-advance-request-form.component').then((c) => c.TripAdvanceRequestFormComponent),
         data: { breadcrumb: 'Trip Advance Request' }
