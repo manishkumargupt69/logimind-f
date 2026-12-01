@@ -132,7 +132,7 @@ export class PendingDispatchComponent {
         status: { select: { codeValue: true } },
         lines: {
           include: {
-            stockStatus: { select: { nameCode: true, status:true } },
+            stockStatus: { select: { nameCode: true, status: true } },
             item: { select: { itemName: true, nameCode: true, serialNumber: true } },
             itemSubGroup: { select: { nameCode: true } },
             internalStockSerial: true
@@ -151,8 +151,8 @@ export class PendingDispatchComponent {
       return;
     }
     const selected = Array.isArray(dataRow) ? dataRow[0] : dataRow;
-    if (selected?.status?.codeValue !== 'Submitted') {
-      this.utilityService.showWarn(this.t('errorMessages.dispatchAllowedForSubmittedStatus', 'Dispatch is allowed for Submitted status.'));
+    if (selected?.status?.codeValue !== 'Packed') {
+      this.utilityService.showWarn(this.t('errorMessages.dispatchAllowedForPackedStatus', 'Dispatch is allowed for Packed status.'));
       return;
     }
     this.router.navigate(['/inventory/stock-transfer/dispatch-stn/form'], {

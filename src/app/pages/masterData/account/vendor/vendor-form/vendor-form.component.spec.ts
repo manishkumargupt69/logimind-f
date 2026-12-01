@@ -202,4 +202,41 @@ describe('VendorFormComponent', () => {
       nameCode: 'Canada (CA)'
     });
   });
+
+  it('should load vendor in view-only modal mode from inputs and emit cancelled on onCancel', () => {
+    const accountService = TestBed.inject(AccountService);
+    const detailSpy = spyOn(accountService, 'detailVendor').and.returnValue(of({
+      data: {
+        id: 'vendor-123',
+        name: 'Acme Logistics',
+        contactPerson: 'Alice',
+        mobile: '9876543210',
+        email: 'alice@acme.com'
+      }
+    }));
+    const router = TestBed.inject(Router);
+    const navigateSpy = spyOn(router, 'navigate');
+
+    const modalFixture = TestBed.createComponent(VendorFormComponent);
+    const modalComponent = modalFixture.componentInstance;
+    modalComponent.editId = 'vendor-123';
+    modalComponent.vendorId = 'vendor-123';
+    modalComponent.viewOnly = true;
+    modalComponent.isReadOnly = true;
+    modalComponent.isModal = true;
+    modalComponent.showActions = false;
+
+    const cancelledSpy = spyOn(modalComponent.cancelled, 'emit');
+    modalFixture.detectChanges();
+
+    expect(detailSpy).toHaveBeenCalledWith('vendor-123', jasmine.any(Object));
+    expect(modalComponent.isViewMode).toBeTrue();
+    expect(modalComponent.isEditMode).toBeTrue();
+    expect(modalComponent.form.disabled).toBeTrue();
+    expect(modalComponent.form.get('name')?.value).toBe('Acme Logistics');
+
+    modalComponent.onCancel();
+    expect(cancelledSpy).toHaveBeenCalled();
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
 });
