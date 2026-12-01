@@ -74,7 +74,6 @@ export class StockTransferFormComponent implements OnInit {
     serialRowIndex: number | null = null;
     serialDialogVisible: boolean = false;
     initialSerials: string[] = [];
-    allowedSerialsForDialog: string[] | null = null;
     hasPackTransaction: boolean = false;
 
     // ── Lazy-dropdown endpoints ──────────────────────────────────────────────
@@ -1315,16 +1314,6 @@ export class StockTransferFormComponent implements OnInit {
         this.serialRowIndex = rowIndex;
         const serials = row.get('serialNo')?.value || [];
         this.initialSerials = Array.isArray(serials) ? serials.map((s: any) => String(s)) : [];
-        if (this.isDispatch) {
-            const packedSerials = row.get('packedSerialNo')?.value;
-            this.allowedSerialsForDialog = this.hasPackTransaction
-                ? (Array.isArray(packedSerials) ? packedSerials.map((s: any) => String(s).trim()).filter(Boolean) : [])
-                : (Array.isArray(packedSerials) && packedSerials.length > 0
-                    ? packedSerials.map((s: any) => String(s).trim()).filter(Boolean)
-                    : null);
-        } else {
-            this.allowedSerialsForDialog = null;
-        }
         this.serialDialogVisible = true;
     }
 
@@ -1355,7 +1344,6 @@ export class StockTransferFormComponent implements OnInit {
         this.serialRowIndex = null;
         this.serialQty = 0;
         this.initialSerials = [];
-        this.allowedSerialsForDialog = null;
     }
 
     toggleTabularVisibility(fieldName: string): void {
