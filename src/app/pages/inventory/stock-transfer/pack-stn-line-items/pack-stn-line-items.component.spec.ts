@@ -292,4 +292,60 @@ describe('PackStnLineItemsComponent', () => {
     expect(component.canDispatch).toBeTrue();
     expect(infoSpy).toHaveBeenCalledWith('All line items for this STN are already packed.');
   });
+
+  it('should display serial numbers from ISTN-PICK instead of ISTN-SUBMIT or internalStockSerial', () => {
+    const responseWithSubmitAndPick = {
+      status: 'success',
+      data: {
+        data: {
+          ...mockPickedStnResponse.data.data,
+          internalStockSerial: [
+            { serialNo: '16', itemId: 'item-2', internalStockLineId: 'line-2' },
+            { serialNo: '17', itemId: 'item-2', internalStockLineId: 'line-2' },
+            { serialNo: '18', itemId: 'item-2', internalStockLineId: 'line-2' },
+            { serialNo: '19', itemId: 'item-2', internalStockLineId: 'line-2' },
+            { serialNo: '20', itemId: 'item-2', internalStockLineId: 'line-2' }
+          ],
+          InventoryTransaction: [
+            {
+              docType: 'ISTN-SUBMIT',
+              inventoryTransactionSerial: [
+                { serialNo: '16' },
+                { serialNo: '17' },
+                { serialNo: '18' },
+                { serialNo: '19' },
+                { serialNo: '20' }
+              ]
+            },
+            {
+              docType: 'ISTN-PICK',
+              inventoryTransactionSerial: [
+                { serialNo: '16' },
+                { serialNo: '17' },
+                { serialNo: '18' },
+                { serialNo: '19' }
+              ]
+            }
+          ],
+          lines: [
+            mockPickedStnResponse.data.data.lines[0],
+            {
+              ...mockPickedStnResponse.data.data.lines[1],
+              requestedQty: 5,
+              pickedQty: 4
+            }
+          ]
+        }
+      }
+    };
+    mockStockService.detailStockTransfer.and.returnValue(of(responseWithSubmitAndPick));
+
+    component.packStnForm.patchValue({ stnId: '52dcb6c6-6da7-47e9-be8b-835526e848c7' });
+    component.searchStnDetails();
+
+    const nonSerializedLine = component.allLines.find(l => l.id === '43d0be3e-f2b3-4f96-baa5-f406f33b02fa');
+    const serializedLine = component.allLines.find(l => l.id === 'line-2');
+    expect(nonSerializedLine?.pickedSerials).toEqual([]);
+    expect(serializedLine?.pickedSerials).toEqual(['16', '17', '18', '19']);
+  });
 });

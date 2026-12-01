@@ -74,6 +74,8 @@ export class StockTransferFormComponent implements OnInit {
     serialRowIndex: number | null = null;
     serialDialogVisible: boolean = false;
     initialSerials: string[] = [];
+    allowedSerialsForDialog: string[] | null = null;
+    hasPackTransaction: boolean = false;
 
     // ── Lazy-dropdown endpoints ──────────────────────────────────────────────
     readonly locationEndpoint = LOCATION_ENDPOINTS.GET_ALL;
@@ -153,6 +155,9 @@ export class StockTransferFormComponent implements OnInit {
             { key: 'availableQty', header: this.t('label.availableQty', 'Available Qty'), sortable: true },
             { key: 'requestedQty', header: this.t('label.requestQty', 'Request Qty'), sortable: true },
         ];
+        if (this.isDispatch) {
+            cols.push({ key: 'packedQty', header: this.t('label.packedQty', 'Packed Qty'), sortable: true });
+        }
         if (this.isDispatch || this.isReceive) {
             cols.push({ key: 'dispatchedQty', header: this.t('label.dispatchQty', 'Dispatch Qty') });
         }
@@ -418,6 +423,91 @@ export class StockTransferFormComponent implements OnInit {
         return serials;
     }
 
+    /**
+     * Extracts packed serial numbers from InventoryTransaction (preferring exact docType 'ISTN-PACK').
+     */
+    private getPackedSerialsFromTransactions(data: any): {
+        hasPackTransaction: boolean;
+        serials: Array<{ serialNo: string; itemId?: string; internalStockLineId?: string }>;
+    } {
+        if (!data || !Array.isArray(data.InventoryTransaction)) {
+            return { hasPackTransaction: false, serials: [] };
+        }
+        const transactions = data.InventoryTransaction;
+        const exactPackTxns = transactions.filter(
+            (tx: any) => String(tx?.docType || '').trim().toUpperCase() === 'ISTN-PACK'
+        );
+        const packTxns = exactPackTxns.length > 0
+            ? exactPackTxns
+            : transactions.filter((tx: any) => String(tx?.docType || '').toLowerCase().includes('pack'));
+
+        if (packTxns.length === 0) {
+            return { hasPackTransaction: false, serials: [] };
+        }
+
+        const seen = new Set<string>();
+        const serials: Array<{ serialNo: string; itemId?: string; internalStockLineId?: string }> = [];
+        packTxns.forEach((tx: any) => {
+            if (!Array.isArray(tx.inventoryTransactionSerial)) return;
+            tx.inventoryTransactionSerial.forEach((s: any) => {
+                const rawSn = typeof s === 'object' && s !== null ? (s.serialNo ?? s.serialNumber) : s;
+                const serialNo = rawSn != null ? String(rawSn).trim() : '';
+                if (!serialNo || seen.has(serialNo)) return;
+                seen.add(serialNo);
+                serials.push({
+                    serialNo,
+                    itemId: typeof s === 'object' && s !== null ? s.itemId : undefined,
+                    internalStockLineId: typeof s === 'object' && s !== null ? s.internalStockLineId : undefined
+                });
+            });
+        });
+
+        return { hasPackTransaction: true, serials };
+    }
+
+    private resolveLinePackedSerials(
+        row: any,
+        allPackSerials: Array<{ serialNo: string; itemId?: string; internalStockLineId?: string }>,
+        usedPackSerials: Set<string>
+    ): string[] {
+        const isSerialized = row?.item?.serialNumber === true || row?.serialNumber === true;
+        if (!isSerialized || allPackSerials.length === 0) {
+            return [];
+        }
+        const packedQty = row?.packedQty != null && row?.packedQty !== '' ? Number(row.packedQty) : 0;
+        if (!isNaN(packedQty) && row?.packedQty != null && packedQty <= 0) {
+            return [];
+        }
+
+        const matchedByTag = allPackSerials.filter(
+            s => ((s.internalStockLineId && s.internalStockLineId === row.id) || (s.itemId && s.itemId === row.itemId))
+                && !usedPackSerials.has(s.serialNo)
+        );
+        let candidates: string[] = [];
+        if (matchedByTag.length > 0) {
+            candidates = matchedByTag.map(s => s.serialNo);
+        } else {
+            const directLineSerials = new Set<string>(
+                (Array.isArray(row.internalStockSerial) ? row.internalStockSerial : [])
+                    .map((s: any) => String(typeof s === 'object' && s !== null ? (s.serialNo ?? s.serialNumber) : s).trim())
+                    .filter(Boolean)
+            );
+            const availablePack = allPackSerials
+                .map(s => s.serialNo)
+                .filter(sn => !usedPackSerials.has(sn));
+            if (directLineSerials.size > 0) {
+                const intersected = availablePack.filter(sn => directLineSerials.has(sn));
+                candidates = intersected.length > 0 ? intersected : availablePack;
+            } else {
+                candidates = availablePack;
+            }
+        }
+
+        const chosen = packedQty > 0 ? candidates.slice(0, packedQty) : candidates;
+        chosen.forEach(sn => usedPackSerials.add(sn));
+        return chosen;
+    }
+
     fetchAndPatchStockTransfer(id: string): void {
         const functionToCall: any = {
             'dispatch': this.stockService.detailDispatchStockTransfer.bind(this.stockService),
@@ -524,6 +614,9 @@ export class StockTransferFormComponent implements OnInit {
 
                 // Extract dispatch serial numbers from InventoryTransaction where docType contains 'dispatch'
                 const allDispatchSerials = this.getDispatchedSerialsFromTransactions(data);
+                const { hasPackTransaction, serials: allPackSerials } = this.getPackedSerialsFromTransactions(data);
+                this.hasPackTransaction = hasPackTransaction;
+                const usedPackSerials = new Set<string>();
 
                 // Patch lines — labels come directly from nested API includes
                 this.lines.clear();
@@ -533,6 +626,11 @@ export class StockTransferFormComponent implements OnInit {
                         row.internalStockSerial = data.internalStockSerial.filter((s: any) =>
                             (s.internalStockLineId && s.internalStockLineId === row.id) || (s.itemId && s.itemId === row.itemId)
                         );
+                    }
+                    if (this.isDispatch && hasPackTransaction) {
+                        const packedSerials = this.resolveLinePackedSerials(row, allPackSerials, usedPackSerials);
+                        row.packedSerialNo = packedSerials;
+                        row.serialNo = [...packedSerials];
                     }
                     if (this.isReceive && allDispatchSerials.length > 0) {
                         const matchingByItem = allDispatchSerials.filter(s => s.itemId && s.itemId === row.itemId);
@@ -630,6 +728,7 @@ export class StockTransferFormComponent implements OnInit {
 
         let serialArray: string[] = [];
         let dispatchedSerialArray: string[] = [];
+        let packedSerialArray: string[] = [];
 
         if (this.isReceive) {
             // In receive mode: serials MUST come from dispatched serials (ISTN-DISPATCH transaction)
@@ -641,6 +740,20 @@ export class StockTransferFormComponent implements OnInit {
             serialArray = Array.isArray(row.serialNo) && row.serialNo.length > 0
                 ? row.serialNo.map((s: any) => typeof s === 'object' ? s.serialNo : String(s).trim())
                 : [...dispatchedSerialArray];
+        } else if (this.isDispatch) {
+            packedSerialArray = Array.isArray(row.packedSerialNo)
+                ? row.packedSerialNo.map((s: any) => String(typeof s === 'object' && s !== null ? s.serialNo : s).trim()).filter(Boolean)
+                : [];
+            if (this.hasPackTransaction) {
+                serialArray = Array.isArray(row.serialNo)
+                    ? row.serialNo.map((s: any) => String(typeof s === 'object' && s !== null ? s.serialNo : s).trim()).filter(Boolean)
+                    : [...packedSerialArray];
+            } else {
+                serialArray = Array.isArray(row.internalStockSerial) && row.internalStockSerial.length > 0
+                    ? row.internalStockSerial.map((s: any) => typeof s === 'object' ? s.serialNo : s)
+                    : (Array.isArray(row.serialNo) ? row.serialNo : []);
+            }
+            dispatchedSerialArray = [...serialArray];
         } else {
             serialArray = Array.isArray(row.internalStockSerial) && row.internalStockSerial.length > 0
                 ? row.internalStockSerial.map((s: any) => typeof s === 'object' ? s.serialNo : s)
@@ -649,6 +762,10 @@ export class StockTransferFormComponent implements OnInit {
                 ? row.dispatchedSerialNo.map((s: any) => typeof s === 'object' ? s.serialNo : s)
                 : (Array.isArray(row.internalStockSerial) ? row.internalStockSerial.map((s: any) => typeof s === 'object' ? s.serialNo : s) : []);
         }
+
+        const initialDispatchedQty = (this.isDispatch && (!row.dispatchedQty || Number(row.dispatchedQty) === 0) && row.packedQty != null)
+            ? Number(row.packedQty)
+            : (row.dispatchedQty ?? null);
 
         const initialReceivedQty = (this.isReceive && (!row.receivedQty || Number(row.receivedQty) === 0) && row.dispatchedQty != null)
             ? Number(row.dispatchedQty)
@@ -669,9 +786,11 @@ export class StockTransferFormComponent implements OnInit {
             inventoryStatusLabel,
             availableQty: row.availableQty ?? null,
             requestedQty: row.requestedQty ?? null,
-            dispatchedQty: row.dispatchedQty ?? null,
+            packedQty: row.packedQty ?? null,
+            dispatchedQty: initialDispatchedQty,
             receivedQty: initialReceivedQty,
             serialNo: [serialArray],
+            packedSerialNo: [packedSerialArray],
             dispatchedSerialNo: [dispatchedSerialArray],
             internalStockSerial: [row.internalStockSerial || []]
         });
@@ -979,6 +1098,17 @@ export class StockTransferFormComponent implements OnInit {
                 this.utilityService.showWarn(this.t('errorMessages.enterValidQty', `Row ${i + 1}: Please enter a valid Dispatch Qty.`));
                 return;
             }
+            const packedQty = row.packedQty != null && row.packedQty !== '' ? Number(row.packedQty) : null;
+            if (packedQty !== null && !isNaN(packedQty) && dispQty > packedQty) {
+                this.utilityService.showWarn(
+                    this.t(
+                        'errorMessages.dispatchQtyExceedsPacked',
+                        'Row {row}: Dispatch Qty cannot be greater than Packed Qty ({packedQty}).',
+                        { row: i + 1, packedQty }
+                    )
+                );
+                return;
+            }
             const reqQty = row.requestedQty != null && row.requestedQty !== '' ? Number(row.requestedQty) : 0;
             if (reqQty > 0 && dispQty > reqQty) {
                 this.utilityService.showWarn(
@@ -994,6 +1124,24 @@ export class StockTransferFormComponent implements OnInit {
                     this.utilityService.showWarn(this.t('errorMessages.serialCountMismatch', `Row ${i + 1}: Serial numbers count (${row.serialNo.length}) must match Dispatch Qty (${dispQty}).`));
                     return;
                 }
+                const normalizedSerials = row.serialNo.map((s: any) => String(s).trim()).filter(Boolean);
+                if (new Set(normalizedSerials).size !== normalizedSerials.length) {
+                    this.utilityService.showWarn(
+                        this.t('errorMessages.duplicateSerialNumbers', 'Row {row}: Duplicate serial numbers are not allowed.', { row: i + 1 })
+                    );
+                    return;
+                }
+                const nonPackedSerials = this.getNonPackedSerialsForLine(this.lines.at(i));
+                if (nonPackedSerials.length > 0) {
+                    this.utilityService.showWarn(
+                        this.t(
+                            'errorMessages.dispatchSerialsMustBeFromPacked',
+                            'Row {row}: Serial number(s) [{serials}] were not packed. Only packed serials can be dispatched.',
+                            { row: i + 1, serials: nonPackedSerials.join(', ') }
+                        )
+                    );
+                    return;
+                }
             }
         }
         // Build lines payload directly from the form (which was fetched from API and has proper line IDs)
@@ -1001,7 +1149,8 @@ export class StockTransferFormComponent implements OnInit {
         const cleanedLines = uiLines.map((line: any, idx: number) => {
             const {
                 serialNumber, itemLabel, itemSubGroupLabel, stockStatusLabel,
-                inventoryStatusLabel, internalStockSerial, dispatchedSerialNo, ...rest
+                inventoryStatusLabel, internalStockSerial, dispatchedSerialNo,
+                packedSerialNo, packedQty, ...rest
             } = line;
             const lineId = line.id || originalLines[idx]?.id || originalLines.find((ol: any) => ol.itemId === line.itemId)?.id || undefined;
             return {
@@ -1025,6 +1174,24 @@ export class StockTransferFormComponent implements OnInit {
             },
             error: (err: any) => { this.utilityService.showError(err?.message); }
         });
+    }
+
+    getNonPackedSerialsForLine(line: any, candidateSerials?: string[]): string[] {
+        if (!this.isDispatch) return [];
+        const val = line?.value || line;
+        if (!val) return [];
+        const enteredSerials: string[] = Array.isArray(candidateSerials ?? val.serialNo)
+            ? (candidateSerials ?? val.serialNo).map((s: any) => String(s).trim()).filter(Boolean)
+            : [];
+        if (enteredSerials.length === 0) return [];
+        const packedSerials: string[] = Array.isArray(val.packedSerialNo)
+            ? val.packedSerialNo.map((s: any) => String(typeof s === 'object' && s !== null ? s.serialNo : s).trim()).filter(Boolean)
+            : [];
+        if (!this.hasPackTransaction && packedSerials.length === 0) {
+            return [];
+        }
+        const packedSet = new Set(packedSerials);
+        return enteredSerials.filter(s => !packedSet.has(s));
     }
 
     getMismatchedSerialsForLine(line: any): string[] {
@@ -1148,12 +1315,36 @@ export class StockTransferFormComponent implements OnInit {
         this.serialRowIndex = rowIndex;
         const serials = row.get('serialNo')?.value || [];
         this.initialSerials = Array.isArray(serials) ? serials.map((s: any) => String(s)) : [];
+        if (this.isDispatch) {
+            const packedSerials = row.get('packedSerialNo')?.value;
+            this.allowedSerialsForDialog = this.hasPackTransaction
+                ? (Array.isArray(packedSerials) ? packedSerials.map((s: any) => String(s).trim()).filter(Boolean) : [])
+                : (Array.isArray(packedSerials) && packedSerials.length > 0
+                    ? packedSerials.map((s: any) => String(s).trim()).filter(Boolean)
+                    : null);
+        } else {
+            this.allowedSerialsForDialog = null;
+        }
         this.serialDialogVisible = true;
     }
 
     saveSerials(serials: string[]) {
         if (this.serialRowIndex !== null) {
-            this.lines.at(this.serialRowIndex).patchValue({ serialNo: serials });
+            const row = this.lines.at(this.serialRowIndex);
+            if (this.isDispatch) {
+                const invalidSerials = this.getNonPackedSerialsForLine(row, serials);
+                if (invalidSerials.length > 0) {
+                    this.utilityService.showWarn(
+                        this.t(
+                            'errorMessages.dispatchSerialsMustBeFromPacked',
+                            'Row {row}: Serial number(s) [{serials}] were not packed. Only packed serials can be dispatched.',
+                            { row: this.serialRowIndex + 1, serials: invalidSerials.join(', ') }
+                        )
+                    );
+                    return;
+                }
+            }
+            row.patchValue({ serialNo: serials });
             this.updateLinesTableData();
         }
         this.closeSerialDialog();
@@ -1164,6 +1355,7 @@ export class StockTransferFormComponent implements OnInit {
         this.serialRowIndex = null;
         this.serialQty = 0;
         this.initialSerials = [];
+        this.allowedSerialsForDialog = null;
     }
 
     toggleTabularVisibility(fieldName: string): void {
@@ -1188,11 +1380,25 @@ export class StockTransferFormComponent implements OnInit {
         const row = this.lines.at(rowIndex);
         if (!row) return;
         const requestedQtyRaw = row.get('requestedQty')?.value;
+        const packedQtyRaw = row.get('packedQty')?.value;
         const dispatchedQtyRaw = row.get('dispatchedQty')?.value;
         const receivedQtyRaw = row.get('receivedQty')?.value;
         const requestedQty = requestedQtyRaw != null && requestedQtyRaw !== '' ? Number(requestedQtyRaw) : null;
+        const packedQty = packedQtyRaw != null && packedQtyRaw !== '' ? Number(packedQtyRaw) : null;
         const dispatchedQty = dispatchedQtyRaw != null && dispatchedQtyRaw !== '' ? Number(dispatchedQtyRaw) : null;
         const receivedQty = receivedQtyRaw != null && receivedQtyRaw !== '' ? Number(receivedQtyRaw) : null;
+
+        if (this.isDispatch && dispatchedQty !== null && !isNaN(dispatchedQty) &&
+            packedQty !== null && !isNaN(packedQty) &&
+            dispatchedQty > packedQty) {
+            this.utilityService.showWarn(
+                this.t(
+                    'errorMessages.dispatchQtyExceedsPacked',
+                    'Row {row}: Dispatch Qty cannot be greater than Packed Qty ({packedQty}).',
+                    { row: rowIndex + 1, packedQty }
+                )
+            );
+        }
 
         if (dispatchedQty !== null && !isNaN(dispatchedQty) &&
             requestedQty !== null && !isNaN(requestedQty) &&
