@@ -1387,6 +1387,13 @@ export const ADVANCE_VEHICLE_HIRE_ENDPOINTS = {
     DELETE: 'advanceVehicleHire/delete-advanceVehicleHire',
     GET_DETAIL: 'advanceVehicleHire/details-advanceVehicleHire'
 };
+export const BALANCE_VEHICLE_HIRE_ENDPOINTS = {
+    ADD: 'balanceVehicleHire/add-balanceVehicleHire',
+    GET_ALL: 'advanceVehicleHire/search-advanceVehicleHire',
+    UPDATE: 'balanceVehicleHire/update-balanceVehicleHire',
+    DELETE: 'balanceVehicleHire/delete-balanceVehicleHire',
+    GET_DETAIL: 'balanceVehicleHire/details-balanceVehicleHire'
+};
 export const TRIP_ADVANCE_DISBURSE_ENDPOINTS = {
     ADD: `tripAdvanceRequest/add-disburse`,
     GET_ALL: `tripAdvanceRequest/search-disburse`,

@@ -31,6 +31,7 @@
           [showIcon]="true"
           dateFormat="dd-M-yy"
           [appendTo]="'body'"
+          [placeholder]="t('placeholder.selectDate', 'Select Date')"
           class="w-full"
           [disabled]="isViewMode"
         ></p-datepicker>
@@ -40,66 +41,8 @@
       </div>
 
       <div class="form-field col-span-12 md:col-span-3">
-        <label for="vendorId" class="form-label">
-          {{ t('label.vendorName', 'Vendor Name') }} <span class="text-red-500">*</span>
-        </label>
-        <app-lazy-dropdown
-          id="vendorId"
-          formControlName="vendorId"
-          [endpoint]="service.dropdownEndpoints.vendor"
-          [payload]="vendorPayload"
-          [responseTransform]="vendorTransform"
-          optionLabel="nameCode"
-          optionValue="id"
-          labelField="nameCode"
-          [placeholder]="t('placeholder.selectVendor', 'Select Vendor')"
-          [selectedOptionData]="selectedVendorOption"
-          [disabled]="isViewMode"
-          (optionSelect)="onVendorSelect($event)"
-          class="w-full"
-        ></app-lazy-dropdown>
-        <div *ngIf="form.get('vendorId')?.invalid && form.get('vendorId')?.touched" class="form-error">
-          {{ t('errorMessages.vendorNameRequired', 'Vendor Name is required') }}
-        </div>
-      </div>
-
-      <div class="form-field col-span-12 md:col-span-3">
-        <label for="vendorCode" class="form-label">
-          {{ t('label.vendorCode', 'Vendor Code') }}
-        </label>
-        <input
-          pInputText
-          id="vendorCode"
-          formControlName="vendorCode"
-          class="w-full bg-slate-50 cursor-not-allowed"
-          [readOnly]="true"
-          [placeholder]="t('placeholder.autoPopulated', 'Auto Populated')"
-        />
-      </div>
-
-      <!-- Row 2 -->
-      <div class="form-field col-span-12 md:col-span-3">
-        <label for="vendorTypeId" class="form-label">
-          {{ t('label.vendorType', 'Vendor Type') }}
-        </label>
-        <app-lazy-dropdown
-          id="vendorTypeId"
-          formControlName="vendorTypeId"
-          [endpoint]="service.dropdownEndpoints.quickCode"
-          [payload]="vendorTypePayload"
-          optionLabel="codeValue"
-          optionValue="id"
-          labelField="codeValue"
-          [placeholder]="t('placeholder.selectType', 'Select Type')"
-          [selectedOptionData]="selectedVendorTypeOption"
-          [disabled]="isViewMode"
-          class="w-full"
-        ></app-lazy-dropdown>
-      </div>
-
-      <div class="form-field col-span-12 md:col-span-3">
         <label for="tripId" class="form-label">
-          {{ t('label.tripNo', 'Trip No.') }}
+          {{ t('label.tripNo', 'Trip No.') }} <span class="text-red-500">*</span>
         </label>
         <app-lazy-dropdown
           id="tripId"
@@ -109,17 +52,20 @@
           optionLabel="tripNumber"
           optionValue="id"
           labelField="tripNumber"
-          [placeholder]="!form.get('vendorId')?.value ? t('placeholder.selectVendorFirst', 'Select Vendor First') : t('placeholder.selectTrip', 'Select Trip')"
+          [placeholder]="t('placeholder.selectTrip', 'Select Trip')"
           [selectedOptionData]="selectedTripOption"
-          [disabled]="isViewMode || !form.get('vendorId')?.value"
+          [disabled]="isViewMode"
           (optionSelect)="onTripSelect($event)"
           class="w-full"
         ></app-lazy-dropdown>
+        <div *ngIf="form.get('tripId')?.invalid && (form.get('tripId')?.touched || formSubmitted)" class="form-error">
+          {{ t('errorMessages.required', 'Required') }}
+        </div>
       </div>
 
       <div class="form-field col-span-12 md:col-span-3">
         <label for="tripDate" class="form-label">
-          {{ t('label.tripDate', 'Trip Date') }}
+          {{ t('label.tripDate', 'Trip Date') }} <span class="text-red-500">*</span>
         </label>
         <p-datepicker
           id="tripDate"
@@ -127,35 +73,199 @@
           [showIcon]="true"
           dateFormat="dd-M-yy"
           [appendTo]="'body'"
-          class="w-full"
-          [disabled]="isViewMode"
+          [placeholder]="t('placeholder.selectDate', 'Select Date')"
+          class="w-full bg-slate-50 cursor-not-allowed"
+          [disabled]="true"
         ></p-datepicker>
+        <div *ngIf="!form.getRawValue().tripDate && (form.get('tripId')?.touched || formSubmitted)" class="form-error">
+          {{ t('errorMessages.required', 'Required') }}
+        </div>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="vehicleNo" class="form-label">
+          {{ t('label.vehicleNo', 'Vehicle No') }} <span class="text-red-500">*</span>
+        </label>
+        <input
+          pInputText
+          id="vehicleNo"
+          formControlName="vehicleNo"
+          class="w-full uppercase bg-slate-50 cursor-not-allowed"
+          [readOnly]="true"
+          [placeholder]="t('placeholder.enterVehicleNumber', 'Enter Vehicle Number')"
+        />
+        <div *ngIf="!form.getRawValue().vehicleNo && (form.get('tripId')?.touched || formSubmitted)" class="form-error">
+          {{ t('errorMessages.required', 'Required') }}
+        </div>
       </div>
 
       <div class="form-field col-span-12 md:col-span-3">
+        <label for="totalAdvance" class="form-label">
+          {{ t('label.totalAdvance', 'Total Advance') }}
+        </label>
+        <p-inputNumber
+          id="totalAdvance"
+          formControlName="totalAdvance"
+          mode="decimal"
+          [minFractionDigits]="2"
+          [maxFractionDigits]="2"
+          [min]="0"
+          placeholder="0.00"
+          class="w-full"
+          [disabled]="isViewMode"
+          (onInput)="onAdvanceCalcChange()"
+        ></p-inputNumber>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="tdsPercent" class="form-label">
+          {{ t('label.tdsPercent', 'TDS Percent') }}
+        </label>
+        <p-inputNumber
+          id="tdsPercent"
+          formControlName="tdsPercent"
+          suffix=" %"
+          [min]="0"
+          [max]="100"
+          [minFractionDigits]="2"
+          [maxFractionDigits]="2"
+          placeholder="0.00"
+          class="w-full"
+          [disabled]="isViewMode"
+          (onInput)="onAdvanceCalcChange()"
+        ></p-inputNumber>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="totalTdsAmount" class="form-label">
+          {{ t('label.totalTdsAmount', 'Total TDS Amount') }}
+        </label>
+        <p-inputNumber
+          id="totalTdsAmount"
+          formControlName="totalTdsAmount"
+          mode="decimal"
+          [minFractionDigits]="2"
+          [maxFractionDigits]="2"
+          [min]="0"
+          placeholder="0.00"
+          class="w-full bg-slate-50"
+          [disabled]="true"
+        ></p-inputNumber>
+      </div>
+
+      <!-- Row 3 -->
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="advanceTdsAmount" class="form-label">
+          {{ t('label.advanceTdsAmount', 'Advance TDS Amount') }}
+        </label>
+        <p-inputNumber
+          id="advanceTdsAmount"
+          formControlName="advanceTdsAmount"
+          mode="decimal"
+          [minFractionDigits]="2"
+          [maxFractionDigits]="2"
+          [min]="0"
+          placeholder="0.00"
+          class="w-full"
+          [disabled]="isViewMode"
+          (onInput)="onAdvanceCalcChange()"
+        ></p-inputNumber>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="balanceTdsAmount" class="form-label">
+          {{ t('label.balanceTdsAmount', 'Balance TDS Amount') }}
+        </label>
+        <p-inputNumber
+          id="balanceTdsAmount"
+          formControlName="balanceTdsAmount"
+          mode="decimal"
+          [minFractionDigits]="2"
+          [maxFractionDigits]="2"
+          [min]="0"
+          placeholder="0.00"
+          class="w-full bg-slate-50"
+          [disabled]="true"
+        ></p-inputNumber>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="paidAdvance" class="form-label">
+          {{ t('label.paidAdvance', 'Paid Advance') }}
+        </label>
+        <p-inputNumber
+          id="paidAdvance"
+          formControlName="paidAdvance"
+          mode="decimal"
+          [minFractionDigits]="2"
+          [maxFractionDigits]="2"
+          [min]="0"
+          placeholder="0.00"
+          class="w-full"
+          [disabled]="isViewMode"
+        ></p-inputNumber>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="advanceAmount" class="form-label">
+          {{ t('label.advanceAmount', 'Advance Amount') }}
+        </label>
+        <p-inputNumber
+          id="advanceAmount"
+          formControlName="advanceAmount"
+          mode="decimal"
+          [minFractionDigits]="2"
+          [maxFractionDigits]="2"
+          [min]="0"
+          placeholder="0.00"
+          class="w-full font-semibold"
+          [disabled]="isViewMode"
+          (onInput)="onAdvanceAmountChange($event.value)"
+        ></p-inputNumber>
+      </div>
+
+      <!-- Row 4 -->
+      <div class="form-field col-span-12 md:col-span-3">
         <label for="paymentToId" class="form-label">
-          {{ t('label.paymentTo', 'Payment To') }} <span class="text-red-500">*</span>
+          {{ t('label.paymentTo', 'Payment To') }}
         </label>
         <app-lazy-dropdown
           id="paymentToId"
           formControlName="paymentToId"
-          [endpoint]="service.dropdownEndpoints.accountLedger"
-          [payload]="accountLedgerPayload"
-          optionLabel="accountLedgerName"
+          [endpoint]="service.dropdownEndpoints.vendor"
+          [payload]="vendorPayload"
+          [responseTransform]="vendorTransform"
+          optionLabel="nameCode"
           optionValue="id"
-          labelField="accountLedgerName"
-          [placeholder]="t('placeholder.selectBeneficiary', 'Select Beneficiary')"
-          [selectedOptionData]="selectedAccountLedgerOption"
+          labelField="nameCode"
+          [placeholder]="t('placeholder.selectVendor', 'Select Vendor')"
+          [selectedOptionData]="selectedPaymentToVendorOption"
           [disabled]="isViewMode"
-          (optionSelect)="onAccountLedgerSelect($event)"
+          (optionSelect)="onPaymentToVendorSelect($event)"
           class="w-full"
         ></app-lazy-dropdown>
-        <div *ngIf="form.get('paymentToId')?.invalid && form.get('paymentToId')?.touched" class="form-error">
-          {{ t('errorMessages.paymentToRequired', 'Payment To is required') }}
-        </div>
       </div>
 
-      <!-- Row 3 -->
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="bankAccountId" class="form-label">
+          {{ t('label.bankAccount', 'Bank Account') }}
+        </label>
+        <p-select
+          inputId="bankAccountId"
+          formControlName="bankAccountId"
+          [options]="bankAccountOptions"
+          optionLabel="label"
+          optionValue="id"
+          [placeholder]="t('placeholder.selectBankAccount', 'Select Bank Account')"
+          [showClear]="true"
+          [filter]="bankAccountOptions.length > 5"
+          [appendTo]="'body'"
+          class="w-full"
+          (onChange)="onBankAccountSelect($event.value)"
+        ></p-select>
+      </div>
+
       <div class="form-field col-span-12 md:col-span-3">
         <label for="typeId" class="form-label">
           {{ t('label.type', 'Type') }}
@@ -176,134 +286,17 @@
       </div>
 
       <div class="form-field col-span-12 md:col-span-3">
-        <label for="totalAdvance" class="form-label">
-          {{ t('label.totalAdvance', 'Total Advance') }}
-        </label>
-        <p-inputNumber
-          id="totalAdvance"
-          formControlName="totalAdvance"
-          mode="currency"
-          currency="INR"
-          locale="en-IN"
-          class="w-full"
-          [disabled]="isViewMode"
-          (onInput)="onAdvanceCalcChange()"
-        ></p-inputNumber>
-      </div>
-
-      <div class="form-field col-span-12 md:col-span-3">
-        <label for="tdsPercent" class="form-label">
-          {{ t('label.tdsPercent', 'TDS Percent') }}
-        </label>
-        <p-inputNumber
-          id="tdsPercent"
-          formControlName="tdsPercent"
-          suffix=" %"
-          [min]="0"
-          [max]="100"
-          [minFractionDigits]="2"
-          [maxFractionDigits]="2"
-          class="w-full"
-          [disabled]="isViewMode"
-          (onInput)="onAdvanceCalcChange()"
-        ></p-inputNumber>
-      </div>
-
-      <div class="form-field col-span-12 md:col-span-3">
-        <label for="totalTdsAmount" class="form-label">
-          {{ t('label.totalTdsAmount', 'Total TDS Amount') }}
-        </label>
-        <p-inputNumber
-          id="totalTdsAmount"
-          formControlName="totalTdsAmount"
-          mode="currency"
-          currency="INR"
-          locale="en-IN"
-          class="w-full bg-slate-50"
-          [disabled]="true"
-        ></p-inputNumber>
-      </div>
-
-      <!-- Row 4 -->
-      <div class="form-field col-span-12 md:col-span-3">
-        <label for="advanceTdsAmount" class="form-label">
-          {{ t('label.advanceTdsAmount', 'Advance TDS Amount') }}
-        </label>
-        <p-inputNumber
-          id="advanceTdsAmount"
-          formControlName="advanceTdsAmount"
-          mode="currency"
-          currency="INR"
-          locale="en-IN"
-          class="w-full"
-          [disabled]="isViewMode"
-          (onInput)="onAdvanceCalcChange()"
-        ></p-inputNumber>
-      </div>
-
-      <div class="form-field col-span-12 md:col-span-3">
-        <label for="balanceTdsAmount" class="form-label">
-          {{ t('label.balanceTdsAmount', 'Balance TDS Amount') }}
-        </label>
-        <p-inputNumber
-          id="balanceTdsAmount"
-          formControlName="balanceTdsAmount"
-          mode="currency"
-          currency="INR"
-          locale="en-IN"
-          class="w-full bg-slate-50"
-          [disabled]="true"
-        ></p-inputNumber>
-      </div>
-
-      <div class="form-field col-span-12 md:col-span-3">
-        <label for="paidAdvance" class="form-label">
-          {{ t('label.paidAdvance', 'Paid Advance') }}
-        </label>
-        <p-inputNumber
-          id="paidAdvance"
-          formControlName="paidAdvance"
-          mode="currency"
-          currency="INR"
-          locale="en-IN"
-          class="w-full"
-          [disabled]="isViewMode"
-        ></p-inputNumber>
-      </div>
-
-      <div class="form-field col-span-12 md:col-span-3">
-        <label for="advanceAmount" class="form-label">
-          {{ t('label.advanceAmount', 'Advance Amount') }} <span class="text-red-500">*</span>
-        </label>
-        <p-inputNumber
-          id="advanceAmount"
-          formControlName="advanceAmount"
-          mode="currency"
-          currency="INR"
-          locale="en-IN"
-          class="w-full font-semibold"
-          [disabled]="isViewMode"
-          (onInput)="onAdvanceAmountChange($event.value)"
-        ></p-inputNumber>
-        <div *ngIf="form.get('advanceAmount')?.invalid && form.get('advanceAmount')?.touched" class="form-error">
-          {{ t('errorMessages.required', 'Required') }}
-        </div>
-      </div>
-
-      <!-- Row 5: Remarks -->
-      <div class="form-field col-span-12">
         <label for="remarks" class="form-label">
           {{ t('label.remarks', 'Remarks') }}
         </label>
-        <textarea
-          pTextarea
+        <input
+          pInputText
           id="remarks"
           formControlName="remarks"
-          rows="2"
-          class="w-full text-xs"
+          class="w-full"
           [placeholder]="t('placeholder.enterRemarks', 'Enter remarks...')"
           [readOnly]="isViewMode"
-        ></textarea>
+        />
       </div>
     </div>
   </div>
@@ -319,7 +312,6 @@
         <thead>
           <tr>
             <th style="width: 48px;">#</th>
-            <th>{{ t('label.chargeType', 'Charge Type') }}</th>
             <th>{{ t('label.addition', 'Addition') }}</th>
             <th style="width: 140px;">{{ t('label.amount', 'Amount') }}</th>
             <th>{{ t('label.deduction', 'Deduction') }}</th>
@@ -330,19 +322,6 @@
         <tbody>
           <tr *ngFor="let charge of chargesArray.controls; let i = index" [formGroupName]="i">
             <td class="text-center font-medium">{{ i + 1 }}</td>
-            <td>
-              <app-lazy-dropdown
-                formControlName="chargeTypeId"
-                [endpoint]="service.dropdownEndpoints.quickCode"
-                [payload]="chargeTypePayload"
-                optionLabel="codeValue"
-                optionValue="id"
-                labelField="codeValue"
-                [placeholder]="t('placeholder.selectChargeType', 'Select Charge Type')"
-                [disabled]="isViewMode"
-                class="w-full"
-              ></app-lazy-dropdown>
-            </td>
             <td>
               <app-lazy-dropdown
                 formControlName="additionId"
@@ -359,9 +338,11 @@
             <td>
               <p-inputNumber
                 formControlName="additionAmount"
-                mode="currency"
-                currency="INR"
-                locale="en-IN"
+                mode="decimal"
+                [minFractionDigits]="2"
+                [maxFractionDigits]="2"
+                [min]="0"
+                placeholder="0.00"
                 class="w-full"
                 [disabled]="isViewMode"
                 (onInput)="calculateChargesTotals()"
@@ -383,9 +364,11 @@
             <td>
               <p-inputNumber
                 formControlName="deductionAmount"
-                mode="currency"
-                currency="INR"
-                locale="en-IN"
+                mode="decimal"
+                [minFractionDigits]="2"
+                [maxFractionDigits]="2"
+                [min]="0"
+                placeholder="0.00"
                 class="w-full"
                 [disabled]="isViewMode"
                 (onInput)="calculateChargesTotals()"
@@ -425,15 +408,15 @@
 
       <div class="flex items-center gap-4 py-1.5 px-3 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded ms-auto">
         <div>
-          {{ t('label.totalAddition', 'Total Addition') }}: <span class="text-emerald-700 font-bold">₹ {{ totalAddition | number:'1.2-2' }}</span>
+          {{ t('label.totalAddition', 'Total Addition') }}: <span class="text-emerald-700 font-bold">{{ totalAddition | number:'1.2-2' }}</span>
         </div>
         <span class="text-slate-300">|</span>
         <div>
-          {{ t('label.totalDeduction', 'Total Deduction') }}: <span class="text-rose-600 font-bold">₹ {{ totalDeduction | number:'1.2-2' }}</span>
+          {{ t('label.totalDeduction', 'Total Deduction') }}: <span class="text-rose-600 font-bold">{{ totalDeduction | number:'1.2-2' }}</span>
         </div>
         <span class="text-slate-300">|</span>
         <div>
-          {{ t('label.netCharges', 'Net Charges') }}: <span class="text-blue-800 font-bold">₹ {{ netCharges | number:'1.2-2' }}</span>
+          {{ t('label.netCharges', 'Net Charges') }}: <span class="text-blue-800 font-bold">{{ netCharges | number:'1.2-2' }}</span>
         </div>
       </div>
     </div>
@@ -454,7 +437,7 @@
           formControlName="panCardForPayee"
           class="w-full uppercase bg-slate-50 cursor-not-allowed"
           [readOnly]="true"
-          placeholder="AABCD1234F"
+          [placeholder]="t('placeholder.enterPanNo', 'Enter PAN No (e.g., ABCDE1234F)')"
         />
       </div>
 
@@ -478,7 +461,7 @@
           formControlName="bankAccountNo"
           class="w-full bg-slate-50 cursor-not-allowed"
           [readOnly]="true"
-          placeholder="20571132000324"
+          [placeholder]="t('placeholder.enterBankAccount', 'Enter Bank Account Number')"
         />
       </div>
 
@@ -490,7 +473,7 @@
           formControlName="bankName"
           class="w-full bg-slate-50 cursor-not-allowed"
           [readOnly]="true"
-          placeholder="KOTAK MAHINDRA BANK"
+          [placeholder]="t('placeholder.enterBankName', 'Enter Bank Name')"
         />
       </div>
 
@@ -502,7 +485,7 @@
           formControlName="ifscCode"
           class="w-full uppercase bg-slate-50 cursor-not-allowed"
           [readOnly]="true"
-          placeholder="KKBK0001400"
+          [placeholder]="t('placeholder.enterIfsc', 'Enter IFSC Code')"
         />
       </div>
 
@@ -514,6 +497,7 @@
           [showIcon]="true"
           dateFormat="dd-M-yy"
           [appendTo]="'body'"
+          [placeholder]="t('placeholder.selectDate', 'Select Date')"
           class="w-full bg-slate-50 cursor-not-allowed"
           [disabled]="true"
         ></p-datepicker>
@@ -524,9 +508,11 @@
         <p-inputNumber
           id="payeeAmount"
           formControlName="payeeAmount"
-          mode="currency"
-          currency="INR"
-          locale="en-IN"
+          mode="decimal"
+          [minFractionDigits]="2"
+          [maxFractionDigits]="2"
+          [min]="0"
+          placeholder="0.00"
           class="w-full bg-slate-50 cursor-not-allowed font-semibold"
           [disabled]="true"
         ></p-inputNumber>

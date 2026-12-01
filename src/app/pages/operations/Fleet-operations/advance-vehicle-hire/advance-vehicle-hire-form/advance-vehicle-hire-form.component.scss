@@ -76,8 +76,10 @@
     .p-select {
       height: 32px !important;
       min-height: 32px !important;
+      width: 100%;
 
-      .p-dropdown-label {
+      .p-dropdown-label,
+      .p-select-label {
         font-size: 12px !important;
         padding: 0.25rem 0.5rem !important;
         line-height: 24px !important;
