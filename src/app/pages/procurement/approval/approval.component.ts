@@ -31,6 +31,7 @@ import { OrderBillFormComponent } from '@/pages/fleet-maintenance/tyre-fleet-man
 import { PRFormComponent } from '../purchaserequisition/p-rform/p-rform.component';
 import { PoFormComponent } from '../po/po-form/po-form.component';
 import { MaterialRequestFormComponent } from '../material-request/material-request-form/material-request-form.component';
+import { VendorFormComponent } from '@/pages/masterData/account/vendor/vendor-form/vendor-form.component';
 import { SessionContextService } from '@/core/session/session-context.service';
 
 export interface Approval {
@@ -78,6 +79,7 @@ export interface Approval {
     PRFormComponent,
     PoFormComponent,
     MaterialRequestFormComponent,
+    VendorFormComponent,
     TableModule],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
@@ -251,7 +253,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
           break;
 
         case 'vendor':
-          documentId = this.selectedHyperlinkRow.vendorId;
+          documentId = this.selectedHyperlinkRow.vendorId || this.selectedHyperlinkRow.documentId;
           this.masterType = 'vendor';
           break;
 
