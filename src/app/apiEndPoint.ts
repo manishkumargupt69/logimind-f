@@ -347,7 +347,8 @@ export const VENDOR_ENDPOINTS = {
     GET_ALL: `vendor/search-vendor`,
     UPDATE: `vendor/update-vendor`,
     GET_DETAIL: `vendor/details-vendor`,
-    ACTIVE_INACTIVE: `vendor/active-inactive-vendor`
+    ACTIVE_INACTIVE: `vendor/active-inactive-vendor`,
+    ACTIVE_INACTIVE_HISTORY: `vendor/active-inactive-history`
 };
 
 export const TRANSPORT_ROUTE_ENDPOINTS = {
