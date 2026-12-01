@@ -2253,7 +2253,7 @@ export class TripComponent implements OnInit, OnDestroy {
         routeKm: true,
         branch: { select: { id: true, branchName: true, branchCode: true } },
         tripEvents: { select: { eventName: true, eventDate: true } },
-        vehicleInfos: { select: { driverName: true, driverCode: true, vehicleNumber: true } },
+        vehicleInfos: { select: { driverName: true, driverCode: true, vehicleNumber: true, lastResponseDate : true, askingPrice  :true, remarks  :true } },
         status: { select: { codeValue: true } },
         vehicleType: { select: { vehicleType: true, capacity: true, capacityUom: true } },
         vendor: { select: { id: true, name: true, code: true, nameCode: true } },

@@ -11,7 +11,6 @@ import {
 
 export interface AdditionalChargeItem {
   id?: string;
-  chargeTypeId?: string | null;
   additionId?: string | null;
   additionAmount: number;
   deductionId?: string | null;
@@ -22,14 +21,10 @@ export interface AdvanceVehicleHireModel {
   id?: string;
   voucherNo?: string;
   voucherDate?: string | Date;
-  vendorId?: string;
-  vendorName?: string;
-  vendorCode?: string;
-  vendorTypeId?: string;
-  vendorTypeName?: string;
   tripId?: string;
   tripNumber?: string;
   tripDate?: string | Date;
+  vehicleNo?: string;
   remarks?: string;
 
   totalAdvance: number;
@@ -41,6 +36,9 @@ export interface AdvanceVehicleHireModel {
   advanceAmount: number;
   paymentToId?: string;
   paymentToName?: string;
+  bankAccountId?: string;
+  vendorId?: string;
+  vendorName?: string;
   typeId?: string;
   typeName?: string;
 
