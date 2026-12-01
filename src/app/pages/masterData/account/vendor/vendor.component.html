@@ -9,7 +9,7 @@
   [button2Show]="true" [button2Enable]="true" [button2Label]="deletedFilterButtonLabel"
   [button2Icon]="deletedFilterButtonIcon" [button2Tooltip]="deletedFilterButtonTooltip"
   (button2Function)="toggleDeletedFilter()"
-  [button3Show]="isDeletedFilterActive" [button3Enable]="canViewBlockedHistory"
+  [button3Show]="true" [button3Enable]="canViewBlockedHistory"
   [button3Label]="t('buttons.blockedHistory', 'Blocked History')" [button3Icon]="'pi pi-history'"
   [button3Tooltip]="t('tooltips.viewBlockedHistory', 'View Blocked History')"
   (button3Function)="openBlockedHistory($event)"

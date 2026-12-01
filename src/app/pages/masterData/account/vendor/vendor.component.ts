@@ -205,6 +205,12 @@ export class VendorComponent implements OnDestroy {
           }
         },
         vendorEquipments: { select: { serials: true, equipment: { select: { nameCode: true, id: true } } } },
+        approvals: {
+          select: {
+            approvedBy: true,
+            approvedAt: true
+          }
+        },
       }
     };
 
@@ -274,7 +280,7 @@ export class VendorComponent implements OnDestroy {
   }
 
   get canViewBlockedHistory(): boolean {
-    return this.isDeletedFilterActive && !!this.selectedRowForStatus?.id;
+    return !!this.selectedRowForStatus?.id;
   }
 
   get deletedFilterButtonLabel(): string {

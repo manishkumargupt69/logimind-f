@@ -47,6 +47,12 @@ describe('VendorComponent', () => {
 
     const payload = component.buildPayload();
     expect(payload.filters?.deleted).toBeUndefined();
+    expect(payload.include?.approvals).toEqual({
+      select: {
+        approvedBy: true,
+        approvedAt: true
+      }
+    });
   });
 
   it('should toggle isDeletedFilterActive to true, reset page to 1, and send deleted:true in filters object', () => {
@@ -71,6 +77,12 @@ describe('VendorComponent', () => {
     expect(component.isDeletedFilterActive).toBeFalse();
     const payload = component.buildPayload();
     expect(payload.filters?.deleted).toBeUndefined();
+    expect(payload.include?.approvals).toEqual({
+      select: {
+        approvedBy: true,
+        approvedAt: true
+      }
+    });
   });
 
   it('should show Block when active vendor is selected and send isActive:false on submit', () => {
@@ -135,15 +147,18 @@ describe('VendorComponent', () => {
     expect(component.canEditVendor).toBeFalse();
   });
 
-  it('should enable blocked history button only when blocked filter is active and a vendor is selected', () => {
-    const blockedVendor = { id: 'v2', name: 'Vendor 2', isActive: false, deleted: true };
-    component.onSelectionChange(blockedVendor);
+  it('should enable blocked history button whenever a vendor is selected regardless of blocked filter', () => {
     expect(component.canViewBlockedHistory).toBeFalse();
+
+    const activeVendor = { id: 'v1', name: 'Vendor 1', isActive: true };
+    component.onSelectionChange(activeVendor);
+    expect(component.canViewBlockedHistory).toBeTrue();
 
     component.toggleDeletedFilter();
     expect(component.isDeletedFilterActive).toBeTrue();
     expect(component.canViewBlockedHistory).toBeFalse();
 
+    const blockedVendor = { id: 'v2', name: 'Vendor 2', isActive: false, deleted: true };
     component.onSelectionChange(blockedVendor);
     expect(component.canViewBlockedHistory).toBeTrue();
   });
