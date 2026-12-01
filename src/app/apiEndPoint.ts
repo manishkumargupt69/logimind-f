@@ -347,7 +347,8 @@ export const VENDOR_ENDPOINTS = {
     GET_ALL: `vendor/search-vendor`,
     UPDATE: `vendor/update-vendor`,
     GET_DETAIL: `vendor/details-vendor`,
-    ACTIVE_INACTIVE: `vendor/active-inactive-vendor`
+    ACTIVE_INACTIVE: `vendor/active-inactive-vendor`,
+    ACTIVE_INACTIVE_HISTORY: `vendor/active-inactive-history`
 };
 
 export const TRANSPORT_ROUTE_ENDPOINTS = {
@@ -708,7 +709,9 @@ export const INTERNAL_STOCK_TRANSFER_ENDPOINTS = {
     GET_DISPATCH_DETAILS: 'internalStockTransfer/details-dispatch-internalStockTransfer',
     GET_RECEIVE_DETAILS: 'internalStockTransfer/details-receive-internalStockTransfer',
     DISPATCH: 'internalStockTransfer/dispatch-internalStockTransfer',
-    RECEIVE: 'internalStockTransfer/receive-internalStockTransfer'
+    RECEIVE: 'internalStockTransfer/receive-internalStockTransfer',
+    PICK: 'internalStockTransfer/pick-internalStockTransfer',// METHOD: PUT , /:id
+    PACK: 'internalStockTransfer/pack-internalStockTransfer'// METHOD: PUT , /:id
 };
 export const RFQ_ENDPOINTS = {
     GET_ALL: 'rfq/search-rfq',
@@ -1377,6 +1380,20 @@ export const TRIP_ADVANCE_REQUEST_ENDPOINTS = {
 export const BUDGET_ASSIGNMENT_ENDPOINTS = {
     GET_BY_VEHICLE: `budgetAssignment/get-by-vehicle`,
     SEARCH: `tripBudgetAssignment/search-tripBudgetAssignment`
+};
+export const ADVANCE_VEHICLE_HIRE_ENDPOINTS = {
+    ADD: 'advanceVehicleHire/add-advanceVehicleHire',
+    GET_ALL: 'advanceVehicleHire/search-advanceVehicleHire',
+    UPDATE: 'advanceVehicleHire/update-advanceVehicleHire',
+    DELETE: 'advanceVehicleHire/delete-advanceVehicleHire',
+    GET_DETAIL: 'advanceVehicleHire/details-advanceVehicleHire'
+};
+export const BALANCE_VEHICLE_HIRE_ENDPOINTS = {
+    ADD: 'balanceVehicleHire/add-balanceVehicleHire',
+    GET_ALL: 'advanceVehicleHire/search-advanceVehicleHire',
+    UPDATE: 'balanceVehicleHire/update-balanceVehicleHire',
+    DELETE: 'balanceVehicleHire/delete-balanceVehicleHire',
+    GET_DETAIL: 'balanceVehicleHire/details-balanceVehicleHire'
 };
 export const TRIP_ADVANCE_DISBURSE_ENDPOINTS = {
     ADD: `tripAdvanceRequest/add-disburse`,

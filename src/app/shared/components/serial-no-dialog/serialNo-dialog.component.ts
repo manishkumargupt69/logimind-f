@@ -28,6 +28,9 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
                     <div class="serial-info">
                         Enter serial numbers as singles or ranges. Total must match <span>{{ serialQty }}</span>.
                     </div>
+                    <div *ngIf="allowedSerials && allowedSerials.length > 0" class="serial-info" style="margin-top: 6px;">
+                        {{ t('label.packedSerials', 'Packed Serials') }}: <span>{{ allowedSerials.join(', ') }}</span>
+                    </div>
                     <div class="serial-actions" *ngIf="!readonly">
                         <button type="button" [class.active]="currentMode === 'SINGLE'" (click)="addSingleEntry()">+ {{ t('buttons.single', 'Single') }}</button>
                         <button type="button" [class.active]="currentMode === 'RANGE'" (click)="addRangeEntry()">+ {{ t('buttons.range', 'Range') }}</button>
@@ -107,6 +110,7 @@ export class SerialNoDialogComponent implements OnInit, OnChanges, OnDestroy {
     @Input() title: string = 'Serial Number Entry';
     @Input() serialQty: number = 0;
     @Input() initialSerials: string[] = [];
+    @Input() allowedSerials: string[] | null = null;
     @Input() readonly: boolean = false;
     @Output() onClose = new EventEmitter<void>();
     @Output() onSave = new EventEmitter<string[]>();
@@ -446,6 +450,18 @@ export class SerialNoDialogComponent implements OnInit, OnChanges, OnDestroy {
         if (uniqueSerials.size !== serials.length) {
             this.serialError = 'Duplicate serial numbers detected.';
             return;
+        }
+        if (Array.isArray(this.allowedSerials)) {
+            const allowedSet = new Set(this.allowedSerials.map(s => String(s).trim()).filter(Boolean));
+            const invalid = serials.map(s => String(s).trim()).filter(s => !allowedSet.has(s));
+            if (invalid.length > 0) {
+                this.serialError = this.t(
+                    'errorMessages.serialsNotInAllowedList',
+                    'Invalid serial(s): {invalid}. Only packed serials are allowed: {allowed}.',
+                    { invalid: invalid.join(', '), allowed: this.allowedSerials.join(', ') }
+                );
+                return;
+            }
         }
         this.onSave.emit(serials);
         this.resetForm();

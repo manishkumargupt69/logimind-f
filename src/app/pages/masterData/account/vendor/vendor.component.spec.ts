@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { AccountService } from '../account.service';
 import { VendorComponent } from './vendor.component';
 
@@ -12,7 +12,11 @@ describe('VendorComponent', () => {
   let accountService: jasmine.SpyObj<AccountService>;
 
   beforeEach(async () => {
-    const accountServiceSpy = jasmine.createSpyObj('AccountService', ['getVendor', 'activeInactiveVendor']);
+    const accountServiceSpy = jasmine.createSpyObj('AccountService', [
+      'getVendor',
+      'activeInactiveVendor',
+      'getVendorActiveInactiveHistory'
+    ]);
     accountServiceSpy.getVendor.and.returnValue(of({ data: { data: [], totalRecords: 0 } }));
 
     await TestBed.configureTestingModule({
@@ -43,6 +47,12 @@ describe('VendorComponent', () => {
 
     const payload = component.buildPayload();
     expect(payload.filters?.deleted).toBeUndefined();
+    expect(payload.include?.approvals).toEqual({
+      select: {
+        approvedBy: true,
+        approvedAt: true
+      }
+    });
   });
 
   it('should toggle isDeletedFilterActive to true, reset page to 1, and send deleted:true in filters object', () => {
@@ -67,6 +77,12 @@ describe('VendorComponent', () => {
     expect(component.isDeletedFilterActive).toBeFalse();
     const payload = component.buildPayload();
     expect(payload.filters?.deleted).toBeUndefined();
+    expect(payload.include?.approvals).toEqual({
+      select: {
+        approvedBy: true,
+        approvedAt: true
+      }
+    });
   });
 
   it('should show Block when active vendor is selected and send isActive:false on submit', () => {
@@ -129,5 +145,101 @@ describe('VendorComponent', () => {
     const blockedVendor = { id: 'v2', name: 'Vendor 2', status: { codeValue: 'Blocked' }, isActive: false };
     component.onSelectionChange(blockedVendor);
     expect(component.canEditVendor).toBeFalse();
+  });
+
+  it('should enable blocked history button whenever a vendor is selected regardless of blocked filter', () => {
+    expect(component.canViewBlockedHistory).toBeFalse();
+
+    const activeVendor = { id: 'v1', name: 'Vendor 1', isActive: true };
+    component.onSelectionChange(activeVendor);
+    expect(component.canViewBlockedHistory).toBeTrue();
+
+    component.toggleDeletedFilter();
+    expect(component.isDeletedFilterActive).toBeTrue();
+    expect(component.canViewBlockedHistory).toBeFalse();
+
+    const blockedVendor = { id: 'v2', name: 'Vendor 2', isActive: false, deleted: true };
+    component.onSelectionChange(blockedVendor);
+    expect(component.canViewBlockedHistory).toBeTrue();
+  });
+
+  it('should not open blocked history modal when no vendor is selected', () => {
+    component.openBlockedHistory();
+
+    expect(component.showBlockedHistoryDialog).toBeFalse();
+    expect(accountService.getVendorActiveInactiveHistory).not.toHaveBeenCalled();
+  });
+
+  it('should load blocked history and open modal when vendor is selected', () => {
+    const blockedVendor = { id: '3af91592-71f8-4941-a767-e2c80c45d059', nameCode: 'Test Vendor' };
+    const mockHistory = [
+      {
+        id: 'h1',
+        vendorId: blockedVendor.id,
+        oldIsActive: false,
+        newIsActive: true,
+        action: 'ACTIVATE',
+        reason: null,
+        remark: null,
+        changedById: 'u1',
+        changedBy: 'Admin',
+        changedByRole: 'Client Admin',
+        clientId: 1024,
+        companyId: 'c1',
+        createdAt: '2026-12-01 11:37:39'
+      }
+    ];
+    accountService.getVendorActiveInactiveHistory.and.returnValue(
+      of({
+        status: 'success',
+        message: 'Loaded',
+        data: { data: mockHistory, totalRecords: 1, totalPages: 1, currentPage: 1 }
+      })
+    );
+
+    component.onSelectionChange(blockedVendor);
+    component.openBlockedHistory();
+
+    expect(component.showBlockedHistoryDialog).toBeTrue();
+    expect(component.isLoadingBlockedHistory).toBeFalse();
+    expect(accountService.getVendorActiveInactiveHistory).toHaveBeenCalledWith(blockedVendor.id, {
+      page: 1,
+      limit: 50,
+      include: {}
+    });
+    expect(component.blockedHistoryList).toEqual(mockHistory);
+    expect(component.blockedHistoryTotalRecords).toBe(1);
+    expect(component.blockedHistoryError).toBeNull();
+    expect(component.getHistoryActionLabel('DEACTIVATE')).toBe('Blocked');
+    expect(component.getHistoryActionLabel('ACTIVATE')).toBe('Unblocked');
+    expect(component.blockedHistoryColumns.map(col => col.key)).toEqual([
+      'changedBy',
+      'reason',
+      'remark',
+      'createdAt',
+      'action'
+    ]);
+    expect(component.blockedHistoryColumns.find(col => col.key === 'changedBy')?.header).toBe('Blocked By | Unblocked By');
+    expect(component.blockedHistoryColumns.find(col => col.key === 'remark')?.header).toBe('Remarks');
+    expect(component.blockedHistoryColumns.find(col => col.key === 'createdAt')?.header).toBe('Blocked At | Unblocked At');
+  });
+
+  it('should handle error when loading blocked history fails and reset on close', () => {
+    const blockedVendor = { id: 'v4', name: 'Vendor 4' };
+    accountService.getVendorActiveInactiveHistory.and.returnValue(
+      throwError(() => ({ error: { message: 'History API failed' } }))
+    );
+
+    component.openBlockedHistory(blockedVendor);
+
+    expect(component.showBlockedHistoryDialog).toBeTrue();
+    expect(component.isLoadingBlockedHistory).toBeFalse();
+    expect(component.blockedHistoryList).toEqual([]);
+    expect(component.blockedHistoryError).toBe('History API failed');
+
+    component.closeBlockedHistoryDialog();
+    expect(component.showBlockedHistoryDialog).toBeFalse();
+    expect(component.blockedHistoryVendor).toBeNull();
+    expect(component.blockedHistoryError).toBeNull();
   });
 });
