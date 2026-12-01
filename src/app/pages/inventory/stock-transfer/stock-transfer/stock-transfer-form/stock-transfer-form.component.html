@@ -242,6 +242,10 @@
               <i class="pi pi-exclamation-triangle mr-0.5"></i>{{ t('label.serialNotInDispatchList', 'Serial not in
               dispatch list') }}
             </span>
+            <span *ngIf="isDispatch && getNonPackedSerialsForLine(getLineControl(row)).length > 0"
+              class="text-red-500 font-semibold block text-xs mt-1">
+              <i class="pi pi-exclamation-triangle mr-0.5"></i>{{ t('label.serialNotInPackList', 'Serial not in packed list') }}
+            </span>
           </div>
         </ng-container>
       </ng-template>

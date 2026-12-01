@@ -4003,7 +4003,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "remainingTotalQty": "Remaining Qty",
         "activeGhuContainer": "Active GHU Container",
         "prePrintedLabels": "Pre-printed Labels",
-        "availablePickedSerials": "Available Picked Serials"
+        "availablePickedSerials": "Available Picked Serials",
+        "packedQty": "Packed Qty",
+        "packedSerials": "Packed Serials",
+        "serialNotInPackList": "Serial not in packed list"
     },
 
     "errorMessages": {
@@ -4273,6 +4276,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "notAllowedToView": "You are not allowed to view this record.",
         "requestedQtyExceedsAvailable": "Requested Qty cannot be greater than Available Qty.",
         "dispatchQtyExceedsRequested": "Dispatch Qty cannot be greater than Requested Qty.",
+        "dispatchQtyExceedsPacked": "Row {row}: Dispatch Qty cannot be greater than Packed Qty ({packedQty}).",
+        "dispatchSerialsMustBeFromPacked": "Row {row}: Serial number(s) [{serials}] were not packed. Only packed serials can be dispatched.",
+        "duplicateSerialNumbers": "Row {row}: Duplicate serial numbers are not allowed.",
+        "serialsNotInAllowedList": "Invalid serial(s): {invalid}. Only packed serials are allowed: {allowed}.",
         "receivedQtyExceedsDispatched": "Received Qty cannot be greater than Dispatched Qty.",
         "sameFromToLocation": "From Location and To Location cannot be the same.",
         "itemAlreadyAdded": "This item is already added in the list. Please select a different item.",
