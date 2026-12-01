@@ -242,6 +242,10 @@
               <i class="pi pi-exclamation-triangle mr-0.5"></i>{{ t('label.serialNotInDispatchList', 'Serial not in
               dispatch list') }}
             </span>
+            <span *ngIf="isDispatch && getNonPackedSerialsForLine(getLineControl(row)).length > 0"
+              class="text-red-500 font-semibold block text-xs mt-1">
+              <i class="pi pi-exclamation-triangle mr-0.5"></i>{{ t('label.serialNotInPackList', 'Serial not in packed list') }}
+            </span>
           </div>
         </ng-container>
       </ng-template>
@@ -290,6 +294,7 @@
       [title]="(initialSerials && initialSerials.length > 0) ? (isReadOnly ? t('dialogs.viewSerialNumbers', 'View Serial Numbers') : t('dialogs.editSerialNumbers', 'Edit Serial Numbers')) : t('dialogs.addSerialNumbers', 'Add Serial Numbers')"
       [serialQty]="serialQty"
       [initialSerials]="initialSerials"
+      [allowedSerials]="allowedSerialsForDialog"
       [readonly]="isReadOnly"
       (onClose)="closeSerialDialog()"
       (onSave)="saveSerials($event)">
@@ -299,6 +304,9 @@
 
 <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-8 flex justify-end gap-2">
   <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
+    <button *ngIf="isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
+      <i class="pi pi-arrow-left mr-1"></i> {{ t('buttons.back', 'Back') }}
+    </button>
     <button *ngIf="!isReadOnly" pButton type="button" class="p-button p-button-primary" (click)="onCancel()">
       <i class="pi pi-times mr-1"></i> {{ t('buttons.cancel', 'Cancel') }}
     </button>
@@ -308,6 +316,14 @@
   </div>
 
   <div class="sticky-actions-right flex gap-2">
+    <span *ngIf="isEditMode && pageFrom === 'stockTransfer'" class="inline-flex"
+      [pTooltip]="!canPickCurrentStn ? t('errorMessages.onlySubmittedOrPickedStnCanBePicked', 'Only STN with status \'Submitted\' or \'Picked\' can be opened in Pick.') : t('tooltips.pickStn', 'Pick STN line items')"
+      tooltipPosition="top">
+      <button pButton type="button" class="p-button p-button-primary"
+        [disabled]="!canPickCurrentStn" (click)="onPickStockTransfer()">
+        <i class="pi pi-box mr-1"></i>{{ t('buttons.pick', 'PICK') }}
+      </button>
+    </span>
     <button pButton type="button" class="p-button p-button-primary" *ngIf="!isReadOnly && !isDispatch && !isReceive"
       [disabled]="isSaveDisabled" (click)="onSubmitStockTransfer()">
       <i class="pi pi-save mr-1"></i>{{ isEditMode ? t('buttons.update', 'Update') : t('buttons.save', 'Save') }}

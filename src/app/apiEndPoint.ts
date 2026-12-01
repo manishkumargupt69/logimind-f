@@ -708,7 +708,9 @@ export const INTERNAL_STOCK_TRANSFER_ENDPOINTS = {
     GET_DISPATCH_DETAILS: 'internalStockTransfer/details-dispatch-internalStockTransfer',
     GET_RECEIVE_DETAILS: 'internalStockTransfer/details-receive-internalStockTransfer',
     DISPATCH: 'internalStockTransfer/dispatch-internalStockTransfer',
-    RECEIVE: 'internalStockTransfer/receive-internalStockTransfer'
+    RECEIVE: 'internalStockTransfer/receive-internalStockTransfer',
+    PICK: 'internalStockTransfer/pick-internalStockTransfer',// METHOD: PUT , /:id
+    PACK: 'internalStockTransfer/pack-internalStockTransfer'// METHOD: PUT , /:id
 };
 export const RFQ_ENDPOINTS = {
     GET_ALL: 'rfq/search-rfq',

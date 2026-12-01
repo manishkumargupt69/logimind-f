@@ -1,0 +1,592 @@
+<p-confirmDialog key="packStnConfirm" [style]="{ width: '440px' }" appendTo="body"></p-confirmDialog>
+
+<!-- Picked Serial Inspection Dialog -->
+<p-dialog
+  [(visible)]="serialDialogVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="true"
+  [dismissableMask]="true"
+  [style]="{ width: '520px', maxWidth: '95vw' }"
+  appendTo="body"
+  (onHide)="closeSerialDialog()">
+
+  <ng-template #header>
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
+        <i class="pi pi-list text-sm"></i>
+      </div>
+      <div>
+        <h3 class="text-sm font-bold text-slate-800 m-0 leading-snug">
+          {{ t('dialogs.viewSerialNumbers', 'View Serial Numbers') }}
+        </h3>
+        <p class="text-xs text-slate-500 m-0 mt-0.5" *ngIf="activeSerialRow">
+          {{ activeSerialRow.itemName }}
+          <span *ngIf="activeSerialRow.itemSubGroupName" class="text-slate-400"> • {{ activeSerialRow.itemSubGroupName }}</span>
+        </p>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="p-1 flex flex-wrap gap-2" *ngIf="activeSerialRow">
+    <span *ngFor="let sn of activeSerialRow.pickedSerials"
+      class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-slate-300 bg-slate-50 text-xs font-mono text-slate-700">
+      {{ sn }}
+    </span>
+    <span *ngIf="activeSerialRow.pickedSerials.length === 0" class="text-xs text-slate-400">
+      {{ t('errorMessages.noSerialsInStnDetails', 'No serial numbers found in STN details for this item.') }}
+    </span>
+  </div>
+
+  <ng-template #footer>
+    <div class="flex justify-end w-full pt-2 border-t border-slate-200">
+      <button
+        pButton
+        type="button"
+        [label]="t('buttons.close', 'Close')"
+        class="p-button-secondary p-button-outlined p-button-sm text-xs"
+        (click)="closeSerialDialog()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<div class="p-card">
+  <form [formGroup]="packStnForm">
+    <!-- Top Criteria Grid -->
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="packStnId">{{ t('label.stnNo', 'STN No') }} <span class="text-red-500">*</span></label>
+        <div class="stn-field-row">
+          <app-lazy-dropdown
+            id="packStnId"
+            formControlName="stnId"
+            [endpoint]="stnSearchEndpoint"
+            [payload]="stnDropdownPayload"
+            optionLabel="stnNo"
+            optionValue="id"
+            labelField="stnNo"
+            [selectedOptionData]="selectedStnOption"
+            [placeholder]="t('placeholder.selectStn', 'Select STN')"
+            [showClear]="true"
+            (optionSelect)="onStnSelect($event)"
+            class="flex-1 min-w-0">
+          </app-lazy-dropdown>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-search"
+            class="p-button-primary stn-search-btn"
+            [pTooltip]="t('buttons.search', 'Search')"
+            tooltipPosition="top"
+            [attr.aria-label]="t('buttons.search', 'Search')"
+            [loading]="isSearching"
+            [disabled]="isSearching || !packStnForm.get('stnId')?.value"
+            (click)="searchStnDetails()">
+          </button>
+        </div>
+        <small class="error-hint" *ngIf="packStnForm.get('stnId')?.touched && packStnForm.get('stnId')?.invalid">
+          {{ t('errorMessages.selectStnFirst', 'Please select an STN first.') }}
+        </small>
+      </div>
+
+      <div class="form-field" *ngIf="showStnDetailsFields">
+        <label for="packFromLocationStore">{{ t('label.fromLocationStore', 'From Location / Store') }}</label>
+        <input
+          id="packFromLocationStore"
+          pInputText
+          [value]="fromLocationStoreDisplay"
+          [readonly]="true"
+          [disabled]="true"
+          class="w-full" />
+      </div>
+
+      <div class="form-field" *ngIf="showStnDetailsFields">
+        <label for="packToLocationStore">{{ t('label.toLocationStore', 'To Location / Store') }}</label>
+        <input
+          id="packToLocationStore"
+          pInputText
+          [value]="toLocationStoreDisplay"
+          [readonly]="true"
+          [disabled]="true"
+          class="w-full" />
+      </div>
+    </div>
+
+    <!-- Compact Status Strip -->
+    <div *ngIf="showStnDetailsFields" class="stn-summary-strip">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="summary-chip">
+          <strong>{{ t('label.stnNo', 'STN No') }}:</strong> {{ stnDetails?.stnNo }}
+        </span>
+        <p-tag
+          [value]="stnDetails?.statusCode || '—'"
+          [severity]="isStnPacked || isPackConfirmed ? 'success' : (isStnPicked ? 'info' : 'warn')"
+          [rounded]="true">
+        </p-tag>
+        <span class="summary-chip" *ngIf="stnDetails?.itemGroupLabel">
+          <strong>{{ t('label.itemGroup', 'Item Group') }}:</strong> {{ stnDetails?.itemGroupLabel }}
+        </span>
+        <span class="summary-chip" *ngIf="stnDetails?.stockTransferDate">
+          <strong>{{ t('label.stockTransferDate', 'Stock Transfer Date') }}:</strong> {{ stnDetails?.stockTransferDate }}
+        </span>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span *ngIf="!isStnPicked && !isStnPacked" class="warn-pill">
+          <i class="pi pi-exclamation-triangle"></i>
+          {{ t('info.onlyPickedCanBePackedBanner', "This STN has status '{status}'. Only STNs with status 'Picked' can be packed.", { status: stnDetails?.statusCode || 'Unknown' }) }}
+        </span>
+        <span *ngIf="isPackConfirmed || isStnPacked" class="success-pill">
+          <i class="pi pi-check-circle"></i>
+          {{ t('info.stnAlreadyPackedBanner', 'All picked items for this STN are packed in GHU(s) and ready for Dispatch.') }}
+        </span>
+      </div>
+    </div>
+
+    <!-- GHU Selection, GHU Serial No (when serialized) & Remarks -->
+    <div *ngIf="showStnDetailsFields" class="ghu-header-grid" [formGroup]="ghuForm">
+      <div class="form-field">
+        <label for="packGhuId">{{ t('label.ghuTitle', 'Ghu') }} <span class="text-red-500">*</span></label>
+        <app-lazy-dropdown
+          id="packGhuId"
+          formControlName="ghuId"
+          [endpoint]="ghuSearchEndpoint"
+          [payload]="ghuLazyPayload"
+          optionLabel="nameCode"
+          optionValue="id"
+          labelField="nameCode"
+          [selectedOptionData]="selectedGhuOption"
+          [placeholder]="t('placeholder.selectGhu', 'Select GHU')"
+          [showClear]="canEditPack"
+          (optionSelect)="onGhuSelect($event)"
+          class="w-full">
+        </app-lazy-dropdown>
+        <small class="error-hint" *ngIf="ghuForm.get('ghuId')?.touched && ghuForm.get('ghuId')?.invalid">
+          {{ t('errorMessages.selectGhuFirst', 'Please select a GHU before saving.') }}
+        </small>
+      </div>
+
+      <div class="form-field" *ngIf="isSelectedGhuSerialized">
+        <label for="packGhuSerialNo">{{ t('label.ghuSerialNo', 'GHU S.No.') }} <span class="text-red-500">*</span></label>
+        <input
+          id="packGhuSerialNo"
+          pInputText
+          formControlName="ghuSerialNo"
+          [placeholder]="t('placeholder.enterGhuSerialNumber', 'Enter GHU Serial Number')"
+          class="w-full" />
+        <small class="error-hint" *ngIf="ghuForm.get('ghuSerialNo')?.touched && ghuForm.get('ghuSerialNo')?.invalid">
+          {{ t('errorMessages.ghuSerialNoRequired', 'GHU Serial No is required for a serialized GHU.') }}
+        </small>
+      </div>
+
+      <div class="form-field">
+        <label for="packGhuRemarks">{{ t('label.remarks', 'Remarks') }}</label>
+        <input
+          id="packGhuRemarks"
+          pInputText
+          formControlName="remarks"
+          [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
+          class="w-full" />
+      </div>
+    </div>
+
+    <!-- Dual-Table Container -->
+    <div class="hub-tables-card">
+      <div *ngIf="hasSearched">
+
+        <!-- SIDE VIEW -->
+        <div class="stn-flex-row" *ngIf="layoutMode === 'side'">
+
+          <!-- Left Table: Picked Items Pending Packing -->
+          <div class="stn-list pending">
+            <div class="stn-panel-header shrink-0">
+              <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                <span class="stn-panel-title">
+                  <i class="pi pi-inbox text-blue-500 mr-1"></i>{{ t('label.pickedItemsReady', 'Picked Items') }}
+                </span>
+                <div class="stn-table-search">
+                  <i class="pi pi-search stn-search-icon"></i>
+                  <input
+                    type="text"
+                    pInputText
+                    formControlName="filterText"
+                    [placeholder]="t('placeholder.searchPickedItems', 'Search picked items...')"
+                    class="stn-search-input" />
+                  <button
+                    *ngIf="packStnForm.get('filterText')?.value"
+                    type="button"
+                    class="stn-search-clear"
+                    (click)="packStnForm.patchValue({ filterText: '' })">
+                    <i class="pi pi-times"></i>
+                  </button>
+                </div>
+                <p-button
+                  *ngIf="selectedPendingLines.length > 0 && canEditPack"
+                  type="button"
+                  [label]="t('buttons.packSelected', 'Pack Selected') + ' (' + selectedPendingLines.length + ')'"
+                  icon="pi pi-arrow-right"
+                  size="small"
+                  styleClass="p-button-outlined p-button-success shrink-0 h-6 text-xs px-2"
+                  (onClick)="onPackSelected()">
+                </p-button>
+                <p-button
+                  *ngIf="pendingLines.length > 0 && canEditPack"
+                  type="button"
+                  [label]="t('buttons.packAll', 'Pack All')"
+                  icon="pi pi-forward"
+                  size="small"
+                  styleClass="p-button-outlined p-button-primary shrink-0 h-6 text-xs px-2"
+                  (onClick)="onPackAllReady()">
+                </p-button>
+              </div>
+              <span class="stn-metrics">
+                <span class="metric">{{ t('label.count', 'Count') }}: {{ filteredPendingLines.length }}</span>
+                <span class="metric">{{ t('label.remainingTotalQty', 'Remaining Qty') }}: {{ totalRemainingQty }}</span>
+              </span>
+            </div>
+
+            <div class="flex-1 min-h-0 relative">
+              <app-sortable-filter-table
+                [data]="filteredPendingLines"
+                [columns]="pendingColumns"
+                [cellTemplates]="{
+                select: pendingSelectTpl,
+                action: pendingActionTpl,
+                itemName: itemNameTpl,
+                packQtyInput: pendingQtyInputTpl
+                }"
+                [headerCheckboxState]="isAllPendingSelected"
+                [headerCheckboxDisabled]="!canEditPack"
+                (headerCheckboxToggle)="onToggleAllPending($event)"
+                [rowClickable]="false"
+                [paginator]="false"
+                [emptyMessage]="t('info.noPickedItemsToPack', 'All picked quantities have been assigned to GHUs')">
+              </app-sortable-filter-table>
+            </div>
+          </div>
+
+          <!-- Right Table: Items to Pack into Selected GHU -->
+          <div class="stn-list packed">
+            <div class="stn-panel-header shrink-0">
+              <span class="stn-panel-title">
+                <i class="pi pi-box text-emerald-500 mr-1"></i>{{ t('label.ghuPacking', 'GHU Packing') }}
+              </span>
+              <div class="flex items-center gap-2">
+                <span class="stn-metrics">
+                  <span class="metric">{{ t('label.itemsInGhu', 'Packed Items') }}: {{ stagedPackLines.length }}</span>
+                  <span class="metric">{{ t('label.packedTotalQty', 'Packed Qty') }}: {{ totalStagedPackQty || totalAlreadyPackedQty }}</span>
+                </span>
+                <div class="view-toggle-segment" role="group">
+                  <button
+                    type="button"
+                    class="view-toggle-btn active"
+                    (click)="layoutMode = 'side'"
+                    [pTooltip]="t('tooltips.gridView', 'Grid View')"
+                    tooltipPosition="top">
+                    <i class="pi pi-th-large"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="view-toggle-btn"
+                    (click)="layoutMode = 'list'"
+                    [pTooltip]="t('tooltips.listView', 'List View')"
+                    tooltipPosition="top">
+                    <i class="pi pi-list"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex-1 min-h-0 relative">
+              <app-sortable-filter-table
+                [data]="stagedPackLines"
+                [columns]="stagedColumns"
+                [cellTemplates]="{
+                action: stagedActionTpl,
+                itemName: itemNameTpl,
+                packedQty: stagedQtyTpl
+                }"
+                [rowClickable]="false"
+                [paginator]="false"
+                [emptyMessage]="t('info.noItemsStagedInGhu', 'Select picked item(s) from the left panel to assign into this GHU')">
+              </app-sortable-filter-table>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIST VIEW (Top / Bottom Full Width) -->
+        <div *ngIf="layoutMode === 'list'">
+          <div class="stn-list-section">
+            <div class="stn-list-section-header">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-semibold text-sm">{{ t('label.pickedItemsReady', 'Picked Items') }}</span>
+                <div class="stn-table-search">
+                  <i class="pi pi-search stn-search-icon"></i>
+                  <input
+                    type="text"
+                    pInputText
+                    formControlName="filterText"
+                    [placeholder]="t('placeholder.searchPickedItems', 'Search picked items...')"
+                    class="stn-search-input" />
+                </div>
+                <p-button
+                  *ngIf="selectedPendingLines.length > 0 && canEditPack"
+                  type="button"
+                  [label]="t('buttons.packSelected', 'Pack Selected') + ' (' + selectedPendingLines.length + ')'"
+                  icon="pi pi-arrow-right"
+                  size="small"
+                  styleClass="p-button-outlined p-button-success h-6 text-xs px-2"
+                  (onClick)="onPackSelected()">
+                </p-button>
+                <p-button
+                  *ngIf="pendingLines.length > 0 && canEditPack"
+                  type="button"
+                  [label]="t('buttons.packAll', 'Pack All')"
+                  icon="pi pi-forward"
+                  size="small"
+                  styleClass="p-button-outlined p-button-primary h-6 text-xs px-2"
+                  (onClick)="onPackAllReady()">
+                </p-button>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="stn-metrics">
+                  <span class="metric">{{ t('label.count', 'Count') }}: {{ filteredPendingLines.length }}</span>
+                  <span class="metric">{{ t('label.remainingTotalQty', 'Remaining Qty') }}: {{ totalRemainingQty }}</span>
+                </span>
+                <div class="view-toggle-segment" role="group">
+                  <button
+                    type="button"
+                    class="view-toggle-btn"
+                    (click)="layoutMode = 'side'"
+                    [pTooltip]="t('tooltips.gridView', 'Grid View')"
+                    tooltipPosition="top">
+                    <i class="pi pi-th-large"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="view-toggle-btn active"
+                    (click)="layoutMode = 'list'"
+                    [pTooltip]="t('tooltips.listView', 'List View')"
+                    tooltipPosition="top">
+                    <i class="pi pi-list"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="p-2" style="height: 250px;">
+              <app-sortable-filter-table
+                [data]="filteredPendingLines"
+                [columns]="pendingColumns"
+                [cellTemplates]="{
+                select: pendingSelectTpl,
+                action: pendingActionTpl,
+                itemName: itemNameTpl,
+                packQtyInput: pendingQtyInputTpl
+                }"
+                [headerCheckboxState]="isAllPendingSelected"
+                [headerCheckboxDisabled]="!canEditPack"
+                (headerCheckboxToggle)="onToggleAllPending($event)"
+                [rowClickable]="false"
+                [paginator]="false"
+                [emptyMessage]="t('info.noPickedItemsToPack', 'All picked quantities have been assigned to GHUs')">
+              </app-sortable-filter-table>
+            </div>
+          </div>
+
+          <div class="stn-list-section stn-list-section-divider">
+            <div class="stn-list-section-header">
+              <span class="font-semibold text-sm">{{ t('label.ghuPacking', 'GHU Packing') }}</span>
+              <span class="stn-metrics">
+                <span class="metric">{{ t('label.itemsInGhu', 'Packed Items') }}: {{ stagedPackLines.length }}</span>
+                <span class="metric">{{ t('label.packedTotalQty', 'Packed Qty') }}: {{ totalStagedPackQty || totalAlreadyPackedQty }}</span>
+              </span>
+            </div>
+            <div class="p-2" style="height: 250px;">
+              <app-sortable-filter-table
+                [data]="stagedPackLines"
+                [columns]="stagedColumns"
+                [cellTemplates]="{
+                action: stagedActionTpl,
+                itemName: itemNameTpl,
+                packedQty: stagedQtyTpl
+                }"
+                [rowClickable]="false"
+                [paginator]="false"
+                [emptyMessage]="t('info.noItemsStagedInGhu', 'Select picked item(s) from the left panel to assign into this GHU')">
+              </app-sortable-filter-table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Placeholder before search -->
+      <div *ngIf="!hasSearched" class="hub-tables-placeholder">
+        <i class="pi pi-search"></i>
+        <span>{{ t('info.searchToViewPickedStn', 'Select a Picked STN and click Search to pack items into GHUs') }}</span>
+      </div>
+
+      <!-- Shared Cell Templates -->
+      <ng-template #pendingSelectTpl let-row>
+        <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
+          <p-checkbox
+            [binary]="true"
+            [(ngModel)]="row.selected"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="!canEditPack"
+            (onChange)="onPendingRowSelect($event, row)">
+          </p-checkbox>
+        </div>
+      </ng-template>
+
+      <ng-template #pendingActionTpl let-row>
+        <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
+          <button
+            pButton
+            type="button"
+            icon="pi pi-arrow-right"
+            [label]="t('buttons.pack', 'PACK')"
+            class="p-button-sm p-button-success pick-row-btn"
+            [pTooltip]="t('tooltips.packItemToGhu', 'Pack item into active GHU')"
+            tooltipPosition="top"
+            [disabled]="!canEditPack"
+            (click)="onPackSingleRow(row, $event)">
+          </button>
+        </div>
+      </ng-template>
+
+      <ng-template #itemNameTpl let-row>
+        <div class="flex items-center justify-between gap-2 py-0.5 w-full min-w-0">
+          <div class="flex flex-col leading-tight min-w-0 flex-1">
+            <span class="font-medium text-slate-800 truncate" [title]="row.itemName">{{ row.itemName }}</span>
+            <span
+              class="text-[10.5px] text-slate-500 truncate"
+              *ngIf="row.itemSubGroupName || row.stockStatusName"
+              [title]="(row.itemSubGroupName || '') + (row.itemSubGroupName && row.stockStatusName ? ' • ' : '') + (row.stockStatusName || '')">
+              {{ row.itemSubGroupName }}
+              <ng-container *ngIf="row.itemSubGroupName && row.stockStatusName"> • </ng-container>
+              {{ row.stockStatusName }}
+            </span>
+          </div>
+          <button
+            *ngIf="row.requiresSerial && row.pickedSerials?.length > 0"
+            pButton
+            type="button"
+            icon="pi pi-list"
+            [label]="row.pickedSerials.length + ''"
+            class="p-button-outlined p-button-info p-button-sm serial-view-pill shrink-0"
+            [pTooltip]="t('buttons.viewSerials', 'View Serials')"
+            tooltipPosition="top"
+            (click)="openViewSerials(row, $event)">
+          </button>
+        </div>
+      </ng-template>
+
+      <ng-template #pendingQtyInputTpl let-row>
+        <div class="flex items-center justify-center" (click)="$event.stopPropagation()">
+          <ng-container *ngIf="canEditPack; else readonlyPendingQtyTpl">
+            <input
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              pInputText
+              [value]="row.packQtyInput ?? ''"
+              (input)="onPendingQtyInput($event, row)"
+              (blur)="validatePendingQty(row)"
+              [placeholder]="t('placeholder.enterQtyToPack', 'Qty to pack')"
+              [pTooltip]="getPendingQtyValidationError(row) || ''"
+              tooltipPosition="top"
+              [ngClass]="{ 'inline-qty-invalid': isPendingQtyInvalid(row) }"
+              class="inline-qty-input" />
+          </ng-container>
+          <ng-template #readonlyPendingQtyTpl>
+            <span class="font-semibold text-slate-800">{{ row.packQtyInput ?? 0 }}</span>
+          </ng-template>
+        </div>
+      </ng-template>
+
+      <ng-template #stagedActionTpl let-row>
+        <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
+          <button
+            pButton
+            type="button"
+            icon="pi pi-undo"
+            class="p-button-sm p-button-text p-button-danger unpick-row-btn"
+            [pTooltip]="t('tooltips.unpickItem', 'Move back to pending')"
+            tooltipPosition="top"
+            [disabled]="!canEditPack || row.alreadyPackedInBackend"
+            (click)="onUnpackRow(row, $event)">
+          </button>
+        </div>
+      </ng-template>
+
+      <ng-template #stagedQtyTpl let-row>
+        <div class="flex items-center justify-center" (click)="$event.stopPropagation()">
+          <ng-container *ngIf="canEditPack && !row.alreadyPackedInBackend; else readonlyStagedQtyTpl">
+            <input
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              pInputText
+              [value]="row.packedQty ?? ''"
+              (input)="onStagedQtyInput($event, row)"
+              (blur)="validateStagedQty(row)"
+              [placeholder]="t('placeholder.enterQtyToPack', 'Qty to pack')"
+              [pTooltip]="getStagedQtyValidationError(row) || ''"
+              tooltipPosition="top"
+              [ngClass]="{ 'inline-qty-invalid': isStagedQtyInvalid(row) }"
+              class="inline-qty-input" />
+          </ng-container>
+          <ng-template #readonlyStagedQtyTpl>
+            <span class="font-semibold text-slate-800">{{ row.packedQty ?? 0 }}</span>
+          </ng-template>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- Footer Actions Bar -->
+    <div *ngIf="showStnDetailsFields" class="stn-footer-bar">
+      <div class="flex items-center gap-2">
+        <button
+          *ngIf="canEditPack"
+          pButton
+          type="button"
+          icon="pi pi-refresh"
+          [label]="t('buttons.reset', 'Reset')"
+          class="p-button-secondary p-button-outlined"
+          [disabled]="isSearching || isSubmittingPack"
+          (click)="onResetStaged()">
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          *ngIf="!isPackConfirmed && !isStnPacked"
+          pButton
+          type="button"
+          icon="pi pi-check-circle"
+          [label]="t('buttons.confirmPack', 'Confirm Pack')"
+          class="p-button-primary"
+          [loading]="isSubmittingPack"
+          [disabled]="!canConfirmPack"
+          (click)="onConfirmPack()">
+        </button>
+
+        <!-- <span
+          class="inline-flex"
+          [pTooltip]="t('tooltips.dispatchStn', 'Proceed to Dispatch STN')"
+          tooltipPosition="top">
+          <button
+            pButton
+            type="button"
+            icon="pi pi-send"
+            [label]="t('buttons.dispatch', 'Dispatch')"
+            class="p-button-success"
+            [disabled]="!canDispatch"
+            (click)="onDispatch()">
+          </button>
+        </span> -->
+      </div>
+    </div>
+  </form>
+</div>

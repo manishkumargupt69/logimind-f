@@ -733,7 +733,7 @@
   </form>
 
   <!-- Sticky Bottom Action Footer (Matches standard TMS forms) -->
-  <div *ngIf="!isViewMode"
+  <div *ngIf="showActions && !isViewMode"
     class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-2 flex justify-between items-center gap-4">
     <div class="sticky-actions-left flex gap-2">
       <button pButton type="button" (click)="onCancel()" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
@@ -754,7 +754,7 @@
     </div>
   </div>
 
-  <div *ngIf="isViewMode"
+  <div *ngIf="showActions && isViewMode"
     class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-2 flex justify-between items-center gap-4">
     <div class="sticky-actions-left flex gap-2">
       <button pButton type="button" (click)="onCancel()" [label]="t('buttons.back', 'Back')" icon="pi pi-arrow-left"
