@@ -1,10 +1,22 @@
 <form *ngIf="form" [formGroup]="form" class="advance-vehicle-hire-form" autocomplete="off">
   <!-- SECTION 1: TRIP DETAILS & READ-ONLY TRIP SUMMARY -->
   <div class="card w-full mt-1.5 p-4">
-    <div class="user-form__section-header mb-3">
+    <div
+      class="user-form__section-header section-header--collapsible"
+      [class.mb-3]="!isSectionCollapsed('tripDetails')"
+      [class.mb-0]="isSectionCollapsed('tripDetails')"
+      role="button"
+      tabindex="0"
+      [attr.aria-expanded]="!isSectionCollapsed('tripDetails')"
+      (click)="toggleSection('tripDetails')"
+      (keydown.enter)="toggleSection('tripDetails')"
+      (keydown.space)="$event.preventDefault(); toggleSection('tripDetails')"
+    >
       <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.tripDetails', 'Trip Details') }}</h3>
+      <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('tripDetails') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
     </div>
 
+    <div class="section-body" [class.section-body--collapsed]="isSectionCollapsed('tripDetails')">
     <!-- Starting Field: Trip No. -->
     <div class="grid grid-cols-12 form-grid-row">
       <div class="form-field col-span-12 md:col-span-3">
@@ -163,14 +175,27 @@
         <span class="trip-summary-item__value">{{ summary.statusUpdatedOn ? (summary.statusUpdatedOn | date:'dd-MMM-yyyy') : '' }}</span>
       </div>
     </div>
+    </div>
   </div>
 
   <!-- SECTION 2: ADVANCE HIRE DETAILS -->
   <div class="card w-full mt-3 p-4">
-    <div class="user-form__section-header mb-3">
+    <div
+      class="user-form__section-header section-header--collapsible"
+      [class.mb-3]="!isSectionCollapsed('advanceHireDetails')"
+      [class.mb-0]="isSectionCollapsed('advanceHireDetails')"
+      role="button"
+      tabindex="0"
+      [attr.aria-expanded]="!isSectionCollapsed('advanceHireDetails')"
+      (click)="toggleSection('advanceHireDetails')"
+      (keydown.enter)="toggleSection('advanceHireDetails')"
+      (keydown.space)="$event.preventDefault(); toggleSection('advanceHireDetails')"
+    >
       <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.AdvanceHireDetails', 'Advance Hire Details') }}</h3>
+      <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('advanceHireDetails') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
     </div>
 
+    <div class="section-body" [class.section-body--collapsed]="isSectionCollapsed('advanceHireDetails')">
     <div class="grid grid-cols-12 form-grid-row">
       <!-- Row 1 -->
       <div class="form-field col-span-12 md:col-span-3">
@@ -346,28 +371,43 @@
         />
       </div>
     </div>
+    </div>
   </div>
 
   <!-- SECTION 3: ADDITIONAL CHARGES (SEPARATE ADDITION & DEDUCTION TABLES) -->
   <div class="card w-full mt-3 p-4">
-    <div class="user-form__section-header mb-3">
+    <div
+      class="user-form__section-header section-header--collapsible"
+      [class.mb-3]="!isSectionCollapsed('additionalCharges')"
+      [class.mb-0]="isSectionCollapsed('additionalCharges')"
+      role="button"
+      tabindex="0"
+      [attr.aria-expanded]="!isSectionCollapsed('additionalCharges')"
+      (click)="toggleSection('additionalCharges')"
+      (keydown.enter)="toggleSection('additionalCharges')"
+      (keydown.space)="$event.preventDefault(); toggleSection('additionalCharges')"
+    >
       <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.additionalCharges', 'Additional Charges') }}</h3>
 
-      <div class="flex items-center gap-4 py-1.5 px-3 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded">
-        <div>
-          {{ t('label.totalAddition', 'Total Addition') }}: <span class="text-emerald-700 font-bold">{{ totalAddition | number:'1.2-2' }}</span>
+      <div class="flex items-center gap-3 ms-auto">
+        <div class="flex items-center gap-4 py-1.5 px-3 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded">
+          <div>
+            {{ t('label.totalAddition', 'Total Addition') }}: <span class="text-emerald-700 font-bold">{{ totalAddition | number:'1.2-2' }}</span>
+          </div>
+          <span class="text-slate-300">|</span>
+          <div>
+            {{ t('label.totalDeduction', 'Total Deduction') }}: <span class="text-rose-600 font-bold">{{ totalDeduction | number:'1.2-2' }}</span>
+          </div>
+          <span class="text-slate-300">|</span>
+          <div>
+            {{ t('label.netCharges', 'Net Charges') }}: <span class="text-blue-800 font-bold">{{ netCharges | number:'1.2-2' }}</span>
+          </div>
         </div>
-        <span class="text-slate-300">|</span>
-        <div>
-          {{ t('label.totalDeduction', 'Total Deduction') }}: <span class="text-rose-600 font-bold">{{ totalDeduction | number:'1.2-2' }}</span>
-        </div>
-        <span class="text-slate-300">|</span>
-        <div>
-          {{ t('label.netCharges', 'Net Charges') }}: <span class="text-blue-800 font-bold">{{ netCharges | number:'1.2-2' }}</span>
-        </div>
+        <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('additionalCharges') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
       </div>
     </div>
 
+    <div class="section-body" [class.section-body--collapsed]="isSectionCollapsed('additionalCharges')">
     <div class="grid grid-cols-12 gap-4">
       <!-- Addition Charges Table -->
       <div class="col-span-12 lg:col-span-6 border border-slate-200 rounded p-3">
@@ -523,14 +563,27 @@
         </div>
       </div>
     </div>
+    </div>
   </div>
 
   <!-- SECTION 4: PAYEE DETAILS -->
   <div class="card w-full mt-3 p-4">
-    <div class="user-form__section-header mb-3">
+    <div
+      class="user-form__section-header section-header--collapsible"
+      [class.mb-3]="!isSectionCollapsed('payeeDetails')"
+      [class.mb-0]="isSectionCollapsed('payeeDetails')"
+      role="button"
+      tabindex="0"
+      [attr.aria-expanded]="!isSectionCollapsed('payeeDetails')"
+      (click)="toggleSection('payeeDetails')"
+      (keydown.enter)="toggleSection('payeeDetails')"
+      (keydown.space)="$event.preventDefault(); toggleSection('payeeDetails')"
+    >
       <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.payeeDetails', 'Payee Details') }}</h3>
+      <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('payeeDetails') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
     </div>
 
+    <div class="section-body" [class.section-body--collapsed]="isSectionCollapsed('payeeDetails')">
     <div class="grid grid-cols-12 form-grid-row">
       <div class="form-field col-span-12 md:col-span-3">
         <label for="bankAccountId" class="form-label">{{ t('label.bankAccount', 'Bank Account') }}</label>
@@ -625,6 +678,7 @@
           [disabled]="true"
         ></p-inputNumber>
       </div>
+    </div>
     </div>
   </div>
 </form>
