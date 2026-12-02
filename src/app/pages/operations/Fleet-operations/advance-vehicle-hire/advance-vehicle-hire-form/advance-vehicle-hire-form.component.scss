@@ -7,6 +7,34 @@
   width: 100%;
 }
 
+.form-grid-row {
+  row-gap: 0.6rem;
+  column-gap: 0.9rem;
+}
+
+.trip-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  &__label {
+    font-size: 11px;
+    font-weight: 500;
+    color: #6b7280;
+    line-height: 1.25;
+  }
+
+  &__value {
+    font-size: 12px;
+    font-weight: 600;
+    color: #111827;
+    line-height: 1.35;
+    min-height: 16px;
+    word-break: break-word;
+  }
+}
+
 .user-form__section-header {
   display: flex;
   justify-content: space-between;
@@ -17,11 +45,20 @@
 
 .user-form__table-wrap {
   overflow-x: auto;
+
+  &.charge-table-wrap {
+    overflow-x: hidden;
+  }
 }
 
 .user-form__table {
   width: 100%;
   border-collapse: collapse;
+
+  &.charge-table {
+    table-layout: fixed;
+    width: 100%;
+  }
 
   th,
   td {
@@ -29,6 +66,12 @@
     border-bottom: 1px solid #e5e7eb;
     text-align: left;
     vertical-align: middle;
+  }
+
+  .charge-table__select-col,
+  .charge-table__select-cell {
+    width: auto;
+    min-width: 0;
   }
 
   th {
@@ -131,10 +174,22 @@
       .p-inputtext,
       .p-dropdown,
       .p-inputnumber,
-      .p-inputnumber input {
+      .p-inputnumber input,
+      app-lazy-dropdown .lazy-dropdown-container,
+      app-lazy-dropdown .lazy-dropdown-trigger {
         height: 28px !important;
         min-height: 28px !important;
         font-size: 12px !important;
+      }
+
+      &.charge-table {
+        app-lazy-dropdown,
+        app-lazy-dropdown .lazy-dropdown-wrapper,
+        app-lazy-dropdown .lazy-dropdown-trigger {
+          width: 100%;
+          max-width: 100%;
+          min-width: 0;
+        }
       }
     }
   }

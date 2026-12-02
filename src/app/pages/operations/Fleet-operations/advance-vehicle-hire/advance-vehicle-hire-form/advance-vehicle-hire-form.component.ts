@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, FormArray, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormArray, AbstractControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 
@@ -14,7 +14,12 @@ import { TooltipModule } from 'primeng/tooltip';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TranslationService } from '@/core/i18n/translation.service';
 import { UtilityService } from '@/layout/service/utility.service';
-import { AdvanceVehicleHireService, AdvanceVehicleHireModel, AdditionalChargeItem } from '../advance-vehicle-hire.service';
+import {
+  AdvanceVehicleHireService,
+  AdvanceVehicleHireModel,
+  AdditionChargeRow,
+  DeductionChargeRow
+} from '../advance-vehicle-hire.service';
 
 interface BankAccountOption {
   id: string;
@@ -23,6 +28,35 @@ interface BankAccountOption {
   bankName: string;
   ifscCode: string;
   branchName: string;
+}
+
+interface TripSummaryView {
+  tripNumber: string;
+  tripDate: string | Date | null;
+  vendorCodeName: string;
+  panNo: string;
+  ownerName: string;
+  branch: string;
+  vehicleNo: string;
+  customer: string;
+  route: string;
+  routeKm: string | number | null;
+  lorryHireAcNo: string;
+  freightDealAmount: number | null;
+  commissionAmount: number | null;
+  tdsAmount: number | null;
+  ath: number | null;
+  bth: number | null;
+  additionalCharges: number | null;
+  deductions: number | null;
+  payableAmount: number | null;
+  amountPaid: number | null;
+  amountToBePaid: number | null;
+  hireSlipNo: string;
+  dealDate: string | Date | null;
+  dealStatus: string;
+  statusUpdatedBy: string;
+  statusUpdatedOn: string | Date | null;
 }
 
 @Component({
@@ -66,7 +100,6 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   // Selected Option caches for Lazy Dropdowns
   selectedPaymentToVendorOption: any = null;
   selectedTripOption: any = null;
-  selectedTypeOption: any = null;
   bankAccountOptions: BankAccountOption[] = [];
 
   // Cached summary values for Additional Charges
@@ -74,67 +107,35 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   totalDeduction = 0;
   netCharges = 0;
 
-  // Payloads for lazy dropdowns
-  readonly vendorPayload = {
-    sortBy: 'nameCode',
-    sortOrder: 'asc',
-    limit: 100,
-    filters:{
-      vendorTypes:{
-          some: {
-              type: {
-                  codeValue: {
-                      in: [
-                          "Market Vehicle",
-                          "Transporter",
-                          "Contracted",
-                          "Dedicated"
-                      ]
-                  }
-              }
-          }
-      }
-    },
-    select: {
-      id: true,
-      nameCode: true,
-      name: true,
-      code: true,
-      panNo: true,
-      bankDetails: {
-        select: {
-          id: true,
-          vendorId: true,
-          bankNameId: true,
-          accountNumber: true,
-          ifscCode: true,
-          branchName: true,
-          bankName: { select: { codeValue: true } }
-        }
-      }
-    }
-  };
-  private readonly tripBaseSelect = {
-    id: true,
-    tripNumber: true,
-    startDate: true,
-    tripPlanStartDate: true,
-    createdAt: true,
-    vehicleNumber: true,
+  private readonly tripInclude = {
     vendor: {
-      include: {
+      select: {
         bankDetails: {
           include: {
             bankName: { select: { codeValue: true } }
           }
-        }
+        },
+        panNo: true
       }
     },
     vehicle: { select: { id: true, vehicleNumber: true } },
+    branch: { select: { id: true, branchName: true, branchCode: true } },
+    status: { select: { codeValue: true } },
+    bookingJobs: true,
     tripSheet: {
       select: {
         fromDate: true,
         vehicle: { select: { id: true, vehicleNumber: true } }
+      }
+    },
+    vehicleInfos: {
+      select: {
+        driverName: true,
+        driverCode: true,
+        vehicleNumber: true,
+        lastResponseDate: true,
+        askingPrice: true,
+        remarks: true
       }
     }
   };
@@ -144,28 +145,179 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     sortOrder: 'desc',
     limit: 50,
     filters: {
-      ownershipType:{in: ['Market', 'Contracted', 'Dedicated']},
+      ownershipType: { in: ['Market', 'Contracted', 'Dedicated'] },
       isCancelled: { equals: false },
       vehicleNumber: { not: null }
     },
-    select: this.tripBaseSelect
+    include: this.tripInclude
   };
-  readonly advanceTypePayload = { filters: { codeType: { equals: 'AdvanceType' } }, sortBy: 'codeValue', sortOrder: 'asc' };
-  readonly additionPayload = { filters: { codeType: { equals: 'AdditionCharges' } }, sortBy: 'codeValue', sortOrder: 'asc' };
-  readonly deductionPayload = { filters: { codeType: { equals: 'DeductionCharges' } }, sortBy: 'codeValue', sortOrder: 'asc' };
 
-  vendorTransform = (res: any): any[] => {
+  readonly additionItemPayload = {
+    limit: 20,
+    filters: {
+      goodsService: { codeValue: 'Services' },
+      itemType: { codeValue: 'Service' }
+    },
+    select: {
+      id: true,
+      nameCode: true
+    },
+    sortBy: 'nameCode',
+    sortOrder: 'asc'
+  };
+
+  readonly deductionSlaPayload = {
+    filters: {
+      slaCategory: {
+        codeValue: {
+          in: ['Transit', 'Cargo Safety', 'Pickup', 'Safety']
+        }
+      }
+    },
+    include: {
+      serviceLevel: {
+        select: {
+          id: true,
+          codeValue: true
+        }
+      },
+      KPI: {
+        select: {
+          id: true,
+          codeValue: true
+        }
+      }
+    },
+    sortBy: 'createdAt',
+    sortOrder: 'asc',
+    page: 1,
+    limit: 500
+  };
+
+  deductionSlaTransform = (res: any): any[] => {
     const items = res?.data?.data || res?.data || res || [];
     if (!Array.isArray(items)) return [];
-    return items.map((item: any) => ({
-      ...item,
-      nameCode: item.nameCode || item.vendorName || item.name || item.code || item.id,
-      code: item.code || item.vendorCode || ''
-    }));
+    return items.map((item: any) => {
+      const kpiLabel = item?.KPI?.codeValue || '';
+      const serviceLevelLabel = item?.serviceLevel?.codeValue || '';
+      const displayLabel =
+        item?.nameCode ||
+        item?.name ||
+        [kpiLabel, serviceLevelLabel].filter(Boolean).join(' - ') ||
+        item?.id;
+      return {
+        ...item,
+        displayLabel
+      };
+    });
   };
 
-  get chargesArray(): FormArray {
-    return this.form.get('additionalCharges') as FormArray;
+  get additionChargesArray(): FormArray {
+    return this.form.get('additionCharges') as FormArray;
+  }
+
+  get deductionChargesArray(): FormArray {
+    return this.form.get('deductionCharges') as FormArray;
+  }
+
+  get tripSummary(): TripSummaryView | null {
+    const trip = this.selectedTripOption;
+    const formRaw = this.form?.getRawValue() || {};
+    if (!trip && !formRaw.tripId) {
+      return null;
+    }
+
+    const vendor = trip?.vendor || null;
+    const vendorCodeName =
+      vendor?.nameCode ||
+      (vendor?.name && vendor?.code ? `${vendor.name} (${vendor.code})` : vendor?.name || vendor?.code) ||
+      '';
+    const panNo = vendor?.panNo ?? vendor?.panCardNo ?? '';
+    const ownerName = trip?.ownerName ?? vendor?.ownerName ?? vendor?.panHolderName ?? '';
+
+    const branchObj = trip?.branch;
+    const branch = branchObj?.branchName
+      ? (branchObj.branchCode ? `${branchObj.branchName} (${branchObj.branchCode})` : branchObj.branchName)
+      : (trip?.branchName ?? '');
+
+    const vehicleNo =
+      trip?.vehicleNumber ??
+      trip?.vehicle?.vehicleNumber ??
+      trip?.tripSheet?.vehicle?.vehicleNumber ??
+      '';
+
+    const jobs = Array.isArray(trip?.bookingJobs) ? trip.bookingJobs : [];
+    const customerList = Array.from(
+      new Set(
+        jobs
+          .map((j: any) => j?.customerName || j?.customer?.nameCode || j?.customer?.name || j?.clientName || j?.consignorName || '')
+          .filter((val: string) => Boolean(val && String(val).trim()))
+      )
+    );
+    const customer = customerList.length
+      ? customerList.join(', ')
+      : (trip?.customer?.nameCode ?? trip?.customerName ?? '');
+
+    const route =
+      trip?.routeName ??
+      (trip?.source && trip?.destination
+        ? `${trip.source}${trip?.via ? ' to ' + trip.via : ''} to ${trip.destination}`
+        : (trip?.source || trip?.destination || ''));
+
+    const routeKm = trip?.routeKm ?? trip?.routeKms ?? null;
+    const lorryHireAcNo = trip?.lorryHireAccountNo ?? trip?.lorryHireAcNo ?? '';
+
+    const freightDealAmount = trip?.freightAmount ?? trip?.dealAmount ?? trip?.hireAmount ?? null;
+    const commissionAmount = trip?.commissionAmount ?? null;
+    const tdsAmount = trip?.tdsAmount ?? null;
+    const ath = trip?.athAmount ?? trip?.ath ?? null;
+    const bth = trip?.bthAmount ?? trip?.bth ?? null;
+    const additionalCharges =
+      trip?.additionalChargesAmount ??
+      (typeof trip?.additionalCharges === 'number' ? trip.additionalCharges : null);
+    const deductions =
+      trip?.deductionsAmount ??
+      trip?.deductionAmount ??
+      (typeof trip?.deductions === 'number' ? trip.deductions : null);
+    const payableAmount = trip?.payableAmount ?? null;
+    const amountPaid = trip?.amountPaid ?? null;
+    const amountToBePaid = trip?.amountToBePaid ?? null;
+
+    const tripDate =
+      trip?.tripDate ??
+      trip?.startDate ??
+      trip?.tripPlanStartDate ??
+      trip?.tripSheet?.fromDate ??
+      null;
+
+    return {
+      tripNumber: trip?.tripNumber ?? '',
+      tripDate,
+      vendorCodeName,
+      panNo,
+      ownerName,
+      branch,
+      vehicleNo,
+      customer,
+      route,
+      routeKm,
+      lorryHireAcNo,
+      freightDealAmount: freightDealAmount != null ? Number(freightDealAmount) : null,
+      commissionAmount: commissionAmount != null ? Number(commissionAmount) : null,
+      tdsAmount: tdsAmount != null ? Number(tdsAmount) : null,
+      ath: ath != null ? Number(ath) : null,
+      bth: bth != null ? Number(bth) : null,
+      additionalCharges: additionalCharges != null ? Number(additionalCharges) : null,
+      deductions: deductions != null ? Number(deductions) : null,
+      payableAmount: payableAmount != null ? Number(payableAmount) : null,
+      amountPaid: amountPaid != null ? Number(amountPaid) : null,
+      amountToBePaid: amountToBePaid != null ? Number(amountToBePaid) : null,
+      hireSlipNo: trip?.hireSlipNo ?? trip?.hireSlipNumber ?? '',
+      dealDate: trip?.dealDate ?? null,
+      dealStatus: trip?.dealStatus ?? '',
+      statusUpdatedBy: trip?.statusUpdatedBy ?? '',
+      statusUpdatedOn: trip?.statusUpdatedOn ?? null
+    };
   }
 
   ngOnInit(): void {
@@ -184,8 +336,8 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       voucherNo: [{ value: '', disabled: true }],
       voucherDate: [new Date(), Validators.required],
       tripId: [null, Validators.required],
-      tripDate: [{ value: null, disabled: true }, Validators.required],
-      vehicleNo: [{ value: '', disabled: true }, Validators.required],
+      tripDate: [{ value: null, disabled: true }],
+      vehicleNo: [{ value: '', disabled: true }],
       remarks: [''],
 
       totalAdvance: [null, [Validators.min(0)]],
@@ -197,9 +349,9 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       advanceAmount: [null, [Validators.min(0)]],
       paymentToId: [null],
       bankAccountId: [null],
-      typeId: [null],
 
-      additionalCharges: this.fb.array([]),
+      additionCharges: this.fb.array([]),
+      deductionCharges: this.fb.array([]),
 
       // Payee Details - readonly by default
       panCardForPayee: [{ value: '', disabled: true }],
@@ -221,8 +373,21 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
         }
       });
 
-    // Add initial charge row
-    this.addChargeRow();
+    this.additionChargesArray.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.calculateChargesTotals());
+
+    this.deductionChargesArray.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.calculateChargesTotals());
+
+    this.form.get('paidAdvance')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.cdr.markForCheck());
+
+    // Add initial rows for Addition & Deduction tables
+    this.addAdditionRow();
+    this.addDeductionRow();
   }
 
   private resolveRouteParams(): void {
@@ -277,7 +442,6 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       advanceAmount: data.advanceAmount ?? 0,
       paymentToId: paymentToVendorId,
       bankAccountId: data.bankAccountId || (data.bankAccountNo ? data.bankAccountNo : null),
-      typeId: data.typeId,
 
       panCardForPayee: data.panCardForPayee || '',
       beneficiaryName: data.beneficiaryName || '',
@@ -311,19 +475,44 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
         ? { ...rowVendor, nameCode: rowVendor.nameCode || paymentToVendorName }
         : { id: paymentToVendorId, nameCode: paymentToVendorName };
     }
-    if (data.tripNumber) {
-      this.selectedTripOption = { id: data.tripId, tripNumber: data.tripNumber };
-    }
-    if (data.typeName) {
-      this.selectedTypeOption = { id: data.typeId, codeValue: data.typeName };
+    const rowTrip = (data as any).trip;
+    if (rowTrip) {
+      this.selectedTripOption = rowTrip;
+    } else if (data.tripNumber || data.tripId) {
+      this.selectedTripOption = {
+        id: data.tripId,
+        tripNumber: data.tripNumber,
+        startDate: data.tripDate,
+        vehicleNumber: data.vehicleNo,
+        vendor: rowVendor
+      };
     }
 
-    // Populate Additional Charges
-    this.chargesArray.clear();
-    if (data.additionalCharges && data.additionalCharges.length > 0) {
-      data.additionalCharges.forEach(ch => this.addChargeRow(ch));
+    // Populate Separate Addition & Deduction Charges
+    this.additionChargesArray.clear();
+    const additionRows: AdditionChargeRow[] =
+      data.additionCharges?.length
+        ? data.additionCharges
+        : (data.additionalCharges || [])
+            .filter(ch => ch.additionId || ch.additionAmount)
+            .map(ch => ({ id: ch.id, additionId: ch.additionId, amount: ch.additionAmount }));
+    if (additionRows.length) {
+      additionRows.forEach(item => this.addAdditionRow(item));
     } else {
-      this.addChargeRow();
+      this.addAdditionRow();
+    }
+
+    this.deductionChargesArray.clear();
+    const deductionRows: DeductionChargeRow[] =
+      data.deductionCharges?.length
+        ? data.deductionCharges
+        : (data.additionalCharges || [])
+            .filter(ch => ch.deductionId || ch.deductionAmount)
+            .map(ch => ({ id: ch.id, deductionId: ch.deductionId, amount: ch.deductionAmount }));
+    if (deductionRows.length) {
+      deductionRows.forEach(item => this.addDeductionRow(item));
+    } else {
+      this.addDeductionRow();
     }
 
     this.calculateChargesTotals();
@@ -331,36 +520,94 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  addChargeRow(item?: AdditionalChargeItem): void {
+  addAdditionRow(item?: AdditionChargeRow): void {
     const group = this.fb.group({
       id: [item?.id || null],
       additionId: [item?.additionId || null],
-      additionAmount: [item?.additionAmount ?? null],
-      deductionId: [item?.deductionId || null],
-      deductionAmount: [item?.deductionAmount ?? null]
+      additionName: [item?.additionName || ''],
+      amount: [item?.amount ?? null]
     });
 
     if (this.isViewMode) {
       group.disable({ emitEvent: false });
     }
 
-    this.chargesArray.push(group);
+    this.additionChargesArray.push(group);
     this.calculateChargesTotals();
   }
 
-  removeChargeRow(index: number): void {
-    this.chargesArray.removeAt(index);
+  removeAdditionRow(index: number): void {
+    this.additionChargesArray.removeAt(index);
     this.calculateChargesTotals();
+  }
+
+  onAdditionSelect(index: number, option: any): void {
+    const row = this.additionChargesArray.at(index);
+    row?.patchValue({ additionName: option?.nameCode || '' }, { emitEvent: false });
+    this.cdr.markForCheck();
+  }
+
+  getAdditionSelectedOption(ctrl: any): any {
+    const val = ctrl?.getRawValue ? ctrl.getRawValue() : ctrl?.value;
+    if (val?.additionId && val?.additionName) {
+      return { id: val.additionId, nameCode: val.additionName };
+    }
+    return null;
+  }
+
+  addDeductionRow(item?: DeductionChargeRow): void {
+    const group = this.fb.group({
+      id: [item?.id || null],
+      deductionId: [item?.deductionId || null],
+      deductionName: [item?.deductionName || ''],
+      amount: [item?.amount ?? null]
+    });
+
+    if (this.isViewMode) {
+      group.disable({ emitEvent: false });
+    }
+
+    this.deductionChargesArray.push(group);
+    this.calculateChargesTotals();
+  }
+
+  removeDeductionRow(index: number): void {
+    this.deductionChargesArray.removeAt(index);
+    this.calculateChargesTotals();
+  }
+
+  onDeductionSelect(index: number, option: any): void {
+    const row = this.deductionChargesArray.at(index);
+    row?.patchValue({ deductionName: option?.displayLabel || '' }, { emitEvent: false });
+    this.cdr.markForCheck();
+  }
+
+  onChargeAmountInput(row: AbstractControl, value: any): void {
+    const num = value !== null && value !== undefined && value !== '' ? Number(value) : null;
+    row.get('amount')?.setValue(num, { emitEvent: false });
+    this.calculateChargesTotals();
+  }
+
+  getDeductionSelectedOption(ctrl: any): any {
+    const val = ctrl?.getRawValue ? ctrl.getRawValue() : ctrl?.value;
+    if (val?.deductionId && val?.deductionName) {
+      return { id: val.deductionId, displayLabel: val.deductionName };
+    }
+    return null;
   }
 
   calculateChargesTotals(): void {
     let addSum = 0;
     let dedSum = 0;
 
-    this.chargesArray.controls.forEach(ctrl => {
-      const val = ctrl.value;
-      addSum += Number(val.additionAmount) || 0;
-      dedSum += Number(val.deductionAmount) || 0;
+    this.additionChargesArray.controls.forEach(ctrl => {
+      const val = ctrl.getRawValue ? ctrl.getRawValue() : ctrl.value;
+      addSum += Number(val.amount) || 0;
+    });
+
+    this.deductionChargesArray.controls.forEach(ctrl => {
+      const val = ctrl.getRawValue ? ctrl.getRawValue() : ctrl.value;
+      dedSum += Number(val.amount) || 0;
     });
 
     this.totalAddition = addSum;
@@ -464,12 +711,6 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  onPaymentToVendorSelect(vendor: any): void {
-    this.selectedPaymentToVendorOption = vendor || null;
-    this.applyVendorDetails(vendor);
-    this.cdr.markForCheck();
-  }
-
   onTripSelect(trip: any): void {
     this.selectedTripOption = trip || null;
     if (trip) {
@@ -497,9 +738,15 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
         this.selectedPaymentToVendorOption = mappedVendor;
         this.form.patchValue({ paymentToId: mappedVendor.id }, { emitEvent: false });
         this.applyVendorDetails(mappedVendor);
+      } else {
+        this.selectedPaymentToVendorOption = null;
+        this.form.patchValue({ paymentToId: null }, { emitEvent: false });
+        this.applyVendorDetails(null);
       }
     } else {
-      this.form.patchValue({ tripDate: null, vehicleNo: '' });
+      this.selectedPaymentToVendorOption = null;
+      this.form.patchValue({ tripDate: null, vehicleNo: '', paymentToId: null }, { emitEvent: false });
+      this.applyVendorDetails(null);
     }
     this.cdr.markForCheck();
   }
@@ -511,12 +758,8 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   onSubmit(isSaveAndPay: boolean = false): void {
     this.formSubmitted = true;
     const formRaw = this.form.getRawValue();
-    const isTripFieldsMissing =
-      !formRaw.tripId ||
-      !formRaw.tripDate ||
-      !String(formRaw.vehicleNo || '').trim();
 
-    if (this.form.invalid || isTripFieldsMissing) {
+    if (this.form.invalid || !formRaw.tripId) {
       this.form.markAllAsTouched();
       this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields.'));
       this.cdr.markForCheck();
@@ -539,11 +782,18 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       paidAdvance: Number(formRaw.paidAdvance) || 0,
       advanceAmount: Number(formRaw.advanceAmount) || 0,
       payeeAmount: Number(formRaw.payeeAmount ?? formRaw.advanceAmount) || 0,
-      additionalCharges: (formRaw.additionalCharges || []).map((ch: any) => ({
-        ...ch,
-        additionAmount: Number(ch.additionAmount) || 0,
-        deductionAmount: Number(ch.deductionAmount) || 0
-      })),
+      additionCharges: (formRaw.additionCharges || [])
+        .filter((ch: any) => ch.additionId || Number(ch.amount) > 0)
+        .map((ch: any) => ({
+          ...ch,
+          amount: Number(ch.amount) || 0
+        })),
+      deductionCharges: (formRaw.deductionCharges || [])
+        .filter((ch: any) => ch.deductionId || Number(ch.amount) > 0)
+        .map((ch: any) => ({
+          ...ch,
+          amount: Number(ch.amount) || 0
+        })),
       vendorId: formRaw.paymentToId,
       vendorName: paymentToVendorName,
       paymentToName: paymentToVendorName,
@@ -551,7 +801,6 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       totalDeduction: this.totalDeduction,
       netCharges: this.netCharges,
       tripNumber: this.selectedTripOption?.tripNumber || this.form.get('tripId')?.value,
-      typeName: this.selectedTypeOption?.codeValue || '',
       action: isSaveAndPay ? 'SAVE_AND_PAY' : 'SAVE',
       paymentStatus: isSaveAndPay ? 'PAID' : 'SAVED',
       isSaveAndPay: isSaveAndPay
