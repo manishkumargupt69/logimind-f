@@ -1,15 +1,125 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { of } from 'rxjs';
 import { delay, map } from 'rxjs/operators';
 import { environment } from 'src/environment/environment';
+import { ApiClientService } from '@/core/api/api-client.service';
 import { BAY_MASTER_ENDPOINT, BAY_TO_BAY_TRANSFER, BAY_TRANSFER_ENDPOINTS, HUB_FREIGHT_CONSOLIDATE_ENDPOINTS, HUB_INVENTORY_ENDPOINTS, HUB_LOADING_ENDPOINTS, HUB_RECEIPT_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
+
+export interface HubCnInvTransactionInclude {
+  hubCNInvDetail?: {
+    select?: {
+      bayNumber?: {
+        select?: {
+          type?: {
+            select?: {
+              codeValue?: boolean;
+            };
+          };
+        };
+      };
+    };
+  };
+  [key: string]: unknown;
+}
+
+export interface HubCnInvTransactionFilters {
+  movementType?: string;
+  hubCNInvDetail?: {
+    bayNumber?: {
+      type?: {
+        codeValue?: string;
+      };
+    };
+    [key: string]: unknown;
+  };
+  [key: string]: unknown;
+}
+
+export interface HubCnInvTransactionSearchPayload {
+  page: number;
+  limit: number;
+  sortBy?: string;
+  sortOrder?: string;
+  search?: string | Record<string, unknown>;
+  include?: HubCnInvTransactionInclude;
+  filters?: HubCnInvTransactionFilters;
+}
+
+export interface HubCnInvTransactionSearchResponse<T = Record<string, unknown>> {
+  status?: string;
+  data?: {
+    data?: T[];
+    totalRecords?: number;
+    totalCount?: number;
+  };
+}
+
+export const HUB_BAY_TYPE_INCLUDE: HubCnInvTransactionInclude = {
+  hubCNInvDetail: {
+    select: {
+      bayNumber: {
+        select: {
+          type: {
+            select: {
+              codeValue: true
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
+/**
+ * Builds a search payload for hub CN inventory bay transfers filtered by bay type codeValue.
+ */
+export function buildBayTransferTypeTransactionPayload(
+  codeValue: string,
+  payload: Partial<HubCnInvTransactionSearchPayload> = {}
+): HubCnInvTransactionSearchPayload {
+  const incomingFilters = payload.filters || {};
+  const incomingHubCnInvDetail = incomingFilters.hubCNInvDetail || {};
+  const incomingBayNumber = incomingHubCnInvDetail.bayNumber || {};
+  const incomingType = incomingBayNumber.type || {};
+
+  return {
+    page: payload.page || 1,
+    limit: payload.limit || 50,
+    sortBy: payload.sortBy || 'eventDate',
+    sortOrder: payload.sortOrder || 'desc',
+    include: HUB_BAY_TYPE_INCLUDE,
+    filters: {
+      ...incomingFilters,
+      hubCNInvDetail: {
+        ...incomingHubCnInvDetail,
+        bayNumber: {
+          ...incomingBayNumber,
+          type: {
+            ...incomingType,
+            codeValue
+          }
+        }
+      }
+    },
+    ...(payload.search
+      ? {
+          search:
+            typeof payload.search === 'object'
+              ? payload.search
+              : { name: payload.search }
+        }
+      : {})
+  };
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class HubManagementService {
+  private readonly apiClient = inject(ApiClientService);
+
   constructor(private http: HttpClient) { }
 
   getQuickCodes(codeType: string): Observable<any> {
@@ -56,6 +166,18 @@ export class HubManagementService {
   // bay transfer
   getBaytransfer(payload: any): Observable<any> {
     return this.http.post(`${environment.baseUrls.api}${BAY_TO_BAY_TRANSFER['GET_ALL']}`, payload);
+  }
+
+  /**
+   * Searches hub consignment inventory transactions via the shared search endpoint.
+   */
+  searchHubCnInvTransactions(
+    payload: HubCnInvTransactionSearchPayload
+  ): Observable<HubCnInvTransactionSearchResponse> {
+    return this.apiClient.post<HubCnInvTransactionSearchResponse>(
+      BAY_TO_BAY_TRANSFER.GET_ALL,
+      payload
+    );
   }
 
   deleteBaytransfer(ids: string[]): Observable<{ status: string; data: any }> {
