@@ -1629,7 +1629,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "adjustedDieselAmountPlus": "Adjusted Diesel Amount (+)",
         "discountOnDieselAmountPlus": "Discount On Diesel Amount (+) (Rate Discount Rs. 0 Per Ltr.)",
         "totalLabel": "TOTAL :",
-        "vendorAdvanceDetails": "Vendor Advance Details",
+        "AdvanceHireDetails": "Advance Hire Details",
         "additionalCharges": "Additional Charges",
         "payeeDetails": "Payee Details",
         "voucherNo": "Voucher No.",
