@@ -1,11 +1,177 @@
 <form *ngIf="form" [formGroup]="form" class="advance-vehicle-hire-form" autocomplete="off">
-  <!-- SECTION 1: VENDOR ADVANCE DETAILS -->
+  <!-- SECTION 1: TRIP DETAILS & READ-ONLY TRIP SUMMARY -->
   <div class="card w-full mt-1.5 p-4">
     <div class="user-form__section-header mb-3">
-      <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.vendorAdvanceDetails', 'Vendor Advance Details') }}</h3>
+      <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.tripDetails', 'Trip Details') }}</h3>
     </div>
 
-    <div class="grid grid-cols-12 gap-3">
+    <!-- Starting Field: Trip No. -->
+    <div class="grid grid-cols-12 form-grid-row">
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="tripId" class="form-label">
+          {{ t('label.tripNo', 'Trip No.') }} <span class="text-red-500">*</span>
+        </label>
+        <app-lazy-dropdown
+          id="tripId"
+          formControlName="tripId"
+          [endpoint]="service.dropdownEndpoints.trip"
+          [payload]="tripPayload"
+          optionLabel="tripNumber"
+          optionValue="id"
+          labelField="tripNumber"
+          [placeholder]="t('placeholder.selectTrip', 'Select Trip')"
+          [selectedOptionData]="selectedTripOption"
+          [disabled]="isViewMode"
+          (optionSelect)="onTripSelect($event)"
+          class="w-full"
+        ></app-lazy-dropdown>
+        <div *ngIf="form.get('tripId')?.invalid && (form.get('tripId')?.touched || formSubmitted)" class="form-error">
+          {{ t('errorMessages.required', 'Required') }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Read-Only Trip Summary Prefilled After Trip Selection -->
+    <div *ngIf="tripSummary as summary" class="trip-summary-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-3 pt-3 mt-3 border-t border-slate-200">
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.tripNo', 'Trip No.') }}</span>
+        <span class="trip-summary-item__value">{{ summary.tripNumber }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.tripDate', 'Trip Date') }}</span>
+        <span class="trip-summary-item__value">{{ summary.tripDate ? (summary.tripDate | date:'dd-MMM-yyyy') : '' }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.vendorCodeName', 'Vendor Code / Name') }}</span>
+        <span class="trip-summary-item__value">{{ summary.vendorCodeName }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.panNumber', 'PAN#') }}</span>
+        <span class="trip-summary-item__value uppercase">{{ summary.panNo }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.ownerName', 'Owner Name') }}</span>
+        <span class="trip-summary-item__value">{{ summary.ownerName }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.branch', 'Branch') }}</span>
+        <span class="trip-summary-item__value">{{ summary.branch }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.vehicleHash', 'Vehicle#') }}</span>
+        <span class="trip-summary-item__value uppercase">{{ summary.vehicleNo }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.customer', 'Customer') }}</span>
+        <span class="trip-summary-item__value">{{ summary.customer }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.route', 'Route') }}</span>
+        <span class="trip-summary-item__value">{{ summary.route }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.routeKms', 'Route KMs') }}</span>
+        <span class="trip-summary-item__value">{{ summary.routeKm }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.lorryHireAcNo', 'Lorry Hire A/c#') }}</span>
+        <span class="trip-summary-item__value">{{ summary.lorryHireAcNo }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.freightDealAmount', 'Freight / Deal Amount') }}</span>
+        <span class="trip-summary-item__value">{{ summary.freightDealAmount != null ? (summary.freightDealAmount | number:'1.2-2') : '' }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.commissionAmount', 'Commission Amount') }}</span>
+        <span class="trip-summary-item__value">{{ summary.commissionAmount != null ? (summary.commissionAmount | number:'1.2-2') : '' }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.tdsAmount', 'TDS Amount') }}</span>
+        <span class="trip-summary-item__value">{{ summary.tdsAmount != null ? (summary.tdsAmount | number:'1.2-2') : '' }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.ath', 'ATH') }}</span>
+        <span class="trip-summary-item__value">{{ summary.ath != null ? (summary.ath | number:'1.2-2') : '' }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.bth', 'BTH') }}</span>
+        <span class="trip-summary-item__value">{{ summary.bth != null ? (summary.bth | number:'1.2-2') : '' }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.additionalCharges', 'Additional Charges') }}</span>
+        <span class="trip-summary-item__value">{{ summary.additionalCharges != null ? (summary.additionalCharges | number:'1.2-2') : '' }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.deductions', 'Deductions') }}</span>
+        <span class="trip-summary-item__value">{{ summary.deductions != null ? (summary.deductions | number:'1.2-2') : '' }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.payableAmount', 'Payable Amount') }}</span>
+        <span class="trip-summary-item__value">{{ summary.payableAmount != null ? (summary.payableAmount | number:'1.2-2') : '' }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.amountPaid', 'Amount Paid') }}</span>
+        <span class="trip-summary-item__value">{{ summary.amountPaid != null ? (summary.amountPaid | number:'1.2-2') : '' }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.amountToBePaid', 'Amount To Be Paid') }}</span>
+        <span class="trip-summary-item__value">{{ summary.amountToBePaid != null ? (summary.amountToBePaid | number:'1.2-2') : '' }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.hireSlipNo', 'Hire Slip#') }}</span>
+        <span class="trip-summary-item__value">{{ summary.hireSlipNo }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.dealDate', 'Deal Date') }}</span>
+        <span class="trip-summary-item__value">{{ summary.dealDate ? (summary.dealDate | date:'dd-MMM-yyyy') : '' }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.dealStatus', 'Deal Status') }}</span>
+        <span class="trip-summary-item__value">{{ summary.dealStatus }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.statusUpdatedBy', 'Status Updated By') }}</span>
+        <span class="trip-summary-item__value">{{ summary.statusUpdatedBy }}</span>
+      </div>
+
+      <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.statusUpdatedOn', 'Status Updated On') }}</span>
+        <span class="trip-summary-item__value">{{ summary.statusUpdatedOn ? (summary.statusUpdatedOn | date:'dd-MMM-yyyy') : '' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: ADVANCE HIRE DETAILS -->
+  <div class="card w-full mt-3 p-4">
+    <div class="user-form__section-header mb-3">
+      <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.AdvanceHireDetails', 'Advance Hire Details') }}</h3>
+    </div>
+
+    <div class="grid grid-cols-12 form-grid-row">
       <!-- Row 1 -->
       <div class="form-field col-span-12 md:col-span-3">
         <label for="voucherNo" class="form-label">
@@ -36,66 +202,6 @@
           [disabled]="isViewMode"
         ></p-datepicker>
         <div *ngIf="form.get('voucherDate')?.invalid && form.get('voucherDate')?.touched" class="form-error">
-          {{ t('errorMessages.required', 'Required') }}
-        </div>
-      </div>
-
-      <div class="form-field col-span-12 md:col-span-3">
-        <label for="tripId" class="form-label">
-          {{ t('label.tripNo', 'Trip No.') }} <span class="text-red-500">*</span>
-        </label>
-        <app-lazy-dropdown
-          id="tripId"
-          formControlName="tripId"
-          [endpoint]="service.dropdownEndpoints.trip"
-          [payload]="tripPayload"
-          optionLabel="tripNumber"
-          optionValue="id"
-          labelField="tripNumber"
-          [placeholder]="t('placeholder.selectTrip', 'Select Trip')"
-          [selectedOptionData]="selectedTripOption"
-          [disabled]="isViewMode"
-          (optionSelect)="onTripSelect($event)"
-          class="w-full"
-        ></app-lazy-dropdown>
-        <div *ngIf="form.get('tripId')?.invalid && (form.get('tripId')?.touched || formSubmitted)" class="form-error">
-          {{ t('errorMessages.required', 'Required') }}
-        </div>
-      </div>
-
-      <div class="form-field col-span-12 md:col-span-3">
-        <label for="tripDate" class="form-label">
-          {{ t('label.tripDate', 'Trip Date') }} <span class="text-red-500">*</span>
-        </label>
-        <p-datepicker
-          id="tripDate"
-          formControlName="tripDate"
-          [showIcon]="true"
-          dateFormat="dd-M-yy"
-          [appendTo]="'body'"
-          [placeholder]="t('placeholder.selectDate', 'Select Date')"
-          class="w-full bg-slate-50 cursor-not-allowed"
-          [disabled]="true"
-        ></p-datepicker>
-        <div *ngIf="!form.getRawValue().tripDate && (form.get('tripId')?.touched || formSubmitted)" class="form-error">
-          {{ t('errorMessages.required', 'Required') }}
-        </div>
-      </div>
-
-      <!-- Row 2 -->
-      <div class="form-field col-span-12 md:col-span-3">
-        <label for="vehicleNo" class="form-label">
-          {{ t('label.vehicleNo', 'Vehicle No') }} <span class="text-red-500">*</span>
-        </label>
-        <input
-          pInputText
-          id="vehicleNo"
-          formControlName="vehicleNo"
-          class="w-full uppercase bg-slate-50 cursor-not-allowed"
-          [readOnly]="true"
-          [placeholder]="t('placeholder.enterVehicleNumber', 'Enter Vehicle Number')"
-        />
-        <div *ngIf="!form.getRawValue().vehicleNo && (form.get('tripId')?.touched || formSubmitted)" class="form-error">
           {{ t('errorMessages.required', 'Required') }}
         </div>
       </div>
@@ -137,6 +243,7 @@
         ></p-inputNumber>
       </div>
 
+      <!-- Row 2 -->
       <div class="form-field col-span-12 md:col-span-3">
         <label for="totalTdsAmount" class="form-label">
           {{ t('label.totalTdsAmount', 'Total TDS Amount') }}
@@ -154,7 +261,6 @@
         ></p-inputNumber>
       </div>
 
-      <!-- Row 3 -->
       <div class="form-field col-span-12 md:col-span-3">
         <label for="advanceTdsAmount" class="form-label">
           {{ t('label.advanceTdsAmount', 'Advance TDS Amount') }}
@@ -207,6 +313,7 @@
         ></p-inputNumber>
       </div>
 
+      <!-- Row 3 -->
       <div class="form-field col-span-12 md:col-span-3">
         <label for="advanceAmount" class="form-label">
           {{ t('label.advanceAmount', 'Advance Amount') }}
@@ -225,66 +332,6 @@
         ></p-inputNumber>
       </div>
 
-      <!-- Row 4 -->
-      <div class="form-field col-span-12 md:col-span-3">
-        <label for="paymentToId" class="form-label">
-          {{ t('label.paymentTo', 'Payment To') }}
-        </label>
-        <app-lazy-dropdown
-          id="paymentToId"
-          formControlName="paymentToId"
-          [endpoint]="service.dropdownEndpoints.vendor"
-          [payload]="vendorPayload"
-          [responseTransform]="vendorTransform"
-          optionLabel="nameCode"
-          optionValue="id"
-          labelField="nameCode"
-          [placeholder]="t('placeholder.selectVendor', 'Select Vendor')"
-          [selectedOptionData]="selectedPaymentToVendorOption"
-          [disabled]="isViewMode"
-          (optionSelect)="onPaymentToVendorSelect($event)"
-          class="w-full"
-        ></app-lazy-dropdown>
-      </div>
-
-      <div class="form-field col-span-12 md:col-span-3">
-        <label for="bankAccountId" class="form-label">
-          {{ t('label.bankAccount', 'Bank Account') }}
-        </label>
-        <p-select
-          inputId="bankAccountId"
-          formControlName="bankAccountId"
-          [options]="bankAccountOptions"
-          optionLabel="label"
-          optionValue="id"
-          [placeholder]="t('placeholder.selectBankAccount', 'Select Bank Account')"
-          [showClear]="true"
-          [filter]="bankAccountOptions.length > 5"
-          [appendTo]="'body'"
-          class="w-full"
-          (onChange)="onBankAccountSelect($event.value)"
-        ></p-select>
-      </div>
-
-      <div class="form-field col-span-12 md:col-span-3">
-        <label for="typeId" class="form-label">
-          {{ t('label.type', 'Type') }}
-        </label>
-        <app-lazy-dropdown
-          id="typeId"
-          formControlName="typeId"
-          [endpoint]="service.dropdownEndpoints.quickCode"
-          [payload]="advanceTypePayload"
-          optionLabel="codeValue"
-          optionValue="id"
-          labelField="codeValue"
-          [placeholder]="t('placeholder.selectType', 'Select Type')"
-          [selectedOptionData]="selectedTypeOption"
-          [disabled]="isViewMode"
-          class="w-full"
-        ></app-lazy-dropdown>
-      </div>
-
       <div class="form-field col-span-12 md:col-span-3">
         <label for="remarks" class="form-label">
           {{ t('label.remarks', 'Remarks') }}
@@ -301,112 +348,12 @@
     </div>
   </div>
 
-  <!-- SECTION 2: ADDITIONAL CHARGES -->
+  <!-- SECTION 3: ADDITIONAL CHARGES (SEPARATE ADDITION & DEDUCTION TABLES) -->
   <div class="card w-full mt-3 p-4">
-    <div class="user-form__section-header mb-2">
+    <div class="user-form__section-header mb-3">
       <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.additionalCharges', 'Additional Charges') }}</h3>
-    </div>
 
-    <div formArrayName="additionalCharges" class="user-form__table-wrap">
-      <table class="user-form__table" *ngIf="chargesArray.controls.length">
-        <thead>
-          <tr>
-            <th style="width: 48px;">#</th>
-            <th>{{ t('label.addition', 'Addition') }}</th>
-            <th style="width: 140px;">{{ t('label.amount', 'Amount') }}</th>
-            <th>{{ t('label.deduction', 'Deduction') }}</th>
-            <th style="width: 140px;">{{ t('label.amount', 'Amount') }}</th>
-            <th *ngIf="!isViewMode" style="width: 60px; text-align: center;">{{ t('label.action', 'Action') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let charge of chargesArray.controls; let i = index" [formGroupName]="i">
-            <td class="text-center font-medium">{{ i + 1 }}</td>
-            <td>
-              <app-lazy-dropdown
-                formControlName="additionId"
-                [endpoint]="service.dropdownEndpoints.quickCode"
-                [payload]="additionPayload"
-                optionLabel="codeValue"
-                optionValue="id"
-                labelField="codeValue"
-                [placeholder]="t('placeholder.selectAddition', 'Select Addition')"
-                [disabled]="isViewMode"
-                class="w-full"
-              ></app-lazy-dropdown>
-            </td>
-            <td>
-              <p-inputNumber
-                formControlName="additionAmount"
-                mode="decimal"
-                [minFractionDigits]="2"
-                [maxFractionDigits]="2"
-                [min]="0"
-                placeholder="0.00"
-                class="w-full"
-                [disabled]="isViewMode"
-                (onInput)="calculateChargesTotals()"
-              ></p-inputNumber>
-            </td>
-            <td>
-              <app-lazy-dropdown
-                formControlName="deductionId"
-                [endpoint]="service.dropdownEndpoints.quickCode"
-                [payload]="deductionPayload"
-                optionLabel="codeValue"
-                optionValue="id"
-                labelField="codeValue"
-                [placeholder]="t('placeholder.selectDeduction', 'Select Deduction')"
-                [disabled]="isViewMode"
-                class="w-full"
-              ></app-lazy-dropdown>
-            </td>
-            <td>
-              <p-inputNumber
-                formControlName="deductionAmount"
-                mode="decimal"
-                [minFractionDigits]="2"
-                [maxFractionDigits]="2"
-                [min]="0"
-                placeholder="0.00"
-                class="w-full"
-                [disabled]="isViewMode"
-                (onInput)="calculateChargesTotals()"
-              ></p-inputNumber>
-            </td>
-            <td *ngIf="!isViewMode" class="text-center">
-              <button
-                pButton
-                type="button"
-                icon="pi pi-trash"
-                class="p-button-danger p-button-text p-button-sm text-red-500"
-                (click)="removeChargeRow(i)"
-              ></button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div *ngIf="!chargesArray.controls.length" class="text-center py-4 text-xs text-slate-500 bg-slate-50 rounded border border-dashed border-slate-200 mb-2">
-        {{ t('common.noRecordsFound', 'No records found.') }}
-      </div>
-    </div>
-
-    <!-- Charges Footer: Add Button on Left, Summary on Right -->
-    <div class="flex flex-wrap justify-between items-center gap-3 mt-3">
-      <div>
-        <button
-          *ngIf="!isViewMode"
-          pButton
-          type="button"
-          icon="pi pi-plus-circle"
-          [label]="t('buttons.addCharge', 'Add Charge')"
-          class="p-button-outlined p-button-sm"
-          (click)="addChargeRow()"
-        ></button>
-      </div>
-
-      <div class="flex items-center gap-4 py-1.5 px-3 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded ms-auto">
+      <div class="flex items-center gap-4 py-1.5 px-3 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded">
         <div>
           {{ t('label.totalAddition', 'Total Addition') }}: <span class="text-emerald-700 font-bold">{{ totalAddition | number:'1.2-2' }}</span>
         </div>
@@ -420,25 +367,186 @@
         </div>
       </div>
     </div>
+
+    <div class="grid grid-cols-12 gap-4">
+      <!-- Addition Charges Table -->
+      <div class="col-span-12 lg:col-span-6 border border-slate-200 rounded p-3">
+        <div class="flex items-center justify-between mb-2">
+          <h4 class="text-sm font-semibold mb-0 text-slate-800">{{ t('label.additionCharges', 'Addition Charges') }}</h4>
+          <button
+            *ngIf="!isViewMode"
+            pButton
+            type="button"
+            icon="pi pi-plus-circle"
+            [label]="t('buttons.addAddition', 'Add Addition')"
+            class="p-button-outlined p-button-sm"
+            (click)="addAdditionRow()"
+          ></button>
+        </div>
+
+        <div formArrayName="additionCharges" class="user-form__table-wrap charge-table-wrap">
+          <table class="user-form__table charge-table" *ngIf="additionChargesArray.controls.length">
+            <thead>
+              <tr>
+                <th style="width: 44px;">#</th>
+                <th class="charge-table__select-col">{{ t('label.addition', 'Addition') }}</th>
+                <th style="width: 130px;">{{ t('label.amount', 'Amount') }}</th>
+                <th *ngIf="!isViewMode" style="width: 52px; text-align: center;">{{ t('label.action', 'Action') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of additionChargesArray.controls; let i = index" [formGroupName]="i">
+                <td class="text-center font-medium">{{ i + 1 }}</td>
+                <td class="charge-table__select-cell">
+                  <app-lazy-dropdown
+                    formControlName="additionId"
+                    [endpoint]="service.dropdownEndpoints.item"
+                    [payload]="additionItemPayload"
+                    optionLabel="nameCode"
+                    optionValue="id"
+                    labelField="nameCode"
+                    [hidePanelScrollbar]="true"
+                    [selectedOptionData]="getAdditionSelectedOption(row)"
+                    [placeholder]="t('placeholder.selectAddition', 'Select Addition')"
+                    [disabled]="isViewMode"
+                    (optionSelect)="onAdditionSelect(i, $event)"
+                    class="w-full"
+                  ></app-lazy-dropdown>
+                </td>
+                <td>
+                  <p-inputNumber
+                    formControlName="amount"
+                    mode="decimal"
+                    [minFractionDigits]="2"
+                    [maxFractionDigits]="2"
+                    [min]="0"
+                    placeholder="0.00"
+                    class="w-full"
+                    [disabled]="isViewMode"
+                    (onInput)="onChargeAmountInput(row, $event.value)"
+                  ></p-inputNumber>
+                </td>
+                <td *ngIf="!isViewMode" class="text-center">
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-trash"
+                    class="p-button-danger p-button-text p-button-sm text-red-500"
+                    (click)="removeAdditionRow(i)"
+                  ></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div *ngIf="!additionChargesArray.controls.length" class="text-center py-4 text-xs text-slate-500 bg-slate-50 rounded border border-dashed border-slate-200">
+            {{ t('common.noRecordsFound', 'No records found.') }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Deduction Charges Table -->
+      <div class="col-span-12 lg:col-span-6 border border-slate-200 rounded p-3">
+        <div class="flex items-center justify-between mb-2">
+          <h4 class="text-sm font-semibold mb-0 text-slate-800">{{ t('label.deductionCharges', 'Deduction Charges') }}</h4>
+          <button
+            *ngIf="!isViewMode"
+            pButton
+            type="button"
+            icon="pi pi-plus-circle"
+            [label]="t('buttons.addDeduction', 'Add Deduction')"
+            class="p-button-outlined p-button-sm"
+            (click)="addDeductionRow()"
+          ></button>
+        </div>
+
+        <div formArrayName="deductionCharges" class="user-form__table-wrap charge-table-wrap">
+          <table class="user-form__table charge-table" *ngIf="deductionChargesArray.controls.length">
+            <thead>
+              <tr>
+                <th style="width: 44px;">#</th>
+                <th class="charge-table__select-col">{{ t('label.deduction', 'Deduction') }}</th>
+                <th style="width: 130px;">{{ t('label.amount', 'Amount') }}</th>
+                <th *ngIf="!isViewMode" style="width: 52px; text-align: center;">{{ t('label.action', 'Action') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of deductionChargesArray.controls; let i = index" [formGroupName]="i">
+                <td class="text-center font-medium">{{ i + 1 }}</td>
+                <td class="charge-table__select-cell">
+                  <app-lazy-dropdown
+                    formControlName="deductionId"
+                    [endpoint]="service.dropdownEndpoints.slaMaster"
+                    [payload]="deductionSlaPayload"
+                    [responseTransform]="deductionSlaTransform"
+                    optionLabel="displayLabel"
+                    optionValue="id"
+                    labelField="KPI.codeValue"
+                    [object]="true"
+                    [hidePanelScrollbar]="true"
+                    [selectedOptionData]="getDeductionSelectedOption(row)"
+                    [placeholder]="t('placeholder.selectDeduction', 'Select Deduction')"
+                    [disabled]="isViewMode"
+                    (optionSelect)="onDeductionSelect(i, $event)"
+                    class="w-full"
+                  ></app-lazy-dropdown>
+                </td>
+                <td>
+                  <p-inputNumber
+                    formControlName="amount"
+                    mode="decimal"
+                    [minFractionDigits]="2"
+                    [maxFractionDigits]="2"
+                    [min]="0"
+                    placeholder="0.00"
+                    class="w-full"
+                    [disabled]="isViewMode"
+                    (onInput)="onChargeAmountInput(row, $event.value)"
+                  ></p-inputNumber>
+                </td>
+                <td *ngIf="!isViewMode" class="text-center">
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-trash"
+                    class="p-button-danger p-button-text p-button-sm text-red-500"
+                    (click)="removeDeductionRow(i)"
+                  ></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div *ngIf="!deductionChargesArray.controls.length" class="text-center py-4 text-xs text-slate-500 bg-slate-50 rounded border border-dashed border-slate-200">
+            {{ t('common.noRecordsFound', 'No records found.') }}
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- SECTION 3: PAYEE DETAILS -->
+  <!-- SECTION 4: PAYEE DETAILS -->
   <div class="card w-full mt-3 p-4">
     <div class="user-form__section-header mb-3">
       <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.payeeDetails', 'Payee Details') }}</h3>
     </div>
 
-    <div class="grid grid-cols-12 gap-3">
+    <div class="grid grid-cols-12 form-grid-row">
       <div class="form-field col-span-12 md:col-span-3">
-        <label for="panCardForPayee" class="form-label">{{ t('label.panCardForPayee', 'PAN Card For Payee') }}</label>
-        <input
-          pInputText
-          id="panCardForPayee"
-          formControlName="panCardForPayee"
-          class="w-full uppercase bg-slate-50 cursor-not-allowed"
-          [readOnly]="true"
-          [placeholder]="t('placeholder.enterPanNo', 'Enter PAN No (e.g., ABCDE1234F)')"
-        />
+        <label for="bankAccountId" class="form-label">{{ t('label.bankAccount', 'Bank Account') }}</label>
+        <p-select
+          inputId="bankAccountId"
+          formControlName="bankAccountId"
+          [options]="bankAccountOptions"
+          optionLabel="label"
+          optionValue="id"
+          [placeholder]="t('placeholder.selectBankAccount', 'Select Bank Account')"
+          [showClear]="!isViewMode"
+          [filter]="bankAccountOptions.length > 5"
+          [appendTo]="'body'"
+          class="w-full"
+          (onChange)="onBankAccountSelect($event.value)"
+        ></p-select>
       </div>
 
       <div class="form-field col-span-12 md:col-span-3">
