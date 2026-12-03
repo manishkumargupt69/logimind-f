@@ -297,7 +297,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     const routeKm = trip?.routeKm ?? trip?.routeKms ?? null;
     const lorryHireAcNo = trip?.lorryHireAccountNo ?? trip?.lorryHireAcNo ?? '';
 
-    const freightDealAmount = trip?.freightAmount ?? trip?.dealAmount ?? trip?.hireAmount ?? null;
+    const freightDealAmount = trip?.finalBidAmount ?? trip?.freightAmount ?? trip?.dealAmount ?? trip?.hireAmount ?? null;
     const commissionAmount = trip?.commissionAmount ?? null;
     const tdsAmount = trip?.tdsAmount ?? null;
     const ath = trip?.athAmount ?? trip?.ath ?? null;
