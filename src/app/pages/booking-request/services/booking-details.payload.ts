@@ -21,7 +21,11 @@ export const BOOKING_DETAILS_POPUP_PAYLOAD = {
             taskActions: true,
             taskInstructions: true
           }
-        }
+        },
+        gc:{select:{
+          id:true,
+          gcNumber:true
+        }}
       }
     }
   }
