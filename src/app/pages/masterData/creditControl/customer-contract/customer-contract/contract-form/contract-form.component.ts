@@ -14,7 +14,7 @@ import { Router } from '@angular/router';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { UtilityService } from 'src/app/layout/service/utility.service';
-import { Subject } from 'rxjs';
+import { Subject, Subscription, merge } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 import { CardModule } from 'primeng/card';
@@ -815,6 +815,9 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     allGeoNames: any[] = [];
     exceptionGeoNameOptions: { label: string; value: string }[] = [];
     contractForm: FormGroup;
+    private readonly _isFormValid = signal<boolean>(false);
+    readonly isFormValid = this._isFormValid.asReadonly();
+    private formValiditySub: Subscription | null = null;
     rateChartInputForm: FormGroup;
     ntRateChartInputForm: FormGroup;
     labourRateInputForm: FormGroup;
@@ -2198,6 +2201,19 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         this.exception = this.contractForm.get('exception') as FormArray;
         this._updateRateChartsSignal();
         this._updateNtRateChartsSignal();
+        this.bindContractFormValidity();
+    }
+
+    private bindContractFormValidity(): void {
+        this.formValiditySub?.unsubscribe();
+        this.formValiditySub = merge(this.contractForm.valueChanges, this.contractForm.statusChanges).subscribe(() => {
+            this.updateFormValidity();
+        });
+        this.updateFormValidity();
+    }
+
+    private updateFormValidity(): void {
+        this._isFormValid.set(this.evaluateFormValid());
     }
 
     onChangeNtService(event: any) {
@@ -2571,8 +2587,8 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
         });
     }
 
-    isFormValid(): boolean {
-        if (!this.contractForm.valid) {
+    private evaluateFormValid(): boolean {
+        if (!this.contractForm?.valid) {
             return false;
         }
 
@@ -3354,6 +3370,7 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
+        this.formValiditySub?.unsubscribe();
         this.customerSearch$.complete();
         this.chargeTypeSearch$.complete();
         if (this.boundChargeTypeScrollHandler) {
