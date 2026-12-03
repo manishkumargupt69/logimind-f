@@ -3256,7 +3256,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         articles: { include: { articleCategory: { select: { codeValue: true } }, articleLocation: { select: { codeValue: true } } } },
         BookingService: { select: { serviceId: true, subServiceId: true, bookingServiceJob: true, isReadOnly: true, startDate: true, endDate: true } },
         transportSubService: { select: { subService: { select: { name: true, id: true } } } },
-        bookingJobs: { include: { bookingTask: { include: { taskActions: true, taskInstructions: true } }, } },
+        bookingJobs: { include: {gc:{select:{id:true, gcNumber:true}}, bookingTask: { include: { taskActions: true, taskInstructions: true } } } },
       },
     }
     const statusInclude = options?.statusInclude ?? (this.fromPage === 'CN' ? 'gcStatus' : 'brStatus');
