@@ -2573,17 +2573,6 @@ export class ContractFormComponent implements OnInit, AfterViewInit, OnDestroy {
 
     isFormValid(): boolean {
         if (!this.contractForm.valid) {
-            Object.keys(this.contractForm.controls).forEach((key) => {
-                const control = this.contractForm.get(key);
-                if (control?.invalid) {
-                    console.log(`[Form Debug] Invalid control: ${key}`, control.errors);
-                    if (control instanceof FormArray) {
-                        control.controls.forEach((c, idx) => {
-                            if (c.invalid) console.log(`[Form Debug] Invalid array ${key} item ${idx}:`, c.errors);
-                        });
-                    }
-                }
-            });
             return false;
         }
 
