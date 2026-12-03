@@ -130,10 +130,18 @@ readonly t = this.translationService.translate.bind(this.translationService);
 
   ngOnChanges(changes: SimpleChanges): void {
     if (this.isReadOnly) {
+      this.jobTableDragIndex = null;
+      this.jobTableDragging = null;
+      this.dragOverRow = null;
       if (changes['bookingJobs']) {
         this.bookingJobsTable = this.bookingJobs.length > 0 ? this.bookingJobs : [];
       }
       return;
+    }
+    if (changes['isReadOnly'] && !changes['bookingJobs']) {
+      this.captureInitialStatuses();
+      this.loadGeoTypeOptions();
+      this.updateTargetLineOptions();
     }
     if (changes['bookingJobs']) {
       this.bookingJobsTable = this.bookingJobs.length > 0 ? this.bookingJobs : [];
@@ -596,6 +604,9 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   onJobTableDragOver(event: DragEvent): void {
+    if (this.isReadOnly) {
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
 
@@ -652,11 +663,17 @@ readonly t = this.translationService.translate.bind(this.translationService);
   }
 
   onJobTableDragEnter(event: DragEvent, index: number): void {
+    if (this.isReadOnly) {
+      return;
+    }
     event.preventDefault();
     this.dragOverRow = index;
   }
 
   onJobTableDragLeave(event: DragEvent, index: number): void {
+    if (this.isReadOnly) {
+      return;
+    }
     this.dragOverRow = index;
   }
 
