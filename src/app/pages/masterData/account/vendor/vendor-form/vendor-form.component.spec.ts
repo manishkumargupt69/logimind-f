@@ -239,4 +239,49 @@ describe('VendorFormComponent', () => {
     expect(cancelledSpy).toHaveBeenCalled();
     expect(navigateSpy).not.toHaveBeenCalled();
   });
+
+  it('should hide tdsPercentage dropdown when tdsApplicable is false and show when true', () => {
+    expect(component.tdsPercentagePayload).toEqual({
+      filters: { codeType: 'TdsPercentage' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    });
+    expect(component.form.get('tdsApplicable')?.value).toBeFalse();
+    expect(fixture.nativeElement.querySelector('app-lazy-dropdown[formControlName="tdsPercentage"]')).toBeNull();
+
+    component.form.get('tdsApplicable')?.setValue(true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-lazy-dropdown[formControlName="tdsPercentage"]')).toBeTruthy();
+
+    component.selectedTdsPercentageData = { codeValue: '1%' };
+    component.form.get('tdsPercentage')?.setValue('1%');
+    component.form.get('tdsApplicable')?.setValue(false);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-lazy-dropdown[formControlName="tdsPercentage"]')).toBeNull();
+    expect(component.form.get('tdsPercentage')?.value).toBeNull();
+    expect(component.selectedTdsPercentageData).toBeNull();
+  });
+
+  it('should hydrate tdsPercentage in edit mode when tdsApplicable is true', () => {
+    const accountService = TestBed.inject(AccountService);
+    spyOn(accountService, 'detailVendor').and.returnValue(of({
+      data: {
+        id: 'vendor-456',
+        name: 'TDS Test Vendor',
+        tdsApplicable: true,
+        tdsPercentage: '2%'
+      }
+    }));
+
+    const editFixture = TestBed.createComponent(VendorFormComponent);
+    const editComponent = editFixture.componentInstance;
+    editComponent.editId = 'vendor-456';
+    editFixture.detectChanges();
+
+    expect(editComponent.form.get('tdsApplicable')?.value).toBeTrue();
+    expect(editComponent.form.get('tdsPercentage')?.value).toBe('2%');
+    expect(editComponent.selectedTdsPercentageData).toEqual({ codeValue: '2%' });
+  });
 });

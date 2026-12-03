@@ -47,6 +47,31 @@
         </div>
       </div>
 
+      <!-- Helpers Multi-Select Dropdown -->
+      <div class="form-field col-span-3">
+        <label for="helpers" class="block text-gray-700 font-medium mb-2">
+          {{ t('label.helpers', 'Helpers') }}
+        </label>
+        <app-lazy-multiselect-dropdown id="helpers"
+          formControlName="helpers"
+          [endpoint]="driverEndpoint"
+          [payload]="helpersPayload"
+          [optionLabel]="'nameCode'"
+          [optionValue]="'id'"
+          [labelField]="'nameCode'"
+          [disabled]="isReadOnly"
+          [readonly]="isReadOnly"
+          [selectedOptionsData]="helpersSelectedOptionsData"
+          [placeholder]="t('placeholder.selectHelpers', 'Select helpers')"
+          (optionSelect)="onHelpersSelect($event)"
+          class="w-full">
+        </app-lazy-multiselect-dropdown>
+        <div *ngIf="editForm.get('helpers')?.errors?.['driverInHelpers'] && (editForm.get('helpers')?.touched || editForm.get('helpers')?.dirty)"
+          class="text-red-500 text-sm mt-1">
+          {{ t('errorMessages.driverCannotBeHelper', 'Selected driver cannot be added as a helper.') }}
+        </div>
+      </div>
+
       <!-- From Date Input -->
       <div class="form-field col-span-3">
         <label for="fromDate" class="block text-gray-700 font-medium mb-2">
@@ -111,7 +136,7 @@
   <div class="sticky-actions-left flex gap-2">
     <button pButton type="button" (click)="onCancel()" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
       class="p-button-primary"></button>
-    <button pButton type="reset" (click)="editForm.reset({ eventNameId: '', description: '' })" [label]="t('buttons.reset', 'Reset')"
+    <button pButton type="reset" (click)="onReset()" [label]="t('buttons.reset', 'Reset')"
       icon="pi pi-refresh" class="p-button-primary"></button>
   </div>
   <div class="sticky-actions-right flex gap-2">

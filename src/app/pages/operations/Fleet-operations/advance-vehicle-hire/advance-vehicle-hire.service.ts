@@ -6,8 +6,26 @@ import {
   VENDOR_ENDPOINTS,
   TRIP_ENDPOINTS,
   ACCOUNT_MASTER_ENDPOINTS,
-  QUICK_CODE_ENDPOINTS
+  QUICK_CODE_ENDPOINTS,
+  ITEM_ENDPOINTS,
+  SLA_MASTER_ENDPOINTS
 } from '@/apiEndPoint';
+
+export interface AdditionChargeRow {
+  id?: string;
+  additionId?: string | null;
+  additionName?: string;
+  amount: number;
+  remark?: string;
+}
+
+export interface DeductionChargeRow {
+  id?: string;
+  deductionId?: string | null;
+  deductionName?: string;
+  amount: number;
+  remark?: string;
+}
 
 export interface AdditionalChargeItem {
   id?: string;
@@ -39,10 +57,10 @@ export interface AdvanceVehicleHireModel {
   bankAccountId?: string;
   vendorId?: string;
   vendorName?: string;
-  typeId?: string;
-  typeName?: string;
 
-  additionalCharges: AdditionalChargeItem[];
+  additionCharges?: AdditionChargeRow[];
+  deductionCharges?: DeductionChargeRow[];
+  additionalCharges?: AdditionalChargeItem[];
   totalAddition: number;
   totalDeduction: number;
   netCharges: number;
@@ -71,6 +89,8 @@ export class AdvanceVehicleHireService {
     trip: TRIP_ENDPOINTS.GET_ALL,
     accountLedger: ACCOUNT_MASTER_ENDPOINTS.GET_ALL,
     quickCode: QUICK_CODE_ENDPOINTS.GET_ALL,
+    item: ITEM_ENDPOINTS.GET_ALL,
+    slaMaster: SLA_MASTER_ENDPOINTS.GET_ALL,
     advanceVehicleHire: ADVANCE_VEHICLE_HIRE_ENDPOINTS.GET_ALL
   };
 
@@ -79,6 +99,13 @@ export class AdvanceVehicleHireService {
    */
   getAdvanceVehicleHireList(payload: any): Observable<any> {
     return this.apiClient.post(ADVANCE_VEHICLE_HIRE_ENDPOINTS.GET_ALL, payload);
+  }
+
+  /**
+   * Fetch full Trip details by Trip ID (with ID in URL path)
+   */
+  getTripDetail(tripId: string, payload: any = {}): Observable<any> {
+    return this.apiClient.post(`${TRIP_ENDPOINTS.GET_DETAIL}/${tripId}`, payload);
   }
 
   /**
@@ -125,6 +152,13 @@ export class AdvanceVehicleHireService {
       sortOrder: 'asc'
     };
     return this.apiClient.post(QUICK_CODE_ENDPOINTS.GET_ALL, payload);
+  }
+
+  /**
+   * Fetch SLA Master deduction list with categories/KPI/serviceLevel
+   */
+  getDeductionSlaList(payload: any): Observable<any> {
+    return this.apiClient.post(SLA_MASTER_ENDPOINTS.GET_ALL, payload);
   }
 
   /**
