@@ -16,6 +16,7 @@ export interface AdditionChargeRow {
   additionId?: string | null;
   additionName?: string;
   amount: number;
+  remark?: string;
 }
 
 export interface DeductionChargeRow {
@@ -23,6 +24,7 @@ export interface DeductionChargeRow {
   deductionId?: string | null;
   deductionName?: string;
   amount: number;
+  remark?: string;
 }
 
 export interface AdditionalChargeItem {

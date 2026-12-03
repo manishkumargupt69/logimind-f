@@ -12,8 +12,10 @@
       (keydown.enter)="toggleSection('tripDetails')"
       (keydown.space)="$event.preventDefault(); toggleSection('tripDetails')"
     >
-      <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.tripDetails', 'Trip Details') }}</h3>
-      <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('tripDetails') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
+      <div class="flex items-center gap-2">
+        <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('tripDetails') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
+        <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.tripDetails', 'Trip Details') }}</h3>
+      </div>
     </div>
 
     <div class="section-body" [class.section-body--collapsed]="isSectionCollapsed('tripDetails')">
@@ -191,8 +193,10 @@
       (keydown.enter)="toggleSection('advanceHireDetails')"
       (keydown.space)="$event.preventDefault(); toggleSection('advanceHireDetails')"
     >
-      <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.AdvanceHireDetails', 'Advance Hire Details') }}</h3>
-      <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('advanceHireDetails') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
+      <div class="flex items-center gap-2">
+        <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('advanceHireDetails') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
+        <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.AdvanceHireDetails', 'Advance Hire Details') }}</h3>
+      </div>
     </div>
 
     <div class="section-body" [class.section-body--collapsed]="isSectionCollapsed('advanceHireDetails')">
@@ -387,30 +391,41 @@
       (keydown.enter)="toggleSection('additionalCharges')"
       (keydown.space)="$event.preventDefault(); toggleSection('additionalCharges')"
     >
-      <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.additionalCharges', 'Additional Charges') }}</h3>
-
-      <div class="flex items-center gap-3 ms-auto">
-        <div class="flex items-center gap-4 py-1.5 px-3 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded">
-          <div>
-            {{ t('label.totalAddition', 'Total Addition') }}: <span class="text-emerald-700 font-bold">{{ totalAddition | number:'1.2-2' }}</span>
-          </div>
-          <span class="text-slate-300">|</span>
-          <div>
-            {{ t('label.totalDeduction', 'Total Deduction') }}: <span class="text-rose-600 font-bold">{{ totalDeduction | number:'1.2-2' }}</span>
-          </div>
-          <span class="text-slate-300">|</span>
-          <div>
-            {{ t('label.netCharges', 'Net Charges') }}: <span class="text-blue-800 font-bold">{{ netCharges | number:'1.2-2' }}</span>
-          </div>
-        </div>
+      <div class="flex items-center gap-2">
         <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('additionalCharges') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
+        <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.additionalCharges', 'Additional Charges') }}</h3>
       </div>
+
+      <div class="flex items-center gap-4 py-1.5 px-3 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded">
+        <div>
+          {{ t('label.totalAddition', 'Total Addition') }}: <span class="text-emerald-700 font-bold">{{ totalAddition | number:'1.2-2' }}</span>
+        </div>
+        <span class="text-slate-300">|</span>
+        <div>
+          {{ t('label.totalDeduction', 'Total Deduction') }}: <span class="text-rose-600 font-bold">{{ totalDeduction | number:'1.2-2' }}</span>
+        </div>
+        <span class="text-slate-300">|</span>
+        <div>
+          {{ t('label.netCharges', 'Net Charges') }}: <span class="text-blue-800 font-bold">{{ netCharges | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <button
+        pButton
+        type="button"
+        [icon]="chargesViewMode === 'side' ? 'pi pi-list' : 'pi pi-th-large'"
+        [label]="chargesViewMode === 'side' ? t('buttons.listView', 'List View') : t('buttons.sideView', 'Side View')"
+        class="p-button-outlined p-button-sm charges-view-toggle-btn"
+        (click)="toggleChargesViewMode($event)"
+        (keydown.enter)="$event.stopPropagation()"
+        (keydown.space)="$event.stopPropagation()"
+      ></button>
     </div>
 
     <div class="section-body" [class.section-body--collapsed]="isSectionCollapsed('additionalCharges')">
     <div class="grid grid-cols-12 gap-4">
       <!-- Addition Charges Table -->
-      <div class="col-span-12 lg:col-span-6 border border-slate-200 rounded p-3">
+      <div class="border border-slate-200 rounded p-3" [ngClass]="chargesViewMode === 'list' ? 'col-span-12' : 'col-span-12 lg:col-span-6'">
         <div class="flex items-center justify-between mb-2">
           <h4 class="text-sm font-semibold mb-0 text-slate-800">{{ t('label.additionCharges', 'Addition Charges') }}</h4>
           <button
@@ -425,13 +440,14 @@
         </div>
 
         <div formArrayName="additionCharges" class="user-form__table-wrap charge-table-wrap">
-          <table class="user-form__table charge-table" *ngIf="additionChargesArray.controls.length">
+          <table class="user-form__table charge-table" [class.charge-table--list]="chargesViewMode === 'list'" *ngIf="additionChargesArray.controls.length">
             <thead>
               <tr>
-                <th style="width: 44px;">#</th>
+                <th class="charge-table__index-col">#</th>
                 <th class="charge-table__select-col">{{ t('label.addition', 'Addition') }}</th>
-                <th style="width: 130px;">{{ t('label.amount', 'Amount') }}</th>
-                <th *ngIf="!isViewMode" style="width: 52px; text-align: center;">{{ t('label.action', 'Action') }}</th>
+                <th class="charge-table__amount-col">{{ t('label.amount', 'Amount') }}</th>
+                <th class="charge-table__remark-col">{{ t('label.remark', 'Remark') }}</th>
+                <th *ngIf="!isViewMode" class="charge-table__action-col">{{ t('label.action', 'Action') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -466,6 +482,15 @@
                     (onInput)="onChargeAmountInput(row, $event.value)"
                   ></p-inputNumber>
                 </td>
+                <td>
+                  <input
+                    pInputText
+                    formControlName="remark"
+                    class="w-full"
+                    [placeholder]="t('placeholder.enterRemarks', 'Enter remarks...')"
+                    [readOnly]="isViewMode"
+                  />
+                </td>
                 <td *ngIf="!isViewMode" class="text-center">
                   <button
                     pButton
@@ -486,7 +511,7 @@
       </div>
 
       <!-- Deduction Charges Table -->
-      <div class="col-span-12 lg:col-span-6 border border-slate-200 rounded p-3">
+      <div class="border border-slate-200 rounded p-3" [ngClass]="chargesViewMode === 'list' ? 'col-span-12' : 'col-span-12 lg:col-span-6'">
         <div class="flex items-center justify-between mb-2">
           <h4 class="text-sm font-semibold mb-0 text-slate-800">{{ t('label.deductionCharges', 'Deduction Charges') }}</h4>
           <button
@@ -501,13 +526,14 @@
         </div>
 
         <div formArrayName="deductionCharges" class="user-form__table-wrap charge-table-wrap">
-          <table class="user-form__table charge-table" *ngIf="deductionChargesArray.controls.length">
+          <table class="user-form__table charge-table" [class.charge-table--list]="chargesViewMode === 'list'" *ngIf="deductionChargesArray.controls.length">
             <thead>
               <tr>
-                <th style="width: 44px;">#</th>
+                <th class="charge-table__index-col">#</th>
                 <th class="charge-table__select-col">{{ t('label.deduction', 'Deduction') }}</th>
-                <th style="width: 130px;">{{ t('label.amount', 'Amount') }}</th>
-                <th *ngIf="!isViewMode" style="width: 52px; text-align: center;">{{ t('label.action', 'Action') }}</th>
+                <th class="charge-table__amount-col">{{ t('label.amount', 'Amount') }}</th>
+                <th class="charge-table__remark-col">{{ t('label.remark', 'Remark') }}</th>
+                <th *ngIf="!isViewMode" class="charge-table__action-col">{{ t('label.action', 'Action') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -544,6 +570,15 @@
                     (onInput)="onChargeAmountInput(row, $event.value)"
                   ></p-inputNumber>
                 </td>
+                <td>
+                  <input
+                    pInputText
+                    formControlName="remark"
+                    class="w-full"
+                    [placeholder]="t('placeholder.enterRemarks', 'Enter remarks...')"
+                    [readOnly]="isViewMode"
+                  />
+                </td>
                 <td *ngIf="!isViewMode" class="text-center">
                   <button
                     pButton
@@ -579,8 +614,10 @@
       (keydown.enter)="toggleSection('payeeDetails')"
       (keydown.space)="$event.preventDefault(); toggleSection('payeeDetails')"
     >
-      <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.payeeDetails', 'Payee Details') }}</h3>
-      <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('payeeDetails') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
+      <div class="flex items-center gap-2">
+        <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('payeeDetails') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
+        <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.payeeDetails', 'Payee Details') }}</h3>
+      </div>
     </div>
 
     <div class="section-body" [class.section-body--collapsed]="isSectionCollapsed('payeeDetails')">

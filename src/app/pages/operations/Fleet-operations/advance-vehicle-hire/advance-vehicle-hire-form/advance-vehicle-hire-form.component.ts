@@ -22,6 +22,7 @@ import {
 } from '../advance-vehicle-hire.service';
 
 type FormSectionKey = 'tripDetails' | 'advanceHireDetails' | 'additionalCharges' | 'payeeDetails';
+type ChargesViewMode = 'side' | 'list';
 
 interface BankAccountOption {
   id: string;
@@ -108,6 +109,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   totalAddition = 0;
   totalDeduction = 0;
   netCharges = 0;
+  chargesViewMode: ChargesViewMode = 'side';
 
   collapsedSections: Record<FormSectionKey, boolean> = {
     tripDetails: false,
@@ -534,7 +536,8 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       id: [item?.id || null],
       additionId: [item?.additionId || null],
       additionName: [item?.additionName || ''],
-      amount: [item?.amount ?? null]
+      amount: [item?.amount ?? null],
+      remark: [item?.remark || '']
     });
 
     if (this.isViewMode) {
@@ -569,7 +572,8 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       id: [item?.id || null],
       deductionId: [item?.deductionId || null],
       deductionName: [item?.deductionName || ''],
-      amount: [item?.amount ?? null]
+      amount: [item?.amount ?? null],
+      remark: [item?.remark || '']
     });
 
     if (this.isViewMode) {
@@ -773,6 +777,12 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     return this.collapsedSections[section];
   }
 
+  toggleChargesViewMode(event?: Event): void {
+    event?.stopPropagation();
+    this.chargesViewMode = this.chargesViewMode === 'side' ? 'list' : 'side';
+    this.cdr.markForCheck();
+  }
+
   onSubmit(isSaveAndPay: boolean = false): void {
     this.formSubmitted = true;
     const formRaw = this.form.getRawValue();
@@ -807,16 +817,18 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       advanceAmount: Number(formRaw.advanceAmount) || 0,
       payeeAmount: Number(formRaw.payeeAmount ?? formRaw.advanceAmount) || 0,
       additionCharges: (formRaw.additionCharges || [])
-        .filter((ch: any) => ch.additionId || Number(ch.amount) > 0)
+        .filter((ch: any) => ch.additionId || Number(ch.amount) > 0 || String(ch.remark || '').trim())
         .map((ch: any) => ({
           ...ch,
-          amount: Number(ch.amount) || 0
+          amount: Number(ch.amount) || 0,
+          remark: String(ch.remark || '').trim()
         })),
       deductionCharges: (formRaw.deductionCharges || [])
-        .filter((ch: any) => ch.deductionId || Number(ch.amount) > 0)
+        .filter((ch: any) => ch.deductionId || Number(ch.amount) > 0 || String(ch.remark || '').trim())
         .map((ch: any) => ({
           ...ch,
-          amount: Number(ch.amount) || 0
+          amount: Number(ch.amount) || 0,
+          remark: String(ch.remark || '').trim()
         })),
       vendorId: formRaw.paymentToId,
       vendorName: paymentToVendorName,
