@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FormBuilder, FormGroup, FormArray, AbstractControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
@@ -10,6 +11,7 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { SelectModule } from 'primeng/select';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
+import { DialogModule } from 'primeng/dialog';
 
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TranslationService } from '@/core/i18n/translation.service';
@@ -38,7 +40,6 @@ interface TripSummaryView {
   tripDate: string | Date | null;
   vendorCodeName: string;
   panNo: string;
-  ownerName: string;
   branch: string;
   vehicleNo: string;
   customer: string;
@@ -74,6 +75,7 @@ interface TripSummaryView {
     SelectModule,
     ButtonModule,
     TooltipModule,
+    DialogModule,
     LazyDropdownComponent
   ],
   templateUrl: './advance-vehicle-hire-form.component.html',
@@ -85,6 +87,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private cdr = inject(ChangeDetectorRef);
+  private sanitizer = inject(DomSanitizer);
   readonly service = inject(AdvanceVehicleHireService);
   private utilityService = inject(UtilityService);
   readonly translationService = inject(TranslationService);
@@ -111,6 +114,13 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   netCharges = 0;
   chargesViewMode: ChargesViewMode = 'side';
 
+  // Vendor documents popup viewer state
+  vendorDocsDialogVisible = false;
+  activeVendorDoc: any = null;
+  activeVendorDocUrl = '';
+  activeVendorDocSafeUrl: SafeResourceUrl | null = null;
+  activeVendorDocKind: 'image' | 'pdf' | 'embed' | 'other' = 'other';
+
   collapsedSections: Record<FormSectionKey, boolean> = {
     tripDetails: false,
     advanceHireDetails: false,
@@ -121,12 +131,17 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   private readonly tripInclude = {
     vendor: {
       select: {
+        id: true,
+        code: true,
+        name: true,
+        nameCode: true,
+        panNo: true,
+        documents: true,
         bankDetails: {
           include: {
             bankName: { select: { codeValue: true } }
           }
-        },
-        panNo: true
+        }
       }
     },
     vehicle: { select: { id: true, vehicleNumber: true } },
@@ -244,7 +259,6 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       (vendor?.name && vendor?.code ? `${vendor.name} (${vendor.code})` : vendor?.name || vendor?.code) ||
       '';
     const panNo = vendor?.panNo ?? vendor?.panCardNo ?? '';
-    const ownerName = trip?.ownerName ?? vendor?.ownerName ?? vendor?.panHolderName ?? '';
 
     const branchObj = trip?.branch;
     const branch = branchObj?.branchName
@@ -306,7 +320,6 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       tripDate,
       vendorCodeName,
       panNo,
-      ownerName,
       branch,
       vehicleNo,
       customer,
@@ -781,6 +794,132 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     event?.stopPropagation();
     this.chargesViewMode = this.chargesViewMode === 'side' ? 'list' : 'side';
     this.cdr.markForCheck();
+  }
+
+  get vendorDocuments(): any[] {
+    const docs =
+      this.selectedTripOption?.vendor?.documents ||
+      this.selectedPaymentToVendorOption?.documents ||
+      [];
+    return Array.isArray(docs) ? docs.filter((d: any) => Boolean(d)) : [];
+  }
+
+  openVendorDocumentsDialog(): void {
+    const docs = this.vendorDocuments;
+    if (!docs.length) {
+      this.utilityService.showWarn(this.t('info.noDocumentsFound', 'No documents found.'));
+      return;
+    }
+    this.vendorDocsDialogVisible = true;
+    this.selectVendorDoc(docs[0]);
+    this.cdr.markForCheck();
+  }
+
+  closeVendorDocumentsDialog(): void {
+    this.vendorDocsDialogVisible = false;
+    this.activeVendorDoc = null;
+    this.activeVendorDocUrl = '';
+    this.activeVendorDocSafeUrl = null;
+    this.activeVendorDocKind = 'other';
+    this.cdr.markForCheck();
+  }
+
+  selectVendorDoc(doc: any): void {
+    this.activeVendorDoc = doc || null;
+    const url = doc?.signedUrl || '';
+    this.activeVendorDocUrl = url;
+    this.activeVendorDocKind = this.resolveVendorDocKind(doc, url);
+    this.activeVendorDocSafeUrl =
+      url && (this.activeVendorDocKind === 'pdf' || this.activeVendorDocKind === 'embed')
+        ? this.sanitizer.bypassSecurityTrustResourceUrl(url)
+        : null;
+    this.cdr.markForCheck();
+  }
+
+  private getDocExtension(doc: any, url: string): string {
+    const candidates = [
+      url.split('?')[0].split('#')[0],
+      String(doc?.attachmentUrl || '').split('?')[0].split('#')[0],
+      String(doc?.documentNumber || '')
+    ];
+    for (const candidate of candidates) {
+      const dotIdx = candidate.lastIndexOf('.');
+      if (dotIdx !== -1 && dotIdx < candidate.length - 1) {
+        return candidate.slice(dotIdx + 1).toLowerCase();
+      }
+    }
+    return '';
+  }
+
+  private resolveVendorDocKind(doc: any, url: string): 'image' | 'pdf' | 'embed' | 'other' {
+    if (!url) return 'other';
+    const ext = this.getDocExtension(doc, url);
+    const docType = String(doc?.documentType || '').toLowerCase();
+    if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'].includes(ext) || docType === 'image') {
+      return 'image';
+    }
+    if (ext === 'pdf' || docType === 'pdf') {
+      return 'pdf';
+    }
+    if (['txt', 'csv', 'xml', 'json', 'html', 'htm'].includes(ext)) {
+      return 'embed';
+    }
+    return 'other';
+  }
+
+  getDocBadgeIcon(doc: any): string {
+    const ext = this.getDocExtension(doc, doc?.signedUrl || '');
+    if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'].includes(ext)) return 'pi-image';
+    if (ext === 'pdf') return 'pi-file-pdf';
+    if (['xls', 'xlsx', 'csv'].includes(ext)) return 'pi-file-excel';
+    if (['doc', 'docx'].includes(ext)) return 'pi-file-word';
+    return 'pi-file';
+  }
+
+  getVendorDocFileName(doc: any): string {
+    const pathSource = String(doc?.attachmentUrl || doc?.signedUrl || '');
+    const cleanPath = pathSource.split('?')[0].split('#')[0];
+    const lastSegment = cleanPath.split('/').pop();
+    if (lastSegment) {
+      return lastSegment;
+    }
+    return doc?.documentNumber || doc?.documentType || 'document';
+  }
+
+  openVendorDocInNewTab(doc: any): void {
+    const url = doc?.signedUrl || '';
+    if (!url) {
+      this.utilityService.showWarn(this.t('info.noPreviewAvailable', 'No preview available.'));
+      return;
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  downloadVendorDoc(doc: any): void {
+    const url = doc?.signedUrl || '';
+    if (!url) {
+      this.utilityService.showWarn(this.t('info.noPreviewAvailable', 'No preview available.'));
+      return;
+    }
+    const fileName = this.getVendorDocFileName(doc);
+    fetch(url)
+      .then(res => {
+        if (!res.ok) throw new Error('Failed to fetch document');
+        return res.blob();
+      })
+      .then(blob => {
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      })
+      .catch(() => {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
   }
 
   onSubmit(isSaveAndPay: boolean = false): void {

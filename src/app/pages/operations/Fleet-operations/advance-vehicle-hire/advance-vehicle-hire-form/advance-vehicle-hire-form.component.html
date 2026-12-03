@@ -19,10 +19,10 @@
     </div>
 
     <div class="section-body" [class.section-body--collapsed]="isSectionCollapsed('tripDetails')">
-    <!-- Starting Field: Trip No. -->
-    <div class="grid grid-cols-12 form-grid-row">
-      <div class="form-field col-span-12 md:col-span-3">
-        <label for="tripId" class="form-label">
+    <!-- Trip No. Dropdown + Read-Only Trip Summary in Single Grid -->
+    <div class="trip-summary-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-3">
+      <div class="trip-summary-item">
+        <label for="tripId" class="trip-summary-item__label">
           {{ t('label.tripNo', 'Trip No.') }} <span class="text-red-500">*</span>
         </label>
         <app-lazy-dropdown
@@ -37,21 +37,14 @@
           [selectedOptionData]="selectedTripOption"
           [disabled]="isViewMode"
           (optionSelect)="onTripSelect($event)"
-          class="w-full"
+          class="w-full trip-summary-dropdown"
         ></app-lazy-dropdown>
         <div *ngIf="form.get('tripId')?.invalid && (form.get('tripId')?.touched || formSubmitted)" class="form-error">
           {{ t('errorMessages.required', 'Required') }}
         </div>
       </div>
-    </div>
 
-    <!-- Read-Only Trip Summary Prefilled After Trip Selection -->
-    <div *ngIf="tripSummary as summary" class="trip-summary-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-3 pt-3 mt-3 border-t border-slate-200">
-      <div class="trip-summary-item">
-        <span class="trip-summary-item__label">{{ t('label.tripNo', 'Trip No.') }}</span>
-        <span class="trip-summary-item__value">{{ summary.tripNumber }}</span>
-      </div>
-
+      <ng-container *ngIf="tripSummary as summary">
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.tripDate', 'Trip Date') }}</span>
         <span class="trip-summary-item__value">{{ summary.tripDate ? (summary.tripDate | date:'dd-MMM-yyyy') : '' }}</span>
@@ -67,9 +60,21 @@
         <span class="trip-summary-item__value uppercase">{{ summary.panNo }}</span>
       </div>
 
-      <div class="trip-summary-item">
-        <span class="trip-summary-item__label">{{ t('label.ownerName', 'Owner Name') }}</span>
-        <span class="trip-summary-item__value">{{ summary.ownerName }}</span>
+      <div class="trip-summary-item" *ngIf="vendorDocuments.length > 0">
+        <span class="trip-summary-item__label">{{ t('label.vendorDocuments', 'Vendor Documents') }}</span>
+        <div class="trip-summary-item__value">
+          <button
+            pButton
+            type="button"
+            icon="pi pi-eye"
+            [label]="t('buttons.view', 'View') + ' (' + vendorDocuments.length + ')'"
+            [outlined]="true"
+            class="p-button-sm p-button-outlined vendor-doc-trigger-btn"
+            [pTooltip]="t('tooltips.viewVendorDocuments', 'View Vendor Documents')"
+            tooltipPosition="top"
+            (click)="openVendorDocumentsDialog()"
+          ></button>
+        </div>
       </div>
 
       <div class="trip-summary-item">
@@ -176,6 +181,7 @@
         <span class="trip-summary-item__label">{{ t('label.statusUpdatedOn', 'Status Updated On') }}</span>
         <span class="trip-summary-item__value">{{ summary.statusUpdatedOn ? (summary.statusUpdatedOn | date:'dd-MMM-yyyy') : '' }}</span>
       </div>
+      </ng-container>
     </div>
     </div>
   </div>
@@ -753,3 +759,141 @@
     ></button>
   </div>
 </div>
+
+<!-- VENDOR DOCUMENTS VIEWER POPUP -->
+<p-dialog
+  [(visible)]="vendorDocsDialogVisible"
+  (onHide)="closeVendorDocumentsDialog()"
+  [modal]="true"
+  [maximizable]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [appendTo]="'body'"
+  [style]="{ width: '82vw', maxWidth: '1120px', height: '82vh' }"
+  [breakpoints]="{ '960px': '95vw', '640px': '98vw' }"
+  [header]="t('label.vendorDocuments', 'Vendor Documents')"
+  styleClass="vendor-docs-viewer-dialog"
+>
+  <div class="vendor-doc-viewer-layout" *ngIf="vendorDocuments.length; else noVendorDocsTpl">
+    <!-- Document List Strip (shown when multiple docs or for quick switching) -->
+    <div *ngIf="vendorDocuments.length > 1" class="vendor-doc-sidebar">
+      <button
+        *ngFor="let doc of vendorDocuments; let idx = index"
+        type="button"
+        class="vendor-doc-list-item"
+        [class.vendor-doc-list-item--active]="activeVendorDoc === doc"
+        (click)="selectVendorDoc(doc)"
+      >
+        <i class="pi vendor-doc-list-item__icon" [ngClass]="getDocBadgeIcon(doc)"></i>
+        <div class="vendor-doc-list-item__meta">
+          <div class="vendor-doc-list-item__title">{{ doc.documentType || t('label.documents', 'Documents') }} #{{ idx + 1 }}</div>
+          <div class="vendor-doc-list-item__sub" *ngIf="doc.documentNumber">{{ doc.documentNumber }}</div>
+          <div class="vendor-doc-list-item__sub" *ngIf="doc.description">{{ doc.description }}</div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Main Document Viewer Pane -->
+    <div class="vendor-doc-main" *ngIf="activeVendorDoc">
+      <div class="vendor-doc-meta-bar">
+        <div *ngIf="activeVendorDoc.documentType" class="vendor-doc-meta-item">
+          <span class="vendor-doc-meta-item__label">{{ t('label.documentType', 'Document Type') }}:</span>
+          <span class="vendor-doc-meta-item__val">{{ activeVendorDoc.documentType }}</span>
+        </div>
+        <div *ngIf="activeVendorDoc.documentNumber" class="vendor-doc-meta-item">
+          <span class="vendor-doc-meta-item__label">{{ t('label.documentNumber', 'Document Number') }}:</span>
+          <span class="vendor-doc-meta-item__val">{{ activeVendorDoc.documentNumber }}</span>
+        </div>
+        <div *ngIf="activeVendorDoc.description" class="vendor-doc-meta-item">
+          <span class="vendor-doc-meta-item__label">{{ t('label.description', 'Description') }}:</span>
+          <span class="vendor-doc-meta-item__val">{{ activeVendorDoc.description }}</span>
+        </div>
+      </div>
+
+      <div class="vendor-doc-preview-box">
+        <ng-container *ngIf="activeVendorDocUrl; else missingSignedUrlTpl">
+          <img
+            *ngIf="activeVendorDocKind === 'image'"
+            [src]="activeVendorDocUrl"
+            [alt]="getVendorDocFileName(activeVendorDoc)"
+            class="vendor-doc-preview-img"
+          />
+
+          <iframe
+            *ngIf="(activeVendorDocKind === 'pdf' || activeVendorDocKind === 'embed') && activeVendorDocSafeUrl"
+            [src]="activeVendorDocSafeUrl"
+            class="vendor-doc-preview-iframe"
+          ></iframe>
+
+          <div *ngIf="activeVendorDocKind === 'other'" class="vendor-doc-other-card">
+            <i class="pi vendor-doc-other-card__icon" [ngClass]="getDocBadgeIcon(activeVendorDoc)"></i>
+            <div class="vendor-doc-other-card__name">{{ getVendorDocFileName(activeVendorDoc) }}</div>
+            <div class="flex flex-wrap justify-center gap-2 mt-3">
+              <button
+                pButton
+                type="button"
+                icon="pi pi-external-link"
+                [label]="t('buttons.openInNewTab', 'Open in New Tab')"
+                class="p-button-outlined p-button-sm"
+                (click)="openVendorDocInNewTab(activeVendorDoc)"
+              ></button>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-download"
+                [label]="t('buttons.download', 'Download')"
+                class="p-button-primary p-button-sm"
+                (click)="downloadVendorDoc(activeVendorDoc)"
+              ></button>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-template #missingSignedUrlTpl>
+          <div class="text-sm text-slate-500 p-6 text-center">
+            {{ t('info.noPreviewAvailable', 'No preview available.') }}
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noVendorDocsTpl>
+    <div class="text-sm text-slate-500 p-6 text-center">
+      {{ t('info.noDocumentsFound', 'No documents found.') }}
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="footer">
+    <div class="flex flex-wrap justify-end items-center gap-2 w-full">
+      <button
+        *ngIf="activeVendorDocUrl"
+        pButton
+        type="button"
+        icon="pi pi-external-link"
+        [label]="t('buttons.openInNewTab', 'Open in New Tab')"
+        class="p-button-outlined p-button-sm"
+        (click)="openVendorDocInNewTab(activeVendorDoc)"
+      ></button>
+      <button
+        *ngIf="activeVendorDocUrl"
+        pButton
+        type="button"
+        icon="pi pi-download"
+        [label]="t('buttons.download', 'Download')"
+        class="p-button-primary p-button-sm"
+        (click)="downloadVendorDoc(activeVendorDoc)"
+      ></button>
+      <button
+        pButton
+        type="button"
+        icon="pi pi-times"
+        [label]="t('buttons.close', 'Close')"
+        class="p-button-outlined p-button-secondary p-button-sm"
+        (click)="closeVendorDocumentsDialog()"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>
