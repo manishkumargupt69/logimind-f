@@ -43,6 +43,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   @Output() onResponse = new EventEmitter<any>();
   @Input() responseTransform?: (res: any) => any[];
   @Input() appendToBody: boolean = true;
+  @Input() hidePanelScrollbar: boolean = false;
   @Input() showClear: boolean = true;
   @Input() object: boolean = false;
   @Input() items?: any[];
@@ -660,7 +661,8 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
 
   onValueWheel(event: WheelEvent, el: HTMLElement): void {
     if (el.scrollWidth > el.clientWidth) {
-      el.scrollLeft += event.deltaY;
+      event.preventDefault();
+      el.scrollLeft += event.deltaY || event.deltaX;
     }
   }
 
