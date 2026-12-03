@@ -21,6 +21,8 @@ import {
   DeductionChargeRow
 } from '../advance-vehicle-hire.service';
 
+type FormSectionKey = 'tripDetails' | 'advanceHireDetails' | 'additionalCharges' | 'payeeDetails';
+
 interface BankAccountOption {
   id: string;
   label: string;
@@ -106,6 +108,13 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   totalAddition = 0;
   totalDeduction = 0;
   netCharges = 0;
+
+  collapsedSections: Record<FormSectionKey, boolean> = {
+    tripDetails: false,
+    advanceHireDetails: false,
+    additionalCharges: false,
+    payeeDetails: false
+  };
 
   private readonly tripInclude = {
     vendor: {
@@ -755,12 +764,27 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
    * Save Advance (isSaveAndPay = false) OR Save & Pay (isSaveAndPay = true)
    * Prompt: "for save and save and pay use api for now dummy same api but in payload key based differenciate now"
    */
+  toggleSection(section: FormSectionKey): void {
+    this.collapsedSections[section] = !this.collapsedSections[section];
+    this.cdr.markForCheck();
+  }
+
+  isSectionCollapsed(section: FormSectionKey): boolean {
+    return this.collapsedSections[section];
+  }
+
   onSubmit(isSaveAndPay: boolean = false): void {
     this.formSubmitted = true;
     const formRaw = this.form.getRawValue();
 
     if (this.form.invalid || !formRaw.tripId) {
       this.form.markAllAsTouched();
+      if (!formRaw.tripId) {
+        this.collapsedSections.tripDetails = false;
+      }
+      if (this.form.get('voucherDate')?.invalid || this.form.invalid) {
+        this.collapsedSections.advanceHireDetails = false;
+      }
       this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields.'));
       this.cdr.markForCheck();
       return;
