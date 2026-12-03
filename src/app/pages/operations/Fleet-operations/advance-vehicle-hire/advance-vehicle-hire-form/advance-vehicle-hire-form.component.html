@@ -47,17 +47,17 @@
       <ng-container *ngIf="tripSummary as summary">
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.tripDate', 'Trip Date') }}</span>
-        <span class="trip-summary-item__value">{{ summary.tripDate ? (summary.tripDate | date:'dd-MMM-yyyy') : '' }}</span>
+        <span class="trip-summary-item__value">{{ summary.tripDate ? (summary.tripDate | date:'dd-MMM-yyyy') : '-' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.vendorCodeName', 'Vendor Code / Name') }}</span>
-        <span class="trip-summary-item__value">{{ summary.vendorCodeName }}</span>
+        <span class="trip-summary-item__value">{{ summary.vendorCodeName || '-' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.panNumber', 'PAN#') }}</span>
-        <span class="trip-summary-item__value uppercase">{{ summary.panNo }}</span>
+        <span class="trip-summary-item__value uppercase">{{ summary.panNo || '-' }}</span>
       </div>
 
       <div class="trip-summary-item" *ngIf="vendorDocuments.length > 0">
@@ -79,107 +79,107 @@
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.branch', 'Branch') }}</span>
-        <span class="trip-summary-item__value">{{ summary.branch }}</span>
+        <span class="trip-summary-item__value">{{ summary.branch || '-' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.vehicleHash', 'Vehicle#') }}</span>
-        <span class="trip-summary-item__value uppercase">{{ summary.vehicleNo }}</span>
+        <span class="trip-summary-item__value uppercase">{{ summary.vehicleNo || '-' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.customer', 'Customer') }}</span>
-        <span class="trip-summary-item__value">{{ summary.customer }}</span>
+        <span class="trip-summary-item__value">{{ summary.customer || '-' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.route', 'Route') }}</span>
-        <span class="trip-summary-item__value">{{ summary.route }}</span>
+        <span class="trip-summary-item__value">{{ summary.route || '-' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.routeKms', 'Route KMs') }}</span>
-        <span class="trip-summary-item__value">{{ summary.routeKm }}</span>
+        <span class="trip-summary-item__value">{{ summary.routeKm != null && summary.routeKm !== '' ? summary.routeKm : '-' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.lorryHireAcNo', 'Lorry Hire A/c#') }}</span>
-        <span class="trip-summary-item__value">{{ summary.lorryHireAcNo }}</span>
+        <span class="trip-summary-item__value">{{ summary.lorryHireAcNo || '-' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.freightDealAmount', 'Freight / Deal Amount') }}</span>
-        <span class="trip-summary-item__value">{{ summary.freightDealAmount != null ? (summary.freightDealAmount | number:'1.2-2') : '' }}</span>
+        <span class="trip-summary-item__value">{{ (summary.freightDealAmount ?? 0) | number:'1.2-2' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.commissionAmount', 'Commission Amount') }}</span>
-        <span class="trip-summary-item__value">{{ summary.commissionAmount != null ? (summary.commissionAmount | number:'1.2-2') : '' }}</span>
+        <span class="trip-summary-item__value">{{ (summary.commissionAmount ?? 0) | number:'1.2-2' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.tdsAmount', 'TDS Amount') }}</span>
-        <span class="trip-summary-item__value">{{ summary.tdsAmount != null ? (summary.tdsAmount | number:'1.2-2') : '' }}</span>
+        <span class="trip-summary-item__value">{{ (summary.tdsAmount ?? 0) | number:'1.2-2' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.ath', 'ATH') }}</span>
-        <span class="trip-summary-item__value">{{ summary.ath != null ? (summary.ath | number:'1.2-2') : '' }}</span>
+        <span class="trip-summary-item__value">{{ (summary.ath ?? 0) | number:'1.2-2' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.bth', 'BTH') }}</span>
-        <span class="trip-summary-item__value">{{ summary.bth != null ? (summary.bth | number:'1.2-2') : '' }}</span>
+        <span class="trip-summary-item__value">{{ (summary.bth ?? 0) | number:'1.2-2' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.additionalCharges', 'Additional Charges') }}</span>
-        <span class="trip-summary-item__value">{{ summary.additionalCharges != null ? (summary.additionalCharges | number:'1.2-2') : '' }}</span>
+        <span class="trip-summary-item__value">{{ (summary.additionalCharges ?? 0) | number:'1.2-2' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.deductions', 'Deductions') }}</span>
-        <span class="trip-summary-item__value">{{ summary.deductions != null ? (summary.deductions | number:'1.2-2') : '' }}</span>
+        <span class="trip-summary-item__value">{{ (summary.deductions ?? 0) | number:'1.2-2' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.payableAmount', 'Payable Amount') }}</span>
-        <span class="trip-summary-item__value">{{ summary.payableAmount != null ? (summary.payableAmount | number:'1.2-2') : '' }}</span>
+        <span class="trip-summary-item__value">{{ (summary.payableAmount ?? 0) | number:'1.2-2' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.amountPaid', 'Amount Paid') }}</span>
-        <span class="trip-summary-item__value">{{ summary.amountPaid != null ? (summary.amountPaid | number:'1.2-2') : '' }}</span>
+        <span class="trip-summary-item__value">{{ (summary.amountPaid ?? 0) | number:'1.2-2' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.amountToBePaid', 'Amount To Be Paid') }}</span>
-        <span class="trip-summary-item__value">{{ summary.amountToBePaid != null ? (summary.amountToBePaid | number:'1.2-2') : '' }}</span>
+        <span class="trip-summary-item__value">{{ (summary.amountToBePaid ?? 0) | number:'1.2-2' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.hireSlipNo', 'Hire Slip#') }}</span>
-        <span class="trip-summary-item__value">{{ summary.hireSlipNo }}</span>
+        <span class="trip-summary-item__value">{{ summary.hireSlipNo || '-' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.dealDate', 'Deal Date') }}</span>
-        <span class="trip-summary-item__value">{{ summary.dealDate ? (summary.dealDate | date:'dd-MMM-yyyy') : '' }}</span>
+        <span class="trip-summary-item__value">{{ summary.dealDate ? (summary.dealDate | date:'dd-MMM-yyyy') : '-' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.dealStatus', 'Deal Status') }}</span>
-        <span class="trip-summary-item__value">{{ summary.dealStatus }}</span>
+        <span class="trip-summary-item__value">{{ summary.dealStatus || '-' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.statusUpdatedBy', 'Status Updated By') }}</span>
-        <span class="trip-summary-item__value">{{ summary.statusUpdatedBy }}</span>
+        <span class="trip-summary-item__value">{{ summary.statusUpdatedBy || '-' }}</span>
       </div>
 
       <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.statusUpdatedOn', 'Status Updated On') }}</span>
-        <span class="trip-summary-item__value">{{ summary.statusUpdatedOn ? (summary.statusUpdatedOn | date:'dd-MMM-yyyy') : '' }}</span>
+        <span class="trip-summary-item__value">{{ summary.statusUpdatedOn ? (summary.statusUpdatedOn | date:'dd-MMM-yyyy') : '-' }}</span>
       </div>
       </ng-container>
     </div>
