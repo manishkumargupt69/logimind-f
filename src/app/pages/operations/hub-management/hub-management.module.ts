@@ -24,7 +24,9 @@ const routes: Routes = [
   { path: 'bay-transfer/bay-transfer-form', data: { breadcrumb: 'Bay Transfer Form' }, loadComponent: () => import('./baytransfer/bay-transfer-form.component').then((m) => m.BayTransferFormComponent) },
   { path: 'collection-summary', loadComponent: () => import('./collection-summary/collection-summary.component').then((m) => m.CollectionSummaryComponent) },
   { path: 'failed-delivery', loadComponent: () => import('./failed-delivery/failed-delivery.component').then((m) => m.FailedDeliveryComponent) },
-  { path: 'consolidation', loadComponent: () => import('./consolidation/consolidation.component').then((m) => m.ConsolidationComponent) }
+  { path: 'consolidation', loadComponent: () => import('./consolidation/consolidation.component').then((m) => m.ConsolidationComponent) },
+  { path: 'short', data: { breadcrumb: 'Short' }, loadComponent: () => import('./short/short.component').then((m) => m.ShortComponent) },
+  { path: 'excess', data: { breadcrumb: 'Excess' }, loadComponent: () => import('./excess/excess.component').then((m) => m.ExcessComponent) }
 ];
 
 @NgModule({
