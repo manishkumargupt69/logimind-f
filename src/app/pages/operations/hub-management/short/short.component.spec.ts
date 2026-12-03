@@ -13,9 +13,9 @@ describe('ShortComponent', () => {
 
   beforeEach(async () => {
     hubServiceSpy = jasmine.createSpyObj<HubManagementService>('HubManagementService', [
-      'searchHubCnInvTransactions'
+      'searchHubCnInv'
     ]);
-    hubServiceSpy.searchHubCnInvTransactions.and.returnValue(
+    hubServiceSpy.searchHubCnInv.and.returnValue(
       of({
         data: {
           data: [{ id: '1' }],
@@ -44,33 +44,29 @@ describe('ShortComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create and load shortage transactions with required filter and include', () => {
+  it('should create and load hub CN inventory records with shortage/excess filter and include', () => {
     expect(component).toBeTruthy();
-    expect(hubServiceSpy.searchHubCnInvTransactions).toHaveBeenCalledWith({
+    expect(component.tableKey).toBe('HUB-INVENTORY');
+    expect(hubServiceSpy.searchHubCnInv).toHaveBeenCalledWith({
       page: 1,
-      limit: 50,
-      sortBy: 'eventDate',
-      sortOrder: 'desc',
-      include: {
-        hubCNInvDetail: {
-          select: {
-            bayNumber: {
-              select: {
-                type: {
-                  select: {
-                    codeValue: true
-                  }
-                }
-              }
-            }
+      limit: 25,
+      filters: {
+        transactions: {
+          some: {
+            activityType: { in: ['shortage', 'excess'] }
           }
         }
       },
-      filters: {
-        hubCNInvDetail: {
-          bayNumber: {
-            type: {
-              codeValue: 'Shortage'
+      include: {
+        transactions: {
+          where: {
+            activityType: { in: ['shortage', 'excess'] }
+          },
+          include: {
+            bayNumber: {
+              include: {
+                type: true
+              }
             }
           }
         }
@@ -80,8 +76,8 @@ describe('ShortComponent', () => {
     expect(component.totalItems()).toBe(1);
   });
 
-  it('should preserve fixed shortage filter when table payload changes', () => {
-    hubServiceSpy.searchHubCnInvTransactions.calls.reset();
+  it('should preserve fixed shortage/excess filter and include when table payload changes', () => {
+    hubServiceSpy.searchHubCnInv.calls.reset();
 
     component.onTablePayload({
       page: 2,
@@ -92,33 +88,28 @@ describe('ShortComponent', () => {
       }
     });
 
-    expect(hubServiceSpy.searchHubCnInvTransactions).toHaveBeenCalledWith({
+    expect(hubServiceSpy.searchHubCnInv).toHaveBeenCalledWith({
       page: 2,
       limit: 25,
-      sortBy: 'eventDate',
-      sortOrder: 'desc',
       search: { name: 'CN123' },
-      include: {
-        hubCNInvDetail: {
-          select: {
-            bayNumber: {
-              select: {
-                type: {
-                  select: {
-                    codeValue: true
-                  }
-                }
-              }
-            }
+      filters: {
+        status: 'OPEN',
+        transactions: {
+          some: {
+            activityType: { in: ['shortage', 'excess'] }
           }
         }
       },
-      filters: {
-        status: 'OPEN',
-        hubCNInvDetail: {
-          bayNumber: {
-            type: {
-              codeValue: 'Shortage'
+      include: {
+        transactions: {
+          where: {
+            activityType: { in: ['shortage', 'excess'] }
+          },
+          include: {
+            bayNumber: {
+              include: {
+                type: true
+              }
             }
           }
         }

@@ -56,6 +56,65 @@ export interface HubCnInvTransactionSearchResponse<T = Record<string, unknown>> 
   };
 }
 
+export interface HubCnInvSearchPayload {
+  page: number;
+  limit: number;
+  sortBy?: string;
+  sortOrder?: string;
+  search?: string | Record<string, unknown>;
+  include?: Record<string, unknown>;
+  filters?: Record<string, unknown>;
+}
+
+export const SHORT_HUB_CN_INV_ACTIVITY_TYPES = ['shortage'] as const;
+
+export const SHORT_HUB_CN_INV_INCLUDE = {
+  transactions: {
+    where: {
+      activityType: { in: [...SHORT_HUB_CN_INV_ACTIVITY_TYPES] }
+    },
+    include: {
+      bayNumber: {
+        include: {
+          type: true
+        }
+      }
+    }
+  }
+};
+
+/**
+ * Builds a search payload for hub CN inventory records with shortage/excess transactions.
+ */
+export function buildShortHubCnInvPayload(
+  payload: Partial<HubCnInvSearchPayload> = {}
+): HubCnInvSearchPayload {
+  const incomingFilters = payload.filters || {};
+  return {
+    page: payload.page || 1,
+    limit: payload.limit || 25,
+    ...(payload.sortBy ? { sortBy: payload.sortBy } : {}),
+    ...(payload.sortOrder ? { sortOrder: payload.sortOrder } : {}),
+    filters: {
+      ...incomingFilters,
+      transactions: {
+        some: {
+          activityType: { in: [...SHORT_HUB_CN_INV_ACTIVITY_TYPES] }
+        }
+      }
+    },
+    include: SHORT_HUB_CN_INV_INCLUDE,
+    ...(payload.search
+      ? {
+        search:
+          typeof payload.search === 'object'
+            ? payload.search
+            : { name: payload.search }
+      }
+      : {})
+  };
+}
+
 export const HUB_BAY_TYPE_INCLUDE: HubCnInvTransactionInclude = {
   hubCNInvDetail: {
     select: {
@@ -105,11 +164,11 @@ export function buildBayTransferTypeTransactionPayload(
     },
     ...(payload.search
       ? {
-          search:
-            typeof payload.search === 'object'
-              ? payload.search
-              : { name: payload.search }
-        }
+        search:
+          typeof payload.search === 'object'
+            ? payload.search
+            : { name: payload.search }
+      }
       : {})
   };
 }
@@ -176,6 +235,18 @@ export class HubManagementService {
   ): Observable<HubCnInvTransactionSearchResponse> {
     return this.apiClient.post<HubCnInvTransactionSearchResponse>(
       BAY_TO_BAY_TRANSFER.GET_ALL,
+      payload
+    );
+  }
+
+  /**
+   * Searches hub consignment inventory records via the shared HubCNInv search endpoint.
+   */
+  searchHubCnInv(
+    payload: HubCnInvSearchPayload
+  ): Observable<HubCnInvTransactionSearchResponse> {
+    return this.apiClient.post<HubCnInvTransactionSearchResponse>(
+      HUB_INVENTORY_ENDPOINTS.GET_ALL,
       payload
     );
   }
