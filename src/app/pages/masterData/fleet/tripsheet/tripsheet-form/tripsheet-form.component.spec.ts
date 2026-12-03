@@ -90,7 +90,14 @@ describe('TripsheetFormComponent', () => {
             branch: { id: 'loc-1', nameCode: 'Mumbai - BOM' },
             fromDate: '2026-01-10T00:00:00.000Z',
             toDate: null,
-            helpers: [{ driverId: 'drv-h1', driverName: 'Helper One - H01' }]
+            helpers: [
+              {
+                id: 'row-1',
+                tripSheetId: 'ts-1',
+                driverId: 'drv-h1',
+                driverName: 'Helper One - H01'
+              }
+            ]
           }
         }
       })
@@ -100,6 +107,12 @@ describe('TripsheetFormComponent', () => {
     const editComponent = editFixture.componentInstance;
     editFixture.detectChanges();
 
+    expect(tripsheetServiceSpy.detailTripsheet).toHaveBeenCalledWith(
+      'ts-1',
+      jasmine.objectContaining({
+        include: jasmine.objectContaining({ helpers: true })
+      })
+    );
     expect(editComponent.editForm.get('helpers')?.value).toEqual(['drv-h1']);
     expect(editComponent.helpersSelectedOptionsData).toEqual([
       { id: 'drv-h1', nameCode: 'Helper One - H01', name: 'Helper One - H01' }

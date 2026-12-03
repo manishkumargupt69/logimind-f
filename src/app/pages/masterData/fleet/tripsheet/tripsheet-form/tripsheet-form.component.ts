@@ -108,6 +108,7 @@ export class TripsheetFormComponent implements OnInit, OnDestroy {
       // If editing, fetch detail and patch form
       this.tripsheetService.detailTripsheet(state.row.id, {
         include: {
+          helpers: true,
           vehicle: { select: { id: true, vehicleNumber: true } },
           driver: { select: { id: true, nameCode: true } },
           status: { select: { id: true, codeValue: true } },
