@@ -63,6 +63,7 @@
           <tr>
             <th class="px-1 py-1 whitespace-nowrap text-center border seq-col">Sl.</th>
             <th class="px-1 py-1 whitespace-nowrap text-center border sequence-col">Sequence</th>
+            <th class="px-1 py-1 whitespace-nowrap text-center border">{{ t('label.cnNumber', 'CN Number') }}</th>
             <th class="px-1 py-1 whitespace-nowrap text-center border">Service</th>
             <th class="px-1 py-1 whitespace-nowrap text-center border">SubService</th>
             <th class="px-1 py-1 whitespace-nowrap text-center border">Job</th>
@@ -99,6 +100,7 @@
             >
               <td class="px-3 py-2 text-center border font-semibold seq-col">{{ i + 1 }}</td>
               <td class="px-3 py-2 text-center border sequence-col">{{ row.sequence }}</td>
+              <td class="px-3 py-2 border text-left whitespace-nowrap">{{ getCnNumber(row) }}</td>
               <td class="px-3 py-2 border text-left">{{ row.serviceName }}</td>
               <td class="px-3 py-2 border text-left">{{ row.subServiceName }}</td>
               <td class="px-3 py-2 border text-left">{{ row.jobName }}</td>
@@ -154,7 +156,7 @@
 
             <!-- TASK ROW -->
             <tr class="tasks-row bg-gray-50" *ngIf="expandedTask === i">
-              <td [attr.colspan]="(!isReadOnly || hasAnyRowTasks) ? 16 : 15" class="p-3 border">
+              <td [attr.colspan]="(!isReadOnly || hasAnyRowTasks) ? 17 : 16" class="p-3 border">
                 <table class="inner-tasks w-full border border-gray-200 rounded-lg table-fixed">
                   <thead class="bg-indigo-600 text-white">
                     <tr>

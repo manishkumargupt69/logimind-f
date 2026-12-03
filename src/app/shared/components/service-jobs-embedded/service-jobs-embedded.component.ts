@@ -106,6 +106,10 @@ readonly t = this.translationService.translate.bind(this.translationService);
     return id ? String(id).trim() : null;
   }
 
+  getCnNumber(row: any): string {
+    return row?.cnNumber || row?.gc?.gcNumber || row?.gc?.cnNumber || row?.gcNumber || '-';
+  }
+
   canShuffleBetween(rowA: any, rowB: any): boolean {
     if (!rowA || !rowB) return false;
     if (!this.canShuffleJob(rowA) || !this.canShuffleJob(rowB)) return false;
