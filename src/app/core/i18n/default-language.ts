@@ -1589,7 +1589,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterBeneficiaryName": "Enter Beneficiary Name",
         "enterBankName": "Enter Bank Name",
         "selectBankAccount": "Select Bank Account",
-        "selectTrip": "Select Trip"
+        "selectTrip": "Select Trip",
+        "selectTdsPercentage": "Select TDS Percentage"
     },
     "label": {
         "advanceVehicleHire": "Advance Vehicle Hire",
@@ -2627,6 +2628,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "aadharPanLinked": "Aadhar-PAN Linked",
         "vendorRating": "Vendor Rating",
         "tdsApplicable": "TDS Applicable",
+        "tdsPercentage": "TDS Percentage",
         "bankDetails": "Bank Details",
         "bankName": "Bank Name",
         "ifscCode": "IFSC Code",
@@ -4581,6 +4583,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "deleteFailed": "Failed to delete work item.",
         "updateFailed": "Failed to update work item.",
         "saveFailed": "Failed to add work item.",
+        "loadTripDetailsFailed": "Failed to load trip details.",
         "failedToCancelJobSheet": "Failed to cancel Job Sheet.",
         "consumedQtyExceedsIssued": "Consumed quantity cannot be greater than issued quantity.",
         "consumedQtyExceedsDifference": "Consumed quantity cannot be greater than the difference (Issued Qty - Already Consumed Qty).",

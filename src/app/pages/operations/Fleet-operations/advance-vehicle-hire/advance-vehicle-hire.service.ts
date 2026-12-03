@@ -102,6 +102,13 @@ export class AdvanceVehicleHireService {
   }
 
   /**
+   * Fetch full Trip details by Trip ID (with ID in URL path)
+   */
+  getTripDetail(tripId: string, payload: any = {}): Observable<any> {
+    return this.apiClient.post(`${TRIP_ENDPOINTS.GET_DETAIL}/${tripId}`, payload);
+  }
+
+  /**
    * Details by ID
    */
   getAdvanceVehicleHireById(id: string): Observable<any> {

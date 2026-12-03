@@ -94,6 +94,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   readonly t = this.translationService.translate.bind(this.translationService);
 
   private destroy$ = new Subject<void>();
+  private tripDetailCancel$ = new Subject<void>();
 
   form!: FormGroup;
   isEditMode = false;
@@ -137,6 +138,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
         nameCode: true,
         panNo: true,
         documents: true,
+        tdsPercentage: true,
         bankDetails: {
           include: {
             bankName: { select: { codeValue: true } }
@@ -175,7 +177,10 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       isCancelled: { equals: false },
       vehicleNumber: { not: null }
     },
-    include: this.tripInclude
+    select: {
+      id: true,
+      tripNumber: true
+    }
   };
 
   readonly additionItemPayload = {
@@ -350,6 +355,8 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.tripDetailCancel$.next();
+    this.tripDetailCancel$.complete();
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -365,7 +372,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       remarks: [''],
 
       totalAdvance: [null, [Validators.min(0)]],
-      tdsPercent: [null, [Validators.min(0), Validators.max(100)]],
+      tdsPercent: [{ value: null, disabled: true }, [Validators.min(0), Validators.max(100)]],
       totalTdsAmount: [{ value: null, disabled: true }],
       advanceTdsAmount: [null, [Validators.min(0)]],
       balanceTdsAmount: [{ value: null, disabled: true }],
@@ -478,7 +485,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
 
     const rowVendor = (data as any).vendor;
     if (rowVendor?.bankDetails?.length) {
-      this.applyVendorDetails(rowVendor, data.bankAccountId || null);
+      this.applyVendorDetails(rowVendor, data.bankAccountId || null, false);
     } else if (data.bankAccountNo || data.bankAccountId) {
       const bankOptId = data.bankAccountId || data.bankAccountNo || '';
       const label = data.bankName
@@ -510,6 +517,9 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
         vehicleNumber: data.vehicleNo,
         vendor: rowVendor
       };
+      if (data.tripId) {
+        this.fetchAndApplyTripDetail(data.tripId, false);
+      }
     }
 
     // Populate Separate Addition & Deduction Charges
@@ -642,6 +652,12 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
+  onAdvanceFieldInput(field: 'totalAdvance' | 'advanceTdsAmount', value: any): void {
+    const num = value !== null && value !== undefined && value !== '' ? Number(value) : null;
+    this.form.get(field)?.setValue(num, { emitEvent: false });
+    this.onAdvanceCalcChange();
+  }
+
   onAdvanceCalcChange(): void {
     const formVal = this.form.getRawValue();
     const totalAdv = Number(formVal.totalAdvance) || 0;
@@ -699,7 +715,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     }, { emitEvent: false });
   }
 
-  private applyVendorDetails(vendor: any, preferredBankId?: string | null): void {
+  private applyVendorDetails(vendor: any, preferredBankId?: string | null, overrideTds: boolean = true): void {
     if (!vendor) {
       this.bankAccountOptions = [];
       this.form.patchValue({
@@ -708,8 +724,10 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
         bankAccountId: null,
         bankAccountNo: '',
         bankName: '',
-        ifscCode: ''
+        ifscCode: '',
+        ...(overrideTds ? { tdsPercent: null } : {})
       }, { emitEvent: false });
+      this.onAdvanceCalcChange();
       return;
     }
 
@@ -718,6 +736,9 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       (preferredBankId ? this.bankAccountOptions.find(opt => opt.id === preferredBankId) : null) ||
       this.bankAccountOptions[0] ||
       null;
+    const vendorTdsPct = vendor?.tdsPercentage != null && vendor?.tdsPercentage !== ''
+      ? Number(vendor.tdsPercentage)
+      : null;
 
     this.form.patchValue({
       panCardForPayee: vendor.panNo || vendor.panCardNo || '',
@@ -725,8 +746,10 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       bankAccountId: selectedBank?.id || null,
       bankAccountNo: selectedBank?.accountNumber || vendor.accountNumber || '',
       bankName: selectedBank?.bankName || (typeof vendor.bankName === 'string' ? vendor.bankName : '') || '',
-      ifscCode: selectedBank?.ifscCode || vendor.ifscCode || ''
+      ifscCode: selectedBank?.ifscCode || vendor.ifscCode || '',
+      ...(overrideTds || vendorTdsPct !== null ? { tdsPercent: vendorTdsPct } : {})
     }, { emitEvent: false });
+    this.onAdvanceCalcChange();
   }
 
   onBankAccountSelect(bankId: string | null): void {
@@ -738,40 +761,85 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   }
 
   onTripSelect(trip: any): void {
+    this.tripDetailCancel$.next();
     this.selectedTripOption = trip || null;
-    if (trip) {
-      const tripDateVal =
-        trip.tripDate ||
-        trip.startDate ||
-        trip.tripPlanStartDate ||
-        trip.tripSheet?.fromDate ||
-        trip.createdAt;
-      const vehicleNoVal =
-        trip.vehicleNumber ||
-        trip.vehicle?.vehicleNumber ||
-        trip.tripSheet?.vehicle?.vehicleNumber ||
-        '';
-      this.form.patchValue({
-        tripDate: tripDateVal ? new Date(tripDateVal) : null,
-        vehicleNo: vehicleNoVal
-      });
 
-      if (trip.vendor?.id) {
-        const mappedVendor = {
-          ...trip.vendor,
-          nameCode: trip.vendor.nameCode || trip.vendor.name || trip.vendor.code || trip.vendor.id
-        };
-        this.selectedPaymentToVendorOption = mappedVendor;
-        this.form.patchValue({ paymentToId: mappedVendor.id }, { emitEvent: false });
-        this.applyVendorDetails(mappedVendor);
-      } else {
-        this.selectedPaymentToVendorOption = null;
-        this.form.patchValue({ paymentToId: null }, { emitEvent: false });
-        this.applyVendorDetails(null);
-      }
-    } else {
+    if (!trip?.id) {
       this.selectedPaymentToVendorOption = null;
       this.form.patchValue({ tripDate: null, vehicleNo: '', paymentToId: null }, { emitEvent: false });
+      this.applyVendorDetails(null);
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.fetchAndApplyTripDetail(trip.id, true, trip);
+  }
+
+  private fetchAndApplyTripDetail(tripId: string, updateFormFields: boolean = true, fallbackTrip?: any): void {
+    this.tripDetailCancel$.next();
+    const detailPayload = {
+      filters: { id: tripId },
+      include: this.tripInclude
+    };
+
+    this.service.getTripDetail(tripId, detailPayload)
+      .pipe(
+        takeUntil(this.tripDetailCancel$),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: (res: any) => {
+          const tripDetail = res?.data?.data || res?.data || fallbackTrip || null;
+          if (!tripDetail) {
+            this.cdr.markForCheck();
+            return;
+          }
+          this.applyTripDetailData(tripDetail, updateFormFields);
+        },
+        error: () => {
+          if (updateFormFields && fallbackTrip) {
+            this.applyTripDetailData(fallbackTrip, true);
+          }
+          this.utilityService.showError(this.t('errorMessages.loadTripDetailsFailed', 'Failed to load trip details.'));
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  private applyTripDetailData(trip: any, updateFormFields: boolean = true): void {
+    this.selectedTripOption = trip || null;
+    if (!updateFormFields || !trip) {
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const tripDateVal =
+      trip.tripDate ||
+      trip.startDate ||
+      trip.tripPlanStartDate ||
+      trip.tripSheet?.fromDate ||
+      trip.createdAt;
+    const vehicleNoVal =
+      trip.vehicleNumber ||
+      trip.vehicle?.vehicleNumber ||
+      trip.tripSheet?.vehicle?.vehicleNumber ||
+      '';
+    this.form.patchValue({
+      tripDate: tripDateVal ? new Date(tripDateVal) : null,
+      vehicleNo: vehicleNoVal
+    });
+
+    if (trip.vendor?.id) {
+      const mappedVendor = {
+        ...trip.vendor,
+        nameCode: trip.vendor.nameCode || trip.vendor.name || trip.vendor.code || trip.vendor.id
+      };
+      this.selectedPaymentToVendorOption = mappedVendor;
+      this.form.patchValue({ paymentToId: mappedVendor.id }, { emitEvent: false });
+      this.applyVendorDetails(mappedVendor);
+    } else {
+      this.selectedPaymentToVendorOption = null;
+      this.form.patchValue({ paymentToId: null }, { emitEvent: false });
       this.applyVendorDetails(null);
     }
     this.cdr.markForCheck();
