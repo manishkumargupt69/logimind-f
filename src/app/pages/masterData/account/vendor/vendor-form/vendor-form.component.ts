@@ -170,6 +170,7 @@ export class VendorFormComponent implements OnInit, OnDestroy, OnChanges {
   selectedCityData: any = null;
   selectedPostalCodeData: any = null;
   selectedVendorRatingData: any = null;
+  selectedTdsPercentageData: any = null;
 
   // Sub-form selected options
   selectedBankOptionData: any = null;
@@ -200,6 +201,12 @@ export class VendorFormComponent implements OnInit, OnDestroy, OnChanges {
 
   readonly vendorRatingPayload = {
     filters: { codeType: 'VendorRating' },
+    sortBy: 'codeValue',
+    sortOrder: 'asc'
+  };
+
+  readonly tdsPercentagePayload = {
+    filters: { codeType: 'TdsPercentage' },
     sortBy: 'codeValue',
     sortOrder: 'asc'
   };
@@ -382,7 +389,8 @@ export class VendorFormComponent implements OnInit, OnDestroy, OnChanges {
       tanNo: ['', [Validators.required, Validators.pattern('^[A-Z]{4}[0-9]{5}[A-Z]{1}$')]],
       aadharPanLinked: [false],
       vendorRatingId: [null],
-      tdsApplicable: [false]
+      tdsApplicable: [false],
+      tdsPercentage: [null]
     });
   }
 
@@ -512,6 +520,17 @@ export class VendorFormComponent implements OnInit, OnDestroy, OnChanges {
         }
         this.cdr.markForCheck();
       });
+
+    // 6. TDS Applicable toggle clears hidden TDS Percentage when not applicable (false)
+    this.form.get('tdsApplicable')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((tdsApplicable) => {
+        if (!this.isHydrating && !tdsApplicable) {
+          this.form.get('tdsPercentage')?.setValue(null);
+          this.selectedTdsPercentageData = null;
+        }
+        this.cdr.markForCheck();
+      });
   }
 
   private loadVendorDetail(id: string): void {
@@ -617,6 +636,13 @@ export class VendorFormComponent implements OnInit, OnDestroy, OnChanges {
       ? { id: data.vendorRatingId, codeValue: data.vendorRating.codeValue }
       : (data.vendorRatingId ? { id: data.vendorRatingId, codeValue: data.vendorRatingValue } : null);
 
+    const tdsPercentageValue = typeof data.tdsPercentage === 'object' && data.tdsPercentage !== null
+      ? (data.tdsPercentage.codeValue ?? null)
+      : (data.tdsPercentage ?? null);
+    this.selectedTdsPercentageData = data.tdsApplicable && tdsPercentageValue !== null && String(tdsPercentageValue).trim() !== ''
+      ? { codeValue: String(tdsPercentageValue) }
+      : null;
+
     // Update cascading payloads
     if (data.countryId) {
       this.statePayload = {
@@ -673,7 +699,8 @@ export class VendorFormComponent implements OnInit, OnDestroy, OnChanges {
       tanNo: data.tanNo || '',
       aadharPanLinked: !!data.aadharPanLinked,
       vendorRatingId: data.vendorRatingId || null,
-      tdsApplicable: !!data.tdsApplicable
+      tdsApplicable: !!data.tdsApplicable,
+      tdsPercentage: data.tdsApplicable ? tdsPercentageValue : null
     });
 
     // Populate bank details list
@@ -1201,6 +1228,9 @@ export class VendorFormComponent implements OnInit, OnDestroy, OnChanges {
       aadharPanLinked: !!formVal.aadharPanLinked,
       vendorRatingId: formVal.vendorRatingId || null,
       tdsApplicable: !!formVal.tdsApplicable,
+      tdsPercentage: formVal.tdsApplicable && formVal.tdsPercentage !== null && formVal.tdsPercentage !== undefined && String(formVal.tdsPercentage).trim() !== ''
+        ? formVal.tdsPercentage
+        : null,
       vendorTypes: Array.isArray(formVal.vendorTypes)
         ? formVal.vendorTypes.map((v: any) => (typeof v === 'object' ? v.id || v.typeId : v)).filter(Boolean)
         : [],
@@ -1287,7 +1317,7 @@ export class VendorFormComponent implements OnInit, OnDestroy, OnChanges {
             : this.t('info.vendorAdded', 'Vendor added successfully'));
           this.utilityService.showSuccess(msg);
           if (saveAndStay) {
-            this.form.reset({ autoCodeGenerated: true });
+            this.form.reset({ autoCodeGenerated: true, tdsApplicable: false });
             this.bankDetailsList = [];
             this.vendorBranchesList = [];
             this.selectedVendorTypesData = [];
@@ -1302,6 +1332,7 @@ export class VendorFormComponent implements OnInit, OnDestroy, OnChanges {
             this.uploadedFiles = [];
             this.displayDocumentArray = [];
             this.selectedVendorRatingData = null;
+            this.selectedTdsPercentageData = null;
             this.cdr.markForCheck();
           } else if (this.isModal) {
             this.saved.emit();
@@ -1334,7 +1365,7 @@ export class VendorFormComponent implements OnInit, OnDestroy, OnChanges {
       this.cancelBranchForm();
       this.patchDetailData(this.navigationInfo.initialValue);
     } else {
-      this.form.reset({ autoCodeGenerated: true });
+      this.form.reset({ autoCodeGenerated: true, tdsApplicable: false });
       this.bankDetailsList = [];
       this.vendorBranchesList = [];
       this.uploadedFiles = [];
@@ -1349,6 +1380,7 @@ export class VendorFormComponent implements OnInit, OnDestroy, OnChanges {
       this.selectedCityData = null;
       this.selectedPostalCodeData = null;
       this.selectedVendorRatingData = null;
+      this.selectedTdsPercentageData = null;
       this.cancelBankForm();
       this.cancelBranchForm();
       this.bankDetailsError = false;

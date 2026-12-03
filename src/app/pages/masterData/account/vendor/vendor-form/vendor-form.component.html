@@ -373,6 +373,18 @@
             </span>
           </div>
         </div>
+
+        <!-- TDS Percentage -->
+        <div class="form-field" *ngIf="form.get('tdsApplicable')?.value">
+          <label class="form-label">
+            {{ t('label.tdsPercentage', 'TDS Percentage') }}
+          </label>
+          <app-lazy-dropdown formControlName="tdsPercentage" [endpoint]="quickCodeEndpoint"
+            [payload]="tdsPercentagePayload" optionLabel="codeValue" optionValue="codeValue" labelField="codeValue"
+            [placeholder]="t('placeholder.selectTdsPercentage', 'Select TDS Percentage')"
+            [selectedOptionData]="selectedTdsPercentageData" [disabled]="isViewMode">
+          </app-lazy-dropdown>
+        </div>
       </div>
     </div>
 

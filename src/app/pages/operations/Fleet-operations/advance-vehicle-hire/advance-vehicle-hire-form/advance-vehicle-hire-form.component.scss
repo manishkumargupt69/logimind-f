@@ -5,6 +5,189 @@
 
 .advance-vehicle-hire-form {
   width: 100%;
+
+  .charges-view-toggle-btn {
+    height: 28px;
+    padding: 0.25rem 0.6rem;
+    font-size: 12px;
+  }
+
+  .vendor-doc-trigger-btn.p-button {
+    height: 24px !important;
+    min-height: 24px !important;
+    width: fit-content !important;
+    padding: 0 0.55rem !important;
+    font-size: 11.5px !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+  }
+
+  .trip-summary-grid .trip-summary-dropdown {
+    .lazy-dropdown-container,
+    .lazy-dropdown-trigger {
+      height: 28px !important;
+      min-height: 28px !important;
+      font-size: 12px !important;
+    }
+  }
+}
+
+.vendor-doc-viewer-layout {
+  display: flex;
+  gap: 1rem;
+  height: 100%;
+  min-height: 440px;
+}
+
+.vendor-doc-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+  border-right: 1px solid #e5e7eb;
+  padding-right: 0.75rem;
+}
+
+.vendor-doc-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+
+  &__icon {
+    font-size: 1rem;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  &__meta {
+    min-width: 0;
+    flex: 1;
+  }
+
+  &__title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #111827;
+    word-break: break-word;
+  }
+
+  &__sub {
+    font-size: 11px;
+    color: #6b7280;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &--active {
+    border-color: var(--p-primary-color, #3b82f6);
+    background: color-mix(in srgb, var(--p-primary-color, #3b82f6) 8%, transparent);
+  }
+}
+
+.vendor-doc-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.vendor-doc-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.vendor-doc-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  &__label {
+    font-weight: 600;
+    color: #6b7280;
+  }
+
+  &__val {
+    font-weight: 600;
+    color: #111827;
+  }
+}
+
+.vendor-doc-preview-box {
+  flex: 1;
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  overflow: auto;
+  padding: 0.5rem;
+}
+
+.vendor-doc-preview-img {
+  max-width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.vendor-doc-preview-iframe {
+  width: 100%;
+  height: 60vh;
+  border: 0;
+  border-radius: 4px;
+}
+
+.vendor-doc-other-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem;
+
+  &__icon {
+    font-size: 3rem;
+    color: var(--p-primary-color, #3b82f6);
+    margin-bottom: 0.75rem;
+  }
+
+  &__name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #111827;
+    word-break: break-word;
+  }
+}
+
+@media (max-width: 768px) {
+  .vendor-doc-viewer-layout {
+    flex-direction: column;
+  }
+
+  .vendor-doc-sidebar {
+    width: 100%;
+    max-height: 150px;
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+    padding-right: 0;
+    padding-bottom: 0.5rem;
+  }
 }
 
 .form-grid-row {
@@ -83,6 +266,13 @@
   &.charge-table {
     table-layout: fixed;
     width: 100%;
+
+    &:not(.charge-table--list) {
+      th,
+      td {
+        padding: 0.45rem 0.4rem;
+      }
+    }
   }
 
   th,
@@ -93,10 +283,46 @@
     vertical-align: middle;
   }
 
+  .charge-table__index-col {
+    width: 36px;
+    text-align: center;
+  }
+
   .charge-table__select-col,
   .charge-table__select-cell {
     width: auto;
     min-width: 0;
+  }
+
+  .charge-table__amount-col {
+    width: 110px;
+  }
+
+  .charge-table__remark-col {
+    width: 130px;
+  }
+
+  .charge-table__action-col {
+    width: 46px;
+    text-align: center;
+  }
+
+  &.charge-table--list {
+    .charge-table__index-col {
+      width: 44px;
+    }
+
+    .charge-table__amount-col {
+      width: 160px;
+    }
+
+    .charge-table__remark-col {
+      width: 280px;
+    }
+
+    .charge-table__action-col {
+      width: 56px;
+    }
   }
 
   th {
