@@ -46,7 +46,11 @@ import {
   GHU_ENDPOINTS,
   TYRE_MASTER_ENDPOINTS,
   ITEM_WORK_GROUP,
-  CUSTOMER_ENDPOINTS
+  CUSTOMER_ENDPOINTS,
+  API_MODULE_ENDPOINTS,
+  EMPLOYEE_ENDPOINTS,
+  VEHICLE_MAPPING_ENDPOINTS,
+  SUB_PROCESS_ENDPOINTS
 } from '@/apiEndPoint';
 
 export interface MasterDetailConfig {
@@ -850,6 +854,63 @@ export class MasterDetailConfigService {
               postalCode: { select: { code: true, id: true } }
             }
           }
+        }
+      }
+    },
+    'api': {
+      endpoint: API_MODULE_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          apis: {
+            include: {
+              assignments: {
+                include: {
+                  configs: true,
+                  schedules: true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    'employee': {
+      endpoint: EMPLOYEE_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          designation: {
+            select: { codeValue: true }
+          },
+          department: {
+            select: { nameCode: true }
+          },
+          role: {
+            select: { nameCode: true }
+          }
+        }
+      }
+    },
+    'mapping': {
+      endpoint: VEHICLE_MAPPING_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          customer: { select: { nameCode: true } },
+          vendor: { select: { nameCode: true } },
+          vehicleType: { select: { vehicleType: true } },
+        }
+      }
+    },
+    'sub-process': {
+      endpoint: SUB_PROCESS_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          application: { select: { applicationName: true } },
+          process: { select: { nameCode: true } },
+          subProcess: { select: { nameCode: true } },
+          L1SupportPerson: { select: { nameCode: true } },
+          L2SupportPerson: { select: { nameCode: true } },
+          L3SupportPerson: { select: { nameCode: true } },
+          department: { select: { nameCode: true } }
         }
       }
     }

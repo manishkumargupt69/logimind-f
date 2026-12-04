@@ -1,3 +1,22 @@
+export type AutoComputeOperation = 'concat' | 'add' | 'sub' | 'mul' | 'div';
+
+export interface AutoComputeConfig {
+  /** Field names whose changes trigger recomputation of this field */
+  watchFields: string[];
+  /** Built-in declarative operation when custom `compute` is not needed */
+  operation?: AutoComputeOperation;
+  /** Separator used by `concat` operation (defaults to ' ') */
+  separator?: string;
+  /** Decimal precision for numeric operations ('add' | 'sub' | 'mul' | 'div') */
+  precision?: number;
+  /** Optional custom compute function for complex/formatted derivations */
+  compute?: (values: Record<string, any>, selectedOptions: Record<string, any>) => any;
+  /** Only auto-compute when the target control is currently empty */
+  onlyWhenEmpty?: boolean;
+  /** In nested/tabular forms, merge parent form values */
+  includeParentForm?: boolean;
+}
+
 export interface FieldValidations {
   required?: boolean;
   pattern?: string | RegExp;
@@ -46,6 +65,8 @@ export interface DynamicField {
   required?: boolean | string;
   validations?: FieldValidations;
   showWhen?: any;
+  cantSame?: string | string[];
+  autoCompute?: AutoComputeConfig;
   [key: string]: any;
 }
 

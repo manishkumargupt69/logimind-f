@@ -72,6 +72,7 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
   private previousVisibility: Record<string, boolean> = {};
   private selectedOptionsMap: Record<string, any> = {};
   private formSubscription?: Subscription;
+  private autoComputeSubscription?: Subscription;
 
   private destroy$ = new Subject<void>();
   private cdr = inject(ChangeDetectorRef);
@@ -95,19 +96,20 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    if (this.formSubscription) {
-      this.formSubscription.unsubscribe();
-      this.formSubscription = undefined;
-    }
+    this.clearSubscriptions();
     this.destroy$.next();
     this.destroy$.complete();
   }
 
+  private clearSubscriptions(): void {
+    this.formSubscription?.unsubscribe();
+    this.formSubscription = undefined;
+    this.autoComputeSubscription?.unsubscribe();
+    this.autoComputeSubscription = undefined;
+  }
+
   private initForm(): void {
-    if (this.formSubscription) {
-      this.formSubscription.unsubscribe();
-      this.formSubscription = undefined;
-    }
+    this.clearSubscriptions();
 
     this.previousVisibility = {};
     this.visibleFields = {};
@@ -119,7 +121,21 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
 
     this.resolveLinkedFieldsFromInitialValue();
     this.setupShowWhenWatcher();
+    this.setupAutoComputeWatchers();
     this.cdr.markForCheck();
+  }
+
+  private setupAutoComputeWatchers(): void {
+    this.autoComputeSubscription?.unsubscribe();
+    this.autoComputeSubscription = this.builder.setupAutoComputeWatchers(
+      this.form,
+      this.fieldGroups,
+      () => this.selectedOptionsMap,
+      {
+        runInitial: this.isAddMode,
+        onAutoCompute: () => this.cdr.markForCheck()
+      }
+    );
   }
 
   private setupShowWhenWatcher(): void {
@@ -167,7 +183,12 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
       delete this.selectedOptionsMap[fieldName];
       this.populateLinkedFields(fieldName, null);
     }
+    this.builder.applyAutoCompute(this.form, this.fieldGroups, this.selectedOptionsMap, {
+      changedField: fieldName
+    });
+    this.builder.validateCantSameForField(this.form, this.fieldGroups, fieldName);
     this.evaluateAllFieldVisibilities();
+    this.cdr.markForCheck();
   }
 
   private resolveLinkedFieldsFromInitialValue(): void {
@@ -199,53 +220,17 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
   private populateLinkedFields(sourceFieldName: string, selectedOption: any): void {
     const flatFields = this.builder.flattenFields(this.fieldGroups);
     const sourceField = flatFields.find(field => field.name === sourceFieldName);
-    if (!sourceField?.linkKey) return;
-
-    for (const targetField of flatFields) {
-      if (targetField.linkedTo !== sourceField.linkKey || !targetField.linkedField) continue;
-
-      const control = this.form.get(targetField.name);
-      if (!control) continue;
-
-      if (this.isFieldHiddenByConfig(targetField)) {
-        control.setValue(null, { emitEvent: false });
-        if (control.enabled) control.disable({ emitEvent: false });
-        continue;
-      }
-
-      let value: any = null;
-      if (selectedOption) {
-        value = this.getValueByPath(selectedOption, targetField.linkedField);
-        if ((targetField.config?.type === 'date' || targetField.config?.type === 'dateTime') && value) {
-          const date = value instanceof Date ? value : new Date(value);
-          if (!isNaN(date.getTime())) value = date;
-        }
-      }
-
-      if (value !== undefined) {
-        control.setValue(value, { emitEvent: false });
-      }
-    }
+    this.builder.populateLinkedFields(
+      this.form,
+      flatFields,
+      sourceField,
+      selectedOption,
+      (targetField) => this.isFieldHiddenByConfig(targetField)
+    );
   }
 
   private clearLinkedFields(sourceField: DynamicField): void {
-    if (!sourceField.linkKey) return;
-
-    const flatFields = this.builder.flattenFields(this.fieldGroups);
-    for (const targetField of flatFields) {
-      if (targetField.linkedTo !== sourceField.linkKey) continue;
-
-      const control = this.form.get(targetField.name);
-      if (control && control.value !== null) {
-        control.setValue(null, { emitEvent: false });
-      }
-    }
-  }
-
-  private getValueByPath(value: any, path: string): any {
-    if (!value || !path) return undefined;
-    return path.split('.').reduce((current, key) =>
-      current == null ? undefined : current[key], value);
+    this.builder.clearLinkedFields(this.form, this.fieldGroups, sourceField);
   }
 
   private isFieldHiddenByConfig(field: DynamicField): boolean {
@@ -417,38 +402,30 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
     return !!(this.form && this.form.valid);
   }
 
-  onSubmit(): void {
-    if (!this.form) return;
+  private buildValidatedPayload(): Record<string, any> | FormData | null {
+    if (!this.form) return null;
 
     if (this.form.invalid) {
       this.builder.markAllAsTouched(this.form);
       this.cdr.markForCheck();
-      return;
+      return null;
     }
 
-    const payload = this.builder.toPayload(this.form, this.fieldGroups, {
+    return this.builder.toPayload(this.form, this.fieldGroups, {
       isAddMode: this.isAddMode,
       isEditMode: this.isEditMode,
       initialValue: this.initialValue
     });
-    this.formSubmit.emit(payload);
+  }
+
+  onSubmit(): void {
+    const payload = this.buildValidatedPayload();
+    if (payload) this.formSubmit.emit(payload);
   }
 
   onSaveAndStay(): void {
-    if (!this.form) return;
-
-    if (this.form.invalid) {
-      this.builder.markAllAsTouched(this.form);
-      this.cdr.markForCheck();
-      return;
-    }
-
-    const payload = this.builder.toPayload(this.form, this.fieldGroups, {
-      isAddMode: this.isAddMode,
-      isEditMode: this.isEditMode,
-      initialValue: this.initialValue
-    });
-    this.formSaveAndStay.emit(payload);
+    const payload = this.buildValidatedPayload();
+    if (payload) this.formSaveAndStay.emit(payload);
   }
 
   onCancel(): void {

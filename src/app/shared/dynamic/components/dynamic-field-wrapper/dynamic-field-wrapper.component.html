@@ -12,7 +12,7 @@
     <ng-content></ng-content>
   </div>
 
-  <div *ngIf="hasError" class="text-red-500 text-xs mt-1 transition-all">
-    {{ formControl | formError: field }}
+  <div *ngIf="hasError" class="text-red-500 text-sm mt-1 error-message">
+    <span>{{ formControl | formError: field }}</span>
   </div>
 </div>
