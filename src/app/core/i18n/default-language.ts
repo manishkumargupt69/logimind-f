@@ -4986,7 +4986,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "failedToDeconsolidate": "Failed to deconsolidate.",
         "selectLocationFirst": "Please select a Location (Branch) first.",
         "destinationCannotBeSameAsCurrent": "Destination Location cannot be same as Current Location.",
-        "failedToFetchInventory": "Failed to fetch inventory for selected location."
+        "failedToFetchInventory": "Failed to fetch inventory for selected location.",
+        "failedToFetchTripJobs": "Failed to fetch jobs for the selected Consignment Note(s)."
     },
     "auth": {
         "verify": "VERIFY NOW",
@@ -5329,7 +5330,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "onlyPickedCanBePackedBanner": "This STN has status '{status}'. Only STNs with status 'Picked' can be packed.",
         "stnAlreadyPackedBanner": "All picked items for this STN are packed in GHU(s) and ready for Dispatch.",
         "allStnLineItemsPacked": "All line items for this STN are already packed.",
-        "noEligibleConsignments": "No eligible consignments"
+        "noEligibleConsignments": "No eligible consignments",
+        "noDueJobsFoundInSelectedCns": "No due jobs found in selected CNs."
     },
     "meta": {
         "lang": "en",

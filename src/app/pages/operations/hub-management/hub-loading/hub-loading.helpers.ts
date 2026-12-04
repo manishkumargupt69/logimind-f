@@ -1,6 +1,5 @@
 import { SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import {
-  HUB_LOADING_UOM,
   HubBayOption,
   HubBranchOption,
   HubEligibleConsignment,
@@ -127,6 +126,7 @@ export function buildEligibleCnSearchPayload(branchId: string, bayId?: string | 
       sourceBranchName: true,
       totalPackages: true,
       totalVolume: true,
+      gcId: true,
       totalWeight: true,
       destinationBranchName: true,
       branch: {
@@ -335,7 +335,15 @@ function normalizeLegBehavior(val: unknown, t: TranslateFn): string {
 }
 
 /**
- * Builds the Trip Planning dialog payload, fallback jobs, and normalizer strictly for selected CNs.
+ * Extracts jobs returned from the fetchTripJobs API response without fabricating fallback rows.
+ */
+export function extractTripJobsFromResponse(response: any): Record<string, unknown>[] {
+  const rawJobs = response?.data?.data ?? response?.data ?? response?.jobs ?? [];
+  return Array.isArray(rawJobs) ? rawJobs : [];
+}
+
+/**
+ * Builds the Trip Planning dialog context and API-job normalizer strictly for selected CNs.
  */
 export function buildTripPlanningContext(params: {
   selectedConsignments: ReadonlyArray<HubEligibleConsignment>;
@@ -356,74 +364,12 @@ export function buildTripPlanningContext(params: {
   const dLng = Number(destBranch?.longitude ?? destBranch?.lng ?? 0);
 
   const uniqueCnIds = Array.from(
-    new Set(selectedConsignments.map(row => row.id).filter(Boolean))
+    new Set(
+      selectedConsignments
+        .map(row => row.gcId)
+        .filter((gcId): gcId is string => Boolean(gcId))
+    )
   );
-
-  const fallbackJobs = selectedConsignments.map(row => {
-    const weightTon = formatQuantity(row.totalWeight);
-    const volumeCft = formatQuantity(row.totalVolume);
-    return {
-      id: row.id,
-      bookingJobId: row.id,
-      cnId: row.id,
-      cnNumber: row.docNumber,
-      jobName: row.docNumber,
-      mode: 'Road',
-      from: sourceBranchName || row.sourceBranchName || '',
-      to: destBranchName || row.destinationBranchName || '',
-      source: sourceBranchName || row.sourceBranchName || '',
-      destination: destBranchName || row.destinationBranchName || '',
-      sourceLatitude: sLat || undefined,
-      sourceLongitude: sLng || undefined,
-      pickupLatitude: sLat || undefined,
-      pickupLongitude: sLng || undefined,
-      sourceLat: sLat || undefined,
-      sourceLng: sLng || undefined,
-      destinationLatitude: dLat || undefined,
-      destinationLongitude: dLng || undefined,
-      legBehavior: pickupLabel,
-      totalPackages: Number(row.totalPackages ?? 0),
-      totalWeight: weightTon,
-      totalVolume: volumeCft,
-      loadWeightUom: HUB_LOADING_UOM.WEIGHT,
-      loadVolumeUom: HUB_LOADING_UOM.VOLUME,
-      customer: row.customerName || '',
-      consignor: row.consignorName || '',
-      consignee: row.consigneeName || '',
-      bookingRequest: {
-        bookingNo: row.docNumber,
-        gcNumber: row.docNumber,
-        cnType: row.docType,
-        customerName: row.customerName,
-        consignorName: row.consignorName,
-        consigneeName: row.consigneeName,
-        totalWeight: weightTon,
-        totalVolume: volumeCft,
-        loadWeightUom: HUB_LOADING_UOM.WEIGHT,
-        loadVolumeUom: HUB_LOADING_UOM.VOLUME,
-        consignor: {
-          name: row.consignorName,
-          locationName: sourceBranchName || row.sourceBranchName,
-          latitude: sLat || undefined,
-          longitude: sLng || undefined
-        },
-        consignee: {
-          name: row.consigneeName,
-          locationName: destBranchName || row.destinationBranchName,
-          latitude: dLat || undefined,
-          longitude: dLng || undefined
-        }
-      },
-      goodsConsignment: {
-        id: row.id,
-        docNumber: row.docNumber,
-        cnType: row.docType,
-        customerName: row.customerName,
-        consignorName: row.consignorName,
-        consigneeName: row.consigneeName
-      }
-    };
-  });
 
   const filters: HubTripPlanningFilters = {
     mode: 'Road',
@@ -447,11 +393,6 @@ export function buildTripPlanningContext(params: {
       const rawLegBehavior =
         job?.legBehavior || job?.bookingJob?.legBehavior || job?.bookingRequest?.legBehavior;
       const jobLegBehavior = rawLegBehavior ? normalizeLegBehavior(rawLegBehavior, t) : pickupLabel;
-      const matchingFallback = fallbackJobs.find(
-        fb =>
-          (fb.cnId && (fb.cnId === job?.cnId || fb.cnId === job?.id)) ||
-          (fb.cnNumber && fb.cnNumber === cnNum)
-      );
 
       return {
         ...job,
@@ -467,18 +408,13 @@ export function buildTripPlanningContext(params: {
         destinationLatitude: dLat || job?.destinationLatitude,
         destinationLongitude: dLng || job?.destinationLongitude,
         legBehavior: jobLegBehavior,
-        cnNumber: cnNum || job?.cnNumber,
-        loadWeightUom: HUB_LOADING_UOM.WEIGHT,
-        loadVolumeUom: HUB_LOADING_UOM.VOLUME,
-        totalWeight: matchingFallback ? matchingFallback.totalWeight : formatQuantity(job?.totalWeight),
-        totalVolume: matchingFallback ? matchingFallback.totalVolume : formatQuantity(job?.totalVolume)
+        cnNumber: cnNum || job?.cnNumber
       };
     });
 
   return {
     cnIds: uniqueCnIds,
     filters,
-    fallbackJobs,
     normalizeJobs
   };
 }

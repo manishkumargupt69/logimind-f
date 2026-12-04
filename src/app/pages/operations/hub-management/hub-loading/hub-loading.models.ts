@@ -35,6 +35,7 @@ export interface HubLocationRef {
  */
 export interface HubEligibleConsignment {
   id: string;
+  gcId?: string;
   docNumber: string;
   docType?: string;
   customerName?: string;
@@ -72,7 +73,6 @@ export interface HubTripPlanningFilters {
 export interface HubTripPlanningContext {
   cnIds: string[];
   filters: HubTripPlanningFilters;
-  fallbackJobs: Record<string, unknown>[];
   normalizeJobs: (jobsList: Record<string, unknown>[]) => Record<string, unknown>[];
 }
 
