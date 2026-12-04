@@ -213,7 +213,7 @@ export class BayMasterFormComponent implements OnInit {
 
   private buildForm(): void {
     this.bayForm = this.fb.group({
-      bayId: [{ value: '', disabled: true }],
+      bayNumber: [{ value: '', disabled: true }],
       branchId: [null, [Validators.required]],
       typeId: [null, [Validators.required]],
       restrictionId: [null],
@@ -377,7 +377,7 @@ export class BayMasterFormComponent implements OnInit {
 
     this.bayForm.patchValue(
       {
-        bayId: data.bayCode || data.bayId || data.id || '',
+        bayNumber: data.bayNumber || data.bayCode || '',
         branchId,
         typeId,
         restrictionId,

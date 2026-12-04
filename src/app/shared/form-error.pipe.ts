@@ -29,6 +29,7 @@ export class FormErrorPipe implements PipeTransform {
         requiredTrue: 'This field must be true',
         min: `The value must be at least ${control.errors?.['min']?.min}`,
         max: `The value must be at most ${control.errors?.['max']?.max}`,
+        cantSame: 'Fields cannot have the same value',
         serverError: control.errors[errorKey], // Use the actual error message from API
         // Add more default messages as needed
       };

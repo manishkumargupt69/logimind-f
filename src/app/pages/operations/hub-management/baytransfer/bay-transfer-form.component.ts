@@ -139,6 +139,11 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
           bayNumber: true,
         },
       },
+      type: {
+        select: {
+          codeValue: true,
+        },
+      },
     },
     limit: 100,
   };
@@ -233,15 +238,33 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
     },
   ];
 
+  private formatBayLabel(bay: any): string {
+    const bayNumber = bay?.bayNumber ?? bay?.branch?.bayNumber ?? '';
+    const bayType = bay?.type?.codeValue ?? '';
+    if (bayNumber && bayType) {
+      return `${bayNumber} - ${bayType}`;
+    }
+    return bayNumber || bayType || '';
+  }
+
+  private formatBayOption(bay: any): any {
+    if (!bay) {
+      return null;
+    }
+    const bayNumber = bay?.bayNumber ?? bay?.branch?.bayNumber ?? '';
+    return {
+      ...bay,
+      id: bay.id || bay.branch?.id || bay._id,
+      bayNumber,
+      bayLabel: this.formatBayLabel({ ...bay, bayNumber }),
+    };
+  }
+
   // Response Transforms
   bayResponseTransform = (res: any) => {
     const list = res?.data?.data || res?.data || res || [];
     const arr = Array.isArray(list) ? list : typeof list === 'object' ? [list] : [];
-    return arr.map((bay: any) => ({
-      ...bay,
-      id: bay.id || bay.branch?.id || bay._id,
-      bayNumber: bay?.bayNumber ?? bay?.branch?.bayNumber ?? '',
-    }));
+    return arr.map((bay: any) => this.formatBayOption(bay));
   };
 
   cnResponseTransform = (res: any): any[] => {
@@ -386,10 +409,7 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
 
     if (data.toBay || data.destinationBay) {
       const bayData = data.toBay || data.destinationBay;
-      this.selectedDestBayOption = {
-        ...bayData,
-        bayNumber: bayData?.bayNumber ?? bayData?.branch?.bayNumber ?? '',
-      };
+      this.selectedDestBayOption = this.formatBayOption(bayData);
     }
 
     if (data.items && Array.isArray(data.items)) {
