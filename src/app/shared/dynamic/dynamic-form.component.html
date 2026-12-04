@@ -15,6 +15,17 @@
         <div class="grid grid-cols-12 gap-4 mb-0 pb-0">
           <ng-container *ngFor="let field of group.fields">
             <ng-container *ngIf="isFieldVisible(field) && field.config?.type !== 'tabular'">
+              <div *ngIf="field.config?.type === 'mobile'; else standardFieldWrapper"
+                [ngClass]="field.colClass || 'col-span-12'" class="dynamic-field-container flex flex-col min-w-0">
+                <app-mobile-country-input [formGroup]="form" [mobileControlName]="field.name"
+                  [countryControlName]="getMobileCountryControlName(field)"
+                  [labelKey]="field.label || ''"
+                  [mobilePlaceholderKey]="field.placeholder || ''"
+                  [required]="isRequired(field)"
+                  (countrySelect)="onMobileCountrySelect(field, $event)">
+                </app-mobile-country-input>
+              </div>
+              <ng-template #standardFieldWrapper>
               <app-dynamic-field-wrapper [field]="field" [control]="form.get(field.name)"
                 [isRequired]="isRequired(field)">
                 <ng-container [ngSwitch]="field.config?.type">
@@ -45,7 +56,8 @@
 
                   <!-- Select / Dropdown -->
                   <app-dynamic-select *ngSwitchCase="'select'" [field]="field" [form]="form"
-                    [initialValue]="initialValue" [readonly]="viewOnly || isViewMode"
+                    [initialValue]="initialValue" [selectedOption]="selectedOptionsMap[field.name]"
+                    [readonly]="viewOnly || isViewMode"
                     [disabled]="viewOnly || isViewMode" (optionSelect)="onFieldOptionSelect(field.name, $event)">
                   </app-dynamic-select>
 
@@ -67,6 +79,7 @@
                   </app-dynamic-text>
                 </ng-container>
               </app-dynamic-field-wrapper>
+              </ng-template>
             </ng-container>
           </ng-container>
         </div>
@@ -110,7 +123,7 @@
 
   <!-- Dynamic Submit Confirmation Dialog -->
   <p-dialog [header]="translateText('dialogs.confirmation', 'Confirmation')" [(visible)]="isSubmitDialogVisible"
-    [modal]="true" [closable]="false" [style]="{width: '400px'}">
+    [modal]="true" [closable]="false" [style]="{ width: 'min(400px, 92vw)' }">
     <div class="pi pi-exclamation-triangle">
       {{ translateText('dialogs.submitConfirmation', 'Are you sure you want to submit data?') }}
     </div>

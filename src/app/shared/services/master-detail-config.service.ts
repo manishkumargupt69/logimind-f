@@ -46,7 +46,13 @@ import {
   GHU_ENDPOINTS,
   TYRE_MASTER_ENDPOINTS,
   ITEM_WORK_GROUP,
-  CUSTOMER_ENDPOINTS
+  CUSTOMER_ENDPOINTS,
+  API_MODULE_ENDPOINTS,
+  EMPLOYEE_ENDPOINTS,
+  VEHICLE_MAPPING_ENDPOINTS,
+  SUB_PROCESS_ENDPOINTS,
+  PRODUCT_MODEL_ENDPOINTS,
+  BILLING_PARTY_ENDPOINTS
 } from '@/apiEndPoint';
 
 export interface MasterDetailConfig {
@@ -850,6 +856,110 @@ export class MasterDetailConfigService {
               postalCode: { select: { code: true, id: true } }
             }
           }
+        }
+      }
+    },
+    'api': {
+      endpoint: API_MODULE_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          apis: {
+            include: {
+              assignments: {
+                include: {
+                  configs: true,
+                  schedules: true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    'employee': {
+      endpoint: EMPLOYEE_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          designation: {
+            select: { codeValue: true }
+          },
+          department: {
+            select: { nameCode: true }
+          },
+          role: {
+            select: { nameCode: true }
+          }
+        }
+      }
+    },
+    'mapping': {
+      endpoint: VEHICLE_MAPPING_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          customer: { select: { nameCode: true } },
+          vendor: { select: { nameCode: true } },
+          vehicleType: { select: { vehicleType: true } },
+        }
+      }
+    },
+    'sub-process': {
+      endpoint: SUB_PROCESS_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          application: { select: { applicationName: true } },
+          process: { select: { nameCode: true } },
+          subProcess: { select: { nameCode: true } },
+          L1SupportPerson: { select: { nameCode: true } },
+          L2SupportPerson: { select: { nameCode: true } },
+          L3SupportPerson: { select: { nameCode: true } },
+          department: { select: { nameCode: true } }
+        }
+      }
+    },
+    'product-model': {
+      endpoint: PRODUCT_MODEL_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          make: { select: { nameCode: true } },
+          emissionStandard: { select: { codeValue: true } },
+          product: { select: { codeValue: true } }
+        }
+      }
+    },
+    'tyre-item': {
+      endpoint: ITEM_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          oem: { select: { nameCode: true } },
+          goodsService: { select: { codeValue: true } },
+          itemType: { select: { codeValue: true } },
+          purpose: { select: { codeValue: true } },
+          itemGroup: { select: { nameCode: true } },
+          itemSubGroup: { select: { nameCode: true, itemSubGroupName: true } },
+          invTrackingMethod: { select: { codeValue: true } },
+          assetType: { select: { codeValue: true } },
+          fsnCategory: { select: { codeValue: true } },
+          depreciationMethod: { select: { codeValue: true } },
+          hsnSacCode: { select: { hsnSacCode: true } },
+          usedInItemCode: { select: { nameCode: true } },
+          account: { select: { accountLedgerName: true } },
+          model: { select: { modelName: true } },
+          product: { select: { codeValue: true } },
+          afterUse: { select: { codeValue: true } },
+          metalType: { select: { codeValue: true } }
+        }
+      }
+    },
+    'billing-party': {
+      endpoint: BILLING_PARTY_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          postalCode: true,
+          state: { select: { nameCode: true } },
+          city: { select: { name: true } },
+          country: { select: { nameCode: true } },
+          customer: { select: { nameCode: true } },
+          billingBranch: { select: { nameCode: true } },
         }
       }
     }

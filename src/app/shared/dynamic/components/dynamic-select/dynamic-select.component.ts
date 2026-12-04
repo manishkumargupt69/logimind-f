@@ -20,6 +20,7 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
   @Input() field!: DynamicField;
   @Input() form!: FormGroup;
   @Input() initialValue: Record<string, any> = {};
+  @Input() selectedOption: any = null;
   @Input() readonly: boolean = false;
   @Input() disabled: boolean = false;
 
@@ -279,8 +280,18 @@ export class DynamicSelectComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       const val = this.control?.value;
       if (val !== null && val !== undefined && val !== '') {
+        // 0. Parent-tracked selected option (e.g. from autoSelectFirst or detail include without id)
+        if (this.selectedOption && typeof this.selectedOption === 'object') {
+          const selVal = this.selectedOption[this.optionValue] ?? this.selectedOption.id ?? this.selectedOption.value;
+          if (selVal === undefined) {
+            result = { ...this.selectedOption, [this.optionValue]: val };
+          } else if (String(selVal) === String(val)) {
+            result = this.selectedOption;
+          }
+        }
+
         // 1. If user selected an option from the dropdown matching current control value, use it
-        if (this._userSelectedOption) {
+        if (!result && this._userSelectedOption) {
           const userVal = this._userSelectedOption[this.optionValue] ?? this._userSelectedOption.id;
           if (String(userVal) === String(val)) {
             result = this._userSelectedOption;

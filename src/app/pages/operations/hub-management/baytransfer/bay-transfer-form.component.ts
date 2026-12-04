@@ -35,6 +35,7 @@ import {
   SortableFilterColumn,
 } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { SESSION_KEYS, SessionContextService } from '@/core/session/session-context.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { HubManagementService } from '../hub.service';
 import {
@@ -90,6 +91,7 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
   private utilityService = inject(UtilityService);
   private hubService = inject(HubManagementService);
   private translationService = inject(TranslationService);
+  private sessionCtx = inject(SessionContextService);
   private cdr = inject(ChangeDetectorRef);
 
   readonly t = this.translationService.translate.bind(this.translationService);
@@ -126,22 +128,41 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
     gc: GN.GET_ALL, // 'gc/search-gc'
   };
 
+  private get currentBranchId(): string {
+    const signalBranchId = this.sessionCtx.branchId();
+    if (signalBranchId) {
+      return signalBranchId;
+    }
+    return typeof localStorage !== 'undefined'
+      ? localStorage.getItem(SESSION_KEYS.BRANCH_ID) || ''
+      : '';
+  }
+
   // Payloads
-  readonly destinationBayPayload = {
-    sortOrder: 'asc',
-    select: {
-      id: true,
-      bayNumber: true,
-      branch: {
-        select: {
-          id: true,
-          branchName: true,
-          bayNumber: true,
+  get destinationBayPayload(): Record<string, unknown> {
+    const branchId = this.currentBranchId;
+    return {
+      sortOrder: 'asc',
+      select: {
+        id: true,
+        bayNumber: true,
+        branch: {
+          select: {
+            id: true,
+            branchName: true,
+            bayNumber: true,
+          },
+        },
+        type: {
+          select: {
+            codeValue: true,
+          },
         },
       },
-    },
-    limit: 100,
-  };
+      ...(branchId ? { filters: { branchId } } : {}),
+      limit: 100,
+    };
+  }
 
   readonly cnSearchPayload = {
     page: 1,
@@ -233,15 +254,33 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
     },
   ];
 
+  private formatBayLabel(bay: any): string {
+    const bayNumber = bay?.bayNumber ?? bay?.branch?.bayNumber ?? '';
+    const bayType = bay?.type?.codeValue ?? '';
+    if (bayNumber && bayType) {
+      return `${bayNumber} - ${bayType}`;
+    }
+    return bayNumber || bayType || '';
+  }
+
+  private formatBayOption(bay: any): any {
+    if (!bay) {
+      return null;
+    }
+    const bayNumber = bay?.bayNumber ?? bay?.branch?.bayNumber ?? '';
+    return {
+      ...bay,
+      id: bay.id || bay.branch?.id || bay._id,
+      bayNumber,
+      bayLabel: this.formatBayLabel({ ...bay, bayNumber }),
+    };
+  }
+
   // Response Transforms
   bayResponseTransform = (res: any) => {
     const list = res?.data?.data || res?.data || res || [];
     const arr = Array.isArray(list) ? list : typeof list === 'object' ? [list] : [];
-    return arr.map((bay: any) => ({
-      ...bay,
-      id: bay.id || bay.branch?.id || bay._id,
-      bayNumber: bay?.bayNumber ?? bay?.branch?.bayNumber ?? '',
-    }));
+    return arr.map((bay: any) => this.formatBayOption(bay));
   };
 
   cnResponseTransform = (res: any): any[] => {
@@ -386,10 +425,7 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
 
     if (data.toBay || data.destinationBay) {
       const bayData = data.toBay || data.destinationBay;
-      this.selectedDestBayOption = {
-        ...bayData,
-        bayNumber: bayData?.bayNumber ?? bayData?.branch?.bayNumber ?? '',
-      };
+      this.selectedDestBayOption = this.formatBayOption(bayData);
     }
 
     if (data.items && Array.isArray(data.items)) {

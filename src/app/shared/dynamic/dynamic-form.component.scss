@@ -5,6 +5,20 @@
   .card {
     margin-bottom: 1rem !important;
   }
+
+  @media (max-width: 639px) {
+    .grid.grid-cols-12 .dynamic-field-container {
+      grid-column: span 12 / span 12;
+    }
+  }
+
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .grid.grid-cols-12 .dynamic-field-container.col-span-2,
+    .grid.grid-cols-12 .dynamic-field-container.col-span-3,
+    .grid.grid-cols-12 .dynamic-field-container.col-span-4 {
+      grid-column: span 6 / span 6;
+    }
+  }
 }
 
 // Sticky action buttons at the bottom of the form
