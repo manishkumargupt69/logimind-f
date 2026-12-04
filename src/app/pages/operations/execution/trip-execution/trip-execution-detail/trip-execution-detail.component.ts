@@ -1525,25 +1525,32 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   // Bay lazy dropdown endpoint, payload, and selection
   readonly bayLazyEndpoint = BAY_MASTER_ENDPOINT.GET_ALL;
-  bayLazyPayload: any = {
-    sortOrder: 'asc',
-    sortBy: 'branch.branchName',
-    search: '',
-    select: {
-      id: true,
-      bayNumber: true,
-      branch: {
-        select: {
-          id: true,
-          branchCode: true,
-          branchName: true,
-          bayNumber: true
-        }
-      }
-    },
-    filters: {}
-  };
+  bayLazyPayload: any = this.buildBayLazyPayload();
   selectedBayOption = signal<any>(null);
+
+  private formatBayLabel(bay: any): string {
+    const bayNumber = bay?.bayNumber ?? bay?.branch?.bayNumber ?? '';
+    const bayType = bay?.type?.codeValue ?? '';
+    if (bayNumber && bayType) {
+      return `${bayNumber} - ${bayType}`;
+    }
+    return bayNumber || bayType || '';
+  }
+
+  private formatBayOption(bay: any): any {
+    if (!bay) {
+      return null;
+    }
+    return {
+      ...bay,
+      bayLabel: this.formatBayLabel(bay)
+    };
+  }
+
+  readonly bayResponseTransform = (res: any): any[] => {
+    const list = res?.data?.data || res?.data || [];
+    return list.map((bay: any) => this.formatBayOption(bay));
+  };
 
   imageUploadConfig: FileUploadConfig = {
     maxFileSize: 5,
@@ -2327,8 +2334,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     return rawLoc ? String(rawLoc).replace(/^\d+\.\s*/, '').trim() : '';
   }
 
-  updateBayLazyPayload(locationName: string): void {
-    this.bayLazyPayload = {
+  private buildBayLazyPayload(locationName?: string) {
+    return {
       sortOrder: 'asc',
       sortBy: 'branch.branchName',
       search: '',
@@ -2342,14 +2349,29 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
             branchName: true,
             bayNumber: true
           }
+        },
+        type: {
+          select: {
+            codeValue: true
+          }
         }
       },
-      filters: locationName ? {
-        branch: {
-          branchName: locationName
+      filters: {
+        ...(locationName ? {
+          branch: {
+            branchName: locationName
+          }
+        } : {}),
+        type: {
+          codeValue: 'Unloading',
+          mode: 'insensitive'
         }
-      } : {}
+      }
     };
+  }
+
+  updateBayLazyPayload(locationName: string): void {
+    this.bayLazyPayload = this.buildBayLazyPayload(locationName);
   }
 
   isBayRequired(): boolean {
@@ -3939,9 +3961,9 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     if (actionType === 'UNLOAD' && existingBayId) {
       this.tripExecutionActionForm.controls.bayId.setValue(existingBayId, { emitEvent: false });
       if (existingEvent?.bay) {
-        this.selectedBayOption.set(existingEvent.bay);
+        this.selectedBayOption.set(this.formatBayOption(existingEvent.bay));
       } else if (existingEvent?.bayNumber) {
-        this.selectedBayOption.set({ id: existingBayId, bayNumber: existingEvent.bayNumber });
+        this.selectedBayOption.set(this.formatBayOption({ id: existingBayId, bayNumber: existingEvent.bayNumber }));
       }
     }
 
