@@ -262,4 +262,32 @@ describe('AdvanceVehicleHireFormComponent', () => {
     component.editRow(component.chargesArray.at(0));
     expect(component.isRowEditing(component.chargesArray.at(0))).toBeTrue();
   });
+
+  it('should patch hireSlipNo from dealNumber in tripSummary when populating edit/view data', () => {
+    (component as any).populateForm({
+      id: '29ef3712-0bb3-4a37-b777-0357b815635c',
+      dealNumber: 'HIRE04122026002',
+      tripId: 'b2d3ca34-476b-40da-b658-68fc88e9ca1e',
+      voucherDate: '2026-12-04 00:00:00',
+      dueDate: '2026-12-09 00:00:00',
+      freight: 1000,
+      totalCharges: 150,
+      totalDeduction: 100,
+      totalDealAmount: 1050,
+      tdsPercentage: 5,
+      tdsAmount: 52.5,
+      finalDealAmount: 997.5,
+      createdAt: '2026-12-04 19:36:39',
+      status: { codeValue: 'Draft' },
+      trip: {
+        id: 'b2d3ca34-476b-40da-b658-68fc88e9ca1e',
+        tripNumber: 'TRIP20260215A'
+      },
+      charges: [],
+      deductions: []
+    });
+
+    expect(component.tripSummary?.hireSlipNo).toBe('HIRE04122026002');
+    expect(component.tripSummary?.dealStatus).toBe('Draft');
+  });
 });

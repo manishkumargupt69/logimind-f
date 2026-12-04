@@ -105,6 +105,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   // Selected Option caches for Lazy Dropdowns
   selectedVendorOption: any = null;
   selectedTripOption: any = null;
+  private dealRecordData: any = null;
   bankAccountOptions: BankAccountOption[] = [];
 
   // Cached summary values for Charges & Deductions
@@ -337,9 +338,9 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       payableAmount: payableAmount != null ? Number(payableAmount) : null,
       amountPaid: this.roundAmount(amountPaidVal),
       amountToBePaid: amountToBePaidVal,
-      hireSlipNo: trip?.hireSlipNo ?? trip?.hireSlipNumber ?? '',
-      dealDate: trip?.dealDate ?? null,
-      dealStatus: trip?.dealStatus ?? ''
+      hireSlipNo: this.dealRecordData?.dealNumber ?? this.dealRecordData?.hireSlipNo ?? trip?.hireSlipNo ?? trip?.hireSlipNumber ?? '',
+      dealDate: this.dealRecordData?.dealDate ?? this.dealRecordData?.createdAt ?? trip?.dealDate ?? null,
+      dealStatus: this.dealRecordData?.status?.codeValue ?? this.dealRecordData?.dealStatus ?? trip?.dealStatus ?? ''
     };
   }
 
@@ -436,6 +437,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   }
 
   private populateForm(data: any): void {
+    this.dealRecordData = data || null;
     const bankInfo = data.bankDetails || {};
     const bankAcc = data.bankAccount || {};
     const bankAccountId =
