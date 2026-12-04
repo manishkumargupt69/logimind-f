@@ -36,7 +36,20 @@ export class AdvanceVehicleHireListComponent implements OnInit, OnDestroy {
 
   rowData: any[] = [];
   totalItems: number = 0;
-  lastPayload: any = { page: 1, limit: 25, search: '', sortBy: 'createdAt', sortOrder: 'desc' };
+  lastPayload: any = {
+    filters: {},
+    page: 1,
+    limit: 25,
+    search: '',
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
+    include: {
+      trip: true,
+      status: true,
+      charges: true,
+      deductions: true
+    }
+  };
   selectedRows: any[] = [];
 
   showAdd = true;
@@ -102,8 +115,11 @@ export class AdvanceVehicleHireListComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res: any) => {
-          this.rowData = res?.data?.data || [];
-          this.totalItems = res?.data?.totalRecords || 0;
+          const list = Array.isArray(res?.data?.data)
+            ? res.data.data
+            : (Array.isArray(res?.data) ? res.data : []);
+          this.rowData = list;
+          this.totalItems = res?.data?.totalRecords ?? res?.data?.total ?? list.length ?? 0;
         },
         error: () => {
           this.rowData = [];
