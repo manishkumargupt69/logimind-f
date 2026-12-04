@@ -1,6 +1,6 @@
-<p-confirmDialog></p-confirmDialog>
+<p-confirmDialog appendTo="body"></p-confirmDialog>
 
-<div class="form-page">
+<div class="form-page" [class.bay-form-modal]="isModal">
   <form [formGroup]="bayTransferForm" (ngSubmit)="onSubmitTransfer()" autocomplete="off">
 
     <!-- ───────────── Main Form Card ───────────── -->
