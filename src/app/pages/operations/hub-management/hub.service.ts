@@ -102,14 +102,33 @@ export function buildShortHubCnInvPayload(
       ...incomingFilters,
       transactions: {
         some: {
-          activityType: { in: activityList }
+          activityType: { in: activityList },
+          "bayNumber": {
+            "type": {
+              "codeValue": {
+                in: activityList,
+                "mode": "insensitive"
+
+              }
+            }
+          }
         }
       }
     },
     include: {
       transactions: {
         where: {
-          activityType: { in: activityList }
+          activityType: { in: activityList },
+          "bayNumber": {
+            "type": {
+              "codeValue": {
+                in: activityList,
+
+                "mode": "insensitive"
+
+              }
+            }
+          }
         },
         include: {
           bayNumber: {
