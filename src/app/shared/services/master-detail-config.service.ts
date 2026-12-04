@@ -50,7 +50,9 @@ import {
   API_MODULE_ENDPOINTS,
   EMPLOYEE_ENDPOINTS,
   VEHICLE_MAPPING_ENDPOINTS,
-  SUB_PROCESS_ENDPOINTS
+  SUB_PROCESS_ENDPOINTS,
+  PRODUCT_MODEL_ENDPOINTS,
+  BILLING_PARTY_ENDPOINTS
 } from '@/apiEndPoint';
 
 export interface MasterDetailConfig {
@@ -911,6 +913,53 @@ export class MasterDetailConfigService {
           L2SupportPerson: { select: { nameCode: true } },
           L3SupportPerson: { select: { nameCode: true } },
           department: { select: { nameCode: true } }
+        }
+      }
+    },
+    'product-model': {
+      endpoint: PRODUCT_MODEL_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          make: { select: { nameCode: true } },
+          emissionStandard: { select: { codeValue: true } },
+          product: { select: { codeValue: true } }
+        }
+      }
+    },
+    'tyre-item': {
+      endpoint: ITEM_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          oem: { select: { nameCode: true } },
+          goodsService: { select: { codeValue: true } },
+          itemType: { select: { codeValue: true } },
+          purpose: { select: { codeValue: true } },
+          itemGroup: { select: { nameCode: true } },
+          itemSubGroup: { select: { nameCode: true, itemSubGroupName: true } },
+          invTrackingMethod: { select: { codeValue: true } },
+          assetType: { select: { codeValue: true } },
+          fsnCategory: { select: { codeValue: true } },
+          depreciationMethod: { select: { codeValue: true } },
+          hsnSacCode: { select: { hsnSacCode: true } },
+          usedInItemCode: { select: { nameCode: true } },
+          account: { select: { accountLedgerName: true } },
+          model: { select: { modelName: true } },
+          product: { select: { codeValue: true } },
+          afterUse: { select: { codeValue: true } },
+          metalType: { select: { codeValue: true } }
+        }
+      }
+    },
+    'billing-party': {
+      endpoint: BILLING_PARTY_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          postalCode: true,
+          state: { select: { nameCode: true } },
+          city: { select: { name: true } },
+          country: { select: { nameCode: true } },
+          customer: { select: { nameCode: true } },
+          billingBranch: { select: { nameCode: true } },
         }
       }
     }

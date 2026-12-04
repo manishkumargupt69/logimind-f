@@ -244,9 +244,36 @@ export class DynamicFormBuilderService {
         { value: initialVal, disabled: isFieldDisabled },
         validators
       );
+
+      if (field.config?.type === 'mobile') {
+        const partnerName = this.getMobileCountryPartnerFieldName(field, null, initialValue);
+        if (partnerName && !groupConfig[partnerName]) {
+          groupConfig[partnerName] = new FormControl(
+            { value: initialValue?.[partnerName] ?? null, disabled: isFieldDisabled },
+            this.isFieldRequired(field) ? [Validators.required] : []
+          );
+        }
+      }
     }
 
     return this.fb.group(groupConfig);
+  }
+
+  getMobileCountryPartnerFieldName(
+    field: DynamicField,
+    form?: FormGroup | null,
+    initialValue?: Record<string, any>
+  ): string {
+    const explicitName =
+      field?.config?.['countryControlName'] ||
+      field?.['countryControlName'] ||
+      field?.config?.['countryFieldName'] ||
+      field?.['countryFieldName'];
+    if (explicitName) return explicitName;
+
+    if (form?.get('countryId') || initialValue?.['countryId'] !== undefined) return 'countryId';
+    if (form?.get('countryCode') || initialValue?.['countryCode'] !== undefined) return 'countryCode';
+    return `${field?.name || 'mobile'}CountryId`;
   }
 
   // ---------------------------------------------------------------------------
@@ -656,6 +683,14 @@ export class DynamicFormBuilderService {
       // 7. Default: preserve as is (empty string or undefined becomes null)
       else {
         payload[field.name] = (value === '' || value === undefined) ? null : value;
+      }
+
+      if (fieldType === 'mobile') {
+        const partnerKey = this.getMobileCountryPartnerFieldName(field, form, options?.initialValue);
+        if (partnerKey && !(partnerKey in payload)) {
+          const partnerVal = rawValues[partnerKey];
+          payload[partnerKey] = (partnerVal === '' || partnerVal === undefined) ? null : partnerVal;
+        }
       }
     }
 
