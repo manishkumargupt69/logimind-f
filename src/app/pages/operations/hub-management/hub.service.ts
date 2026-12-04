@@ -67,6 +67,7 @@ export interface HubCnInvSearchPayload {
 }
 
 export const SHORT_HUB_CN_INV_ACTIVITY_TYPES = ['shortage'] as const;
+export const EXCESS_HUB_CN_INV_ACTIVITY_TYPES = ['excess'] as const;
 
 export const SHORT_HUB_CN_INV_INCLUDE = {
   transactions: {
@@ -84,12 +85,14 @@ export const SHORT_HUB_CN_INV_INCLUDE = {
 };
 
 /**
- * Builds a search payload for hub CN inventory records with shortage/excess transactions.
+ * Builds a search payload for hub CN inventory records filtered by transaction activity types.
  */
 export function buildShortHubCnInvPayload(
-  payload: Partial<HubCnInvSearchPayload> = {}
+  payload: Partial<HubCnInvSearchPayload> = {},
+  activityTypes: readonly string[] = SHORT_HUB_CN_INV_ACTIVITY_TYPES
 ): HubCnInvSearchPayload {
   const incomingFilters = payload.filters || {};
+  const activityList = [...activityTypes];
   return {
     page: payload.page || 1,
     limit: payload.limit || 25,
@@ -99,11 +102,24 @@ export function buildShortHubCnInvPayload(
       ...incomingFilters,
       transactions: {
         some: {
-          activityType: { in: [...SHORT_HUB_CN_INV_ACTIVITY_TYPES] }
+          activityType: { in: activityList }
         }
       }
     },
-    include: SHORT_HUB_CN_INV_INCLUDE,
+    include: {
+      transactions: {
+        where: {
+          activityType: { in: activityList }
+        },
+        include: {
+          bayNumber: {
+            include: {
+              type: true
+            }
+          }
+        }
+      }
+    },
     ...(payload.search
       ? {
         search:
