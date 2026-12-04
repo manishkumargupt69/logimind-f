@@ -44,7 +44,7 @@ describe('ShortComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create and load hub CN inventory records with shortage/excess filter and include', () => {
+  it('should create and load hub CN inventory records with shortage filter and include', () => {
     expect(component).toBeTruthy();
     expect(component.tableKey).toBe('HUB-INVENTORY');
     expect(hubServiceSpy.searchHubCnInv).toHaveBeenCalledWith({
@@ -53,14 +53,14 @@ describe('ShortComponent', () => {
       filters: {
         transactions: {
           some: {
-            activityType: { in: ['shortage', 'excess'] }
+            activityType: { in: ['shortage'] }
           }
         }
       },
       include: {
         transactions: {
           where: {
-            activityType: { in: ['shortage', 'excess'] }
+            activityType: { in: ['shortage'] }
           },
           include: {
             bayNumber: {
@@ -76,7 +76,7 @@ describe('ShortComponent', () => {
     expect(component.totalItems()).toBe(1);
   });
 
-  it('should preserve fixed shortage/excess filter and include when table payload changes', () => {
+  it('should preserve fixed shortage filter and include when table payload changes', () => {
     hubServiceSpy.searchHubCnInv.calls.reset();
 
     component.onTablePayload({
@@ -96,14 +96,14 @@ describe('ShortComponent', () => {
         status: 'OPEN',
         transactions: {
           some: {
-            activityType: { in: ['shortage', 'excess'] }
+            activityType: { in: ['shortage'] }
           }
         }
       },
       include: {
         transactions: {
           where: {
-            activityType: { in: ['shortage', 'excess'] }
+            activityType: { in: ['shortage'] }
           },
           include: {
             bayNumber: {

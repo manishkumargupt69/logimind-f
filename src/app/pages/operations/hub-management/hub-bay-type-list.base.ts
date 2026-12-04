@@ -3,9 +3,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import type { ColDef } from 'ag-grid-community';
 import {
-  HubCnInvTransactionSearchPayload,
+  HubCnInvSearchPayload,
   HubManagementService,
-  buildBayTransferTypeTransactionPayload
+  buildShortHubCnInvPayload
 } from './hub.service';
 
 @Directive()
@@ -14,17 +14,15 @@ export abstract class HubBayTypeListBase implements OnInit {
   private readonly hubService = inject(HubManagementService);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected abstract readonly bayTypeCodeValue: string;
+  protected abstract readonly activityTypes: readonly string[];
 
-  readonly tableKey = 'BAY-TRANSFER';
+  readonly tableKey = 'SHORT-BAY';
   readonly rowData = signal<Record<string, unknown>[]>([]);
   readonly totalItems = signal<number>(0);
 
-  lastPayload: HubCnInvTransactionSearchPayload = {
+  lastPayload: HubCnInvSearchPayload = {
     page: 1,
-    limit: 50,
-    sortBy: 'eventDate',
-    sortOrder: 'desc'
+    limit: 25
   };
 
   moduleName = '';
@@ -49,10 +47,8 @@ export abstract class HubBayTypeListBase implements OnInit {
     }
   };
 
-  exportFn = (payload: Partial<HubCnInvTransactionSearchPayload>) =>
-    this.hubService.searchHubCnInvTransactions(
-      buildBayTransferTypeTransactionPayload(this.bayTypeCodeValue, payload)
-    );
+  exportFn = (payload: Partial<HubCnInvSearchPayload>) =>
+    this.hubService.searchHubCnInv(buildShortHubCnInvPayload(payload, this.activityTypes));
 
   ngOnInit(): void {
     this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -67,19 +63,19 @@ export abstract class HubBayTypeListBase implements OnInit {
       }
     });
 
-    this.lastPayload = buildBayTransferTypeTransactionPayload(this.bayTypeCodeValue);
+    this.lastPayload = buildShortHubCnInvPayload({}, this.activityTypes);
     this.getData(this.lastPayload);
   }
 
-  onTablePayload(payload: Partial<HubCnInvTransactionSearchPayload>): void {
-    this.lastPayload = buildBayTransferTypeTransactionPayload(this.bayTypeCodeValue, payload);
+  onTablePayload(payload: Partial<HubCnInvSearchPayload>): void {
+    this.lastPayload = buildShortHubCnInvPayload(payload, this.activityTypes);
     this.getData(this.lastPayload);
   }
 
-  getData(payload: Partial<HubCnInvTransactionSearchPayload>): void {
-    const apiPayload = buildBayTransferTypeTransactionPayload(this.bayTypeCodeValue, payload);
+  getData(payload: Partial<HubCnInvSearchPayload>): void {
+    const apiPayload = buildShortHubCnInvPayload(payload, this.activityTypes);
     this.hubService
-      .searchHubCnInvTransactions(apiPayload)
+      .searchHubCnInv(apiPayload)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((response) => {
         this.rowData.set(response?.data?.data || []);
