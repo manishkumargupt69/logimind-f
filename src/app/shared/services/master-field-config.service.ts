@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environment/environment';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { PRODUCT_MODEL_ENDPOINTS, QUICK_CODE_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS, STORE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS, VENDOR_ENDPOINTS, ITEM_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS, STOCK_STATUS_ENDPOINTS, AI_DOCUMENT_TYPE, AI_SUB_DOCUMENT_TYPE, INVENTORY_STATUS_ENDPOINTS, COUNTRY_ENDPOINTS } from '@/apiEndPoint';
+import { PRODUCT_MODEL_ENDPOINTS, QUICK_CODE_ENDPOINTS, PROCESS_LEVEL_ENDPOINTS, USER_ENDPOINTS, OEM_PRODUCT_ENDPOINTS, STORE_ENDPOINTS, LOCATION_ENDPOINTS, VEHICLE_ENDPOINTS, VENDOR_ENDPOINTS, ITEM_ENDPOINTS, DRIVER_MASTER_ENDPOINTS, ACCOUNT_GROUP_ENDPOINTS, ACCOUNT_MASTER_ENDPOINTS, STOCK_STATUS_ENDPOINTS, AI_DOCUMENT_TYPE, AI_SUB_DOCUMENT_TYPE, INVENTORY_STATUS_ENDPOINTS, COUNTRY_ENDPOINTS, OEM_ENDPOINTS } from '@/apiEndPoint';
 import { group } from '@angular/animations';
 
 
@@ -7804,15 +7804,10 @@ export class MasterFieldConfigService {
                   editable: false
                 },
                 placeholder: 'Auto-generated full name',
-                responseTransform: (row: any) => {
-                  const first = row.firstName ? String(row.firstName).trim() : '';
-                  const middle = row.middleName ? String(row.middleName).trim() : '';
-                  const last = row.lastName ? String(row.lastName).trim() : '';
-                  if (first && last && middle) return `${first} ${middle} ${last}`;
-                  if (first && last) return `${first} ${last}`;
-                  if (first) return first;
-                  if (last) return last;
-                  return '';
+                autoCompute: {
+                  watchFields: ['firstName', 'middleName', 'lastName'],
+                  operation: 'concat',
+                  separator: ' '
                 }
               },
               {
@@ -9126,7 +9121,13 @@ export class MasterFieldConfigService {
                             required: false
                           }
                         },
-                        placeholder: 'Auto-generated full URL'
+                        placeholder: 'Auto-generated full URL',
+                        autoCompute: {
+                          watchFields: ['baseUrl', 'path'],
+                          operation: 'concat',
+                          separator: '',
+                          includeParentForm: true
+                        }
                       },
                       {
                         name: 'method',
@@ -10571,7 +10572,7 @@ export class MasterFieldConfigService {
                   optionLabel: 'nameCode',
                   optionValue: 'id',
                   payload: {
-                    select: { product: { select: { codeValue: true } }, nameCode: true, id: true },
+                    select: { nameCode: true, id: true },
                     sortBy: 'nameCode',
                     sortOrder: 'asc'
                   }
@@ -10596,34 +10597,22 @@ export class MasterFieldConfigService {
                   type: 'dependent',
                   parentField: { field: 'makeId', mapTo: 'oemId' },
                   endpoint: OEM_PRODUCT_ENDPOINTS.GET_ALL,
-                  optionLabel: 'label',
-                  optionValue: 'value',
+                  isSearchPayloadkeyArray: false,
                   searchPayloadKey: 'product.codeValue',
+                  optionLabel: 'codeValue',
+                  optionValue: 'id',
                   payload: {
+                    sortBy: '',
+                    sortOrder: "",
                     select: {
-                      productId: true,
-                      product: { select: { codeValue: true, id: true } },
-                      nameCode: true,
-                      id: true
-                    },
-                  },
-                  responseTransform: (res: any) => {
-                    const data = res?.data?.data || [];
-                    if (!Array.isArray(data)) {
-                      return [];
+                      product: { select: { id: true, codeValue: true } }
                     }
-                    return data
-                      .map((item: any) => ({
-                        label: item?.product?.codeValue || '',
-                        value: item?.product?.id || ''
-                      }))
-                      .sort((a: any, b: any) =>
-                        a.label.localeCompare(b.label, undefined, {
-                          sensitivity: 'base',
-                          numeric: true
-                        })
-                      );
-                  }
+                  },
+                  responseTransform: (res: any) =>
+                    (res?.data?.data ?? res).map((r: any) => ({
+                      id: r.product.id,
+                      codeValue: r.product.codeValue
+                    })).sort((a: any, b: any) => a.codeValue.localeCompare(b.codeValue))
                 },
                 placeholder: 'Select a product name'
               },
@@ -10777,6 +10766,10 @@ export class MasterFieldConfigService {
                     required: 'Total No of tyres is required',
                     min: 'Total tyres cannot be negative',
                   }
+                },
+                autoCompute: {
+                  watchFields: ['noOfTyresWithoutStephne', 'noOfStephne'],
+                  operation: 'add'
                 }
               },
               {
@@ -11308,7 +11301,7 @@ export class MasterFieldConfigService {
                   errorMessage: { required: 'Item sub group is required' }
                 },
                 options: {
-                  type: 'dependent',
+                  type: 'dynamic',
                   endpoint: 'itemSubGroup/search-itemSubGroup',
                   optionLabel: 'itemSubGroupName',
                   optionValue: 'id',
@@ -11327,7 +11320,10 @@ export class MasterFieldConfigService {
                         }
                       }
                     },
-                    filters: { itemSubGroupName: { equals: 'Tyre' } }
+                    filters: {
+                      itemSubGroupName: { equals: 'Tyre' },
+                      itemGroup: { itemGroupName: 'Fleet Maintenance' }
+                    }
                   },
                   autoSelectFirst: true
                 }
@@ -11346,6 +11342,34 @@ export class MasterFieldConfigService {
                   errorMessages: {
                     required: 'Item code is required',
                   }
+                },
+                autoCompute: {
+                  watchFields: ['itemSubGroupId', 'makeId', 'modelId', 'metalTypeId'],
+                  compute: (_values: Record<string, any>, selectedOptions: Record<string, any>) => {
+                    const subGroupOpt = selectedOptions['itemSubGroupId'];
+                    const makeOpt = selectedOptions['makeId'];
+                    const modelOpt = selectedOptions['modelId'];
+                    const metalTypeOpt = selectedOptions['metalTypeId'];
+
+                    const subGroupLabel = subGroupOpt?.itemSubGroupName || subGroupOpt?.label || '';
+                    const makeLabel = makeOpt?.nameCode || makeOpt?.name || makeOpt?.label || '';
+                    const modelLabel = modelOpt?.modelName || modelOpt?.name || modelOpt?.label || '';
+                    const sizeValue = modelOpt?.size || '';
+                    const metalTypeLabel = metalTypeOpt?.codeValue || metalTypeOpt?.label || '';
+
+                    const codeParts = [subGroupLabel, makeLabel, modelLabel, sizeValue, metalTypeLabel]
+                      .map(val => String(val || '').trim())
+                      .filter(Boolean);
+
+                    if (codeParts.length === 0) return '';
+
+                    return codeParts
+                      .join('-')
+                      .toUpperCase()
+                      .replace(/[^A-Z0-9-]/g, '-')
+                      .replace(/-+/g, '-')
+                      .replace(/^-+|-+$/g, '');
+                  }
                 }
               },
               {
@@ -11361,6 +11385,17 @@ export class MasterFieldConfigService {
                   },
                   errorMessages: {
                     required: 'Item name is required',
+                  }
+                },
+                autoCompute: {
+                  watchFields: ['itemCode', 'description'],
+                  compute: (values: Record<string, any>) => {
+                    const itemCode = values['itemCode'] ? String(values['itemCode']).trim() : '';
+                    const description = values['description'] ? String(values['description']).trim() : '';
+                    if (description) {
+                      return itemCode ? `${itemCode} - ${description}` : description;
+                    }
+                    return itemCode;
                   }
                 }
               },
@@ -11425,20 +11460,16 @@ export class MasterFieldConfigService {
                 },
                 options: {
                   type: 'dynamic',
-                  endpoint: QUICK_CODE_ENDPOINTS.GET_ALL,
-                  autoSelectFirst: true,
-                  optionLabel: 'codeValue',
-                  optionValue: 'id',
+                  endpoint: 'quick/search-generalCode',
                   payload: {
-                    filters: {
-                      codeType: 'OEMProduct',
-                      codeValue: 'Tyre'
-                    },
+                    filters: { codeType: 'OEMProduct', codeValue: 'Tyre' },
                     sortBy: 'codeValue',
                     sortOrder: 'asc'
                   },
-                },
-                placeholder: 'Select a model number'
+                  optionLabel: 'codeValue',
+                  optionValue: 'id',
+                  autoSelectFirst: true
+                }
               },
               {
                 name: 'modelId',
@@ -11755,40 +11786,14 @@ export class MasterFieldConfigService {
                   endpoint: 'itemGroup/search-itemGroup',
                   searchPayloadKey: 'nameCode',
                   payload: {
-                    page: 1,
-                    limit: 50,
-                    sortBy: 'createdAt',
-                    sortOrder: 'desc',
+                    sortBy: 'nameCode',
+                    sortOrder: 'asc',
                     select: {
                       id: true,
-                      itemGroupName: true,
                       nameCode: true
                     }
                   },
-                  responseTransform: (res: any) => {
-                    const data = res?.data?.data || res?.data || res || [];
-
-                    if (Array.isArray(data)) {
-                      data.forEach((item: any) => {
-                        item.displayLabel =
-                          item.nameCode ||
-                          item.itemGroupName ||
-                          item.itemWorkGroup?.codeValue ||
-                          item.description ||
-                          '';
-                      });
-
-                      data.sort((a: any, b: any) =>
-                        a.displayLabel.localeCompare(b.displayLabel, undefined, {
-                          sensitivity: 'base',
-                          numeric: true
-                        })
-                      );
-                    }
-
-                    return data;
-                  },
-                  optionLabel: 'displayLabel',
+                  optionLabel: 'nameCode',
                   optionValue: 'id'
                 }
               },
@@ -11810,45 +11815,14 @@ export class MasterFieldConfigService {
                   endpoint: 'itemSubGroup/search-itemSubGroup',
                   searchPayloadKey: 'nameCode',
                   payload: {
-                    page: 1,
-                    limit: 50,
-                    sortBy: 'createdAt',
+                    sortBy: 'nameCode',
                     sortOrder: 'asc',
                     select: {
                       id: true,
-                      itemSubGroupName: true,
-                      nameCode: true,
-                      itemGroupId: true,
-                      itemGroup: {
-                        select: {
-                          id: true,
-                          itemGroupName: true,
-                          nameCode: true
-                        }
-                      }
+                      nameCode: true
                     }
                   },
-                  responseTransform: (res: any) => {
-                    const data = res?.data?.data || res?.data || res || [];
-                    if (Array.isArray(data)) {
-                      data.forEach((item: any) => {
-                        item.codeValue =
-                          item.nameCode ||
-                          item.itemSubGroupName ||
-                          item.itemWorkSubGroup?.codeValue ||
-                          '';
-                      });
-
-                      data.sort((a: any, b: any) =>
-                        a.codeValue.localeCompare(b.codeValue, undefined, {
-                          sensitivity: 'base'
-                        })
-                      );
-                    }
-
-                    return data;
-                  },
-                  optionLabel: 'codeValue',
+                  optionLabel: 'nameCode',
                   optionValue: 'id'
                 }
               },
@@ -12176,16 +12150,8 @@ export class MasterFieldConfigService {
                       "description": true
                     }
                   },
-                  optionLabel: 'label',
-                  optionValue: 'value',
-                  searchPayloadKey: 'hsnSacCode',
-                  responseTransform: (response: any) => {
-                    const options = response.data?.data?.flatMap((item: any) => item || {}) || [];
-                    return options.map((option: any) => ({
-                      label: `${option.hsnSacCode} (${option.description})`,
-                      value: option.id
-                    }));
-                  }
+                  optionLabel: 'hsnSacCode',
+                  optionValue: 'id'
                 }
               },
               {

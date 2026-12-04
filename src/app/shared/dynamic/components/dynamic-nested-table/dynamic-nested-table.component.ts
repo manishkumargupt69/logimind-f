@@ -4,11 +4,13 @@ import {
   Component,
   Input,
   OnChanges,
+  OnDestroy,
   SimpleChanges,
   inject
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
@@ -47,7 +49,7 @@ import { DynamicTextareaComponent } from '../dynamic-textarea/dynamic-textarea.c
   templateUrl: './dynamic-nested-table.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class DynamicNestedTableComponent implements OnChanges {
+export class DynamicNestedTableComponent implements OnChanges, OnDestroy {
   @Input() field!: DynamicField;
   @Input() form!: FormGroup;
   @Input() viewOnly = false;
@@ -60,13 +62,19 @@ export class DynamicNestedTableComponent implements OnChanges {
   isFormVisible = false;
   isDeleteDialogVisible = false;
   pendingDeleteRow: Record<string, any> | null = null;
+  private rowAutoComputeSub?: Subscription;
 
   private readonly builder = inject(DynamicFormBuilderService);
   private readonly translation = inject(TranslationService);
   private readonly cdr = inject(ChangeDetectorRef);
 
+  ngOnDestroy(): void {
+    this.clearRowAutoCompute();
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['field']) {
+      this.clearRowAutoCompute();
       this.columnFields = this.getConfiguredColumns().map(column => ({
         ...column,
         config: {
@@ -161,6 +169,7 @@ export class DynamicNestedTableComponent implements OnChanges {
     this.rowFormInitialValue = {};
     this.rowFormSelectedOptions = {};
     this.rowForm = this.builder.buildForm(this.columnFields, {}, { viewOnly: false });
+    this.setupRowAutoCompute(true);
     this.cdr.markForCheck();
   }
 
@@ -173,6 +182,7 @@ export class DynamicNestedTableComponent implements OnChanges {
     this.rowFormInitialValue = this.createRowFormInitialValue(row, this.rowFormSelectedOptions);
     this.rowForm = this.builder.buildForm(this.columnFields, this.rowFormInitialValue, { viewOnly: false });
     this.resolveLinkedColumnsFromInitialValue();
+    this.setupRowAutoCompute(false);
     this.cdr.markForCheck();
   }
 
@@ -249,6 +259,7 @@ export class DynamicNestedTableComponent implements OnChanges {
     if (this.isReadonly) return;
     if (this.isFormVisible) {
       this.isFormVisible = false;
+      this.clearRowAutoCompute();
       this.rowForm = null;
       this.rowFormInitialValue = {};
       this.rowFormSelectedOptions = {};
@@ -261,14 +272,35 @@ export class DynamicNestedTableComponent implements OnChanges {
   }
 
   private resetRowForm(): void {
+    this.clearRowAutoCompute();
     this.rowForm = null;
     this.rowFormInitialValue = {};
     this.rowFormSelectedOptions = {};
     this.editingIndex = -1;
     if (this.isFormVisible && this.canAdd) {
       this.rowForm = this.builder.buildForm(this.columnFields, {}, { viewOnly: false });
+      this.setupRowAutoCompute(true);
     }
     this.cdr.markForCheck();
+  }
+
+  private clearRowAutoCompute(): void {
+    this.rowAutoComputeSub?.unsubscribe();
+    this.rowAutoComputeSub = undefined;
+  }
+
+  private setupRowAutoCompute(runInitial: boolean): void {
+    this.clearRowAutoCompute();
+    this.rowAutoComputeSub = this.builder.setupAutoComputeWatchers(
+      this.rowForm,
+      this.columnFields,
+      () => this.rowFormSelectedOptions,
+      {
+        parentForm: this.form,
+        runInitial,
+        onAutoCompute: () => this.cdr.markForCheck()
+      }
+    );
   }
 
   getCellDisplayValue(row: Record<string, any>, column: DynamicField): string {
@@ -300,7 +332,7 @@ export class DynamicNestedTableComponent implements OnChanges {
 
   onColumnOptionSelect(column: DynamicField, selectedOption: any): void {
     if (selectedOption === null || selectedOption === undefined ||
-        (Array.isArray(selectedOption) && selectedOption.length === 0)) {
+      (Array.isArray(selectedOption) && selectedOption.length === 0)) {
       delete this.rowFormSelectedOptions[column.name];
     } else {
       this.rowFormSelectedOptions = {
@@ -309,44 +341,25 @@ export class DynamicNestedTableComponent implements OnChanges {
       };
     }
     this.populateLinkedColumns(column, selectedOption);
+    this.builder.applyAutoCompute(
+      this.rowForm,
+      this.columnFields,
+      this.rowFormSelectedOptions,
+      {
+        parentForm: this.form,
+        changedField: column.name
+      }
+    );
+    this.builder.validateCantSameForField(this.rowForm, this.columnFields, column.name);
     this.cdr.markForCheck();
   }
 
   private populateLinkedColumns(sourceColumn: DynamicField, selectedOption: any): void {
-    if (!this.rowForm || !sourceColumn.linkKey) return;
-
-    for (const targetColumn of this.columnFields) {
-      if (targetColumn.linkedTo !== sourceColumn.linkKey || !targetColumn.linkedField) continue;
-
-      const control = this.rowForm.get(targetColumn.name);
-      if (!control) continue;
-
-      let value: any = null;
-      if (selectedOption) {
-        value = this.getPath(selectedOption, targetColumn.linkedField);
-        if ((targetColumn.config?.type === 'date' || targetColumn.config?.type === 'dateTime') && value) {
-          const date = value instanceof Date ? value : new Date(value);
-          if (!isNaN(date.getTime())) value = date;
-        }
-      }
-
-      if (value !== undefined) {
-        control.setValue(value, { emitEvent: false });
-      }
-    }
+    this.builder.populateLinkedFields(this.rowForm, this.columnFields, sourceColumn, selectedOption);
   }
 
   private clearLinkedColumns(sourceColumn: DynamicField): void {
-    if (!this.rowForm || !sourceColumn.linkKey) return;
-
-    for (const targetColumn of this.columnFields) {
-      if (targetColumn.linkedTo !== sourceColumn.linkKey) continue;
-
-      const control = this.rowForm.get(targetColumn.name);
-      if (control && control.value !== null) {
-        control.setValue(null, { emitEvent: false });
-      }
-    }
+    this.builder.clearLinkedFields(this.rowForm, this.columnFields, sourceColumn);
   }
 
   private resolveLinkedColumnsFromInitialValue(): void {
@@ -497,7 +510,7 @@ export class DynamicNestedTableComponent implements OnChanges {
   }
 
   private getPath(value: any, path: string): any {
-    return path.split('.').reduce((current, key) => current == null ? undefined : current[key], value);
+    return this.builder.getByPath(value, path);
   }
 
   private setRows(rows: Record<string, any>[]): void {

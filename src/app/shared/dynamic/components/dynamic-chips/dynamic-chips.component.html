@@ -7,7 +7,7 @@
     <!-- Normal / Editable Chips Input -->
     <p-chips *ngIf="!isReadonly; else viewOnlyTemplate" [id]="field.name" [formControl]="control"
       [placeholder]="placeholder" [disabled]="isDisabled" [allowDuplicate]="allowDuplicate"
-      [max]="max" (onAdd)="onChipAdd($event)" (onRemove)="onChipRemove($event)" styleClass="w-full"
+      [max]="max" (onAdd)="onChipChange()" (onRemove)="onChipChange()" styleClass="w-full"
       [ngClass]="{ 'p-invalid': isInvalid, 'bg-gray-100': isDisabled }"></p-chips>
 
     <!-- View Mode / Readonly Mode Display -->

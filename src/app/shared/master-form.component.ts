@@ -19,7 +19,8 @@ export const NEW_DYNAMIC_MASTERS: string[] = ['country', 'language', 'systemLeve
   'dailyFuelRate', 'tripAdvanceBudgetMatrix', 'application', 'problem-type', 'ledgerConfig',
   'customerGroup', 'happay-master', 'slaMaster', 'carrier', 'autoMailConfig', 'material',
   'roleBasedDataSecurity', 'activityMaster', 'postalCode', 'ghu', 'tyre', 'vehicle-event',
-  'item-work-group', 'driverCounselling'
+  'item-work-group', 'driverCounselling', 'transaction', 'employee', 'api', 'product-model',
+  'mapping', 'sub-process', 'tyre-item', 'billing-party'
 ];
 
 @Component({
