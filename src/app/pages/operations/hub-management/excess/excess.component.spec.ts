@@ -46,7 +46,7 @@ describe('ExcessComponent', () => {
 
   it('should create and load hub CN inventory records with excess filter and include', () => {
     expect(component).toBeTruthy();
-    expect(component.tableKey).toBe('HUB-INVENTORY');
+    expect(component.tableKey).toBe('SHORT-BAY');
     expect(hubServiceSpy.searchHubCnInv).toHaveBeenCalledWith({
       page: 1,
       limit: 25,

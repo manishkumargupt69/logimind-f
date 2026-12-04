@@ -386,6 +386,8 @@ export class HtmlTooltipComponent {
                                     tableKey === 'EMPLOYEE' ||
                                     tableKey === 'STATIONARY-UNUSED' ||
                                     tableKey === 'STATIONARY' ||
+                                    tableKey === 'HUB-INVENTORY' ||
+                                    tableKey === 'SHORT-BAY' ||
                                     tableKey === 'BOOKING-REQUEST') &&
                                 button1Show
                             "

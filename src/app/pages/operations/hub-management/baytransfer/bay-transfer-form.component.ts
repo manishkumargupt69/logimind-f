@@ -2,7 +2,12 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  EventEmitter,
+  Input,
+  OnChanges,
   OnInit,
+  Output,
+  SimpleChanges,
   inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -49,6 +54,12 @@ export interface TransferGhuItem {
   selected: boolean;
 }
 
+export interface BayTransferPrefillData {
+  toBayId?: string | null;
+  remarks?: string;
+  items: Partial<TransferGhuItem>[];
+}
+
 @Component({
   selector: 'app-bay-transfer-form',
   standalone: true,
@@ -71,7 +82,7 @@ export interface TransferGhuItem {
   styleUrl: './bay-transfer-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BayTransferFormComponent implements OnInit {
+export class BayTransferFormComponent implements OnInit, OnChanges {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -82,6 +93,11 @@ export class BayTransferFormComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
 
   readonly t = this.translationService.translate.bind(this.translationService);
+
+  @Input() isModal = false;
+  @Input() prefillData: BayTransferPrefillData | null = null;
+  @Output() transferSuccess = new EventEmitter<void>();
+  @Output() cancelTransfer = new EventEmitter<void>();
 
   // Form (only toBayId and remarks in basic info header)
   bayTransferForm!: FormGroup;
@@ -268,7 +284,38 @@ export class BayTransferFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.buildForm();
+    if (this.isModal) {
+      if (this.prefillData) {
+        this.applyModalPrefill(this.prefillData);
+      }
+      return;
+    }
     this.hydrateFromNavigation();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['prefillData'] && this.bayTransferForm) {
+      this.applyModalPrefill(this.prefillData);
+    }
+  }
+
+  private applyModalPrefill(data: BayTransferPrefillData | null): void {
+    this.isSubmitting = false;
+    this.isSavingDraft = false;
+    this.selectedDestBayOption = null;
+    this.bayTransferForm.reset({
+      toBayId: null,
+      remarks: '',
+    });
+
+    if (data && Array.isArray(data.items) && data.items.length > 0) {
+      this.patchFormWithTransferDetail(data);
+    } else {
+      this.transferGhuList = [];
+      this.selectedCnOptions = [];
+      this.selectedCnValues = [];
+    }
+    this.cdr.markForCheck();
   }
 
   private buildForm(): void {
@@ -362,11 +409,26 @@ export class BayTransferFormComponent implements OnInit {
       const uniqueCns = new Map<string, any>();
       this.transferGhuList.forEach((it) => {
         const cnKey = it.gcNumber || it.cnId;
-        if (cnKey && !uniqueCns.has(cnKey)) {
+        if (!cnKey) {
+          return;
+        }
+        const detail = {
+          id: it.id,
+          ghuName: it.ghuName,
+          ghuDescription: it.ghuDescription,
+          quantity: it.quantity,
+          weight: it.weight,
+          goodsValue: it.goodsValue,
+        };
+        const existingCn = uniqueCns.get(cnKey);
+        if (!existingCn) {
           uniqueCns.set(cnKey, {
             id: it.cnId || it.gcNumber,
             gcNumber: it.gcNumber || it.cnId,
+            shipmentDetails: [detail],
           });
+        } else {
+          existingCn.shipmentDetails.push(detail);
         }
       });
       this.selectedCnOptions = Array.from(uniqueCns.values());
@@ -639,7 +701,11 @@ export class BayTransferFormComponent implements OnInit {
             ? this.t('info.bayTransferSavedSuccess', 'Bay transfer saved successfully.')
             : this.t('info.bayTransferSuccess', 'Bay Transfer submitted and executed successfully.');
         this.utilityService.showSuccess(msg);
-        this.navigateBack();
+        if (this.isModal) {
+          this.transferSuccess.emit();
+        } else {
+          this.navigateBack();
+        }
       },
       error: (err: any) => {
         this.isSavingDraft = false;
@@ -666,6 +732,10 @@ export class BayTransferFormComponent implements OnInit {
   }
 
   onCancel(): void {
+    if (this.isModal) {
+      this.cancelTransfer.emit();
+      return;
+    }
     this.navigateBack();
   }
 }
