@@ -45,4 +45,22 @@ describe('BayMasterFormComponent', () => {
 
     expect(navigateSpy).toHaveBeenCalledWith('/operations/hub-management/bay-master');
   });
+
+  it('should patch and display bayNumber instead of id', () => {
+    (component as any).patchForm({
+      id: 'bay-uuid-123',
+      bayNumber: 'BAY02DEC0001',
+      branchId: 'branch-1',
+      typeId: 'type-1',
+      status: 'Active',
+    });
+    fixture.detectChanges();
+
+    expect(component.bayForm.get('bayNumber')?.value).toBe('BAY02DEC0001');
+    const inputEl = fixture.nativeElement.querySelector('#bayNumber') as HTMLInputElement | null;
+    const labelEl = fixture.nativeElement.querySelector('label[for="bayNumber"]') as HTMLLabelElement | null;
+    expect(inputEl).toBeTruthy();
+    expect(labelEl?.textContent?.trim()).toBe('Bay Number');
+    expect(fixture.nativeElement.querySelector('#bayId')).toBeNull();
+  });
 });
