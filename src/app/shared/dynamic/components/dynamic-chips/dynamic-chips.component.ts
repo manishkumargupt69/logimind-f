@@ -1,8 +1,7 @@
-import { Component, Input, OnInit, OnDestroy, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup, ReactiveFormsModule, FormControl } from '@angular/forms';
 import { ChipsModule } from 'primeng/chips';
-import { Subject } from 'rxjs';
 import { DynamicField } from '../../models/dynamic-form.model';
 import { TranslationService } from '@/core/i18n/translation.service';
 
@@ -14,7 +13,7 @@ import { TranslationService } from '@/core/i18n/translation.service';
   styleUrls: ['./dynamic-chips.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class DynamicChipsComponent implements OnInit, OnDestroy {
+export class DynamicChipsComponent implements OnInit {
   @Input() field!: DynamicField;
   @Input() form!: FormGroup;
   @Input() readonly: boolean = false;
@@ -22,17 +21,11 @@ export class DynamicChipsComponent implements OnInit, OnDestroy {
 
   private translation = inject(TranslationService);
   private cdr = inject(ChangeDetectorRef);
-  private destroy$ = new Subject<void>();
 
   ngOnInit(): void {
     if (this.control && !Array.isArray(this.control.value)) {
       this.control.setValue([], { emitEvent: true });
     }
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
   }
 
   get control(): FormControl | null {
@@ -69,13 +62,7 @@ export class DynamicChipsComponent implements OnInit, OnDestroy {
     return Array.isArray(val) ? val : [];
   }
 
-  onChipAdd(event: any): void {
-    this.control?.markAsDirty();
-    this.control?.markAsTouched();
-    this.cdr.markForCheck();
-  }
-
-  onChipRemove(event: any): void {
+  onChipChange(): void {
     this.control?.markAsDirty();
     this.control?.markAsTouched();
     this.cdr.markForCheck();

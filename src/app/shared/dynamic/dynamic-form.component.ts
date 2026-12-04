@@ -4,7 +4,7 @@ import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { TabViewModule } from 'primeng/tabview';
-import { Subject, Subscription, takeUntil } from 'rxjs';
+import { Subject, Subscription, catchError, of, takeUntil } from 'rxjs';
 import { DynamicField, DynamicFieldGroup } from './models/dynamic-form.model';
 import { DynamicFormBuilderService } from './services/dynamic-form-builder.service';
 import { DynamicFieldWrapperComponent } from './components/dynamic-field-wrapper/dynamic-field-wrapper.component';
@@ -17,7 +17,9 @@ import { DynamicMultiSelectComponent } from './components/dynamic-multi-select/d
 import { DynamicChipsComponent } from './components/dynamic-chips/dynamic-chips.component';
 import { DynamicNestedTableComponent } from './components/dynamic-nested-table/dynamic-nested-table.component';
 import { DocumentUploadDynamicComponent } from './components/document-upload-dynamic/document-upload-dynamic.component';
+import { MobileCountryInputComponent } from '../components/mobile-country-input/mobile-country-input.component';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { DynamicOptionsService } from '../services/dynamic-options.service';
 
 @Component({
   selector: 'app-dynamic-form-v2',
@@ -37,7 +39,8 @@ import { TranslationService } from '@/core/i18n/translation.service';
     DynamicMultiSelectComponent,
     DynamicChipsComponent,
     DynamicNestedTableComponent,
-    DocumentUploadDynamicComponent
+    DocumentUploadDynamicComponent,
+    MobileCountryInputComponent
   ],
   templateUrl: './dynamic-form.component.html',
   styleUrls: ['./dynamic-form.component.scss'],
@@ -69,14 +72,17 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
   tabularViewMode: 'tabs' | 'list' = 'tabs';
 
   visibleFields: Record<string, boolean> = {};
+  selectedOptionsMap: Record<string, any> = {};
   private previousVisibility: Record<string, boolean> = {};
-  private selectedOptionsMap: Record<string, any> = {};
   private formSubscription?: Subscription;
+  private autoComputeSubscription?: Subscription;
+  private autoSelectSubscription?: Subscription;
 
   private destroy$ = new Subject<void>();
   private cdr = inject(ChangeDetectorRef);
   private builder = inject(DynamicFormBuilderService);
   private translation = inject(TranslationService);
+  private optionsService = inject(DynamicOptionsService);
 
   ngOnInit(): void {
     this.initForm();
@@ -95,19 +101,22 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    if (this.formSubscription) {
-      this.formSubscription.unsubscribe();
-      this.formSubscription = undefined;
-    }
+    this.clearSubscriptions();
     this.destroy$.next();
     this.destroy$.complete();
   }
 
+  private clearSubscriptions(): void {
+    this.formSubscription?.unsubscribe();
+    this.formSubscription = undefined;
+    this.autoComputeSubscription?.unsubscribe();
+    this.autoComputeSubscription = undefined;
+    this.autoSelectSubscription?.unsubscribe();
+    this.autoSelectSubscription = undefined;
+  }
+
   private initForm(): void {
-    if (this.formSubscription) {
-      this.formSubscription.unsubscribe();
-      this.formSubscription = undefined;
-    }
+    this.clearSubscriptions();
 
     this.previousVisibility = {};
     this.visibleFields = {};
@@ -119,7 +128,70 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
 
     this.resolveLinkedFieldsFromInitialValue();
     this.setupShowWhenWatcher();
+    this.setupAutoComputeWatchers();
+    this.resolveAutoSelectFirstFields();
     this.cdr.markForCheck();
+  }
+
+  private canAutoSelectField(field: DynamicField): boolean {
+    if (!this.form || !this.isAddMode || this.isEditMode || this.isViewMode || this.viewOnly) return false;
+    if (field.config?.type !== 'select' || !field.name) return false;
+    const autoSelectFirst = field.options?.autoSelectFirst ?? field['autoSelectFirst'];
+    if (!autoSelectFirst) return false;
+    return this.visibleFields[field.name] !== false || field.hide === true || field.hidden === true;
+  }
+
+  private isEmptyValue(val: any): boolean {
+    return val === undefined || val === null || val === '';
+  }
+
+  /**
+   * Auto-selects the first option for `select` fields configured with `autoSelectFirst: true`
+   * in Add mode (including `hide: true` / `hidden: true` fields not mounted in the DOM).
+   */
+  private resolveAutoSelectFirstFields(): void {
+    this.autoSelectSubscription?.unsubscribe();
+    this.autoSelectSubscription = new Subscription();
+    if (!this.form || !this.isAddMode || this.isEditMode || this.isViewMode || this.viewOnly) return;
+
+    for (const field of this.builder.flattenFields(this.fieldGroups)) {
+      if (!this.canAutoSelectField(field) || !field.name) continue;
+      const control = this.form.get(field.name);
+      const opts = field.options;
+      if (!control || !opts || !this.isEmptyValue(control.value)) continue;
+
+      const sub = this.optionsService.getOptions(opts).pipe(
+        catchError(() => of([])),
+        takeUntil(this.destroy$)
+      ).subscribe(list => {
+        if (!Array.isArray(list) || list.length === 0) return;
+        if (!this.isEmptyValue(control.value) || !this.canAutoSelectField(field)) return;
+
+        const firstOption = list[0];
+        const valKey = opts.optionValue || 'id';
+        const firstVal = this.builder.getByPath(firstOption, valKey);
+        if (this.isEmptyValue(firstVal)) return;
+
+        this.selectedOptionsMap[field.name!] = firstOption;
+        control.setValue(firstVal);
+        this.onFieldOptionSelect(field.name!, firstOption);
+      });
+
+      this.autoSelectSubscription.add(sub);
+    }
+  }
+
+  private setupAutoComputeWatchers(): void {
+    this.autoComputeSubscription?.unsubscribe();
+    this.autoComputeSubscription = this.builder.setupAutoComputeWatchers(
+      this.form,
+      this.fieldGroups,
+      () => this.selectedOptionsMap,
+      {
+        runInitial: this.isAddMode,
+        onAutoCompute: () => this.cdr.markForCheck()
+      }
+    );
   }
 
   private setupShowWhenWatcher(): void {
@@ -167,7 +239,12 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
       delete this.selectedOptionsMap[fieldName];
       this.populateLinkedFields(fieldName, null);
     }
+    this.builder.applyAutoCompute(this.form, this.fieldGroups, this.selectedOptionsMap, {
+      changedField: fieldName
+    });
+    this.builder.validateCantSameForField(this.form, this.fieldGroups, fieldName);
     this.evaluateAllFieldVisibilities();
+    this.cdr.markForCheck();
   }
 
   private resolveLinkedFieldsFromInitialValue(): void {
@@ -199,53 +276,17 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
   private populateLinkedFields(sourceFieldName: string, selectedOption: any): void {
     const flatFields = this.builder.flattenFields(this.fieldGroups);
     const sourceField = flatFields.find(field => field.name === sourceFieldName);
-    if (!sourceField?.linkKey) return;
-
-    for (const targetField of flatFields) {
-      if (targetField.linkedTo !== sourceField.linkKey || !targetField.linkedField) continue;
-
-      const control = this.form.get(targetField.name);
-      if (!control) continue;
-
-      if (this.isFieldHiddenByConfig(targetField)) {
-        control.setValue(null, { emitEvent: false });
-        if (control.enabled) control.disable({ emitEvent: false });
-        continue;
-      }
-
-      let value: any = null;
-      if (selectedOption) {
-        value = this.getValueByPath(selectedOption, targetField.linkedField);
-        if ((targetField.config?.type === 'date' || targetField.config?.type === 'dateTime') && value) {
-          const date = value instanceof Date ? value : new Date(value);
-          if (!isNaN(date.getTime())) value = date;
-        }
-      }
-
-      if (value !== undefined) {
-        control.setValue(value, { emitEvent: false });
-      }
-    }
+    this.builder.populateLinkedFields(
+      this.form,
+      flatFields,
+      sourceField,
+      selectedOption,
+      (targetField) => this.isFieldHiddenByConfig(targetField)
+    );
   }
 
   private clearLinkedFields(sourceField: DynamicField): void {
-    if (!sourceField.linkKey) return;
-
-    const flatFields = this.builder.flattenFields(this.fieldGroups);
-    for (const targetField of flatFields) {
-      if (targetField.linkedTo !== sourceField.linkKey) continue;
-
-      const control = this.form.get(targetField.name);
-      if (control && control.value !== null) {
-        control.setValue(null, { emitEvent: false });
-      }
-    }
-  }
-
-  private getValueByPath(value: any, path: string): any {
-    if (!value || !path) return undefined;
-    return path.split('.').reduce((current, key) =>
-      current == null ? undefined : current[key], value);
+    this.builder.clearLinkedFields(this.form, this.fieldGroups, sourceField);
   }
 
   private isFieldHiddenByConfig(field: DynamicField): boolean {
@@ -322,6 +363,12 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
                 control.enable({ emitEvent: false });
               }
             }
+            if (field.config?.type === 'mobile') {
+              const partnerCtrl = this.form.get(this.getMobileCountryControlName(field));
+              if (partnerCtrl && !this.viewOnly && !this.isViewMode && field.config?.editable !== false && !field.disabled && partnerCtrl.disabled) {
+                partnerCtrl.enable({ emitEvent: false });
+              }
+            }
             // In edit mode, if control has no value and initialValue exists, restore it
             if (this.isEditMode && this.initialValue && this.initialValue[field.name] !== undefined) {
               if (control.value === null || control.value === undefined || control.value === '') {
@@ -342,6 +389,13 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
               }
               if (control.enabled) {
                 control.disable({ emitEvent: false });
+              }
+              if (field.config?.type === 'mobile') {
+                const partnerCtrl = this.form.get(this.getMobileCountryControlName(field));
+                if (partnerCtrl) {
+                  if (partnerCtrl.value !== null) partnerCtrl.setValue(null, { emitEvent: false });
+                  if (partnerCtrl.enabled) partnerCtrl.disable({ emitEvent: false });
+                }
               }
               this.clearLinkedFields(field);
             }
@@ -408,6 +462,37 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
     return this.translation.translate(label, label);
   }
 
+  getMobileCountryControlName(field: DynamicField): string {
+    return this.builder.getMobileCountryPartnerFieldName(field, this.form, this.initialValue);
+  }
+
+  onMobileCountrySelect(field: DynamicField, country: any): void {
+    const countryControlName = this.getMobileCountryControlName(field);
+    if (!countryControlName || !this.form) return;
+
+    if (!country?.id) {
+      delete this.selectedOptionsMap[countryControlName];
+      return;
+    }
+
+    if (this.selectedOptionsMap[countryControlName]?.['id'] === country.id) {
+      return;
+    }
+
+    const mappedOption = {
+      id: country.id,
+      nameCode: country.label
+    };
+
+    this.selectedOptionsMap[countryControlName] = mappedOption;
+
+    const countryControl = this.form.get(countryControlName);
+    if (countryControl) {
+      countryControl.setValue(country.id, { emitEvent: true });
+    }
+    this.onFieldOptionSelect(countryControlName, mappedOption);
+  }
+
   toggleTabularViewMode(): void {
     this.tabularViewMode = this.tabularViewMode === 'tabs' ? 'list' : 'tabs';
     this.cdr.markForCheck();
@@ -417,38 +502,30 @@ export class DynamicFormV2Component implements OnInit, OnChanges, OnDestroy {
     return !!(this.form && this.form.valid);
   }
 
-  onSubmit(): void {
-    if (!this.form) return;
+  private buildValidatedPayload(): Record<string, any> | FormData | null {
+    if (!this.form) return null;
 
     if (this.form.invalid) {
       this.builder.markAllAsTouched(this.form);
       this.cdr.markForCheck();
-      return;
+      return null;
     }
 
-    const payload = this.builder.toPayload(this.form, this.fieldGroups, {
+    return this.builder.toPayload(this.form, this.fieldGroups, {
       isAddMode: this.isAddMode,
       isEditMode: this.isEditMode,
       initialValue: this.initialValue
     });
-    this.formSubmit.emit(payload);
+  }
+
+  onSubmit(): void {
+    const payload = this.buildValidatedPayload();
+    if (payload) this.formSubmit.emit(payload);
   }
 
   onSaveAndStay(): void {
-    if (!this.form) return;
-
-    if (this.form.invalid) {
-      this.builder.markAllAsTouched(this.form);
-      this.cdr.markForCheck();
-      return;
-    }
-
-    const payload = this.builder.toPayload(this.form, this.fieldGroups, {
-      isAddMode: this.isAddMode,
-      isEditMode: this.isEditMode,
-      initialValue: this.initialValue
-    });
-    this.formSaveAndStay.emit(payload);
+    const payload = this.buildValidatedPayload();
+    if (payload) this.formSaveAndStay.emit(payload);
   }
 
   onCancel(): void {
