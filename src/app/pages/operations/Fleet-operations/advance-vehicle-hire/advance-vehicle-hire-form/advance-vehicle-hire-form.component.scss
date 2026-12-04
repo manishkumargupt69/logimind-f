@@ -6,15 +6,35 @@
 .advance-vehicle-hire-form {
   width: 100%;
 
-  .charges-view-toggle-btn,
-  .form-view-toggle-btn {
-    height: 28px;
-    padding: 0.25rem 0.6rem;
-    font-size: 12px;
+  .form-view-toggle-btn.p-button {
+    height: 24px !important;
+    min-height: 24px !important;
+    padding: 0 0.55rem !important;
+    font-size: 11px !important;
+    line-height: 1 !important;
+
+    .p-button-icon {
+      font-size: 11px !important;
+    }
+  }
+
+  .tabs-header-wrapper {
+    position: relative;
+
+    .tabs-view-toggle-btn {
+      position: absolute;
+      top: 4px;
+      right: 0;
+      z-index: 2;
+    }
+
+    .p-tablist-tab-list {
+      padding-right: 105px;
+    }
   }
 
   .p-tabpanels {
-    padding: 0.75rem 0 0 0;
+    padding: 0.5rem 0 0 0;
   }
 
   .vendor-doc-trigger-btn.p-button {
@@ -220,6 +240,19 @@
     line-height: 1.35;
     min-height: 16px;
     word-break: break-word;
+
+    &--single-line-scroll {
+      white-space: nowrap;
+      word-break: normal;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
   }
 }
 

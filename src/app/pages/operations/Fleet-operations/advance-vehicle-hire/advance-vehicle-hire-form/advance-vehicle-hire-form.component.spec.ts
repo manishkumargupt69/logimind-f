@@ -1,0 +1,258 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter, Router } from '@angular/router';
+import { MessageService } from 'primeng/api';
+import { of } from 'rxjs';
+
+import { AdvanceVehicleHireFormComponent } from './advance-vehicle-hire-form.component';
+import { AdvanceVehicleHireService } from '../advance-vehicle-hire.service';
+import { UtilityService } from '@/layout/service/utility.service';
+
+describe('AdvanceVehicleHireFormComponent', () => {
+  let component: AdvanceVehicleHireFormComponent;
+  let fixture: ComponentFixture<AdvanceVehicleHireFormComponent>;
+  let mockService: jasmine.SpyObj<AdvanceVehicleHireService>;
+  let mockUtilityService: jasmine.SpyObj<UtilityService>;
+  let router: Router;
+
+  beforeEach(async () => {
+    mockService = jasmine.createSpyObj<AdvanceVehicleHireService>(
+      'AdvanceVehicleHireService',
+      ['getTripDetail', 'getAdvanceVehicleHireById', 'saveAdvanceVehicleHire'],
+      {
+        dropdownEndpoints: {
+          vendor: 'vendor/search',
+          trip: 'trip/search',
+          accountLedger: 'ledger/search',
+          quickCode: 'quick/search',
+          item: 'item/search',
+          slaMaster: 'sla/search',
+          advanceVehicleHire: 'advanceVehicleHire/search'
+        }
+      }
+    );
+    mockService.saveAdvanceVehicleHire.and.returnValue(of({ status: 'success' }));
+
+    mockUtilityService = jasmine.createSpyObj<UtilityService>('UtilityService', [
+      'showSuccess',
+      'showWarn',
+      'showError'
+    ]);
+
+    await TestBed.configureTestingModule({
+      imports: [AdvanceVehicleHireFormComponent],
+      providers: [
+        provideHttpClient(),
+        provideNoopAnimations(),
+        provideRouter([]),
+        MessageService,
+        { provide: AdvanceVehicleHireService, useValue: mockService },
+        { provide: UtilityService, useValue: mockUtilityService }
+      ]
+    }).compileComponents();
+
+    router = TestBed.inject(Router);
+    spyOn(router, 'navigateByUrl').and.returnValue(Promise.resolve(true));
+
+    fixture = TestBed.createComponent(AdvanceVehicleHireFormComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should expose vendor deal control keys matching the submit payload', () => {
+    const raw = component.form.getRawValue();
+    expect('tripId' in raw).toBeTrue();
+    expect('voucherDate' in raw).toBeTrue();
+    expect('freight' in raw).toBeTrue();
+    expect('totalCharges' in raw).toBeTrue();
+    expect('totalDeduction' in raw).toBeTrue();
+    expect('totalDealAmount' in raw).toBeTrue();
+    expect('tdsPercentage' in raw).toBeTrue();
+    expect('tdsAmount' in raw).toBeTrue();
+    expect('finalDealAmount' in raw).toBeTrue();
+    expect('remarks' in raw).toBeTrue();
+    expect(Array.isArray(raw.charges)).toBeTrue();
+    expect(Array.isArray(raw.deductions)).toBeTrue();
+    expect(raw.bankDetails).toEqual(
+      jasmine.objectContaining({
+        bankAccountId: null,
+        beneficiaryName: '',
+        bankAccountNo: '',
+        bankName: '',
+        ifscCode: ''
+      })
+    );
+    expect('dueDate' in raw).toBeTrue();
+  });
+
+  it('should compute totalCharges, totalDeduction, totalDealAmount, tdsAmount, and finalDealAmount accurately', () => {
+    component.form.patchValue({
+      freight: 1000,
+      tdsPercentage: 5
+    });
+
+    component.chargesArray.at(0).patchValue({
+      itemId: '32be3b92-5059-44c3-a06b-9e729964b3e2',
+      itemName: 'Loading',
+      amount: 150,
+      remark: 'OK'
+    });
+
+    component.deductionsArray.at(0).patchValue({
+      slaMasterId: '029799ad-6b78-4d29-a8c0-83a0a738b1f9',
+      slaMasterName: 'Delay',
+      amount: 100,
+      remark: 'OK'
+    });
+
+    const raw = component.form.getRawValue();
+    expect(raw.totalCharges).toBe(150);
+    expect(raw.totalDeduction).toBe(100);
+    expect(raw.totalDealAmount).toBe(1050);
+    expect(raw.tdsAmount).toBe(52.5);
+    expect(raw.finalDealAmount).toBe(997.5);
+  });
+
+  it('should submit the exact vendor deal payload with submit: false on Save and submit: true on Submit', () => {
+    component.form.patchValue({
+      tripId: 'b2d3ca34-476b-40da-b658-68fc88e9ca1e',
+      voucherDate: new Date(2026, 11, 4),
+      freight: 1000,
+      tdsPercentage: 5,
+      remarks: 'Top level remark',
+      bankDetails: {
+        bankAccountId: '23860c01-e097-492b-a849-87f7178639bc',
+        beneficiaryName: 'Market vendor 1',
+        bankAccountNo: '87686867676767',
+        bankName: 'STATE BANK OF INDIA',
+        ifscCode: 'SBIN0001234'
+      },
+      dueDate: new Date(2026, 11, 9)
+    });
+
+    component.chargesArray.at(0).patchValue({
+      itemId: '32be3b92-5059-44c3-a06b-9e729964b3e2',
+      itemName: 'Loading',
+      amount: 150,
+      remark: 'OK'
+    });
+
+    component.deductionsArray.at(0).patchValue({
+      slaMasterId: '029799ad-6b78-4d29-a8c0-83a0a738b1f9',
+      slaMasterName: 'Delay',
+      amount: 100,
+      remark: 'OK'
+    });
+
+    const baseExpectedPayload = {
+      tripId: 'b2d3ca34-476b-40da-b658-68fc88e9ca1e',
+      voucherDate: '2026-12-04 00:00:00',
+      freight: 1000,
+      totalCharges: 150,
+      totalDeduction: 100,
+      totalDealAmount: 1050,
+      tdsPercentage: 5,
+      tdsAmount: 52.5,
+      finalDealAmount: 997.5,
+      remarks: 'Top level remark',
+      charges: [
+        {
+          itemId: '32be3b92-5059-44c3-a06b-9e729964b3e2',
+          itemName: 'Loading',
+          amount: 150,
+          remark: 'OK'
+        }
+      ],
+      deductions: [
+        {
+          slaMasterId: '029799ad-6b78-4d29-a8c0-83a0a738b1f9',
+          slaMasterName: 'Delay',
+          amount: 100,
+          remark: 'OK'
+        }
+      ],
+      bankDetails: {
+        bankAccountId: '23860c01-e097-492b-a849-87f7178639bc',
+        beneficiaryName: 'Market vendor 1',
+        bankAccountNo: '87686867676767',
+        bankName: 'STATE BANK OF INDIA',
+        ifscCode: 'SBIN0001234'
+      },
+      dueDate: '2026-12-09 00:00:00'
+    };
+
+    component.onSubmit(false);
+    expect(mockService.saveAdvanceVehicleHire).toHaveBeenCalledTimes(1);
+    expect(mockService.saveAdvanceVehicleHire.calls.mostRecent().args[0]).toEqual({
+      ...baseExpectedPayload,
+      submit: false
+    });
+
+    component.onSubmit(true);
+    expect(mockService.saveAdvanceVehicleHire).toHaveBeenCalledTimes(2);
+    expect(mockService.saveAdvanceVehicleHire.calls.mostRecent().args[0]).toEqual({
+      ...baseExpectedPayload,
+      submit: true
+    });
+    expect(router.navigateByUrl).toHaveBeenCalledTimes(2);
+  });
+
+  it('should warn and clear duplicate charge item or deduction selection', () => {
+    component.chargesArray.at(0).patchValue({
+      itemId: 'item-1',
+      itemName: 'Loading',
+      amount: 100
+    });
+    component.addChargeRow();
+    component.chargesArray.at(1).patchValue({ itemId: 'item-1' });
+    component.onChargeItemSelect(1, { id: 'item-1', itemName: 'Loading' });
+
+    expect(mockUtilityService.showWarn).toHaveBeenCalled();
+    expect(component.chargesArray.at(1).get('itemId')?.value).toBeNull();
+
+    component.deductionsArray.at(0).patchValue({
+      slaMasterId: 'sla-1',
+      slaMasterName: 'Delay',
+      amount: 50
+    });
+    component.addDeductionRow();
+    component.deductionsArray.at(1).patchValue({ slaMasterId: 'sla-1' });
+    component.onDeductionSelect(1, { id: 'sla-1', KPI: { codeValue: 'Delay' } });
+
+    expect(mockUtilityService.showWarn).toHaveBeenCalledTimes(2);
+    expect(component.deductionsArray.at(1).get('slaMasterId')?.value).toBeNull();
+  });
+
+  it('should block saving and warn if duplicate charges or deductions exist on submit', () => {
+    component.form.patchValue({
+      tripId: 'trip-1',
+      voucherDate: new Date(2026, 11, 4)
+    });
+    component.chargesArray.at(0).patchValue({ itemId: 'item-1', itemName: 'Loading', amount: 100 });
+    component.addChargeRow({ itemId: 'item-1', itemName: 'Loading', amount: 200 });
+
+    component.onSubmit(false);
+    expect(mockUtilityService.showWarn).toHaveBeenCalled();
+    expect(mockService.saveAdvanceVehicleHire).not.toHaveBeenCalled();
+  });
+
+  it('should block saving and warn when charge or deduction is selected without amount', () => {
+    component.form.patchValue({
+      tripId: 'trip-1',
+      voucherDate: new Date(2026, 11, 4)
+    });
+    component.chargesArray.at(0).patchValue({ itemId: 'item-1', itemName: 'Loading', amount: null });
+
+    component.onSubmit(false);
+    expect(mockUtilityService.showWarn).toHaveBeenCalled();
+    expect(mockService.saveAdvanceVehicleHire).not.toHaveBeenCalled();
+
+    component.chargesArray.at(0).patchValue({ amount: 150 });
+    component.deductionsArray.at(0).patchValue({ slaMasterId: 'sla-1', slaMasterName: 'Delay', amount: 0 });
+
+    component.onSubmit(true);
+    expect(mockUtilityService.showWarn).toHaveBeenCalledTimes(2);
+    expect(mockService.saveAdvanceVehicleHire).not.toHaveBeenCalled();
+  });
+});
