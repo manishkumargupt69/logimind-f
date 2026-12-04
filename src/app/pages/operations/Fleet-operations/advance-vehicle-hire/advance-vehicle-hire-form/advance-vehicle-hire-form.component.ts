@@ -12,6 +12,7 @@ import { SelectModule } from 'primeng/select';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { DialogModule } from 'primeng/dialog';
+import { TabsModule } from 'primeng/tabs';
 
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TranslationService } from '@/core/i18n/translation.service';
@@ -25,6 +26,7 @@ import {
 
 type FormSectionKey = 'tripDetails' | 'advanceHireDetails' | 'additionalCharges' | 'payeeDetails';
 type ChargesViewMode = 'side' | 'list';
+type FormViewMode = 'tabs' | 'list';
 
 interface BankAccountOption {
   id: string;
@@ -76,6 +78,7 @@ interface TripSummaryView {
     ButtonModule,
     TooltipModule,
     DialogModule,
+    TabsModule,
     LazyDropdownComponent
   ],
   templateUrl: './advance-vehicle-hire-form.component.html',
@@ -114,6 +117,8 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   totalDeduction = 0;
   netCharges = 0;
   chargesViewMode: ChargesViewMode = 'side';
+  formViewMode: FormViewMode = 'list';
+  activeTab: FormSectionKey = 'tripDetails';
 
   // Vendor documents popup viewer state
   vendorDocsDialogVisible = false;
@@ -864,6 +869,23 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
+  toggleFormViewMode(): void {
+    this.formViewMode = this.formViewMode === 'tabs' ? 'list' : 'tabs';
+    this.cdr.markForCheck();
+  }
+
+  onTabChange(tab: string | number | undefined): void {
+    if (
+      tab === 'tripDetails' ||
+      tab === 'advanceHireDetails' ||
+      tab === 'additionalCharges' ||
+      tab === 'payeeDetails'
+    ) {
+      this.activeTab = tab;
+      this.cdr.markForCheck();
+    }
+  }
+
   get vendorDocuments(): any[] {
     const docs =
       this.selectedTripOption?.vendor?.documents ||
@@ -1001,6 +1023,17 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       }
       if (this.form.get('voucherDate')?.invalid || this.form.invalid) {
         this.collapsedSections.advanceHireDetails = false;
+      }
+      if (this.formViewMode === 'tabs') {
+        if (!formRaw.tripId || this.form.get('tripId')?.invalid) {
+          this.activeTab = 'tripDetails';
+        } else if (
+          ['voucherDate', 'totalAdvance', 'tdsPercent', 'advanceTdsAmount', 'paidAdvance', 'advanceAmount'].some(
+            ctrl => this.form.get(ctrl)?.invalid
+          )
+        ) {
+          this.activeTab = 'advanceHireDetails';
+        }
       }
       this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields.'));
       this.cdr.markForCheck();
