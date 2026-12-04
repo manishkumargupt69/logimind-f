@@ -4686,6 +4686,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "duplicateDeduction": "Duplicate deduction is not allowed.",
         "chargeAmountRequired": "Amount is required for selected charge items.",
         "deductionAmountRequired": "Amount is required for selected deductions.",
+        "chargeRowMandatory": "Please select Charge Item and enter Amount, or delete the incomplete charge row.",
+        "deductionRowMandatory": "Please select Deduction and enter Amount, or delete the incomplete deduction row.",
         "fillAllFieldsBeforeSaving": "Please fill all fields before saving.",
         "failedToAddTask": "Failed to add task.",
         "failedToUpdateTask": "Failed to update task.",

@@ -341,7 +341,7 @@
   }
 
   .charge-table__action-col {
-    width: 46px;
+    width: 76px;
     text-align: center;
   }
 
@@ -457,6 +457,14 @@
         min-height: 32px !important;
         font-size: 12px !important;
       }
+    }
+
+    .row-action-btn.p-button {
+      width: 26px !important;
+      height: 26px !important;
+      min-width: 26px !important;
+      min-height: 26px !important;
+      padding: 0 !important;
     }
 
     .user-form__table {

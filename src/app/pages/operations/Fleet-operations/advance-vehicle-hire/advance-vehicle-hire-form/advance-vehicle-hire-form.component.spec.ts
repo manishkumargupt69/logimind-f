@@ -92,14 +92,14 @@ describe('AdvanceVehicleHireFormComponent', () => {
       tdsPercentage: 5
     });
 
-    component.chargesArray.at(0).patchValue({
+    component.addChargeRow({
       itemId: '32be3b92-5059-44c3-a06b-9e729964b3e2',
       itemName: 'Loading',
       amount: 150,
       remark: 'OK'
     });
 
-    component.deductionsArray.at(0).patchValue({
+    component.addDeductionRow({
       slaMasterId: '029799ad-6b78-4d29-a8c0-83a0a738b1f9',
       slaMasterName: 'Delay',
       amount: 100,
@@ -131,14 +131,14 @@ describe('AdvanceVehicleHireFormComponent', () => {
       dueDate: new Date(2026, 11, 9)
     });
 
-    component.chargesArray.at(0).patchValue({
+    component.addChargeRow({
       itemId: '32be3b92-5059-44c3-a06b-9e729964b3e2',
       itemName: 'Loading',
       amount: 150,
       remark: 'OK'
     });
 
-    component.deductionsArray.at(0).patchValue({
+    component.addDeductionRow({
       slaMasterId: '029799ad-6b78-4d29-a8c0-83a0a738b1f9',
       slaMasterName: 'Delay',
       amount: 100,
@@ -199,7 +199,7 @@ describe('AdvanceVehicleHireFormComponent', () => {
   });
 
   it('should warn and clear duplicate charge item or deduction selection', () => {
-    component.chargesArray.at(0).patchValue({
+    component.addChargeRow({
       itemId: 'item-1',
       itemName: 'Loading',
       amount: 100
@@ -211,7 +211,7 @@ describe('AdvanceVehicleHireFormComponent', () => {
     expect(mockUtilityService.showWarn).toHaveBeenCalled();
     expect(component.chargesArray.at(1).get('itemId')?.value).toBeNull();
 
-    component.deductionsArray.at(0).patchValue({
+    component.addDeductionRow({
       slaMasterId: 'sla-1',
       slaMasterName: 'Delay',
       amount: 50
@@ -229,7 +229,7 @@ describe('AdvanceVehicleHireFormComponent', () => {
       tripId: 'trip-1',
       voucherDate: new Date(2026, 11, 4)
     });
-    component.chargesArray.at(0).patchValue({ itemId: 'item-1', itemName: 'Loading', amount: 100 });
+    component.addChargeRow({ itemId: 'item-1', itemName: 'Loading', amount: 100 });
     component.addChargeRow({ itemId: 'item-1', itemName: 'Loading', amount: 200 });
 
     component.onSubmit(false);
@@ -237,22 +237,29 @@ describe('AdvanceVehicleHireFormComponent', () => {
     expect(mockService.saveAdvanceVehicleHire).not.toHaveBeenCalled();
   });
 
-  it('should block saving and warn when charge or deduction is selected without amount', () => {
+  it('should block saving and warn when added charge or deduction row has missing type or amount', () => {
     component.form.patchValue({
       tripId: 'trip-1',
       voucherDate: new Date(2026, 11, 4)
     });
-    component.chargesArray.at(0).patchValue({ itemId: 'item-1', itemName: 'Loading', amount: null });
+    component.addChargeRow();
 
     component.onSubmit(false);
     expect(mockUtilityService.showWarn).toHaveBeenCalled();
     expect(mockService.saveAdvanceVehicleHire).not.toHaveBeenCalled();
 
-    component.chargesArray.at(0).patchValue({ amount: 150 });
-    component.deductionsArray.at(0).patchValue({ slaMasterId: 'sla-1', slaMasterName: 'Delay', amount: 0 });
+    component.chargesArray.at(0).patchValue({ itemId: 'item-1', itemName: 'Loading', amount: 150 });
+    component.addDeductionRow({ slaMasterId: 'sla-1', slaMasterName: 'Delay', amount: 0 });
 
     component.onSubmit(true);
     expect(mockUtilityService.showWarn).toHaveBeenCalledTimes(2);
     expect(mockService.saveAdvanceVehicleHire).not.toHaveBeenCalled();
+
+    component.removeDeductionRow(0);
+    component.confirmChargeRow(0);
+    expect(component.isRowEditing(component.chargesArray.at(0))).toBeFalse();
+
+    component.editRow(component.chargesArray.at(0));
+    expect(component.isRowEditing(component.chargesArray.at(0))).toBeTrue();
   });
 });
