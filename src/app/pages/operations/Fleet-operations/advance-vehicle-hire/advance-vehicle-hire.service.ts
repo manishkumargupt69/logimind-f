@@ -11,71 +11,53 @@ import {
   SLA_MASTER_ENDPOINTS
 } from '@/apiEndPoint';
 
-export interface AdditionChargeRow {
+export interface ChargeRow {
   id?: string;
-  additionId?: string | null;
-  additionName?: string;
+  itemId?: string | null;
+  itemName?: string;
   amount: number;
   remark?: string;
 }
 
-export interface DeductionChargeRow {
+export interface DeductionRow {
   id?: string;
-  deductionId?: string | null;
-  deductionName?: string;
+  slaMasterId?: string | null;
+  slaMasterName?: string;
   amount: number;
   remark?: string;
 }
 
-export interface AdditionalChargeItem {
-  id?: string;
-  additionId?: string | null;
-  additionAmount: number;
-  deductionId?: string | null;
-  deductionAmount: number;
+export interface VendorDealBankDetails {
+  bankAccountId?: string | null;
+  beneficiaryName?: string;
+  bankAccountNo?: string;
+  bankName?: string;
+  ifscCode?: string;
 }
 
 export interface AdvanceVehicleHireModel {
   id?: string;
   voucherNo?: string;
-  voucherDate?: string | Date;
-  tripId?: string;
-  tripNumber?: string;
-  tripDate?: string | Date;
-  vehicleNo?: string;
+  tripId: string;
+  voucherDate: string | Date;
+
+  freight: number;
+  totalCharges: number;
+  totalDeduction: number;
+  totalDealAmount: number;
+
+  tdsPercentage: number;
+  tdsAmount: number;
+  finalDealAmount: number;
+
   remarks?: string;
 
-  totalAdvance: number;
-  tdsPercent: number;
-  totalTdsAmount: number;
-  advanceTdsAmount: number;
-  balanceTdsAmount: number;
-  paidAdvance: number;
-  advanceAmount: number;
-  paymentToId?: string;
-  paymentToName?: string;
-  bankAccountId?: string;
-  vendorId?: string;
-  vendorName?: string;
+  charges: ChargeRow[];
+  deductions: DeductionRow[];
 
-  additionCharges?: AdditionChargeRow[];
-  deductionCharges?: DeductionChargeRow[];
-  additionalCharges?: AdditionalChargeItem[];
-  totalAddition: number;
-  totalDeduction: number;
-  netCharges: number;
-
-  panCardForPayee?: string;
-  beneficiaryName?: string;
-  bankAccountNo?: string;
-  bankName?: string;
-  ifscCode?: string;
-  dueDate?: string | Date;
-  payeeAmount?: number;
-
-  action?: 'SAVE' | 'SAVE_AND_PAY';
-  paymentStatus?: 'SAVED' | 'PAID' | 'PENDING';
-  isSaveAndPay?: boolean;
+  bankDetails: VendorDealBankDetails;
+  dueDate?: string | Date | null;
+  submit?: boolean;
 }
 
 @Injectable({
@@ -95,10 +77,24 @@ export class AdvanceVehicleHireService {
   };
 
   /**
-   * Search / List Advance Vehicle Hire from API
+   * Search / List Trip Deals (Advance Vehicle Hire) from API
    */
-  getAdvanceVehicleHireList(payload: any): Observable<any> {
-    return this.apiClient.post(ADVANCE_VEHICLE_HIRE_ENDPOINTS.GET_ALL, payload);
+  getAdvanceVehicleHireList(payload: any = {}): Observable<any> {
+    const requestPayload = {
+      filters: {},
+      page: 1,
+      limit: 25,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      include: {
+        trip: true,
+        status: true,
+        charges: true,
+        deductions: true
+      },
+      ...payload
+    };
+    return this.apiClient.post(ADVANCE_VEHICLE_HIRE_ENDPOINTS.GET_ALL, requestPayload);
   }
 
   /**
@@ -112,34 +108,41 @@ export class AdvanceVehicleHireService {
    * Details by ID
    */
   getAdvanceVehicleHireById(id: string): Observable<any> {
-    return this.apiClient.post(ADVANCE_VEHICLE_HIRE_ENDPOINTS.GET_DETAIL, { id });
+    return this.apiClient.post(`${ADVANCE_VEHICLE_HIRE_ENDPOINTS.GET_DETAIL}/${id}`, {
+      include: {
+        trip: true,
+        bankAccount: true,
+        status: true,
+        charges: true,
+        deductions: true,
+        approvals: true
+      }
+    });
   }
 
   /**
-   * Save Advance Vehicle Hire (Differentiated by payload key)
+   * Save or Update Trip Deal (Advance Vehicle Hire)
    */
-  saveAdvanceVehicleHire(payload: AdvanceVehicleHireModel, isSaveAndPay: boolean = false): Observable<any> {
-    const actionVal: 'SAVE' | 'SAVE_AND_PAY' = isSaveAndPay ? 'SAVE_AND_PAY' : 'SAVE';
-    const statusVal: 'SAVED' | 'PAID' | 'PENDING' = isSaveAndPay ? 'PAID' : 'SAVED';
-    const finalPayload: AdvanceVehicleHireModel = {
-      ...payload,
-      action: actionVal,
-      paymentStatus: statusVal,
-      isSaveAndPay: isSaveAndPay
-    };
+  saveAdvanceVehicleHire(payload: AdvanceVehicleHireModel, id?: string | null): Observable<any> {
+    const recordId = id || payload.id;
+    const { id: _omittedId, ...body } = payload;
 
-    const endpoint = payload.id
-      ? ADVANCE_VEHICLE_HIRE_ENDPOINTS.UPDATE
-      : ADVANCE_VEHICLE_HIRE_ENDPOINTS.ADD;
+    if (recordId) {
+      return this.apiClient.put(`${ADVANCE_VEHICLE_HIRE_ENDPOINTS.UPDATE}/${recordId}`, body);
+    }
 
-    return this.apiClient.post(endpoint, finalPayload);
+    return this.apiClient.post(ADVANCE_VEHICLE_HIRE_ENDPOINTS.ADD, body);
   }
 
   /**
    * Delete records
    */
   deleteAdvanceVehicleHire(ids: string[]): Observable<any> {
-    return this.apiClient.delete(ADVANCE_VEHICLE_HIRE_ENDPOINTS.DELETE, 'api', { body: { ids } });
+    const primaryId = ids?.[0] || '';
+    const endpoint = primaryId
+      ? `${ADVANCE_VEHICLE_HIRE_ENDPOINTS.DELETE}/${primaryId}`
+      : ADVANCE_VEHICLE_HIRE_ENDPOINTS.DELETE;
+    return this.apiClient.delete(endpoint, 'api', { body: { ids } });
   }
 
   /**

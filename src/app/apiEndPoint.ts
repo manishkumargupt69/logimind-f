@@ -1382,11 +1382,11 @@ export const BUDGET_ASSIGNMENT_ENDPOINTS = {
     SEARCH: `tripBudgetAssignment/search-tripBudgetAssignment`
 };
 export const ADVANCE_VEHICLE_HIRE_ENDPOINTS = {
-    ADD: 'advanceVehicleHire/add-advanceVehicleHire',
-    GET_ALL: 'advanceVehicleHire/search-advanceVehicleHire',
-    UPDATE: 'advanceVehicleHire/update-advanceVehicleHire',
-    DELETE: 'advanceVehicleHire/delete-advanceVehicleHire',
-    GET_DETAIL: 'advanceVehicleHire/details-advanceVehicleHire'
+    ADD: 'tripDeal/add-tripDeal',
+    GET_ALL: 'tripDeal/search-tripDeal',
+    UPDATE: 'tripDeal/update-tripDeal',
+    DELETE: 'tripDeal/delete-tripDeal',
+    GET_DETAIL: 'tripDeal/details-tripDeal'
 };
 export const BALANCE_VEHICLE_HIRE_ENDPOINTS = {
     ADD: 'balanceVehicleHire/add-balanceVehicleHire',
