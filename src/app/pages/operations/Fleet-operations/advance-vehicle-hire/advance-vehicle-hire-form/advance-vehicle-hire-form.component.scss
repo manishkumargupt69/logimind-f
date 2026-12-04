@@ -6,10 +6,15 @@
 .advance-vehicle-hire-form {
   width: 100%;
 
-  .charges-view-toggle-btn {
+  .charges-view-toggle-btn,
+  .form-view-toggle-btn {
     height: 28px;
     padding: 0.25rem 0.6rem;
     font-size: 12px;
+  }
+
+  .p-tabpanels {
+    padding: 0.75rem 0 0 0;
   }
 
   .vendor-doc-trigger-btn.p-button {

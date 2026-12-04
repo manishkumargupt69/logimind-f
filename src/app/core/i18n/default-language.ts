@@ -658,6 +658,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "resetFilters": "Reset Filters",
         "consolidate": "Consolidate",
         "deconsolidate": "Deconsolidate",
+        "tabView": "Tab View",
         "listView": "List View",
         "sideView": "Side View",
         "sideBySide": "Side by Side",
@@ -987,7 +988,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "updateGhu": "Update GHU",
         "cancelEdit": "Cancel Edit",
         "confirmPack": "Confirm Pack",
-        "printAllLabels": "Print All Labels"
+        "printAllLabels": "Print All Labels",
+        "loadTrip": "Load Trip"
     },
     "group": {
         "tyres": "Tyres",
@@ -1591,7 +1593,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterBankName": "Enter Bank Name",
         "selectBankAccount": "Select Bank Account",
         "selectTrip": "Select Trip",
-        "selectTdsPercentage": "Select TDS Percentage"
+        "selectTdsPercentage": "Select TDS Percentage",
+        "selectDestination": "Select Destination"
     },
     "label": {
         "advanceVehicleHire": "Advance Vehicle Hire",
@@ -4095,7 +4098,15 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "packedSerials": "Packed Serials",
         "serialNotInPackList": "Serial not in packed list",
         "blockedUnblockedBy": "Blocked By | Unblocked By",
-        "blockedUnblockedAt": "Blocked At | Unblocked At"
+        "blockedUnblockedAt": "Blocked At | Unblocked At",
+        "eligibleConsignments": "Eligible Consignments",
+        "sourceBranch": "Source Branch",
+        "destinationBranchColumn": "Destination Branch",
+        "volumeColumn": "Volume",
+        "wt": "Wt",
+        "vol": "Vol",
+        "ton": "Ton",
+        "cft": "CFT"
     },
 
     "errorMessages": {
@@ -4972,7 +4983,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "fillMandatoryFilters": "Please fill mandatory filters.",
         "searchFirst": "Please search with Location (Branch) and FC Number first.",
         "branchAndFcMandatory": "Location (Branch) and FC Number are mandatory to deconsolidate.",
-        "failedToDeconsolidate": "Failed to deconsolidate."
+        "failedToDeconsolidate": "Failed to deconsolidate.",
+        "selectLocationFirst": "Please select a Location (Branch) first.",
+        "destinationCannotBeSameAsCurrent": "Destination Location cannot be same as Current Location.",
+        "failedToFetchInventory": "Failed to fetch inventory for selected location."
     },
     "auth": {
         "verify": "VERIFY NOW",
@@ -5314,7 +5328,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "stnPackedSuccess": "STN items packed into GHU(s) successfully.",
         "onlyPickedCanBePackedBanner": "This STN has status '{status}'. Only STNs with status 'Picked' can be packed.",
         "stnAlreadyPackedBanner": "All picked items for this STN are packed in GHU(s) and ready for Dispatch.",
-        "allStnLineItemsPacked": "All line items for this STN are already packed."
+        "allStnLineItemsPacked": "All line items for this STN are already packed.",
+        "noEligibleConsignments": "No eligible consignments"
     },
     "meta": {
         "lang": "en",
