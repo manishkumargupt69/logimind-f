@@ -35,6 +35,7 @@ export interface HubLocationRef {
  */
 export interface HubEligibleConsignment {
   id: string;
+  gcId?: string;
   docNumber: string;
   docType?: string;
   customerName?: string;

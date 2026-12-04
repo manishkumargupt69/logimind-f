@@ -364,7 +364,11 @@ export function buildTripPlanningContext(params: {
   const dLng = Number(destBranch?.longitude ?? destBranch?.lng ?? 0);
 
   const uniqueCnIds = Array.from(
-    new Set(selectedConsignments.map(row => row.id).filter(Boolean))
+    new Set(
+      selectedConsignments
+        .map(row => row.gcId)
+        .filter((gcId): gcId is string => Boolean(gcId))
+    )
   );
 
   const filters: HubTripPlanningFilters = {
