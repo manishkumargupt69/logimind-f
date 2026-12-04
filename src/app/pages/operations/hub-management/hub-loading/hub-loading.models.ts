@@ -72,7 +72,6 @@ export interface HubTripPlanningFilters {
 export interface HubTripPlanningContext {
   cnIds: string[];
   filters: HubTripPlanningFilters;
-  fallbackJobs: Record<string, unknown>[];
   normalizeJobs: (jobsList: Record<string, unknown>[]) => Record<string, unknown>[];
 }
 

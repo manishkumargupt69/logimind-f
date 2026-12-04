@@ -3,9 +3,10 @@ import {
   buildTripPlanningContext,
   calculateSelectionSummary,
   extractEligibleConsignments,
+  extractTripJobsFromResponse,
   formatQuantity
 } from './hub-loading.helpers';
-import { HUB_LOADING_UOM, HubEligibleConsignment } from './hub-loading.models';
+import { HubEligibleConsignment } from './hub-loading.models';
 
 describe('hub-loading.helpers', () => {
   const identityTranslate = (_key: string, fallback: string) => fallback;
@@ -91,7 +92,7 @@ describe('hub-loading.helpers', () => {
     });
   });
 
-  it('builds trip planning context only for selected CNs using Ton and CFT UOMs', () => {
+  it('builds trip planning context only for selected CNs and normalizes API jobs without fallback rows', () => {
     const ctx = buildTripPlanningContext({
       selectedConsignments: [sampleCnRow],
       bayId: 'bay-1',
@@ -113,11 +114,19 @@ describe('hub-loading.helpers', () => {
     });
 
     expect(ctx.cnIds).toEqual([sampleCnRow.id]);
-    expect(ctx.fallbackJobs.length).toBe(1);
-    expect(ctx.fallbackJobs[0]['totalWeight']).toBe(0.703);
-    expect(ctx.fallbackJobs[0]['totalVolume']).toBe(6);
-    expect(ctx.fallbackJobs[0]['loadWeightUom']).toBe(HUB_LOADING_UOM.WEIGHT);
-    expect(ctx.fallbackJobs[0]['loadVolumeUom']).toBe(HUB_LOADING_UOM.VOLUME);
+    expect(extractTripJobsFromResponse({ data: { data: [] } })).toEqual([]);
+    expect(extractTripJobsFromResponse({ data: [] })).toEqual([]);
+    expect(extractTripJobsFromResponse(null)).toEqual([]);
+
+    const apiJobs = extractTripJobsFromResponse({
+      data: [{ id: 'job-1', cnId: sampleCnRow.id, cnNumber: 'CN36', totalWeight: 0.703, totalVolume: 6 }]
+    });
+    const normalized = ctx.normalizeJobs(apiJobs);
+    expect(normalized.length).toBe(1);
+    expect(normalized[0]['from']).toBe('Gurgaon');
+    expect(normalized[0]['to']).toBe('Najagarh');
+    expect(normalized[0]['totalWeight']).toBe(0.703);
+    expect(normalized[0]['totalVolume']).toBe(6);
   });
 
   it('formats quantities safely', () => {

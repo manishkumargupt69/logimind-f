@@ -40,6 +40,7 @@ import {
   buildTripPlanningContext,
   calculateSelectionSummary,
   extractEligibleConsignments,
+  extractTripJobsFromResponse,
   formatQuantity,
   getInitialBranchData,
   mapBayOptions,
@@ -341,7 +342,9 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     });
 
     if (context.cnIds.length === 0) {
-      this.openTripPlanningDialog(context.normalizeJobs(context.fallbackJobs), context.filters);
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneCn', 'Please select at least one Consignment Note.')
+      );
       return;
     }
 
@@ -354,12 +357,27 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: (response: any) => {
-          const rawJobs = response?.data?.data || response?.data || response?.jobs || [];
-          const jobsList = Array.isArray(rawJobs) && rawJobs.length > 0 ? rawJobs : context.fallbackJobs;
-          this.openTripPlanningDialog(context.normalizeJobs(jobsList), context.filters);
+          const jobsList = extractTripJobsFromResponse(response);
+          if (jobsList.length > 0) {
+            this.openTripPlanningDialog(context.normalizeJobs(jobsList), context.filters);
+          } else {
+            this.utilityService.showWarn(
+              this.t(
+                'info.noDueJobsFoundInSelectedCns',
+                'No due jobs found in selected CNs.'
+              )
+            );
+          }
         },
-        error: () => {
-          this.openTripPlanningDialog(context.normalizeJobs(context.fallbackJobs), context.filters);
+        error: (err: any) => {
+          this.utilityService.showError(
+            err?.error?.message ||
+              err?.message ||
+              this.t(
+                'errorMessages.failedToFetchTripJobs',
+                'Failed to fetch jobs for the selected Consignment Note(s).'
+              )
+          );
         }
       });
   }
