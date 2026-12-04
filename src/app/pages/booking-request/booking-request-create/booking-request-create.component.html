@@ -1638,6 +1638,7 @@
                 [bookingJobs]="bookingJobs"
                 [isConfirmed]="isBookingConfirmed"
                 [targetBookingId]="currentTargetBookingId"
+                [isReadOnly]="isViewMode"
                 (bookingJobsChange)="onBookingJobsUpdated($event)"
                 (navigateToStep)="goToStep($event)"
                 (refreshJobDetails)="onRefreshJobDetails()">

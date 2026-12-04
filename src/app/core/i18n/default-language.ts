@@ -108,6 +108,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "maximizeSection": "Maximize section",
         "restoreSection": "Restore section",
         "cannotReassign": "This task cannot be reassigned",
+        "viewVendorDocuments": "View Vendor Documents",
         "inboundOutboundTooltip": "Total inbound receipts vs outbound dispatches in the selected period",
         "stockHealthTooltip": "Percentage of stock in healthy, available operational state",
         "reorderUrgentTooltip": "Items currently at or below minimum safety stock buffer threshold",
@@ -659,7 +660,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "resetFilters": "Reset Filters",
         "consolidate": "Consolidate",
         "deconsolidate": "Deconsolidate",
+        "tabView": "Tab View",
         "listView": "List View",
+        "sideView": "Side View",
         "sideBySide": "Side by Side",
         "addAndAllocate": "Add & Allocate",
         "updateAndAllocate": "Update & Allocate",
@@ -670,6 +673,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "pod": "POD",
         "viewAttachments": "View Attachments",
         "previewDocument": "Preview Document",
+        "openInNewTab": "Open in New Tab",
         "viewMap": "View Map",
         "unused": "Unused",
         "used": "Used",
@@ -986,7 +990,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "updateGhu": "Update GHU",
         "cancelEdit": "Cancel Edit",
         "confirmPack": "Confirm Pack",
-        "printAllLabels": "Print All Labels"
+        "printAllLabels": "Print All Labels",
+        "loadTrip": "Load Trip"
     },
     "group": {
         "tyres": "Tyres",
@@ -1589,7 +1594,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterBeneficiaryName": "Enter Beneficiary Name",
         "enterBankName": "Enter Bank Name",
         "selectBankAccount": "Select Bank Account",
-        "selectTrip": "Select Trip"
+        "selectTrip": "Select Trip",
+        "selectTdsPercentage": "Select TDS Percentage",
+        "selectDestination": "Select Destination"
     },
     "label": {
         "advanceVehicleHire": "Advance Vehicle Hire",
@@ -1659,6 +1666,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "beneficiaryName": "Beneficiary Name",
         "bankAccountNo": "Bank Account No.",
         "vendorCodeName": "Vendor Code / Name",
+        "vendorDocuments": "Vendor Documents",
         "panNumber": "PAN#",
         "vehicleHash": "Vehicle#",
         "routeKms": "Route KMs",
@@ -1792,6 +1800,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "totalEquipments": "Total Equipments",
         "tabView": "Tab View",
         "listView": "List View",
+        "sideView": "Side View",
         "sideBySide": "Side by Side",
         "cnList": "CN List",
         "tripList": "Trip List",
@@ -2626,6 +2635,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "aadharPanLinked": "Aadhar-PAN Linked",
         "vendorRating": "Vendor Rating",
         "tdsApplicable": "TDS Applicable",
+        "tdsPercentage": "TDS Percentage",
         "bankDetails": "Bank Details",
         "bankName": "Bank Name",
         "ifscCode": "IFSC Code",
@@ -4091,7 +4101,15 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "packedSerials": "Packed Serials",
         "serialNotInPackList": "Serial not in packed list",
         "blockedUnblockedBy": "Blocked By | Unblocked By",
-        "blockedUnblockedAt": "Blocked At | Unblocked At"
+        "blockedUnblockedAt": "Blocked At | Unblocked At",
+        "eligibleConsignments": "Eligible Consignments",
+        "sourceBranch": "Source Branch",
+        "destinationBranchColumn": "Destination Branch",
+        "volumeColumn": "Volume",
+        "wt": "Wt",
+        "vol": "Vol",
+        "ton": "Ton",
+        "cft": "CFT"
     },
 
     "errorMessages": {
@@ -4582,6 +4600,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "deleteFailed": "Failed to delete work item.",
         "updateFailed": "Failed to update work item.",
         "saveFailed": "Failed to add work item.",
+        "loadTripDetailsFailed": "Failed to load trip details.",
         "failedToCancelJobSheet": "Failed to cancel Job Sheet.",
         "consumedQtyExceedsIssued": "Consumed quantity cannot be greater than issued quantity.",
         "consumedQtyExceedsDifference": "Consumed quantity cannot be greater than the difference (Issued Qty - Already Consumed Qty).",
@@ -4969,7 +4988,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "fillMandatoryFilters": "Please fill mandatory filters.",
         "searchFirst": "Please search with Location (Branch) and FC Number first.",
         "branchAndFcMandatory": "Location (Branch) and FC Number are mandatory to deconsolidate.",
-        "failedToDeconsolidate": "Failed to deconsolidate."
+        "failedToDeconsolidate": "Failed to deconsolidate.",
+        "selectLocationFirst": "Please select a Location (Branch) first.",
+        "destinationCannotBeSameAsCurrent": "Destination Location cannot be same as Current Location.",
+        "failedToFetchInventory": "Failed to fetch inventory for selected location.",
+        "failedToFetchTripJobs": "Failed to fetch jobs for the selected Consignment Note(s)."
     },
     "auth": {
         "verify": "VERIFY NOW",
@@ -4987,6 +5010,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     "info": {
         "documentsUploadedSuccess": "Documents uploaded successfully.",
         "loadingDocuments": "Loading documents...",
+        "noDocumentsFound": "No documents found.",
         "loadingDriverDashboard": "Loading driver dashboard summary...",
         "noDriversFound": "No drivers found matching criteria.",
         "noDelayedJobSheets": "No delayed job sheets found for this period.",
@@ -5310,7 +5334,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "stnPackedSuccess": "STN items packed into GHU(s) successfully.",
         "onlyPickedCanBePackedBanner": "This STN has status '{status}'. Only STNs with status 'Picked' can be packed.",
         "stnAlreadyPackedBanner": "All picked items for this STN are packed in GHU(s) and ready for Dispatch.",
-        "allStnLineItemsPacked": "All line items for this STN are already packed."
+        "allStnLineItemsPacked": "All line items for this STN are already packed.",
+        "noEligibleConsignments": "No eligible consignments",
+        "noDueJobsFoundInSelectedCns": "No due jobs found in selected CNs."
     },
     "meta": {
         "lang": "en",

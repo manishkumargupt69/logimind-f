@@ -16,6 +16,7 @@ export interface AdditionChargeRow {
   additionId?: string | null;
   additionName?: string;
   amount: number;
+  remark?: string;
 }
 
 export interface DeductionChargeRow {
@@ -23,6 +24,7 @@ export interface DeductionChargeRow {
   deductionId?: string | null;
   deductionName?: string;
   amount: number;
+  remark?: string;
 }
 
 export interface AdditionalChargeItem {
@@ -97,6 +99,13 @@ export class AdvanceVehicleHireService {
    */
   getAdvanceVehicleHireList(payload: any): Observable<any> {
     return this.apiClient.post(ADVANCE_VEHICLE_HIRE_ENDPOINTS.GET_ALL, payload);
+  }
+
+  /**
+   * Fetch full Trip details by Trip ID (with ID in URL path)
+   */
+  getTripDetail(tripId: string, payload: any = {}): Observable<any> {
+    return this.apiClient.post(`${TRIP_ENDPOINTS.GET_DETAIL}/${tripId}`, payload);
   }
 
   /**
