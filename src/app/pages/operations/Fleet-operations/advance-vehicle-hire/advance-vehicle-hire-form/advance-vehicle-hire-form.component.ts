@@ -420,11 +420,12 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       const state = window.history.state;
       if (state && state.row) {
         this.populateForm(state.row);
-      } else if (this.recordId) {
+      }
+      if (this.recordId) {
         this.service.getAdvanceVehicleHireById(this.recordId)
           .pipe(takeUntil(this.destroy$))
           .subscribe((res: any) => {
-            const data = res?.data?.data || null;
+            const data = res?.data?.data || res?.data || null;
             if (data) {
               this.populateForm(data);
             }
@@ -439,11 +440,38 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
 
   private populateForm(data: any): void {
     const bankInfo = data.bankDetails || {};
-    const bankAccountId = bankInfo.bankAccountId || data.bankAccountId || bankInfo.bankAccountNo || data.bankAccountNo || null;
-    const beneficiaryName = bankInfo.beneficiaryName || data.beneficiaryName || '';
-    const bankAccountNo = bankInfo.bankAccountNo || data.bankAccountNo || '';
-    const bankName = bankInfo.bankName || data.bankName || '';
-    const ifscCode = bankInfo.ifscCode || data.ifscCode || '';
+    const bankAcc = data.bankAccount || {};
+    const bankAccountId =
+      bankInfo.bankAccountId ||
+      data.bankAccountId ||
+      bankAcc.id ||
+      bankInfo.bankAccountNo ||
+      data.bankAccountNo ||
+      bankAcc.accountNumber ||
+      null;
+    const beneficiaryName =
+      bankInfo.beneficiaryName ||
+      data.beneficiaryName ||
+      bankAcc.beneficiaryName ||
+      data.vendor?.name ||
+      data.trip?.vendor?.name ||
+      '';
+    const bankAccountNo =
+      bankInfo.bankAccountNo ||
+      data.bankAccountNo ||
+      bankAcc.accountNumber ||
+      '';
+    const bankName =
+      bankInfo.bankName ||
+      data.bankName ||
+      bankAcc.bankName?.codeValue ||
+      (typeof bankAcc.bankName === 'string' ? bankAcc.bankName : '') ||
+      '';
+    const ifscCode =
+      bankInfo.ifscCode ||
+      data.ifscCode ||
+      bankAcc.ifscCode ||
+      '';
 
     this.form.patchValue({
       id: data.id || null,
@@ -498,19 +526,20 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     }
 
     const rowTrip = data.trip;
+    const tripId = data.tripId || rowTrip?.id;
     if (rowTrip) {
       this.selectedTripOption = rowTrip;
-    } else if (data.tripNumber || data.tripId) {
+    } else if (data.tripNumber || tripId) {
       this.selectedTripOption = {
-        id: data.tripId,
+        id: tripId,
         tripNumber: data.tripNumber,
         startDate: data.tripDate,
         vehicleNumber: data.vehicleNo,
         vendor: rowVendor
       };
-      if (data.tripId) {
-        this.fetchAndApplyTripDetail(data.tripId, false);
-      }
+    }
+    if (tripId && !rowTrip?.vendor) {
+      this.fetchAndApplyTripDetail(tripId, false);
     }
 
     // Populate Charges & Deductions arrays (supports both new and legacy payloads)
@@ -705,6 +734,47 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     return Boolean(id && this.isDuplicateRowId(this.deductionsArray, 'slaMasterId', id, index));
   }
 
+  private isAmountMissingForRow(ctrl: AbstractControl, idField: string): boolean {
+    const val = ctrl.getRawValue ? ctrl.getRawValue() : ctrl.value;
+    const id = val?.[idField];
+    if (!id || String(id).trim() === '') {
+      return false;
+    }
+    const amount = val?.amount;
+    return amount === null || amount === undefined || String(amount).trim() === '' || Number(amount) <= 0;
+  }
+
+  private hasMissingAmountForSelectedRows(array: FormArray, idField: string): boolean {
+    let missing = false;
+    array.controls.forEach(ctrl => {
+      if (this.isAmountMissingForRow(ctrl, idField)) {
+        ctrl.get('amount')?.markAsTouched();
+        missing = true;
+      }
+    });
+    return missing;
+  }
+
+  isChargeAmountMissing(index: number): boolean {
+    const row = this.chargesArray.at(index);
+    if (!row) return false;
+    const amountCtrl = row.get('amount');
+    return Boolean(
+      (amountCtrl?.touched || this.formSubmitted) &&
+      this.isAmountMissingForRow(row, 'itemId')
+    );
+  }
+
+  isDeductionAmountMissing(index: number): boolean {
+    const row = this.deductionsArray.at(index);
+    if (!row) return false;
+    const amountCtrl = row.get('amount');
+    return Boolean(
+      (amountCtrl?.touched || this.formSubmitted) &&
+      this.isAmountMissingForRow(row, 'slaMasterId')
+    );
+  }
+
   onChargeAmountInput(row: AbstractControl, value: any): void {
     const num = value !== null && value !== undefined && value !== '' ? Number(value) : null;
     row.get('amount')?.setValue(num, { emitEvent: false });
@@ -773,11 +843,14 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
   }
 
-  private toUtcDateIsoString(val: Date | string | null | undefined): string | null {
+  private toApiDateTimeString(val: Date | string | null | undefined): string | null {
     if (!val) return null;
     const d = val instanceof Date ? val : new Date(val);
     if (isNaN(d.getTime())) return null;
-    return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd} 00:00:00`;
   }
 
   private buildBankAccountOptions(bankDetails: any[]): BankAccountOption[] {
@@ -914,7 +987,18 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
 
   private applyTripDetailData(trip: any, updateFormFields: boolean = true): void {
     this.selectedTripOption = trip || null;
-    if (!updateFormFields || !trip) {
+    if (!trip) {
+      this.cdr.markForCheck();
+      return;
+    }
+
+    if (!updateFormFields) {
+      if (trip.vendor?.bankDetails?.length) {
+        const vendorOpts = this.buildBankAccountOptions(trip.vendor.bankDetails);
+        if (vendorOpts.length) {
+          this.bankAccountOptions = vendorOpts;
+        }
+      }
       this.cdr.markForCheck();
       return;
     }
@@ -1143,13 +1227,37 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.hasMissingAmountForSelectedRows(this.chargesArray, 'itemId')) {
+      this.collapsedSections.chargesAndDeductions = false;
+      if (this.formViewMode === 'tabs') {
+        this.activeTab = 'chargesAndDeductions';
+      }
+      this.utilityService.showWarn(
+        this.t('errorMessages.chargeAmountRequired', 'Amount is required for selected charge items.')
+      );
+      this.cdr.markForCheck();
+      return;
+    }
+
+    if (this.hasMissingAmountForSelectedRows(this.deductionsArray, 'slaMasterId')) {
+      this.collapsedSections.chargesAndDeductions = false;
+      if (this.formViewMode === 'tabs') {
+        this.activeTab = 'chargesAndDeductions';
+      }
+      this.utilityService.showWarn(
+        this.t('errorMessages.deductionAmountRequired', 'Amount is required for selected deductions.')
+      );
+      this.cdr.markForCheck();
+      return;
+    }
+
     this.isSubmitting = true;
     const bankRaw = formRaw.bankDetails || {};
+    const recordId = formRaw.id || this.recordId || null;
 
     const payload: AdvanceVehicleHireModel = {
-      ...(formRaw.id ? { id: formRaw.id } : {}),
       tripId: formRaw.tripId,
-      voucherDate: this.toUtcDateIsoString(formRaw.voucherDate) || new Date().toISOString(),
+      voucherDate: this.toApiDateTimeString(formRaw.voucherDate) || this.toApiDateTimeString(new Date()) || '',
 
       freight: this.roundAmount(Number(formRaw.freight) || 0),
       totalCharges: this.roundAmount(Number(formRaw.totalCharges) || 0),
@@ -1188,11 +1296,11 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
         ifscCode: String(bankRaw.ifscCode || '').trim()
       },
 
-      dueDate: this.toUtcDateIsoString(formRaw.dueDate),
+      dueDate: this.toApiDateTimeString(formRaw.dueDate),
       submit: isSubmit
     };
 
-    this.service.saveAdvanceVehicleHire(payload)
+    this.service.saveAdvanceVehicleHire(payload, recordId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
@@ -1203,7 +1311,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
                 ? this.t('dialogs.vendorDealUpdated', 'Vendor deal updated successfully.')
                 : this.t('dialogs.vendorDealSaved', 'Vendor deal saved successfully.'));
           this.utilityService.showSuccess(msg);
-          this.router.navigate([this.returnUrl]);
+          this.router.navigateByUrl(this.returnUrl || '/operations/fleet-operations/advance-vehicle-hire');
         },
         error: () => {
           this.isSubmitting = false;
@@ -1214,6 +1322,6 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   }
 
   onCancel(): void {
-    this.router.navigate([this.returnUrl]);
+    this.router.navigateByUrl(this.returnUrl || '/operations/fleet-operations/advance-vehicle-hire');
   }
 }

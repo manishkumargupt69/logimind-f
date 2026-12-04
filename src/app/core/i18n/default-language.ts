@@ -4684,6 +4684,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "duplicateTaskName": "Duplicate task name is not allowed.",
         "duplicateChargeItem": "Duplicate charge item is not allowed.",
         "duplicateDeduction": "Duplicate deduction is not allowed.",
+        "chargeAmountRequired": "Amount is required for selected charge items.",
+        "deductionAmountRequired": "Amount is required for selected deductions.",
         "fillAllFieldsBeforeSaving": "Please fill all fields before saving.",
         "failedToAddTask": "Failed to add task.",
         "failedToUpdateTask": "Failed to update task.",

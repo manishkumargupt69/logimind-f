@@ -77,10 +77,24 @@ export class AdvanceVehicleHireService {
   };
 
   /**
-   * Search / List Advance Vehicle Hire from API
+   * Search / List Trip Deals (Advance Vehicle Hire) from API
    */
-  getAdvanceVehicleHireList(payload: any): Observable<any> {
-    return this.apiClient.post(ADVANCE_VEHICLE_HIRE_ENDPOINTS.GET_ALL, payload);
+  getAdvanceVehicleHireList(payload: any = {}): Observable<any> {
+    const requestPayload = {
+      filters: {},
+      page: 1,
+      limit: 25,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      include: {
+        trip: true,
+        status: true,
+        charges: true,
+        deductions: true
+      },
+      ...payload
+    };
+    return this.apiClient.post(ADVANCE_VEHICLE_HIRE_ENDPOINTS.GET_ALL, requestPayload);
   }
 
   /**
@@ -94,25 +108,41 @@ export class AdvanceVehicleHireService {
    * Details by ID
    */
   getAdvanceVehicleHireById(id: string): Observable<any> {
-    return this.apiClient.post(ADVANCE_VEHICLE_HIRE_ENDPOINTS.GET_DETAIL, { id });
+    return this.apiClient.post(`${ADVANCE_VEHICLE_HIRE_ENDPOINTS.GET_DETAIL}/${id}`, {
+      include: {
+        trip: true,
+        bankAccount: true,
+        status: true,
+        charges: true,
+        deductions: true,
+        approvals: true
+      }
+    });
   }
 
   /**
-   * Save Vendor Deal (Advance Vehicle Hire)
+   * Save or Update Trip Deal (Advance Vehicle Hire)
    */
-  saveAdvanceVehicleHire(payload: AdvanceVehicleHireModel): Observable<any> {
-    const endpoint = payload.id
-      ? ADVANCE_VEHICLE_HIRE_ENDPOINTS.UPDATE
-      : ADVANCE_VEHICLE_HIRE_ENDPOINTS.ADD;
+  saveAdvanceVehicleHire(payload: AdvanceVehicleHireModel, id?: string | null): Observable<any> {
+    const recordId = id || payload.id;
+    const { id: _omittedId, ...body } = payload;
 
-    return this.apiClient.post(endpoint, payload);
+    if (recordId) {
+      return this.apiClient.put(`${ADVANCE_VEHICLE_HIRE_ENDPOINTS.UPDATE}/${recordId}`, body);
+    }
+
+    return this.apiClient.post(ADVANCE_VEHICLE_HIRE_ENDPOINTS.ADD, body);
   }
 
   /**
    * Delete records
    */
   deleteAdvanceVehicleHire(ids: string[]): Observable<any> {
-    return this.apiClient.delete(ADVANCE_VEHICLE_HIRE_ENDPOINTS.DELETE, 'api', { body: { ids } });
+    const primaryId = ids?.[0] || '';
+    const endpoint = primaryId
+      ? `${ADVANCE_VEHICLE_HIRE_ENDPOINTS.DELETE}/${primaryId}`
+      : ADVANCE_VEHICLE_HIRE_ENDPOINTS.DELETE;
+    return this.apiClient.delete(endpoint, 'api', { body: { ids } });
   }
 
   /**

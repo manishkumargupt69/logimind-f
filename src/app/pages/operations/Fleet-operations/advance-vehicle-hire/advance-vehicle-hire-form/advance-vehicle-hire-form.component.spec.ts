@@ -53,7 +53,7 @@ describe('AdvanceVehicleHireFormComponent', () => {
     }).compileComponents();
 
     router = TestBed.inject(Router);
-    spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
+    spyOn(router, 'navigateByUrl').and.returnValue(Promise.resolve(true));
 
     fixture = TestBed.createComponent(AdvanceVehicleHireFormComponent);
     component = fixture.componentInstance;
@@ -147,7 +147,7 @@ describe('AdvanceVehicleHireFormComponent', () => {
 
     const baseExpectedPayload = {
       tripId: 'b2d3ca34-476b-40da-b658-68fc88e9ca1e',
-      voucherDate: '2026-12-04T00:00:00.000Z',
+      voucherDate: '2026-12-04 00:00:00',
       freight: 1000,
       totalCharges: 150,
       totalDeduction: 100,
@@ -179,7 +179,7 @@ describe('AdvanceVehicleHireFormComponent', () => {
         bankName: 'STATE BANK OF INDIA',
         ifscCode: 'SBIN0001234'
       },
-      dueDate: '2026-12-09T00:00:00.000Z'
+      dueDate: '2026-12-09 00:00:00'
     };
 
     component.onSubmit(false);
@@ -195,6 +195,7 @@ describe('AdvanceVehicleHireFormComponent', () => {
       ...baseExpectedPayload,
       submit: true
     });
+    expect(router.navigateByUrl).toHaveBeenCalledTimes(2);
   });
 
   it('should warn and clear duplicate charge item or deduction selection', () => {
@@ -233,6 +234,25 @@ describe('AdvanceVehicleHireFormComponent', () => {
 
     component.onSubmit(false);
     expect(mockUtilityService.showWarn).toHaveBeenCalled();
+    expect(mockService.saveAdvanceVehicleHire).not.toHaveBeenCalled();
+  });
+
+  it('should block saving and warn when charge or deduction is selected without amount', () => {
+    component.form.patchValue({
+      tripId: 'trip-1',
+      voucherDate: new Date(2026, 11, 4)
+    });
+    component.chargesArray.at(0).patchValue({ itemId: 'item-1', itemName: 'Loading', amount: null });
+
+    component.onSubmit(false);
+    expect(mockUtilityService.showWarn).toHaveBeenCalled();
+    expect(mockService.saveAdvanceVehicleHire).not.toHaveBeenCalled();
+
+    component.chargesArray.at(0).patchValue({ amount: 150 });
+    component.deductionsArray.at(0).patchValue({ slaMasterId: 'sla-1', slaMasterName: 'Delay', amount: 0 });
+
+    component.onSubmit(true);
+    expect(mockUtilityService.showWarn).toHaveBeenCalledTimes(2);
     expect(mockService.saveAdvanceVehicleHire).not.toHaveBeenCalled();
   });
 });

@@ -142,6 +142,7 @@
           labelField="tripNumber"
           [placeholder]="t('placeholder.selectTrip', 'Select Trip')"
           [selectedOptionData]="selectedTripOption"
+          [readonly]="isEditMode"
           [disabled]="isViewMode"
           (optionSelect)="onTripSelect($event)"
           class="w-full trip-summary-dropdown"
@@ -357,6 +358,9 @@
                     [disabled]="isViewMode"
                     (onInput)="onChargeAmountInput(row, $event.value)"
                   ></p-inputNumber>
+                  <div *ngIf="isChargeAmountMissing(i)" class="form-error">
+                    {{ t('errorMessages.required', 'Required') }}
+                  </div>
                 </td>
                 <td>
                   <input
@@ -456,6 +460,9 @@
                     [disabled]="isViewMode"
                     (onInput)="onChargeAmountInput(row, $event.value)"
                   ></p-inputNumber>
+                  <div *ngIf="isDeductionAmountMissing(i)" class="form-error">
+                    {{ t('errorMessages.required', 'Required') }}
+                  </div>
                 </td>
                 <td>
                   <input
@@ -621,7 +628,7 @@
       pButton
       type="button"
       (click)="onSubmit(false)"
-      [label]="t('buttons.save', 'Save')"
+      [label]="isEditMode ? t('buttons.update', 'Update') : t('buttons.save', 'Save')"
       icon="pi pi-save"
       class="p-button-primary"
       [disabled]="isSubmitting"
