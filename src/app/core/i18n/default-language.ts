@@ -658,6 +658,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "resetFilters": "Reset Filters",
         "consolidate": "Consolidate",
         "deconsolidate": "Deconsolidate",
+        "tabView": "Tab View",
         "listView": "List View",
         "sideView": "Side View",
         "sideBySide": "Side by Side",
