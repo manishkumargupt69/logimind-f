@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/core';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { HubBayTypeListBase } from '../hub-bay-type-list.base';
+import { EXCESS_HUB_CN_INV_ACTIVITY_TYPES } from '../hub.service';
 
 @Component({
   selector: 'app-excess',
@@ -12,5 +13,5 @@ import { HubBayTypeListBase } from '../hub-bay-type-list.base';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ExcessComponent extends HubBayTypeListBase {
-  protected override readonly bayTypeCodeValue = 'Excess';
+  protected override readonly activityTypes = EXCESS_HUB_CN_INV_ACTIVITY_TYPES;
 }
