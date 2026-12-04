@@ -11,71 +11,53 @@ import {
   SLA_MASTER_ENDPOINTS
 } from '@/apiEndPoint';
 
-export interface AdditionChargeRow {
+export interface ChargeRow {
   id?: string;
-  additionId?: string | null;
-  additionName?: string;
+  itemId?: string | null;
+  itemName?: string;
   amount: number;
   remark?: string;
 }
 
-export interface DeductionChargeRow {
+export interface DeductionRow {
   id?: string;
-  deductionId?: string | null;
-  deductionName?: string;
+  slaMasterId?: string | null;
+  slaMasterName?: string;
   amount: number;
   remark?: string;
 }
 
-export interface AdditionalChargeItem {
-  id?: string;
-  additionId?: string | null;
-  additionAmount: number;
-  deductionId?: string | null;
-  deductionAmount: number;
+export interface VendorDealBankDetails {
+  bankAccountId?: string | null;
+  beneficiaryName?: string;
+  bankAccountNo?: string;
+  bankName?: string;
+  ifscCode?: string;
 }
 
 export interface AdvanceVehicleHireModel {
   id?: string;
   voucherNo?: string;
-  voucherDate?: string | Date;
-  tripId?: string;
-  tripNumber?: string;
-  tripDate?: string | Date;
-  vehicleNo?: string;
+  tripId: string;
+  voucherDate: string | Date;
+
+  freight: number;
+  totalCharges: number;
+  totalDeduction: number;
+  totalDealAmount: number;
+
+  tdsPercentage: number;
+  tdsAmount: number;
+  finalDealAmount: number;
+
   remarks?: string;
 
-  totalAdvance: number;
-  tdsPercent: number;
-  totalTdsAmount: number;
-  advanceTdsAmount: number;
-  balanceTdsAmount: number;
-  paidAdvance: number;
-  advanceAmount: number;
-  paymentToId?: string;
-  paymentToName?: string;
-  bankAccountId?: string;
-  vendorId?: string;
-  vendorName?: string;
+  charges: ChargeRow[];
+  deductions: DeductionRow[];
 
-  additionCharges?: AdditionChargeRow[];
-  deductionCharges?: DeductionChargeRow[];
-  additionalCharges?: AdditionalChargeItem[];
-  totalAddition: number;
-  totalDeduction: number;
-  netCharges: number;
-
-  panCardForPayee?: string;
-  beneficiaryName?: string;
-  bankAccountNo?: string;
-  bankName?: string;
-  ifscCode?: string;
-  dueDate?: string | Date;
-  payeeAmount?: number;
-
-  action?: 'SAVE' | 'SAVE_AND_PAY';
-  paymentStatus?: 'SAVED' | 'PAID' | 'PENDING';
-  isSaveAndPay?: boolean;
+  bankDetails: VendorDealBankDetails;
+  dueDate?: string | Date | null;
+  submit?: boolean;
 }
 
 @Injectable({
@@ -116,23 +98,14 @@ export class AdvanceVehicleHireService {
   }
 
   /**
-   * Save Advance Vehicle Hire (Differentiated by payload key)
+   * Save Vendor Deal (Advance Vehicle Hire)
    */
-  saveAdvanceVehicleHire(payload: AdvanceVehicleHireModel, isSaveAndPay: boolean = false): Observable<any> {
-    const actionVal: 'SAVE' | 'SAVE_AND_PAY' = isSaveAndPay ? 'SAVE_AND_PAY' : 'SAVE';
-    const statusVal: 'SAVED' | 'PAID' | 'PENDING' = isSaveAndPay ? 'PAID' : 'SAVED';
-    const finalPayload: AdvanceVehicleHireModel = {
-      ...payload,
-      action: actionVal,
-      paymentStatus: statusVal,
-      isSaveAndPay: isSaveAndPay
-    };
-
+  saveAdvanceVehicleHire(payload: AdvanceVehicleHireModel): Observable<any> {
     const endpoint = payload.id
       ? ADVANCE_VEHICLE_HIRE_ENDPOINTS.UPDATE
       : ADVANCE_VEHICLE_HIRE_ENDPOINTS.ADD;
 
-    return this.apiClient.post(endpoint, finalPayload);
+    return this.apiClient.post(endpoint, payload);
   }
 
   /**

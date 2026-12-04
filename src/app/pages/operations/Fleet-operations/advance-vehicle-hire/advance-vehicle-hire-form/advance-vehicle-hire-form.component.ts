@@ -20,12 +20,12 @@ import { UtilityService } from '@/layout/service/utility.service';
 import {
   AdvanceVehicleHireService,
   AdvanceVehicleHireModel,
-  AdditionChargeRow,
-  DeductionChargeRow
+  ChargeRow,
+  DeductionRow
 } from '../advance-vehicle-hire.service';
 
-type FormSectionKey = 'tripDetails' | 'advanceHireDetails' | 'additionalCharges' | 'payeeDetails';
-type ChargesViewMode = 'side' | 'list';
+type FormSectionKey = 'tripDetails' | 'chargesAndDeductions' | 'bankDetails';
+type TabSectionKey = 'chargesAndDeductions' | 'bankDetails';
 type FormViewMode = 'tabs' | 'list';
 
 interface BankAccountOption {
@@ -47,22 +47,16 @@ interface TripSummaryView {
   customer: string;
   route: string;
   routeKm: string | number | null;
-  lorryHireAcNo: string;
   freightDealAmount: number | null;
-  commissionAmount: number | null;
   tdsAmount: number | null;
-  ath: number | null;
-  bth: number | null;
   additionalCharges: number | null;
   deductions: number | null;
   payableAmount: number | null;
-  amountPaid: number | null;
-  amountToBePaid: number | null;
+  amountPaid: number;
+  amountToBePaid: number;
   hireSlipNo: string;
   dealDate: string | Date | null;
   dealStatus: string;
-  statusUpdatedBy: string;
-  statusUpdatedOn: string | Date | null;
 }
 
 @Component({
@@ -108,17 +102,16 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   returnUrl: string = '/operations/fleet-operations/advance-vehicle-hire';
 
   // Selected Option caches for Lazy Dropdowns
-  selectedPaymentToVendorOption: any = null;
+  selectedVendorOption: any = null;
   selectedTripOption: any = null;
   bankAccountOptions: BankAccountOption[] = [];
 
-  // Cached summary values for Additional Charges
-  totalAddition = 0;
+  // Cached summary values for Charges & Deductions
+  totalCharges = 0;
   totalDeduction = 0;
   netCharges = 0;
-  chargesViewMode: ChargesViewMode = 'side';
-  formViewMode: FormViewMode = 'list';
-  activeTab: FormSectionKey = 'tripDetails';
+  formViewMode: FormViewMode = 'tabs';
+  activeTab: TabSectionKey = 'chargesAndDeductions';
 
   // Vendor documents popup viewer state
   vendorDocsDialogVisible = false;
@@ -129,9 +122,8 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
 
   collapsedSections: Record<FormSectionKey, boolean> = {
     tripDetails: false,
-    advanceHireDetails: false,
-    additionalCharges: false,
-    payeeDetails: false
+    chargesAndDeductions: false,
+    bankDetails: false
   };
 
   private readonly tripInclude = {
@@ -188,7 +180,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     }
   };
 
-  readonly additionItemPayload = {
+  readonly chargeItemPayload = {
     limit: 20,
     filters: {
       goodsService: { codeValue: 'Services' },
@@ -196,6 +188,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     },
     select: {
       id: true,
+      itemName: true,
       nameCode: true
     },
     sortBy: 'nameCode',
@@ -248,12 +241,16 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     });
   };
 
-  get additionChargesArray(): FormArray {
-    return this.form.get('additionCharges') as FormArray;
+  get chargesArray(): FormArray {
+    return this.form.get('charges') as FormArray;
   }
 
-  get deductionChargesArray(): FormArray {
-    return this.form.get('deductionCharges') as FormArray;
+  get deductionsArray(): FormArray {
+    return this.form.get('deductions') as FormArray;
+  }
+
+  get bankDetailsGroup(): FormGroup {
+    return this.form.get('bankDetails') as FormGroup;
   }
 
   get tripSummary(): TripSummaryView | null {
@@ -300,13 +297,9 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
         : (trip?.source || trip?.destination || ''));
 
     const routeKm = trip?.routeKm ?? trip?.routeKms ?? null;
-    const lorryHireAcNo = trip?.lorryHireAccountNo ?? trip?.lorryHireAcNo ?? '';
 
     const freightDealAmount = trip?.finalBidAmount ?? trip?.freightAmount ?? trip?.dealAmount ?? trip?.hireAmount ?? null;
-    const commissionAmount = trip?.commissionAmount ?? null;
     const tdsAmount = trip?.tdsAmount ?? null;
-    const ath = trip?.athAmount ?? trip?.ath ?? null;
-    const bth = trip?.bthAmount ?? trip?.bth ?? null;
     const additionalCharges =
       trip?.additionalChargesAmount ??
       (typeof trip?.additionalCharges === 'number' ? trip.additionalCharges : null);
@@ -315,8 +308,9 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       trip?.deductionAmount ??
       (typeof trip?.deductions === 'number' ? trip.deductions : null);
     const payableAmount = trip?.payableAmount ?? null;
-    const amountPaid = trip?.amountPaid ?? null;
-    const amountToBePaid = trip?.amountToBePaid ?? null;
+    const amountPaidVal = Number(trip?.amountPaid ?? trip?.paidAmount ?? trip?.totalPaidAmount ?? 0) || 0;
+    const finalDealAmt = Number(formRaw.finalDealAmount) || 0;
+    const amountToBePaidVal = this.roundAmount(finalDealAmt - amountPaidVal);
 
     const tripDate =
       trip?.tripDate ??
@@ -335,22 +329,16 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       customer,
       route,
       routeKm,
-      lorryHireAcNo,
       freightDealAmount: freightDealAmount != null ? Number(freightDealAmount) : null,
-      commissionAmount: commissionAmount != null ? Number(commissionAmount) : null,
       tdsAmount: tdsAmount != null ? Number(tdsAmount) : null,
-      ath: ath != null ? Number(ath) : null,
-      bth: bth != null ? Number(bth) : null,
       additionalCharges: additionalCharges != null ? Number(additionalCharges) : null,
       deductions: deductions != null ? Number(deductions) : null,
       payableAmount: payableAmount != null ? Number(payableAmount) : null,
-      amountPaid: amountPaid != null ? Number(amountPaid) : null,
-      amountToBePaid: amountToBePaid != null ? Number(amountToBePaid) : null,
+      amountPaid: this.roundAmount(amountPaidVal),
+      amountToBePaid: amountToBePaidVal,
       hireSlipNo: trip?.hireSlipNo ?? trip?.hireSlipNumber ?? '',
       dealDate: trip?.dealDate ?? null,
-      dealStatus: trip?.dealStatus ?? '',
-      statusUpdatedBy: trip?.statusUpdatedBy ?? '',
-      statusUpdatedOn: trip?.statusUpdatedOn ?? null
+      dealStatus: trip?.dealStatus ?? ''
     };
   }
 
@@ -370,59 +358,52 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     this.form = this.fb.group({
       id: [null],
       voucherNo: [{ value: '', disabled: true }],
-      voucherDate: [new Date(), Validators.required],
       tripId: [null, Validators.required],
-      tripDate: [{ value: null, disabled: true }],
-      vehicleNo: [{ value: '', disabled: true }],
+      voucherDate: [new Date(), Validators.required],
+
+      freight: [0, [Validators.min(0)]],
+      totalCharges: [{ value: 0, disabled: true }],
+      totalDeduction: [{ value: 0, disabled: true }],
+      totalDealAmount: [{ value: 0, disabled: true }],
+
+      tdsPercentage: [{ value: null, disabled: true }, [Validators.min(0), Validators.max(100)]],
+      tdsAmount: [{ value: 0, disabled: true }],
+      finalDealAmount: [{ value: 0, disabled: true }],
+
       remarks: [''],
 
-      totalAdvance: [null, [Validators.min(0)]],
-      tdsPercent: [{ value: null, disabled: true }, [Validators.min(0), Validators.max(100)]],
-      totalTdsAmount: [{ value: null, disabled: true }],
-      advanceTdsAmount: [null, [Validators.min(0)]],
-      balanceTdsAmount: [{ value: null, disabled: true }],
-      paidAdvance: [null, [Validators.min(0)]],
-      advanceAmount: [null, [Validators.min(0)]],
-      paymentToId: [null],
-      bankAccountId: [null],
+      charges: this.fb.array([]),
+      deductions: this.fb.array([]),
 
-      additionCharges: this.fb.array([]),
-      deductionCharges: this.fb.array([]),
+      bankDetails: this.fb.group({
+        bankAccountId: [null],
+        beneficiaryName: [{ value: '', disabled: true }],
+        bankAccountNo: [{ value: '', disabled: true }],
+        bankName: [{ value: '', disabled: true }],
+        ifscCode: [{ value: '', disabled: true }]
+      }),
 
-      // Payee Details - readonly by default
-      panCardForPayee: [{ value: '', disabled: true }],
-      beneficiaryName: [{ value: '', disabled: true }],
-      bankAccountNo: [{ value: '', disabled: true }],
-      bankName: [{ value: '', disabled: true }],
-      ifscCode: [{ value: '', disabled: true }],
-      dueDate: [{ value: null, disabled: true }],
-      payeeAmount: [{ value: null, disabled: true }]
+      dueDate: [null]
     });
 
-    // Clear Payee Details and bank accounts if paymentToId (vendor) is cleared
-    this.form.get('paymentToId')?.valueChanges
+    this.chargesArray.valueChanges
       .pipe(takeUntil(this.destroy$))
-      .subscribe((vendorId: string | null) => {
-        if (!vendorId) {
-          this.selectedPaymentToVendorOption = null;
-          this.applyVendorDetails(null);
-        }
-      });
+      .subscribe(() => this.recalculateDealTotals());
 
-    this.additionChargesArray.valueChanges
+    this.deductionsArray.valueChanges
       .pipe(takeUntil(this.destroy$))
-      .subscribe(() => this.calculateChargesTotals());
+      .subscribe(() => this.recalculateDealTotals());
 
-    this.deductionChargesArray.valueChanges
+    this.form.get('freight')?.valueChanges
       .pipe(takeUntil(this.destroy$))
-      .subscribe(() => this.calculateChargesTotals());
+      .subscribe(() => this.recalculateDealTotals());
 
-    this.form.get('paidAdvance')?.valueChanges
+    this.form.get('tdsPercentage')?.valueChanges
       .pipe(takeUntil(this.destroy$))
-      .subscribe(() => this.cdr.markForCheck());
+      .subscribe(() => this.recalculateDealTotals());
 
-    // Add initial rows for Addition & Deduction tables
-    this.addAdditionRow();
+    // Add initial rows for Charges & Deductions tables
+    this.addChargeRow();
     this.addDeductionRow();
   }
 
@@ -456,62 +437,67 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     });
   }
 
-  private populateForm(data: AdvanceVehicleHireModel): void {
-    const paymentToVendorId = data.paymentToId || data.vendorId || null;
-    const paymentToVendorName = data.paymentToName || data.vendorName || '';
+  private populateForm(data: any): void {
+    const bankInfo = data.bankDetails || {};
+    const bankAccountId = bankInfo.bankAccountId || data.bankAccountId || bankInfo.bankAccountNo || data.bankAccountNo || null;
+    const beneficiaryName = bankInfo.beneficiaryName || data.beneficiaryName || '';
+    const bankAccountNo = bankInfo.bankAccountNo || data.bankAccountNo || '';
+    const bankName = bankInfo.bankName || data.bankName || '';
+    const ifscCode = bankInfo.ifscCode || data.ifscCode || '';
 
     this.form.patchValue({
-      id: data.id,
+      id: data.id || null,
       voucherNo: data.voucherNo || '',
+      tripId: data.tripId || data.trip?.id || null,
       voucherDate: data.voucherDate ? new Date(data.voucherDate) : new Date(),
-      tripId: data.tripId,
-      tripDate: data.tripDate ? new Date(data.tripDate) : null,
-      vehicleNo: data.vehicleNo || '',
+
+      freight: data.freight ?? data.totalAdvance ?? null,
+      totalCharges: data.totalCharges ?? data.totalAddition ?? 0,
+      totalDeduction: data.totalDeduction ?? 0,
+      totalDealAmount: data.totalDealAmount ?? 0,
+
+      tdsPercentage: data.tdsPercentage ?? data.tdsPercent ?? null,
+      tdsAmount: data.tdsAmount ?? data.totalTdsAmount ?? 0,
+      finalDealAmount: data.finalDealAmount ?? data.payeeAmount ?? 0,
+
       remarks: data.remarks || '',
+      bankDetails: {
+        bankAccountId,
+        beneficiaryName,
+        bankAccountNo,
+        bankName,
+        ifscCode
+      },
+      dueDate: data.dueDate ? new Date(data.dueDate) : null
+    }, { emitEvent: false });
 
-      totalAdvance: data.totalAdvance ?? 0,
-      tdsPercent: data.tdsPercent ?? 0,
-      totalTdsAmount: data.totalTdsAmount ?? 0,
-      advanceTdsAmount: data.advanceTdsAmount ?? 0,
-      balanceTdsAmount: data.balanceTdsAmount ?? 0,
-      paidAdvance: data.paidAdvance ?? 0,
-      advanceAmount: data.advanceAmount ?? 0,
-      paymentToId: paymentToVendorId,
-      bankAccountId: data.bankAccountId || (data.bankAccountNo ? data.bankAccountNo : null),
-
-      panCardForPayee: data.panCardForPayee || '',
-      beneficiaryName: data.beneficiaryName || '',
-      bankAccountNo: data.bankAccountNo || '',
-      bankName: data.bankName || '',
-      ifscCode: data.ifscCode || '',
-      dueDate: data.dueDate ? new Date(data.dueDate) : null,
-      payeeAmount: data.payeeAmount ?? data.advanceAmount ?? 0
-    });
-
-    const rowVendor = (data as any).vendor;
+    const rowVendor = data.vendor || data.trip?.vendor;
     if (rowVendor?.bankDetails?.length) {
-      this.applyVendorDetails(rowVendor, data.bankAccountId || null, false);
-    } else if (data.bankAccountNo || data.bankAccountId) {
-      const bankOptId = data.bankAccountId || data.bankAccountNo || '';
-      const label = data.bankName
-        ? `${data.bankAccountNo || ''} (${data.bankName})`
-        : (data.bankAccountNo || '');
+      this.applyVendorDetails(rowVendor, bankAccountId, false);
+    } else if (bankAccountNo || bankAccountId) {
+      const bankOptId = bankAccountId || bankAccountNo || '';
+      const label = bankName
+        ? `${bankAccountNo || ''} (${bankName})`
+        : (bankAccountNo || '');
       this.bankAccountOptions = [{
         id: bankOptId,
         label,
-        accountNumber: data.bankAccountNo || '',
-        bankName: data.bankName || '',
-        ifscCode: data.ifscCode || '',
+        accountNumber: bankAccountNo,
+        bankName,
+        ifscCode,
         branchName: ''
       }];
     }
 
-    if (paymentToVendorName || paymentToVendorId) {
-      this.selectedPaymentToVendorOption = rowVendor
-        ? { ...rowVendor, nameCode: rowVendor.nameCode || paymentToVendorName }
-        : { id: paymentToVendorId, nameCode: paymentToVendorName };
+    const vendorId = data.vendorId || data.paymentToId || rowVendor?.id || null;
+    const vendorName = data.vendorName || data.paymentToName || rowVendor?.nameCode || rowVendor?.name || '';
+    if (vendorName || vendorId) {
+      this.selectedVendorOption = rowVendor
+        ? { ...rowVendor, nameCode: rowVendor.nameCode || vendorName }
+        : { id: vendorId, nameCode: vendorName };
     }
-    const rowTrip = (data as any).trip;
+
+    const rowTrip = data.trip;
     if (rowTrip) {
       this.selectedTripOption = rowTrip;
     } else if (data.tripNumber || data.tripId) {
@@ -527,43 +513,68 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       }
     }
 
-    // Populate Separate Addition & Deduction Charges
-    this.additionChargesArray.clear();
-    const additionRows: AdditionChargeRow[] =
-      data.additionCharges?.length
-        ? data.additionCharges
-        : (data.additionalCharges || [])
-            .filter(ch => ch.additionId || ch.additionAmount)
-            .map(ch => ({ id: ch.id, additionId: ch.additionId, amount: ch.additionAmount }));
-    if (additionRows.length) {
-      additionRows.forEach(item => this.addAdditionRow(item));
+    // Populate Charges & Deductions arrays (supports both new and legacy payloads)
+    this.chargesArray.clear({ emitEvent: false });
+    const chargeRows: ChargeRow[] = Array.isArray(data.charges) && data.charges.length
+      ? data.charges.map((ch: any) => ({
+          id: ch.id,
+          itemId: ch.itemId ?? ch.additionId ?? null,
+          itemName: ch.itemName ?? ch.additionName ?? ch.item?.itemName ?? ch.item?.nameCode ?? '',
+          amount: ch.amount ?? 0,
+          remark: ch.remark || ''
+        }))
+      : (Array.isArray(data.additionCharges) ? data.additionCharges : [])
+          .filter((ch: any) => ch.additionId || Number(ch.amount) > 0 || String(ch.remark || '').trim())
+          .map((ch: any) => ({
+            id: ch.id,
+            itemId: ch.additionId ?? null,
+            itemName: ch.additionName ?? '',
+            amount: ch.amount ?? 0,
+            remark: ch.remark || ''
+          }));
+    if (chargeRows.length) {
+      chargeRows.forEach(item => this.addChargeRow(item));
     } else {
-      this.addAdditionRow();
+      this.addChargeRow();
     }
 
-    this.deductionChargesArray.clear();
-    const deductionRows: DeductionChargeRow[] =
-      data.deductionCharges?.length
-        ? data.deductionCharges
-        : (data.additionalCharges || [])
-            .filter(ch => ch.deductionId || ch.deductionAmount)
-            .map(ch => ({ id: ch.id, deductionId: ch.deductionId, amount: ch.deductionAmount }));
+    this.deductionsArray.clear({ emitEvent: false });
+    const deductionRows: DeductionRow[] = Array.isArray(data.deductions) && data.deductions.length
+      ? data.deductions.map((d: any) => ({
+          id: d.id,
+          slaMasterId: d.slaMasterId ?? d.deductionId ?? null,
+          slaMasterName: d.slaMasterName ?? d.deductionName ?? d.slaMaster?.nameCode ?? '',
+          amount: d.amount ?? 0,
+          remark: d.remark || ''
+        }))
+      : (Array.isArray(data.deductionCharges) ? data.deductionCharges : [])
+          .filter((d: any) => d.deductionId || Number(d.amount) > 0 || String(d.remark || '').trim())
+          .map((d: any) => ({
+            id: d.id,
+            slaMasterId: d.deductionId ?? null,
+            slaMasterName: d.deductionName ?? '',
+            amount: d.amount ?? 0,
+            remark: d.remark || ''
+          }));
     if (deductionRows.length) {
       deductionRows.forEach(item => this.addDeductionRow(item));
     } else {
       this.addDeductionRow();
     }
 
-    this.calculateChargesTotals();
-    this.onAdvanceCalcChange();
+    this.recalculateDealTotals();
+
+    if (this.isViewMode) {
+      this.form.disable({ emitEvent: false });
+    }
     this.cdr.markForCheck();
   }
 
-  addAdditionRow(item?: AdditionChargeRow): void {
+  addChargeRow(item?: ChargeRow): void {
     const group = this.fb.group({
       id: [item?.id || null],
-      additionId: [item?.additionId || null],
-      additionName: [item?.additionName || ''],
+      itemId: [item?.itemId || null],
+      itemName: [item?.itemName || ''],
       amount: [item?.amount ?? null],
       remark: [item?.remark || '']
     });
@@ -572,34 +583,46 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       group.disable({ emitEvent: false });
     }
 
-    this.additionChargesArray.push(group);
-    this.calculateChargesTotals();
+    this.chargesArray.push(group);
+    this.recalculateDealTotals();
   }
 
-  removeAdditionRow(index: number): void {
-    this.additionChargesArray.removeAt(index);
-    this.calculateChargesTotals();
+  removeChargeRow(index: number): void {
+    this.chargesArray.removeAt(index);
+    this.recalculateDealTotals();
   }
 
-  onAdditionSelect(index: number, option: any): void {
-    const row = this.additionChargesArray.at(index);
-    row?.patchValue({ additionName: option?.nameCode || '' }, { emitEvent: false });
+  onChargeItemSelect(index: number, option: any): void {
+    const row = this.chargesArray.at(index);
+    const selectedId = option?.id ?? row?.get('itemId')?.value ?? null;
+
+    if (selectedId && this.isDuplicateRowId(this.chargesArray, 'itemId', selectedId, index)) {
+      row?.patchValue({ itemId: null, itemName: '' });
+      this.utilityService.showWarn(
+        this.t('errorMessages.duplicateChargeItem', 'Duplicate charge item is not allowed.')
+      );
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const itemName = option?.itemName || option?.nameCode || '';
+    row?.patchValue({ itemName }, { emitEvent: false });
     this.cdr.markForCheck();
   }
 
-  getAdditionSelectedOption(ctrl: any): any {
+  getChargeSelectedOption(ctrl: any): any {
     const val = ctrl?.getRawValue ? ctrl.getRawValue() : ctrl?.value;
-    if (val?.additionId && val?.additionName) {
-      return { id: val.additionId, nameCode: val.additionName };
+    if (val?.itemId && val?.itemName) {
+      return { id: val.itemId, itemName: val.itemName, nameCode: val.itemName };
     }
     return null;
   }
 
-  addDeductionRow(item?: DeductionChargeRow): void {
+  addDeductionRow(item?: DeductionRow): void {
     const group = this.fb.group({
       id: [item?.id || null],
-      deductionId: [item?.deductionId || null],
-      deductionName: [item?.deductionName || ''],
+      slaMasterId: [item?.slaMasterId || null],
+      slaMasterName: [item?.slaMasterName || ''],
       amount: [item?.amount ?? null],
       remark: [item?.remark || '']
     });
@@ -608,82 +631,153 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       group.disable({ emitEvent: false });
     }
 
-    this.deductionChargesArray.push(group);
-    this.calculateChargesTotals();
+    this.deductionsArray.push(group);
+    this.recalculateDealTotals();
   }
 
   removeDeductionRow(index: number): void {
-    this.deductionChargesArray.removeAt(index);
-    this.calculateChargesTotals();
+    this.deductionsArray.removeAt(index);
+    this.recalculateDealTotals();
   }
 
   onDeductionSelect(index: number, option: any): void {
-    const row = this.deductionChargesArray.at(index);
-    row?.patchValue({ deductionName: option?.displayLabel || '' }, { emitEvent: false });
+    const row = this.deductionsArray.at(index);
+    const selectedId = option?.id ?? row?.get('slaMasterId')?.value ?? null;
+
+    if (selectedId && this.isDuplicateRowId(this.deductionsArray, 'slaMasterId', selectedId, index)) {
+      row?.patchValue({ slaMasterId: null, slaMasterName: '' });
+      this.utilityService.showWarn(
+        this.t('errorMessages.duplicateDeduction', 'Duplicate deduction is not allowed.')
+      );
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const slaMasterName =
+      option?.KPI?.codeValue ||
+      option?.nameCode ||
+      option?.name ||
+      option?.displayLabel ||
+      '';
+    row?.patchValue({ slaMasterName }, { emitEvent: false });
     this.cdr.markForCheck();
+  }
+
+  private isDuplicateRowId(
+    array: FormArray,
+    idField: string,
+    candidateId: string,
+    excludeIndex: number
+  ): boolean {
+    const target = String(candidateId).trim();
+    if (!target) return false;
+    return array.controls.some((ctrl, idx) => {
+      if (idx === excludeIndex) return false;
+      const val = ctrl.getRawValue ? ctrl.getRawValue() : ctrl.value;
+      const existing = val?.[idField];
+      return existing != null && String(existing).trim() === target;
+    });
+  }
+
+  private hasDuplicateRowIds(array: FormArray, idField: string): boolean {
+    const seen = new Set<string>();
+    for (const ctrl of array.controls) {
+      const val = ctrl.getRawValue ? ctrl.getRawValue() : ctrl.value;
+      const id = val?.[idField];
+      if (id != null && String(id).trim() !== '') {
+        const key = String(id).trim();
+        if (seen.has(key)) return true;
+        seen.add(key);
+      }
+    }
+    return false;
+  }
+
+  isDuplicateChargeRow(index: number): boolean {
+    const row = this.chargesArray.at(index);
+    const id = row?.get('itemId')?.value;
+    return Boolean(id && this.isDuplicateRowId(this.chargesArray, 'itemId', id, index));
+  }
+
+  isDuplicateDeductionRow(index: number): boolean {
+    const row = this.deductionsArray.at(index);
+    const id = row?.get('slaMasterId')?.value;
+    return Boolean(id && this.isDuplicateRowId(this.deductionsArray, 'slaMasterId', id, index));
   }
 
   onChargeAmountInput(row: AbstractControl, value: any): void {
     const num = value !== null && value !== undefined && value !== '' ? Number(value) : null;
     row.get('amount')?.setValue(num, { emitEvent: false });
-    this.calculateChargesTotals();
+    this.recalculateDealTotals();
   }
 
   getDeductionSelectedOption(ctrl: any): any {
     const val = ctrl?.getRawValue ? ctrl.getRawValue() : ctrl?.value;
-    if (val?.deductionId && val?.deductionName) {
-      return { id: val.deductionId, displayLabel: val.deductionName };
+    if (val?.slaMasterId && val?.slaMasterName) {
+      return {
+        id: val.slaMasterId,
+        displayLabel: val.slaMasterName,
+        KPI: { codeValue: val.slaMasterName }
+      };
     }
     return null;
   }
 
-  calculateChargesTotals(): void {
-    let addSum = 0;
-    let dedSum = 0;
-
-    this.additionChargesArray.controls.forEach(ctrl => {
-      const val = ctrl.getRawValue ? ctrl.getRawValue() : ctrl.value;
-      addSum += Number(val.amount) || 0;
-    });
-
-    this.deductionChargesArray.controls.forEach(ctrl => {
-      const val = ctrl.getRawValue ? ctrl.getRawValue() : ctrl.value;
-      dedSum += Number(val.amount) || 0;
-    });
-
-    this.totalAddition = addSum;
-    this.totalDeduction = dedSum;
-    this.netCharges = addSum - dedSum;
-    this.cdr.markForCheck();
-  }
-
-  onAdvanceFieldInput(field: 'totalAdvance' | 'advanceTdsAmount', value: any): void {
+  onDealFieldInput(field: 'freight' | 'tdsPercentage', value: any): void {
     const num = value !== null && value !== undefined && value !== '' ? Number(value) : null;
     this.form.get(field)?.setValue(num, { emitEvent: false });
-    this.onAdvanceCalcChange();
+    this.recalculateDealTotals();
   }
 
-  onAdvanceCalcChange(): void {
-    const formVal = this.form.getRawValue();
-    const totalAdv = Number(formVal.totalAdvance) || 0;
-    const tdsPct = Number(formVal.tdsPercent) || 0;
-    const advTds = Number(formVal.advanceTdsAmount) || 0;
+  recalculateDealTotals(): void {
+    let chargesSum = 0;
+    let deductionSum = 0;
 
-    const totalTds = (totalAdv * tdsPct) / 100;
-    const balTds = Math.max(0, totalTds - advTds);
+    this.chargesArray.controls.forEach(ctrl => {
+      const val = ctrl.getRawValue ? ctrl.getRawValue() : ctrl.value;
+      chargesSum += Number(val.amount) || 0;
+    });
+
+    this.deductionsArray.controls.forEach(ctrl => {
+      const val = ctrl.getRawValue ? ctrl.getRawValue() : ctrl.value;
+      deductionSum += Number(val.amount) || 0;
+    });
+
+    const totalCharges = this.roundAmount(chargesSum);
+    const totalDeduction = this.roundAmount(deductionSum);
+    const netCharges = this.roundAmount(totalCharges - totalDeduction);
+
+    const formRaw = this.form.getRawValue();
+    const freight = Number(formRaw.freight) || 0;
+    const totalDealAmount = this.roundAmount(freight + totalCharges - totalDeduction);
+    const tdsPct = Number(formRaw.tdsPercentage) || 0;
+    const tdsAmount = this.roundAmount((Math.max(0, totalDealAmount) * tdsPct) / 100);
+    const finalDealAmount = this.roundAmount(totalDealAmount - tdsAmount);
+
+    this.totalCharges = totalCharges;
+    this.totalDeduction = totalDeduction;
+    this.netCharges = netCharges;
 
     this.form.patchValue({
-      totalTdsAmount: totalTds,
-      balanceTdsAmount: balTds
+      totalCharges,
+      totalDeduction,
+      totalDealAmount,
+      tdsAmount,
+      finalDealAmount
     }, { emitEvent: false });
 
     this.cdr.markForCheck();
   }
 
-  onAdvanceAmountChange(val: any): void {
-    const num = val !== null && val !== undefined && val !== '' ? Number(val) : null;
-    this.form.patchValue({ payeeAmount: num }, { emitEvent: false });
-    this.cdr.markForCheck();
+  private roundAmount(value: number): number {
+    return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+  }
+
+  private toUtcDateIsoString(val: Date | string | null | undefined): string | null {
+    if (!val) return null;
+    const d = val instanceof Date ? val : new Date(val);
+    if (isNaN(d.getTime())) return null;
+    return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString();
   }
 
   private buildBankAccountOptions(bankDetails: any[]): BankAccountOption[] {
@@ -711,8 +805,8 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       });
   }
 
-  private applyBankDetailToPayee(bank: BankAccountOption | null): void {
-    this.form.patchValue({
+  private applyBankDetailToGroup(bank: BankAccountOption | null): void {
+    this.bankDetailsGroup.patchValue({
       bankAccountId: bank?.id || null,
       bankAccountNo: bank?.accountNumber || '',
       bankName: bank?.bankName || '',
@@ -723,16 +817,17 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   private applyVendorDetails(vendor: any, preferredBankId?: string | null, overrideTds: boolean = true): void {
     if (!vendor) {
       this.bankAccountOptions = [];
-      this.form.patchValue({
-        panCardForPayee: '',
-        beneficiaryName: '',
+      this.bankDetailsGroup.patchValue({
         bankAccountId: null,
+        beneficiaryName: '',
         bankAccountNo: '',
         bankName: '',
-        ifscCode: '',
-        ...(overrideTds ? { tdsPercent: null } : {})
+        ifscCode: ''
       }, { emitEvent: false });
-      this.onAdvanceCalcChange();
+      if (overrideTds) {
+        this.form.patchValue({ tdsPercentage: null }, { emitEvent: false });
+      }
+      this.recalculateDealTotals();
       return;
     }
 
@@ -741,27 +836,33 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       (preferredBankId ? this.bankAccountOptions.find(opt => opt.id === preferredBankId) : null) ||
       this.bankAccountOptions[0] ||
       null;
-    const vendorTdsPct = vendor?.tdsPercentage != null && vendor?.tdsPercentage !== ''
-      ? Number(vendor.tdsPercentage)
+
+    const rawTdsPct = typeof vendor?.tdsPercentage === 'object' && vendor?.tdsPercentage !== null
+      ? vendor.tdsPercentage.codeValue
+      : vendor?.tdsPercentage;
+    const vendorTdsPct = rawTdsPct != null && rawTdsPct !== '' && !isNaN(Number(rawTdsPct))
+      ? Number(rawTdsPct)
       : null;
 
-    this.form.patchValue({
-      panCardForPayee: vendor.panNo || vendor.panCardNo || '',
-      beneficiaryName: vendor.name || '',
+    this.bankDetailsGroup.patchValue({
       bankAccountId: selectedBank?.id || null,
+      beneficiaryName: vendor.name || '',
       bankAccountNo: selectedBank?.accountNumber || vendor.accountNumber || '',
       bankName: selectedBank?.bankName || (typeof vendor.bankName === 'string' ? vendor.bankName : '') || '',
-      ifscCode: selectedBank?.ifscCode || vendor.ifscCode || '',
-      ...(overrideTds || vendorTdsPct !== null ? { tdsPercent: vendorTdsPct } : {})
+      ifscCode: selectedBank?.ifscCode || vendor.ifscCode || ''
     }, { emitEvent: false });
-    this.onAdvanceCalcChange();
+
+    if (overrideTds || vendorTdsPct !== null) {
+      this.form.patchValue({ tdsPercentage: vendorTdsPct }, { emitEvent: false });
+    }
+    this.recalculateDealTotals();
   }
 
   onBankAccountSelect(bankId: string | null): void {
     const selectedBank = bankId
       ? this.bankAccountOptions.find(opt => opt.id === bankId) || null
       : null;
-    this.applyBankDetailToPayee(selectedBank);
+    this.applyBankDetailToGroup(selectedBank);
     this.cdr.markForCheck();
   }
 
@@ -770,8 +871,8 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     this.selectedTripOption = trip || null;
 
     if (!trip?.id) {
-      this.selectedPaymentToVendorOption = null;
-      this.form.patchValue({ tripDate: null, vehicleNo: '', paymentToId: null }, { emitEvent: false });
+      this.selectedVendorOption = null;
+      this.form.patchValue({ freight: 0 }, { emitEvent: false });
       this.applyVendorDetails(null);
       this.cdr.markForCheck();
       return;
@@ -818,69 +919,54 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const tripDateVal =
-      trip.tripDate ||
-      trip.startDate ||
-      trip.tripPlanStartDate ||
-      trip.tripSheet?.fromDate ||
-      trip.createdAt;
-    const vehicleNoVal =
-      trip.vehicleNumber ||
-      trip.vehicle?.vehicleNumber ||
-      trip.tripSheet?.vehicle?.vehicleNumber ||
-      '';
+    const freightVal = trip?.finalBidAmount ?? trip?.freightAmount ?? trip?.dealAmount ?? trip?.hireAmount ?? null;
     this.form.patchValue({
-      tripDate: tripDateVal ? new Date(tripDateVal) : null,
-      vehicleNo: vehicleNoVal
-    });
+      freight: freightVal != null ? Number(freightVal) : 0
+    }, { emitEvent: false });
 
     if (trip.vendor?.id) {
       const mappedVendor = {
         ...trip.vendor,
         nameCode: trip.vendor.nameCode || trip.vendor.name || trip.vendor.code || trip.vendor.id
       };
-      this.selectedPaymentToVendorOption = mappedVendor;
-      this.form.patchValue({ paymentToId: mappedVendor.id }, { emitEvent: false });
+      this.selectedVendorOption = mappedVendor;
       this.applyVendorDetails(mappedVendor);
     } else {
-      this.selectedPaymentToVendorOption = null;
-      this.form.patchValue({ paymentToId: null }, { emitEvent: false });
+      this.selectedVendorOption = null;
       this.applyVendorDetails(null);
     }
     this.cdr.markForCheck();
   }
 
-  /**
-   * Save Advance (isSaveAndPay = false) OR Save & Pay (isSaveAndPay = true)
-   * Prompt: "for save and save and pay use api for now dummy same api but in payload key based differenciate now"
-   */
   toggleSection(section: FormSectionKey): void {
     this.collapsedSections[section] = !this.collapsedSections[section];
     this.cdr.markForCheck();
+  }
+
+  onHorizontalWheelScroll(event: WheelEvent): void {
+    const el = event.currentTarget as HTMLElement | null;
+    if (!el || el.scrollWidth <= el.clientWidth) {
+      return;
+    }
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    if (delta !== 0) {
+      el.scrollLeft += delta;
+      event.preventDefault();
+    }
   }
 
   isSectionCollapsed(section: FormSectionKey): boolean {
     return this.collapsedSections[section];
   }
 
-  toggleChargesViewMode(event?: Event): void {
+  toggleFormViewMode(event?: Event): void {
     event?.stopPropagation();
-    this.chargesViewMode = this.chargesViewMode === 'side' ? 'list' : 'side';
-    this.cdr.markForCheck();
-  }
-
-  toggleFormViewMode(): void {
     this.formViewMode = this.formViewMode === 'tabs' ? 'list' : 'tabs';
     this.cdr.markForCheck();
   }
 
   onTabChange(tab: string | number | undefined): void {
-    if (
-      tab === 'tripDetails' ||
-      tab === 'advanceHireDetails' ||
-      tab === 'additionalCharges' ||
-      tab === 'payeeDetails'
-    ) {
+    if (tab === 'chargesAndDeductions' || tab === 'bankDetails') {
       this.activeTab = tab;
       this.cdr.markForCheck();
     }
@@ -889,7 +975,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   get vendorDocuments(): any[] {
     const docs =
       this.selectedTripOption?.vendor?.documents ||
-      this.selectedPaymentToVendorOption?.documents ||
+      this.selectedVendorOption?.documents ||
       [];
     return Array.isArray(docs) ? docs.filter((d: any) => Boolean(d)) : [];
   }
@@ -1012,90 +1098,117 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       });
   }
 
-  onSubmit(isSaveAndPay: boolean = false): void {
+  onSubmit(isSubmit: boolean = false): void {
     this.formSubmitted = true;
+    this.recalculateDealTotals();
     const formRaw = this.form.getRawValue();
 
     if (this.form.invalid || !formRaw.tripId) {
       this.form.markAllAsTouched();
-      if (!formRaw.tripId) {
+      if (!formRaw.tripId || this.form.get('tripId')?.invalid) {
         this.collapsedSections.tripDetails = false;
       }
       if (this.form.get('voucherDate')?.invalid || this.form.invalid) {
-        this.collapsedSections.advanceHireDetails = false;
+        this.collapsedSections.bankDetails = false;
       }
-      if (this.formViewMode === 'tabs') {
-        if (!formRaw.tripId || this.form.get('tripId')?.invalid) {
-          this.activeTab = 'tripDetails';
-        } else if (
-          ['voucherDate', 'totalAdvance', 'tdsPercent', 'advanceTdsAmount', 'paidAdvance', 'advanceAmount'].some(
-            ctrl => this.form.get(ctrl)?.invalid
-          )
-        ) {
-          this.activeTab = 'advanceHireDetails';
-        }
+      if (this.formViewMode === 'tabs' && this.form.get('voucherDate')?.invalid) {
+        this.activeTab = 'bankDetails';
       }
       this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields.'));
       this.cdr.markForCheck();
       return;
     }
 
+    if (this.hasDuplicateRowIds(this.chargesArray, 'itemId')) {
+      this.collapsedSections.chargesAndDeductions = false;
+      if (this.formViewMode === 'tabs') {
+        this.activeTab = 'chargesAndDeductions';
+      }
+      this.utilityService.showWarn(
+        this.t('errorMessages.duplicateChargeItem', 'Duplicate charge item is not allowed.')
+      );
+      this.cdr.markForCheck();
+      return;
+    }
+
+    if (this.hasDuplicateRowIds(this.deductionsArray, 'slaMasterId')) {
+      this.collapsedSections.chargesAndDeductions = false;
+      if (this.formViewMode === 'tabs') {
+        this.activeTab = 'chargesAndDeductions';
+      }
+      this.utilityService.showWarn(
+        this.t('errorMessages.duplicateDeduction', 'Duplicate deduction is not allowed.')
+      );
+      this.cdr.markForCheck();
+      return;
+    }
+
     this.isSubmitting = true;
-    const paymentToVendorName =
-      this.selectedPaymentToVendorOption?.nameCode ||
-      this.selectedPaymentToVendorOption?.vendorName ||
-      '';
+    const bankRaw = formRaw.bankDetails || {};
 
     const payload: AdvanceVehicleHireModel = {
-      ...formRaw,
-      totalAdvance: Number(formRaw.totalAdvance) || 0,
-      tdsPercent: Number(formRaw.tdsPercent) || 0,
-      totalTdsAmount: Number(formRaw.totalTdsAmount) || 0,
-      advanceTdsAmount: Number(formRaw.advanceTdsAmount) || 0,
-      balanceTdsAmount: Number(formRaw.balanceTdsAmount) || 0,
-      paidAdvance: Number(formRaw.paidAdvance) || 0,
-      advanceAmount: Number(formRaw.advanceAmount) || 0,
-      payeeAmount: Number(formRaw.payeeAmount ?? formRaw.advanceAmount) || 0,
-      additionCharges: (formRaw.additionCharges || [])
-        .filter((ch: any) => ch.additionId || Number(ch.amount) > 0 || String(ch.remark || '').trim())
+      ...(formRaw.id ? { id: formRaw.id } : {}),
+      tripId: formRaw.tripId,
+      voucherDate: this.toUtcDateIsoString(formRaw.voucherDate) || new Date().toISOString(),
+
+      freight: this.roundAmount(Number(formRaw.freight) || 0),
+      totalCharges: this.roundAmount(Number(formRaw.totalCharges) || 0),
+      totalDeduction: this.roundAmount(Number(formRaw.totalDeduction) || 0),
+      totalDealAmount: this.roundAmount(Number(formRaw.totalDealAmount) || 0),
+
+      tdsPercentage: this.roundAmount(Number(formRaw.tdsPercentage) || 0),
+      tdsAmount: this.roundAmount(Number(formRaw.tdsAmount) || 0),
+      finalDealAmount: this.roundAmount(Number(formRaw.finalDealAmount) || 0),
+
+      remarks: String(formRaw.remarks || '').trim(),
+
+      charges: (formRaw.charges || [])
+        .filter((ch: any) => ch.itemId || Number(ch.amount) > 0 || String(ch.remark || '').trim())
         .map((ch: any) => ({
-          ...ch,
-          amount: Number(ch.amount) || 0,
+          itemId: ch.itemId || null,
+          itemName: String(ch.itemName || '').trim(),
+          amount: this.roundAmount(Number(ch.amount) || 0),
           remark: String(ch.remark || '').trim()
         })),
-      deductionCharges: (formRaw.deductionCharges || [])
-        .filter((ch: any) => ch.deductionId || Number(ch.amount) > 0 || String(ch.remark || '').trim())
-        .map((ch: any) => ({
-          ...ch,
-          amount: Number(ch.amount) || 0,
-          remark: String(ch.remark || '').trim()
+
+      deductions: (formRaw.deductions || [])
+        .filter((d: any) => d.slaMasterId || Number(d.amount) > 0 || String(d.remark || '').trim())
+        .map((d: any) => ({
+          slaMasterId: d.slaMasterId || null,
+          slaMasterName: String(d.slaMasterName || '').trim(),
+          amount: this.roundAmount(Number(d.amount) || 0),
+          remark: String(d.remark || '').trim()
         })),
-      vendorId: formRaw.paymentToId,
-      vendorName: paymentToVendorName,
-      paymentToName: paymentToVendorName,
-      totalAddition: this.totalAddition,
-      totalDeduction: this.totalDeduction,
-      netCharges: this.netCharges,
-      tripNumber: this.selectedTripOption?.tripNumber || this.form.get('tripId')?.value,
-      action: isSaveAndPay ? 'SAVE_AND_PAY' : 'SAVE',
-      paymentStatus: isSaveAndPay ? 'PAID' : 'SAVED',
-      isSaveAndPay: isSaveAndPay
+
+      bankDetails: {
+        bankAccountId: bankRaw.bankAccountId || null,
+        beneficiaryName: String(bankRaw.beneficiaryName || '').trim(),
+        bankAccountNo: String(bankRaw.bankAccountNo || '').trim(),
+        bankName: String(bankRaw.bankName || '').trim(),
+        ifscCode: String(bankRaw.ifscCode || '').trim()
+      },
+
+      dueDate: this.toUtcDateIsoString(formRaw.dueDate),
+      submit: isSubmit
     };
 
-    this.service.saveAdvanceVehicleHire(payload, isSaveAndPay)
+    this.service.saveAdvanceVehicleHire(payload)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (res: any) => {
+        next: () => {
           this.isSubmitting = false;
-          const msg = isSaveAndPay
-            ? this.t('dialogs.advanceVehicleHirePaid', 'Advance Vehicle Hire saved and payment initiated successfully.')
-            : this.t('dialogs.advanceVehicleHireSaved', 'Advance Vehicle Hire saved successfully.');
+          const msg = isSubmit
+            ? this.t('dialogs.vendorDealSubmitted', 'Vendor deal submitted successfully.')
+            : (this.isEditMode
+                ? this.t('dialogs.vendorDealUpdated', 'Vendor deal updated successfully.')
+                : this.t('dialogs.vendorDealSaved', 'Vendor deal saved successfully.'));
           this.utilityService.showSuccess(msg);
           this.router.navigate([this.returnUrl]);
         },
         error: () => {
           this.isSubmitting = false;
           this.utilityService.showError(this.t('errorMessages.saveFailed', 'Failed to save Advance Vehicle Hire.'));
+          this.cdr.markForCheck();
         }
       });
   }
