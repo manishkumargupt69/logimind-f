@@ -8,6 +8,11 @@
   min-height: 80%;
   display: flex;
   flex-direction: column;
+
+  &.bay-form-modal {
+    min-height: auto;
+    padding: 0;
+  }
 }
 
 .bay-form__card {
