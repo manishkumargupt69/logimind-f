@@ -261,6 +261,11 @@
       </div>
 
       <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.approvedAmount', 'Approved Amount') }}</span>
+        <span class="trip-summary-item__value font-semibold">{{ summary.approvedAmount | number:'1.2-2' }}</span>
+      </div>
+
+      <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.amountPaid', 'Amount Paid') }}</span>
         <span class="trip-summary-item__value">{{ summary.amountPaid | number:'1.2-2' }}</span>
       </div>
@@ -682,7 +687,7 @@
 </form>
 
 <!-- STICKY ACTION BAR -->
-<div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-4 flex justify-between items-center gap-4">
+<div *ngIf="showActions" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-4 flex justify-between items-center gap-4">
   <div class="sticky-actions-left flex gap-2">
     <button
       pButton

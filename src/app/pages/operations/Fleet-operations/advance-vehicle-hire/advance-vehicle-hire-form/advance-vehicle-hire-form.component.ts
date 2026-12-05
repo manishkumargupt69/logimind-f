@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, OnDestroy, OnChanges, SimpleChanges, Input, inject, ChangeDetectorRef, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FormBuilder, FormGroup, FormArray, AbstractControl, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -52,6 +52,7 @@ interface TripSummaryView {
   additionalCharges: number | null;
   deductions: number | null;
   payableAmount: number | null;
+  approvedAmount: number;
   amountPaid: number;
   amountToBePaid: number;
   hireSlipNo: string;
@@ -79,7 +80,7 @@ interface TripSummaryView {
   styleUrl: './advance-vehicle-hire-form.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
+export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnChanges {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -94,9 +95,14 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   private tripDetailCancel$ = new Subject<void>();
   private editingRows = new Set<AbstractControl>();
 
+  @Input() editId: string | null = null;
+  @Input() tripId: string | null = null;
+  @Input() isViewMode = false;
+  @Input() viewOnly = false;
+  @Input() showActions = true;
+
   form!: FormGroup;
   isEditMode = false;
-  isViewMode = false;
   isSubmitting = false;
   formSubmitted = false;
   recordId: string | null = null;
@@ -310,6 +316,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       trip?.deductionAmount ??
       (typeof trip?.deductions === 'number' ? trip.deductions : null);
     const payableAmount = trip?.payableAmount ?? null;
+    const approvedAmountVal = Number(this.dealRecordData?.approvedAmount ?? trip?.tripDeal?.approvedAmount ?? 0) || 0;
     const amountPaidVal = Number(trip?.amountPaid ?? trip?.paidAmount ?? trip?.totalPaidAmount ?? 0) || 0;
     const finalDealAmt = Number(formRaw.finalDealAmount) || 0;
     const amountToBePaidVal = this.roundAmount(finalDealAmt - amountPaidVal);
@@ -336,6 +343,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       additionalCharges: additionalCharges != null ? Number(additionalCharges) : null,
       deductions: deductions != null ? Number(deductions) : null,
       payableAmount: payableAmount != null ? Number(payableAmount) : null,
+      approvedAmount: this.roundAmount(approvedAmountVal),
       amountPaid: this.roundAmount(amountPaidVal),
       amountToBePaid: amountToBePaidVal,
       hireSlipNo: this.dealRecordData?.dealNumber ?? this.dealRecordData?.hireSlipNo ?? trip?.hireSlipNo ?? trip?.hireSlipNumber ?? '',
@@ -347,6 +355,38 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.initForm();
     this.resolveRouteParams();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    const viewChanged =
+      (changes['isViewMode'] && !changes['isViewMode'].firstChange) ||
+      (changes['viewOnly'] && !changes['viewOnly'].firstChange);
+
+    if (viewChanged) {
+      this.isViewMode = Boolean(this.isViewMode || this.viewOnly);
+      if (this.form) {
+        if (this.isViewMode) {
+          this.form.disable({ emitEvent: false });
+        } else {
+          this.form.enable({ emitEvent: false });
+        }
+        this.cdr.markForCheck();
+      }
+    }
+
+    if (changes['editId'] && !changes['editId'].firstChange) {
+      const nextId = changes['editId'].currentValue || null;
+      const nextTripId = changes['tripId']?.currentValue || this.tripId || null;
+      if (nextId && nextId !== this.recordId) {
+        this.recordId = nextId;
+        this.loadExistingDeal(nextId, nextTripId);
+      }
+    } else if (changes['tripId'] && !changes['tripId'].firstChange) {
+      const nextTripId = changes['tripId'].currentValue || null;
+      if (nextTripId) {
+        this.loadTripDealFromTrip(nextTripId);
+      }
+    }
   }
 
   ngOnDestroy(): void {
@@ -408,26 +448,29 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   private resolveRouteParams(): void {
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
       const mode = params['mode'];
-      this.isViewMode = mode === 'view';
-      this.isEditMode = mode === 'edit';
-      this.recordId = params['id'] || null;
+      const hasInputView = Boolean(this.isViewMode || this.viewOnly);
+      this.isViewMode = mode === 'view' || hasInputView;
+      this.isEditMode = !this.isViewMode && mode === 'edit';
+      this.recordId = params['id'] || this.editId || null;
       if (params['returnUrl']) {
         this.returnUrl = params['returnUrl'];
       }
 
       const state = window.history.state;
-      if (state && state.row) {
-        this.populateForm(state.row);
-      }
-      if (this.recordId) {
-        this.service.getAdvanceVehicleHireById(this.recordId)
-          .pipe(takeUntil(this.destroy$))
-          .subscribe((res: any) => {
-            const data = res?.data?.data || res?.data || null;
-            if (data) {
-              this.populateForm(data);
-            }
-          });
+      const stateRow = !this.editId && state && state.row ? state.row : null;
+      const resolvedTripId =
+        params['tripId'] ||
+        this.tripId ||
+        stateRow?.tripId ||
+        stateRow?.trip?.id ||
+        null;
+
+      if (resolvedTripId) {
+        this.loadTripDealFromTrip(resolvedTripId, stateRow);
+      } else if (this.recordId) {
+        this.loadExistingDeal(this.recordId, null, stateRow);
+      } else if (stateRow) {
+        this.populateForm(stateRow);
       }
 
       if (this.isViewMode) {
@@ -436,8 +479,55 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     });
   }
 
+  private loadExistingDeal(dealId: string | null, tripId: string | null, fallbackDeal?: any): void {
+    if (tripId) {
+      this.loadTripDealFromTrip(tripId, fallbackDeal);
+      return;
+    }
+
+    if (!dealId) {
+      if (fallbackDeal) {
+        this.populateForm(fallbackDeal);
+      }
+      return;
+    }
+
+    this.service.getAdvanceVehicleHireList({
+      filters: { id: { in: [dealId] } },
+      page: 1,
+      limit: 1
+    })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          const list = Array.isArray(res?.data?.data)
+            ? res.data.data
+            : (Array.isArray(res?.data) ? res.data : []);
+          const matchedDeal = list[0] || fallbackDeal || null;
+          const resolvedTripId = matchedDeal?.tripId || matchedDeal?.trip?.id || null;
+          if (resolvedTripId) {
+            this.loadTripDealFromTrip(resolvedTripId, matchedDeal);
+          } else if (matchedDeal) {
+            this.populateForm(matchedDeal);
+          }
+        },
+        error: () => {
+          if (fallbackDeal) {
+            this.populateForm(fallbackDeal);
+          }
+        }
+      });
+  }
+
+  private loadTripDealFromTrip(tripId: string, fallbackDeal?: any): void {
+    this.fetchAndApplyTripDetail(tripId, true, undefined, fallbackDeal);
+  }
+
   private populateForm(data: any): void {
     this.dealRecordData = data || null;
+    if (data?.id && !this.recordId) {
+      this.recordId = data.id;
+    }
     const bankInfo = data.bankDetails || {};
     const bankAcc = data.bankAccount || {};
     const bankAccountId =
@@ -549,7 +639,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       ? data.charges.map((ch: any) => ({
           id: ch.id,
           itemId: ch.itemId ?? ch.additionId ?? null,
-          itemName: ch.itemName ?? ch.additionName ?? ch.item?.itemName ?? ch.item?.nameCode ?? '',
+          itemName: ch.itemName ?? ch.additionName ?? ch.item?.nameCode ?? ch.item?.itemName ?? '',
           amount: ch.amount ?? 0,
           remark: ch.remark || ''
         }))
@@ -569,7 +659,12 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       ? data.deductions.map((d: any) => ({
           id: d.id,
           slaMasterId: d.slaMasterId ?? d.deductionId ?? null,
-          slaMasterName: d.slaMasterName ?? d.deductionName ?? d.slaMaster?.nameCode ?? '',
+          slaMasterName:
+            d.slaMasterName ??
+            d.deductionName ??
+            [d.slaMaster?.KPI?.codeValue, d.slaMaster?.serviceLevel?.codeValue].filter(Boolean).join(' - ') ??
+            d.slaMaster?.nameCode ??
+            '',
           amount: d.amount ?? 0,
           remark: d.remark || ''
         }))
@@ -1011,7 +1106,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       ifscCode: selectedBank?.ifscCode || vendor.ifscCode || ''
     }, { emitEvent: false });
 
-    if (overrideTds || vendorTdsPct !== null) {
+    if (overrideTds || (this.form.get('tdsPercentage')?.value == null && vendorTdsPct !== null)) {
       this.form.patchValue({ tdsPercentage: vendorTdsPct }, { emitEvent: false });
     }
     this.recalculateDealTotals();
@@ -1040,7 +1135,12 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     this.fetchAndApplyTripDetail(trip.id, true, trip);
   }
 
-  private fetchAndApplyTripDetail(tripId: string, updateFormFields: boolean = true, fallbackTrip?: any): void {
+  private fetchAndApplyTripDetail(
+    tripId: string,
+    updateFormFields: boolean = true,
+    fallbackTrip?: any,
+    fallbackDeal?: any
+  ): void {
     this.tripDetailCancel$.next();
     const detailPayload = {
       filters: { id: tripId },
@@ -1056,13 +1156,35 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           const tripDetail = res?.data?.data || res?.data || fallbackTrip || null;
           if (!tripDetail) {
+            if (fallbackDeal) {
+              this.populateForm(fallbackDeal);
+            }
             this.cdr.markForCheck();
             return;
           }
+
+          const tripDealObj = tripDetail?.tripDeal || null;
+          const existingDeal = updateFormFields ? (tripDealObj || fallbackDeal || null) : null;
+          if (existingDeal && (existingDeal.id || existingDeal.dealNumber || existingDeal.tripId)) {
+            if (!this.isViewMode) {
+              this.isEditMode = true;
+            }
+            this.recordId = existingDeal.id || this.recordId;
+            this.populateForm({
+              ...existingDeal,
+              tripId: existingDeal.tripId || tripDetail.id,
+              trip: tripDetail,
+              vendor: tripDetail.vendor || existingDeal.vendor
+            });
+            return;
+          }
+
           this.applyTripDetailData(tripDetail, updateFormFields);
         },
         error: () => {
-          if (updateFormFields && fallbackTrip) {
+          if (fallbackDeal) {
+            this.populateForm(fallbackDeal);
+          } else if (updateFormFields && fallbackTrip) {
             this.applyTripDetailData(fallbackTrip, true);
           }
           this.utilityService.showError(this.t('errorMessages.loadTripDetailsFailed', 'Failed to load trip details.'));
