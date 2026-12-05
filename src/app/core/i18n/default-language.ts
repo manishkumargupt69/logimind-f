@@ -4695,6 +4695,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "failedToAddTask": "Failed to add task.",
         "failedToUpdateTask": "Failed to update task.",
         "failedToDeleteTask": "Failed to delete task.",
+        "failedToDeleteRecord": "Failed to delete record.",
         "onlySuperAdminAction": "Only Super Admin can perform this action.",
         "fillAllFieldsInCurrentRow": "Please fill all fields in the current row before adding a new one.",
         "fillAllRequiredFields": "Please fill all required fields.",

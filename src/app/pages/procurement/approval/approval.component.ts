@@ -29,6 +29,7 @@ import { TripExpensesFormComponent } from '@/pages/operations/Fleet-operations/t
 import { GatePassFormComponent } from '@/pages/fleet-maintenance/tyre-fleet-managment/gate-pass/gate-pass-form/gate-pass-form.component';
 import { OrderBillFormComponent } from '@/pages/fleet-maintenance/tyre-fleet-managment/order-bill-form/order-bill-form.component';
 import { PRFormComponent } from '../purchaserequisition/p-rform/p-rform.component';
+import { AdvanceVehicleHireFormComponent } from '@/pages/operations/Fleet-operations/advance-vehicle-hire/advance-vehicle-hire-form/advance-vehicle-hire-form.component';
 import { PoFormComponent } from '../po/po-form/po-form.component';
 import { MaterialRequestFormComponent } from '../material-request/material-request-form/material-request-form.component';
 import { VendorFormComponent } from '@/pages/masterData/account/vendor/vendor-form/vendor-form.component';
@@ -78,6 +79,7 @@ export interface Approval {
     OrderBillFormComponent,
     PRFormComponent,
     PoFormComponent,
+    AdvanceVehicleHireFormComponent,
     MaterialRequestFormComponent,
     VendorFormComponent,
     TableModule],
@@ -282,6 +284,13 @@ export class ApprovalComponent implements OnInit, OnDestroy {
           this.showTripViewDialog = true;
           return;
         }
+
+        case 'tripdeal':
+        case 'trip deal':
+        case 'trip_deal':
+          documentId = this.selectedHyperlinkRow.tripDealId || this.selectedHyperlinkRow.documentId;
+          this.masterType = 'tripDeal';
+          break;
 
         case 'trip expense request':
           documentId = this.selectedHyperlinkRow.tripExpenseId || this.selectedHyperlinkRow.id;
@@ -1071,6 +1080,9 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       case 'rfq':
         docId = row?.rfqId || row?.documentId;
         break;
+      case 'tripdeal':
+        docId = row?.tripDealId || row?.documentId;
+        break;
       case 'vendor':
         docId = row?.vendorId || row?.documentId;
         break;
@@ -1116,7 +1128,7 @@ export class ApprovalComponent implements OnInit, OnDestroy {
 
     if (!docId) {
       docId = row?.prId || row?.poId || row?.contractId || row?.vendorId || row?.gsrnId ||
-        row?.ormId || row?.jobSheetId || row?.tripExpenseId || row?.tripId ||
+        row?.ormId || row?.jobSheetId || row?.tripDealId || row?.tripExpenseId || row?.tripId ||
         row?.tripAdvanceRequestId || row?.repairOrderId || row?.gatePassId ||
         row?.orderTyreId || row?.materialRequestId || row?.documentId || '';
     }
@@ -1471,6 +1483,11 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   isMaterialRequestType(type: string): boolean {
     const cleaned = (type || '').toLowerCase().replace(/[\s_-]/g, '');
     return cleaned === 'materialrequest' || cleaned === 'mr';
+  }
+
+  isTripDealType(type: string): boolean {
+    const cleaned = (type || '').toLowerCase().replace(/[\s_-]/g, '');
+    return cleaned === 'tripdeal';
   }
 
   isMaterialRequestDoc(row: any): boolean {
