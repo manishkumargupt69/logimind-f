@@ -33,17 +33,27 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   readonly tableKey = 'BALANCE-VEHICLE-HIRE';
-  private readonly balanceDefaultFilter = { type: { equals: 'BALANCE' } };
 
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = {
+    filters: {
+      status: { codeValue: "Approved" },
+      balanceAmount: {
+        gt: 0
+      }
+    },
     page: 1,
     limit: 25,
     search: '',
     sortBy: 'createdAt',
     sortOrder: 'desc',
-    filters: { ...this.balanceDefaultFilter }
+    include: {
+      trip: true,
+      status: true,
+      charges: true,
+      deductions: true
+    }
   };
   selectedRows: any[] = [];
 
@@ -78,14 +88,7 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
   };
 
   exportFn = (payload: any) => {
-    const mergedPayload = {
-      ...payload,
-      filters: {
-        ...this.balanceDefaultFilter,
-        ...(payload?.filters || {})
-      }
-    };
-    return this.service.getBalanceVehicleHireList(mergedPayload);
+    return this.service.getBalanceVehicleHireList(payload);
   };
 
   ngOnInit(): void {
@@ -113,19 +116,15 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
   }
 
   loadData(): void {
-    const requestPayload = {
-      ...this.lastPayload,
-      filters: {
-        ...this.balanceDefaultFilter,
-        ...(this.lastPayload?.filters || {})
-      }
-    };
-    this.service.getBalanceVehicleHireList(requestPayload)
+    this.service.getBalanceVehicleHireList(this.lastPayload)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res: any) => {
-          this.rowData = res?.data?.data || [];
-          this.totalItems = res?.data?.totalRecords || 0;
+          const list = Array.isArray(res?.data?.data)
+            ? res.data.data
+            : (Array.isArray(res?.data) ? res.data : []);
+          this.rowData = list;
+          this.totalItems = res?.data?.totalRecords ?? res?.data?.total ?? list.length ?? 0;
         },
         error: () => {
           this.rowData = [];
@@ -135,14 +134,7 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
   }
 
   onTablePayload(payload: any): void {
-    this.lastPayload = {
-      ...this.lastPayload,
-      ...payload,
-      filters: {
-        ...this.balanceDefaultFilter,
-        ...(payload?.filters || {})
-      }
-    };
+    this.lastPayload = { ...this.lastPayload, ...payload };
     this.loadData();
   }
 
@@ -173,6 +165,7 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
       queryParams: {
         mode: 'edit',
         id: selected.id,
+        tripId: selected.tripId || selected.trip?.id || '',
         moduleName: this.moduleName,
         componentName: this.componentName,
         returnUrl: this.router.url
@@ -192,6 +185,7 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
       queryParams: {
         mode: 'view',
         id: selected.id,
+        tripId: selected.tripId || selected.trip?.id || '',
         moduleName: this.moduleName,
         componentName: this.componentName,
         returnUrl: this.router.url

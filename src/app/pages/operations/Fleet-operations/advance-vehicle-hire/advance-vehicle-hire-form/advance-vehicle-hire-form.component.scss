@@ -467,6 +467,44 @@
       padding: 0 !important;
     }
 
+    .payment-history-table {
+      min-width: 780px;
+
+      .payment-history-table__index-col {
+        width: 40px;
+        text-align: center;
+      }
+
+      .payment-history-table__mode-col {
+        width: 140px;
+      }
+
+      .payment-history-table__bank-col {
+        width: 220px;
+      }
+
+      .payment-history-table__date-col {
+        width: 120px;
+      }
+
+      .payment-history-table__amount-col {
+        width: 110px;
+        text-align: right;
+      }
+
+      .payment-history-table__ref-col {
+        width: 140px;
+      }
+
+      .payment-history-table__remark-col {
+        min-width: 160px;
+      }
+
+      .payment-history-table__paidby-col {
+        width: 130px;
+      }
+    }
+
     .user-form__table {
       .p-inputtext,
       .p-dropdown,

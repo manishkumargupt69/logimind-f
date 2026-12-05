@@ -8,82 +8,24 @@ import {
   QUICK_CODE_ENDPOINTS
 } from '@/apiEndPoint';
 
-export interface ChargesBreakupItem {
+export interface BalancePaymentItem {
   id?: string;
-  gcNo?: string;
-  clientName?: string;
-  fromCity?: string;
-  toCity?: string;
-  loadLocation?: string;
-  offLoadLocation?: string;
-  travelDistance?: number | null;
-  gcTotal?: number | null;
-  loading?: number | null;
-  unloading?: number | null;
-  incentive?: number | null;
-  detention?: number | null;
-  advance?: number | null;
-  balance?: number | null;
-}
-
-export interface BalancePayNowDetails {
-  incentiveCharges: number;
-  handlingCharges: number;
-  handlingLoading: number;
-  handlingUnloading: number;
-  detentionCharges: number;
-  penaltyCharges: number;
-  claimCharges: number;
-  deductionsCharges: number;
-  particularsTotal: number;
-  advanceDieselAmount: number;
-  actualDieselAmount: number;
-  dieselRate: number;
-  dieselLitre: number;
-  adjustedDieselAmount: number;
-  discountOnDieselAmount: number;
-  dieselTotal: number;
+  paymentMode: string;
+  bankAccountId: string | null;
+  paymentDate: string;
+  amount: number;
+  referenceNumber: string | null;
+  remark: string;
 }
 
 export interface BalanceVehicleHireModel {
   id?: string;
-  voucherNo?: string;
-  voucherDate?: string | Date;
-  tripId?: string;
-  tripNumber?: string;
-  tripDate?: string | Date;
-  vehicleNo?: string;
-  remarks?: string;
-
-  balanceAmount: number;
-  tdsOnCharges: number;
-  tdsPercent: number;
-  totalTdsAmount: number;
-  advanceTdsAmount: number;
-  balanceTdsAmount: number;
-  paymentToId?: string;
-  paymentToName?: string;
-  bankAccountId?: string;
-  vendorId?: string;
-  vendorName?: string;
-  typeId?: string;
-  typeName?: string;
-
-  chargesBreakup: ChargesBreakupItem[];
-  payNow: BalancePayNowDetails;
-
-  panCardForPayee?: string;
-  beneficiaryName?: string;
-  bankAccountNo?: string;
-  bankName?: string;
-  ifscCode?: string;
-  dueDate?: string | Date;
-  payeeAmount?: number;
-
-  recordType?: 'BALANCE';
-  action?: 'SAVE' | 'SAVE_AND_PAY';
-  paymentStatus?: 'SAVED' | 'PAID' | 'PENDING';
-  isSaveAndPay?: boolean;
+  dealId: string;
+  dealNumber: string;
+  paymentDate: string;
+  totalPaidAmount: number;
+  payments: BalancePaymentItem[];
+  remark?: string;
 }
 
 @Injectable({
@@ -100,44 +42,49 @@ export class BalanceVehicleHireService {
   };
 
   /**
-   * Search / List Balance Vehicle Hire from API (same GET API as Advance with Balance filter)
+   * Search / List Trip Deals (same list API as Advance Vehicle Hire)
    */
-  getBalanceVehicleHireList(payload: any): Observable<any> {
-    return this.apiClient.post(BALANCE_VEHICLE_HIRE_ENDPOINTS.GET_ALL, payload);
-  }
-
-  /**
-   * Details by ID
-   */
-  getBalanceVehicleHireById(id: string): Observable<any> {
-    return this.apiClient.post(BALANCE_VEHICLE_HIRE_ENDPOINTS.GET_DETAIL, { id });
-  }
-
-  /**
-   * Save Balance Vehicle Hire (Differentiated by payload key)
-   */
-  saveBalanceVehicleHire(payload: BalanceVehicleHireModel, isSaveAndPay: boolean = false): Observable<any> {
-    const actionVal: 'SAVE' | 'SAVE_AND_PAY' = isSaveAndPay ? 'SAVE_AND_PAY' : 'SAVE';
-    const statusVal: 'SAVED' | 'PAID' | 'PENDING' = isSaveAndPay ? 'PAID' : 'SAVED';
-    const finalPayload: BalanceVehicleHireModel = {
-      ...payload,
-      recordType: 'BALANCE',
-      action: actionVal,
-      paymentStatus: statusVal,
-      isSaveAndPay: isSaveAndPay
+  getBalanceVehicleHireList(payload: any = {}): Observable<any> {
+    const requestPayload = {
+      filters: {},
+      page: 1,
+      limit: 25,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      include: {
+        trip: true,
+        status: true,
+        charges: true,
+        deductions: true
+      },
+      ...payload
     };
+    return this.apiClient.post(BALANCE_VEHICLE_HIRE_ENDPOINTS.GET_ALL, requestPayload);
+  }
 
-    const endpoint = payload.id
-      ? BALANCE_VEHICLE_HIRE_ENDPOINTS.UPDATE
-      : BALANCE_VEHICLE_HIRE_ENDPOINTS.ADD;
+  /**
+   * Fetch full Trip details (including tripDeal) by Trip ID
+   */
+  getTripDetail(tripId: string, payload: any = {}): Observable<any> {
+    return this.apiClient.post(`${TRIP_ENDPOINTS.GET_DETAIL}/${tripId}`, payload);
+  }
 
-    return this.apiClient.post(endpoint, finalPayload);
+  /**
+   * Save Balance Vehicle Hire Payment (POST tripDeal/add-payment)
+   */
+  saveBalanceVehicleHire(payload: BalanceVehicleHireModel): Observable<any> {
+    const { id: _omittedId, ...body } = payload;
+    return this.apiClient.post(BALANCE_VEHICLE_HIRE_ENDPOINTS.ADD, body);
   }
 
   /**
    * Delete records
    */
   deleteBalanceVehicleHire(ids: string[]): Observable<any> {
-    return this.apiClient.delete(BALANCE_VEHICLE_HIRE_ENDPOINTS.DELETE, 'api', { body: { ids } });
+    const primaryId = ids?.[0] || '';
+    const endpoint = primaryId
+      ? `${BALANCE_VEHICLE_HIRE_ENDPOINTS.DELETE}/${primaryId}`
+      : BALANCE_VEHICLE_HIRE_ENDPOINTS.DELETE;
+    return this.apiClient.delete(endpoint, 'api', { body: { ids } });
   }
 }
