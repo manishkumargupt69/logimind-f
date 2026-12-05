@@ -1390,7 +1390,7 @@ export const ADVANCE_VEHICLE_HIRE_ENDPOINTS = {
 };
 export const BALANCE_VEHICLE_HIRE_ENDPOINTS = {
     ADD: 'balanceVehicleHire/add-balanceVehicleHire',
-    GET_ALL: 'advanceVehicleHire/search-advanceVehicleHire',
+    GET_ALL: 'tripDeal/search-tripDeal',
     UPDATE: 'balanceVehicleHire/update-balanceVehicleHire',
     DELETE: 'balanceVehicleHire/delete-balanceVehicleHire',
     GET_DETAIL: 'balanceVehicleHire/details-balanceVehicleHire'
