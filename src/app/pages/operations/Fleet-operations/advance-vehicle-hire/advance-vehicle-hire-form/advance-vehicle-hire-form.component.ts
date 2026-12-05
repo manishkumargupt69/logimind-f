@@ -317,9 +317,25 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
       (typeof trip?.deductions === 'number' ? trip.deductions : null);
     const payableAmount = trip?.payableAmount ?? null;
     const approvedAmountVal = Number(this.dealRecordData?.approvedAmount ?? trip?.tripDeal?.approvedAmount ?? 0) || 0;
-    const amountPaidVal = Number(trip?.amountPaid ?? trip?.paidAmount ?? trip?.totalPaidAmount ?? 0) || 0;
+    const amountPaidVal = this.roundAmount(
+      Number(
+        formRaw.paidAmount ??
+        this.dealRecordData?.paidAmount ??
+        this.dealRecordData?.amountPaid ??
+        trip?.tripDeal?.paidAmount ??
+        trip?.paidAmount ??
+        trip?.amountPaid ??
+        trip?.totalPaidAmount ??
+        0
+      ) || 0
+    );
     const finalDealAmt = Number(formRaw.finalDealAmount) || 0;
-    const amountToBePaidVal = this.roundAmount(finalDealAmt - amountPaidVal);
+    const amountToBePaidVal =
+      formRaw.balanceAmount !== undefined && formRaw.balanceAmount !== null
+        ? this.roundAmount(Number(formRaw.balanceAmount) || 0)
+        : (this.dealRecordData?.balanceAmount !== undefined && this.dealRecordData?.balanceAmount !== null
+            ? this.roundAmount(Number(this.dealRecordData.balanceAmount) || 0)
+            : this.roundAmount(finalDealAmt - amountPaidVal));
 
     const tripDate =
       trip?.tripDate ??
@@ -411,6 +427,8 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
       tdsPercentage: [{ value: null, disabled: true }, [Validators.min(0), Validators.max(100)]],
       tdsAmount: [{ value: 0, disabled: true }],
       finalDealAmount: [{ value: 0, disabled: true }],
+      paidAmount: [{ value: 0, disabled: true }],
+      balanceAmount: [{ value: 0, disabled: true }],
 
       remarks: [''],
 
@@ -562,6 +580,24 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
       bankAcc.ifscCode ||
       '';
 
+    const paidAmountVal = this.roundAmount(
+      Number(
+        data.paidAmount ??
+        data.amountPaid ??
+        data.trip?.paidAmount ??
+        data.trip?.amountPaid ??
+        data.trip?.totalPaidAmount ??
+        0
+      ) || 0
+    );
+    const finalDealVal = this.roundAmount(
+      Number(data.finalDealAmount ?? data.payeeAmount ?? 0) || 0
+    );
+    const balanceAmountVal =
+      data.balanceAmount !== undefined && data.balanceAmount !== null
+        ? this.roundAmount(Number(data.balanceAmount) || 0)
+        : this.roundAmount(finalDealVal - paidAmountVal);
+
     this.form.patchValue({
       id: data.id || null,
       voucherNo: data.voucherNo || '',
@@ -575,7 +611,9 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
 
       tdsPercentage: data.tdsPercentage ?? data.tdsPercent ?? null,
       tdsAmount: data.tdsAmount ?? data.totalTdsAmount ?? 0,
-      finalDealAmount: data.finalDealAmount ?? data.payeeAmount ?? 0,
+      finalDealAmount: finalDealVal,
+      paidAmount: paidAmountVal,
+      balanceAmount: balanceAmountVal,
 
       remarks: data.remarks || '',
       bankDetails: {
@@ -679,7 +717,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
           }));
     deductionRows.forEach(item => this.addDeductionRow(item, false));
 
-    this.recalculateDealTotals();
+    this.recalculateDealTotals(true);
 
     if (this.isViewMode) {
       this.form.disable({ emitEvent: false });
@@ -980,7 +1018,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
     this.recalculateDealTotals();
   }
 
-  recalculateDealTotals(): void {
+  recalculateDealTotals(preserveDirectBalance: boolean = false): void {
     let chargesSum = 0;
     let deductionSum = 0;
 
@@ -1004,6 +1042,14 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
     const tdsPct = Number(formRaw.tdsPercentage) || 0;
     const tdsAmount = this.roundAmount((Math.max(0, totalDealAmount) * tdsPct) / 100);
     const finalDealAmount = this.roundAmount(totalDealAmount - tdsAmount);
+    const paidAmount = this.roundAmount(Number(formRaw.paidAmount) || 0);
+    const hasDirectBalance =
+      preserveDirectBalance &&
+      this.dealRecordData?.balanceAmount !== undefined &&
+      this.dealRecordData?.balanceAmount !== null;
+    const balanceAmount = hasDirectBalance
+      ? this.roundAmount(Number(this.dealRecordData.balanceAmount) || 0)
+      : this.roundAmount(finalDealAmount - paidAmount);
 
     this.totalCharges = totalCharges;
     this.totalDeduction = totalDeduction;
@@ -1014,7 +1060,9 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
       totalDeduction,
       totalDealAmount,
       tdsAmount,
-      finalDealAmount
+      finalDealAmount,
+      paidAmount,
+      balanceAmount
     }, { emitEvent: false });
 
     this.cdr.markForCheck();
@@ -1125,8 +1173,9 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
     this.selectedTripOption = trip || null;
 
     if (!trip?.id) {
+      this.dealRecordData = null;
       this.selectedVendorOption = null;
-      this.form.patchValue({ freight: 0 }, { emitEvent: false });
+      this.form.patchValue({ freight: 0, paidAmount: 0, balanceAmount: 0 }, { emitEvent: false });
       this.applyVendorDetails(null);
       this.cdr.markForCheck();
       return;
@@ -1212,8 +1261,12 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
     }
 
     const freightVal = trip?.finalBidAmount ?? trip?.freightAmount ?? trip?.dealAmount ?? trip?.hireAmount ?? null;
+    const tripPaidAmount = this.roundAmount(
+      Number(trip?.paidAmount ?? trip?.amountPaid ?? trip?.totalPaidAmount ?? 0) || 0
+    );
     this.form.patchValue({
-      freight: freightVal != null ? Number(freightVal) : 0
+      freight: freightVal != null ? Number(freightVal) : 0,
+      paidAmount: tripPaidAmount
     }, { emitEvent: false });
 
     if (trip.vendor?.id) {
@@ -1481,6 +1534,8 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
       tdsPercentage: this.roundAmount(Number(formRaw.tdsPercentage) || 0),
       tdsAmount: this.roundAmount(Number(formRaw.tdsAmount) || 0),
       finalDealAmount: this.roundAmount(Number(formRaw.finalDealAmount) || 0),
+      paidAmount: this.roundAmount(Number(formRaw.paidAmount) || 0),
+      balanceAmount: this.roundAmount(Number(formRaw.balanceAmount) || 0),
 
       remarks: String(formRaw.remarks || '').trim(),
 

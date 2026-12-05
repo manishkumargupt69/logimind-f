@@ -100,10 +100,24 @@ export class BalanceVehicleHireService {
   };
 
   /**
-   * Search / List Balance Vehicle Hire from API (same GET API as Advance with Balance filter)
+   * Search / List Trip Deals (same list API as Advance Vehicle Hire)
    */
-  getBalanceVehicleHireList(payload: any): Observable<any> {
-    return this.apiClient.post(BALANCE_VEHICLE_HIRE_ENDPOINTS.GET_ALL, payload);
+  getBalanceVehicleHireList(payload: any = {}): Observable<any> {
+    const requestPayload = {
+      filters: {},
+      page: 1,
+      limit: 25,
+      sortBy: 'createdAt',
+      sortOrder: 'desc',
+      include: {
+        trip: true,
+        status: true,
+        charges: true,
+        deductions: true
+      },
+      ...payload
+    };
+    return this.apiClient.post(BALANCE_VEHICLE_HIRE_ENDPOINTS.GET_ALL, requestPayload);
   }
 
   /**
