@@ -49,6 +49,8 @@ export interface AdvanceVehicleHireModel {
   tdsPercentage: number;
   tdsAmount: number;
   finalDealAmount: number;
+  paidAmount?: number;
+  balanceAmount?: number;
 
   remarks?: string;
 
