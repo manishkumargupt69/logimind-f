@@ -15,7 +15,6 @@ import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
-import { DatePickerModule } from 'primeng/datepicker';
 import { DialogModule } from 'primeng/dialog';
 import { TooltipModule } from 'primeng/tooltip';
 
@@ -63,7 +62,6 @@ import {
     FormsModule,
     ReactiveFormsModule,
     DialogModule,
-    DatePickerModule,
     ButtonModule,
     CheckboxModule,
     TooltipModule,
@@ -452,8 +450,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     this.hubLoadingForm = this.fb.group({
       branchId: [storedBranchId, Validators.required],
       bayId: [''],
-      destinationBranchId: ['', Validators.required],
-      dateTime: [new Date()]
+      destinationBranchId: ['', Validators.required]
     });
 
     this.hubLoadingForm
@@ -532,8 +529,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       {
         branchId: storedBranchId,
         bayId: '',
-        destinationBranchId: '',
-        dateTime: new Date()
+        destinationBranchId: ''
       },
       { emitEvent: false }
     );
