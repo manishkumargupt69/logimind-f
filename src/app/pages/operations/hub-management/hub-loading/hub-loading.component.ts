@@ -467,23 +467,6 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       .subscribe((branchId: string) => {
         this.onBranchChanged(branchId || '');
       });
-
-    this.hubLoadingForm
-      .get('destinationBranchId')
-      ?.valueChanges.pipe(takeUntil(this.destroy$))
-      .subscribe((destId: string) => {
-        const branchId = this.hubLoadingForm.get('branchId')?.value;
-        if (destId && branchId && destId === branchId) {
-          this.utilityService.showWarn(
-            this.t(
-              'errorMessages.destinationCannotBeSameAsCurrent',
-              'Destination Location cannot be same as Current Location.'
-            )
-          );
-          this.hubLoadingForm.get('destinationBranchId')?.setValue('', { emitEvent: false });
-          this.selectedDestBranchData.set(null);
-        }
-      });
   }
 
   private onBranchChanged(branchId: string): void {
@@ -496,12 +479,6 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       } else {
         this.fetchBranchDetails(branchId);
       }
-    }
-
-    const destId = this.hubLoadingForm.get('destinationBranchId')?.value;
-    if (destId && branchId && destId === branchId) {
-      this.hubLoadingForm.patchValue({ destinationBranchId: '' }, { emitEvent: false });
-      this.selectedDestBranchData.set(null);
     }
 
     this.selectedBayData.set(null);
