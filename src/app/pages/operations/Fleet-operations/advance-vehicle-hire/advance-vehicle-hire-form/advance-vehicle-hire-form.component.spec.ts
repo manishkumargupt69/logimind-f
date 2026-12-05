@@ -71,6 +71,8 @@ describe('AdvanceVehicleHireFormComponent', () => {
     expect('tdsPercentage' in raw).toBeTrue();
     expect('tdsAmount' in raw).toBeTrue();
     expect('finalDealAmount' in raw).toBeTrue();
+    expect('paidAmount' in raw).toBeTrue();
+    expect('balanceAmount' in raw).toBeTrue();
     expect('remarks' in raw).toBeTrue();
     expect(Array.isArray(raw.charges)).toBeTrue();
     expect(Array.isArray(raw.deductions)).toBeTrue();
@@ -112,6 +114,8 @@ describe('AdvanceVehicleHireFormComponent', () => {
     expect(raw.totalDealAmount).toBe(1050);
     expect(raw.tdsAmount).toBe(52.5);
     expect(raw.finalDealAmount).toBe(997.5);
+    expect(raw.paidAmount).toBe(0);
+    expect(raw.balanceAmount).toBe(997.5);
   });
 
   it('should submit the exact vendor deal payload with submit: false on Save and submit: true on Submit', () => {
@@ -155,6 +159,8 @@ describe('AdvanceVehicleHireFormComponent', () => {
       tdsPercentage: 5,
       tdsAmount: 52.5,
       finalDealAmount: 997.5,
+      paidAmount: 0,
+      balanceAmount: 997.5,
       remarks: 'Top level remark',
       charges: [
         {
@@ -329,6 +335,8 @@ describe('AdvanceVehicleHireFormComponent', () => {
             tdsAmount: 52.5,
             finalDealAmount: 997.5,
             approvedAmount: 850,
+            paidAmount: 250,
+            balanceAmount: 747.5,
             remarks: 'Top level remark',
             bankAccountId: '23860c01-e097-492b-a849-87f7178639bc',
             beneficiaryName: 'Market vendor 1',
@@ -365,9 +373,13 @@ describe('AdvanceVehicleHireFormComponent', () => {
     expect(component.tripSummary?.hireSlipNo).toBe('HIRE04122026002');
     expect(component.tripSummary?.dealStatus).toBe('Submitted');
     expect(component.tripSummary?.approvedAmount).toBe(850);
+    expect(component.tripSummary?.amountPaid).toBe(250);
+    expect(component.tripSummary?.amountToBePaid).toBe(747.5);
     expect(component.chargesArray.length).toBe(1);
     expect(component.deductionsArray.length).toBe(1);
     expect(component.form.getRawValue().finalDealAmount).toBe(997.5);
+    expect(component.form.getRawValue().paidAmount).toBe(250);
+    expect(component.form.getRawValue().balanceAmount).toBe(747.5);
   });
 
   it('should switch add form to edit mode when selected trip detail already has a tripDeal', () => {
