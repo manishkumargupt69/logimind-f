@@ -98,26 +98,10 @@ export class AdvanceVehicleHireService {
   }
 
   /**
-   * Fetch full Trip details by Trip ID (with ID in URL path)
+   * Fetch full Trip details (including tripDeal) by Trip ID
    */
   getTripDetail(tripId: string, payload: any = {}): Observable<any> {
     return this.apiClient.post(`${TRIP_ENDPOINTS.GET_DETAIL}/${tripId}`, payload);
-  }
-
-  /**
-   * Details by ID
-   */
-  getAdvanceVehicleHireById(id: string): Observable<any> {
-    return this.apiClient.post(`${ADVANCE_VEHICLE_HIRE_ENDPOINTS.GET_DETAIL}/${id}`, {
-      include: {
-        trip: true,
-        bankAccount: true,
-        status: true,
-        charges: true,
-        deductions: true,
-        approvals: true
-      }
-    });
   }
 
   /**

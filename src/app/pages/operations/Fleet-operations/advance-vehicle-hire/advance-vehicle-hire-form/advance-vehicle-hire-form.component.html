@@ -261,6 +261,11 @@
       </div>
 
       <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.approvedAmount', 'Approved Amount') }}</span>
+        <span class="trip-summary-item__value font-semibold">{{ summary.approvedAmount | number:'1.2-2' }}</span>
+      </div>
+
+      <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.amountPaid', 'Amount Paid') }}</span>
         <span class="trip-summary-item__value">{{ summary.amountPaid | number:'1.2-2' }}</span>
       </div>
@@ -318,8 +323,12 @@
             <thead>
               <tr>
                 <th class="charge-table__index-col">#</th>
-                <th class="charge-table__select-col">{{ t('label.chargeItem', 'Charge Item') }}</th>
-                <th class="charge-table__amount-col">{{ t('label.amount', 'Amount') }}</th>
+                <th class="charge-table__select-col">
+                  {{ t('label.chargeItem', 'Charge Item') }} <span class="text-red-500">*</span>
+                </th>
+                <th class="charge-table__amount-col">
+                  {{ t('label.amount', 'Amount') }} <span class="text-red-500">*</span>
+                </th>
                 <th class="charge-table__remark-col">{{ t('label.remark', 'Remark') }}</th>
                 <th *ngIf="!isViewMode" class="charge-table__action-col">{{ t('label.action', 'Action') }}</th>
               </tr>
@@ -338,10 +347,14 @@
                     [hidePanelScrollbar]="true"
                     [selectedOptionData]="getChargeSelectedOption(row)"
                     [placeholder]="t('placeholder.selectChargeItem', 'Select Charge Item')"
+                    [readonly]="!isRowEditing(row)"
                     [disabled]="isViewMode"
                     (optionSelect)="onChargeItemSelect(i, $event)"
                     class="w-full"
                   ></app-lazy-dropdown>
+                  <div *ngIf="isChargeTypeMissing(i)" class="form-error">
+                    {{ t('errorMessages.required', 'Required') }}
+                  </div>
                   <div *ngIf="isDuplicateChargeRow(i)" class="form-error">
                     {{ t('errorMessages.duplicateChargeItem', 'Duplicate charge item is not allowed.') }}
                   </div>
@@ -355,6 +368,8 @@
                     [min]="0"
                     placeholder="0.00"
                     class="w-full"
+                    [class.bg-slate-50]="!isRowEditing(row)"
+                    [readonly]="isViewMode || !isRowEditing(row)"
                     [disabled]="isViewMode"
                     (onInput)="onChargeAmountInput(row, $event.value)"
                   ></p-inputNumber>
@@ -367,18 +382,43 @@
                     pInputText
                     formControlName="remark"
                     class="w-full"
+                    [class.bg-slate-50]="!isRowEditing(row)"
                     [placeholder]="t('placeholder.enterRemarks', 'Enter remarks...')"
-                    [readOnly]="isViewMode"
+                    [readOnly]="isViewMode || !isRowEditing(row)"
                   />
                 </td>
                 <td *ngIf="!isViewMode" class="text-center">
-                  <button
-                    pButton
-                    type="button"
-                    icon="pi pi-trash"
-                    class="p-button-danger p-button-text p-button-sm text-red-500"
-                    (click)="removeChargeRow(i)"
-                  ></button>
+                  <div class="flex items-center justify-center gap-1">
+                    <button
+                      *ngIf="isRowEditing(row)"
+                      pButton
+                      type="button"
+                      icon="pi pi-check"
+                      class="p-button-success p-button-outlined p-button-sm row-action-btn"
+                      [pTooltip]="t('tooltips.save', 'Save')"
+                      tooltipPosition="top"
+                      (click)="confirmChargeRow(i)"
+                    ></button>
+                    <button
+                      *ngIf="!isRowEditing(row)"
+                      pButton
+                      type="button"
+                      icon="pi pi-pencil"
+                      class="p-button-info p-button-outlined p-button-sm row-action-btn"
+                      [pTooltip]="t('tooltips.edit', 'Edit')"
+                      tooltipPosition="top"
+                      (click)="editRow(row)"
+                    ></button>
+                    <button
+                      pButton
+                      type="button"
+                      icon="pi pi-trash"
+                      class="p-button-danger p-button-text p-button-sm text-red-500 row-action-btn"
+                      [pTooltip]="t('tooltips.delete', 'Delete')"
+                      tooltipPosition="top"
+                      (click)="removeChargeRow(i)"
+                    ></button>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -418,8 +458,12 @@
             <thead>
               <tr>
                 <th class="charge-table__index-col">#</th>
-                <th class="charge-table__select-col">{{ t('label.deduction', 'Deduction') }}</th>
-                <th class="charge-table__amount-col">{{ t('label.amount', 'Amount') }}</th>
+                <th class="charge-table__select-col">
+                  {{ t('label.deduction', 'Deduction') }} <span class="text-red-500">*</span>
+                </th>
+                <th class="charge-table__amount-col">
+                  {{ t('label.amount', 'Amount') }} <span class="text-red-500">*</span>
+                </th>
                 <th class="charge-table__remark-col">{{ t('label.remark', 'Remark') }}</th>
                 <th *ngIf="!isViewMode" class="charge-table__action-col">{{ t('label.action', 'Action') }}</th>
               </tr>
@@ -440,10 +484,14 @@
                     [hidePanelScrollbar]="true"
                     [selectedOptionData]="getDeductionSelectedOption(row)"
                     [placeholder]="t('placeholder.selectDeduction', 'Select Deduction')"
+                    [readonly]="!isRowEditing(row)"
                     [disabled]="isViewMode"
                     (optionSelect)="onDeductionSelect(i, $event)"
                     class="w-full"
                   ></app-lazy-dropdown>
+                  <div *ngIf="isDeductionTypeMissing(i)" class="form-error">
+                    {{ t('errorMessages.required', 'Required') }}
+                  </div>
                   <div *ngIf="isDuplicateDeductionRow(i)" class="form-error">
                     {{ t('errorMessages.duplicateDeduction', 'Duplicate deduction is not allowed.') }}
                   </div>
@@ -457,6 +505,8 @@
                     [min]="0"
                     placeholder="0.00"
                     class="w-full"
+                    [class.bg-slate-50]="!isRowEditing(row)"
+                    [readonly]="isViewMode || !isRowEditing(row)"
                     [disabled]="isViewMode"
                     (onInput)="onChargeAmountInput(row, $event.value)"
                   ></p-inputNumber>
@@ -469,18 +519,43 @@
                     pInputText
                     formControlName="remark"
                     class="w-full"
+                    [class.bg-slate-50]="!isRowEditing(row)"
                     [placeholder]="t('placeholder.enterRemarks', 'Enter remarks...')"
-                    [readOnly]="isViewMode"
+                    [readOnly]="isViewMode || !isRowEditing(row)"
                   />
                 </td>
                 <td *ngIf="!isViewMode" class="text-center">
-                  <button
-                    pButton
-                    type="button"
-                    icon="pi pi-trash"
-                    class="p-button-danger p-button-text p-button-sm text-red-500"
-                    (click)="removeDeductionRow(i)"
-                  ></button>
+                  <div class="flex items-center justify-center gap-1">
+                    <button
+                      *ngIf="isRowEditing(row)"
+                      pButton
+                      type="button"
+                      icon="pi pi-check"
+                      class="p-button-success p-button-outlined p-button-sm row-action-btn"
+                      [pTooltip]="t('tooltips.save', 'Save')"
+                      tooltipPosition="top"
+                      (click)="confirmDeductionRow(i)"
+                    ></button>
+                    <button
+                      *ngIf="!isRowEditing(row)"
+                      pButton
+                      type="button"
+                      icon="pi pi-pencil"
+                      class="p-button-info p-button-outlined p-button-sm row-action-btn"
+                      [pTooltip]="t('tooltips.edit', 'Edit')"
+                      tooltipPosition="top"
+                      (click)="editRow(row)"
+                    ></button>
+                    <button
+                      pButton
+                      type="button"
+                      icon="pi pi-trash"
+                      class="p-button-danger p-button-text p-button-sm text-red-500 row-action-btn"
+                      [pTooltip]="t('tooltips.delete', 'Delete')"
+                      tooltipPosition="top"
+                      (click)="removeDeductionRow(i)"
+                    ></button>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -612,7 +687,7 @@
 </form>
 
 <!-- STICKY ACTION BAR -->
-<div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-4 flex justify-between items-center gap-4">
+<div *ngIf="showActions" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-4 flex justify-between items-center gap-4">
   <div class="sticky-actions-left flex gap-2">
     <button
       pButton
