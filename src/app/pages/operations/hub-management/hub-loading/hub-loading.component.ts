@@ -163,6 +163,11 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
             branchName: true,
             bayNumber: true
           }
+        },
+        type: {
+          select: {
+            codeValue: true
+          }
         }
       },
       search: '',

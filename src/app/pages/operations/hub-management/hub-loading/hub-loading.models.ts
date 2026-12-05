@@ -16,7 +16,11 @@ export interface HubBayOption {
   id: string;
   value: string;
   bayNumber: string | null;
+  bayLabel?: string | null;
   label: string | null;
+  type?: {
+    codeValue?: string | null;
+  } | null;
   branch?: {
     id?: string;
     branchCode?: string;
