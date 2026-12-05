@@ -328,7 +328,7 @@ describe('AdvanceVehicleHireFormComponent', () => {
             tdsPercentage: 5,
             tdsAmount: 52.5,
             finalDealAmount: 997.5,
-            approvedAmount: 0,
+            approvedAmount: 850,
             remarks: 'Top level remark',
             bankAccountId: '23860c01-e097-492b-a849-87f7178639bc',
             beneficiaryName: 'Market vendor 1',
@@ -364,6 +364,7 @@ describe('AdvanceVehicleHireFormComponent', () => {
     expect(component.recordId).toBe('29ef3712-0bb3-4a37-b777-0357b815635c');
     expect(component.tripSummary?.hireSlipNo).toBe('HIRE04122026002');
     expect(component.tripSummary?.dealStatus).toBe('Submitted');
+    expect(component.tripSummary?.approvedAmount).toBe(850);
     expect(component.chargesArray.length).toBe(1);
     expect(component.deductionsArray.length).toBe(1);
     expect(component.form.getRawValue().finalDealAmount).toBe(997.5);

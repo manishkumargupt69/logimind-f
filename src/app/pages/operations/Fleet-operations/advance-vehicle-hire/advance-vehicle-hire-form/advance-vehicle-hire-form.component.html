@@ -261,6 +261,11 @@
       </div>
 
       <div class="trip-summary-item">
+        <span class="trip-summary-item__label">{{ t('label.approvedAmount', 'Approved Amount') }}</span>
+        <span class="trip-summary-item__value font-semibold">{{ summary.approvedAmount | number:'1.2-2' }}</span>
+      </div>
+
+      <div class="trip-summary-item">
         <span class="trip-summary-item__label">{{ t('label.amountPaid', 'Amount Paid') }}</span>
         <span class="trip-summary-item__value">{{ summary.amountPaid | number:'1.2-2' }}</span>
       </div>

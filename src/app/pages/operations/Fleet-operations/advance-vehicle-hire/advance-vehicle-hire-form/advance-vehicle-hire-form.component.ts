@@ -52,6 +52,7 @@ interface TripSummaryView {
   additionalCharges: number | null;
   deductions: number | null;
   payableAmount: number | null;
+  approvedAmount: number;
   amountPaid: number;
   amountToBePaid: number;
   hireSlipNo: string;
@@ -315,6 +316,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
       trip?.deductionAmount ??
       (typeof trip?.deductions === 'number' ? trip.deductions : null);
     const payableAmount = trip?.payableAmount ?? null;
+    const approvedAmountVal = Number(this.dealRecordData?.approvedAmount ?? trip?.tripDeal?.approvedAmount ?? 0) || 0;
     const amountPaidVal = Number(trip?.amountPaid ?? trip?.paidAmount ?? trip?.totalPaidAmount ?? 0) || 0;
     const finalDealAmt = Number(formRaw.finalDealAmount) || 0;
     const amountToBePaidVal = this.roundAmount(finalDealAmt - amountPaidVal);
@@ -341,6 +343,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
       additionalCharges: additionalCharges != null ? Number(additionalCharges) : null,
       deductions: deductions != null ? Number(deductions) : null,
       payableAmount: payableAmount != null ? Number(payableAmount) : null,
+      approvedAmount: this.roundAmount(approvedAmountVal),
       amountPaid: this.roundAmount(amountPaidVal),
       amountToBePaid: amountToBePaidVal,
       hireSlipNo: this.dealRecordData?.dealNumber ?? this.dealRecordData?.hireSlipNo ?? trip?.hireSlipNo ?? trip?.hireSlipNumber ?? '',
