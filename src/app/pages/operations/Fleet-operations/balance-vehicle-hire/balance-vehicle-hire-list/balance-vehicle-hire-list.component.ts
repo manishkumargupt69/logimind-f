@@ -37,7 +37,12 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = {
-    filters: {},
+    filters: {
+      status: { codeValue: "Approved" },
+      balanceAmount: {
+        gt: 0
+      }
+    },
     page: 1,
     limit: 25,
     search: '',
@@ -160,6 +165,7 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
       queryParams: {
         mode: 'edit',
         id: selected.id,
+        tripId: selected.tripId || selected.trip?.id || '',
         moduleName: this.moduleName,
         componentName: this.componentName,
         returnUrl: this.router.url
@@ -179,6 +185,7 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
       queryParams: {
         mode: 'view',
         id: selected.id,
+        tripId: selected.tripId || selected.trip?.id || '',
         moduleName: this.moduleName,
         componentName: this.componentName,
         returnUrl: this.router.url
