@@ -4706,6 +4706,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "paymentRowMandatory": "Please select Payment Mode, Payment Date, and enter Amount greater than 0 for all payment rows.",
         "bankAccountRequiredForNetBanking": "Bank Account is required when Payment Mode is Net Banking.",
         "paymentExceedsBalance": "Total paid amount cannot exceed the available balance amount.",
+        "cannotModifyPaidDeal": "Cannot save or submit because payment has already been recorded.",
         "chargeRowMandatory": "Please select Charge Item and enter Amount, or delete the incomplete charge row.",
         "deductionRowMandatory": "Please select Deduction and enter Amount, or delete the incomplete deduction row.",
         "fillAllFieldsBeforeSaving": "Please fill all fields before saving.",

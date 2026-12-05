@@ -429,4 +429,185 @@ describe('AdvanceVehicleHireFormComponent', () => {
     expect(component.tripSummary?.hireSlipNo).toBe('HIRE04122026002');
     expect(component.form.get('remarks')?.value).toBe('Existing deal');
   });
+
+  it('should show payment history, hide Save/Submit buttons, and block save/submit when payment history exists in add or edit mode', () => {
+    const dealWithPayments = {
+      status: 'success',
+      data: {
+        data: {
+          id: 'trip-paid-1',
+          tripNumber: 'TRIP20260215P',
+          finalBidAmount: 1000,
+          vendor: {
+            id: 'vendor-1',
+            name: 'Market vendor 1',
+            code: 'VEND-036',
+            nameCode: 'Market vendor 1 (VEND-036)',
+            tdsPercentage: 5,
+            bankDetails: []
+          },
+          tripDeal: {
+            id: 'deal-paid-1',
+            dealNumber: 'HIRE04122026009',
+            voucherDate: '2026-12-04 00:00:00',
+            dueDate: '2026-12-09 00:00:00',
+            tripId: 'trip-paid-1',
+            freight: 1000,
+            totalCharges: 0,
+            totalDeduction: 0,
+            totalDealAmount: 1000,
+            tdsPercentage: 5,
+            tdsAmount: 50,
+            finalDealAmount: 950,
+            approvedAmount: 950,
+            paidAmount: 200,
+            balanceAmount: 750,
+            status: { codeValue: 'Approved' },
+            charges: [],
+            deductions: [],
+            payments: [
+              {
+                id: 'batch-1',
+                dealId: 'deal-paid-1',
+                dealNumber: 'HIRE04122026009',
+                paymentDate: '2026-12-05 05:30:00',
+                totalPaidAmount: 200,
+                remark: 'Advance batch',
+                createdBy: 'Santosh Bhatt',
+                createdAt: '2026-12-05 12:23:20',
+                payments: [
+                  {
+                    id: 'pay-line-1',
+                    bankAccountId: 'bank-1',
+                    paymentDate: '2026-12-05 05:30:00',
+                    amount: 200,
+                    paymentMode: 'NET_BANKING',
+                    referenceNumber: 'UTR999',
+                    remark: 'Partial payment',
+                    bankAccount: {
+                      id: 'bank-1',
+                      accountNumber: '83784647565656',
+                      ifscCode: 'SBIN0001232',
+                      branchName: 'Delhi',
+                      bankName: { codeValue: 'ABN AMRO BANK' }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    };
+
+    mockService.getTripDetail.and.returnValue(of(dealWithPayments));
+
+    // Initially in Add mode with no payment history: Save and Submit buttons are visible
+    fixture.detectChanges();
+    expect(component.hasPaymentHistory).toBeFalse();
+    expect(fixture.nativeElement.querySelectorAll('.sticky-actions-right button').length).toBe(2);
+
+    // Selecting a trip with payment history in Add mode
+    component.form.patchValue({ tripId: 'trip-paid-1' });
+    component.onTripSelect({ id: 'trip-paid-1', tripNumber: 'TRIP20260215P' });
+    fixture.detectChanges();
+
+    expect(component.previousPaymentItems.length).toBe(1);
+    expect(component.previousPaymentItems[0].bankAccountLabel).toContain('83784647565656');
+    expect(component.previousPaymentItems[0].paidBy).toBe('Santosh Bhatt');
+    expect(component.totalPreviousPaidAmount).toBe(200);
+    expect(component.hasPaymentHistory).toBeTrue();
+    expect(component.isFormReadOnly).toBeTrue();
+    expect(component.form.disabled).toBeTrue();
+    expect(fixture.nativeElement.querySelectorAll('p-tab').length).toBe(3);
+    component.onTabChange('paymentHistory');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.payment-history-table')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.sticky-actions-right')).toBeNull();
+
+    // Also verify in explicit Edit mode (List View)
+    component.isEditMode = true;
+    component.isViewMode = false;
+    component.formViewMode = 'list';
+    (component as any).loadTripDealFromTrip('trip-paid-1');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.payment-history-table')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.sticky-actions-right')).toBeNull();
+
+    // Direct Save and Submit calls must be blocked
+    component.onSubmit(false);
+    component.onSubmit(true);
+    expect(mockUtilityService.showWarn).toHaveBeenCalledTimes(2);
+    expect(mockService.saveAdvanceVehicleHire).not.toHaveBeenCalled();
+
+    // Clearing trip selection restores editable state
+    component.isEditMode = false;
+    component.onTripSelect(null);
+    fixture.detectChanges();
+    expect(component.hasPaymentHistory).toBeFalse();
+    expect(component.isFormReadOnly).toBeFalse();
+    expect(fixture.nativeElement.querySelector('.payment-history-table')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('.sticky-actions-right button').length).toBe(2);
+  });
+
+  it('should prefill charge itemName from item.itemName and deduction slaMasterName from slaMaster.KPI.codeValue in edit and view mode', () => {
+    const dealPayload = {
+      id: '29ef3712-0bb3-4a37-b777-0357b815635c',
+      dealNumber: 'HIRE04122026002',
+      tripId: 'b2d3ca34-476b-40da-b658-68fc88e9ca1e',
+      voucherDate: '2026-12-04 00:00:00',
+      freight: 1000,
+      charges: [
+        {
+          id: 'bdf65f91-f20c-4a37-8094-2ca5b5d700de',
+          itemId: '32be3b92-5059-44c3-a06b-9e729964b3e2',
+          itemName: 'Loading',
+          amount: 150,
+          remark: 'OK',
+          item: {
+            id: '32be3b92-5059-44c3-a06b-9e729964b3e2',
+            itemCode: 'HHGPACKING001',
+            itemName: 'CartonBoxSmallCorSheet001',
+            nameCode: 'CartonBoxSmallCorSheet001 (ITEM10000)'
+          }
+        }
+      ],
+      deductions: [
+        {
+          id: 'fd35c731-f9ea-41c0-b0b8-3dc0c374ff71',
+          slaMasterId: '029799ad-6b78-4d29-a8c0-83a0a738b1f9',
+          slaMasterName: 'Delay',
+          amount: 100,
+          remark: 'OK',
+          slaMaster: {
+            id: '029799ad-6b78-4d29-a8c0-83a0a738b1f9',
+            KPI: {
+              id: '6d085c9c-5a7a-482c-b89c-a4ea6c723fda',
+              codeValue: 'Accidents Per Million Km'
+            }
+          }
+        }
+      ]
+    };
+
+    component.isEditMode = true;
+    component.isViewMode = false;
+    (component as any).populateForm(dealPayload);
+    expect(component.getChargeSelectedOption(component.chargesArray.at(0))).toEqual({
+      id: '32be3b92-5059-44c3-a06b-9e729964b3e2',
+      itemName: 'CartonBoxSmallCorSheet001',
+      nameCode: 'CartonBoxSmallCorSheet001'
+    });
+    expect(component.getDeductionSelectedOption(component.deductionsArray.at(0))).toEqual({
+      id: '029799ad-6b78-4d29-a8c0-83a0a738b1f9',
+      displayLabel: 'Accidents Per Million Km',
+      KPI: { codeValue: 'Accidents Per Million Km' }
+    });
+
+    component.isEditMode = false;
+    component.isViewMode = true;
+    (component as any).populateForm(dealPayload);
+    expect(component.chargesArray.at(0).get('itemName')?.value).toBe('CartonBoxSmallCorSheet001');
+    expect(component.deductionsArray.at(0).get('slaMasterName')?.value).toBe('Accidents Per Million Km');
+  });
 });

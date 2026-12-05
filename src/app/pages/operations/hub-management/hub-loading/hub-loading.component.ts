@@ -15,7 +15,6 @@ import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
-import { DatePickerModule } from 'primeng/datepicker';
 import { DialogModule } from 'primeng/dialog';
 import { TooltipModule } from 'primeng/tooltip';
 
@@ -63,7 +62,6 @@ import {
     FormsModule,
     ReactiveFormsModule,
     DialogModule,
-    DatePickerModule,
     ButtonModule,
     CheckboxModule,
     TooltipModule,
@@ -164,6 +162,11 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
             branchCode: true,
             branchName: true,
             bayNumber: true
+          }
+        },
+        type: {
+          select: {
+            codeValue: true
           }
         }
       },
@@ -304,11 +307,6 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     }
 
     const bayId = (this.hubLoadingForm.get('bayId')?.value as string) || '';
-    if (!bayId) {
-      this.utilityService.showWarn(this.t('errorMessages.bayRequired', 'Bay is required.'));
-      this.hubLoadingForm.get('bayId')?.markAsTouched();
-      return;
-    }
 
     const destinationBranchId =
       (this.hubLoadingForm.get('destinationBranchId')?.value as string) || '';
@@ -456,9 +454,8 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
     this.hubLoadingForm = this.fb.group({
       branchId: [storedBranchId, Validators.required],
-      bayId: ['', Validators.required],
-      destinationBranchId: ['', Validators.required],
-      dateTime: [new Date()]
+      bayId: [''],
+      destinationBranchId: ['', Validators.required]
     });
 
     this.hubLoadingForm
@@ -537,8 +534,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       {
         branchId: storedBranchId,
         bayId: '',
-        destinationBranchId: '',
-        dateTime: new Date()
+        destinationBranchId: ''
       },
       { emitEvent: false }
     );
