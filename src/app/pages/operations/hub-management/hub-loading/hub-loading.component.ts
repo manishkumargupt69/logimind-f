@@ -304,11 +304,6 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     }
 
     const bayId = (this.hubLoadingForm.get('bayId')?.value as string) || '';
-    if (!bayId) {
-      this.utilityService.showWarn(this.t('errorMessages.bayRequired', 'Bay is required.'));
-      this.hubLoadingForm.get('bayId')?.markAsTouched();
-      return;
-    }
 
     const destinationBranchId =
       (this.hubLoadingForm.get('destinationBranchId')?.value as string) || '';
@@ -456,7 +451,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
     this.hubLoadingForm = this.fb.group({
       branchId: [storedBranchId, Validators.required],
-      bayId: ['', Validators.required],
+      bayId: [''],
       destinationBranchId: ['', Validators.required],
       dateTime: [new Date()]
     });

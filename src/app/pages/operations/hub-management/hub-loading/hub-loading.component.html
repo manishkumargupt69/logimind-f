@@ -29,7 +29,7 @@
 
       <div class="form-field">
         <label for="bayId">
-          {{ t('label.bay', 'Bay') }} <span class="text-red-500">*</span>
+          {{ t('label.bay', 'Bay') }}
         </label>
         <div class="bay-field-row">
           <app-lazy-dropdown
@@ -61,11 +61,6 @@
             (click)="searchInventory()">
           </button>
         </div>
-        <small
-          class="validation-error"
-          *ngIf="hubLoadingForm.get('bayId')?.touched && hubLoadingForm.get('bayId')?.invalid">
-          {{ t('errorMessages.bayRequired', 'Bay is required.') }}
-        </small>
       </div>
 
       <div class="form-field">
@@ -189,7 +184,6 @@
           isFetchingTripJobs() ||
           selectedConsignments().length === 0 ||
           hubLoadingForm.get('branchId')?.invalid ||
-          hubLoadingForm.get('bayId')?.invalid ||
           hubLoadingForm.get('destinationBranchId')?.invalid
         ">
       </button>
