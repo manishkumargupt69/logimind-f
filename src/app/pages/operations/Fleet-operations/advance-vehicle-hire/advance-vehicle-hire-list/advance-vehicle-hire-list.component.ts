@@ -3,7 +3,9 @@ import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { ConfirmationService } from 'primeng/api';
+import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { TooltipModule } from 'primeng/tooltip';
 
 import { MasterListComponent } from '@/shared/master-list.component';
 import { UtilityService } from '@/layout/service/utility.service';
@@ -14,7 +16,7 @@ import { AdvanceVehicleHireService } from '../advance-vehicle-hire.service';
 @Component({
   selector: 'app-advance-vehicle-hire-list',
   standalone: true,
-  imports: [CommonModule, MasterListComponent, ConfirmDialogModule],
+  imports: [CommonModule, MasterListComponent, ConfirmDialogModule, ButtonModule, TooltipModule],
   providers: [ConfirmationService],
   templateUrl: './advance-vehicle-hire-list.component.html',
   styleUrl: './advance-vehicle-hire-list.component.scss',
@@ -56,6 +58,7 @@ export class AdvanceVehicleHireListComponent implements OnInit, OnDestroy {
   showEdit = true;
   showDelete = true;
   showView = true;
+  canShowDeleteFallback = true;
 
   moduleName = 'FleetOperations';
   componentName = 'AdvanceVehicleHire';
@@ -92,6 +95,9 @@ export class AdvanceVehicleHireListComponent implements OnInit, OnDestroy {
       if (params['componentName']) this.componentName = params['componentName'];
       this.checkPermissions();
     });
+    this.roleManagementService.accessControl$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.checkPermissions());
     this.loadData();
   }
 
@@ -107,6 +113,13 @@ export class AdvanceVehicleHireListComponent implements OnInit, OnDestroy {
       this.showAdd = perms.includes('write');
       this.showEdit = perms.includes('write');
       this.showDelete = perms.includes('delete');
+      this.canShowDeleteFallback = perms.includes('delete') || perms.includes('write');
+    } else {
+      this.showView = true;
+      this.showAdd = true;
+      this.showEdit = true;
+      this.showDelete = true;
+      this.canShowDeleteFallback = true;
     }
   }
 
@@ -133,8 +146,8 @@ export class AdvanceVehicleHireListComponent implements OnInit, OnDestroy {
     this.loadData();
   }
 
-  onSelectionChange(rows: any[]): void {
-    this.selectedRows = rows || [];
+  onSelectionChange(rows: unknown): void {
+    this.selectedRows = Array.isArray(rows) ? rows : (rows ? [rows] : []);
   }
 
   addData(): void {
@@ -160,6 +173,7 @@ export class AdvanceVehicleHireListComponent implements OnInit, OnDestroy {
       queryParams: {
         mode: 'edit',
         id: selected.id,
+        tripId: selected.tripId || selected.trip?.id || '',
         moduleName: this.moduleName,
         componentName: this.componentName,
         returnUrl: this.router.url
@@ -179,6 +193,7 @@ export class AdvanceVehicleHireListComponent implements OnInit, OnDestroy {
       queryParams: {
         mode: 'view',
         id: selected.id,
+        tripId: selected.tripId || selected.trip?.id || '',
         moduleName: this.moduleName,
         componentName: this.componentName,
         returnUrl: this.router.url
@@ -187,24 +202,44 @@ export class AdvanceVehicleHireListComponent implements OnInit, OnDestroy {
     });
   }
 
-  confirmDelete(row: any): void {
+  confirmDelete(row: unknown): void {
     const selectedList = Array.isArray(row) ? row : (row ? [row] : this.selectedRows);
-    if (!selectedList || selectedList.length === 0) {
-      this.utilityService.showWarn(this.t('errorMessages.selectRowToDelete', 'Please select a row to delete.'));
+    const ids = Array.from(
+      new Set(
+        selectedList
+          .map((entry: unknown) => {
+            if (typeof entry === 'string') return entry;
+            if (entry && typeof entry === 'object' && 'id' in entry) {
+              return String((entry as { id?: unknown }).id || '');
+            }
+            return '';
+          })
+          .filter((id) => id.trim().length > 0)
+      )
+    );
+
+    if (ids.length === 0) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectAtLeastOneRecordToDelete', 'Please select at least one record to delete.')
+      );
       return;
     }
 
-    const ids = selectedList.map(r => r.id).filter(Boolean);
     this.confirmationService.confirm({
+      header: this.t('dialogs.deleteConfirmation', 'Delete Confirmation'),
+      icon: 'pi pi-exclamation-triangle',
       message: this.t('dialogs.confirmDeleteAdvanceVehicleHire', 'Are you sure you want to delete this record?'),
       accept: () => {
         this.service.deleteAdvanceVehicleHire(ids).pipe(takeUntil(this.destroy$)).subscribe({
           next: () => {
-            this.utilityService.showSuccess(this.t('dialogs.deleteSuccess', 'Record deleted successfully.'));
+            this.selectedRows = [];
+            this.utilityService.showSuccess(this.t('common.deletedSuccessfully', 'Deleted successfully'));
             this.loadData();
           },
           error: () => {
-            this.utilityService.showError(this.t('errorMessages.deleteFailed', 'Failed to delete record.'));
+            this.utilityService.showError(
+              this.t('errorMessages.failedToDeleteRecord', 'Failed to delete record.')
+            );
           }
         });
       }

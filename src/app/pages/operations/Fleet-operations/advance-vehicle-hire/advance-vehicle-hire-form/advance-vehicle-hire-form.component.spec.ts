@@ -19,7 +19,7 @@ describe('AdvanceVehicleHireFormComponent', () => {
   beforeEach(async () => {
     mockService = jasmine.createSpyObj<AdvanceVehicleHireService>(
       'AdvanceVehicleHireService',
-      ['getTripDetail', 'getAdvanceVehicleHireById', 'saveAdvanceVehicleHire'],
+      ['getTripDetail', 'getAdvanceVehicleHireList', 'saveAdvanceVehicleHire'],
       {
         dropdownEndpoints: {
           vendor: 'vendor/search',
@@ -92,14 +92,14 @@ describe('AdvanceVehicleHireFormComponent', () => {
       tdsPercentage: 5
     });
 
-    component.chargesArray.at(0).patchValue({
+    component.addChargeRow({
       itemId: '32be3b92-5059-44c3-a06b-9e729964b3e2',
       itemName: 'Loading',
       amount: 150,
       remark: 'OK'
     });
 
-    component.deductionsArray.at(0).patchValue({
+    component.addDeductionRow({
       slaMasterId: '029799ad-6b78-4d29-a8c0-83a0a738b1f9',
       slaMasterName: 'Delay',
       amount: 100,
@@ -131,14 +131,14 @@ describe('AdvanceVehicleHireFormComponent', () => {
       dueDate: new Date(2026, 11, 9)
     });
 
-    component.chargesArray.at(0).patchValue({
+    component.addChargeRow({
       itemId: '32be3b92-5059-44c3-a06b-9e729964b3e2',
       itemName: 'Loading',
       amount: 150,
       remark: 'OK'
     });
 
-    component.deductionsArray.at(0).patchValue({
+    component.addDeductionRow({
       slaMasterId: '029799ad-6b78-4d29-a8c0-83a0a738b1f9',
       slaMasterName: 'Delay',
       amount: 100,
@@ -199,7 +199,7 @@ describe('AdvanceVehicleHireFormComponent', () => {
   });
 
   it('should warn and clear duplicate charge item or deduction selection', () => {
-    component.chargesArray.at(0).patchValue({
+    component.addChargeRow({
       itemId: 'item-1',
       itemName: 'Loading',
       amount: 100
@@ -211,7 +211,7 @@ describe('AdvanceVehicleHireFormComponent', () => {
     expect(mockUtilityService.showWarn).toHaveBeenCalled();
     expect(component.chargesArray.at(1).get('itemId')?.value).toBeNull();
 
-    component.deductionsArray.at(0).patchValue({
+    component.addDeductionRow({
       slaMasterId: 'sla-1',
       slaMasterName: 'Delay',
       amount: 50
@@ -229,7 +229,7 @@ describe('AdvanceVehicleHireFormComponent', () => {
       tripId: 'trip-1',
       voucherDate: new Date(2026, 11, 4)
     });
-    component.chargesArray.at(0).patchValue({ itemId: 'item-1', itemName: 'Loading', amount: 100 });
+    component.addChargeRow({ itemId: 'item-1', itemName: 'Loading', amount: 100 });
     component.addChargeRow({ itemId: 'item-1', itemName: 'Loading', amount: 200 });
 
     component.onSubmit(false);
@@ -237,22 +237,184 @@ describe('AdvanceVehicleHireFormComponent', () => {
     expect(mockService.saveAdvanceVehicleHire).not.toHaveBeenCalled();
   });
 
-  it('should block saving and warn when charge or deduction is selected without amount', () => {
+  it('should block saving and warn when added charge or deduction row has missing type or amount', () => {
     component.form.patchValue({
       tripId: 'trip-1',
       voucherDate: new Date(2026, 11, 4)
     });
-    component.chargesArray.at(0).patchValue({ itemId: 'item-1', itemName: 'Loading', amount: null });
+    component.addChargeRow();
 
     component.onSubmit(false);
     expect(mockUtilityService.showWarn).toHaveBeenCalled();
     expect(mockService.saveAdvanceVehicleHire).not.toHaveBeenCalled();
 
-    component.chargesArray.at(0).patchValue({ amount: 150 });
-    component.deductionsArray.at(0).patchValue({ slaMasterId: 'sla-1', slaMasterName: 'Delay', amount: 0 });
+    component.chargesArray.at(0).patchValue({ itemId: 'item-1', itemName: 'Loading', amount: 150 });
+    component.addDeductionRow({ slaMasterId: 'sla-1', slaMasterName: 'Delay', amount: 0 });
 
     component.onSubmit(true);
     expect(mockUtilityService.showWarn).toHaveBeenCalledTimes(2);
     expect(mockService.saveAdvanceVehicleHire).not.toHaveBeenCalled();
+
+    component.removeDeductionRow(0);
+    component.confirmChargeRow(0);
+    expect(component.isRowEditing(component.chargesArray.at(0))).toBeFalse();
+
+    component.editRow(component.chargesArray.at(0));
+    expect(component.isRowEditing(component.chargesArray.at(0))).toBeTrue();
+  });
+
+  it('should patch hireSlipNo from dealNumber in tripSummary when populating edit/view data', () => {
+    (component as any).populateForm({
+      id: '29ef3712-0bb3-4a37-b777-0357b815635c',
+      dealNumber: 'HIRE04122026002',
+      tripId: 'b2d3ca34-476b-40da-b658-68fc88e9ca1e',
+      voucherDate: '2026-12-04 00:00:00',
+      dueDate: '2026-12-09 00:00:00',
+      freight: 1000,
+      totalCharges: 150,
+      totalDeduction: 100,
+      totalDealAmount: 1050,
+      tdsPercentage: 5,
+      tdsAmount: 52.5,
+      finalDealAmount: 997.5,
+      createdAt: '2026-12-04 19:36:39',
+      status: { codeValue: 'Draft' },
+      trip: {
+        id: 'b2d3ca34-476b-40da-b658-68fc88e9ca1e',
+        tripNumber: 'TRIP20260215A'
+      },
+      charges: [],
+      deductions: []
+    });
+
+    expect(component.tripSummary?.hireSlipNo).toBe('HIRE04122026002');
+    expect(component.tripSummary?.dealStatus).toBe('Draft');
+  });
+
+  it('should patch edit/view form from tripDetail.tripDeal using only getTripDetail', () => {
+    mockService.getTripDetail.and.returnValue(of({
+      status: 'success',
+      data: {
+        data: {
+          id: 'b2d3ca34-476b-40da-b658-68fc88e9ca1e',
+          tripNumber: 'TRIP20260215A',
+          finalBidAmount: 1000,
+          vendor: {
+            id: 'vendor-1',
+            name: 'Market vendor 1',
+            code: 'VEND-036',
+            nameCode: 'Market vendor 1 (VEND-036)',
+            tdsPercentage: 5,
+            bankDetails: [
+              {
+                id: '23860c01-e097-492b-a849-87f7178639bc',
+                accountNumber: '87686867676767',
+                ifscCode: 'SBIN0001234',
+                branchName: 'KAPASHERA',
+                bankName: { codeValue: 'STATE BANK OF INDIA' }
+              }
+            ]
+          },
+          tripDeal: {
+            id: '29ef3712-0bb3-4a37-b777-0357b815635c',
+            dealNumber: 'HIRE04122026002',
+            voucherDate: '2026-12-04 05:30:00',
+            dueDate: '2026-12-09 05:30:00',
+            tripId: 'b2d3ca34-476b-40da-b658-68fc88e9ca1e',
+            freight: 1000,
+            totalCharges: 150,
+            totalDeduction: 100,
+            totalDealAmount: 1050,
+            tdsPercentage: 5,
+            tdsAmount: 52.5,
+            finalDealAmount: 997.5,
+            approvedAmount: 850,
+            remarks: 'Top level remark',
+            bankAccountId: '23860c01-e097-492b-a849-87f7178639bc',
+            beneficiaryName: 'Market vendor 1',
+            bankAccountNo: '87686867676767',
+            bankName: 'STATE BANK OF INDIA',
+            ifscCode: 'SBIN0001234',
+            createdAt: '2026-12-04 19:36:39',
+            status: { codeValue: 'Submitted' },
+            charges: [
+              {
+                itemId: 'item-1',
+                itemName: 'Loading',
+                amount: 150,
+                remark: 'OK'
+              }
+            ],
+            deductions: [
+              {
+                slaMasterId: 'sla-1',
+                slaMasterName: 'Delay',
+                amount: 100,
+                remark: 'OK'
+              }
+            ]
+          }
+        }
+      }
+    }));
+
+    (component as any).loadTripDealFromTrip('b2d3ca34-476b-40da-b658-68fc88e9ca1e');
+
+    expect(mockService.getTripDetail).toHaveBeenCalledTimes(1);
+    expect(component.recordId).toBe('29ef3712-0bb3-4a37-b777-0357b815635c');
+    expect(component.tripSummary?.hireSlipNo).toBe('HIRE04122026002');
+    expect(component.tripSummary?.dealStatus).toBe('Submitted');
+    expect(component.tripSummary?.approvedAmount).toBe(850);
+    expect(component.chargesArray.length).toBe(1);
+    expect(component.deductionsArray.length).toBe(1);
+    expect(component.form.getRawValue().finalDealAmount).toBe(997.5);
+  });
+
+  it('should switch add form to edit mode when selected trip detail already has a tripDeal', () => {
+    mockService.getTripDetail.and.returnValue(of({
+      status: 'success',
+      data: {
+        data: {
+          id: 'trip-with-deal',
+          tripNumber: 'TRIP20260215A',
+          finalBidAmount: 1000,
+          vendor: {
+            id: 'vendor-1',
+            name: 'Market vendor 1',
+            code: 'VEND-036',
+            nameCode: 'Market vendor 1 (VEND-036)',
+            tdsPercentage: 5,
+            bankDetails: []
+          },
+          tripDeal: {
+            id: 'deal-existing-1',
+            dealNumber: 'HIRE04122026002',
+            voucherDate: '2026-12-04 05:30:00',
+            dueDate: '2026-12-09 05:30:00',
+            tripId: 'trip-with-deal',
+            freight: 1000,
+            totalCharges: 0,
+            totalDeduction: 0,
+            totalDealAmount: 1000,
+            tdsPercentage: 5,
+            tdsAmount: 50,
+            finalDealAmount: 950,
+            remarks: 'Existing deal',
+            status: { codeValue: 'Draft' },
+            charges: [],
+            deductions: []
+          }
+        }
+      }
+    }));
+
+    expect(component.isEditMode).toBeFalse();
+    component.form.patchValue({ tripId: 'trip-with-deal' });
+    component.onTripSelect({ id: 'trip-with-deal', tripNumber: 'TRIP20260215A' });
+
+    expect(component.isEditMode).toBeTrue();
+    expect(component.recordId).toBe('deal-existing-1');
+    expect(component.tripSummary?.hireSlipNo).toBe('HIRE04122026002');
+    expect(component.form.get('remarks')?.value).toBe('Existing deal');
   });
 });
