@@ -41,11 +41,32 @@ export class BalanceVehicleHireService {
     balanceVehicleHire: BALANCE_VEHICLE_HIRE_ENDPOINTS.GET_ALL
   };
 
+  private normalizeSearchPayload(search: unknown): Record<string, unknown> | undefined {
+    if (!search) {
+      return undefined;
+    }
+    if (typeof search === 'object' && search !== null && !Array.isArray(search)) {
+      if ('name' in search) {
+        const nameVal = (search as { name?: unknown }).name;
+        const text = typeof nameVal === 'string'
+          ? nameVal.trim()
+          : (nameVal !== undefined && nameVal !== null ? String(nameVal).trim() : '');
+        return text ? { name: text } : undefined;
+      }
+      return Object.keys(search).length > 0 ? (search as Record<string, unknown>) : undefined;
+    }
+    const text = typeof search === 'string' ? search.trim() : String(search).trim();
+    return text ? { name: text } : undefined;
+  }
+
   /**
    * Search / List Trip Deals (same list API as Advance Vehicle Hire)
    */
   getBalanceVehicleHireList(payload: any = {}): Observable<any> {
-    const requestPayload = {
+    const { search, ...restPayload } = payload || {};
+    const normalizedSearch = this.normalizeSearchPayload(search);
+
+    const requestPayload: Record<string, unknown> = {
       filters: {},
       page: 1,
       limit: 25,
@@ -57,7 +78,8 @@ export class BalanceVehicleHireService {
         charges: true,
         deductions: true
       },
-      ...payload
+      ...restPayload,
+      ...(normalizedSearch ? { search: normalizedSearch } : {})
     };
     return this.apiClient.post(BALANCE_VEHICLE_HIRE_ENDPOINTS.GET_ALL, requestPayload);
   }
