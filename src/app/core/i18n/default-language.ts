@@ -342,6 +342,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "vendorDealUpdated": "Vendor deal updated successfully.",
         "confirmDeleteBalanceVehicleHire": "Are you sure you want to delete this record?",
         "balanceVehicleHireSaved": "Balance Vehicle Hire saved successfully",
+        "balanceVehicleHireUpdated": "Balance Vehicle Hire updated successfully.",
         "balanceVehicleHirePaid": "Balance Vehicle Hire saved and paid successfully",
         "confirmTransferWork": "Confirm Work Transfer",
         "confirmTransferWorkMessage": "Are you sure you want to transfer {count} task(s) to {mechanic}?",
@@ -866,6 +867,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addArticle": "Add Article",
         "addShipment": "Add Shipment",
         "addCharge": "Add Charge",
+        "addPayment": "Add Payment",
         "addInstruction": "Add Instruction",
         "customizeBySelf": "Customize by yourself",
         "viewVersion": "View Version",
@@ -1599,6 +1601,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectBankAccount": "Select Bank Account",
         "selectTrip": "Select Trip",
         "selectChargeItem": "Select Charge Item",
+        "selectPaymentMode": "Select Payment Mode",
         "selectTdsPercentage": "Select TDS Percentage",
         "selectDestination": "Select Destination"
     },
@@ -4120,7 +4123,16 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "wt": "Wt",
         "vol": "Vol",
         "ton": "Ton",
-        "cft": "CFT"
+        "cft": "CFT",
+        "paymentDetails": "Payment Details",
+        "previousPaymentHistory": "Previous Payment History",
+        "previousPayments": "Previous Payments",
+        "paidBy": "Paid By",
+        "paidOn": "Paid On",
+        "paymentDate": "Payment Date",
+        "totalPaidAmount": "Total Paid Amount",
+        "availableBalance": "Available Balance",
+        "remainingBalance": "Remaining Balance"
     },
 
     "errorMessages": {
@@ -4689,6 +4701,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "duplicateDeduction": "Duplicate deduction is not allowed.",
         "chargeAmountRequired": "Amount is required for selected charge items.",
         "deductionAmountRequired": "Amount is required for selected deductions.",
+        "tripDealRequired": "Selected trip does not have an active trip deal.",
+        "noPaymentsAdded": "Please add at least one payment row.",
+        "paymentRowMandatory": "Please select Payment Mode, Payment Date, and enter Amount greater than 0 for all payment rows.",
+        "bankAccountRequiredForNetBanking": "Bank Account is required when Payment Mode is Net Banking.",
+        "paymentExceedsBalance": "Total paid amount cannot exceed the available balance amount.",
         "chargeRowMandatory": "Please select Charge Item and enter Amount, or delete the incomplete charge row.",
         "deductionRowMandatory": "Please select Deduction and enter Amount, or delete the incomplete deduction row.",
         "fillAllFieldsBeforeSaving": "Please fill all fields before saving.",
@@ -4834,6 +4851,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
     "common": {
         "currentPageReportTemplate": "Showing {first} to {last} of {totalRecords} entries",
         "noRecordsFound": "No records found.",
+        "noPreviousPayments": "No previous payments recorded yet.",
         "noJobsAvailable": "No jobs available for this trip.",
         "noRouteSegmentsAvailable": "No route segments available for this trip.",
         "noShortItems": "No short items found.",
