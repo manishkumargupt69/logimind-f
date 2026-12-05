@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, OnDestroy, OnChanges, SimpleChanges, Input, inject, ChangeDetectorRef, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FormBuilder, FormGroup, FormArray, AbstractControl, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -52,6 +52,7 @@ interface TripSummaryView {
   additionalCharges: number | null;
   deductions: number | null;
   payableAmount: number | null;
+  approvedAmount: number;
   amountPaid: number;
   amountToBePaid: number;
   hireSlipNo: string;
@@ -79,7 +80,7 @@ interface TripSummaryView {
   styleUrl: './advance-vehicle-hire-form.component.scss',
   encapsulation: ViewEncapsulation.None
 })
-export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
+export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnChanges {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -92,10 +93,16 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
   private tripDetailCancel$ = new Subject<void>();
+  private editingRows = new Set<AbstractControl>();
+
+  @Input() editId: string | null = null;
+  @Input() tripId: string | null = null;
+  @Input() isViewMode = false;
+  @Input() viewOnly = false;
+  @Input() showActions = true;
 
   form!: FormGroup;
   isEditMode = false;
-  isViewMode = false;
   isSubmitting = false;
   formSubmitted = false;
   recordId: string | null = null;
@@ -104,6 +111,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   // Selected Option caches for Lazy Dropdowns
   selectedVendorOption: any = null;
   selectedTripOption: any = null;
+  private dealRecordData: any = null;
   bankAccountOptions: BankAccountOption[] = [];
 
   // Cached summary values for Charges & Deductions
@@ -308,6 +316,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       trip?.deductionAmount ??
       (typeof trip?.deductions === 'number' ? trip.deductions : null);
     const payableAmount = trip?.payableAmount ?? null;
+    const approvedAmountVal = Number(this.dealRecordData?.approvedAmount ?? trip?.tripDeal?.approvedAmount ?? 0) || 0;
     const amountPaidVal = Number(trip?.amountPaid ?? trip?.paidAmount ?? trip?.totalPaidAmount ?? 0) || 0;
     const finalDealAmt = Number(formRaw.finalDealAmount) || 0;
     const amountToBePaidVal = this.roundAmount(finalDealAmt - amountPaidVal);
@@ -334,17 +343,50 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       additionalCharges: additionalCharges != null ? Number(additionalCharges) : null,
       deductions: deductions != null ? Number(deductions) : null,
       payableAmount: payableAmount != null ? Number(payableAmount) : null,
+      approvedAmount: this.roundAmount(approvedAmountVal),
       amountPaid: this.roundAmount(amountPaidVal),
       amountToBePaid: amountToBePaidVal,
-      hireSlipNo: trip?.hireSlipNo ?? trip?.hireSlipNumber ?? '',
-      dealDate: trip?.dealDate ?? null,
-      dealStatus: trip?.dealStatus ?? ''
+      hireSlipNo: this.dealRecordData?.dealNumber ?? this.dealRecordData?.hireSlipNo ?? trip?.hireSlipNo ?? trip?.hireSlipNumber ?? '',
+      dealDate: this.dealRecordData?.dealDate ?? this.dealRecordData?.createdAt ?? trip?.dealDate ?? null,
+      dealStatus: this.dealRecordData?.status?.codeValue ?? this.dealRecordData?.dealStatus ?? trip?.dealStatus ?? ''
     };
   }
 
   ngOnInit(): void {
     this.initForm();
     this.resolveRouteParams();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    const viewChanged =
+      (changes['isViewMode'] && !changes['isViewMode'].firstChange) ||
+      (changes['viewOnly'] && !changes['viewOnly'].firstChange);
+
+    if (viewChanged) {
+      this.isViewMode = Boolean(this.isViewMode || this.viewOnly);
+      if (this.form) {
+        if (this.isViewMode) {
+          this.form.disable({ emitEvent: false });
+        } else {
+          this.form.enable({ emitEvent: false });
+        }
+        this.cdr.markForCheck();
+      }
+    }
+
+    if (changes['editId'] && !changes['editId'].firstChange) {
+      const nextId = changes['editId'].currentValue || null;
+      const nextTripId = changes['tripId']?.currentValue || this.tripId || null;
+      if (nextId && nextId !== this.recordId) {
+        this.recordId = nextId;
+        this.loadExistingDeal(nextId, nextTripId);
+      }
+    } else if (changes['tripId'] && !changes['tripId'].firstChange) {
+      const nextTripId = changes['tripId'].currentValue || null;
+      if (nextTripId) {
+        this.loadTripDealFromTrip(nextTripId);
+      }
+    }
   }
 
   ngOnDestroy(): void {
@@ -401,35 +443,34 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     this.form.get('tdsPercentage')?.valueChanges
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => this.recalculateDealTotals());
-
-    // Add initial rows for Charges & Deductions tables
-    this.addChargeRow();
-    this.addDeductionRow();
   }
 
   private resolveRouteParams(): void {
     this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
       const mode = params['mode'];
-      this.isViewMode = mode === 'view';
-      this.isEditMode = mode === 'edit';
-      this.recordId = params['id'] || null;
+      const hasInputView = Boolean(this.isViewMode || this.viewOnly);
+      this.isViewMode = mode === 'view' || hasInputView;
+      this.isEditMode = !this.isViewMode && mode === 'edit';
+      this.recordId = params['id'] || this.editId || null;
       if (params['returnUrl']) {
         this.returnUrl = params['returnUrl'];
       }
 
       const state = window.history.state;
-      if (state && state.row) {
-        this.populateForm(state.row);
-      }
-      if (this.recordId) {
-        this.service.getAdvanceVehicleHireById(this.recordId)
-          .pipe(takeUntil(this.destroy$))
-          .subscribe((res: any) => {
-            const data = res?.data?.data || res?.data || null;
-            if (data) {
-              this.populateForm(data);
-            }
-          });
+      const stateRow = !this.editId && state && state.row ? state.row : null;
+      const resolvedTripId =
+        params['tripId'] ||
+        this.tripId ||
+        stateRow?.tripId ||
+        stateRow?.trip?.id ||
+        null;
+
+      if (resolvedTripId) {
+        this.loadTripDealFromTrip(resolvedTripId, stateRow);
+      } else if (this.recordId) {
+        this.loadExistingDeal(this.recordId, null, stateRow);
+      } else if (stateRow) {
+        this.populateForm(stateRow);
       }
 
       if (this.isViewMode) {
@@ -438,7 +479,55 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     });
   }
 
+  private loadExistingDeal(dealId: string | null, tripId: string | null, fallbackDeal?: any): void {
+    if (tripId) {
+      this.loadTripDealFromTrip(tripId, fallbackDeal);
+      return;
+    }
+
+    if (!dealId) {
+      if (fallbackDeal) {
+        this.populateForm(fallbackDeal);
+      }
+      return;
+    }
+
+    this.service.getAdvanceVehicleHireList({
+      filters: { id: { in: [dealId] } },
+      page: 1,
+      limit: 1
+    })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          const list = Array.isArray(res?.data?.data)
+            ? res.data.data
+            : (Array.isArray(res?.data) ? res.data : []);
+          const matchedDeal = list[0] || fallbackDeal || null;
+          const resolvedTripId = matchedDeal?.tripId || matchedDeal?.trip?.id || null;
+          if (resolvedTripId) {
+            this.loadTripDealFromTrip(resolvedTripId, matchedDeal);
+          } else if (matchedDeal) {
+            this.populateForm(matchedDeal);
+          }
+        },
+        error: () => {
+          if (fallbackDeal) {
+            this.populateForm(fallbackDeal);
+          }
+        }
+      });
+  }
+
+  private loadTripDealFromTrip(tripId: string, fallbackDeal?: any): void {
+    this.fetchAndApplyTripDetail(tripId, true, undefined, fallbackDeal);
+  }
+
   private populateForm(data: any): void {
+    this.dealRecordData = data || null;
+    if (data?.id && !this.recordId) {
+      this.recordId = data.id;
+    }
     const bankInfo = data.bankDetails || {};
     const bankAcc = data.bankAccount || {};
     const bankAccountId =
@@ -542,13 +631,15 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       this.fetchAndApplyTripDetail(tripId, false);
     }
 
+    this.editingRows.clear();
+
     // Populate Charges & Deductions arrays (supports both new and legacy payloads)
     this.chargesArray.clear({ emitEvent: false });
     const chargeRows: ChargeRow[] = Array.isArray(data.charges) && data.charges.length
       ? data.charges.map((ch: any) => ({
           id: ch.id,
           itemId: ch.itemId ?? ch.additionId ?? null,
-          itemName: ch.itemName ?? ch.additionName ?? ch.item?.itemName ?? ch.item?.nameCode ?? '',
+          itemName: ch.itemName ?? ch.additionName ?? ch.item?.nameCode ?? ch.item?.itemName ?? '',
           amount: ch.amount ?? 0,
           remark: ch.remark || ''
         }))
@@ -561,18 +652,19 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
             amount: ch.amount ?? 0,
             remark: ch.remark || ''
           }));
-    if (chargeRows.length) {
-      chargeRows.forEach(item => this.addChargeRow(item));
-    } else {
-      this.addChargeRow();
-    }
+    chargeRows.forEach(item => this.addChargeRow(item, false));
 
     this.deductionsArray.clear({ emitEvent: false });
     const deductionRows: DeductionRow[] = Array.isArray(data.deductions) && data.deductions.length
       ? data.deductions.map((d: any) => ({
           id: d.id,
           slaMasterId: d.slaMasterId ?? d.deductionId ?? null,
-          slaMasterName: d.slaMasterName ?? d.deductionName ?? d.slaMaster?.nameCode ?? '',
+          slaMasterName:
+            d.slaMasterName ??
+            d.deductionName ??
+            [d.slaMaster?.KPI?.codeValue, d.slaMaster?.serviceLevel?.codeValue].filter(Boolean).join(' - ') ??
+            d.slaMaster?.nameCode ??
+            '',
           amount: d.amount ?? 0,
           remark: d.remark || ''
         }))
@@ -585,11 +677,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
             amount: d.amount ?? 0,
             remark: d.remark || ''
           }));
-    if (deductionRows.length) {
-      deductionRows.forEach(item => this.addDeductionRow(item));
-    } else {
-      this.addDeductionRow();
-    }
+    deductionRows.forEach(item => this.addDeductionRow(item, false));
 
     this.recalculateDealTotals();
 
@@ -599,17 +687,19 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  addChargeRow(item?: ChargeRow): void {
+  addChargeRow(item?: ChargeRow, startEditing: boolean = true): void {
     const group = this.fb.group({
       id: [item?.id || null],
-      itemId: [item?.itemId || null],
+      itemId: [item?.itemId || null, Validators.required],
       itemName: [item?.itemName || ''],
-      amount: [item?.amount ?? null],
+      amount: [item?.amount ?? null, [Validators.required, Validators.min(0.01)]],
       remark: [item?.remark || '']
     });
 
     if (this.isViewMode) {
       group.disable({ emitEvent: false });
+    } else if (startEditing) {
+      this.editingRows.add(group);
     }
 
     this.chargesArray.push(group);
@@ -617,6 +707,10 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   }
 
   removeChargeRow(index: number): void {
+    const row = this.chargesArray.at(index);
+    if (row) {
+      this.editingRows.delete(row);
+    }
     this.chargesArray.removeAt(index);
     this.recalculateDealTotals();
   }
@@ -647,17 +741,19 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  addDeductionRow(item?: DeductionRow): void {
+  addDeductionRow(item?: DeductionRow, startEditing: boolean = true): void {
     const group = this.fb.group({
       id: [item?.id || null],
-      slaMasterId: [item?.slaMasterId || null],
+      slaMasterId: [item?.slaMasterId || null, Validators.required],
       slaMasterName: [item?.slaMasterName || ''],
-      amount: [item?.amount ?? null],
+      amount: [item?.amount ?? null, [Validators.required, Validators.min(0.01)]],
       remark: [item?.remark || '']
     });
 
     if (this.isViewMode) {
       group.disable({ emitEvent: false });
+    } else if (startEditing) {
+      this.editingRows.add(group);
     }
 
     this.deductionsArray.push(group);
@@ -665,6 +761,10 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
   }
 
   removeDeductionRow(index: number): void {
+    const row = this.deductionsArray.at(index);
+    if (row) {
+      this.editingRows.delete(row);
+    }
     this.deductionsArray.removeAt(index);
     this.recalculateDealTotals();
   }
@@ -734,45 +834,126 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     return Boolean(id && this.isDuplicateRowId(this.deductionsArray, 'slaMasterId', id, index));
   }
 
-  private isAmountMissingForRow(ctrl: AbstractControl, idField: string): boolean {
-    const val = ctrl.getRawValue ? ctrl.getRawValue() : ctrl.value;
+  isRowEditing(row: AbstractControl): boolean {
+    return !this.isViewMode && this.editingRows.has(row);
+  }
+
+  editRow(row: AbstractControl): void {
+    if (this.isViewMode) return;
+    this.editingRows.add(row);
+    this.cdr.markForCheck();
+  }
+
+  confirmChargeRow(index: number): void {
+    this.confirmRow(
+      this.chargesArray,
+      index,
+      'itemId',
+      'errorMessages.duplicateChargeItem',
+      'Duplicate charge item is not allowed.',
+      'errorMessages.chargeRowMandatory',
+      'Please select Charge Item and enter Amount, or delete the incomplete charge row.'
+    );
+  }
+
+  confirmDeductionRow(index: number): void {
+    this.confirmRow(
+      this.deductionsArray,
+      index,
+      'slaMasterId',
+      'errorMessages.duplicateDeduction',
+      'Duplicate deduction is not allowed.',
+      'errorMessages.deductionRowMandatory',
+      'Please select Deduction and enter Amount, or delete the incomplete deduction row.'
+    );
+  }
+
+  private confirmRow(
+    array: FormArray,
+    index: number,
+    idField: string,
+    duplicateKey: string,
+    duplicateFallback: string,
+    mandatoryKey: string,
+    mandatoryFallback: string
+  ): void {
+    const row = array.at(index);
+    if (!row) return;
+    const val = row.getRawValue ? row.getRawValue() : row.value;
     const id = val?.[idField];
-    if (!id || String(id).trim() === '') {
-      return false;
+    const hasId = Boolean(id && String(id).trim() !== '');
+
+    if (hasId && this.isDuplicateRowId(array, idField, String(id), index)) {
+      row.get(idField)?.markAsTouched();
+      this.utilityService.showWarn(this.t(duplicateKey, duplicateFallback));
+      this.cdr.markForCheck();
+      return;
     }
-    const amount = val?.amount;
+
+    if (!hasId || this.isAmountMissingValue(val?.amount)) {
+      row.get(idField)?.markAsTouched();
+      row.get('amount')?.markAsTouched();
+      this.utilityService.showWarn(this.t(mandatoryKey, mandatoryFallback));
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.editingRows.delete(row);
+    this.recalculateDealTotals();
+  }
+
+  private isAmountMissingValue(amount: any): boolean {
     return amount === null || amount === undefined || String(amount).trim() === '' || Number(amount) <= 0;
   }
 
-  private hasMissingAmountForSelectedRows(array: FormArray, idField: string): boolean {
-    let missing = false;
+  private isRowIncomplete(ctrl: AbstractControl, idField: string): boolean {
+    const val = ctrl.getRawValue ? ctrl.getRawValue() : ctrl.value;
+    const id = val?.[idField];
+    const hasId = Boolean(id && String(id).trim() !== '');
+    return !hasId || this.isAmountMissingValue(val?.amount);
+  }
+
+  private hasIncompleteRows(array: FormArray, idField: string): boolean {
+    let incomplete = false;
     array.controls.forEach(ctrl => {
-      if (this.isAmountMissingForRow(ctrl, idField)) {
+      if (this.isRowIncomplete(ctrl, idField)) {
+        ctrl.get(idField)?.markAsTouched();
         ctrl.get('amount')?.markAsTouched();
-        missing = true;
+        this.editingRows.add(ctrl);
+        incomplete = true;
       }
     });
-    return missing;
+    return incomplete;
+  }
+
+  isChargeTypeMissing(index: number): boolean {
+    const row = this.chargesArray.at(index);
+    if (!row) return false;
+    const ctrl = row.get('itemId');
+    const val = ctrl?.value;
+    return Boolean((ctrl?.touched || this.formSubmitted) && (!val || String(val).trim() === ''));
+  }
+
+  isDeductionTypeMissing(index: number): boolean {
+    const row = this.deductionsArray.at(index);
+    if (!row) return false;
+    const ctrl = row.get('slaMasterId');
+    const val = ctrl?.value;
+    return Boolean((ctrl?.touched || this.formSubmitted) && (!val || String(val).trim() === ''));
   }
 
   isChargeAmountMissing(index: number): boolean {
     const row = this.chargesArray.at(index);
     if (!row) return false;
     const amountCtrl = row.get('amount');
-    return Boolean(
-      (amountCtrl?.touched || this.formSubmitted) &&
-      this.isAmountMissingForRow(row, 'itemId')
-    );
+    return Boolean((amountCtrl?.touched || this.formSubmitted) && this.isAmountMissingValue(amountCtrl?.value));
   }
 
   isDeductionAmountMissing(index: number): boolean {
     const row = this.deductionsArray.at(index);
     if (!row) return false;
     const amountCtrl = row.get('amount');
-    return Boolean(
-      (amountCtrl?.touched || this.formSubmitted) &&
-      this.isAmountMissingForRow(row, 'slaMasterId')
-    );
+    return Boolean((amountCtrl?.touched || this.formSubmitted) && this.isAmountMissingValue(amountCtrl?.value));
   }
 
   onChargeAmountInput(row: AbstractControl, value: any): void {
@@ -925,7 +1106,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       ifscCode: selectedBank?.ifscCode || vendor.ifscCode || ''
     }, { emitEvent: false });
 
-    if (overrideTds || vendorTdsPct !== null) {
+    if (overrideTds || (this.form.get('tdsPercentage')?.value == null && vendorTdsPct !== null)) {
       this.form.patchValue({ tdsPercentage: vendorTdsPct }, { emitEvent: false });
     }
     this.recalculateDealTotals();
@@ -954,7 +1135,12 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     this.fetchAndApplyTripDetail(trip.id, true, trip);
   }
 
-  private fetchAndApplyTripDetail(tripId: string, updateFormFields: boolean = true, fallbackTrip?: any): void {
+  private fetchAndApplyTripDetail(
+    tripId: string,
+    updateFormFields: boolean = true,
+    fallbackTrip?: any,
+    fallbackDeal?: any
+  ): void {
     this.tripDetailCancel$.next();
     const detailPayload = {
       filters: { id: tripId },
@@ -970,13 +1156,35 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           const tripDetail = res?.data?.data || res?.data || fallbackTrip || null;
           if (!tripDetail) {
+            if (fallbackDeal) {
+              this.populateForm(fallbackDeal);
+            }
             this.cdr.markForCheck();
             return;
           }
+
+          const tripDealObj = tripDetail?.tripDeal || null;
+          const existingDeal = updateFormFields ? (tripDealObj || fallbackDeal || null) : null;
+          if (existingDeal && (existingDeal.id || existingDeal.dealNumber || existingDeal.tripId)) {
+            if (!this.isViewMode) {
+              this.isEditMode = true;
+            }
+            this.recordId = existingDeal.id || this.recordId;
+            this.populateForm({
+              ...existingDeal,
+              tripId: existingDeal.tripId || tripDetail.id,
+              trip: tripDetail,
+              vendor: tripDetail.vendor || existingDeal.vendor
+            });
+            return;
+          }
+
           this.applyTripDetailData(tripDetail, updateFormFields);
         },
         error: () => {
-          if (updateFormFields && fallbackTrip) {
+          if (fallbackDeal) {
+            this.populateForm(fallbackDeal);
+          } else if (updateFormFields && fallbackTrip) {
             this.applyTripDetailData(fallbackTrip, true);
           }
           this.utilityService.showError(this.t('errorMessages.loadTripDetailsFailed', 'Failed to load trip details.'));
@@ -1187,22 +1395,6 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
     this.recalculateDealTotals();
     const formRaw = this.form.getRawValue();
 
-    if (this.form.invalid || !formRaw.tripId) {
-      this.form.markAllAsTouched();
-      if (!formRaw.tripId || this.form.get('tripId')?.invalid) {
-        this.collapsedSections.tripDetails = false;
-      }
-      if (this.form.get('voucherDate')?.invalid || this.form.invalid) {
-        this.collapsedSections.bankDetails = false;
-      }
-      if (this.formViewMode === 'tabs' && this.form.get('voucherDate')?.invalid) {
-        this.activeTab = 'bankDetails';
-      }
-      this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields.'));
-      this.cdr.markForCheck();
-      return;
-    }
-
     if (this.hasDuplicateRowIds(this.chargesArray, 'itemId')) {
       this.collapsedSections.chargesAndDeductions = false;
       if (this.formViewMode === 'tabs') {
@@ -1210,6 +1402,21 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       }
       this.utilityService.showWarn(
         this.t('errorMessages.duplicateChargeItem', 'Duplicate charge item is not allowed.')
+      );
+      this.cdr.markForCheck();
+      return;
+    }
+
+    if (this.hasIncompleteRows(this.chargesArray, 'itemId')) {
+      this.collapsedSections.chargesAndDeductions = false;
+      if (this.formViewMode === 'tabs') {
+        this.activeTab = 'chargesAndDeductions';
+      }
+      this.utilityService.showWarn(
+        this.t(
+          'errorMessages.chargeRowMandatory',
+          'Please select Charge Item and enter Amount, or delete the incomplete charge row.'
+        )
       );
       this.cdr.markForCheck();
       return;
@@ -1227,26 +1434,33 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.hasMissingAmountForSelectedRows(this.chargesArray, 'itemId')) {
+    if (this.hasIncompleteRows(this.deductionsArray, 'slaMasterId')) {
       this.collapsedSections.chargesAndDeductions = false;
       if (this.formViewMode === 'tabs') {
         this.activeTab = 'chargesAndDeductions';
       }
       this.utilityService.showWarn(
-        this.t('errorMessages.chargeAmountRequired', 'Amount is required for selected charge items.')
+        this.t(
+          'errorMessages.deductionRowMandatory',
+          'Please select Deduction and enter Amount, or delete the incomplete deduction row.'
+        )
       );
       this.cdr.markForCheck();
       return;
     }
 
-    if (this.hasMissingAmountForSelectedRows(this.deductionsArray, 'slaMasterId')) {
-      this.collapsedSections.chargesAndDeductions = false;
-      if (this.formViewMode === 'tabs') {
-        this.activeTab = 'chargesAndDeductions';
+    if (this.form.invalid || !formRaw.tripId) {
+      this.form.markAllAsTouched();
+      if (!formRaw.tripId || this.form.get('tripId')?.invalid) {
+        this.collapsedSections.tripDetails = false;
       }
-      this.utilityService.showWarn(
-        this.t('errorMessages.deductionAmountRequired', 'Amount is required for selected deductions.')
-      );
+      if (this.form.get('voucherDate')?.invalid || this.form.invalid) {
+        this.collapsedSections.bankDetails = false;
+      }
+      if (this.formViewMode === 'tabs' && this.form.get('voucherDate')?.invalid) {
+        this.activeTab = 'bankDetails';
+      }
+      this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields.'));
       this.cdr.markForCheck();
       return;
     }

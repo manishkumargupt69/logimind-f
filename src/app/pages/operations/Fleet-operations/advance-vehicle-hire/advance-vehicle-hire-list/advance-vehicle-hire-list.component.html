@@ -1,6 +1,22 @@
 <p-confirmDialog></p-confirmDialog>
 
+<ng-template #deleteFallbackTpl>
+  <button
+    *ngIf="!masterList.showDelete && canShowDeleteFallback"
+    pButton
+    type="button"
+    class="p-button-sm icon-only-button rounded-lg px-5 py-2 transition-all"
+    style="height: 2rem; min-width: 2rem; padding: 1px 5px; font-size: 13px; background: var(--topbar-menu-button-bg); border: var(--topbar-menu-button-bg); color: var(--topbar-menu-button-text-color);"
+    icon="pi pi-trash"
+    [pTooltip]="t('tooltips.delete', 'Delete')"
+    tooltipPosition="top"
+    [disabled]="selectedRows.length === 0"
+    (click)="confirmDelete(selectedRows)">
+  </button>
+</ng-template>
+
 <app-master-list
+  #masterList
   [tableKey]="tableKey"
   [rowData]="rowData"
   [columnDefs]="columnDefs"
@@ -26,5 +42,6 @@
   [showView]="showView"
   [moduleName]="moduleName"
   [componentName]="componentName"
+  [extraActionsTemplate]="deleteFallbackTpl"
 >
 </app-master-list>
