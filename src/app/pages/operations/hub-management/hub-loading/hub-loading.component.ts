@@ -174,7 +174,10 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       sortBy: '',
       sortOrder: '',
       filters: {
-        ...(branchId ? { branchId } : {})
+        ...(branchId ? { branchId } : {}),
+        type: {
+          codeValue: 'Loading'
+        }
       }
     };
   }
