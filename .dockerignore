@@ -1,0 +1,38 @@
+# Version control & IDE
+.git
+.gitignore
+.github
+.vscode
+.idea
+.codex
+.agents
+
+# Dependencies & build caches
+node_modules
+dist
+out-tsc
+.angular
+coverage
+tmp
+output
+
+# Logs & OS files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Docker & documentation (exclude self/docs from build context)
+Dockerfile*
+docker-compose*
+.dockerignore
+docs
+*.md
+server
