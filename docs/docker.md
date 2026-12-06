@@ -1,6 +1,6 @@
 # Docker & Containerization Guide
 
-This project uses a hardened, multi-stage Docker build (`Node 22 Alpine` -> unprivileged `Nginx 1.27 Alpine`) to package and serve the Angular 19 SPA (`dist/tms/browser`).
+This project uses a hardened, multi-stage Docker build (`Node 22 Alpine` -> unprivileged `Nginx 1.27 Alpine`) to package and serve the Angular 19 SPA (`dist/jivonex/browser`).
 
 ## Architecture Overview
 
@@ -43,7 +43,7 @@ This project uses a hardened, multi-stage Docker build (`Node 22 Alpine` -> unpr
 - **Check container health & logs:**
   ```powershell
   docker compose ps
-  docker compose logs -f tms-frontend
+  docker compose logs -f jivonex
   ```
 - **Verify endpoints:**
   - App: `http://localhost:8080`
@@ -58,19 +58,19 @@ This project uses a hardened, multi-stage Docker build (`Node 22 Alpine` -> unpr
 
 - **Build image (production):**
   ```powershell
-  docker build -t tms-frontend:latest .
+  docker build -t jivonex:latest .
   ```
 - **Build image for staging or development:**
   ```powershell
-  docker build --build-arg BUILD_CONFIGURATION=staging -t tms-frontend:staging .
+  docker build --build-arg BUILD_CONFIGURATION=staging -t jivonex:staging .
   ```
 - **Run container:**
   ```powershell
-  docker run -d --name tms-frontend -p 8080:8080 tms-frontend:latest
+  docker run -d --name jivonex -p 8080:8080 jivonex:latest
   ```
 - **Run container with `/api/` proxied to a backend:**
   ```powershell
-  docker run -d --name tms-frontend -p 8080:8080 -e API_UPSTREAM=https://dev.jivonex.com tms-frontend:latest
+  docker run -d --name jivonex -p 8080:8080 -e API_UPSTREAM=https://dev.jivonex.com jivonex:latest
   ```
 
 ---
@@ -78,6 +78,6 @@ This project uses a hardened, multi-stage Docker build (`Node 22 Alpine` -> unpr
 ## Production Roadmap
 
 1. **Local Verification**: Build and test the container locally via `docker compose up -d --build` with `API_UPSTREAM` pointing to your dev/staging API.
-2. **CI/CD Integration**: Add a GitHub Actions workflow under `.github/workflows/` to build and push tagged images (`tms-frontend:<sha>` / `<semver>`) with `BUILD_VERSION`, `VCS_REF`, and `BUILD_DATE` build args.
+2. **CI/CD Integration**: Add a GitHub Actions workflow under `.github/workflows/` to build and push tagged images (`jivonex:<sha>` / `<semver>`) with `BUILD_VERSION`, `VCS_REF`, and `BUILD_DATE` build args.
 3. **Environment Promotion**: Promote immutable images behind an Ingress / ALB / API Gateway (leaving `API_UPSTREAM` unset so the gateway routes `/api/*` directly to backend services).
 4. **Monitoring & Probes**: Point Kubernetes/ECS liveness & readiness probes to `GET /healthz` on port `8080`.

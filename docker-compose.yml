@@ -1,7 +1,7 @@
 services:
-  tms-frontend:
-    image: tms-frontend:${IMAGE_TAG:-latest}
-    container_name: tms-frontend
+  jivonex:
+    image: jivonex:${IMAGE_TAG:-latest}
+    container_name: jivonex
     build:
       context: .
       dockerfile: Dockerfile

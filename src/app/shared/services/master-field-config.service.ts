@@ -8456,7 +8456,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'lowercase',
-                placeholder: 'e.g. https://dev.tms.com',
+                placeholder: 'e.g. https://dev.jivonex.com',
               },
               {
                 name: 'applicationStagingURL',
@@ -8473,7 +8473,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'lowercase',
-                placeholder: 'e.g. https://staging.tms.com',
+                placeholder: 'e.g. https://staging.jivonex.com',
               },
               {
                 name: 'applicationProdURL',
@@ -8490,7 +8490,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'lowercase',
-                placeholder: 'e.g. https://tms.com'
+                placeholder: 'e.g. https://jivonex.com'
               },
               {
                 name: 'supportHeadId',
@@ -9017,7 +9017,7 @@ export class MasterFieldConfigService {
                   }
                 },
                 transformType: 'lowercase',
-                placeholder: 'https://dev.tms.com'
+                placeholder: 'https://dev.jivonex.com'
               },
               {
                 name: 'displayOrder',

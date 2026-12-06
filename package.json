@@ -1,11 +1,11 @@
 {
-    "name": "tms-frontend",
+    "name": "jivonex",
     "version": "19.0.0",
     "scripts": {
         "ng": "ng",
         "start": "ng serve",
         "start:prod": "ng serve --configuration production",
-        "audit:serve": "npx http-server dist/tms/browser -p 4200 -g -c-1",
+        "audit:serve": "npx http-server dist/jivonex/browser -p 4200 -g -c-1",
         "build": "ng build",
         "watch": "ng build --watch --configuration development",
         "format": "prettier --write \"**/*.{js,mjs,ts,mts,d.ts,html}\" --cache",
@@ -13,7 +13,7 @@
         "docker:build": "docker compose build",
         "docker:up": "docker compose up -d --build",
         "docker:down": "docker compose down",
-        "docker:logs": "docker compose logs -f tms-frontend"
+        "docker:logs": "docker compose logs -f jivonex"
     },
     "private": true,
     "dependencies": {

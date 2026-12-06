@@ -27,7 +27,7 @@ RUN --mount=type=cache,target=/root/.npm \
 # Copy application source (filtered by .dockerignore)
 COPY . .
 
-# Build Angular bundle into dist/tms/browser
+# Build Angular bundle into dist/jivonex/browser
 RUN npx ng build --configuration=${BUILD_CONFIGURATION}
 
 # ==============================================================================
@@ -39,8 +39,8 @@ ARG BUILD_VERSION=0.0.0
 ARG VCS_REF=unknown
 ARG BUILD_DATE=unknown
 
-LABEL org.opencontainers.image.title="tms-frontend" \
-      org.opencontainers.image.description="Jivonex TMS Angular 19 Frontend" \
+LABEL org.opencontainers.image.title="jivonex" \
+      org.opencontainers.image.description="Jivonex Angular 19 Frontend" \
       org.opencontainers.image.version="${BUILD_VERSION}" \
       org.opencontainers.image.revision="${VCS_REF}" \
       org.opencontainers.image.created="${BUILD_DATE}"
@@ -57,7 +57,7 @@ RUN sed -i 's/\r$//' /docker-entrypoint.d/40-api-proxy.sh \
     && chmod 0755 /docker-entrypoint.d/40-api-proxy.sh
 
 # Copy compiled Angular browser bundle
-COPY --from=builder --chown=101:0 /app/dist/tms/browser /usr/share/nginx/html
+COPY --from=builder --chown=101:0 /app/dist/jivonex/browser /usr/share/nginx/html
 
 USER 101
 
