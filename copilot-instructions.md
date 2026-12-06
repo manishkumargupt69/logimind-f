@@ -1,4 +1,4 @@
-### Copilot Instructions - TMS Frontend
+### Copilot Instructions - Jivonex
 
 This file defines implementation guidelines for AI-assisted development in this repository.
 Source of truth: AGENTS.md, existing code patterns, and current project structure.
