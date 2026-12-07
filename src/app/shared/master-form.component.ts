@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DynamicFormComponent } from './dynamic-form/dynamic-form.component';
 import { DynamicFormV2Component } from './dynamic';
 import { MasterFieldConfigService } from './services/master-field-config.service';
 import { MasterApiService } from './services/master-api.service';
@@ -27,12 +26,11 @@ export const NEW_DYNAMIC_MASTERS: string[] = ['country', 'language', 'systemLeve
   selector: 'app-master-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, DynamicFormComponent, DynamicFormV2Component],
+  imports: [CommonModule, DynamicFormV2Component],
   // providers: [MasterFieldConfigService],
   template: `
     <ng-container *ngIf="isAddMode || showPage">
       <app-dynamic-form-v2
-        *ngIf="isNewDynamicMaster(); else legacyDynamicForm"
         [fields]="fields"
         [initialValue]="initialValue"
         [submitLabel]="submitLabel"
@@ -48,30 +46,10 @@ export const NEW_DYNAMIC_MASTERS: string[] = ['country', 'language', 'systemLeve
         (formCancel)="formCancel()"
         (submitConfirmed)="onSubmitConfirmed($event)"
       ></app-dynamic-form-v2>
-
-      <ng-template #legacyDynamicForm>
-        <app-dynamic-form
-          [fields]="fields"
-          [initialValue]="initialValue"
-          [submitLabel]="submitLabel"
-          [returnUrl]="returnUrl"
-          [master]="master"
-          [isAddMode]="isAddMode"
-          [isEditMode]="!isAddMode && !viewOnly"
-          [isViewMode]="viewOnly"
-          [showSubmitButton]="showSubmitButton"
-          [viewOnly]="viewOnly"
-          (formSubmit)="formSubmit($event)"
-          (formSaveAndStay)="onFormSaveAndStay($event)"
-          (formCancel)="formCancel()"
-          (submitConfirmed)="onSubmitConfirmed($event)"
-        ></app-dynamic-form>
-      </ng-template>
     </ng-container>
   `
 })
 export class MasterFormComponent implements OnInit {
-  @ViewChild(DynamicFormComponent) dynamicFormRef!: DynamicFormComponent;
   @ViewChild(DynamicFormV2Component) dynamicFormV2Ref!: DynamicFormV2Component;
 
   isNewDynamicMaster(): boolean {
@@ -314,7 +292,6 @@ export class MasterFormComponent implements OnInit {
     this.masterApiService.addMaster(this.master, value).subscribe({
       next: (res: any) => {
         this.isSubmitting = false;
-        this.dynamicFormRef?.onReset();
         this.dynamicFormV2Ref?.onReset();
         this.cdr.markForCheck();
       },
