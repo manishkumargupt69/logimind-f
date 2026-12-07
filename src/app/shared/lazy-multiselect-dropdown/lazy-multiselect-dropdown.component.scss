@@ -1,11 +1,16 @@
 :host {
   display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 /* ===== Wrapper ===== */
 .lms-wrapper {
   position: relative;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 /* ===== Trigger ===== */
@@ -14,6 +19,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   padding: 0.15rem 0.45rem;
   border: 1px solid #d1d5db;
   border-radius: var(--app-radius-sm, 6px);
@@ -62,7 +71,8 @@
   flex-wrap: nowrap;
   align-items: center;
   gap: 0.45rem;
-  flex: 1;
+  flex: 1 1 0%;
+  width: 0;
   min-width: 0;
   height: 100%;
   overflow-x: auto;

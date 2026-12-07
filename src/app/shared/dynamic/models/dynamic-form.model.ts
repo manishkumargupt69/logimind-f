@@ -58,6 +58,7 @@ export interface DynamicField {
   options?: any;
   hidden?: boolean;
   hide?: boolean;
+  excludeFromPayload?: boolean;
   disabled?: boolean;
   readonly?: boolean;
   required?: boolean | string;
