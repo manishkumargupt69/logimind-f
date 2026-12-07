@@ -52,7 +52,8 @@ import {
   VEHICLE_MAPPING_ENDPOINTS,
   SUB_PROCESS_ENDPOINTS,
   PRODUCT_MODEL_ENDPOINTS,
-  BILLING_PARTY_ENDPOINTS
+  BILLING_PARTY_ENDPOINTS,
+  VEHICLE_EVENT_ENDPOINTS
 } from '@/apiEndPoint';
 
 export interface MasterDetailConfig {
@@ -960,6 +961,15 @@ export class MasterDetailConfigService {
           country: { select: { nameCode: true } },
           customer: { select: { nameCode: true } },
           billingBranch: { select: { nameCode: true } },
+        }
+      }
+    },
+    'vehicle-event': {
+      endpoint: VEHICLE_EVENT_ENDPOINTS.GET_DETAIL,
+      payload: {
+        include: {
+          vehicle: { select: { vehicleNumber: true } },
+          event: { select: { nameCode: true } },
         }
       }
     }
