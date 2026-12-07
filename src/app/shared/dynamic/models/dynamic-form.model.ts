@@ -11,8 +11,6 @@ export interface AutoComputeConfig {
   precision?: number;
   /** Optional custom compute function for complex/formatted derivations */
   compute?: (values: Record<string, any>, selectedOptions: Record<string, any>) => any;
-  /** Only auto-compute when the target control is currently empty */
-  onlyWhenEmpty?: boolean;
   /** In nested/tabular forms, merge parent form values */
   includeParentForm?: boolean;
 }
