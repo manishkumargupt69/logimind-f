@@ -28,6 +28,18 @@ export class GlobalService {
     return this.apiClient.post(CLIENT_ENDPOINTS.GET_ALL, payload);
   }
 
+  addClient(payload: any): Observable<any> {
+    return this.apiClient.post(CLIENT_ENDPOINTS.ADD, payload);
+  }
+
+  getClientDetail(id: string, payload: any = {}): Observable<any> {
+    return this.apiClient.post(`${CLIENT_ENDPOINTS.GET_DETAIL}/${id}`, payload);
+  }
+
+  updateClient(id: string, payload: any): Observable<any> {
+    return this.apiClient.put(`${CLIENT_ENDPOINTS.UPDATE}/${id}`, payload);
+  }
+
   deleteClient(ids: string[]): Observable<any> {
     return this.apiClient.delete(CLIENT_ENDPOINTS.DELETE, 'api', { body: { ids } });
   }
@@ -35,7 +47,6 @@ export class GlobalService {
   clientStatus(id: string, data: any): Observable<{ status: string; data: any }> {
     return this.apiClient.put(`${CLIENT_ENDPOINTS.STATUS}/${id}`, data);
   }
-
   uploadClientLogo(id: string, file: File): Observable<any> {
     const formData = new FormData();
     formData.append('file', file);

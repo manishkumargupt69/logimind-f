@@ -10,7 +10,7 @@ export const CREDIT_CONTROL_ROUTES: Routes = [
   {
     path: 'customer/customer-form',
     data: { breadcrumb: 'Customer Master Form' },
-    loadComponent: () => import('@/shared/master-form.component').then(m => m.MasterFormComponent),
+    loadComponent: () => import('./customer/customer-form/customer-form.component').then(m => m.CustomerFormComponent),
     canActivate: [FormAccessGuard]
   },
   {
