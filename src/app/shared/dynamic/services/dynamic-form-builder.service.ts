@@ -645,7 +645,7 @@ export class DynamicFormBuilderService {
     const isAdd = !isEdit;
 
     for (const field of flatFields) {
-      if (!field.name) continue;
+      if (!field.name || field.excludeFromPayload) continue;
       const value = rawValues[field.name];
       const fieldType = field.config?.type;
 

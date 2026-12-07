@@ -49,6 +49,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
   @Input() items?: any[];
 
   @ViewChild('triggerRef') triggerRef!: ElementRef;
+  @ViewChild('valueRef') valueRef?: ElementRef<HTMLElement>;
   @ViewChild('searchInput') searchInput!: ElementRef;
 
   @ViewChild('panelRef') set panelRef(element: ElementRef | undefined) {
@@ -147,6 +148,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     } else {
       this.selectedOption = null;
     }
+    this.resetValueScroll();
     this.cdr.markForCheck();
   }
 
@@ -656,13 +658,22 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
 
     this.isOpen = false;
     this.searchText = '';
+    this.resetValueScroll();
     this.cdr.markForCheck();
   }
 
   onValueWheel(event: WheelEvent, el: HTMLElement): void {
-    if (el.scrollWidth > el.clientWidth) {
+    if (el && el.scrollWidth > el.clientWidth) {
+      const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+      el.scrollLeft += delta;
       event.preventDefault();
-      el.scrollLeft += event.deltaY || event.deltaX;
+      event.stopPropagation();
+    }
+  }
+
+  private resetValueScroll(): void {
+    if (this.valueRef?.nativeElement) {
+      this.valueRef.nativeElement.scrollLeft = 0;
     }
   }
 
@@ -676,6 +687,7 @@ export class LazyDropdownComponent implements OnInit, OnChanges, OnDestroy, Cont
     this.valueChange.emit(null);
     this.optionSelect.emit(null);
     this.onChange.emit(null);
+    this.resetValueScroll();
     this.cdr.markForCheck();
   }
 

@@ -4167,6 +4167,7 @@ export class MasterFieldConfigService {
                 name: 'stateId',
                 label: 'label.stateName',
                 colClass: 'col-span-3',
+                linkKey: 'state',
                 config: {
                   type: 'select',
                   editable: true,
@@ -4186,8 +4187,21 @@ export class MasterFieldConfigService {
                   parentField: 'countryId',
                   payload: {
                     sortBy: 'nameCode',
-                    sortOrder: 'asc'
+                    sortOrder: 'asc',
+                    select: { id: true, nameCode: true, stateCode: true }
                   }
+                }
+              },
+              {
+                name: 'stateCode',
+                label: 'label.stateCode',
+                linkedTo: 'state',
+                linkedField: 'stateCode',
+                hidden: true,
+                excludeFromPayload: true,
+                config: {
+                  type: 'text',
+                  editable: false
                 }
               },
               {
@@ -4320,9 +4334,10 @@ export class MasterFieldConfigService {
                 placeholder: 'e.g. 22AAAAA0000A1Z5',
                 transformType: 'allUppercase',
                 specialCase: 'alpha-numeric',
-                syncConfig: {
-                  sourceFields: ['stateId', 'panNo'],
-                  prefixBuilder: 'gstPrefix'
+                autoCompute: {
+                  watchFields: ['stateCode', 'panNo'],
+                  operation: 'concat',
+                  separator: ''
                 },
                 showWhen: { field: 'gstRegistered', value: true }
               },
@@ -7695,6 +7710,7 @@ export class MasterFieldConfigService {
                 name: 'eventId',
                 label: 'label.event',
                 colClass: 'col-span-3',
+                linkKey: 'eventName',
                 config: { type: 'select', editable: true },
                 placeholder: 'Select Event',
                 validations: { required: true },
@@ -7708,6 +7724,18 @@ export class MasterFieldConfigService {
                   },
                   optionLabel: 'nameCode',
                   optionValue: 'id'
+                }
+              },
+              {
+                name: 'eventName',
+                label: 'label.eventName',
+                hide: true,
+                colClass: 'col-span-3',
+                linkedTo: 'eventName',
+                linkedField: 'nameCode',
+                config: {
+                  type: 'text',
+                  editable: true
                 }
               }
             ]

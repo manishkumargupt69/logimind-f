@@ -6,10 +6,10 @@
     class="lazy-dropdown-trigger"
     [class.disabled]="disabled || readonly"
     [class.open]="isOpen"
-    (click)="toggleDropdown()">
+    (click)="toggleDropdown()"
+    (wheel)="onValueWheel($event, valueRef)">
 
-    <span #valueRef class="lazy-dropdown-value" [class.placeholder]="!hasDisplayValue"
-      (wheel)="onValueWheel($event, valueRef)">
+    <span #valueRef class="lazy-dropdown-value" [class.placeholder]="!hasDisplayValue">
       {{ hasDisplayValue ? getSelectedLabel() : placeholder }}
     </span>
 

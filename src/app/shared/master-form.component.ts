@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DynamicFormComponent } from './dynamic-form/dynamic-form.component';
 import { DynamicFormV2Component } from './dynamic';
 import { MasterFieldConfigService } from './services/master-field-config.service';
 import { MasterApiService } from './services/master-api.service';
@@ -11,28 +10,15 @@ import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { MasterDetailConfigService } from './services/master-detail-config.service';
 
-export const NEW_DYNAMIC_MASTERS: string[] = ['country', 'language', 'systemLevel', 'payment-terms', 'codeType',
-  'HSN Code', 'role', 'financialYear', 'state', 'city', 'defaultComponent', 'department',
-  'vehicleDailyKilometer', 'stock-status', 'inventory-status', 'prefix', 'instruction',
-  'quickCode', 'item', 'stationary', 'ai-document-type', 'vehicle-type',
-  'account-head', 'account-group', 'account-sub-group', 'store', 'oda', 'fleetTraffic',
-  'dailyFuelRate', 'tripAdvanceBudgetMatrix', 'application', 'problem-type', 'ledgerConfig',
-  'customerGroup', 'happay-master', 'slaMaster', 'carrier', 'autoMailConfig', 'material',
-  'roleBasedDataSecurity', 'activityMaster', 'postalCode', 'ghu', 'tyre', 'vehicle-event',
-  'item-work-group', 'driverCounselling', 'transaction', 'employee', 'api', 'product-model',
-  'mapping', 'sub-process', 'tyre-item', 'billing-party'
-];
-
 @Component({
   selector: 'app-master-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, DynamicFormComponent, DynamicFormV2Component],
+  imports: [CommonModule, DynamicFormV2Component],
   // providers: [MasterFieldConfigService],
   template: `
     <ng-container *ngIf="isAddMode || showPage">
       <app-dynamic-form-v2
-        *ngIf="isNewDynamicMaster(); else legacyDynamicForm"
         [fields]="fields"
         [initialValue]="initialValue"
         [submitLabel]="submitLabel"
@@ -48,37 +34,11 @@ export const NEW_DYNAMIC_MASTERS: string[] = ['country', 'language', 'systemLeve
         (formCancel)="formCancel()"
         (submitConfirmed)="onSubmitConfirmed($event)"
       ></app-dynamic-form-v2>
-
-      <ng-template #legacyDynamicForm>
-        <app-dynamic-form
-          [fields]="fields"
-          [initialValue]="initialValue"
-          [submitLabel]="submitLabel"
-          [returnUrl]="returnUrl"
-          [master]="master"
-          [isAddMode]="isAddMode"
-          [isEditMode]="!isAddMode && !viewOnly"
-          [isViewMode]="viewOnly"
-          [showSubmitButton]="showSubmitButton"
-          [viewOnly]="viewOnly"
-          (formSubmit)="formSubmit($event)"
-          (formSaveAndStay)="onFormSaveAndStay($event)"
-          (formCancel)="formCancel()"
-          (submitConfirmed)="onSubmitConfirmed($event)"
-        ></app-dynamic-form>
-      </ng-template>
     </ng-container>
   `
 })
 export class MasterFormComponent implements OnInit {
-  @ViewChild(DynamicFormComponent) dynamicFormRef!: DynamicFormComponent;
   @ViewChild(DynamicFormV2Component) dynamicFormV2Ref!: DynamicFormV2Component;
-
-  isNewDynamicMaster(): boolean {
-    const normalizeMaster = (master: string) => master.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
-    const currentMaster = normalizeMaster(this.master);
-    return NEW_DYNAMIC_MASTERS.some(master => normalizeMaster(master) === currentMaster);
-  }
 
   fields: any[] = [];
   initialValue: any = {};
@@ -115,26 +75,7 @@ export class MasterFormComponent implements OnInit {
       this.fields = this.configService.getFields(this.master) || [];
       const incomingInitialValue = nav.extras.info['initialValue'] || this.selectedData || {};
       const hasId = !!(incomingInitialValue && incomingInitialValue.id);
-
-      if (this.isNewDynamicMaster()) {
-        this.initialValue = hasId ? { ...incomingInitialValue } : {};
-      } else {
-        this.initialValue = this.resolveLinkedFields(incomingInitialValue);
-        (this.fields as any[]).forEach((group: any) => {
-          (group.fields as any[]).forEach((field: any) => {
-            const idKey = field.config?.mappingIdKey || 'id';
-            const labelKey = field.options?.optionLabel || 'nameCode';
-            if (field.config?.type === 'multi-select') {
-              this.initialValue = this.handleMultiSelect(
-                this.initialValue,
-                field.name,
-                idKey,
-                labelKey
-              );
-            }
-          });
-        });
-      }
+      this.initialValue = hasId ? { ...incomingInitialValue } : {};
 
       this.returnUrl = nav.extras.info['returnUrl'] || this.fromUrl || '/dashboards';
       this.viewOnly = !!nav.extras.info['viewOnly'] || this.isReadOnly;
@@ -179,11 +120,7 @@ export class MasterFormComponent implements OnInit {
     if (this.selectedData?.id) {
       this.master = this.masterType;
       this.fields = this.configService.getFields(this.master) || [];
-      if (this.isNewDynamicMaster()) {
-        this.initialValue = { ...this.selectedData };
-      } else {
-        this.initialValue = this.resolveLinkedFields(this.selectedData || {});
-      }
+      this.initialValue = { ...this.selectedData };
       this.returnUrl = this.fromUrl || '/dashboards';
       this.viewOnly = this.isReadOnly;
       const master = this.detailConfigService.getConfig(this.master);
@@ -288,13 +225,11 @@ export class MasterFormComponent implements OnInit {
       },
       error: (err) => {
         console.error(`Error fetching master data`, err);
-        if (this.isNewDynamicMaster()) {
-          this.initialValue = {};
-          const apiMessage = Array.isArray(err?.error?.message)
-            ? err.error.message.join(', ')
-            : err?.error?.message || 'Failed to fetch master details';
-          this.utilityService.showError(apiMessage);
-        }
+        this.initialValue = {};
+        const apiMessage = Array.isArray(err?.error?.message)
+          ? err.error.message.join(', ')
+          : err?.error?.message || 'Failed to fetch master details';
+        this.utilityService.showError(apiMessage);
         this.showPage = true;
         this.cdr.markForCheck();
       }
@@ -314,7 +249,6 @@ export class MasterFormComponent implements OnInit {
     this.masterApiService.addMaster(this.master, value).subscribe({
       next: (res: any) => {
         this.isSubmitting = false;
-        this.dynamicFormRef?.onReset();
         this.dynamicFormV2Ref?.onReset();
         this.cdr.markForCheck();
       },
