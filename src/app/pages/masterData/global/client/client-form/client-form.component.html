@@ -1,0 +1,225 @@
+<form *ngIf="form" [formGroup]="form" (ngSubmit)="onSubmit(false)" class="client-form" autocomplete="off">
+  <!-- Basic Information -->
+  <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-4 mb-4">
+    <h3 class="underline font-semibold text-gray-800 m-0">
+      {{ t('group.basicInformation', 'Basic Information') }}
+    </h3>
+    <div class="grid grid-cols-12 gap-4 mt-4">
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="name" class="form-label">
+          {{ t('label.name', 'Name') }} <span class="text-red-500">*</span>
+        </label>
+        <input id="name" pInputText formControlName="name" class="w-full" [readonly]="isReadOnly"
+          (input)="onFirstLetterUpperInput('name', $event)" [placeholder]="t('placeholder.name', 'Name')" />
+        <div *ngIf="form.get('name')?.hasError('required') && (form.get('name')?.dirty || form.get('name')?.touched)"
+          class="form-error">
+          {{ t('errorMessages.clientNameRequired', 'Client name is required') }}
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="displayName" class="form-label">
+          {{ t('label.displayName', 'Display Name') }} <span class="text-red-500">*</span>
+        </label>
+        <input id="displayName" pInputText formControlName="displayName" class="w-full" [readonly]="isReadOnly"
+          (input)="onFirstLetterUpperInput('displayName', $event)"
+          [placeholder]="t('placeholder.displayName', 'Display Name')" />
+        <div
+          *ngIf="form.get('displayName')?.hasError('required') && (form.get('displayName')?.dirty || form.get('displayName')?.touched)"
+          class="form-error">
+          {{ t('errorMessages.displayNameRequired', 'Display name is required') }}
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <app-mobile-country-input [formGroup]="form" mobileControlName="mobile" countryControlName="countryId"
+          labelKey="label.mobile" labelFallback="Mobile" [required]="true"
+          countryPlaceholderKey="placeholder.selectCountry" countryPlaceholderFallback="Select a Country"
+          mobilePlaceholderKey="placeholder.enterMobile" mobilePlaceholderFallback="Enter mobile number">
+        </app-mobile-country-input>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="email" class="form-label">
+          {{ t('label.email', 'Email') }} <span class="text-red-500">*</span>
+        </label>
+        <input id="email" pInputText type="email" formControlName="email" class="w-full" [readonly]="isReadOnly"
+          [placeholder]="t('placeholder.emailExample', 'e.g. example@email.com')" />
+        <div *ngIf="form.get('email')?.hasError('required') && (form.get('email')?.dirty || form.get('email')?.touched)"
+          class="form-error">
+          {{ t('errorMessages.emailRequired', 'Enter a valid email address.') }}
+        </div>
+        <div *ngIf="form.get('email')?.hasError('email') && (form.get('email')?.dirty || form.get('email')?.touched)"
+          class="form-error">
+          {{ t('errorMessages.emailInvalidFormat', 'Invalid email format') }}
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="employeeCount" class="form-label">
+          {{ t('label.employeeCount', 'Employee Count') }}
+        </label>
+        <input id="employeeCount" pInputText type="number" min="0" formControlName="employeeCount" class="w-full"
+          [readonly]="isReadOnly" [placeholder]="t('placeholder.employeeCount', 'e.g. 4')" />
+        <div
+          *ngIf="(form.get('employeeCount')?.hasError('pattern') || form.get('employeeCount')?.hasError('min')) && (form.get('employeeCount')?.dirty || form.get('employeeCount')?.touched)"
+          class="form-error">
+          {{ t('errorMessages.employeeCountPattern', 'Employee count must be a positive number') }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Address Information -->
+  <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-4 mb-4">
+    <h3 class="underline font-semibold text-gray-800 m-0">
+      {{ t('group.addressInformation', 'Address Information') }}
+    </h3>
+    <div class="grid grid-cols-12 gap-4 mt-4">
+      <div class="form-field col-span-12 md:col-span-6">
+        <label for="address1" class="form-label">
+          {{ t('label.address1', 'Address 1') }} <span class="text-red-500">*</span>
+        </label>
+        <input id="address1" pInputText formControlName="address1" class="w-full" [readonly]="isReadOnly"
+          [placeholder]="t('placeholder.address1Example', 'e.g. 123 Main St, Apt 4B')" />
+        <div
+          *ngIf="form.get('address1')?.hasError('required') && (form.get('address1')?.dirty || form.get('address1')?.touched)"
+          class="form-error">
+          {{ t('errorMessages.address1Required', 'Address line 1 is required') }}
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-6">
+        <label for="address2" class="form-label">
+          {{ t('label.address2', 'Address 2') }}
+        </label>
+        <input id="address2" pInputText formControlName="address2" class="w-full" [readonly]="isReadOnly"
+          [placeholder]="t('placeholder.address2Example', 'e.g. 12 Main St, Apt 4C')" />
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="stateId" class="form-label">
+          {{ t('label.stateName', 'State Name') }} <span class="text-red-500">*</span>
+        </label>
+        <app-lazy-dropdown id="stateId" formControlName="stateId" [endpoint]="stateEndpoint" [payload]="statePayload"
+          optionLabel="nameCode" labelField="nameCode" optionValue="id" [selectedOptionData]="selectedStateOption"
+          [value]="form.get('stateId')?.value" (valueChange)="onStateValueChange($event)"
+          (optionSelect)="onStateSelected($event)" [disabled]="isReadOnly || !form.get('countryId')?.value"
+          [placeholder]="t('placeholder.selectState', 'Select state')" class="w-full">
+        </app-lazy-dropdown>
+        <div
+          *ngIf="form.get('stateId')?.hasError('required') && (form.get('stateId')?.dirty || form.get('stateId')?.touched)"
+          class="form-error">
+          {{ t('errorMessages.stateRequired', 'Please select a state.') }}
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="cityId" class="form-label">
+          {{ t('label.cityName', 'City Name') }} <span class="text-red-500">*</span>
+        </label>
+        <app-lazy-dropdown id="cityId" formControlName="cityId" [endpoint]="cityEndpoint" [payload]="cityPayload"
+          optionLabel="name" labelField="name" optionValue="id" [selectedOptionData]="selectedCityOption"
+          [value]="form.get('cityId')?.value" (valueChange)="onCityValueChange($event)"
+          (optionSelect)="onCitySelected($event)" [disabled]="!form.get('stateId')?.value || isReadOnly"
+          [placeholder]="t('placeholder.selectCity', 'Select city')" class="w-full">
+        </app-lazy-dropdown>
+        <div
+          *ngIf="form.get('cityId')?.hasError('required') && (form.get('cityId')?.dirty || form.get('cityId')?.touched)"
+          class="form-error">
+          {{ t('errorMessages.cityRequired', 'Please select a city.') }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tax & Registration -->
+  <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-4 mb-4">
+    <h3 class="underline font-semibold text-gray-800 m-0">
+      {{ t('group.taxInformation', 'Tax & Registration') }}
+    </h3>
+    <div class="grid grid-cols-12 gap-4 mt-4">
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="panNo" class="form-label">
+          {{ t('label.panNo', 'PAN No') }} <span class="text-red-500">*</span>
+        </label>
+        <input id="panNo" pInputText formControlName="panNo" class="w-full uppercase" [readonly]="isReadOnly"
+          maxlength="10" (input)="onAlphaNumericUppercaseInput('panNo', $event)"
+          [placeholder]="t('placeholder.enterPanNo', 'Enter PAN No (e.g., ABCDE1234F)')" />
+        <div *ngIf="form.get('panNo')?.hasError('required') && (form.get('panNo')?.dirty || form.get('panNo')?.touched)"
+          class="form-error">
+          {{ t('errorMessages.panRequired', 'PAN number is required') }}
+        </div>
+        <div
+          *ngIf="!form.get('panNo')?.hasError('required') && (form.get('panNo')?.hasError('pattern') || form.get('panNo')?.hasError('minlength') || form.get('panNo')?.hasError('maxlength')) && (form.get('panNo')?.dirty || form.get('panNo')?.touched)"
+          class="form-error">
+          {{ t('errorMessages.panInvalidFormat', 'Invalid PAN format (e.g., ABCDE1234F)') }}
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="gstNo" class="form-label">
+          {{ t('label.gstNo', 'GST No') }} <span class="text-red-500">*</span>
+        </label>
+        <input id="gstNo" pInputText formControlName="gstNo" class="w-full uppercase" [readonly]="isReadOnly"
+          maxlength="15" (input)="onAlphaNumericUppercaseInput('gstNo', $event)"
+          [placeholder]="t('placeholder.gstNo', 'e.g. 22AAAAA0000A1Z5')" />
+        <div *ngIf="form.get('gstNo')?.hasError('required') && (form.get('gstNo')?.dirty || form.get('gstNo')?.touched)"
+          class="form-error">
+          {{ t('errorMessages.gstRequired', 'GST number is required') }}
+        </div>
+        <div
+          *ngIf="!form.get('gstNo')?.hasError('required') && form.get('gstNo')?.hasError('pattern') && (form.get('gstNo')?.dirty || form.get('gstNo')?.touched)"
+          class="form-error">
+          {{ t('errorMessages.gstInvalidFormat', 'GST must be in format: 22AAAAA0000A1Z5') }}
+        </div>
+      </div>
+
+      <div class="form-field col-span-12 md:col-span-3">
+        <label for="tanNo" class="form-label">
+          {{ t('label.tanNo', 'TAN No') }}
+        </label>
+        <input id="tanNo" pInputText formControlName="tanNo" class="w-full uppercase" [readonly]="isReadOnly"
+          maxlength="10" (input)="onAlphaNumericUppercaseInput('tanNo', $event)"
+          [placeholder]="t('placeholder.tanNo', 'e.g. ABCD12345E')" />
+        <div *ngIf="form.get('tanNo')?.hasError('pattern') && (form.get('tanNo')?.dirty || form.get('tanNo')?.touched)"
+          class="form-error">
+          {{ t('errorMessages.tanInvalidFormat', 'TAN number must be in format: ABCD12345E') }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Action Bar -->
+  <div class="dynamic-form-sticky-actions split-actions">
+    <div class="sticky-actions-left">
+      <button pButton type="button" class="p-button" icon="pi pi-times"
+        [label]="isReadOnly ? t('buttons.back', 'Back') : t('buttons.cancel', 'Cancel')" (click)="onCancel()">
+      </button>
+      <button *ngIf="!isReadOnly" pButton type="button" class="p-button" icon="pi pi-refresh"
+        [label]="t('buttons.reset', 'Reset')" (click)="onReset()" [disabled]="submitting">
+      </button>
+    </div>
+    <div class="sticky-actions-right">
+      <button *ngIf="!isReadOnly && isAddMode" pButton type="button" class="p-button" icon="pi pi-check"
+        [disabled]="submitting" [label]="t('buttons.save', 'Save')" (click)="onSubmit(false)">
+      </button>
+      <button *ngIf="!isReadOnly && isAddMode" pButton type="button" class="p-button" icon="pi pi-save"
+        [disabled]="submitting" [label]="t('buttons.saveAndExit', 'Save & Exit')" (click)="onSubmit(true)">
+      </button>
+      <button *ngIf="!isReadOnly && !isAddMode" pButton type="button" class="p-button" icon="pi pi-save"
+        [disabled]="submitting || loadingDetail" [label]="t('buttons.update', 'Update')" (click)="onSubmit(true)">
+      </button>
+    </div>
+  </div>
+</form>
+
+<!-- Role & Menu Mapping Dialog (SuperAdmin client 1000 / 1001) -->
+<p-dialog [(visible)]="showRoleDialog" [modal]="true" [closable]="false" [showHeader]="false"
+  [style]="{ width: '70vw', height: '100vh' }" [contentStyle]="{ height: '100%', padding: '0' }"
+  (onHide)="onRoleDialogHide()">
+  <app-role-menu-mapping *ngIf="showRoleDialog" [embedMode]="true" [selectedClient]="initialValue"
+    [isClientAddPage]="isAddMode" [selectedRoleId]="selectedClientAdminRoleId"
+    (payloadSelected)="onRoleDialogConfirm($event)" (cancel)="onRoleDialogCancel()">
+  </app-role-menu-mapping>
+</p-dialog>
