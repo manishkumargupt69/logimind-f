@@ -180,11 +180,35 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
     this.loadData();
   }
 
-  onSelectionChange(rows: any[]): void {
-    this.selectedRows = rows || [];
+  onSelectionChange(rows: unknown): void {
+    this.selectedRows = Array.isArray(rows) ? rows : (rows ? [rows] : []);
   }
 
   addData(): void {
+    if (this.selectedRows.length > 1) {
+      this.utilityService.showWarn(this.t('errorMessages.selectOneRow', 'Please select one row.'));
+      return;
+    }
+
+    const selected = this.selectedRows.length === 1 ? this.selectedRows[0] : null;
+    if (selected) {
+      const tripId = selected.tripId || selected.trip?.id || '';
+      this.router.navigate(['form'], {
+        relativeTo: this.route,
+        queryParams: {
+          mode: 'add',
+          ...(selected.id ? { id: selected.id } : {}),
+          ...(tripId ? { tripId } : {}),
+          lockTrip: 'true',
+          moduleName: this.moduleName,
+          componentName: this.componentName,
+          returnUrl: this.router.url
+        },
+        state: { row: selected, lockTrip: true }
+      });
+      return;
+    }
+
     this.router.navigate(['form'], {
       relativeTo: this.route,
       queryParams: {
@@ -249,6 +273,7 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
       accept: () => {
         this.service.deleteBalanceVehicleHire(ids).pipe(takeUntil(this.destroy$)).subscribe({
           next: () => {
+            this.selectedRows = [];
             this.utilityService.showSuccess(this.t('dialogs.deleteSuccess', 'Record deleted successfully.'));
             this.loadData();
           },
