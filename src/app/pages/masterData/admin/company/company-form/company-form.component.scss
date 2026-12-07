@@ -1,0 +1,23 @@
+.dynamic-form-field {
+  height: 100%;
+}
+
+.dynamic-form-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  .required-mark {
+    color: #dc2626;
+    margin-left: 0.2rem;
+    font-weight: 600;
+  }
+}
+
+.tabular-input-form {
+  padding: 0.5rem 0.25rem 0.25rem;
+}
+
+.form-actions {
+  align-items: flex-end;
+}

@@ -136,6 +136,7 @@ export class BalanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
   form!: FormGroup;
   isSubmitting = false;
   formSubmitted = false;
+  isTripReadonly = false;
   recordId: string | null = null;
   returnUrl: string = '/operations/fleet-operations/balance-vehicle-hire';
 
@@ -407,12 +408,14 @@ export class BalanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
       const nextId = changes['editId'].currentValue || null;
       const nextTripId = changes['tripId']?.currentValue || this.tripId || null;
       if (nextId && nextId !== this.recordId) {
+        this.isTripReadonly = true;
         this.recordId = nextId;
         this.loadExistingRecord(nextId, nextTripId);
       }
     } else if (changes['tripId'] && !changes['tripId'].firstChange) {
       const nextTripId = changes['tripId'].currentValue || null;
       if (nextTripId) {
+        this.isTripReadonly = true;
         this.fetchAndApplyTripDetail(nextTripId);
       }
     }
@@ -462,6 +465,15 @@ export class BalanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
         stateRow?.tripId ||
         stateRow?.trip?.id ||
         null;
+      const lockTripParam = params['lockTrip'] === 'true' || params['lockTrip'] === true;
+      const stateLockTrip = Boolean(state && state.lockTrip);
+      this.isTripReadonly = Boolean(
+        lockTripParam ||
+        stateLockTrip ||
+        mode === 'edit' ||
+        resolvedTripId ||
+        this.recordId
+      );
 
       if (resolvedTripId) {
         this.fetchAndApplyTripDetail(resolvedTripId, stateRow);

@@ -813,8 +813,6 @@ export class DynamicFormBuilderService {
         const control = form.get(field.name);
         if (!control) continue;
 
-        if (autoCompute.onlyWhenEmpty && !this.isEmptyValue(control.value)) continue;
-
         const mergedValues = autoCompute.includeParentForm && parentRaw
           ? { ...parentRaw, ...formRaw }
           : formRaw;
