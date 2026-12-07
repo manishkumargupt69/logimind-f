@@ -373,6 +373,18 @@
             </span>
           </div>
         </div>
+
+        <!-- TDS Percentage -->
+        <div class="form-field" *ngIf="form.get('tdsApplicable')?.value">
+          <label class="form-label">
+            {{ t('label.tdsPercentage', 'TDS Percentage') }}
+          </label>
+          <app-lazy-dropdown formControlName="tdsPercentage" [endpoint]="quickCodeEndpoint"
+            [payload]="tdsPercentagePayload" optionLabel="codeValue" optionValue="codeValue" labelField="codeValue"
+            [placeholder]="t('placeholder.selectTdsPercentage', 'Select TDS Percentage')"
+            [selectedOptionData]="selectedTdsPercentageData" [disabled]="isViewMode">
+          </app-lazy-dropdown>
+        </div>
       </div>
     </div>
 
@@ -733,7 +745,7 @@
   </form>
 
   <!-- Sticky Bottom Action Footer (Matches standard TMS forms) -->
-  <div *ngIf="!isViewMode"
+  <div *ngIf="showActions && !isViewMode"
     class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-2 flex justify-between items-center gap-4">
     <div class="sticky-actions-left flex gap-2">
       <button pButton type="button" (click)="onCancel()" [label]="t('buttons.cancel', 'Cancel')" icon="pi pi-times"
@@ -754,7 +766,7 @@
     </div>
   </div>
 
-  <div *ngIf="isViewMode"
+  <div *ngIf="showActions && isViewMode"
     class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-2 flex justify-between items-center gap-4">
     <div class="sticky-actions-left flex gap-2">
       <button pButton type="button" (click)="onCancel()" [label]="t('buttons.back', 'Back')" icon="pi pi-arrow-left"

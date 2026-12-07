@@ -70,7 +70,8 @@ export const CALL_ANALYTICS_ENDPOINTS = {
 export const FLEET_DASHBOARD_ENDPOINTS = {
     VEHICLE_MASTER_SUMMARY: `fleetDashboard/vehicle-master-summary`,
     VEHICLE_PERFORMANCE_SUMMARY: `fleetDashboard/vehicle-performance-summary`,
-    DRIVER_SUMMARY: `fleetDashboard/driver-summary`
+    DRIVER_SUMMARY: `fleetDashboard/driver-summary`,
+    JOBSHEET_SUMMARY: `fleetDashboard/jobsheet-summary`
 };
 
 
@@ -346,7 +347,8 @@ export const VENDOR_ENDPOINTS = {
     GET_ALL: `vendor/search-vendor`,
     UPDATE: `vendor/update-vendor`,
     GET_DETAIL: `vendor/details-vendor`,
-    ACTIVE_INACTIVE: `vendor/active-inactive-vendor`
+    ACTIVE_INACTIVE: `vendor/active-inactive-vendor`,
+    ACTIVE_INACTIVE_HISTORY: `vendor/active-inactive-history`
 };
 
 export const TRANSPORT_ROUTE_ENDPOINTS = {
@@ -707,7 +709,9 @@ export const INTERNAL_STOCK_TRANSFER_ENDPOINTS = {
     GET_DISPATCH_DETAILS: 'internalStockTransfer/details-dispatch-internalStockTransfer',
     GET_RECEIVE_DETAILS: 'internalStockTransfer/details-receive-internalStockTransfer',
     DISPATCH: 'internalStockTransfer/dispatch-internalStockTransfer',
-    RECEIVE: 'internalStockTransfer/receive-internalStockTransfer'
+    RECEIVE: 'internalStockTransfer/receive-internalStockTransfer',
+    PICK: 'internalStockTransfer/pick-internalStockTransfer',// METHOD: PUT , /:id
+    PACK: 'internalStockTransfer/pack-internalStockTransfer'// METHOD: PUT , /:id
 };
 export const RFQ_ENDPOINTS = {
     GET_ALL: 'rfq/search-rfq',
@@ -1328,7 +1332,8 @@ export const JOB_SHEET_MANAGMENT_ENDPOINTS = {
     DELETE: `jobSheet/delete-jobSheet`,
     CLOSE_JOB_SHEET: `jobSheet/close-jobSheet`,
     CANCEL_JOB_SHEET: `jobSheet/cancel-jobSheet`,
-    PREVENTIVE_WORK_ITEMS: 'jobSheet/preventive-work-items' //METHOD:POST PAYLOAD : {"vehicleId": "1cbbd97b-9b92-44bb-8de7-7cc536a68e35","currentKm": 3500,"currentDate": "2026-08-31"} currentDate = VehicleInDate  
+    PREVENTIVE_WORK_ITEMS: 'jobSheet/preventive-work-items', //METHOD:POST PAYLOAD : {"vehicleId": "1cbbd97b-9b92-44bb-8de7-7cc536a68e35","currentKm": 3500,"currentDate": "2026-08-31"} currentDate = VehicleInDate  
+    MECHANIC_DASHBOARD_SUMMARY: 'jobsheet/mechanic-dashboard-summary'
 }
 export const JOB_SHEET_DETAIL_ENDPOINTS = {
     GET_ALL: `jobSheet/search-work-items`
@@ -1375,6 +1380,20 @@ export const TRIP_ADVANCE_REQUEST_ENDPOINTS = {
 export const BUDGET_ASSIGNMENT_ENDPOINTS = {
     GET_BY_VEHICLE: `budgetAssignment/get-by-vehicle`,
     SEARCH: `tripBudgetAssignment/search-tripBudgetAssignment`
+};
+export const ADVANCE_VEHICLE_HIRE_ENDPOINTS = {
+    ADD: 'tripDeal/add-tripDeal',
+    GET_ALL: 'tripDeal/search-tripDeal',
+    UPDATE: 'tripDeal/update-tripDeal',
+    DELETE: 'tripDeal/delete-tripDeal',
+    GET_DETAIL: 'tripDeal/details-tripDeal'
+};
+export const BALANCE_VEHICLE_HIRE_ENDPOINTS = {
+    ADD: 'tripDeal/add-payment',
+    GET_ALL: 'tripDeal/search-tripDeal',
+    UPDATE: 'balanceVehicleHire/update-balanceVehicleHire',
+    DELETE: 'balanceVehicleHire/delete-balanceVehicleHire',
+    GET_DETAIL: 'balanceVehicleHire/details-balanceVehicleHire'
 };
 export const TRIP_ADVANCE_DISBURSE_ENDPOINTS = {
     ADD: `tripAdvanceRequest/add-disburse`,
@@ -1564,4 +1583,11 @@ export const POD_UPLOAD_ENDPOINTS = {
 
 export const FILE_UPLOAD_ENDPOINTS = {
     APK_SIGNED_URL: 'fileUpload/apk-signed-url'
+};
+
+export const CYCLE_COUNT_ENDPOINTS = {
+    GET_ALL: 'cycleCount/search-cycle-count',
+    GET_DETAILS: 'cycleCount/details-cycle-count',
+    ADD: 'cycleCount/submit-count',
+    DUE_ITEMS: 'cycleCount/due-items'
 };

@@ -3,15 +3,19 @@ import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
 import {
   ARTICLE_ENDPOINTS,
+  CYCLE_COUNT_ENDPOINTS,
   GHU_ENDPOINTS,
   HSN_CODE_ENDPOINTS,
+  INVENTORY_STATUS_ENDPOINTS,
   INVENTORY_TRANSACTION_ENDPOINTS,
   ITEM_ENDPOINTS,
   ITEM_GROUP_ENDPOINTS,
   ITEM_SUB_GROUP_ENDPOINTS,
+  LOCATION_ENDPOINTS,
   OEM_ENDPOINTS,
   ON_HAND_INVENTORY_DAY_WISE_ENDPOINTS,
   ON_HAND_INVENTORY_ENDPOINTS,
+  STOCK_STATUS_ENDPOINTS,
   STORE_ENDPOINTS
 } from '@/apiEndPoint';
 
@@ -76,11 +80,176 @@ export interface InventoryStockSummaryResponse {
   data: InventoryStockSummaryData;
 }
 
+export interface CycleCountDueItemsRequest {
+  locationId: string;
+  storeId?: string;
+  abcCategory?: string;
+  fsnCategory?: string;
+  fsn_abc?: string;
+  blindCount?: boolean;
+  includeZeroStock?: boolean;
+}
+
+export interface CycleCountDueItem {
+  itemId: string;
+  itemCode: string;
+  itemName: string;
+  uom: string | null;
+  itemGroupName: string | null;
+  itemSubGroupName: string | null;
+  countType: string | null;
+  abcCategory: string | null;
+  fsnCategory: string | null;
+  fsn_abc: string | null;
+  intervalDays: number | null;
+  lastCountDate: string | null;
+  nextDueDate: string | null;
+  overdueDays: number | null;
+  neverCounted: boolean;
+  systemQty?: number | null;
+}
+
+export interface CycleCountDueItemsData {
+  locationId: string;
+  locationName: string | null;
+  storeId: string | null;
+  storeName: string | null;
+  countType: string | null;
+  blindCount: boolean;
+  totalDueItems: number;
+  items: CycleCountDueItem[];
+}
+
+export interface CycleCountDueItemsResponse {
+  status: string;
+  message: string;
+  data: CycleCountDueItemsData;
+}
+
+export interface CycleCountSubmitItem {
+  itemId: string;
+  countedQty: number;
+  inventoryStatusId: string;
+  stockStatusId: string;
+  remarks?: string;
+}
+
+export interface CycleCountSubmitRequest {
+  locationId: string;
+  storeId: string;
+  remarks?: string;
+  items: CycleCountSubmitItem[];
+}
+
+export interface CycleCountSubmitResponse {
+  status?: string;
+  success?: boolean;
+  message?: string;
+  data?: unknown;
+}
+
+export interface CycleCountListRequest {
+  page: number;
+  limit: number;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc' | string;
+  search?: Record<string, unknown> | string;
+  filters?: Record<string, unknown>;
+  include?: Record<string, unknown>;
+}
+
+export interface CycleCountListRecord {
+  id: string;
+  countNumber?: string;
+  countDate?: string | null;
+  locationId?: string;
+  locationName?: string | null;
+  location?: { id?: string; nameCode?: string } | null;
+  storeId?: string;
+  storeName?: string | null;
+  store?: { id?: string; storeName?: string } | null;
+  countType?: string | null;
+  status?: { id?: string; codeValue?: string; nameCode?: string } | string | null;
+  totalItems?: number;
+  matchedItems?: number;
+  discrepantItems?: number;
+  totalVarianceQty?: number;
+  remarks?: string | null;
+  createdBy?: string | null;
+  createdByRole?: string | null;
+  createdAt?: string | null;
+  [key: string]: unknown;
+}
+
+export interface CycleCountListResponse {
+  status?: string;
+  success?: boolean;
+  message?: string;
+  data?: {
+    value?: CycleCountListRecord[];
+    data?: CycleCountListRecord[];
+    totalRecords?: number;
+    total?: number;
+    count?: number;
+    currentPage?: number;
+    totalPages?: number;
+  };
+}
+
+export interface CycleCountDetailItem {
+  id?: string;
+  itemId?: string;
+  itemCode?: string;
+  itemName?: string;
+  uom?: string | null;
+  countedQty?: number | null;
+  systemQty?: number | null;
+  inventoryStatusId?: string | null;
+  stockStatusId?: string | null;
+  remarks?: string | null;
+  item?: {
+    id?: string;
+    itemCode?: string;
+    itemName?: string;
+    nameCode?: string;
+    uom?: string | { codeValue?: string; nameCode?: string } | null;
+  } | null;
+  inventoryStatus?: { id?: string; nameCode?: string; codeValue?: string } | null;
+  stockStatus?: { id?: string; nameCode?: string; codeValue?: string } | null;
+}
+
+export interface CycleCountDetailRecord extends CycleCountListRecord {
+  items?: CycleCountDetailItem[];
+  cycleCountItems?: CycleCountDetailItem[];
+  details?: CycleCountDetailItem[];
+}
+
+export interface CycleCountDetailResponse {
+  status?: string;
+  success?: boolean;
+  message?: string;
+  data?: CycleCountDetailRecord | { data?: CycleCountDetailRecord };
+}
+
+export interface CycleCountDropdownEndpoints {
+  readonly location: string;
+  readonly store: string;
+  readonly inventoryStatus: string;
+  readonly stockStatus: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class InventoryService {
   private readonly apiClient = inject(ApiClientService);
+
+  readonly cycleCountDropdownEndpoints: CycleCountDropdownEndpoints = {
+    location: LOCATION_ENDPOINTS.GET_ALL,
+    store: STORE_ENDPOINTS.GET_ALL,
+    inventoryStatus: INVENTORY_STATUS_ENDPOINTS.GET_ALL,
+    stockStatus: STOCK_STATUS_ENDPOINTS.GET_ALL
+  };
 
   // GHU
   getGhu(payload: any): Observable<any> {
@@ -211,6 +380,41 @@ export class InventoryService {
 
   getInventoryStockSummary(payload: InventoryStockSummaryRequest): Observable<InventoryStockSummaryResponse> {
     return this.apiClient.post<InventoryStockSummaryResponse>(ON_HAND_INVENTORY_ENDPOINTS.STOCK_SUMMARY, payload);
+  }
+
+  // Cycle Count
+  getCycleCountList(payload: CycleCountListRequest): Observable<CycleCountListResponse> {
+    return this.apiClient.post<CycleCountListResponse>(CYCLE_COUNT_ENDPOINTS.GET_ALL, payload);
+  }
+
+  getCycleCountDetail(id: string, payload?: Record<string, unknown>): Observable<CycleCountDetailResponse> {
+    const requestPayload = payload ?? {
+      include: {
+        location: true,
+        store: true
+      }
+    };
+    return this.apiClient.post<CycleCountDetailResponse>(`${CYCLE_COUNT_ENDPOINTS.GET_DETAILS}/${id}`, requestPayload);
+  }
+
+  unwrapCycleCountDetail(response: CycleCountDetailResponse | null | undefined): CycleCountDetailRecord | null {
+    const raw = response?.data;
+    if (!raw || typeof raw !== 'object') {
+      return null;
+    }
+    const nested = (raw as { data?: CycleCountDetailRecord }).data;
+    if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+      return nested;
+    }
+    return raw as CycleCountDetailRecord;
+  }
+
+  getCycleCountDueItems(payload: CycleCountDueItemsRequest): Observable<CycleCountDueItemsResponse> {
+    return this.apiClient.post<CycleCountDueItemsResponse>(CYCLE_COUNT_ENDPOINTS.DUE_ITEMS, payload);
+  }
+
+  submitCycleCount(payload: CycleCountSubmitRequest): Observable<CycleCountSubmitResponse> {
+    return this.apiClient.post<CycleCountSubmitResponse>(CYCLE_COUNT_ENDPOINTS.ADD, payload);
   }
 
 }

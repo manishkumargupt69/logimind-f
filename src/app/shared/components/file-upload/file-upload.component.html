@@ -239,7 +239,6 @@
             <th>{{ t('label.documentNumber', 'Document Number') }}</th>
             <th *ngIf="enableDateFields">{{ t('label.issueDate', 'Issue Date') }}</th>
             <th *ngIf="enableDateFields">{{ t('label.expiryDate', 'Expiry Date') }}</th>
-            <th>{{ t('label.fileName', 'File Name') }}</th>
             <th>{{ t('label.fileSize', 'File Size') }}</th>
             <th>{{ t('label.description', 'Description') }}</th>
             <th style="width: 7rem; text-align: center;">{{ t('label.actions', 'Actions') }}</th>
@@ -271,9 +270,6 @@
             <td>{{ file.documentNumber || '-' }}</td>
             <td *ngIf="enableDateFields">{{ formatDisplayDate(file.issueDate) }}</td>
             <td *ngIf="enableDateFields">{{ formatDisplayDate(file.expiryDate) }}</td>
-            <td>
-              <span class="file-name cursor-pointer text-primary hover:underline" [title]="file.name" (click)="previewFile(file)">{{ file.name }}</span>
-            </td>
             <td>{{ formatFileSize(file.size) }}</td>
             <td>{{ file.description || '-' }}</td>
             <td>
@@ -302,7 +298,7 @@
         </ng-template>
         <ng-template pTemplate="emptymessage">
           <tr>
-            <td [attr.colspan]="enableDateFields ? 10 : 8" class="text-center py-4 text-surface-500">
+            <td [attr.colspan]="enableDateFields ? 9 : 7" class="text-center py-4 text-surface-500">
               {{ t('common.noDataFound', 'No data found') }}
             </td>
           </tr>

@@ -2,7 +2,12 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  EventEmitter,
+  Input,
+  OnChanges,
   OnInit,
+  Output,
+  SimpleChanges,
   inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -30,6 +35,7 @@ import {
   SortableFilterColumn,
 } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { TranslationService } from '@/core/i18n/translation.service';
+import { SESSION_KEYS, SessionContextService } from '@/core/session/session-context.service';
 import { UtilityService } from '@/layout/service/utility.service';
 import { HubManagementService } from '../hub.service';
 import {
@@ -47,6 +53,12 @@ export interface TransferGhuItem {
   weight: number;
   goodsValue: number;
   selected: boolean;
+}
+
+export interface BayTransferPrefillData {
+  toBayId?: string | null;
+  remarks?: string;
+  items: Partial<TransferGhuItem>[];
 }
 
 @Component({
@@ -71,7 +83,7 @@ export interface TransferGhuItem {
   styleUrl: './bay-transfer-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BayTransferFormComponent implements OnInit {
+export class BayTransferFormComponent implements OnInit, OnChanges {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -79,9 +91,15 @@ export class BayTransferFormComponent implements OnInit {
   private utilityService = inject(UtilityService);
   private hubService = inject(HubManagementService);
   private translationService = inject(TranslationService);
+  private sessionCtx = inject(SessionContextService);
   private cdr = inject(ChangeDetectorRef);
 
   readonly t = this.translationService.translate.bind(this.translationService);
+
+  @Input() isModal = false;
+  @Input() prefillData: BayTransferPrefillData | null = null;
+  @Output() transferSuccess = new EventEmitter<void>();
+  @Output() cancelTransfer = new EventEmitter<void>();
 
   // Form (only toBayId and remarks in basic info header)
   bayTransferForm!: FormGroup;
@@ -110,22 +128,41 @@ export class BayTransferFormComponent implements OnInit {
     gc: GN.GET_ALL, // 'gc/search-gc'
   };
 
+  private get currentBranchId(): string {
+    const signalBranchId = this.sessionCtx.branchId();
+    if (signalBranchId) {
+      return signalBranchId;
+    }
+    return typeof localStorage !== 'undefined'
+      ? localStorage.getItem(SESSION_KEYS.BRANCH_ID) || ''
+      : '';
+  }
+
   // Payloads
-  readonly destinationBayPayload = {
-    sortOrder: 'asc',
-    select: {
-      id: true,
-      bayNumber: true,
-      branch: {
-        select: {
-          id: true,
-          branchName: true,
-          bayNumber: true,
+  get destinationBayPayload(): Record<string, unknown> {
+    const branchId = this.currentBranchId;
+    return {
+      sortOrder: 'asc',
+      select: {
+        id: true,
+        bayNumber: true,
+        branch: {
+          select: {
+            id: true,
+            branchName: true,
+            bayNumber: true,
+          },
+        },
+        type: {
+          select: {
+            codeValue: true,
+          },
         },
       },
-    },
-    limit: 100,
-  };
+      ...(branchId ? { filters: { branchId } } : {}),
+      limit: 100,
+    };
+  }
 
   readonly cnSearchPayload = {
     page: 1,
@@ -217,15 +254,33 @@ export class BayTransferFormComponent implements OnInit {
     },
   ];
 
+  private formatBayLabel(bay: any): string {
+    const bayNumber = bay?.bayNumber ?? bay?.branch?.bayNumber ?? '';
+    const bayType = bay?.type?.codeValue ?? '';
+    if (bayNumber && bayType) {
+      return `${bayNumber} - ${bayType}`;
+    }
+    return bayNumber || bayType || '';
+  }
+
+  private formatBayOption(bay: any): any {
+    if (!bay) {
+      return null;
+    }
+    const bayNumber = bay?.bayNumber ?? bay?.branch?.bayNumber ?? '';
+    return {
+      ...bay,
+      id: bay.id || bay.branch?.id || bay._id,
+      bayNumber,
+      bayLabel: this.formatBayLabel({ ...bay, bayNumber }),
+    };
+  }
+
   // Response Transforms
   bayResponseTransform = (res: any) => {
     const list = res?.data?.data || res?.data || res || [];
     const arr = Array.isArray(list) ? list : typeof list === 'object' ? [list] : [];
-    return arr.map((bay: any) => ({
-      ...bay,
-      id: bay.id || bay.branch?.id || bay._id,
-      bayNumber: bay?.bayNumber ?? bay?.branch?.bayNumber ?? '',
-    }));
+    return arr.map((bay: any) => this.formatBayOption(bay));
   };
 
   cnResponseTransform = (res: any): any[] => {
@@ -268,7 +323,38 @@ export class BayTransferFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.buildForm();
+    if (this.isModal) {
+      if (this.prefillData) {
+        this.applyModalPrefill(this.prefillData);
+      }
+      return;
+    }
     this.hydrateFromNavigation();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['prefillData'] && this.bayTransferForm) {
+      this.applyModalPrefill(this.prefillData);
+    }
+  }
+
+  private applyModalPrefill(data: BayTransferPrefillData | null): void {
+    this.isSubmitting = false;
+    this.isSavingDraft = false;
+    this.selectedDestBayOption = null;
+    this.bayTransferForm.reset({
+      toBayId: null,
+      remarks: '',
+    });
+
+    if (data && Array.isArray(data.items) && data.items.length > 0) {
+      this.patchFormWithTransferDetail(data);
+    } else {
+      this.transferGhuList = [];
+      this.selectedCnOptions = [];
+      this.selectedCnValues = [];
+    }
+    this.cdr.markForCheck();
   }
 
   private buildForm(): void {
@@ -339,10 +425,7 @@ export class BayTransferFormComponent implements OnInit {
 
     if (data.toBay || data.destinationBay) {
       const bayData = data.toBay || data.destinationBay;
-      this.selectedDestBayOption = {
-        ...bayData,
-        bayNumber: bayData?.bayNumber ?? bayData?.branch?.bayNumber ?? '',
-      };
+      this.selectedDestBayOption = this.formatBayOption(bayData);
     }
 
     if (data.items && Array.isArray(data.items)) {
@@ -362,11 +445,26 @@ export class BayTransferFormComponent implements OnInit {
       const uniqueCns = new Map<string, any>();
       this.transferGhuList.forEach((it) => {
         const cnKey = it.gcNumber || it.cnId;
-        if (cnKey && !uniqueCns.has(cnKey)) {
+        if (!cnKey) {
+          return;
+        }
+        const detail = {
+          id: it.id,
+          ghuName: it.ghuName,
+          ghuDescription: it.ghuDescription,
+          quantity: it.quantity,
+          weight: it.weight,
+          goodsValue: it.goodsValue,
+        };
+        const existingCn = uniqueCns.get(cnKey);
+        if (!existingCn) {
           uniqueCns.set(cnKey, {
             id: it.cnId || it.gcNumber,
             gcNumber: it.gcNumber || it.cnId,
+            shipmentDetails: [detail],
           });
+        } else {
+          existingCn.shipmentDetails.push(detail);
         }
       });
       this.selectedCnOptions = Array.from(uniqueCns.values());
@@ -639,7 +737,11 @@ export class BayTransferFormComponent implements OnInit {
             ? this.t('info.bayTransferSavedSuccess', 'Bay transfer saved successfully.')
             : this.t('info.bayTransferSuccess', 'Bay Transfer submitted and executed successfully.');
         this.utilityService.showSuccess(msg);
-        this.navigateBack();
+        if (this.isModal) {
+          this.transferSuccess.emit();
+        } else {
+          this.navigateBack();
+        }
       },
       error: (err: any) => {
         this.isSavingDraft = false;
@@ -666,6 +768,10 @@ export class BayTransferFormComponent implements OnInit {
   }
 
   onCancel(): void {
+    if (this.isModal) {
+      this.cancelTransfer.emit();
+      return;
+    }
     this.navigateBack();
   }
 }

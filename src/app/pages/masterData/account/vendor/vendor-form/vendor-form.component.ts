@@ -2,6 +2,11 @@ import {
   Component,
   OnInit,
   OnDestroy,
+  OnChanges,
+  SimpleChanges,
+  Input,
+  Output,
+  EventEmitter,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   inject
@@ -90,7 +95,7 @@ export interface VendorBranch {
   templateUrl: './vendor-form.component.html',
   styleUrl: './vendor-form.component.scss'
 })
-export class VendorFormComponent implements OnInit, OnDestroy {
+export class VendorFormComponent implements OnInit, OnDestroy, OnChanges {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
@@ -104,6 +109,15 @@ export class VendorFormComponent implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
   private readonly navigationInfo: any;
 
+  @Input() editId: string | null = null;
+  @Input() vendorId: string | null = null;
+  @Input() viewOnly = false;
+  @Input() isReadOnly = false;
+  @Input() isModal = false;
+  @Input() showActions = true;
+  @Output() saved = new EventEmitter<void>();
+  @Output() cancelled = new EventEmitter<void>();
+
   form!: FormGroup;
   bankForm!: FormGroup;
   branchForm!: FormGroup;
@@ -112,7 +126,6 @@ export class VendorFormComponent implements OnInit, OnDestroy {
   isViewMode = false;
   isSubmitting = false;
   showSubmitButton = true;
-  editId: string | null = null;
   readonly returnUrl = '/masterData/account/vendor';
 
   // Bank details & Vendor branches state
@@ -157,6 +170,7 @@ export class VendorFormComponent implements OnInit, OnDestroy {
   selectedCityData: any = null;
   selectedPostalCodeData: any = null;
   selectedVendorRatingData: any = null;
+  selectedTdsPercentageData: any = null;
 
   // Sub-form selected options
   selectedBankOptionData: any = null;
@@ -187,6 +201,12 @@ export class VendorFormComponent implements OnInit, OnDestroy {
 
   readonly vendorRatingPayload = {
     filters: { codeType: 'VendorRating' },
+    sortBy: 'codeValue',
+    sortOrder: 'asc'
+  };
+
+  readonly tdsPercentagePayload = {
+    filters: { codeType: 'TdsPercentage' },
     sortBy: 'codeValue',
     sortOrder: 'asc'
   };
@@ -274,12 +294,35 @@ export class VendorFormComponent implements OnInit, OnDestroy {
     this.buildBranchForm();
     this.setupFieldListeners();
 
+    if (this.isViewMode) {
+      this.form.disable({ emitEvent: false });
+    }
+
     if (this.editId) {
       this.loadVendorDetail(this.editId);
-    } else if (this.navigationInfo.initialValue && Object.keys(this.navigationInfo.initialValue).length > 0) {
+    } else if (!this.isModal && this.navigationInfo.initialValue && Object.keys(this.navigationInfo.initialValue).length > 0) {
       this.patchDetailData(this.navigationInfo.initialValue);
     } else {
       this.initDefaultCountry();
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    const idChanged = changes['editId'] || changes['vendorId'];
+    if (idChanged && !idChanged.firstChange && this.form) {
+      const newId = this.editId || this.vendorId;
+      if (newId) {
+        this.editId = newId;
+        this.isEditMode = true;
+        this.loadVendorDetail(newId);
+      }
+    }
+    if ((changes['viewOnly'] || changes['isReadOnly']) && this.form) {
+      this.isViewMode = this.isReadOnly || this.viewOnly;
+      if (this.isViewMode) {
+        this.form.disable({ emitEvent: false });
+      }
+      this.cdr.markForCheck();
     }
   }
 
@@ -289,12 +332,22 @@ export class VendorFormComponent implements OnInit, OnDestroy {
   }
 
   private determineModeAndId(): void {
+    const idFromInput = this.editId || this.vendorId;
+    const readOnlyFromInput = this.isReadOnly || this.viewOnly;
+
+    if (this.isModal) {
+      this.isViewMode = readOnlyFromInput;
+      this.showSubmitButton = !this.isViewMode;
+      this.editId = idFromInput || null;
+      this.isEditMode = !!this.editId;
+      return;
+    }
+
     const info = this.navigationInfo || {};
-    this.isViewMode = !!info.viewOnly;
+    this.isViewMode = readOnlyFromInput || !!info.viewOnly;
     this.showSubmitButton = info.options?.showSubmitButton !== undefined
       ? !!info.options.showSubmitButton
       : true;
-
 
     const paramId = this.activatedRoute.snapshot.paramMap.get('id');
     const queryMode = this.activatedRoute.snapshot.queryParamMap.get('mode');
@@ -302,7 +355,7 @@ export class VendorFormComponent implements OnInit, OnDestroy {
       this.isViewMode = true;
     }
 
-    this.editId = paramId || info.initialValue?.id || null;
+    this.editId = idFromInput || paramId || info.initialValue?.id || null;
     this.isEditMode = !!this.editId;
   }
 
@@ -336,7 +389,8 @@ export class VendorFormComponent implements OnInit, OnDestroy {
       tanNo: ['', [Validators.required, Validators.pattern('^[A-Z]{4}[0-9]{5}[A-Z]{1}$')]],
       aadharPanLinked: [false],
       vendorRatingId: [null],
-      tdsApplicable: [false]
+      tdsApplicable: [false],
+      tdsPercentage: [null]
     });
   }
 
@@ -466,6 +520,17 @@ export class VendorFormComponent implements OnInit, OnDestroy {
         }
         this.cdr.markForCheck();
       });
+
+    // 6. TDS Applicable toggle clears hidden TDS Percentage when not applicable (false)
+    this.form.get('tdsApplicable')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((tdsApplicable) => {
+        if (!this.isHydrating && !tdsApplicable) {
+          this.form.get('tdsPercentage')?.setValue(null);
+          this.selectedTdsPercentageData = null;
+        }
+        this.cdr.markForCheck();
+      });
   }
 
   private loadVendorDetail(id: string): void {
@@ -571,6 +636,13 @@ export class VendorFormComponent implements OnInit, OnDestroy {
       ? { id: data.vendorRatingId, codeValue: data.vendorRating.codeValue }
       : (data.vendorRatingId ? { id: data.vendorRatingId, codeValue: data.vendorRatingValue } : null);
 
+    const tdsPercentageValue = typeof data.tdsPercentage === 'object' && data.tdsPercentage !== null
+      ? (data.tdsPercentage.codeValue ?? null)
+      : (data.tdsPercentage ?? null);
+    this.selectedTdsPercentageData = data.tdsApplicable && tdsPercentageValue !== null && String(tdsPercentageValue).trim() !== ''
+      ? { codeValue: String(tdsPercentageValue) }
+      : null;
+
     // Update cascading payloads
     if (data.countryId) {
       this.statePayload = {
@@ -627,7 +699,8 @@ export class VendorFormComponent implements OnInit, OnDestroy {
       tanNo: data.tanNo || '',
       aadharPanLinked: !!data.aadharPanLinked,
       vendorRatingId: data.vendorRatingId || null,
-      tdsApplicable: !!data.tdsApplicable
+      tdsApplicable: !!data.tdsApplicable,
+      tdsPercentage: data.tdsApplicable ? tdsPercentageValue : null
     });
 
     // Populate bank details list
@@ -669,7 +742,7 @@ export class VendorFormComponent implements OnInit, OnDestroy {
   }
 
   onMobileCountrySelect(country: any): void {
-    if (!country) return;
+    if (!country || this.isViewMode || this.isHydrating) return;
     const nameCode = country.nameCode || country.label ||
       (country.name && country.code ? `${country.name} (${country.code})` : country.name);
     this.selectedCountryData = {
@@ -1155,6 +1228,9 @@ export class VendorFormComponent implements OnInit, OnDestroy {
       aadharPanLinked: !!formVal.aadharPanLinked,
       vendorRatingId: formVal.vendorRatingId || null,
       tdsApplicable: !!formVal.tdsApplicable,
+      tdsPercentage: formVal.tdsApplicable && formVal.tdsPercentage !== null && formVal.tdsPercentage !== undefined && String(formVal.tdsPercentage).trim() !== ''
+        ? formVal.tdsPercentage
+        : null,
       vendorTypes: Array.isArray(formVal.vendorTypes)
         ? formVal.vendorTypes.map((v: any) => (typeof v === 'object' ? v.id || v.typeId : v)).filter(Boolean)
         : [],
@@ -1213,7 +1289,11 @@ export class VendorFormComponent implements OnInit, OnDestroy {
             ? this.t('info.vendorSubmitted', 'Vendor submitted successfully')
             : this.t('info.vendorUpdated', 'Vendor updated successfully'));
           this.utilityService.showSuccess(msg);
-          this.router.navigate([this.returnUrl]);
+          if (this.isModal) {
+            this.saved.emit();
+          } else {
+            this.router.navigate([this.returnUrl]);
+          }
         },
         error: (err: any) => {
           this.isSubmitting = false;
@@ -1237,7 +1317,7 @@ export class VendorFormComponent implements OnInit, OnDestroy {
             : this.t('info.vendorAdded', 'Vendor added successfully'));
           this.utilityService.showSuccess(msg);
           if (saveAndStay) {
-            this.form.reset({ autoCodeGenerated: true });
+            this.form.reset({ autoCodeGenerated: true, tdsApplicable: false });
             this.bankDetailsList = [];
             this.vendorBranchesList = [];
             this.selectedVendorTypesData = [];
@@ -1252,7 +1332,10 @@ export class VendorFormComponent implements OnInit, OnDestroy {
             this.uploadedFiles = [];
             this.displayDocumentArray = [];
             this.selectedVendorRatingData = null;
+            this.selectedTdsPercentageData = null;
             this.cdr.markForCheck();
+          } else if (this.isModal) {
+            this.saved.emit();
           } else {
             this.router.navigate([this.returnUrl]);
           }
@@ -1282,7 +1365,7 @@ export class VendorFormComponent implements OnInit, OnDestroy {
       this.cancelBranchForm();
       this.patchDetailData(this.navigationInfo.initialValue);
     } else {
-      this.form.reset({ autoCodeGenerated: true });
+      this.form.reset({ autoCodeGenerated: true, tdsApplicable: false });
       this.bankDetailsList = [];
       this.vendorBranchesList = [];
       this.uploadedFiles = [];
@@ -1297,6 +1380,7 @@ export class VendorFormComponent implements OnInit, OnDestroy {
       this.selectedCityData = null;
       this.selectedPostalCodeData = null;
       this.selectedVendorRatingData = null;
+      this.selectedTdsPercentageData = null;
       this.cancelBankForm();
       this.cancelBranchForm();
       this.bankDetailsError = false;
@@ -1305,6 +1389,10 @@ export class VendorFormComponent implements OnInit, OnDestroy {
   }
 
   onCancel(): void {
+    if (this.isModal) {
+      this.cancelled.emit();
+      return;
+    }
     this.router.navigate([this.returnUrl]);
   }
 }

@@ -1525,25 +1525,32 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   // Bay lazy dropdown endpoint, payload, and selection
   readonly bayLazyEndpoint = BAY_MASTER_ENDPOINT.GET_ALL;
-  bayLazyPayload: any = {
-    sortOrder: 'asc',
-    sortBy: 'branch.branchName',
-    search: '',
-    select: {
-      id: true,
-      bayNumber: true,
-      branch: {
-        select: {
-          id: true,
-          branchCode: true,
-          branchName: true,
-          bayNumber: true
-        }
-      }
-    },
-    filters: {}
-  };
+  bayLazyPayload: any = this.buildBayLazyPayload();
   selectedBayOption = signal<any>(null);
+
+  private formatBayLabel(bay: any): string {
+    const bayNumber = bay?.bayNumber ?? bay?.branch?.bayNumber ?? '';
+    const bayType = bay?.type?.codeValue ?? '';
+    if (bayNumber && bayType) {
+      return `${bayNumber} - ${bayType}`;
+    }
+    return bayNumber || bayType || '';
+  }
+
+  private formatBayOption(bay: any): any {
+    if (!bay) {
+      return null;
+    }
+    return {
+      ...bay,
+      bayLabel: this.formatBayLabel(bay)
+    };
+  }
+
+  readonly bayResponseTransform = (res: any): any[] => {
+    const list = res?.data?.data || res?.data || [];
+    return list.map((bay: any) => this.formatBayOption(bay));
+  };
 
   imageUploadConfig: FileUploadConfig = {
     maxFileSize: 5,
@@ -2215,22 +2222,110 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     return idx >= 0 && idx >= this.routeSegments.length - 1;
   }
 
+  private normalizeLegBehavior(value: unknown): string {
+    return String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  private toLegBehaviorList(val: unknown): string[] {
+    if (Array.isArray(val)) {
+      return val.map((v) => this.normalizeLegBehavior(v)).filter(Boolean);
+    }
+    const normalized = this.normalizeLegBehavior(val);
+    return normalized ? [normalized] : [];
+  }
+
+  private isDeliveryBehavior(val: unknown): boolean {
+    return this.toLegBehaviorList(val).some((str) => str === 'delivery');
+  }
+
+  private isPickupAndDeliveryBehavior(val: unknown): boolean {
+    return this.toLegBehaviorList(val).some(
+      (str) =>
+        str === 'pickup and delivery' ||
+        str === 'pickup & delivery' ||
+        str === 'pickup_delivery' ||
+        str === 'pickupanddelivery'
+    );
+  }
+
+  private getSegmentOrTripLegBehaviors(routeSegment: TripRouteSegment | null): string[] {
+    if (!routeSegment) return [];
+    const segLeg = this.toLegBehaviorList((routeSegment as { legBehavior?: unknown })?.legBehavior);
+    if (segLeg.length > 0) return segLeg;
+
+    const tripLeg = this.toLegBehaviorList(this.selectedTrip?.legBehavior);
+    if (tripLeg.length > 0) return tripLeg;
+
+    if (Array.isArray(this.selectedTrip?.bookingJobs)) {
+      return this.selectedTrip.bookingJobs.flatMap((job: { legBehavior?: unknown }) =>
+        this.toLegBehaviorList(job?.legBehavior)
+      );
+    }
+    return [];
+  }
+
+  private getConsignmentLegBehaviors(consignment: TripExecutionConsignment | null | undefined): string[] {
+    if (!consignment) return [];
+
+    if (typeof consignment === 'object' && consignment !== null) {
+      const directLeg = this.toLegBehaviorList((consignment as { legBehavior?: unknown }).legBehavior);
+      if (directLeg.length > 0) return directLeg;
+    }
+
+    const cnNumber = this.getConsignmentNumber(consignment);
+    const cleanCn = cnNumber ? String(cnNumber).trim().toLowerCase() : '';
+    if (cnNumber) {
+      const cnRec = this.getConsignmentByNumber(cnNumber) as { legBehavior?: unknown } | null;
+      const recLeg = this.toLegBehaviorList(cnRec?.legBehavior);
+      if (recLeg.length > 0) return recLeg;
+    }
+
+    const targetCnId =
+      typeof consignment === 'object' && consignment !== null
+        ? (consignment.cnId || (consignment as { id?: string }).id || null)
+        : null;
+    const cleanCnId = targetCnId ? String(targetCnId).trim().toLowerCase() : '';
+    interface TripBookingJobRef {
+      gcNumber?: string;
+      cnNumber?: string;
+      consignmentNumber?: string;
+      cnId?: string;
+      gcId?: string;
+      goodsConsignmentId?: string;
+      legBehavior?: unknown;
+      gc?: { id?: string; cnNumber?: string };
+      goodsConsignment?: { id?: string; cnNumber?: string };
+    }
+
+    const jobs: TripBookingJobRef[] = Array.isArray(this.selectedTrip?.bookingJobs)
+      ? this.selectedTrip.bookingJobs
+      : [];
+
+    const matchedJobs = jobs.filter((job) => {
+      const jobCn =
+        job?.gcNumber ||
+        job?.cnNumber ||
+        job?.gc?.cnNumber ||
+        job?.goodsConsignment?.cnNumber ||
+        job?.consignmentNumber;
+      if (cleanCn && jobCn && String(jobCn).trim().toLowerCase() === cleanCn) {
+        return true;
+      }
+      const jobCnId =
+        job?.cnId ||
+        job?.gcId ||
+        job?.goodsConsignmentId ||
+        job?.goodsConsignment?.id ||
+        job?.gc?.id;
+      return !!(cleanCnId && jobCnId && String(jobCnId).trim().toLowerCase() === cleanCnId);
+    });
+
+    return matchedJobs.flatMap((job) => this.toLegBehaviorList(job?.legBehavior));
+  }
+
   isDeliveryLeg(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
     if (!routeSegment) return false;
-    const seg = routeSegment as any;
-    const segLeg = seg?.legBehavior;
-    let tripLeg = this.selectedTrip?.legBehavior;
-    if (!tripLeg && Array.isArray(this.selectedTrip?.bookingJobs)) {
-      tripLeg = this.selectedTrip.bookingJobs.map((job: any) => job.legBehavior).filter(Boolean);
-    }
-    const isDeliveryValue = (val: any) => {
-      if (!val) return false;
-      if (Array.isArray(val)) {
-        return val.some((v) => String(v).trim().toLowerCase().includes('delivery'));
-      }
-      return String(val).trim().toLowerCase().includes('delivery');
-    };
-    return isDeliveryValue(segLeg) || isDeliveryValue(tripLeg) || !this.isLastSegment(routeSegment);
+    return this.isDeliveryBehavior(this.getSegmentOrTripLegBehaviors(routeSegment));
   }
 
   isCnUnloaded(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
@@ -2267,24 +2362,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
 
   isPickupAndDeliveryLeg(routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
     if (!routeSegment) return false;
-    const seg = routeSegment as any;
-    const segLeg = seg?.legBehavior;
-    let tripLeg = this.selectedTrip?.legBehavior;
-    if (!tripLeg && Array.isArray(this.selectedTrip?.bookingJobs)) {
-      tripLeg = this.selectedTrip.bookingJobs.map((job: any) => job.legBehavior).filter(Boolean);
-    }
-    const isPdValue = (val: any) => {
-      if (!val) return false;
-      if (Array.isArray(val)) {
-        return val.some((v) => {
-          const str = String(v).trim().toLowerCase();
-          return str === 'pickup and delivery' || str === 'pickup_delivery';
-        });
-      }
-      const str = String(val).trim().toLowerCase();
-      return str === 'pickup and delivery' || str === 'pickup_delivery';
-    };
-    return isPdValue(segLeg) || isPdValue(tripLeg);
+    return this.isPickupAndDeliveryBehavior(this.getSegmentOrTripLegBehaviors(routeSegment));
   }
 
   isPickupOrLinehaul(val: any): boolean {
@@ -2327,8 +2405,8 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     return rawLoc ? String(rawLoc).replace(/^\d+\.\s*/, '').trim() : '';
   }
 
-  updateBayLazyPayload(locationName: string): void {
-    this.bayLazyPayload = {
+  private buildBayLazyPayload(locationName?: string) {
+    return {
       sortOrder: 'asc',
       sortBy: 'branch.branchName',
       search: '',
@@ -2342,14 +2420,29 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
             branchName: true,
             bayNumber: true
           }
+        },
+        type: {
+          select: {
+            codeValue: true
+          }
         }
       },
-      filters: locationName ? {
-        branch: {
-          branchName: locationName
+      filters: {
+        ...(locationName ? {
+          branch: {
+            branchName: locationName
+          }
+        } : {}),
+        type: {
+          codeValue: 'Unloading',
+          mode: 'insensitive'
         }
-      } : {}
+      }
     };
+  }
+
+  updateBayLazyPayload(locationName: string): void {
+    this.bayLazyPayload = this.buildBayLazyPayload(locationName);
   }
 
   isBayRequired(): boolean {
@@ -2435,21 +2528,17 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   isPodButtonVisible(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
-    if (!routeSegment) return false;
-
-    const isDelivery = this.isDeliveryLeg(routeSegment);
-    const isPickupAndDelivery = this.isPickupAndDeliveryLeg(routeSegment);
-
-    // Show POD if it's a Delivery OR a Pickup & Delivery leg, AND the CN is currently being unloaded
-    if (!(isDelivery || isPickupAndDelivery) || !this.isCnUnloaded(consignment, routeSegment)) {
+    if (!routeSegment || !consignment || !this.isCnUnloaded(consignment, routeSegment)) {
       return false;
     }
 
-    // Do not hide the button if POD is submitted. The HTML template handles styling the button as green when submitted.
-    // if (this.isPodSubmittedForCn(consignment, routeSegment)) {
-    //   return false;
-    // }
-    return true;
+    const cnLegBehaviors = this.getConsignmentLegBehaviors(consignment);
+    if (cnLegBehaviors.length > 0) {
+      return this.isDeliveryBehavior(cnLegBehaviors) || this.isPickupAndDeliveryBehavior(cnLegBehaviors);
+    }
+
+    // Show POD only when leg behaviour is Delivery or Pickup & Delivery
+    return this.isDeliveryLeg(routeSegment) || this.isPickupAndDeliveryLeg(routeSegment);
   }
 
   isPodSubmittedForCn(consignment: TripExecutionConsignment, routeSegment: TripRouteSegment | null = this.selectedSegment()): boolean {
@@ -3939,9 +4028,9 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     if (actionType === 'UNLOAD' && existingBayId) {
       this.tripExecutionActionForm.controls.bayId.setValue(existingBayId, { emitEvent: false });
       if (existingEvent?.bay) {
-        this.selectedBayOption.set(existingEvent.bay);
+        this.selectedBayOption.set(this.formatBayOption(existingEvent.bay));
       } else if (existingEvent?.bayNumber) {
-        this.selectedBayOption.set({ id: existingBayId, bayNumber: existingEvent.bayNumber });
+        this.selectedBayOption.set(this.formatBayOption({ id: existingBayId, bayNumber: existingEvent.bayNumber }));
       }
     }
 

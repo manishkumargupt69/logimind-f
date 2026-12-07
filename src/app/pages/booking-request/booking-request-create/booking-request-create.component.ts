@@ -5,7 +5,7 @@ import { Component, OnInit, OnDestroy, HostListener, inject, Input, Output, Even
 import { FormBuilder, FormGroup, FormArray, Validators, FormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService, MessageService } from 'primeng/api';
-import { filter, forkJoin, from, of, repeat, Subject, takeUntil } from 'rxjs';
+import { debounceTime, filter, forkJoin, from, merge, Observable, of, repeat, Subject, Subscription, takeUntil } from 'rxjs';
 import { DecimalPipe } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -41,7 +41,7 @@ import { DialogModule } from 'primeng/dialog';
 import { primeNgModules } from '@/importPrimeNg';
 
 // Services
-import { BookingService, BookingRequest } from '../services/booking.service';
+import { BookingService, BookingRequest, CheckPrePrintedPayload } from '../services/booking.service';
 import { ConfigService } from '@/pages/master/config/config.service';
 import { MasterDataService } from '../services/master-data.service';
 import { BranchCommunicationService } from '@/shared/services/branch-communication.service';
@@ -1017,7 +1017,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   set prePrinted(val: boolean) {
     this.ghuPrePrinted = val;
   }
+  private isLoadingBookingData: boolean = false;
   private lastPrePrintedCheckKey: string | null = null;
+  private prePrintedSubscription?: Subscription;
   private chargeTypeNameMap = new Map<string, string>();
   private pendingChargeTypeLookups = new Set<string>();
 
@@ -3062,18 +3064,19 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
       }
     });
 
-    this.bookingForm.get('brDateTime')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
-      const custId = this.bookingForm.get('customerId')?.value;
-      if (custId && val && this.fromPage === 'BR') {
-        this.fetchPrePrintedStatus(custId, val);
-      }
-    });
+    const prePrintedTriggers = [
+      this.bookingForm.get('brDateTime')?.valueChanges,
+      this.bookingForm.get('gcDate')?.valueChanges,
+      this.bookingForm.get('servingBranchId')?.valueChanges,
+      this.bookingForm.get('customerId')?.valueChanges
+    ].filter(Boolean) as Observable<any>[];
 
-    this.bookingForm.get('gcDate')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
-      const custId = this.bookingForm.get('customerId')?.value;
-      if (custId && val && this.fromPage === 'CN') {
-        this.fetchPrePrintedStatus(custId, val);
-      }
+    merge(...prePrintedTriggers).pipe(
+      filter(() => !this.isLoadingBookingData),
+      debounceTime(50),
+      takeUntil(this.destroy$)
+    ).subscribe(() => {
+      this.fetchPrePrintedStatus();
     });
 
     // Wait for next tick to ensure form is properly initialized
@@ -3253,7 +3256,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         articles: { include: { articleCategory: { select: { codeValue: true } }, articleLocation: { select: { codeValue: true } } } },
         BookingService: { select: { serviceId: true, subServiceId: true, bookingServiceJob: true, isReadOnly: true, startDate: true, endDate: true } },
         transportSubService: { select: { subService: { select: { name: true, id: true } } } },
-        bookingJobs: { include: { bookingTask: { include: { taskActions: true, taskInstructions: true } }, } },
+        bookingJobs: { include: {gc:{select:{id:true, gcNumber:true}}, bookingTask: { include: { taskActions: true, taskInstructions: true } } } },
       },
     }
     const statusInclude = options?.statusInclude ?? (this.fromPage === 'CN' ? 'gcStatus' : 'brStatus');
@@ -3281,8 +3284,12 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
     bookingObservable.subscribe({
       next: (response: any) => {
+        this.isLoadingBookingData = true;
         const mockBookingData = response?.data?.data;
-        if (!mockBookingData) return;
+        if (!mockBookingData) {
+          this.isLoadingBookingData = false;
+          return;
+        }
         this.currentBookingNo = mockBookingData?.bookingNo || mockBookingData?.booking?.bookingNo || this.currentBookingNo;
         this.currentGcNumber = mockBookingData?.gcNumber || (Array.isArray(mockBookingData?.gcs) ? mockBookingData.gcs.map((gc: any) => gc?.gcNumber).filter(Boolean).join(', ') : '') || this.currentGcNumber;
         this.setRelatedBrCnItems(mockBookingData);
@@ -3330,12 +3337,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
           customerObj?.prePrinted ??
           mockBookingData?.prePrinted ??
           false;
-        const editCustomerId = customerId || mockBookingData?.customer?.id;
-        const editDate = mockBookingData?.gcDate || mockBookingData?.brDateTime || (this.fromPage === 'BR' ? this.bookingForm.get('brDateTime')?.value : this.bookingForm.get('gcDate')?.value);
-        if (editCustomerId && editDate) {
-          this.fetchPrePrintedStatus(editCustomerId, editDate, true);
-        }
-
         // mockBookingData?.bookingJobs?.sort((a: any, b: any) => (a?.sequence || 0) - (b?.sequence || 0));
 
         if (this.fromPage === 'BR' && mockBookingData?.brStatus?.codeValue === 'Confirmed') {
@@ -3783,8 +3784,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         } else {
           this.bookingForm.enable({ emitEvent: false });
         }
+        this.isLoadingBookingData = false;
+        this.fetchPrePrintedStatus();
       },
       error: (error) => {
+        this.isLoadingBookingData = false;
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
@@ -3797,6 +3801,10 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
 
   ngOnDestroy(): void {
+    if (this.prePrintedSubscription) {
+      this.prePrintedSubscription.unsubscribe();
+      this.prePrintedSubscription = undefined;
+    }
     this.destroy$.next();
     this.destroy$.complete();
     this.chargeCalculationDestroy$.next();
@@ -5814,11 +5822,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
           }
         },
         error: (error) => {
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: `Failed to update ${this.fromPage} request. Please try again.`
-          });
+         console.error(error);
         }
       });
     } else {
@@ -6428,6 +6432,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     const selectedOption = this.consignorOptions.find(opt => opt.value === event.value);
     if (!selectedOption) {
       this.consignorId = null;
+      this.servingBranchOptions = [];
+      this.bookingForm.get('servingBranchId')?.reset('');
       this.buildBookingJobs();
       return;
     }
@@ -7290,6 +7296,8 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     const selectedOption = this.consigneeOptions.find(opt => opt.value === event.value);
     if (!selectedOption) {
       this.consigneeId = null;
+      this.deliveryBranchOptions = [];
+      this.bookingForm.get('deliveryBranchId')?.reset('');
       this.buildBookingJobs();
       return;
     }
@@ -7664,20 +7672,26 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   loadDeliveryBranchOptions(): void {
     const selectedConsigneeId = this.bookingForm.get('consigneeId')?.value;
     const selectedConsignee = this.consigneeOptions.find(option => option.value === selectedConsigneeId);
-    const delivBranch = selectedConsignee?.data?.city?.clientWiseCity[0]?.deliveryBranch;
-    this.deliveryBranchOptions = delivBranch?.id ? [{
+    const delivBranch = selectedConsignee?.data?.city?.clientWiseCity?.[0]?.deliveryBranch;
+    const deliveryBranchId = delivBranch?.id || '';
+    this.deliveryBranchOptions = deliveryBranchId ? [{
       label: delivBranch?.nameCode || delivBranch?.branchName || 'Select Consignee First',
-      value: delivBranch?.id || '',
+      value: deliveryBranchId,
       branchCode: delivBranch?.branchCode || delivBranch?.nameCode || ''
     }] : [];
-    this.bookingForm.patchValue({ deliveryBranchId: delivBranch?.id || '' });
+    this.bookingForm.patchValue({ deliveryBranchId: deliveryBranchId });
   }
 
   loadServingBranchOptions(): void {
     const selectedConsignorId = this.bookingForm.get('consignorId')?.value;
     const selectedConsignor = this.consignorOptions.find(option => option.value === selectedConsignorId);
-    this.servingBranchOptions = selectedConsignor?.data?.city?.clientWiseCity[0]?.pickupBranch?.id ? [{ label: selectedConsignor?.data?.city?.clientWiseCity[0]?.pickupBranch?.nameCode || 'Select Consignor First', value: selectedConsignor?.data?.city?.clientWiseCity[0]?.pickupBranch?.id || '' }] : [];
-    this.bookingForm.patchValue({ servingBranchId: selectedConsignor?.data?.city?.clientWiseCity[0]?.pickupBranch?.id || '' });
+    const pickupBranch = selectedConsignor?.data?.city?.clientWiseCity?.[0]?.pickupBranch;
+    const pickupBranchId = pickupBranch?.id || '';
+    this.servingBranchOptions = pickupBranchId ? [{
+      label: pickupBranch?.nameCode || 'Select Consignor First',
+      value: pickupBranchId
+    }] : [];
+    this.bookingForm.patchValue({ servingBranchId: pickupBranchId });
   }
   // Typeahead handler for the material master dropdown
   onMaterialMasterDropdownTypeahead(event: any): void {
@@ -7919,9 +7933,17 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
 
 
+  private clearServingAndDeliveryBranches(): void {
+    this.servingBranchOptions = [];
+    this.deliveryBranchOptions = [];
+    this.bookingForm.get('servingBranchId')?.reset('');
+    this.bookingForm.get('deliveryBranchId')?.reset('');
+  }
+
   onCustomerChange(event: any): void {
     const selected = event.value;
     this.showConsignorConsigneeAddButton = false;
+    this.clearServingAndDeliveryBranches();
     const selectedOption = this.customerOptions.find(opt => opt.value === selected);
     if (selectedOption && selectedOption.data) {
       if (this.fromPage === 'CN' && !this.isEditMode && !this.isViewMode) {
@@ -7955,6 +7977,23 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
   onCustomerOptionSelect(item: any): void {
     if (!item) {
+      this.selectedCustomerOption = null;
+      this.bookingForm.patchValue({
+        customerId: '',
+        customerCode: '',
+        customerName: '',
+        customerContractId: '',
+        billingPartyId: ''
+      });
+      this.bookingForm.controls['consignorId'].reset();
+      this.bookingForm.controls['consignorAddress'].reset();
+      this.bookingForm.controls['consigneeId'].reset();
+      this.bookingForm.controls['consigneeAddress'].reset();
+      this.selectedConsigneeOption = null;
+      this.selectedConsignorOption = null;
+      this.clearServingAndDeliveryBranches();
+      this.onConsignorChange({ value: null });
+      this.onConsigneeChange({ value: null });
       this.cnPrePrinted = false;
       this.ghuPrePrinted = false;
       this.lastPrePrintedCheckKey = null;
@@ -7967,6 +8006,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     this.bookingForm.controls['consigneeAddress'].reset();
     this.selectedConsigneeOption = null;
     this.selectedConsignorOption = null;
+    this.clearServingAndDeliveryBranches();
     this.onConsignorChange({ value: null });
     this.onConsigneeChange({ value: null });
     this.selectedCustomerOption = item;
@@ -7984,8 +8024,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     } else if (typeof item?.prePrinted === 'boolean') {
       this.ghuPrePrinted = item.prePrinted;
     }
-    const bookingDate = this.fromPage === 'BR' ? this.bookingForm.get('brDateTime')?.value : this.bookingForm.get('gcDate')?.value;
-    this.fetchPrePrintedStatus(item?.id, bookingDate, true);
     if (this.editingShipmentIndex !== null) {
       this.currentLabelSerials = [];
       this.tempShipmentForm?.patchValue({ labelSerials: [] }, { emitEvent: false });
@@ -7999,32 +8037,58 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     this.onCustomerChange({ value: item.id });
   }
 
-  fetchPrePrintedStatus(customerId?: string | null, dateVal?: any, force: boolean = false): void {
+  fetchPrePrintedStatus(customerId?: string | null, dateVal?: any, branchIdOrForce?: string | boolean | null, forceParam: boolean = false): void {
+    let branchIdVal: string | null | undefined;
+    let force: boolean = false;
+    if (typeof branchIdOrForce === 'boolean') {
+      force = branchIdOrForce;
+      branchIdVal = undefined;
+    } else {
+      branchIdVal = branchIdOrForce;
+      force = forceParam;
+    }
+
     const cId = customerId || this.bookingForm?.get('customerId')?.value;
-    if (!cId) {
+    const rawDate = dateVal ?? (this.fromPage === 'BR' ? this.bookingForm?.get('brDateTime')?.value : this.bookingForm?.get('gcDate')?.value);
+    const formattedDate = this.formatDateToYMD(rawDate);
+    const rawBranchId = branchIdVal !== undefined ? branchIdVal : this.bookingForm?.get('servingBranchId')?.value;
+    const branchId = typeof rawBranchId === 'object' && rawBranchId !== null ? (rawBranchId.id || rawBranchId.value || '') : (rawBranchId || '');
+
+    // Only hit API if ALL 3 are fulfilled: Customer ID, Serving Branch ID, and Date
+    if (!cId || !formattedDate || !branchId) {
       this.cnPrePrinted = false;
       this.ghuPrePrinted = false;
       this.lastPrePrintedCheckKey = null;
+      if (this.prePrintedSubscription) {
+        this.prePrintedSubscription.unsubscribe();
+        this.prePrintedSubscription = undefined;
+      }
       this.cdr.markForCheck();
       return;
     }
 
-    const rawDate = dateVal ?? (this.fromPage === 'BR' ? this.bookingForm?.get('brDateTime')?.value : this.bookingForm?.get('gcDate')?.value);
-    const formattedDate = this.formatDateToYMD(rawDate);
-    if (!formattedDate) {
-      return;
-    }
-
-    const checkKey = `${cId}_${formattedDate}`;
+    const checkKey = `${cId}_${formattedDate}_${branchId}`;
     if (!force && this.lastPrePrintedCheckKey === checkKey) {
       return;
     }
     this.lastPrePrintedCheckKey = checkKey;
 
-    this.bookingService.checkPrePrinted({ customerId: cId, date: formattedDate })
+    if (this.prePrintedSubscription) {
+      this.prePrintedSubscription.unsubscribe();
+      this.prePrintedSubscription = undefined;
+    }
+
+    const payload: CheckPrePrintedPayload = {
+      customerId: cId,
+      branchId: branchId,
+      date: formattedDate
+    };
+
+    this.prePrintedSubscription = this.bookingService.checkPrePrinted(payload)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res: any) => {
+          this.prePrintedSubscription = undefined;
           const data = res?.data;
           if (data && typeof data === 'object') {
             if (typeof data.cn === 'boolean') {
@@ -8056,6 +8120,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
           this.cdr.markForCheck();
         },
         error: (err) => {
+          this.prePrintedSubscription = undefined;
           console.error('Failed to check pre-printed status', err);
         }
       });

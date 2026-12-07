@@ -1,6 +1,6 @@
 import { CustomDropdownFilterComponent } from './filters/custom-dropdown-filter.component';
 import { TmsDatePipe } from '@/shared/pipe/tms-date.pipe';
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, effect, inject, OnDestroy, ViewChild, TemplateRef, ElementRef, AfterViewInit, HostListener, HostBinding } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, NgZone, effect, inject, OnDestroy, ViewChild, TemplateRef, ElementRef, AfterViewInit, HostListener, HostBinding } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -174,6 +174,8 @@ export interface NestedDialogState {
     cellTemplates: { [key: string]: TemplateRef<any> };
     buttonConfigs: { [key: string]: any };
     nestedColDefs?: { [key: string]: any };
+    sourceData?: any;
+    sourceField?: string;
 }
 
 @Component({
@@ -386,6 +388,8 @@ export class HtmlTooltipComponent {
                                     tableKey === 'EMPLOYEE' ||
                                     tableKey === 'STATIONARY-UNUSED' ||
                                     tableKey === 'STATIONARY' ||
+                                    tableKey === 'HUB-INVENTORY' ||
+                                    tableKey === 'SHORT-BAY' ||
                                     tableKey === 'BOOKING-REQUEST') &&
                                 button1Show
                             "
@@ -435,6 +439,7 @@ export class HtmlTooltipComponent {
                                     tableKey === 'CONSIGNMENT-NOTE' ||
                                     tableKey === 'TRIPSHEET' ||
                                     tableKey === 'JOB-SHEET' ||
+                                    tableKey === 'VENDOR' ||
                                     tableKey === 'BOOKING-REQUEST') &&
                                 button3Show
                             "
@@ -655,7 +660,7 @@ export class HtmlTooltipComponent {
                         [pTooltip]="getNestedViewTooltip(row, key, col)"
                         [tooltipDisabled]="!getNestedViewTooltip(row, key, col)"
                         tooltipPosition="top"
-                        (click)="onNestedViewClick(row, key)"
+                        (click)="onNestedViewClick(row, key, $event)"
                     >
                         View
                     </button>
@@ -1592,7 +1597,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     @Input() showRejectApproval = false;
     @Input() enableRejectApproval = false;
     @Output() addApproval = new EventEmitter<void>();
-    @Output() confirmBr = new EventEmitter<void>();
+    @Output() confirmBr = new EventEmitter<any>();
     @Output() confirmCn = new EventEmitter<void>();
     @Input() hyperLinkFields: string[] = [];
     @Input() hyperLinkLabels: { [field: string]: string } = {};
@@ -1617,6 +1622,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
 
     private apiClientService = inject(ApiClientService);
     private utilityService = inject(UtilityService);
+    private ngZone = inject(NgZone);
     private el = inject(ElementRef);
 
     private getViewportElement(): HTMLElement | null {
@@ -3968,22 +3974,32 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
 
                     ...(isNestedCol && {
                         cellRenderer: () => {
-                            return `<button style="background: var(--topbar-menu-button-bg); border: 1px solid var(--topbar-menu-button-bg);
+                            return `<button type="button" style="background: var(--topbar-menu-button-bg); border: 1px solid var(--topbar-menu-button-bg);
                   color: var(--topbar-menu-button-text-color); border: 1px solid #ccc; border-radius: 4px; cursor: pointer;"> View </button>`;
                         },
                         onCellClicked: (params: any) => {
+                            if (this.nestedDialogStack.some((d) => d.visible)) {
+                                return;
+                            }
+                            if (this.nestedDialogStack.length > 0) {
+                                this.nestedDialogStack = [];
+                            }
                             this.openNestedDialog(params.value, { ...setting, ...(matchedColDef || {}), router: this.router });
                         }
                     }),
 
                     ...(setting.isHtml && {
                         cellRenderer: (params: any) => {
-                            return `<button style="background: var(--topbar-menu-button-bg); border: 1px solid var(--topbar-menu-button-bg); color: var(--topbar-menu-button-text-color); border: 1px solid #ccc; border-radius: 4px; cursor: pointer;"> View </button>`;
+                            return `<button type="button" style="background: var(--topbar-menu-button-bg); border: 1px solid var(--topbar-menu-button-bg); color: var(--topbar-menu-button-text-color); border: 1px solid #ccc; border-radius: 4px; cursor: pointer;"> View </button>`;
                         },
                         onCellClicked: (params: any) => {
                             if (params.value) {
-                                this.htmlDialogContent = params.value;
-                                this.showHtmlDialog = true;
+                                this.ngZone.run(() => {
+                                    this.htmlDialogContent = params.value;
+                                    this.showHtmlDialog = true;
+                                    this.cdr.markForCheck();
+                                    this.cdr.detectChanges();
+                                });
                             }
                         },
                         tooltipComponent: 'htmlTooltip',
@@ -4133,7 +4149,8 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         return '';
     }
 
-    onNestedViewClick(row: any, field: string): void {
+    onNestedViewClick(row: any, field: string, event?: Event): void {
+        event?.stopPropagation();
         const dialog = [...this.nestedDialogStack].reverse().find((d) => d.rowData && d.rowData.includes(row)) || this.nestedDialogStack[this.nestedDialogStack.length - 1];
         const colDef = dialog?.nestedColDefs?.[field] || { field, headerName: field };
         const rawData = this.getRawNestedValue(row, field);
@@ -4150,6 +4167,12 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         }
 
         const header = parentColDef?.headerName || parentColDef?.header || parentColDef?.field || this.t('label.details', 'Details');
+        const sourceField = parentColDef?.field;
+        const activeTopDialog = [...this.nestedDialogStack].reverse().find((d) => d.visible);
+        if (activeTopDialog && activeTopDialog.sourceData === nestedData && activeTopDialog.sourceField === sourceField && activeTopDialog.header === header) {
+            return;
+        }
+
         const cellTemplates: { [key: string]: TemplateRef<any> } = {};
         const buttonConfigs: { [key: string]: any } = {};
         const nestedColDefs: { [key: string]: any } = {};
@@ -4216,20 +4239,27 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             });
         }
 
-        this.nestedDialogStack.push({
-            visible: true,
-            header: header,
-            rowData: rawData,
-            columns: columns,
-            cellTemplates: cellTemplates,
-            buttonConfigs: buttonConfigs,
-            nestedColDefs: nestedColDefs
+        this.ngZone.run(() => {
+            this.nestedDialogStack.push({
+                visible: true,
+                header: header,
+                rowData: rawData,
+                columns: columns,
+                cellTemplates: cellTemplates,
+                buttonConfigs: buttonConfigs,
+                nestedColDefs: nestedColDefs,
+                sourceData: nestedData,
+                sourceField: sourceField
+            });
+            this.cdr.markForCheck();
+            this.cdr.detectChanges();
         });
     }
 
     closeNestedDialog(index: number): void {
         if (index >= 0 && index < this.nestedDialogStack.length) {
             this.nestedDialogStack.splice(index);
+            this.cdr.markForCheck();
         }
     }
 

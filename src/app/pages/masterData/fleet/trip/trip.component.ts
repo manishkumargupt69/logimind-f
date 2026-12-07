@@ -179,6 +179,7 @@ export class TripComponent implements OnInit, OnDestroy {
   lastPayload: any = {
     page: 1, limit: 25, search: '', sortBy: 'tripNumber', sortOrder: 'desc',
   };
+  selectedTripSourceBranchName: any = null;
 
   // ─── Toolbar Permissions ──────────────────────────────────────────────────────
   showAdd = false;
@@ -346,7 +347,6 @@ export class TripComponent implements OnInit, OnDestroy {
   }
 
   get vendorDropdownPayload(): any {
-    const selectedBranchId = localStorage.getItem('selectBranchId');
     return {
       page: 1,
       limit: 25,
@@ -370,7 +370,7 @@ export class TripComponent implements OnInit, OnDestroy {
         vendorEquipments: { select: { serials: true, equipment: { select: { nameCode: true, id: true } } } },
       },
       filters: {
-        associatedBranches: { some: { branchId: { equals: selectedBranchId } } },
+        associatedBranches: { some: { branch: { branchName: { equals: this.selectedTripSourceBranchName } } } },
         vendorTypes: { some: { type: { codeValue: { in: ['Contracted', 'Dedicated'] } } } },
         status: { codeValue: 'Approved' },
       }
@@ -1041,7 +1041,6 @@ export class TripComponent implements OnInit, OnDestroy {
   // ── CHANGED: added optional callback parameter ──────────────────────────────
   private loadAllContractedVendors(callback?: () => void, searchTerm: string = ''): void {
     const endpoint = environment.baseUrls.api + VENDOR_ENDPOINTS.GET_ALL;
-    const selectedBranchId = localStorage.getItem('selectBranchId');
     const payload: any = {
       sortBy: 'nameCode', sortOrder: 'asc',
       include: {
@@ -1062,7 +1061,7 @@ export class TripComponent implements OnInit, OnDestroy {
         vendorEquipments: { select: { serials: true, equipment: { select: { nameCode: true, id: true } } } },
       },
       filters: {
-        associatedBranches: { some: { branchId: { equals: selectedBranchId } } },
+        associatedBranches: { some: { branch: { branchName: { equals: this.selectedTripSourceBranchName } } } },
         vendorTypes: { some: { type: { codeValue: { in: ['Contracted', 'Dedicated'] } } } },
         status: { codeValue: 'Approved' },
       },
@@ -2253,7 +2252,7 @@ export class TripComponent implements OnInit, OnDestroy {
         routeKm: true,
         branch: { select: { id: true, branchName: true, branchCode: true } },
         tripEvents: { select: { eventName: true, eventDate: true } },
-        vehicleInfos: { select: { driverName: true, driverCode: true, vehicleNumber: true } },
+        vehicleInfos: { select: { driverName: true, driverCode: true, vehicleNumber: true, lastResponseDate : true, askingPrice  :true, remarks  :true } },
         status: { select: { codeValue: true } },
         vehicleType: { select: { vehicleType: true, capacity: true, capacityUom: true } },
         vendor: { select: { id: true, name: true, code: true, nameCode: true } },
@@ -2785,6 +2784,7 @@ export class TripComponent implements OnInit, OnDestroy {
     });
 
     this.initVendorColumns();
+    this.selectedTripSourceBranchName = existingData?.source || this.selectedTrip?.source || null;
     this.openResourceAllocationDialog = true;
 
     if (existingData) {
@@ -2805,6 +2805,7 @@ export class TripComponent implements OnInit, OnDestroy {
       this.tripService.detailTrip(this.selectedTrip.id, { include: { routeSegment: true } }).subscribe({
         next: (res: any) => {
           const tripDetail = res?.data?.data || res?.data || res?.data?.trip || {};
+          this.selectedTripSourceBranchName = tripDetail?.source || null;
           const segments = tripDetail?.routeSegment || tripDetail?.routeSegments;
           if (Array.isArray(segments) && segments.length > 0) {
             this.selectedTrip.routeSegment = segments;
@@ -3466,12 +3467,11 @@ export class TripComponent implements OnInit, OnDestroy {
 
   private loadAllVendorsInto(targetArray: FormArray, callback?: () => void): void {
     const endpoint = environment.baseUrls.api + VENDOR_ENDPOINTS.GET_ALL;
-    const selectedBranchId = localStorage.getItem('selectBranchId');
     const payload: any = {
       page: 1, limit: 1000, sortBy: 'nameCode', sortOrder: 'asc',
       include: { status: { select: { codeValue: true } }, associatedBranches: { select: { branchId: true } } },
       filters: {
-        associatedBranches: { some: { branchId: { equals: selectedBranchId } } },
+        associatedBranches: { some: { branch: { branchName: { equals: this.selectedTripSourceBranchName } } } },
         vendorTypes: { some: { type: { codeValue: { in: ['Market Vehicle', 'Transporter', 'Contracted', 'Dedicated'] } } } },
         status: { codeValue: 'Approved' },
       },

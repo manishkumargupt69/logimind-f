@@ -1,0 +1,684 @@
+<form *ngIf="form" [formGroup]="form" class="balance-vehicle-hire-form" autocomplete="off">
+  <!-- SECTION 1: TRIP & DEAL DETAILS -->
+  <div class="card w-full p-3">
+    <div
+      class="user-form__section-header section-header--collapsible"
+      [class.mb-2]="!isSectionCollapsed('tripDetails')"
+      [class.mb-0]="isSectionCollapsed('tripDetails')"
+      role="button"
+      tabindex="0"
+      [attr.aria-expanded]="!isSectionCollapsed('tripDetails')"
+      (click)="toggleSection('tripDetails')"
+      (keydown.enter)="toggleSection('tripDetails')"
+      (keydown.space)="$event.preventDefault(); toggleSection('tripDetails')"
+    >
+      <div class="flex items-center gap-2">
+        <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('tripDetails') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
+        <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.tripDetails', 'Trip Details') }}</h3>
+      </div>
+    </div>
+
+    <div class="section-body" [class.section-body--collapsed]="isSectionCollapsed('tripDetails')">
+      <div class="trip-summary-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-2">
+        <div class="trip-summary-item">
+          <label for="tripId" class="trip-summary-item__label">
+            {{ t('label.tripNo', 'Trip No.') }} <span class="text-red-500">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="tripId"
+            formControlName="tripId"
+            [endpoint]="service.dropdownEndpoints.trip"
+            [payload]="tripPayload"
+            optionLabel="tripNumber"
+            optionValue="id"
+            labelField="tripNumber"
+            [placeholder]="t('placeholder.selectTrip', 'Select Trip')"
+            [selectedOptionData]="selectedTripOption"
+            [disabled]="isViewMode"
+            (optionSelect)="onTripSelect($event)"
+            class="w-full trip-summary-dropdown"
+          ></app-lazy-dropdown>
+          <div *ngIf="form.get('tripId')?.invalid && (form.get('tripId')?.touched || formSubmitted)" class="form-error">
+            {{ t('errorMessages.required', 'Required') }}
+          </div>
+        </div>
+
+        <ng-container *ngIf="tripSummary as summary">
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.tripDate', 'Trip Date') }}</span>
+            <span class="trip-summary-item__value">{{ summary.tripDate ? (summary.tripDate | date:'dd-MMM-yyyy') : '-' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.vendorCodeName', 'Vendor Code / Name') }}</span>
+            <span class="trip-summary-item__value">{{ summary.vendorCodeName || '-' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.panNo', 'PAN#') }}</span>
+            <span class="trip-summary-item__value uppercase">{{ summary.panNo || '-' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.vendorDocuments', 'Vendor Documents') }}</span>
+            <div class="flex items-center">
+              <button
+                *ngIf="vendorDocuments.length; else noVendorDocsValue"
+                pButton
+                type="button"
+                icon="pi pi-eye"
+                [label]="t('buttons.view', 'View') + ' (' + vendorDocuments.length + ')'"
+                class="p-button-outlined p-button-sm vendor-doc-trigger-btn"
+                (click)="openVendorDocumentsDialog()"
+              ></button>
+              <ng-template #noVendorDocsValue>
+                <span class="trip-summary-item__value">-</span>
+              </ng-template>
+            </div>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.branch', 'Branch') }}</span>
+            <span class="trip-summary-item__value">{{ summary.branch || '-' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.vehicleNo', 'Vehicle#') }}</span>
+            <span class="trip-summary-item__value uppercase">{{ summary.vehicleNo || '-' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.customer', 'Customer') }}</span>
+            <span
+              class="trip-summary-item__value trip-summary-item__value--single-line-scroll"
+              [pTooltip]="summary.customer || ''"
+              tooltipPosition="top"
+              (wheel)="onHorizontalWheelScroll($event)"
+            >{{ summary.customer || '-' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.route', 'Route') }}</span>
+            <span
+              class="trip-summary-item__value trip-summary-item__value--single-line-scroll"
+              [pTooltip]="summary.route || ''"
+              tooltipPosition="top"
+              (wheel)="onHorizontalWheelScroll($event)"
+            >{{ summary.route || '-' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.routeKms', 'Route KMs') }}</span>
+            <span class="trip-summary-item__value">{{ summary.routeKm != null && summary.routeKm !== '' ? summary.routeKm : '-' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.freightDealAmount', 'Freight / Deal Amount') }}</span>
+            <span class="trip-summary-item__value">{{ summary.freightDealAmount | number:'1.2-2' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.totalCharges', 'Total Charges') }}</span>
+            <span class="trip-summary-item__value">{{ summary.additionalCharges | number:'1.2-2' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.totalDeduction', 'Total Deduction') }}</span>
+            <span class="trip-summary-item__value">{{ summary.deductions | number:'1.2-2' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.totalDealAmount', 'Total Deal Amount') }}</span>
+            <span class="trip-summary-item__value font-semibold">{{ summary.totalDealAmount | number:'1.2-2' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.tdsPercentage', 'TDS Percentage') }}</span>
+            <span class="trip-summary-item__value">{{ summary.tdsPercentage | number:'1.2-2' }} %</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.tdsAmount', 'TDS Amount') }}</span>
+            <span class="trip-summary-item__value">{{ summary.tdsAmount | number:'1.2-2' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.finalDealAmount', 'Final Deal Amount (Payable)') }}</span>
+            <span class="trip-summary-item__value font-semibold text-blue-800">{{ summary.payableAmount | number:'1.2-2' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.approvedAmount', 'Approved Amount') }}</span>
+            <span class="trip-summary-item__value font-semibold">{{ summary.approvedAmount | number:'1.2-2' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.amountPaid', 'Amount Paid') }}</span>
+            <span class="trip-summary-item__value font-semibold text-green-700">{{ summary.amountPaid | number:'1.2-2' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.amountToBePaidBalance', 'Amount To Be Paid (Balance)') }}</span>
+            <span
+              class="trip-summary-item__value font-semibold"
+              [ngClass]="{
+                'text-red-600': summary.amountToBePaid < 0,
+                'text-green-700': summary.amountToBePaid === 0,
+                'text-amber-700': summary.amountToBePaid > 0
+              }"
+            >{{ summary.amountToBePaid | number:'1.2-2' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.hireSlipNo', 'Hire Slip#') }}</span>
+            <span class="trip-summary-item__value">{{ summary.hireSlipNo || '-' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.dealDate', 'Deal Date') }}</span>
+            <span class="trip-summary-item__value">{{ summary.dealDate ? (summary.dealDate | date:'dd-MMM-yyyy') : '-' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.dueDate', 'Due Date') }}</span>
+            <span class="trip-summary-item__value">{{ summary.dueDate ? (summary.dueDate | date:'dd-MMM-yyyy') : '-' }}</span>
+          </div>
+
+          <div class="trip-summary-item">
+            <span class="trip-summary-item__label">{{ t('label.dealStatus', 'Deal Status') }}</span>
+            <span class="trip-summary-item__value">{{ summary.dealStatus || '-' }}</span>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: PREVIOUS PAYMENT HISTORY -->
+  <div *ngIf="tripSummary || previousPaymentItems.length > 0" class="card w-full mt-2 p-3">
+    <div
+      class="user-form__section-header section-header--collapsible"
+      [class.mb-2]="!isSectionCollapsed('previousPayments')"
+      [class.mb-0]="isSectionCollapsed('previousPayments')"
+      role="button"
+      tabindex="0"
+      [attr.aria-expanded]="!isSectionCollapsed('previousPayments')"
+      (click)="toggleSection('previousPayments')"
+      (keydown.enter)="toggleSection('previousPayments')"
+      (keydown.space)="$event.preventDefault(); toggleSection('previousPayments')"
+    >
+      <div class="flex items-center gap-2">
+        <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('previousPayments') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
+        <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.previousPaymentHistory', 'Previous Payment History') }}</h3>
+      </div>
+
+      <div
+        class="flex flex-wrap items-center gap-2"
+        (click)="$event.stopPropagation()"
+        (keydown.enter)="$event.stopPropagation()"
+        (keydown.space)="$event.stopPropagation()"
+      >
+        <div class="py-1 px-2.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded whitespace-nowrap">
+          {{ t('label.previousPayments', 'Previous Payments') }}:
+          <span class="text-slate-900 ml-1">{{ previousPaymentItems.length }}</span>
+        </div>
+
+        <div class="py-1 px-2.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded whitespace-nowrap">
+          {{ t('label.totalPaidAmount', 'Total Paid Amount') }}:
+          <span class="ml-1">{{ totalPreviousPaidAmount | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-body" [class.section-body--collapsed]="isSectionCollapsed('previousPayments')">
+      <ng-container *ngIf="previousPaymentItems.length > 0; else noPreviousPaymentsTpl">
+        <div class="user-form__table-wrap">
+          <table class="user-form__table payment-history-table">
+            <thead>
+              <tr>
+                <th class="payment-history-table__index-col">#</th>
+                <th class="payment-history-table__date-col">{{ t('label.paymentDate', 'Payment Date') }}</th>
+                <th class="payment-history-table__mode-col">{{ t('label.paymentMode', 'Payment Mode') }}</th>
+                <th class="payment-history-table__bank-col">{{ t('label.bankAccount', 'Bank Account') }}</th>
+                <th class="payment-history-table__amount-col text-right">{{ t('label.amount', 'Amount') }}</th>
+                <th class="payment-history-table__ref-col">{{ t('label.referenceNumber', 'Reference Number') }}</th>
+                <th class="payment-history-table__remark-col">{{ t('label.remark', 'Remark') }}</th>
+                <th class="payment-history-table__paidby-col">{{ t('label.paidBy', 'Paid By') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of previousPaymentItems; let pIdx = index">
+                <td class="text-center font-medium">{{ pIdx + 1 }}</td>
+                <td>{{ item.paymentDate ? (item.paymentDate | date:'dd-MMM-yyyy') : '-' }}</td>
+                <td>{{ item.paymentMode || '-' }}</td>
+                <td>
+                  <ng-container *ngIf="isNetBankingModeValue(item.paymentMode); else historyNoBankTpl">
+                    <div class="text-xs font-medium text-slate-800">{{ item.bankAccountLabel || '-' }}</div>
+                    <div *ngIf="item.bankIfscCode" class="text-[11px] text-slate-500">{{ item.bankIfscCode }}</div>
+                  </ng-container>
+                  <ng-template #historyNoBankTpl>
+                    <span class="text-xs text-slate-400 italic">{{ t('label.notRequired', 'Not Required') }}</span>
+                  </ng-template>
+                </td>
+                <td class="text-right font-semibold tabular-nums">{{ item.amount | number:'1.2-2' }}</td>
+                <td>{{ item.referenceNumber || '-' }}</td>
+                <td>{{ item.remark || '-' }}</td>
+                <td>{{ item.paidBy || '-' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-container>
+
+      <ng-template #noPreviousPaymentsTpl>
+        <div class="text-center py-3 text-xs text-slate-500 bg-slate-50 rounded border border-dashed border-slate-200">
+          {{ t('common.noPreviousPayments', 'No previous payments recorded yet.') }}
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- SECTION 2: PAYMENT DETAILS -->
+  <div *ngIf="!isViewMode" class="card w-full mt-2 p-3">
+    <div
+      class="user-form__section-header section-header--collapsible"
+      [class.mb-2]="!isSectionCollapsed('paymentDetails')"
+      [class.mb-0]="isSectionCollapsed('paymentDetails')"
+      role="button"
+      tabindex="0"
+      [attr.aria-expanded]="!isSectionCollapsed('paymentDetails')"
+      (click)="toggleSection('paymentDetails')"
+      (keydown.enter)="toggleSection('paymentDetails')"
+      (keydown.space)="$event.preventDefault(); toggleSection('paymentDetails')"
+    >
+      <div class="flex items-center gap-2">
+        <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('paymentDetails') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
+        <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.paymentDetails', 'Payment Details') }}</h3>
+      </div>
+
+      <div
+        class="flex flex-wrap items-center gap-2"
+        (click)="$event.stopPropagation()"
+        (keydown.enter)="$event.stopPropagation()"
+        (keydown.space)="$event.stopPropagation()"
+      >
+        <div class="py-1 px-2.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded whitespace-nowrap">
+          {{ t('label.availableBalance', 'Available Balance') }}:
+          <span class="text-slate-900 ml-1">{{ availableMaxBalance | number:'1.2-2' }}</span>
+        </div>
+
+        <div
+          class="py-1 px-2.5 text-xs font-semibold border rounded whitespace-nowrap"
+          [ngClass]="isOverBalance ? 'text-red-700 bg-red-50 border-red-200' : 'text-blue-700 bg-blue-50 border-blue-200'"
+        >
+          {{ t('label.totalPaidAmount', 'Total Paid Amount') }}:
+          <span class="ml-1">{{ totalPaidAmount | number:'1.2-2' }}</span>
+        </div>
+
+        <div
+          class="py-1 px-2.5 text-xs font-semibold border rounded whitespace-nowrap"
+          [ngClass]="dynamicBalanceAmount < 0 ? 'text-red-700 bg-red-50 border-red-200' : 'text-green-700 bg-green-50 border-green-200'"
+        >
+          {{ t('label.remainingBalance', 'Remaining Balance') }}:
+          <span class="ml-1">{{ dynamicBalanceAmount | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-body" [class.section-body--collapsed]="isSectionCollapsed('paymentDetails')">
+      <div class="grid grid-cols-12 form-grid-row mb-2">
+        <div class="form-field col-span-12 md:col-span-3">
+          <label for="paymentDate" class="form-label">
+            {{ t('label.paymentDate', 'Payment Date') }} <span class="text-red-500">*</span>
+          </label>
+          <p-datepicker
+            id="paymentDate"
+            formControlName="paymentDate"
+            [showIcon]="true"
+            dateFormat="dd-M-yy"
+            [appendTo]="'body'"
+            [placeholder]="t('placeholder.selectDate', 'Select Date')"
+            class="w-full"
+            [disabled]="isViewMode"
+          ></p-datepicker>
+          <div *ngIf="form.get('paymentDate')?.invalid && (form.get('paymentDate')?.touched || formSubmitted)" class="form-error">
+            {{ t('errorMessages.required', 'Required') }}
+          </div>
+        </div>
+
+        <div class="form-field col-span-12 md:col-span-9">
+          <label for="remark" class="form-label">{{ t('label.remarks', 'Remarks') }}</label>
+          <input
+            pInputText
+            id="remark"
+            formControlName="remark"
+            class="w-full"
+            [placeholder]="t('placeholder.enterRemarks', 'Enter remarks...')"
+            [readOnly]="isViewMode"
+            (input)="onRemarkInput()"
+          />
+        </div>
+      </div>
+
+      <div *ngIf="isOverBalance" class="mb-2 px-3 py-1.5 rounded border border-red-200 bg-red-50 text-red-700 text-xs font-medium flex items-center gap-2">
+        <i class="pi pi-exclamation-triangle"></i>
+        <span>{{ t('errorMessages.paymentExceedsBalance', 'Total paid amount cannot exceed the available balance amount.') }}</span>
+      </div>
+
+      <div *ngIf="!isViewMode" class="flex justify-end mb-1.5">
+        <button
+          pButton
+          type="button"
+          icon="pi pi-plus-circle"
+          [label]="t('buttons.addPayment', 'Add Payment')"
+          class="p-button-outlined p-button-sm"
+          (click)="addPaymentRow()"
+        ></button>
+      </div>
+
+      <div class="user-form__table-wrap">
+        <table class="user-form__table payment-table" formArrayName="payments">
+          <thead>
+            <tr>
+              <th class="payment-table__index-col">#</th>
+              <th class="payment-table__mode-col">
+                {{ t('label.paymentMode', 'Payment Mode') }} <span class="text-red-500">*</span>
+              </th>
+              <th class="payment-table__bank-col">{{ t('label.bankAccount', 'Bank Account') }}</th>
+              <th class="payment-table__amount-col">
+                {{ t('label.amount', 'Amount') }} <span class="text-red-500">*</span>
+              </th>
+              <th class="payment-table__ref-col">{{ t('label.referenceNumber', 'Reference Number') }}</th>
+              <th class="payment-table__remark-col">{{ t('label.remark', 'Remark') }}</th>
+              <th *ngIf="!isViewMode" class="payment-table__action-col">{{ t('label.action', 'Action') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of paymentsArray.controls; let i = index" [formGroupName]="i">
+              <td class="text-center font-medium">{{ i + 1 }}</td>
+
+              <td>
+                <app-lazy-dropdown
+                  formControlName="paymentMode"
+                  [endpoint]="service.dropdownEndpoints.quickCode"
+                  [payload]="paymentModePayload"
+                  [responseTransform]="paymentModeTransform"
+                  optionLabel="codeValue"
+                  optionValue="codeValue"
+                  labelField="codeValue"
+                  [hidePanelScrollbar]="true"
+                  [selectedOptionData]="getPaymentModeSelectedOption(row)"
+                  [placeholder]="t('placeholder.selectPaymentMode', 'Select Payment Mode')"
+                  [readonly]="!isRowEditing(row)"
+                  [disabled]="isViewMode"
+                  (optionSelect)="onPaymentModeSelect(i, $event)"
+                  (valueChange)="onPaymentModeValueChange(i, $event)"
+                  class="w-full"
+                ></app-lazy-dropdown>
+                <div *ngIf="row.get('paymentMode')?.invalid && (row.get('paymentMode')?.touched || formSubmitted)" class="form-error">
+                  {{ t('errorMessages.required', 'Required') }}
+                </div>
+              </td>
+
+              <td class="payment-table__bank-cell">
+                <ng-container *ngIf="isNetBankingMode(row); else noBankSelectTpl">
+                  <p-select
+                    formControlName="bankAccountId"
+                    [options]="bankAccountOptions"
+                    optionLabel="label"
+                    optionValue="id"
+                    [placeholder]="t('placeholder.selectBankAccount', 'Select Bank Account')"
+                    [showClear]="!isViewMode && isRowEditing(row)"
+                    [filter]="bankAccountOptions.length > 5"
+                    [appendTo]="'body'"
+                    [readonly]="isViewMode || !isRowEditing(row)"
+                    [disabled]="isViewMode"
+                    [class.bg-slate-50]="!isRowEditing(row)"
+                    styleClass="balance-bank-select"
+                    panelStyleClass="balance-bank-select-panel"
+                    [panelStyle]="{ width: '260px', 'max-width': '260px' }"
+                    class="w-full"
+                  ></p-select>
+                  <div
+                    *ngIf="!row.get('bankAccountId')?.value && (row.get('bankAccountId')?.touched || formSubmitted)"
+                    class="form-error"
+                  >
+                    {{ t('errorMessages.required', 'Required') }}
+                  </div>
+                </ng-container>
+                <ng-template #noBankSelectTpl>
+                  <span class="text-xs text-slate-400 italic px-1">
+                    {{ row.get('paymentMode')?.value ? t('label.notRequired', 'Not Required') : '-' }}
+                  </span>
+                </ng-template>
+              </td>
+
+              <td>
+                <p-inputNumber
+                  formControlName="amount"
+                  mode="decimal"
+                  [minFractionDigits]="2"
+                  [maxFractionDigits]="2"
+                  [min]="0"
+                  placeholder="0.00"
+                  class="w-full"
+                  [class.bg-slate-50]="!isRowEditing(row)"
+                  [readonly]="isViewMode || !isRowEditing(row)"
+                  [disabled]="isViewMode"
+                  (onInput)="onPaymentAmountInput(row, $event.value)"
+                ></p-inputNumber>
+                <div *ngIf="row.get('amount')?.invalid && (row.get('amount')?.touched || formSubmitted)" class="form-error">
+                  {{ t('errorMessages.required', 'Required') }}
+                </div>
+              </td>
+
+              <td>
+                <input
+                  pInputText
+                  formControlName="referenceNumber"
+                  class="w-full"
+                  [class.bg-slate-50]="!isRowEditing(row)"
+                  [placeholder]="t('placeholder.enterReferenceNumber', 'Enter reference number')"
+                  [readOnly]="isViewMode || !isRowEditing(row)"
+                />
+              </td>
+
+              <td>
+                <input
+                  pInputText
+                  formControlName="remark"
+                  class="w-full"
+                  [class.bg-slate-50]="!isRowEditing(row)"
+                  [placeholder]="t('placeholder.enterRemarks', 'Enter remarks...')"
+                  [readOnly]="isViewMode || !isRowEditing(row)"
+                />
+              </td>
+
+              <td *ngIf="!isViewMode" class="text-center">
+                <div class="flex items-center justify-center gap-1">
+                  <button
+                    *ngIf="isRowEditing(row)"
+                    pButton
+                    type="button"
+                    icon="pi pi-check"
+                    class="p-button-success p-button-outlined p-button-sm row-action-btn"
+                    [pTooltip]="t('tooltips.save', 'Save')"
+                    tooltipPosition="top"
+                    (click)="confirmPaymentRow(i)"
+                  ></button>
+                  <button
+                    *ngIf="!isRowEditing(row)"
+                    pButton
+                    type="button"
+                    icon="pi pi-pencil"
+                    class="p-button-info p-button-outlined p-button-sm row-action-btn"
+                    [pTooltip]="t('tooltips.edit', 'Edit')"
+                    tooltipPosition="top"
+                    (click)="editPaymentRow(row)"
+                  ></button>
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-trash"
+                    class="p-button-danger p-button-text p-button-sm text-red-500 row-action-btn"
+                    [pTooltip]="t('tooltips.delete', 'Delete')"
+                    tooltipPosition="top"
+                    (click)="removePaymentRow(i)"
+                  ></button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div *ngIf="!paymentsArray.controls.length" class="text-center py-4 text-xs text-slate-500 bg-slate-50 rounded border border-dashed border-slate-200">
+          {{ t('common.noRecordsFound', 'No records found.') }}
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<!-- STICKY ACTION BAR (Add-only: Cancel / Back + Save) -->
+<div *ngIf="showActions" class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions mt-4 flex justify-between items-center gap-4">
+  <div class="sticky-actions-left flex gap-2">
+    <button
+      pButton
+      type="button"
+      (click)="onCancel()"
+      [label]="isViewMode ? t('buttons.back', 'Back') : t('buttons.cancel', 'Cancel')"
+      [icon]="isViewMode ? 'pi pi-arrow-left' : 'pi pi-times'"
+      class="p-button-primary"
+    ></button>
+  </div>
+  <div class="sticky-actions-right flex gap-2" *ngIf="!isViewMode">
+    <button
+      pButton
+      type="button"
+      (click)="onSubmit()"
+      [label]="t('buttons.save', 'Save')"
+      icon="pi pi-save"
+      class="p-button-primary"
+      [disabled]="isSubmitting"
+    ></button>
+  </div>
+</div>
+
+<!-- VENDOR DOCUMENTS VIEWER POPUP -->
+<p-dialog
+  [(visible)]="vendorDocsDialogVisible"
+  (onHide)="closeVendorDocumentsDialog()"
+  [modal]="true"
+  [maximizable]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [appendTo]="'body'"
+  [style]="{ width: '82vw', maxWidth: '1120px', height: '82vh' }"
+  [breakpoints]="{ '960px': '95vw', '640px': '98vw' }"
+  [contentStyle]="{ height: 'calc(100% - 4rem)', display: 'flex', flexDirection: 'column', padding: '0.75rem 1rem' }"
+  [header]="t('label.vendorDocuments', 'Vendor Documents')"
+>
+  <div class="vendor-doc-viewer-layout" *ngIf="vendorDocuments.length; else noVendorDocsTpl">
+    <div class="vendor-doc-sidebar">
+      <button
+        type="button"
+        *ngFor="let doc of vendorDocuments; let i = index"
+        class="vendor-doc-list-item"
+        [class.vendor-doc-list-item--active]="activeVendorDoc?.id ? activeVendorDoc.id === doc.id : activeVendorDoc === doc"
+        (click)="selectVendorDoc(doc)"
+      >
+        <i class="pi vendor-doc-list-item__icon" [ngClass]="getDocBadgeIcon(doc)"></i>
+        <div class="vendor-doc-list-item__meta">
+          <div class="vendor-doc-list-item__title">{{ doc.documentType || ('Document ' + (i + 1)) }}</div>
+          <div class="vendor-doc-list-item__sub" *ngIf="doc.documentNumber">{{ doc.documentNumber }}</div>
+          <div class="vendor-doc-list-item__sub" *ngIf="doc.description">{{ doc.description }}</div>
+        </div>
+      </button>
+    </div>
+
+    <div class="vendor-doc-main" *ngIf="activeVendorDoc as currentDoc">
+      <div class="vendor-doc-meta-bar">
+        <div class="vendor-doc-meta-item" *ngIf="currentDoc.documentType">
+          <span class="vendor-doc-meta-item__label">{{ t('label.documentType', 'Document Type') }}:</span>
+          <span class="vendor-doc-meta-item__val">{{ currentDoc.documentType }}</span>
+        </div>
+        <div class="vendor-doc-meta-item" *ngIf="currentDoc.documentNumber">
+          <span class="vendor-doc-meta-item__label">{{ t('label.documentNumber', 'Document No.') }}:</span>
+          <span class="vendor-doc-meta-item__val">{{ currentDoc.documentNumber }}</span>
+        </div>
+        <div class="vendor-doc-meta-item" *ngIf="currentDoc.description">
+          <span class="vendor-doc-meta-item__label">{{ t('label.description', 'Description') }}:</span>
+          <span class="vendor-doc-meta-item__val">{{ currentDoc.description }}</span>
+        </div>
+      </div>
+
+      <div class="vendor-doc-preview-box">
+        <ng-container [ngSwitch]="activeVendorDocKind">
+          <img
+            *ngSwitchCase="'image'"
+            [src]="activeVendorDocUrl"
+            [alt]="getVendorDocFileName(currentDoc)"
+            class="vendor-doc-preview-img"
+          />
+          <iframe
+            *ngSwitchCase="'pdf'"
+            [src]="activeVendorDocSafeUrl"
+            class="vendor-doc-preview-iframe"
+            title="Vendor document preview"
+          ></iframe>
+          <iframe
+            *ngSwitchCase="'embed'"
+            [src]="activeVendorDocSafeUrl"
+            class="vendor-doc-preview-iframe"
+            title="Vendor document preview"
+          ></iframe>
+          <div *ngSwitchDefault class="vendor-doc-other-card">
+            <i class="pi vendor-doc-other-card__icon" [ngClass]="getDocBadgeIcon(currentDoc)"></i>
+            <div class="vendor-doc-other-card__name">{{ getVendorDocFileName(currentDoc) }}</div>
+            <p class="text-xs text-slate-500 mt-1 mb-3">
+              {{ t('info.previewNotSupported', 'Preview is not available for this file type. Use Download or Open in New Tab.') }}
+            </p>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noVendorDocsTpl>
+    <div class="text-sm text-slate-500 p-6 text-center">
+      {{ t('info.noDocumentsFound', 'No documents found.') }}
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="footer">
+    <div class="flex flex-wrap justify-end items-center gap-2 w-full">
+      <button
+        *ngIf="activeVendorDocUrl"
+        pButton
+        type="button"
+        icon="pi pi-external-link"
+        [label]="t('buttons.openInNewTab', 'Open in New Tab')"
+        class="p-button-outlined p-button-sm"
+        (click)="openVendorDocInNewTab(activeVendorDoc)"
+      ></button>
+      <button
+        *ngIf="activeVendorDocUrl"
+        pButton
+        type="button"
+        icon="pi pi-download"
+        [label]="t('buttons.download', 'Download')"
+        class="p-button-primary p-button-sm"
+        (click)="downloadVendorDoc(activeVendorDoc)"
+      ></button>
+      <button
+        pButton
+        type="button"
+        icon="pi pi-times"
+        [label]="t('buttons.close', 'Close')"
+        class="p-button-outlined p-button-secondary p-button-sm"
+        (click)="closeVendorDocumentsDialog()"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

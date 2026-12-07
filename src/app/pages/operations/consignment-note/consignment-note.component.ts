@@ -25,7 +25,7 @@ import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.comp
 import { SimpleDocumentUploadComponent } from '@/shared/components/simple-document-upload/simple-document-upload.component';
 import { FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
-import { PodListDialogComponent } from '@/shared/components/pod-list-dialog/pod-list-dialog.component';
+import { CnPodDialogComponent } from './cn-pod-dialog/cn-pod-dialog.component';
 import { QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 import { finalize } from 'rxjs';
 import { OperationsService } from '../operations.service';
@@ -50,7 +50,7 @@ import { AuthService } from '@/pages/auth/auth.service';
     LazyDropdownComponent,
     SimpleDocumentUploadComponent,
     SortableFilterTableComponent,
-    PodListDialogComponent,
+    CnPodDialogComponent,
     TransportJobPlanningComponent,
     QuickFilterComponent
   ],
@@ -121,6 +121,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   loadingPodList = false;
   podDialogVisible = false;
   podFlatList: any[] = [];
+  podExistingFiles: UploadedFile[] = [];
 
   tripSearchEndpoint = TRIP_ENDPOINTS.GET_ALL;
   tripSearchPayload: any = {
@@ -165,7 +166,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   selectedCnForDeps: any = null;
   selectedCnNumber = '';
   selectedCnId = '';
-  cnGhuSerialList: Array<{ ghuName: string; serialNo: string; shipmentId?: string; ghuId?: string }> = [];
+  cnGhuSerialList: Array<{ ghuName: string; serialNo: string; shipmentId?: string; ghuId?: string; depsCount?: number }> = [];
   cnDepsHistoryList: any[] = [];
   loadingCnDeps = false;
   activeHistoryImage: string | null = null;
@@ -696,7 +697,8 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
                   ghuName,
                   serialNo,
                   shipmentId: shipment.id,
-                  ghuId: shipment.ghuid || shipment.id
+                  ghuId: shipment.ghuid || shipment.id,
+                  depsCount: typeof s?.depsCount === 'number' ? s.depsCount : (Number(s?.depsCount) || 0)
                 });
               }
             });
@@ -777,7 +779,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     return trimmed === '' || trimmed === '-' || trimmed.toLowerCase() === 'unknown' || trimmed.toLowerCase() === 'null';
   }
 
-  openMarkDepsDialog(item?: { ghuName?: string; serialNo?: string }): void {
+  openMarkDepsDialog(item?: { ghuName?: string; serialNo?: string; depsCount?: number }): void {
     this.maxDate = new Date();
     const isBlank = this.isGhuNumberBlank(item?.serialNo);
     this.selectedGhuForDamage = isBlank ? '' : String(item?.serialNo || '').trim();
@@ -1247,10 +1249,11 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     const customerId = selected?.customerId || selected?.customer?.id;
     const rawDate = selected?.gcDate || selected?.createdAt || new Date();
     const formattedDate = this.formatDateToYMD(rawDate);
+    const servingBranchId = selected?.servingBranchId ||"";
 
     if (customerId && formattedDate) {
       this.isCheckingPrePrinted = true;
-      this.bookingService.checkPrePrinted({ customerId, date: formattedDate })
+      this.bookingService.checkPrePrinted({ customerId, branchId: servingBranchId, date: formattedDate })
         .pipe(
           finalize(() => {
             this.isCheckingPrePrinted = false;
@@ -1458,6 +1461,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
     }
     if (this.loadingPodList) return;
 
+    this.selectedCnId = selected.id;
     this.selectedCnNumber = selected.gcNumber || selected.cnNumber || selected.id;
     this.loadingPodList = true;
     const payload = {
@@ -1477,6 +1481,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res: any) => {
           const gcData = res?.data?.data || res?.data || {};
+          this.podExistingFiles = this.extractPodUploadedFiles(gcData, res, selected);
           this.podFlatList = this.extractPodFlatList(gcData, res, selected);
           this.podDialogVisible = true;
         },
@@ -1558,6 +1563,82 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       hasDoc: hasDoc && !!url,
       raw: att
     };
+  }
+
+  private extractPodUploadedFiles(gcData: any, response: any, selected: any): UploadedFile[] {
+    const cnNumber = gcData?.gcNumber || selected?.gcNumber || selected?.cnNumber || this.selectedCnNumber || '—';
+    const cnId = selected?.id || gcData?.id || this.selectedCnId || '';
+
+    const rawAttachments: any[] = [
+      ...(Array.isArray(gcData?.attachments) ? gcData.attachments : []),
+      ...(Array.isArray(gcData?.podDocuments) ? gcData.podDocuments : []),
+      ...(Array.isArray(gcData?.documents) ? gcData.documents : []),
+      ...(Array.isArray(response?.attachments) ? response.attachments : []),
+      ...(Array.isArray(response?.data?.attachments) ? response.data.attachments : []),
+      ...(Array.isArray(response?.data?.data?.attachments) ? response.data.data.attachments : [])
+    ];
+
+    let podAttachments = rawAttachments.filter((att: any) => this.isPodDocument(att));
+
+    if (podAttachments.length === 0 && rawAttachments.length > 0) {
+      const possiblePods = rawAttachments.filter((att: any) => {
+        const dt = String(att?.documentType || att?.docType || '').trim().toUpperCase();
+        const dn = String(att?.documentNumber || att?.docNumber || att?.name || '').trim().toUpperCase();
+        return !dt || dt === 'POD' || dn.includes('POD');
+      });
+      if (possiblePods.length > 0) {
+        podAttachments = possiblePods;
+      }
+    }
+
+    const uploadedList: UploadedFile[] = [];
+    const usedKeys = new Set<string>();
+
+    podAttachments.forEach((att: any, idx: number) => {
+      if (!att) return;
+      const key = att.id || att.signedUrl || att.attachmentUrl || att.url || JSON.stringify(att);
+      if (!usedKeys.has(key)) {
+        usedKeys.add(key);
+        const isStr = typeof att === 'string';
+        const url = isStr ? att : (att.signedUrl || att.attachmentUrl || att.url || '');
+        const docNumber = isStr ? '—' : (att.documentNumber || att.docNumber || att.number || att.name || '—');
+        const docType = isStr ? 'POD' : (att.documentType || att.docType || 'POD');
+        const desc = isStr ? '—' : (att.description || att.remark || att.remarks || '—');
+        const name = isStr ? 'POD Document' : (att.name || att.documentName || docNumber || 'POD Document');
+
+        let inferredType = !isStr ? (att.type || att.mimeType || '') : '';
+        if (!inferredType && url) {
+          const clean = url.split('?')[0].toLowerCase();
+          if (clean.endsWith('.pdf')) inferredType = 'application/pdf';
+          else if (clean.endsWith('.png')) inferredType = 'image/png';
+          else if (clean.endsWith('.jpg') || clean.endsWith('.jpeg')) inferredType = 'image/jpeg';
+          else if (clean.endsWith('.webp')) inferredType = 'image/webp';
+        }
+
+        uploadedList.push({
+          id: (!isStr && att.id) ? att.id : `${cnId}-${idx + 1}`,
+          name: name,
+          size: (!isStr && att.size) ? att.size : 1,
+          type: inferredType,
+          lastModified: (!isStr && att.createdAt) ? new Date(att.createdAt).getTime() : 0,
+          objectURL: url,
+          signedUrl: url,
+          attachmentUrl: url,
+          originalFile: null,
+          documentType: docType,
+          documentNumber: docNumber,
+          description: desc,
+          issueDate: (!isStr ? att.issueDate : null) || null,
+          expiryDate: (!isStr ? att.expiryDate : null) || null
+        });
+      }
+    });
+
+    return uploadedList;
+  }
+
+  onPodSaved(event: any): void {
+    this.getData(this.lastPayload);
   }
 
   ngOnDestroy(): void {

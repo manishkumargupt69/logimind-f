@@ -202,4 +202,86 @@ describe('VendorFormComponent', () => {
       nameCode: 'Canada (CA)'
     });
   });
+
+  it('should load vendor in view-only modal mode from inputs and emit cancelled on onCancel', () => {
+    const accountService = TestBed.inject(AccountService);
+    const detailSpy = spyOn(accountService, 'detailVendor').and.returnValue(of({
+      data: {
+        id: 'vendor-123',
+        name: 'Acme Logistics',
+        contactPerson: 'Alice',
+        mobile: '9876543210',
+        email: 'alice@acme.com'
+      }
+    }));
+    const router = TestBed.inject(Router);
+    const navigateSpy = spyOn(router, 'navigate');
+
+    const modalFixture = TestBed.createComponent(VendorFormComponent);
+    const modalComponent = modalFixture.componentInstance;
+    modalComponent.editId = 'vendor-123';
+    modalComponent.vendorId = 'vendor-123';
+    modalComponent.viewOnly = true;
+    modalComponent.isReadOnly = true;
+    modalComponent.isModal = true;
+    modalComponent.showActions = false;
+
+    const cancelledSpy = spyOn(modalComponent.cancelled, 'emit');
+    modalFixture.detectChanges();
+
+    expect(detailSpy).toHaveBeenCalledWith('vendor-123', jasmine.any(Object));
+    expect(modalComponent.isViewMode).toBeTrue();
+    expect(modalComponent.isEditMode).toBeTrue();
+    expect(modalComponent.form.disabled).toBeTrue();
+    expect(modalComponent.form.get('name')?.value).toBe('Acme Logistics');
+
+    modalComponent.onCancel();
+    expect(cancelledSpy).toHaveBeenCalled();
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
+
+  it('should hide tdsPercentage dropdown when tdsApplicable is false and show when true', () => {
+    expect(component.tdsPercentagePayload).toEqual({
+      filters: { codeType: 'TdsPercentage' },
+      sortBy: 'codeValue',
+      sortOrder: 'asc'
+    });
+    expect(component.form.get('tdsApplicable')?.value).toBeFalse();
+    expect(fixture.nativeElement.querySelector('app-lazy-dropdown[formControlName="tdsPercentage"]')).toBeNull();
+
+    component.form.get('tdsApplicable')?.setValue(true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-lazy-dropdown[formControlName="tdsPercentage"]')).toBeTruthy();
+
+    component.selectedTdsPercentageData = { codeValue: '1%' };
+    component.form.get('tdsPercentage')?.setValue('1%');
+    component.form.get('tdsApplicable')?.setValue(false);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-lazy-dropdown[formControlName="tdsPercentage"]')).toBeNull();
+    expect(component.form.get('tdsPercentage')?.value).toBeNull();
+    expect(component.selectedTdsPercentageData).toBeNull();
+  });
+
+  it('should hydrate tdsPercentage in edit mode when tdsApplicable is true', () => {
+    const accountService = TestBed.inject(AccountService);
+    spyOn(accountService, 'detailVendor').and.returnValue(of({
+      data: {
+        id: 'vendor-456',
+        name: 'TDS Test Vendor',
+        tdsApplicable: true,
+        tdsPercentage: '2%'
+      }
+    }));
+
+    const editFixture = TestBed.createComponent(VendorFormComponent);
+    const editComponent = editFixture.componentInstance;
+    editComponent.editId = 'vendor-456';
+    editFixture.detectChanges();
+
+    expect(editComponent.form.get('tdsApplicable')?.value).toBeTrue();
+    expect(editComponent.form.get('tdsPercentage')?.value).toBe('2%');
+    expect(editComponent.selectedTdsPercentageData).toEqual({ codeValue: '2%' });
+  });
 });

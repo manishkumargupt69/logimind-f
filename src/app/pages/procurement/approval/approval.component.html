@@ -345,10 +345,14 @@
   </div>
 
   <div class="dialog-body"
-    *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage!=='ORM' && fromPage?.toLowerCase() !== 'jobsheet' && fromPage?.toLowerCase() !== 'repair order' && fromPage?.toLowerCase() !== 'repairorder' && fromPage?.toLowerCase() !== 'trip' && fromPage?.toLowerCase() !== 'trip advance request' && fromPage?.toLowerCase() !== 'trip advance requestst' && fromPage?.toLowerCase() !== 'trip expense request' && fromPage?.toLowerCase() !== 'gatepass' && fromPage?.toLowerCase() !== 'gate pass' && fromPage?.toLowerCase() !== 'gate_pass' && fromPage?.toLowerCase() !== 'tyreorder' && fromPage?.toLowerCase() !== 'tyre order' && fromPage?.toLowerCase() !== 'tyre_order' && fromPage?.toLowerCase() !== 'orderbill' && fromPage?.toLowerCase() !== 'order bill' && fromPage?.toLowerCase() !== 'pr' && fromPage?.toLowerCase() !== 'purchaserequisition' && fromPage?.toLowerCase() !== 'purchase requisition' && fromPage?.toLowerCase() !== 'purchase_requisition' && fromPage?.toLowerCase() !== 'po' && fromPage?.toLowerCase() !== 'purchaseorder' && fromPage?.toLowerCase() !== 'purchase order' && fromPage?.toLowerCase() !== 'purchase_order' && !isMaterialRequestType(fromPage)">
+    *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage!=='ORM' && fromPage?.toLowerCase() !== 'vendor' && fromPage?.toLowerCase() !== 'jobsheet' && fromPage?.toLowerCase() !== 'repair order' && fromPage?.toLowerCase() !== 'repairorder' && fromPage?.toLowerCase() !== 'trip' && fromPage?.toLowerCase() !== 'trip advance request' && fromPage?.toLowerCase() !== 'trip advance requestst' && fromPage?.toLowerCase() !== 'trip expense request' && fromPage?.toLowerCase() !== 'gatepass' && fromPage?.toLowerCase() !== 'gate pass' && fromPage?.toLowerCase() !== 'gate_pass' && fromPage?.toLowerCase() !== 'tyreorder' && fromPage?.toLowerCase() !== 'tyre order' && fromPage?.toLowerCase() !== 'tyre_order' && fromPage?.toLowerCase() !== 'orderbill' && fromPage?.toLowerCase() !== 'order bill' && fromPage?.toLowerCase() !== 'pr' && fromPage?.toLowerCase() !== 'purchaserequisition' && fromPage?.toLowerCase() !== 'purchase requisition' && fromPage?.toLowerCase() !== 'purchase_requisition' && fromPage?.toLowerCase() !== 'po' && fromPage?.toLowerCase() !== 'purchaseorder' && fromPage?.toLowerCase() !== 'purchase order' && fromPage?.toLowerCase() !== 'purchase_order' && !isMaterialRequestType(fromPage) && !isTripDealType(fromPage)">
     <app-master-form [selectedData]="selectedHyperlinkRow" [masterType]="masterType" [isReadOnly]="true"
       [fromUrl]="returnUrl">
     </app-master-form>
+  </div>
+
+  <div class="dialog-body" *ngIf="fromPage?.toLowerCase() === 'vendor'">
+    <app-vendor-form [editId]="selectedHyperlinkRow.id" [vendorId]="selectedHyperlinkRow.id" [viewOnly]="true" [isReadOnly]="true" [isModal]="true" [showActions]="false"></app-vendor-form>
   </div>
 
   <div class="dialog-body" *ngIf="fromPage?.toLowerCase() === 'pr' || fromPage?.toLowerCase() === 'purchaserequisition' || fromPage?.toLowerCase() === 'purchase requisition' || fromPage?.toLowerCase() === 'purchase_requisition'">
@@ -388,6 +392,16 @@
 
   <div class="dialog-body" *ngIf="fromPage?.toLowerCase() === 'trip expense request'">
     <app-trip-expenses-form [editId]="selectedHyperlinkRow.id" [isViewMode]="true"></app-trip-expenses-form>
+  </div>
+
+  <div class="dialog-body" *ngIf="isTripDealType(fromPage)">
+    <app-advance-vehicle-hire-form
+      [editId]="selectedHyperlinkRow.id"
+      [tripId]="selectedHyperlinkRow?.tripId || selectedHyperlinkRow?.tripDeal?.tripId || null"
+      [isViewMode]="true"
+      [viewOnly]="true"
+      [showActions]="false">
+    </app-advance-vehicle-hire-form>
   </div>
 
   <div class="dialog-body" *ngIf="fromPage?.toLowerCase() === 'gatepass' || fromPage?.toLowerCase() === 'gate pass' || fromPage?.toLowerCase() === 'gate_pass'">
