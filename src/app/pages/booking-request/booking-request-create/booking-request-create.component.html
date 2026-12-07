@@ -2069,9 +2069,8 @@
 
   <p-dialog [header]="t('dialogs.addForm', 'Add Form')" *ngIf="showAddConsignorConsigneeDialog" [(visible)]="showAddConsignorConsigneeDialog"
     [modal]="true" [closable]="true" [style]="{width: '1200px', height: 'auto' }">
-    <app-dynamic-form [fields]="consignorConsigneeFieldConfig" [initialValue]="initialValue" [submitLabel]="submitLabel"
-      [master]="master" [isAddMode]="isAddMode" [showSubmitButton]="showSubmitButton"
-      (formSubmit)="submitConsignorConsignee($event)" (formCancel)="closeDialog()"></app-dynamic-form>
+    <app-ship-point-form [embedMode]="true" [lockTypeInEmbed]="true" [initialValue]="initialValue"
+      (formSubmit)="submitConsignorConsignee($event)" (formCancel)="closeDialog()"></app-ship-point-form>
   </p-dialog>
 
   <p-dialog *ngIf="showRelatedBrCnDialog"
