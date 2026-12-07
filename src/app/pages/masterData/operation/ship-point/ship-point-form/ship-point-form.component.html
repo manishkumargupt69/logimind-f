@@ -22,7 +22,7 @@
 				</label>
 				<app-lazy-dropdown id="typeId" [endpoint]="shipPointTypeEndpoint" [payload]="shipPointTypePayload"
 					[optionLabel]="'codeValue'" [optionValue]="'id'" [labelField]="'codeValue'"
-					[placeholder]="t('placeholder.selectTypeId', 'Select Type Id')" [readonly]="viewOnly"
+					[placeholder]="t('placeholder.selectTypeId', 'Select Type Id')" [readonly]="viewOnly || (embedMode && lockTypeInEmbed)"
 					[value]="form.get('typeId')?.value"
                     [selectedOptionData]="selectedShipPointType"
 					(valueChange)="form.get('typeId')?.setValue($event); form.get('typeId')?.markAsTouched()"

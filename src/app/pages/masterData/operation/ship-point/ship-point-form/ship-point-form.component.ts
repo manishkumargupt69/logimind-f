@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, inject, OnDestroy } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -40,10 +40,15 @@ import { OlaMapsService } from '@/core/ola-maps/ola-maps.service';
   styleUrl: './ship-point-form.component.scss'
 })
 export class ShipPointFormComponent implements OnInit, OnDestroy {
+  @Input() embedMode = false;
+  @Input() lockTypeInEmbed = false;
+  @Input() initialValue: any = null;
+  @Output() formSubmit = new EventEmitter<any>();
+  @Output() formCancel = new EventEmitter<void>();
+
   form!: FormGroup;
   viewOnly = false;
   editId: string | null = null;
-  initialValue: any = null;
 
   private fb = inject(FormBuilder);
   private router = inject(Router);
@@ -103,7 +108,7 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const state = window.history.state;
-    this.initialValue = state?.info?.initialValue || null;
+    this.initialValue = this.initialValue || state?.info?.initialValue || null;
 
     // Check mode
     const mode = this.activatedRoute.snapshot.queryParamMap.get('mode');
@@ -139,6 +144,8 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
           }
         }
       });
+    } else if (this.initialValue) {
+      this.patchDetailData(this.initialValue);
     }
   }
 
@@ -673,6 +680,11 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
       delete payload.code;
     }
 
+    if (this.embedMode) {
+      this.formSubmit.emit(payload);
+      return;
+    }
+
     if (this.editId) {
       this.masterApiService.updateMaster('ship-point', this.editId, payload).subscribe({
         next: () => {
@@ -693,6 +705,10 @@ export class ShipPointFormComponent implements OnInit, OnDestroy {
   }
 
   onCancel() {
+    if (this.embedMode) {
+      this.formCancel.emit();
+      return;
+    }
     this.goBack();
   }
 
