@@ -1,16 +1,26 @@
 :host {
   display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .lazy-dropdown-wrapper {
   position: relative;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .lazy-dropdown-trigger {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
   padding: 0.25rem 0.5rem;
   border: 1px solid #d1d5db;
   border-radius: var(--app-radius-sm, 6px);
@@ -31,14 +41,17 @@
 }
 
 .lazy-dropdown-value {
-  flex: 1;
+  flex: 1 1 0%;
+  width: 0;
   min-width: 0;
   font-size: 12px;
   line-height: 1.25;
   color: #111827;
   overflow-x: auto;
+  overflow-y: hidden;
   white-space: nowrap;
   scrollbar-width: none;
+  -ms-overflow-style: none;
   &::-webkit-scrollbar { display: none; }
   &.placeholder { color: #9ca3af; }
 }
