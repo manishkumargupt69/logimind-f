@@ -14,7 +14,7 @@ export const ADMIN_ROUTES: Routes = [
   {
     path: 'company/company-form',
     data: { breadcrumb: 'Company Master Form' },
-    loadComponent: () => import('@/shared/master-form.component').then((m) => m.MasterFormComponent),
+    loadComponent: () => import('./company/company-form/company-form.component').then((m) => m.CompanyFormComponent),
     canActivate: [FormAccessGuard]
   },
   {
