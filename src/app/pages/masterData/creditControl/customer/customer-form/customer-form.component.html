@@ -1,0 +1,1198 @@
+<div class="customer-form-container">
+  <div class="card w-full mt-0.5 p-2 sm:p-3">
+    <form [formGroup]="customerForm" (ngSubmit)="onSubmit()" autocomplete="off">
+
+    <!-- Group 1: Basic Information -->
+    <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-2.5 mb-2">
+      <div class="flex items-center mb-2">
+        <h3 class="underline font-semibold text-gray-800 m-0 text-sm">
+          {{ t('group.basicInformation', 'Basic Information') }}
+        </h3>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-field form-field--checkbox">
+          <label for="autoCodeGenerated">
+            {{ t('label.autoCodeGenerated', 'Auto Code Generated') }}
+          </label>
+          <div class="checkbox-slot">
+            <p-checkbox
+              inputId="autoCodeGenerated"
+              formControlName="autoCodeGenerated"
+              [binary]="true"
+              [readonly]="isReadOnly()">
+            </p-checkbox>
+          </div>
+        </div>
+
+        <div class="form-field" *ngIf="!customerForm.get('autoCodeGenerated')?.value">
+          <label for="code">
+            {{ t('label.code', 'Code') }} <span class="required">*</span>
+          </label>
+          <input
+            pInputText
+            id="code"
+            formControlName="code"
+            [readonly]="isReadOnly()"
+            appInputTransform
+            transformType="firstLetterUpper"
+            [placeholder]="t('placeholder.enterCode', 'e.g. CODE-101')"
+            class="w-full" />
+          <div *ngIf="hasError(customerForm, 'code', 'required')" class="error-message">
+            {{ t('errorMessages.codeRequired', 'Code is required.') }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="name">
+            {{ t('label.name', 'Name') }} <span class="required">*</span>
+          </label>
+          <input
+            pInputText
+            id="name"
+            formControlName="name"
+            [readonly]="isReadOnly()"
+            appInputTransform
+            transformType="firstLetterUpper"
+            [placeholder]="t('placeholder.enterName', 'Enter name')"
+            class="w-full" />
+          <div *ngIf="hasError(customerForm, 'name', 'required')" class="error-message">
+            {{ t('errorMessages.nameRequired', 'Name is required.') }}
+          </div>
+          <div *ngIf="!hasError(customerForm, 'name', 'required') && hasError(customerForm, 'name', 'pattern')" class="error-message">
+            {{ t('errorMessages.namePattern', 'Name can only contain letters, spaces, and dots.') }}
+          </div>
+        </div>
+
+        <div class="form-field form-field--mobile">
+          <app-mobile-country-input
+            [formGroup]="customerForm"
+            mobileControlName="mobile"
+            countryControlName="countryId"
+            labelKey="label.mobile"
+            labelFallback="Mobile"
+            mobilePlaceholderKey="placeholder.enterMobile"
+            mobilePlaceholderFallback="Enter mobile number"
+            [required]="true"
+            (countrySelect)="onMobileCountrySelect($event)">
+          </app-mobile-country-input>
+        </div>
+
+        <div class="form-field">
+          <label for="email">
+            {{ t('label.email', 'Email') }} <span class="required">*</span>
+          </label>
+          <input
+            pInputText
+            id="email"
+            type="email"
+            formControlName="email"
+            [readonly]="isReadOnly()"
+            [placeholder]="t('placeholder.enterEmail', 'Enter email')"
+            class="w-full" />
+          <div *ngIf="hasError(customerForm, 'email')" class="error-message">
+            {{ t('errorMessages.emailRequired', 'Enter a valid email address.') }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="companyTypeId">
+            {{ t('label.companyType', 'Company Type') }} <span class="required">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="companyTypeId"
+            formControlName="companyTypeId"
+            [endpoint]="endpoints.quickCode"
+            [payload]="companyTypePayload"
+            optionLabel="codeValue"
+            optionValue="id"
+            labelField="codeValue"
+            [selectedOptionData]="selectedCompanyTypeOption"
+            (optionSelect)="onCompanyTypeSelect($event)"
+            [readonly]="isReadOnly()"
+            [placeholder]="t('placeholder.selectCompanyType', 'Select a company type')"
+            class="w-full">
+          </app-lazy-dropdown>
+          <div *ngIf="hasError(customerForm, 'companyTypeId', 'required')" class="error-message">
+            {{ t('errorMessages.companyTypeRequired', 'Please select a company type.') }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="customerGroupId">
+            {{ t('label.customerGroup', 'Customer Group') }} <span class="required">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="customerGroupId"
+            formControlName="customerGroupId"
+            [endpoint]="endpoints.customerGroup"
+            [payload]="customerGroupPayload"
+            optionLabel="customerGroup"
+            optionValue="id"
+            labelField="customerGroup"
+            [selectedOptionData]="selectedCustomerGroupOption"
+            (optionSelect)="onCustomerGroupSelect($event)"
+            [readonly]="isReadOnly()"
+            [placeholder]="t('placeholder.selectCustomerGroup', 'Select customer group')"
+            class="w-full">
+          </app-lazy-dropdown>
+          <div *ngIf="hasError(customerForm, 'customerGroupId', 'required')" class="error-message">
+            {{ t('errorMessages.customerGroupRequired', 'Customer Group is required.') }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="categoryId">
+            {{ t('label.category', 'Category') }} <span class="required">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="categoryId"
+            formControlName="categoryId"
+            [endpoint]="endpoints.quickCode"
+            [payload]="categoryPayload"
+            optionLabel="codeValue"
+            optionValue="id"
+            labelField="codeValue"
+            [selectedOptionData]="selectedCategoryOption"
+            (optionSelect)="onCategorySelect($event)"
+            [readonly]="isReadOnly()"
+            [placeholder]="t('placeholder.selectCategory', 'Select Category')"
+            class="w-full">
+          </app-lazy-dropdown>
+          <div *ngIf="hasError(customerForm, 'categoryId', 'required')" class="error-message">
+            {{ t('errorMessages.categoryRequired', 'At least one category is required.') }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="panNo">
+            {{ t('label.panNo', 'PAN No') }} <span class="required">*</span>
+          </label>
+          <input
+            pInputText
+            id="panNo"
+            formControlName="panNo"
+            maxlength="10"
+            [readonly]="isReadOnly()"
+            appInputTransform
+            transformType="allUppercase"
+            specialCase="alpha-numeric"
+            [placeholder]="t('placeholder.enterPanNo', 'Enter PAN No (e.g., ABCDE1234F)')"
+            class="w-full" />
+          <div *ngIf="hasError(customerForm, 'panNo', 'required')" class="error-message">
+            {{ t('errorMessages.panRequired', 'PAN No is required.') }}
+          </div>
+          <div *ngIf="!hasError(customerForm, 'panNo', 'required') && (hasError(customerForm, 'panNo', 'minlength') || hasError(customerForm, 'panNo', 'maxlength'))" class="error-message">
+            {{ t('errorMessages.panLength', 'PAN number must be 10 characters') }}
+          </div>
+          <div *ngIf="!hasError(customerForm, 'panNo', 'required') && !hasError(customerForm, 'panNo', 'minlength') && hasError(customerForm, 'panNo', 'pattern')" class="error-message">
+            {{ t('errorMessages.panPattern', 'PAN number must be in format: ABCDE1234F') }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="tanNo">
+            {{ t('label.tanNo', 'TAN No') }} <span class="required">*</span>
+          </label>
+          <input
+            pInputText
+            id="tanNo"
+            formControlName="tanNo"
+            maxlength="10"
+            [readonly]="isReadOnly()"
+            appInputTransform
+            transformType="allUppercase"
+            [placeholder]="t('placeholder.enterTanNo', 'e.g. ABCD12345E')"
+            class="w-full" />
+          <div *ngIf="hasError(customerForm, 'tanNo', 'required')" class="error-message">
+            {{ t('errorMessages.tanRequired', 'TAN No is required.') }}
+          </div>
+          <div *ngIf="!hasError(customerForm, 'tanNo', 'required') && (hasError(customerForm, 'tanNo', 'minlength') || hasError(customerForm, 'tanNo', 'maxlength'))" class="error-message">
+            {{ t('errorMessages.tanLength', 'TAN number must be 10 characters.') }}
+          </div>
+          <div *ngIf="!hasError(customerForm, 'tanNo', 'required') && !hasError(customerForm, 'tanNo', 'minlength') && hasError(customerForm, 'tanNo', 'pattern')" class="error-message">
+            {{ t('errorMessages.tanPattern', 'TAN must be in format: ABCD12345E') }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="LOBId">
+            {{ t('label.lob', 'LOB') }} <span class="required">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="LOBId"
+            formControlName="LOBId"
+            [endpoint]="endpoints.quickCode"
+            [payload]="lobPayload"
+            optionLabel="codeValue"
+            optionValue="id"
+            labelField="codeValue"
+            [selectedOptionData]="selectedLobOption"
+            (optionSelect)="onLobSelect($event)"
+            [readonly]="isReadOnly()"
+            [placeholder]="t('placeholder.selectLob', 'Select LOB')"
+            class="w-full">
+          </app-lazy-dropdown>
+          <div *ngIf="hasError(customerForm, 'LOBId', 'required')" class="error-message">
+            {{ t('errorMessages.lobRequired', 'LOB is required.') }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="salesPersonId">
+            {{ t('label.salesPerson', 'Sales Person') }} <span class="required">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="salesPersonId"
+            formControlName="salesPersonId"
+            [endpoint]="endpoints.user"
+            [payload]="userPayload"
+            optionLabel="nameCode"
+            optionValue="id"
+            labelField="nameCode"
+            [selectedOptionData]="selectedSalesPersonOption"
+            (optionSelect)="onSalesPersonSelect($event)"
+            [readonly]="isReadOnly()"
+            [placeholder]="t('placeholder.selectSalesPerson', 'Select Sales Person')"
+            class="w-full">
+          </app-lazy-dropdown>
+          <div *ngIf="hasError(customerForm, 'salesPersonId', 'required')" class="error-message">
+            {{ t('errorMessages.salesPersonRequired', 'Sales Person is required.') }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="accountManagerId">
+            {{ t('label.accountManager', 'Account Manager') }} <span class="required">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="accountManagerId"
+            formControlName="accountManagerId"
+            [endpoint]="endpoints.user"
+            [payload]="userPayload"
+            optionLabel="nameCode"
+            optionValue="id"
+            labelField="nameCode"
+            [selectedOptionData]="selectedAccountManagerOption"
+            (optionSelect)="onAccountManagerSelect($event)"
+            [readonly]="isReadOnly()"
+            [placeholder]="t('placeholder.selectAccountManager', 'Select Account Manager')"
+            class="w-full">
+          </app-lazy-dropdown>
+          <div *ngIf="hasError(customerForm, 'accountManagerId', 'required')" class="error-message">
+            {{ t('errorMessages.accountManagerRequired', 'Account Manager is required.') }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="website">
+            {{ t('label.website', 'Website') }} <span class="required">*</span>
+          </label>
+          <input
+            pInputText
+            id="website"
+            formControlName="website"
+            [readonly]="isReadOnly()"
+            [placeholder]="t('placeholder.enterWebsite', 'https://www.abclogistics.com')"
+            class="w-full" />
+          <div *ngIf="hasError(customerForm, 'website', 'required')" class="error-message">
+            {{ t('errorMessages.websiteRequired', 'Website is required.') }}
+          </div>
+          <div *ngIf="!hasError(customerForm, 'website', 'required') && hasError(customerForm, 'website', 'pattern')" class="error-message">
+            {{ t('errorMessages.websiteInvalid', 'Please enter a valid Website.') }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="clientVendorCode">
+            {{ t('label.clientVendorCode', 'Client Vendor Code') }}
+          </label>
+          <input
+            pInputText
+            id="clientVendorCode"
+            formControlName="clientVendorCode"
+            [readonly]="isReadOnly()"
+            [placeholder]="t('placeholder.enterClientVendorCode', 'Enter Client Vendor Code')"
+            class="w-full" />
+        </div>
+
+        <div class="form-field">
+          <label for="clientVendorRating">
+            {{ t('label.clientVendorRating', 'Client Vendor Rating') }}
+          </label>
+          <input
+            pInputText
+            id="clientVendorRating"
+            type="number"
+            min="0"
+            max="10"
+            formControlName="clientVendorRating"
+            [readonly]="isReadOnly()"
+            [placeholder]="t('placeholder.enterRating', 'Enter Rating')"
+            class="w-full" />
+          <div *ngIf="hasError(customerForm, 'clientVendorRating', 'min')" class="error-message">
+            {{ t('errorMessages.ratingMin', 'Rating cannot be less than 0.') }}
+          </div>
+          <div *ngIf="hasError(customerForm, 'clientVendorRating', 'max')" class="error-message">
+            {{ t('errorMessages.ratingMax', 'Rating cannot be more than 10.') }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="customerApiKey">
+            {{ t('label.customerApiKey', 'Customer API Key') }}
+          </label>
+          <input
+            pInputText
+            id="customerApiKey"
+            formControlName="customerApiKey"
+            [readonly]="isReadOnly()"
+            [placeholder]="t('placeholder.enterApiKey', 'Enter API Key')"
+            class="w-full" />
+          <div *ngIf="hasError(customerForm, 'customerApiKey', 'pattern')" class="error-message">
+            {{ t('errorMessages.customerApiKeyPattern', 'API Key can only contain letters, numbers, and dash.') }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="creditLimit">
+            {{ t('label.creditLimit', 'Credit Limit') }}
+          </label>
+          <input
+            pInputText
+            id="creditLimit"
+            formControlName="creditLimit"
+            [readonly]="isReadOnly()"
+            (input)="onCreditLimitInput($event)"
+            [placeholder]="t('placeholder.enterCreditLimit', 'e.g., 50000')"
+            class="w-full" />
+          <div *ngIf="hasError(customerForm, 'creditLimit', 'pattern')" class="error-message">
+            {{ t('errorMessages.creditLimitPattern', 'Credit Limit must be a valid number.') }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Group 2: Address Information -->
+    <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-2.5 mb-2">
+      <div class="flex items-center mb-2">
+        <h3 class="underline font-semibold text-gray-800 m-0 text-sm">
+          {{ t('group.addressInformation', 'Address Information') }}
+        </h3>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="address1">
+            {{ t('label.address1', 'Address 1') }} <span class="required">*</span>
+          </label>
+          <input
+            pInputText
+            id="address1"
+            formControlName="address1"
+            [readonly]="isReadOnly()"
+            [placeholder]="t('placeholder.enterAddress', 'e.g. 123 Main St, Apt 4B')"
+            class="w-full" />
+          <div *ngIf="hasError(customerForm, 'address1', 'required')" class="error-message">
+            {{ t('errorMessages.addressRequired', 'Address is required') }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="address2">
+            {{ t('label.address2', 'Address 2') }}
+          </label>
+          <input
+            pInputText
+            id="address2"
+            formControlName="address2"
+            [readonly]="isReadOnly()"
+            [placeholder]="t('placeholder.enterAddress2', 'e.g. 12 Main St, Apt 4C')"
+            class="w-full" />
+        </div>
+
+        <div class="form-field">
+          <label for="countryId">
+            {{ t('label.countryCode', 'Country') }} <span class="required">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="countryId"
+            formControlName="countryId"
+            [endpoint]="endpoints.country"
+            [payload]="countryPayload"
+            optionLabel="nameCode"
+            optionValue="id"
+            labelField="nameCode"
+            [selectedOptionData]="selectedCountryOption"
+            (optionSelect)="onCountrySelect($event)"
+            [readonly]="isReadOnly()"
+            [placeholder]="t('placeholder.selectCountry', 'Select a Country')"
+            class="w-full">
+          </app-lazy-dropdown>
+          <div *ngIf="hasError(customerForm, 'countryId', 'required')" class="error-message">
+            {{ t('errorMessages.countryRequired', 'Country is required') }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="stateId">
+            {{ t('label.stateName', 'State Name') }} <span class="required">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="stateId"
+            formControlName="stateId"
+            [endpoint]="endpoints.state"
+            [payload]="statePayload"
+            optionLabel="nameCode"
+            optionValue="id"
+            labelField="nameCode"
+            [selectedOptionData]="selectedStateOption"
+            (optionSelect)="onStateSelect($event)"
+            [readonly]="isReadOnly() || !customerForm.get('countryId')?.value"
+            [placeholder]="!customerForm.get('countryId')?.value ? t('placeholder.selectCountryFirst', 'Select country first') : t('placeholder.selectState', 'Select state')"
+            class="w-full">
+          </app-lazy-dropdown>
+          <div *ngIf="hasError(customerForm, 'stateId', 'required')" class="error-message">
+            {{ t('errorMessages.stateRequired', 'Please select a state.') }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="cityId">
+            {{ t('label.cityName', 'City Name') }} <span class="required">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="cityId"
+            formControlName="cityId"
+            [endpoint]="endpoints.city"
+            [payload]="cityPayload"
+            optionLabel="name"
+            optionValue="id"
+            labelField="name"
+            [selectedOptionData]="selectedCityOption"
+            (optionSelect)="onCitySelect($event)"
+            [readonly]="isReadOnly() || !customerForm.get('stateId')?.value"
+            [placeholder]="!customerForm.get('stateId')?.value ? t('placeholder.selectStateFirst', 'Select state first') : t('placeholder.selectCity', 'Select city')"
+            class="w-full">
+          </app-lazy-dropdown>
+          <div *ngIf="hasError(customerForm, 'cityId', 'required')" class="error-message">
+            {{ t('errorMessages.cityRequired', 'Please select a city.') }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="postalCodeId">
+            {{ t('label.postalCode', 'Postal Code') }} <span class="required">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="postalCodeId"
+            formControlName="postalCodeId"
+            [endpoint]="endpoints.postalCode"
+            [payload]="postalCodePayload"
+            [responseTransform]="postalCodeResponseTransform"
+            optionLabel="code"
+            optionValue="id"
+            labelField="area.code"
+            [object]="true"
+            [selectedOptionData]="selectedPostalCodeOption"
+            (optionSelect)="onPostalCodeSelect($event)"
+            [readonly]="isReadOnly() || !customerForm.get('cityId')?.value"
+            [placeholder]="!customerForm.get('cityId')?.value ? t('placeholder.selectCityFirst', 'Select city first') : t('placeholder.selectPostalCode', 'Select postal code')"
+            class="w-full">
+          </app-lazy-dropdown>
+          <div *ngIf="hasError(customerForm, 'postalCodeId', 'required')" class="error-message">
+            {{ t('errorMessages.postalCodeRequired', 'Please select a postal code.') }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Group 3: Tax Information -->
+    <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-2.5 mb-2">
+      <div class="flex items-center mb-2">
+        <h3 class="underline font-semibold text-gray-800 m-0 text-sm">
+          {{ t('group.taxInformation', 'Tax & Registration') }}
+        </h3>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="cin">
+            {{ t('label.cin', 'CIN') }} <span class="required">*</span>
+          </label>
+          <input
+            pInputText
+            id="cin"
+            formControlName="cin"
+            maxlength="21"
+            [readonly]="isReadOnly()"
+            appInputTransform
+            transformType="allUppercase"
+            specialCase="alpha-numeric"
+            [placeholder]="t('placeholder.enterCin', 'e.g. L12345MH2020PLC123456')"
+            class="w-full" />
+          <div *ngIf="hasError(customerForm, 'cin', 'required')" class="error-message">
+            {{ t('errorMessages.cinRequired', 'CIN No is required.') }}
+          </div>
+          <div *ngIf="!hasError(customerForm, 'cin', 'required') && hasError(customerForm, 'cin', 'pattern')" class="error-message">
+            {{ t('errorMessages.cinPattern', 'CIN must be in format: L12345MH2020PLC123456') }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabbed Tabular Sections: Contact Details | GST Details | Customer Address -->
+    <div class="flex justify-end mb-1 gap-2">
+      <button
+        pButton
+        type="button"
+        [icon]="tabularViewMode() === 'list' ? 'pi pi-table' : 'pi pi-list'"
+        [label]="tabularViewMode() === 'list' ? t('buttons.tab', 'Tab') : t('buttons.list', 'List')"
+        class="p-button-outlined p-button-secondary p-button-sm"
+        (click)="toggleTabularViewMode()">
+      </button>
+    </div>
+
+    <div *ngIf="tabularViewMode() === 'tabs'" class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mb-2 p-2.5">
+      <p-tabView
+        [scrollable]="true"
+        [(activeIndex)]="activeTabularTabIndex"
+        (onChange)="onTabularTabChange($event)">
+        <p-tabPanel [header]="t('label.contactDetails', 'Contact Details')">
+          <ng-container *ngTemplateOutlet="contactsTabTemplate"></ng-container>
+        </p-tabPanel>
+
+        <p-tabPanel [header]="t('label.gstDetails', 'GST Details')">
+          <ng-container *ngTemplateOutlet="gstDetailsTabTemplate"></ng-container>
+        </p-tabPanel>
+
+        <p-tabPanel [header]="t('label.customerAddress', 'Customer Address')">
+          <ng-container *ngTemplateOutlet="customerAddressTabTemplate"></ng-container>
+        </p-tabPanel>
+      </p-tabView>
+    </div>
+
+    <ng-container *ngIf="tabularViewMode() === 'list'">
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mb-2 p-2.5">
+        <ng-container *ngTemplateOutlet="contactsTabTemplate"></ng-container>
+      </div>
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mb-2 p-2.5">
+        <ng-container *ngTemplateOutlet="gstDetailsTabTemplate"></ng-container>
+      </div>
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mb-2 p-2.5">
+        <ng-container *ngTemplateOutlet="customerAddressTabTemplate"></ng-container>
+      </div>
+    </ng-container>
+
+    <!-- Contact Details Template -->
+    <ng-template #contactsTabTemplate>
+      <div class="tabular-field-container">
+        <div *ngIf="!isReadOnly()">
+          <div class="flex items-center justify-between px-0.5 py-0.5 cursor-pointer" (click)="showContactsForm.set(!showContactsForm())">
+            <div class="flex items-center gap-1 text-gray-800 font-semibold text-sm">
+              <i class="pi" [ngClass]="showContactsForm() ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+              <span>{{ t('label.contactDetails', 'Contact Details') }}</span>
+            </div>
+          </div>
+
+          <div *ngIf="showContactsForm()" class="tabular-input-form mt-1" [formGroup]="contactRowForm">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="contact_name">
+                  {{ t('label.name', 'Name') }} <span class="required">*</span>
+                </label>
+                <input
+                  pInputText
+                  id="contact_name"
+                  formControlName="name"
+                  [placeholder]="t('placeholder.enterContactName', 'Enter contact name')"
+                  class="w-full" />
+                <div *ngIf="hasError(contactRowForm, 'name', 'required')" class="error-message">
+                  {{ t('errorMessages.contactNameRequired', 'Contact name is required.') }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="contact_phone">
+                  {{ t('label.phone', 'Phone') }} <span class="required">*</span>
+                </label>
+                <input
+                  pInputText
+                  id="contact_phone"
+                  formControlName="phone"
+                  maxlength="10"
+                  appInputTransform
+                  specialCase="numbers-only"
+                  [placeholder]="t('placeholder.enterPhone', 'Enter Phone')"
+                  class="w-full" />
+                <div *ngIf="hasError(contactRowForm, 'phone', 'required')" class="error-message">
+                  {{ t('errorMessages.phoneRequired', 'Phone number is required') }}
+                </div>
+                <div *ngIf="!hasError(contactRowForm, 'phone', 'required') && (hasError(contactRowForm, 'phone', 'minlength') || hasError(contactRowForm, 'phone', 'maxlength'))" class="error-message">
+                  {{ t('errorMessages.phoneLength', 'Phone number must be exactly 10 digits.') }}
+                </div>
+                <div *ngIf="!hasError(contactRowForm, 'phone', 'required') && !hasError(contactRowForm, 'phone', 'minlength') && hasError(contactRowForm, 'phone', 'pattern')" class="error-message">
+                  {{ t('errorMessages.phonePattern', 'Phone number must start with 6, 7, 8, or 9.') }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="contact_email">
+                  {{ t('label.email', 'Email') }} <span class="required">*</span>
+                </label>
+                <input
+                  pInputText
+                  id="contact_email"
+                  type="email"
+                  formControlName="email"
+                  [placeholder]="t('placeholder.enterEmail', 'Enter email')"
+                  class="w-full" />
+                <div *ngIf="hasError(contactRowForm, 'email')" class="error-message">
+                  {{ t('errorMessages.emailRequired', 'Enter a valid email address.') }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="contact_role">
+                  {{ t('label.designation', 'Designation') }} <span class="required">*</span>
+                </label>
+                <input
+                  pInputText
+                  id="contact_role"
+                  formControlName="role"
+                  [placeholder]="t('placeholder.enterDesignation', 'Enter designation')"
+                  class="w-full" />
+                <div *ngIf="hasError(contactRowForm, 'role', 'required')" class="error-message">
+                  {{ t('errorMessages.designationRequired', 'Designation is required.') }}
+                </div>
+              </div>
+
+              <div class="form-actions flex items-end gap-2">
+                <button
+                  type="button"
+                  pButton
+                  class="p-button-success p-button-sm"
+                  [label]="editingContactIndex() !== null ? t('buttons.update', 'Update') : t('buttons.add', 'Add')"
+                  [disabled]="contactRowForm.invalid"
+                  (click)="saveContactRow()">
+                </button>
+                <button
+                  *ngIf="editingContactIndex() !== null"
+                  type="button"
+                  pButton
+                  class="p-button-warning p-button-outlined p-button-sm"
+                  [label]="t('buttons.cancel', 'Cancel')"
+                  (click)="resetContactRowForm()">
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="isReadOnly()" class="font-semibold text-gray-800 mb-1 text-sm">
+          {{ t('label.contactDetails', 'Contact Details') }}
+        </div>
+
+        <div class="tabular-table-container mt-2">
+          <app-sortable-filter-table
+            [data]="contactsTableRows()"
+            [columns]="contactColumns()"
+            [paginator]="true"
+            [rows]="10"
+            [rowsPerPageOptions]="[5, 10, 25, 50]"
+            [actionTemplate]="!isReadOnly() ? contactActionsTpl : null"
+            [actionHeader]="t('label.action', 'Action')"
+            [frozenActionColumn]="true"
+            [emptyMessage]="t('common.noContactsAdded', 'No contacts added yet.')">
+          </app-sortable-filter-table>
+
+          <ng-template #contactActionsTpl let-row let-origIdx="origIdx">
+            <div class="flex items-center justify-center gap-1">
+              <button
+                type="button"
+                pButton
+                icon="pi pi-pencil"
+                class="p-button-sm p-button-outlined p-button-info"
+                [pTooltip]="t('buttons.edit', 'Edit')"
+                tooltipPosition="top"
+                (click)="editContactRow(origIdx)">
+              </button>
+              <button
+                type="button"
+                pButton
+                icon="pi pi-trash"
+                class="p-button-sm p-button-outlined p-button-danger"
+                [pTooltip]="t('buttons.delete', 'Delete')"
+                tooltipPosition="top"
+                (click)="deleteContactRow(origIdx)">
+              </button>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </ng-template>
+
+    <!-- GST Details Template -->
+    <ng-template #gstDetailsTabTemplate>
+      <div class="tabular-field-container">
+        <div *ngIf="!isReadOnly()">
+          <div class="flex items-center justify-between px-0.5 py-0.5 cursor-pointer" (click)="showGstForm.set(!showGstForm())">
+            <div class="flex items-center gap-1 text-gray-800 font-semibold text-sm">
+              <i class="pi" [ngClass]="showGstForm() ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+              <span>{{ t('label.gstDetails', 'GST Details') }}</span>
+            </div>
+          </div>
+
+          <div *ngIf="showGstForm()" class="tabular-input-form mt-1" [formGroup]="gstRowForm">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="gst_address1">
+                  {{ t('label.address1', 'Address 1') }} <span class="required">*</span>
+                </label>
+                <input
+                  pInputText
+                  id="gst_address1"
+                  formControlName="address1"
+                  [placeholder]="t('placeholder.enterAddress', 'e.g. 123 Main St, Apt 4B')"
+                  class="w-full" />
+                <div *ngIf="hasError(gstRowForm, 'address1', 'required')" class="error-message">
+                  {{ t('errorMessages.addressRequired', 'Address is required') }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="gst_address2">
+                  {{ t('label.address2', 'Address 2') }}
+                </label>
+                <input
+                  pInputText
+                  id="gst_address2"
+                  formControlName="address2"
+                  [placeholder]="t('placeholder.enterAddress2', 'e.g. 12 Main St, Apt 4C')"
+                  class="w-full" />
+              </div>
+
+              <div class="form-field">
+                <label for="gst_stateId">
+                  {{ t('label.stateName', 'State Name') }} <span class="required">*</span>
+                </label>
+                <app-lazy-dropdown
+                  id="gst_stateId"
+                  formControlName="stateId"
+                  [endpoint]="endpoints.state"
+                  [payload]="gstStatePayload"
+                  optionLabel="nameCode"
+                  optionValue="id"
+                  labelField="nameCode"
+                  [selectedOptionData]="gstFormStateOption"
+                  (optionSelect)="onGstStateSelect($event)"
+                  [placeholder]="t('placeholder.selectState', 'Select state')"
+                  class="w-full">
+                </app-lazy-dropdown>
+                <div *ngIf="hasError(gstRowForm, 'stateId', 'required')" class="error-message">
+                  {{ t('errorMessages.stateRequired', 'Please select a state.') }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="gst_gstNo">
+                  {{ t('label.gstNo', 'GST No') }}
+                </label>
+                <input
+                  pInputText
+                  id="gst_gstNo"
+                  formControlName="gstNo"
+                  maxlength="15"
+                  appInputTransform
+                  transformType="allUppercase"
+                  specialCase="alpha-numeric"
+                  [placeholder]="t('placeholder.enterGstNo', 'e.g. 22AAAAA0000A1Z5')"
+                  class="w-full" />
+                <div *ngIf="hasError(gstRowForm, 'gstNo', 'pattern')" class="error-message">
+                  {{ t('errorMessages.gstPattern', 'GST must be in format: 22AAAAA0000A1Z5') }}
+                </div>
+              </div>
+
+              <div class="form-actions flex items-end gap-2">
+                <button
+                  type="button"
+                  pButton
+                  class="p-button-success p-button-sm"
+                  [label]="editingGstIndex() !== null ? t('buttons.update', 'Update') : t('buttons.add', 'Add')"
+                  [disabled]="gstRowForm.invalid"
+                  (click)="saveGstRow()">
+                </button>
+                <button
+                  *ngIf="editingGstIndex() !== null"
+                  type="button"
+                  pButton
+                  class="p-button-warning p-button-outlined p-button-sm"
+                  [label]="t('buttons.cancel', 'Cancel')"
+                  (click)="resetGstRowForm()">
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="isReadOnly()" class="font-semibold text-gray-800 mb-1 text-sm">
+          {{ t('label.gstDetails', 'GST Details') }}
+        </div>
+
+        <div class="tabular-table-container mt-2">
+          <app-sortable-filter-table
+            [data]="gstTableRows()"
+            [columns]="gstColumns()"
+            [paginator]="true"
+            [rows]="10"
+            [rowsPerPageOptions]="[5, 10, 25, 50]"
+            [actionTemplate]="!isReadOnly() ? gstActionsTpl : null"
+            [actionHeader]="t('label.action', 'Action')"
+            [frozenActionColumn]="true"
+            [emptyMessage]="t('common.noGstDetailsAdded', 'No GST details added yet.')">
+          </app-sortable-filter-table>
+
+          <ng-template #gstActionsTpl let-row let-origIdx="origIdx">
+            <div class="flex items-center justify-center gap-1">
+              <button
+                type="button"
+                pButton
+                icon="pi pi-pencil"
+                class="p-button-sm p-button-outlined p-button-info"
+                [pTooltip]="t('buttons.edit', 'Edit')"
+                tooltipPosition="top"
+                (click)="editGstRow(origIdx)">
+              </button>
+              <button
+                type="button"
+                pButton
+                icon="pi pi-trash"
+                class="p-button-sm p-button-outlined p-button-danger"
+                [pTooltip]="t('buttons.delete', 'Delete')"
+                tooltipPosition="top"
+                (click)="deleteGstRow(origIdx)">
+              </button>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </ng-template>
+
+    <!-- Customer Address Template -->
+    <ng-template #customerAddressTabTemplate>
+      <div class="tabular-field-container">
+        <div *ngIf="!isReadOnly()">
+          <div class="flex items-center justify-between px-0.5 py-0.5 cursor-pointer" (click)="showAddressForm.set(!showAddressForm())">
+            <div class="flex items-center gap-1 text-gray-800 font-semibold text-sm">
+              <i class="pi" [ngClass]="showAddressForm() ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+              <span>{{ t('label.customerAddress', 'Customer Address') }}</span>
+            </div>
+          </div>
+
+          <div *ngIf="showAddressForm()" class="tabular-input-form mt-1" [formGroup]="addressRowForm">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="addr_addressTypeId">
+                  {{ t('label.addressType', 'Address Type') }} <span class="required">*</span>
+                </label>
+                <app-lazy-dropdown
+                  id="addr_addressTypeId"
+                  formControlName="addressTypeId"
+                  [endpoint]="endpoints.quickCode"
+                  [payload]="addressTypePayload"
+                  optionLabel="codeValue"
+                  optionValue="id"
+                  labelField="codeValue"
+                  [selectedOptionData]="addressFormTypeOption"
+                  (optionSelect)="onAddressTypeSelect($event)"
+                  [placeholder]="t('placeholder.selectAddressType', 'Select Address type')"
+                  class="w-full">
+                </app-lazy-dropdown>
+                <div *ngIf="hasError(addressRowForm, 'addressTypeId', 'required')" class="error-message">
+                  {{ t('errorMessages.addressTypeRequired', 'Address type is required.') }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="addr_address1">
+                  {{ t('label.address1', 'Address 1') }} <span class="required">*</span>
+                </label>
+                <input
+                  pInputText
+                  id="addr_address1"
+                  formControlName="address1"
+                  [placeholder]="t('placeholder.enterAddress', 'e.g. 123 Main St, Apt 4B')"
+                  class="w-full" />
+                <div *ngIf="hasError(addressRowForm, 'address1', 'required')" class="error-message">
+                  {{ t('errorMessages.addressRequired', 'Address is required') }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="addr_address2">
+                  {{ t('label.address2', 'Address 2') }}
+                </label>
+                <input
+                  pInputText
+                  id="addr_address2"
+                  formControlName="address2"
+                  [placeholder]="t('placeholder.enterAddress2', 'e.g. 12 Main St, Apt 4C')"
+                  class="w-full" />
+              </div>
+
+              <div class="form-field">
+                <label for="addr_countryId">
+                  {{ t('label.countryCode', 'Country') }} <span class="required">*</span>
+                </label>
+                <app-lazy-dropdown
+                  id="addr_countryId"
+                  formControlName="countryId"
+                  [endpoint]="endpoints.country"
+                  [payload]="countryPayload"
+                  optionLabel="nameCode"
+                  optionValue="id"
+                  labelField="nameCode"
+                  [selectedOptionData]="addressFormCountryOption"
+                  (optionSelect)="onAddressCountrySelect($event)"
+                  [placeholder]="t('placeholder.selectCountry', 'Select a Country')"
+                  class="w-full">
+                </app-lazy-dropdown>
+                <div *ngIf="hasError(addressRowForm, 'countryId', 'required')" class="error-message">
+                  {{ t('errorMessages.countryRequired', 'Country is required') }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="addr_stateId">
+                  {{ t('label.stateName', 'State Name') }} <span class="required">*</span>
+                </label>
+                <app-lazy-dropdown
+                  id="addr_stateId"
+                  formControlName="stateId"
+                  [endpoint]="endpoints.state"
+                  [payload]="addressStatePayload"
+                  optionLabel="nameCode"
+                  optionValue="id"
+                  labelField="nameCode"
+                  [selectedOptionData]="addressFormStateOption"
+                  (optionSelect)="onAddressStateSelect($event)"
+                  [readonly]="!addressRowForm.get('countryId')?.value"
+                  [placeholder]="!addressRowForm.get('countryId')?.value ? t('placeholder.selectCountryFirst', 'Select country first') : t('placeholder.selectState', 'Select state')"
+                  class="w-full">
+                </app-lazy-dropdown>
+                <div *ngIf="hasError(addressRowForm, 'stateId', 'required')" class="error-message">
+                  {{ t('errorMessages.stateRequired', 'Please select a state.') }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="addr_cityId">
+                  {{ t('label.cityName', 'City Name') }} <span class="required">*</span>
+                </label>
+                <app-lazy-dropdown
+                  id="addr_cityId"
+                  formControlName="cityId"
+                  [endpoint]="endpoints.city"
+                  [payload]="addressCityPayload"
+                  optionLabel="name"
+                  optionValue="id"
+                  labelField="name"
+                  [selectedOptionData]="addressFormCityOption"
+                  (optionSelect)="onAddressCitySelect($event)"
+                  [readonly]="!addressRowForm.get('stateId')?.value"
+                  [placeholder]="!addressRowForm.get('stateId')?.value ? t('placeholder.selectStateFirst', 'Select state first') : t('placeholder.selectCity', 'Select city')"
+                  class="w-full">
+                </app-lazy-dropdown>
+                <div *ngIf="hasError(addressRowForm, 'cityId', 'required')" class="error-message">
+                  {{ t('errorMessages.cityRequired', 'Please select a city.') }}
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="addr_postalCodeId">
+                  {{ t('label.postalCode', 'Postal Code') }} <span class="required">*</span>
+                </label>
+                <app-lazy-dropdown
+                  id="addr_postalCodeId"
+                  formControlName="postalCodeId"
+                  [endpoint]="endpoints.postalCode"
+                  [payload]="addressPostalCodePayload"
+                  [responseTransform]="postalCodeResponseTransform"
+                  optionLabel="code"
+                  optionValue="id"
+                  labelField="area.code"
+                  [object]="true"
+                  [selectedOptionData]="addressFormPostalCodeOption"
+                  (optionSelect)="onAddressPostalCodeSelect($event)"
+                  [readonly]="!addressRowForm.get('cityId')?.value"
+                  [placeholder]="!addressRowForm.get('cityId')?.value ? t('placeholder.selectCityFirst', 'Select city first') : t('placeholder.selectPostalCode', 'Select postal code')"
+                  class="w-full">
+                </app-lazy-dropdown>
+                <div *ngIf="hasError(addressRowForm, 'postalCodeId', 'required')" class="error-message">
+                  {{ t('errorMessages.postalCodeRequired', 'Please select a postal code.') }}
+                </div>
+              </div>
+
+              <div class="form-actions flex items-end gap-2">
+                <button
+                  type="button"
+                  pButton
+                  class="p-button-success p-button-sm"
+                  [label]="editingAddressIndex() !== null ? t('buttons.update', 'Update') : t('buttons.add', 'Add')"
+                  [disabled]="addressRowForm.invalid"
+                  (click)="saveAddressRow()">
+                </button>
+                <button
+                  *ngIf="editingAddressIndex() !== null"
+                  type="button"
+                  pButton
+                  class="p-button-warning p-button-outlined p-button-sm"
+                  [label]="t('buttons.cancel', 'Cancel')"
+                  (click)="resetAddressRowForm()">
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="isReadOnly()" class="font-semibold text-gray-800 mb-1 text-sm">
+          {{ t('label.customerAddress', 'Customer Address') }}
+        </div>
+
+        <div class="tabular-table-container mt-2">
+          <app-sortable-filter-table
+            [data]="customerAddressTableRows()"
+            [columns]="customerAddressColumns()"
+            [paginator]="true"
+            [rows]="10"
+            [rowsPerPageOptions]="[5, 10, 25, 50]"
+            [actionTemplate]="!isReadOnly() ? addressActionsTpl : null"
+            [actionHeader]="t('label.action', 'Action')"
+            [frozenActionColumn]="true"
+            [emptyMessage]="t('common.noCustomerAddressesAdded', 'No customer addresses added yet.')">
+          </app-sortable-filter-table>
+
+          <ng-template #addressActionsTpl let-row let-origIdx="origIdx">
+            <div class="flex items-center justify-center gap-1">
+              <button
+                type="button"
+                pButton
+                icon="pi pi-pencil"
+                class="p-button-sm p-button-outlined p-button-info"
+                [pTooltip]="t('buttons.edit', 'Edit')"
+                tooltipPosition="top"
+                (click)="editAddressRow(origIdx)">
+              </button>
+              <button
+                type="button"
+                pButton
+                icon="pi pi-trash"
+                class="p-button-sm p-button-outlined p-button-danger"
+                [pTooltip]="t('buttons.delete', 'Delete')"
+                tooltipPosition="top"
+                (click)="deleteAddressRow(origIdx)">
+              </button>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </ng-template>
+
+    <!-- Group 4: Configuration Parameters -->
+    <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-2.5 mb-2">
+      <div class="flex items-center mb-2">
+        <h3 class="underline font-semibold text-gray-800 m-0 text-sm">
+          {{ t('group.configurationParameters', 'Configuration Parameters') }}
+        </h3>
+      </div>
+
+      <div class="form-grid">
+        <div *ngFor="let item of configCheckboxFields" class="form-field form-field--checkbox">
+          <label [attr.for]="item.name" [pTooltip]="t(item.labelKey, item.fallback)" tooltipPosition="top">
+            {{ t(item.labelKey, item.fallback) }}
+          </label>
+          <div class="checkbox-slot">
+            <p-checkbox
+              [inputId]="item.name"
+              [formControlName]="item.name"
+              [binary]="true"
+              [readonly]="isReadOnly()">
+            </p-checkbox>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    </form>
+
+    <!-- Group 5: Documents -->
+    <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-2.5 mb-1">
+      <div class="flex items-center mb-2">
+        <h3 class="underline font-semibold text-gray-800 m-0 text-sm">
+          {{ t('label.documents', 'Documents') }}
+        </h3>
+      </div>
+
+      <app-file-upload
+        *ngIf="documentTypesLoaded()"
+        [config]="fileUploadConfig"
+        [documentTypeOptionsConfig]="documentTypeOptionsConfig"
+        [existingFiles]="displayDocumentArray"
+        [isReadOnly]="isReadOnly()"
+        [disabled]="isReadOnly()"
+        (filesChange)="onFilesChange($event)"
+        (fileDelete)="onFileDelete($event)">
+      </app-file-upload>
+    </div>
+
+  </div>
+</div>
+
+<!-- Sticky Action Bar -->
+<div *ngIf="isReadOnly()" class="dynamic-form-sticky-actions split-actions mt-2 flex justify-between items-center gap-4">
+  <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
+    <button
+      pButton
+      type="button"
+      (click)="onCancel()"
+      [label]="t('buttons.back', 'Back')"
+      icon="pi pi-arrow-left"
+      class="p-button">
+    </button>
+  </div>
+</div>
+
+<div *ngIf="!isReadOnly()" class="dynamic-form-sticky-actions split-actions mt-2 flex justify-between items-center gap-4">
+  <div class="sticky-actions-left flex gap-2 flex-grow justify-start">
+    <button
+      pButton
+      type="button"
+      (click)="onCancel()"
+      [label]="t('buttons.cancel', 'Cancel')"
+      icon="pi pi-times"
+      class="p-button"
+      [disabled]="isSubmitting()">
+    </button>
+    <button
+      pButton
+      type="button"
+      (click)="onReset()"
+      [label]="t('buttons.reset', 'Reset')"
+      icon="pi pi-refresh"
+      class="p-button"
+      [disabled]="isSubmitting()">
+    </button>
+  </div>
+
+  <div class="sticky-actions-right flex gap-2 justify-end">
+    <button
+      pButton
+      type="button"
+      (click)="onSubmit()"
+      [label]="addEditType === 'Save' ? t('buttons.save', 'Save') : t('buttons.update', 'Update')"
+      [disabled]="isSubmitting()"
+      icon="pi pi-save"
+      class="p-button">
+    </button>
+  </div>
+</div>

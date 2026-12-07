@@ -1629,7 +1629,21 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "enterCin": "e.g. L12345MH2020PLC123456",
         "enterGstNo": "e.g. 22AAAAA0000A1Z5",
         "selectStateFirst": "Select state first",
-        "selectCityFirst": "Select city first"
+        "selectCityFirst": "Select city first",
+        "selectCountryFirst": "Select country first",
+        "selectCompanyType": "Select a company type",
+        "selectCustomerGroup": "Select customer group",
+        "selectLob": "Select LOB",
+        "selectSalesPerson": "Select Sales Person",
+        "selectAccountManager": "Select Account Manager",
+        "enterWebsite": "https://www.abclogistics.com",
+        "enterClientVendorCode": "Enter Client Vendor Code",
+        "enterRating": "Enter Rating",
+        "enterApiKey": "Enter API Key",
+        "enterCreditLimit": "e.g., 50000",
+        "enterContactName": "Enter contact name",
+        "enterDesignation": "Enter designation",
+        "selectAddressType": "Select Address type"
     },
     "label": {
         "advanceVehicleHire": "Advance Vehicle Hire",
@@ -4181,7 +4195,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "paymentDate": "Payment Date",
         "totalPaidAmount": "Total Paid Amount",
         "availableBalance": "Available Balance",
-        "remainingBalance": "Remaining Balance"
+        "remainingBalance": "Remaining Balance",
+        "customerAddress": "Customer Address"
     },
 
     "errorMessages": {
@@ -4911,7 +4926,33 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "cinPattern": "CIN must be in format: L12345MH2020PLC123456",
         "gstPattern": "GST must be in format: 22AAAAA0000A1Z5",
         "duplicateGstNo": "Duplicate GST No is not allowed.",
-        "confirmOrCancelRowEdit": "Please confirm or cancel the current row edit before continuing."
+        "confirmOrCancelRowEdit": "Please confirm or cancel the current row edit before continuing.",
+        "namePattern": "Name can only contain letters, spaces, and dots.",
+        "companyTypeRequired": "Please select a company type.",
+        "customerGroupRequired": "Customer Group is required.",
+        "panRequired": "PAN No is required.",
+        "tanRequired": "TAN No is required.",
+        "tanLength": "TAN number must be 10 characters.",
+        "lobRequired": "LOB is required.",
+        "salesPersonRequired": "Sales Person is required.",
+        "accountManagerRequired": "Account Manager is required.",
+        "websiteRequired": "Website is required.",
+        "websiteInvalid": "Please enter a valid Website.",
+        "ratingMin": "Rating cannot be less than 0.",
+        "ratingMax": "Rating cannot be more than 10.",
+        "customerApiKeyPattern": "API Key can only contain letters, numbers, and dash.",
+        "creditLimitPattern": "Credit Limit must be a valid number.",
+        "contactNameRequired": "Contact name is required.",
+        "phoneLength": "Phone number must be exactly 10 digits.",
+        "phonePattern": "Phone number must start with 6, 7, 8, or 9.",
+        "designationRequired": "Designation is required.",
+        "duplicateContact": "Duplicate contact (name, phone, or email) is not allowed.",
+        "cinRequired": "CIN No is required.",
+        "addressTypeRequired": "Address type is required.",
+        "duplicateCustomerAddress": "Duplicate customer address is not allowed.",
+        "failedToLoadCustomer": "Failed to load customer details.",
+        "failedToAddCustomer": "Failed to add customer.",
+        "failedToUpdateCustomer": "Failed to update customer."
     },
     "common": {
         "currentPageReportTemplate": "Showing {first} to {last} of {totalRecords} entries",
@@ -5447,7 +5488,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noGstDetailsAdded": "No GST details added yet.",
         "gstDetailsMaxRowsReached": "Maximum {max} GST detail rows allowed.",
         "companySavedSuccess": "Company created successfully.",
-        "companyUpdatedSuccess": "Company updated successfully."
+        "companyUpdatedSuccess": "Company updated successfully.",
+        "noContactsAdded": "No contacts added yet.",
+        "contactsMaxRowsReached": "Maximum {max} contact rows allowed.",
+        "noCustomerAddressesAdded": "No customer addresses added yet.",
+        "customerAddressesMaxRowsReached": "Maximum {max} customer address rows allowed.",
+        "customerSavedSuccess": "Customer created successfully.",
+        "customerUpdatedSuccess": "Customer updated successfully."
     },
     "meta": {
         "lang": "en",
