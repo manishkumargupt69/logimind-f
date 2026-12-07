@@ -15,8 +15,7 @@ import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/co
 import { environment } from 'src/environment/environment';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
 import { UtilityService } from '@/layout/service/utility.service';
-import { DynamicFormComponent } from '@/shared/dynamic-form/dynamic-form.component';
-import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
+import { ShipPointFormComponent } from '@/pages/masterData/operation/ship-point/ship-point-form/ship-point-form.component';
 import { MasterApiService } from '@/shared/services/master-api.service';
 import { UomService } from '@/shared/services/uom.service';
 import { MaskValuePipe } from '@/shared/pipe/mask-value.pipe';
@@ -136,7 +135,7 @@ import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/com
     ConfirmDialogModule,
     ToastModule,
     TooltipModule,
-    DynamicFormComponent,
+    ShipPointFormComponent,
     ProgressBarModule,
     TableModule,
     DialogModule,
@@ -157,7 +156,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
   private commonFunctionService = inject(CommonFunctionService);
   private utilityService = inject(UtilityService);
-  private masterFieldConfigService = inject(MasterFieldConfigService);
   private ghuLabelPrintService = inject(GhuLabelPrintService);
   private masterApiService = inject(MasterApiService);
   private operationService = inject(OperationService);
@@ -592,15 +590,9 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
   isCnAddPrefilledFromBooking = false;
 
   // add consignor/consignee button visibility
-  consignorConsigneeFieldConfig: any[] = this.masterFieldConfigService.getFields('ship-point') || [];
   initialValue: any = {};
-  submitLabel = 'Add';
   master: string = 'ship-point';
-  action = 'Add'
-  isAddMode: boolean = true;
-  showSubmitButton: boolean = false;
   private isSubmitting = false;
-  viewOnly: boolean = false;
   consignorConsigneeType: string = '';
 
   // Editing properties
@@ -1417,11 +1409,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     const fetchLocations$ = (this.articleLocationOptions && this.articleLocationOptions.length > 0)
       ? of({ data: { data: this.articleLocationOptions.map(o => ({ id: o.value, codeValue: o.label })) } })
       : this.commonFunctionService.postApi(environment.baseUrls.api + this.endpoints.quickCode, {
-          sortBy: 'codeValue',
-          sortOrder: 'asc',
-          filters: { codeType: 'ArticleLocation' },
-          limit: 1000
-        });
+        sortBy: 'codeValue',
+        sortOrder: 'asc',
+        filters: { codeType: 'ArticleLocation' },
+        limit: 1000
+      });
 
     forkJoin({ articlesRes: fetchArticles$, locationsRes: fetchLocations$ }).subscribe({
       next: ({ articlesRes, locationsRes }: any) => {
@@ -3026,16 +3018,6 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
     this.fieldVisibilityConfig = this.fromPage === 'CN' ? CN_MANAGEMENT_FORM_VISIBILITY_CONFIG : BOOKING_FORM_VISIBILITY_CONFIG;
     this.rebuildSteps();
 
-    this.consignorConsigneeFieldConfig?.length && this.consignorConsigneeFieldConfig?.forEach(field => {
-      if (field.group === 'Basic Information') {
-        field.fields.length && field.fields.forEach((subField: any) => {
-          if (subField.name === 'typeId') {
-            subField.config.editable = false;
-          }
-        });
-      }
-    });
-
     // Initialize form first
     this.initializeForm();
     this.loadFormConfig();
@@ -3256,7 +3238,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
         articles: { include: { articleCategory: { select: { codeValue: true } }, articleLocation: { select: { codeValue: true } } } },
         BookingService: { select: { serviceId: true, subServiceId: true, bookingServiceJob: true, isReadOnly: true, startDate: true, endDate: true } },
         transportSubService: { select: { subService: { select: { name: true, id: true } } } },
-        bookingJobs: { include: {gc:{select:{id:true, gcNumber:true}}, bookingTask: { include: { taskActions: true, taskInstructions: true } } } },
+        bookingJobs: { include: { gc: { select: { id: true, gcNumber: true } }, bookingTask: { include: { taskActions: true, taskInstructions: true } } } },
       },
     }
     const statusInclude = options?.statusInclude ?? (this.fromPage === 'CN' ? 'gcStatus' : 'brStatus');
@@ -5271,11 +5253,11 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
 
   hasUnsavedRowEdit(): boolean {
     return this.editingShipmentIndex !== null ||
-           this.editingArticleIndex !== null ||
-           this.editingChargeIndex !== null ||
-           this.editingInstructionIndex !== null ||
-           this.editingInvoiceIndex !== null ||
-           this.editingDocumentIndex !== null;
+      this.editingArticleIndex !== null ||
+      this.editingChargeIndex !== null ||
+      this.editingInstructionIndex !== null ||
+      this.editingInvoiceIndex !== null ||
+      this.editingDocumentIndex !== null;
   }
 
   cancelAllActiveRowEdits(): void {
@@ -5822,7 +5804,7 @@ export class BookingRequestCreateComponent implements OnInit, OnDestroy, CanComp
           }
         },
         error: (error) => {
-         console.error(error);
+          console.error(error);
         }
       });
     } else {
