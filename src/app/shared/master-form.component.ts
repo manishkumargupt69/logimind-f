@@ -10,18 +10,6 @@ import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { MasterDetailConfigService } from './services/master-detail-config.service';
 
-export const NEW_DYNAMIC_MASTERS: string[] = ['country', 'language', 'systemLevel', 'payment-terms', 'codeType',
-  'HSN Code', 'role', 'financialYear', 'state', 'city', 'defaultComponent', 'department',
-  'vehicleDailyKilometer', 'stock-status', 'inventory-status', 'prefix', 'instruction',
-  'quickCode', 'item', 'stationary', 'ai-document-type', 'vehicle-type',
-  'account-head', 'account-group', 'account-sub-group', 'store', 'oda', 'fleetTraffic',
-  'dailyFuelRate', 'tripAdvanceBudgetMatrix', 'application', 'problem-type', 'ledgerConfig',
-  'customerGroup', 'happay-master', 'slaMaster', 'carrier', 'autoMailConfig', 'material',
-  'roleBasedDataSecurity', 'activityMaster', 'postalCode', 'ghu', 'tyre', 'vehicle-event',
-  'item-work-group', 'driverCounselling', 'transaction', 'employee', 'api', 'product-model',
-  'mapping', 'sub-process', 'tyre-item', 'billing-party'
-];
-
 @Component({
   selector: 'app-master-form',
   standalone: true,
@@ -51,12 +39,6 @@ export const NEW_DYNAMIC_MASTERS: string[] = ['country', 'language', 'systemLeve
 })
 export class MasterFormComponent implements OnInit {
   @ViewChild(DynamicFormV2Component) dynamicFormV2Ref!: DynamicFormV2Component;
-
-  isNewDynamicMaster(): boolean {
-    const normalizeMaster = (master: string) => master.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
-    const currentMaster = normalizeMaster(this.master);
-    return NEW_DYNAMIC_MASTERS.some(master => normalizeMaster(master) === currentMaster);
-  }
 
   fields: any[] = [];
   initialValue: any = {};
@@ -93,26 +75,7 @@ export class MasterFormComponent implements OnInit {
       this.fields = this.configService.getFields(this.master) || [];
       const incomingInitialValue = nav.extras.info['initialValue'] || this.selectedData || {};
       const hasId = !!(incomingInitialValue && incomingInitialValue.id);
-
-      if (this.isNewDynamicMaster()) {
-        this.initialValue = hasId ? { ...incomingInitialValue } : {};
-      } else {
-        this.initialValue = this.resolveLinkedFields(incomingInitialValue);
-        (this.fields as any[]).forEach((group: any) => {
-          (group.fields as any[]).forEach((field: any) => {
-            const idKey = field.config?.mappingIdKey || 'id';
-            const labelKey = field.options?.optionLabel || 'nameCode';
-            if (field.config?.type === 'multi-select') {
-              this.initialValue = this.handleMultiSelect(
-                this.initialValue,
-                field.name,
-                idKey,
-                labelKey
-              );
-            }
-          });
-        });
-      }
+      this.initialValue = hasId ? { ...incomingInitialValue } : {};
 
       this.returnUrl = nav.extras.info['returnUrl'] || this.fromUrl || '/dashboards';
       this.viewOnly = !!nav.extras.info['viewOnly'] || this.isReadOnly;
@@ -157,11 +120,7 @@ export class MasterFormComponent implements OnInit {
     if (this.selectedData?.id) {
       this.master = this.masterType;
       this.fields = this.configService.getFields(this.master) || [];
-      if (this.isNewDynamicMaster()) {
-        this.initialValue = { ...this.selectedData };
-      } else {
-        this.initialValue = this.resolveLinkedFields(this.selectedData || {});
-      }
+      this.initialValue = { ...this.selectedData };
       this.returnUrl = this.fromUrl || '/dashboards';
       this.viewOnly = this.isReadOnly;
       const master = this.detailConfigService.getConfig(this.master);
@@ -266,13 +225,11 @@ export class MasterFormComponent implements OnInit {
       },
       error: (err) => {
         console.error(`Error fetching master data`, err);
-        if (this.isNewDynamicMaster()) {
-          this.initialValue = {};
-          const apiMessage = Array.isArray(err?.error?.message)
-            ? err.error.message.join(', ')
-            : err?.error?.message || 'Failed to fetch master details';
-          this.utilityService.showError(apiMessage);
-        }
+        this.initialValue = {};
+        const apiMessage = Array.isArray(err?.error?.message)
+          ? err.error.message.join(', ')
+          : err?.error?.message || 'Failed to fetch master details';
+        this.utilityService.showError(apiMessage);
         this.showPage = true;
         this.cdr.markForCheck();
       }
