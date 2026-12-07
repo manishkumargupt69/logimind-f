@@ -941,7 +941,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
       icon: 'pi pi-chart-bar',
       label: 'Available Reports',
       desc: 'Reports & dashboards',
-      prompt: 'What are the key reports available in the TMS system? List them with descriptions as a table.'
+      prompt: 'What are the key reports available in the Jivonex system? List them with descriptions as a table.'
     },
     {
       icon: 'pi pi-car',

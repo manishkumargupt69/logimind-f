@@ -1,4 +1,4 @@
-# AGENTS.md — TMS Frontend
+# AGENTS.md — Jivonex
 
 ## Environment Setup
 - Node 20+ required

@@ -94,12 +94,18 @@ export function mapBayOptions(res: any): HubBayOption[] {
   }
   return list.map((b: any) => {
     const bayNumber = b?.bayNumber ?? b?.branch?.bayNumber ?? null;
+    const bayType = b?.type?.codeValue ?? null;
+    const formattedLabel =
+      bayNumber && bayType
+        ? `${bayNumber} (${bayType})`
+        : (bayNumber ?? bayType ?? null);
     return {
       ...b,
       id: String(b?.id ?? ''),
       value: String(b?.id ?? ''),
       bayNumber,
-      label: bayNumber
+      bayLabel: formattedLabel,
+      label: formattedLabel
     };
   });
 }
