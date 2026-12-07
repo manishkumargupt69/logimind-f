@@ -130,12 +130,12 @@ export class RoleMenuMappingComponent {
       payload.filters.roleName = { contains: searchTerm, mode: 'insensitive' };
     }
 
-    let headers = new HttpHeaders();
-    if (this.selectedClient?.id) {
-      headers = headers.set('company', this.selectedClient.id);
-    }
+    // let headers = new HttpHeaders();
+    // if (this.selectedClient?.id) {
+    //   headers = headers.set('company', this.selectedClient.id);
+    // }
 
-    this.globalService.getRole(payload, headers).subscribe((res: any) => {
+    this.globalService.getRole(payload).subscribe((res: any) => {
       this.roleOptions = (res?.data?.data || []).map((r: any) => ({
         ...r,
         displayLabel: r.company?.name ? `${r.roleName} (${r.company.name})` : r.roleName
