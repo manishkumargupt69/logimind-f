@@ -1074,7 +1074,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectAllGhus": "Select All GHUs",
         "cycleCountSheet": "Cycle Count Sheet",
         "countSheetFilters": "Count Sheet Filters",
-        "dueItemsCountSheet": "Due Items Count Sheet"
+        "dueItemsCountSheet": "Due Items Count Sheet",
+        "taxAndRegistration": "Tax & Registration"
     },
     "placeholder": {
         "selectBeneficiary": "Select Beneficiary",
@@ -1620,7 +1621,15 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectFsnAbc": "Select FSN-ABC",
         "enterCountedQty": "Enter Qty",
         "cycleCountRemarks": "e.g. Scheduled cycle count",
-        "itemRemarks": "Item remarks"
+        "itemRemarks": "Item remarks",
+        "enterDisplayName": "Enter Display Name",
+        "enterAddress": "e.g. 123 Main St, Apt 4B",
+        "enterAddress2": "e.g. 12 Main St, Apt 4C",
+        "enterTanNo": "e.g. ABCD12345E",
+        "enterCin": "e.g. L12345MH2020PLC123456",
+        "enterGstNo": "e.g. 22AAAAA0000A1Z5",
+        "selectStateFirst": "Select state first",
+        "selectCityFirst": "Select city first"
     },
     "label": {
         "advanceVehicleHire": "Advance Vehicle Hire",
@@ -4892,7 +4901,17 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "invalidCountRows": "Please enter counted quantity, inventory status, and stock status for all selected items.",
         "failedToLoadDueItems": "Failed to fetch due cycle count items.",
         "failedToSubmitCycleCount": "Failed to submit cycle count.",
-        "failedToLoadCycleCountDetails": "Failed to load cycle count details."
+        "failedToLoadCycleCountDetails": "Failed to load cycle count details.",
+        "companyNameRequired": "Company name is required",
+        "legalNameRequired": "Legal name is required",
+        "addressRequired": "Address is required",
+        "panLength": "PAN number must be 10 characters",
+        "panPattern": "PAN number must be in format: ABCDE1234F",
+        "tanPattern": "TAN must be in format: ABCD12345E",
+        "cinPattern": "CIN must be in format: L12345MH2020PLC123456",
+        "gstPattern": "GST must be in format: 22AAAAA0000A1Z5",
+        "duplicateGstNo": "Duplicate GST No is not allowed.",
+        "confirmOrCancelRowEdit": "Please confirm or cancel the current row edit before continuing."
     },
     "common": {
         "currentPageReportTemplate": "Showing {first} to {last} of {totalRecords} entries",
@@ -5424,7 +5443,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noDueItemsFound": "No due cycle count items found for the selected criteria.",
         "selectLocationToFetchDueItems": "Select a location and click Fetch Due Items to load the count sheet.",
         "blindCountActive": "Blind Count Mode",
-        "daysOverdue": "{days}d overdue"
+        "daysOverdue": "{days}d overdue",
+        "noGstDetailsAdded": "No GST details added yet.",
+        "gstDetailsMaxRowsReached": "Maximum {max} GST detail rows allowed.",
+        "companySavedSuccess": "Company created successfully.",
+        "companyUpdatedSuccess": "Company updated successfully."
     },
     "meta": {
         "lang": "en",
