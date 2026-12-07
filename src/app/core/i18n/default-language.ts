@@ -331,7 +331,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "printGhuLabels": "Print GHU labels",
         "packItemToGhu": "Pack item into active GHU",
         "removeFromGhu": "Remove item from GHU",
-        "dispatchStn": "Proceed to Dispatch STN"
+        "dispatchStn": "Proceed to Dispatch STN",
+        "blindCountTooltip": "Hide system on-hand quantities during physical counting",
+        "includeZeroStockTooltip": "Include items with zero stock in due items list",
+        "applyDefaultStatusTooltip": "Apply selected default statuses to selected or all rows"
     },
     "dialogs": {
         "confirmDeleteAdvanceVehicleHire": "Are you sure you want to delete this record?",
@@ -342,6 +345,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "vendorDealUpdated": "Vendor deal updated successfully.",
         "confirmDeleteBalanceVehicleHire": "Are you sure you want to delete this record?",
         "balanceVehicleHireSaved": "Balance Vehicle Hire saved successfully",
+        "balanceVehicleHireUpdated": "Balance Vehicle Hire updated successfully.",
         "balanceVehicleHirePaid": "Balance Vehicle Hire saved and paid successfully",
         "confirmTransferWork": "Confirm Work Transfer",
         "confirmTransferWorkMessage": "Are you sure you want to transfer {count} task(s) to {mechanic}?",
@@ -560,7 +564,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "confirmPackMessage": "Are you sure you want to confirm packing {count} line item(s) into this GHU?",
         "ghuLabels": "GHU Labels",
         "selectPickedSerials": "Select Picked Serial Numbers",
-        "packedItemsInGhu": "Packed Items in GHU"
+        "packedItemsInGhu": "Packed Items in GHU",
+        "confirmSubmitCycleCount": "Are you sure you want to submit physical count for {count} item(s)?"
     },
     "tabs": {
         "mechanicAssign": "Mechanic Assign",
@@ -866,6 +871,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addArticle": "Add Article",
         "addShipment": "Add Shipment",
         "addCharge": "Add Charge",
+        "addPayment": "Add Payment",
         "addInstruction": "Add Instruction",
         "customizeBySelf": "Customize by yourself",
         "viewVersion": "View Version",
@@ -994,7 +1000,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "cancelEdit": "Cancel Edit",
         "confirmPack": "Confirm Pack",
         "printAllLabels": "Print All Labels",
-        "loadTrip": "Load Trip"
+        "loadTrip": "Load Trip",
+        "fetchDueItems": "Fetch Due Items",
+        "submitCount": "Submit Count",
+        "applyToSelected": "Apply to Selected",
+        "applyToAll": "Apply to All"
     },
     "group": {
         "tyres": "Tyres",
@@ -1061,7 +1071,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "paymentInformation": "Payment Information",
         "remarksAndComments": "Remarks & Comments",
         "executeTransfer": "Execute Bay Transfer",
-        "selectAllGhus": "Select All GHUs"
+        "selectAllGhus": "Select All GHUs",
+        "cycleCountSheet": "Cycle Count Sheet",
+        "countSheetFilters": "Count Sheet Filters",
+        "dueItemsCountSheet": "Due Items Count Sheet"
     },
     "placeholder": {
         "selectBeneficiary": "Select Beneficiary",
@@ -1599,8 +1612,15 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "selectBankAccount": "Select Bank Account",
         "selectTrip": "Select Trip",
         "selectChargeItem": "Select Charge Item",
+        "selectPaymentMode": "Select Payment Mode",
         "selectTdsPercentage": "Select TDS Percentage",
-        "selectDestination": "Select Destination"
+        "selectDestination": "Select Destination",
+        "selectAbcCategory": "Select ABC Category",
+        "selectFsnCategory": "Select FSN Category",
+        "selectFsnAbc": "Select FSN-ABC",
+        "enterCountedQty": "Enter Qty",
+        "cycleCountRemarks": "e.g. Scheduled cycle count",
+        "itemRemarks": "Item remarks"
     },
     "label": {
         "advanceVehicleHire": "Advance Vehicle Hire",
@@ -4120,7 +4140,39 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "wt": "Wt",
         "vol": "Vol",
         "ton": "Ton",
-        "cft": "CFT"
+        "cft": "CFT",
+        "abcCategory": "ABC Category",
+        "fsnAbc": "FSN-ABC",
+        "blindCount": "Blind Count",
+        "includeZeroStock": "Include Zero Stock",
+        "countType": "Count Type",
+        "totalDueItems": "Total Due Items",
+        "totalCountedQty": "Total Counted Qty",
+        "countedQty": "Counted Qty",
+        "systemQty": "System Qty",
+        "intervalDays": "Interval (Days)",
+        "lastCountDate": "Last Count Date",
+        "nextDueDate": "Next Due Date",
+        "countStatus": "Status",
+        "neverCounted": "Never Counted",
+        "due": "Due",
+        "defaultInventoryStatus": "Default Inventory Status",
+        "defaultStockStatus": "Default Stock Status",
+        "countedItems": "Counted Items",
+        "countNumber": "Count No.",
+        "countDate": "Count Date",
+        "matchedItems": "Matched Items",
+        "discrepantItems": "Discrepant Items",
+        "totalVarianceQty": "Total Variance Qty",
+        "paymentDetails": "Payment Details",
+        "previousPaymentHistory": "Previous Payment History",
+        "previousPayments": "Previous Payments",
+        "paidBy": "Paid By",
+        "paidOn": "Paid On",
+        "paymentDate": "Payment Date",
+        "totalPaidAmount": "Total Paid Amount",
+        "availableBalance": "Available Balance",
+        "remainingBalance": "Remaining Balance"
     },
 
     "errorMessages": {
@@ -4689,6 +4741,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "duplicateDeduction": "Duplicate deduction is not allowed.",
         "chargeAmountRequired": "Amount is required for selected charge items.",
         "deductionAmountRequired": "Amount is required for selected deductions.",
+        "tripDealRequired": "Selected trip does not have an active trip deal.",
+        "noPaymentsAdded": "Please add at least one payment row.",
+        "paymentRowMandatory": "Please select Payment Mode, Payment Date, and enter Amount greater than 0 for all payment rows.",
+        "bankAccountRequiredForNetBanking": "Bank Account is required when Payment Mode is Net Banking.",
+        "paymentExceedsBalance": "Total paid amount cannot exceed the available balance amount.",
+        "cannotModifyPaidDeal": "Cannot save or submit because payment has already been recorded.",
         "chargeRowMandatory": "Please select Charge Item and enter Amount, or delete the incomplete charge row.",
         "deductionRowMandatory": "Please select Deduction and enter Amount, or delete the incomplete deduction row.",
         "fillAllFieldsBeforeSaving": "Please fill all fields before saving.",
@@ -4829,11 +4887,17 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noReadyPickedItemsToPack": "No valid picked items selected to add to the GHU.",
         "addAtLeastOneGhu": "Please create at least one GHU before confirming pack.",
         "ghuSerialNoRequired": "GHU Serial No is required for a serialized GHU.",
-        "addLinesToPackFirst": "Please move at least one picked item to pack into the GHU."
+        "addLinesToPackFirst": "Please move at least one picked item to pack into the GHU.",
+        "selectAtLeastOneCountItem": "Please select and enter count details for at least one item.",
+        "invalidCountRows": "Please enter counted quantity, inventory status, and stock status for all selected items.",
+        "failedToLoadDueItems": "Failed to fetch due cycle count items.",
+        "failedToSubmitCycleCount": "Failed to submit cycle count.",
+        "failedToLoadCycleCountDetails": "Failed to load cycle count details."
     },
     "common": {
         "currentPageReportTemplate": "Showing {first} to {last} of {totalRecords} entries",
         "noRecordsFound": "No records found.",
+        "noPreviousPayments": "No previous payments recorded yet.",
         "noJobsAvailable": "No jobs available for this trip.",
         "noRouteSegmentsAvailable": "No route segments available for this trip.",
         "noShortItems": "No short items found.",
@@ -5354,7 +5418,13 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "stnAlreadyPackedBanner": "All picked items for this STN are packed in GHU(s) and ready for Dispatch.",
         "allStnLineItemsPacked": "All line items for this STN are already packed.",
         "noEligibleConsignments": "No eligible consignments",
-        "noDueJobsFoundInSelectedCns": "No due jobs found in selected CNs."
+        "noDueJobsFoundInSelectedCns": "No due jobs found in selected CNs.",
+        "cycleCountSubmittedSuccess": "Cycle count submitted successfully.",
+        "dueItemsLoaded": "Loaded {count} due item(s).",
+        "noDueItemsFound": "No due cycle count items found for the selected criteria.",
+        "selectLocationToFetchDueItems": "Select a location and click Fetch Due Items to load the count sheet.",
+        "blindCountActive": "Blind Count Mode",
+        "daysOverdue": "{days}d overdue"
     },
     "meta": {
         "lang": "en",

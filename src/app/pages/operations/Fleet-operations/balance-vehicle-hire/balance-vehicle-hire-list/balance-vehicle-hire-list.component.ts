@@ -33,11 +33,17 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   readonly tableKey = 'BALANCE-VEHICLE-HIRE';
+  private readonly defaultFilters = {
+    status: { codeValue: 'Approved' },
+    balanceAmount: {
+      gt: 0
+    }
+  };
 
   rowData: any[] = [];
   totalItems: number = 0;
   lastPayload: any = {
-    filters: {},
+    filters: { ...this.defaultFilters },
     page: 1,
     limit: 25,
     search: '',
@@ -82,8 +88,8 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => {
-    return this.service.getBalanceVehicleHireList(payload);
+  exportFn = (payload: Record<string, unknown> = {}) => {
+    return this.service.getBalanceVehicleHireList(this.buildPayload(payload));
   };
 
   ngOnInit(): void {
@@ -110,8 +116,42 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
     }
   }
 
+  private formatSearchPayload(search: unknown): { name: string } | undefined {
+    if (!search) {
+      return undefined;
+    }
+    const rawValue = typeof search === 'object' && search !== null && 'name' in search
+      ? (search as { name?: unknown }).name
+      : search;
+    const text = typeof rawValue === 'string'
+      ? rawValue.trim()
+      : (rawValue !== undefined && rawValue !== null ? String(rawValue).trim() : '');
+    return text ? { name: text } : undefined;
+  }
+
+  private buildPayload(extra: Record<string, unknown> = {}): Record<string, unknown> {
+    const { search: extraSearch, filters: extraFilters, ...restExtra } = extra || {};
+    const searchObj = this.formatSearchPayload(extraSearch !== undefined ? extraSearch : this.lastPayload.search);
+    const mergedFilters = {
+      ...this.defaultFilters,
+      ...(this.lastPayload.filters || {}),
+      ...(typeof extraFilters === 'object' && extraFilters !== null ? extraFilters : {})
+    };
+
+    return {
+      filters: mergedFilters,
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(searchObj ? { search: searchObj } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      include: this.lastPayload.include,
+      ...restExtra
+    };
+  }
+
   loadData(): void {
-    this.service.getBalanceVehicleHireList(this.lastPayload)
+    this.service.getBalanceVehicleHireList(this.buildPayload())
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res: any) => {
@@ -129,7 +169,14 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
   }
 
   onTablePayload(payload: any): void {
-    this.lastPayload = { ...this.lastPayload, ...payload };
+    this.lastPayload = {
+      ...this.lastPayload,
+      ...payload,
+      filters: {
+        ...this.defaultFilters,
+        ...(payload?.filters || {})
+      }
+    };
     this.loadData();
   }
 
@@ -160,6 +207,7 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
       queryParams: {
         mode: 'edit',
         id: selected.id,
+        tripId: selected.tripId || selected.trip?.id || '',
         moduleName: this.moduleName,
         componentName: this.componentName,
         returnUrl: this.router.url
@@ -179,6 +227,7 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
       queryParams: {
         mode: 'view',
         id: selected.id,
+        tripId: selected.tripId || selected.trip?.id || '',
         moduleName: this.moduleName,
         componentName: this.componentName,
         returnUrl: this.router.url

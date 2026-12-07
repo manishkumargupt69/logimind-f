@@ -13,3 +13,7 @@ out-tsc/
 # Generated version files
 public/version.json
 src/app/core/version/build-version.generated.ts
+
+# Local environment overrides
+.env
+.env.local

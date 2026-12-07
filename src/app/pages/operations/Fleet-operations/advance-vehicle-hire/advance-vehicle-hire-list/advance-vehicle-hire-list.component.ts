@@ -85,8 +85,8 @@ export class AdvanceVehicleHireListComponent implements OnInit, OnDestroy {
     }
   };
 
-  exportFn = (payload: any) => {
-    return this.service.getAdvanceVehicleHireList(payload);
+  exportFn = (payload: Record<string, unknown> = {}) => {
+    return this.service.getAdvanceVehicleHireList(this.buildPayload(payload));
   };
 
   ngOnInit(): void {
@@ -123,8 +123,37 @@ export class AdvanceVehicleHireListComponent implements OnInit, OnDestroy {
     }
   }
 
+  private formatSearchPayload(search: unknown): { name: string } | undefined {
+    if (!search) {
+      return undefined;
+    }
+    const rawValue = typeof search === 'object' && search !== null && 'name' in search
+      ? (search as { name?: unknown }).name
+      : search;
+    const text = typeof rawValue === 'string'
+      ? rawValue.trim()
+      : (rawValue !== undefined && rawValue !== null ? String(rawValue).trim() : '');
+    return text ? { name: text } : undefined;
+  }
+
+  private buildPayload(extra: Record<string, unknown> = {}): Record<string, unknown> {
+    const { search: extraSearch, filters: extraFilters, ...restExtra } = extra || {};
+    const searchObj = this.formatSearchPayload(extraSearch !== undefined ? extraSearch : this.lastPayload.search);
+
+    return {
+      filters: extraFilters !== undefined ? extraFilters : (this.lastPayload.filters || {}),
+      page: this.lastPayload.page,
+      limit: this.lastPayload.limit,
+      ...(searchObj ? { search: searchObj } : {}),
+      sortBy: this.lastPayload.sortBy || 'createdAt',
+      sortOrder: this.lastPayload.sortOrder || 'desc',
+      include: this.lastPayload.include,
+      ...restExtra
+    };
+  }
+
   loadData(): void {
-    this.service.getAdvanceVehicleHireList(this.lastPayload)
+    this.service.getAdvanceVehicleHireList(this.buildPayload())
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res: any) => {

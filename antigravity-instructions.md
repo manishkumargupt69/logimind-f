@@ -1,4 +1,4 @@
-# Antigravity Instructions - TMS Frontend
+# Antigravity Instructions - Jivonex
 
 This file contains optimized instructions and guidelines for the Antigravity agentic AI assistant.
 

@@ -24,8 +24,8 @@ import {
   DeductionRow
 } from '../advance-vehicle-hire.service';
 
-type FormSectionKey = 'tripDetails' | 'chargesAndDeductions' | 'bankDetails';
-type TabSectionKey = 'chargesAndDeductions' | 'bankDetails';
+type FormSectionKey = 'tripDetails' | 'previousPayments' | 'chargesAndDeductions' | 'bankDetails';
+type TabSectionKey = 'chargesAndDeductions' | 'paymentHistory' | 'bankDetails';
 type FormViewMode = 'tabs' | 'list';
 
 interface BankAccountOption {
@@ -35,6 +35,31 @@ interface BankAccountOption {
   bankName: string;
   ifscCode: string;
   branchName: string;
+}
+
+interface PreviousPaymentLineView {
+  id: string;
+  paymentMode: string;
+  bankAccountId: string | null;
+  bankAccountLabel: string;
+  bankIfscCode: string;
+  paymentDate: string | Date | null;
+  amount: number;
+  referenceNumber: string;
+  remark: string;
+  paidBy: string;
+  bankAccount?: any;
+}
+
+interface PreviousPaymentBatchView {
+  id: string;
+  dealNumber: string;
+  paymentDate: string | Date | null;
+  totalPaidAmount: number;
+  remark: string;
+  createdBy: string;
+  createdAt: string | Date | null;
+  items: PreviousPaymentLineView[];
 }
 
 interface TripSummaryView {
@@ -113,6 +138,8 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
   selectedTripOption: any = null;
   private dealRecordData: any = null;
   bankAccountOptions: BankAccountOption[] = [];
+  previousPaymentBatches: PreviousPaymentBatchView[] = [];
+  previousPaymentItems: PreviousPaymentLineView[] = [];
 
   // Cached summary values for Charges & Deductions
   totalCharges = 0;
@@ -130,6 +157,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
 
   collapsedSections: Record<FormSectionKey, boolean> = {
     tripDetails: false,
+    previousPayments: false,
     chargesAndDeductions: false,
     bankDetails: false
   };
@@ -261,6 +289,30 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
     return this.form.get('bankDetails') as FormGroup;
   }
 
+  get totalPreviousPaidAmount(): number {
+    if (this.previousPaymentItems.length > 0) {
+      return this.roundAmount(
+        this.previousPaymentItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+      );
+    }
+    if (this.previousPaymentBatches.length > 0) {
+      return this.roundAmount(
+        this.previousPaymentBatches.reduce((sum, batch) => sum + (Number(batch.totalPaidAmount) || 0), 0)
+      );
+    }
+    return this.roundAmount(Number(this.form?.getRawValue()?.paidAmount ?? this.dealRecordData?.paidAmount ?? 0) || 0);
+  }
+
+  get hasPaymentHistory(): boolean {
+    const paidAmount =
+      Number(this.form?.getRawValue()?.paidAmount ?? this.dealRecordData?.paidAmount ?? 0) || 0;
+    return this.previousPaymentItems.length > 0 || this.previousPaymentBatches.length > 0 || paidAmount > 0;
+  }
+
+  get isFormReadOnly(): boolean {
+    return this.isViewMode || this.hasPaymentHistory;
+  }
+
   get tripSummary(): TripSummaryView | null {
     const trip = this.selectedTripOption;
     const formRaw = this.form?.getRawValue() || {};
@@ -381,11 +433,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
     if (viewChanged) {
       this.isViewMode = Boolean(this.isViewMode || this.viewOnly);
       if (this.form) {
-        if (this.isViewMode) {
-          this.form.disable({ emitEvent: false });
-        } else {
-          this.form.enable({ emitEvent: false });
-        }
+        this.syncFormReadOnlyState();
         this.cdr.markForCheck();
       }
     }
@@ -491,9 +539,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
         this.populateForm(stateRow);
       }
 
-      if (this.isViewMode) {
-        this.form.disable({ emitEvent: false });
-      }
+      this.syncFormReadOnlyState();
     });
   }
 
@@ -669,6 +715,23 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
       this.fetchAndApplyTripDetail(tripId, false);
     }
 
+    const rawPayments: any[] =
+      Array.isArray(data.payments) && data.payments.length > 0
+        ? data.payments
+        : Array.isArray(data.tripDeal?.payments) && data.tripDeal.payments.length > 0
+          ? data.tripDeal.payments
+          : Array.isArray(data.trip?.tripDeal?.payments) && data.trip.tripDeal.payments.length > 0
+            ? data.trip.tripDeal.payments
+            : Array.isArray(data.trip?.payments)
+              ? data.trip.payments
+              : [];
+    const history = this.extractPaymentHistory(rawPayments);
+    this.previousPaymentBatches = history.batches;
+    this.previousPaymentItems = history.flatItems;
+    if (this.previousPaymentItems.length === 0 && this.activeTab === 'paymentHistory') {
+      this.activeTab = 'chargesAndDeductions';
+    }
+
     this.editingRows.clear();
 
     // Populate Charges & Deductions arrays (supports both new and legacy payloads)
@@ -677,7 +740,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
       ? data.charges.map((ch: any) => ({
           id: ch.id,
           itemId: ch.itemId ?? ch.additionId ?? null,
-          itemName: ch.itemName ?? ch.additionName ?? ch.item?.nameCode ?? ch.item?.itemName ?? '',
+          itemName: ch.item?.itemName ?? ch.itemName ?? ch.additionName ?? ch.item?.nameCode ?? '',
           amount: ch.amount ?? 0,
           remark: ch.remark || ''
         }))
@@ -686,7 +749,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
           .map((ch: any) => ({
             id: ch.id,
             itemId: ch.additionId ?? null,
-            itemName: ch.additionName ?? '',
+            itemName: ch.item?.itemName ?? ch.additionName ?? '',
             amount: ch.amount ?? 0,
             remark: ch.remark || ''
           }));
@@ -698,9 +761,9 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
           id: d.id,
           slaMasterId: d.slaMasterId ?? d.deductionId ?? null,
           slaMasterName:
+            d.slaMaster?.KPI?.codeValue ??
             d.slaMasterName ??
             d.deductionName ??
-            [d.slaMaster?.KPI?.codeValue, d.slaMaster?.serviceLevel?.codeValue].filter(Boolean).join(' - ') ??
             d.slaMaster?.nameCode ??
             '',
           amount: d.amount ?? 0,
@@ -711,7 +774,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
           .map((d: any) => ({
             id: d.id,
             slaMasterId: d.deductionId ?? null,
-            slaMasterName: d.deductionName ?? '',
+            slaMasterName: d.slaMaster?.KPI?.codeValue ?? d.deductionName ?? '',
             amount: d.amount ?? 0,
             remark: d.remark || ''
           }));
@@ -719,9 +782,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
 
     this.recalculateDealTotals(true);
 
-    if (this.isViewMode) {
-      this.form.disable({ emitEvent: false });
-    }
+    this.syncFormReadOnlyState();
     this.cdr.markForCheck();
   }
 
@@ -734,7 +795,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
       remark: [item?.remark || '']
     });
 
-    if (this.isViewMode) {
+    if (this.isFormReadOnly) {
       group.disable({ emitEvent: false });
     } else if (startEditing) {
       this.editingRows.add(group);
@@ -771,12 +832,23 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
     this.cdr.markForCheck();
   }
 
+  private readonly chargeOptionCache = new WeakMap<AbstractControl, { id: string; itemName: string; nameCode: string }>();
+
   getChargeSelectedOption(ctrl: any): any {
     const val = ctrl?.getRawValue ? ctrl.getRawValue() : ctrl?.value;
-    if (val?.itemId && val?.itemName) {
-      return { id: val.itemId, itemName: val.itemName, nameCode: val.itemName };
+    if (!val?.itemId || !val?.itemName) {
+      if (ctrl) this.chargeOptionCache.delete(ctrl);
+      return null;
     }
-    return null;
+    const id = String(val.itemId);
+    const itemName = String(val.itemName);
+    const cached = this.chargeOptionCache.get(ctrl);
+    if (cached && cached.id === id && cached.itemName === itemName) {
+      return cached;
+    }
+    const next = { id, itemName, nameCode: itemName };
+    this.chargeOptionCache.set(ctrl, next);
+    return next;
   }
 
   addDeductionRow(item?: DeductionRow, startEditing: boolean = true): void {
@@ -788,7 +860,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
       remark: [item?.remark || '']
     });
 
-    if (this.isViewMode) {
+    if (this.isFormReadOnly) {
       group.disable({ emitEvent: false });
     } else if (startEditing) {
       this.editingRows.add(group);
@@ -873,11 +945,11 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
   }
 
   isRowEditing(row: AbstractControl): boolean {
-    return !this.isViewMode && this.editingRows.has(row);
+    return !this.isFormReadOnly && this.editingRows.has(row);
   }
 
   editRow(row: AbstractControl): void {
-    if (this.isViewMode) return;
+    if (this.isFormReadOnly) return;
     this.editingRows.add(row);
     this.cdr.markForCheck();
   }
@@ -1000,16 +1072,30 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
     this.recalculateDealTotals();
   }
 
+  private readonly deductionOptionCache = new WeakMap<
+    AbstractControl,
+    { id: string; displayLabel: string; KPI: { codeValue: string } }
+  >();
+
   getDeductionSelectedOption(ctrl: any): any {
     const val = ctrl?.getRawValue ? ctrl.getRawValue() : ctrl?.value;
-    if (val?.slaMasterId && val?.slaMasterName) {
-      return {
-        id: val.slaMasterId,
-        displayLabel: val.slaMasterName,
-        KPI: { codeValue: val.slaMasterName }
-      };
+    if (!val?.slaMasterId || !val?.slaMasterName) {
+      if (ctrl) this.deductionOptionCache.delete(ctrl);
+      return null;
     }
-    return null;
+    const id = String(val.slaMasterId);
+    const label = String(val.slaMasterName);
+    const cached = this.deductionOptionCache.get(ctrl);
+    if (cached && cached.id === id && cached.displayLabel === label) {
+      return cached;
+    }
+    const next = {
+      id,
+      displayLabel: label,
+      KPI: { codeValue: label }
+    };
+    this.deductionOptionCache.set(ctrl, next);
+    return next;
   }
 
   onDealFieldInput(field: 'freight' | 'tdsPercentage', value: any): void {
@@ -1082,29 +1168,144 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
     return `${yyyy}-${mm}-${dd} 00:00:00`;
   }
 
+  private parseApiDate(val: Date | string | null | undefined): Date | null {
+    if (!val) return null;
+    if (val instanceof Date) {
+      return isNaN(val.getTime()) ? null : val;
+    }
+    const raw = String(val).trim();
+    if (!raw) return null;
+    const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+    if (dateOnlyMatch) {
+      return new Date(Number(dateOnlyMatch[1]), Number(dateOnlyMatch[2]) - 1, Number(dateOnlyMatch[3]));
+    }
+    const normalized = raw.includes(' ') && !raw.includes('T') ? raw.replace(' ', 'T') : raw;
+    const parsed = new Date(normalized);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  isNetBankingModeValue(mode: unknown): boolean {
+    const compact = String(mode || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+    return compact === 'netbanking' || compact === 'banktransfer' || compact === 'bank';
+  }
+
+  private mapBankAccountOption(b: any): BankAccountOption {
+    const accountNumber = b?.accountNumber || '';
+    const bankName =
+      b?.bankName?.codeValue ||
+      b?.bankNameLabel ||
+      (typeof b?.bankName === 'string' ? b.bankName : '') ||
+      '';
+    const branchName = b?.branchName || '';
+    const suffix = bankName || branchName;
+    const label = suffix ? `${accountNumber} (${suffix})` : accountNumber;
+    return {
+      id: b?.id || accountNumber,
+      label,
+      accountNumber,
+      bankName,
+      ifscCode: b?.ifscCode || '',
+      branchName
+    };
+  }
+
   private buildBankAccountOptions(bankDetails: any[]): BankAccountOption[] {
     if (!Array.isArray(bankDetails)) return [];
     return bankDetails
       .filter((b: any) => b && (b.id || b.accountNumber))
-      .map((b: any) => {
-        const accountNumber = b.accountNumber || '';
-        const bankName =
-          b.bankName?.codeValue ||
-          b.bankNameLabel ||
-          (typeof b.bankName === 'string' ? b.bankName : '') ||
-          '';
-        const branchName = b.branchName || '';
-        const suffix = bankName || branchName;
-        const label = suffix ? `${accountNumber} (${suffix})` : accountNumber;
+      .map((b: any) => this.mapBankAccountOption(b));
+  }
+
+  private extractPaymentHistory(rawPayments: any[]): {
+    batches: PreviousPaymentBatchView[];
+    flatItems: PreviousPaymentLineView[];
+  } {
+    const batches: PreviousPaymentBatchView[] = [];
+    const flatItems: PreviousPaymentLineView[] = [];
+
+    if (!Array.isArray(rawPayments) || rawPayments.length === 0) {
+      return { batches, flatItems };
+    }
+
+    rawPayments.forEach((entry: any, batchIndex: number) => {
+      if (!entry) return;
+
+      const mapChildLine = (child: any, fallbackDate: any, batchRemark?: string, createdBy?: string): PreviousPaymentLineView => {
+        const mappedFromChild = child?.bankAccount ? this.mapBankAccountOption(child.bankAccount) : null;
+        const bankAccountId = child?.bankAccountId || child?.bankAccount?.id || null;
+        const matchedOpt =
+          mappedFromChild ||
+          (bankAccountId ? this.bankAccountOptions.find(opt => opt.id === bankAccountId) || null : null);
+        const paymentMode = String(child?.paymentMode || child?.mode || '').trim();
         return {
-          id: b.id || accountNumber,
-          label,
-          accountNumber,
-          bankName,
-          ifscCode: b.ifscCode || '',
-          branchName
+          id: child?.id || '',
+          paymentMode,
+          bankAccountId,
+          bankAccountLabel: matchedOpt?.label || '',
+          bankIfscCode: matchedOpt?.ifscCode || child?.bankAccount?.ifscCode || '',
+          paymentDate: this.parseApiDate(child?.paymentDate ?? fallbackDate ?? null) || child?.paymentDate || fallbackDate || null,
+          amount: this.roundAmount(Number(child?.amount) || 0),
+          referenceNumber: child?.referenceNumber ? String(child.referenceNumber) : '',
+          remark: String(child?.remark || batchRemark || '').trim(),
+          paidBy: String(child?.createdBy || createdBy || '').trim(),
+          bankAccount: child?.bankAccount || null
         };
+      };
+
+      if (Array.isArray(entry.payments)) {
+        const batchRemark = String(entry.remark || '').trim();
+        const batchCreatedBy = String(entry.createdBy || '').trim();
+        const items = entry.payments
+          .filter((c: any) => Boolean(c))
+          .map((c: any) => mapChildLine(c, entry.paymentDate, batchRemark, batchCreatedBy));
+        const itemsSum = this.roundAmount(items.reduce((sum: number, item: PreviousPaymentLineView) => sum + item.amount, 0));
+        batches.push({
+          id: entry.id || `batch-${batchIndex + 1}`,
+          dealNumber: entry.dealNumber || '',
+          paymentDate: this.parseApiDate(entry.paymentDate ?? null) || entry.paymentDate || null,
+          totalPaidAmount: this.roundAmount(Number(entry.totalPaidAmount ?? itemsSum) || itemsSum),
+          remark: batchRemark,
+          createdBy: batchCreatedBy,
+          createdAt: this.parseApiDate(entry.createdAt ?? null) || entry.createdAt || null,
+          items
+        });
+        flatItems.push(...items);
+        return;
+      }
+
+      const singleItem = mapChildLine(entry, entry.paymentDate, String(entry.remark || ''), String(entry.createdBy || ''));
+      batches.push({
+        id: entry.id || `batch-${batchIndex + 1}`,
+        dealNumber: entry.dealNumber || '',
+        paymentDate: singleItem.paymentDate,
+        totalPaidAmount: singleItem.amount,
+        remark: singleItem.remark,
+        createdBy: String(entry.createdBy || '').trim(),
+        createdAt: this.parseApiDate(entry.createdAt ?? null) || entry.createdAt || null,
+        items: [singleItem]
       });
+      flatItems.push(singleItem);
+    });
+
+    return { batches, flatItems };
+  }
+
+  private syncFormReadOnlyState(): void {
+    if (!this.form) return;
+
+    if (this.isFormReadOnly) {
+      this.editingRows.clear();
+      this.form.disable({ emitEvent: false });
+      return;
+    }
+
+    const editableControls = ['id', 'tripId', 'voucherDate', 'freight', 'remarks', 'dueDate'];
+    editableControls.forEach(name => {
+      this.form.get(name)?.enable({ emitEvent: false });
+    });
+    this.bankDetailsGroup?.get('bankAccountId')?.enable({ emitEvent: false });
+    this.chargesArray.enable({ emitEvent: false });
+    this.deductionsArray.enable({ emitEvent: false });
   }
 
   private applyBankDetailToGroup(bank: BankAccountOption | null): void {
@@ -1175,8 +1376,14 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
     if (!trip?.id) {
       this.dealRecordData = null;
       this.selectedVendorOption = null;
+      this.previousPaymentBatches = [];
+      this.previousPaymentItems = [];
+      if (this.activeTab === 'paymentHistory') {
+        this.activeTab = 'chargesAndDeductions';
+      }
       this.form.patchValue({ freight: 0, paidAmount: 0, balanceAmount: 0 }, { emitEvent: false });
       this.applyVendorDetails(null);
+      this.syncFormReadOnlyState();
       this.cdr.markForCheck();
       return;
     }
@@ -1280,6 +1487,16 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
       this.selectedVendorOption = null;
       this.applyVendorDetails(null);
     }
+
+    const rawPayments: any[] = Array.isArray(trip.payments) ? trip.payments : [];
+    const history = this.extractPaymentHistory(rawPayments);
+    this.previousPaymentBatches = history.batches;
+    this.previousPaymentItems = history.flatItems;
+    if (this.previousPaymentItems.length === 0 && this.activeTab === 'paymentHistory') {
+      this.activeTab = 'chargesAndDeductions';
+    }
+
+    this.syncFormReadOnlyState();
     this.cdr.markForCheck();
   }
 
@@ -1311,7 +1528,7 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
   }
 
   onTabChange(tab: string | number | undefined): void {
-    if (tab === 'chargesAndDeductions' || tab === 'bankDetails') {
+    if (tab === 'chargesAndDeductions' || tab === 'paymentHistory' || tab === 'bankDetails') {
       this.activeTab = tab;
       this.cdr.markForCheck();
     }
@@ -1444,6 +1661,18 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
   }
 
   onSubmit(isSubmit: boolean = false): void {
+    if (this.isFormReadOnly) {
+      if (this.hasPaymentHistory) {
+        this.utilityService.showWarn(
+          this.t(
+            'errorMessages.cannotModifyPaidDeal',
+            'Cannot save or submit because payment has already been recorded.'
+          )
+        );
+      }
+      return;
+    }
+
     this.formSubmitted = true;
     this.recalculateDealTotals();
     const formRaw = this.form.getRawValue();

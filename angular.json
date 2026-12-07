@@ -3,7 +3,7 @@
     "version": 1,
     "newProjectRoot": "projects",
     "projects": {
-        "tms": {
+        "jivonex": {
             "projectType": "application",
             "schematics": {
                 "@schematics/angular:component": {
@@ -17,7 +17,7 @@
                 "build": {
                     "builder": "@angular-devkit/build-angular:application",
                     "options": {
-                        "outputPath": "dist/tms",
+                        "outputPath": "dist/jivonex",
                         "index": "src/index.html",
                         "browser": "src/main.ts",
                         "polyfills": [
@@ -191,13 +191,13 @@
                     "builder": "@angular-devkit/build-angular:dev-server",
                     "configurations": {
                         "production": {
-                            "buildTarget": "tms:build:production"
+                            "buildTarget": "jivonex:build:production"
                         },
                         "development": {
-                            "buildTarget": "tms:build:development"
+                            "buildTarget": "jivonex:build:development"
                         },
                         "local": {
-                            "buildTarget": "tms:build:local"
+                            "buildTarget": "jivonex:build:local"
                         }
                     },
                     "defaultConfiguration": "local"

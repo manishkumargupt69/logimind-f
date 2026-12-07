@@ -1,4 +1,4 @@
-# TMS Frontend
+# Jivonex
 
 Angular 19 single-page application for transport and logistics workflows including booking, operations, procurement, master data, tracking, visibility, and utility tools.
 
@@ -6,7 +6,7 @@ The UI layer is built with PrimeNG 19 and the Ultima theme system, with Aura-bas
 
 ## Project Instructions
 
-For project-specific implementation rules, architecture guidance, form standards, dynamic form conventions, theme rules, and coding instructions, use [AGENTS.md](D:\Projects\Tms-frontend\AGENTS.md).
+For project-specific implementation rules, architecture guidance, form standards, dynamic form conventions, theme rules, and coding instructions, use [AGENTS.md](D:\Projects\Jivonex-F\AGENTS.md).
 
 ## Tech Stack
 
@@ -60,10 +60,10 @@ Useful examples:
 
 Environment files:
 
-- [environment.ts](D:\Projects\Tms-frontend\src\environment\environment.ts)
-- [environment.dev.ts](D:\Projects\Tms-frontend\src\environment\environment.dev.ts)
-- [environment.test.ts](D:\Projects\Tms-frontend\src\environment\environment.test.ts)
-- [environment.prod.ts](D:\Projects\Tms-frontend\src\environment\environment.prod.ts)
+- [environment.ts](D:\Projects\Jivonex-F\src\environment\environment.ts)
+- [environment.dev.ts](D:\Projects\Jivonex-F\src\environment\environment.dev.ts)
+- [environment.test.ts](D:\Projects\Jivonex-F\src\environment\environment.test.ts)
+- [environment.prod.ts](D:\Projects\Jivonex-F\src\environment\environment.prod.ts)
 
 Current environment shape:
 
@@ -79,7 +79,7 @@ Important update:
 
 ## Current Structure
 
-Top-level app areas under [src/app](D:\Projects\Tms-frontend\src\app):
+Top-level app areas under [src/app](D:\Projects\Jivonex-F\src\app):
 
 - `apps`
 - `core`
@@ -89,7 +89,7 @@ Top-level app areas under [src/app](D:\Projects\Tms-frontend\src\app):
 - `shared`
 - `types`
 
-Feature areas under [src/app/pages](D:\Projects\Tms-frontend\src\app\pages):
+Feature areas under [src/app/pages](D:\Projects\Jivonex-F\src\app\pages):
 
 - `auth`
 - `blocks`
@@ -110,7 +110,7 @@ Feature areas under [src/app/pages](D:\Projects\Tms-frontend\src\app\pages):
 ## Architecture Overview
 
 Routing and shell:
-- Root routes are defined in [app.routes.ts](D:\Projects\Tms-frontend\src\app.routes.ts)
+- Root routes are defined in [app.routes.ts](D:\Projects\Jivonex-F\src\app.routes.ts)
 - Auth routes load under `/auth`
 - Authenticated screens render inside `AppLayout`
 - Protected feature areas use `AuthGuard`
@@ -129,12 +129,12 @@ Key routed areas:
 - `/visibility`
 
 Core shared pieces:
-- [app.config.ts](D:\Projects\Tms-frontend\src\app.config.ts) configures PrimeNG, router, animations, and HTTP interceptors
-- [apiEndPoint.ts](D:\Projects\Tms-frontend\src\app\apiEndPoint.ts) contains centralized endpoint constants
-- [ApiClientService](D:\Projects\Tms-frontend\src\app\core\api\api-client.service.ts) is the typed shared API wrapper for new service work
-- [dynamic-form.component.ts](D:\Projects\Tms-frontend\src\app\shared\dynamic-form\dynamic-form.component.ts) is the shared dynamic JSON-based form engine
-- [importPrimeNg.ts](D:\Projects\Tms-frontend\src\app\importPrimeNg.ts) contains the shared PrimeNG import aggregation used by existing areas
-- [auth-interceptor.ts.ts](D:\Projects\Tms-frontend\src\auth-interceptor.ts.ts) handles request context headers and HTTP error behavior
+- [app.config.ts](D:\Projects\Jivonex-F\src\app.config.ts) configures PrimeNG, router, animations, and HTTP interceptors
+- [apiEndPoint.ts](D:\Projects\Jivonex-F\src\app\apiEndPoint.ts) contains centralized endpoint constants
+- [ApiClientService](D:\Projects\Jivonex-F\src\app\core\api\api-client.service.ts) is the typed shared API wrapper for new service work
+- [dynamic-form.component.ts](D:\Projects\Jivonex-F\src\app\shared\dynamic-form\dynamic-form.component.ts) is the shared dynamic JSON-based form engine
+- [importPrimeNg.ts](D:\Projects\Jivonex-F\src\app\importPrimeNg.ts) contains the shared PrimeNG import aggregation used by existing areas
+- [auth-interceptor.ts.ts](D:\Projects\Jivonex-F\src\auth-interceptor.ts.ts) handles request context headers and HTTP error behavior
 
 ## UI and Form Patterns
 
@@ -149,9 +149,9 @@ Core shared pieces:
 - Use the shared dynamic form system plus master field config for config-driven master forms
 
 Form-related references:
-- [AGENTS.md](D:\Projects\Tms-frontend\AGENTS.md)
-- [dynamic-form.component.ts](D:\Projects\Tms-frontend\src\app\shared\dynamic-form\dynamic-form.component.ts)
-- Booking form implementation in [booking-request-create.component.ts](D:\Projects\Tms-frontend\src\app\pages\booking-request\booking-request-create\booking-request-create.component.ts)
+- [AGENTS.md](D:\Projects\Jivonex-F\AGENTS.md)
+- [dynamic-form.component.ts](D:\Projects\Jivonex-F\src\app\shared\dynamic-form\dynamic-form.component.ts)
+- Booking form implementation in [booking-request-create.component.ts](D:\Projects\Jivonex-F\src\app\pages\booking-request\booking-request-create\booking-request-create.component.ts)
 
 ## Development Notes
 
@@ -163,6 +163,6 @@ Form-related references:
 
 ## Documentation
 
-Additional project structure notes live in [docs/architecture.md](D:\Projects\Tms-frontend\docs\architecture.md).
+Additional project structure notes live in [docs/architecture.md](D:\Projects\Jivonex-F\docs\architecture.md).
 
-If README and implementation ever disagree, treat the codebase and [AGENTS.md](D:\Projects\Tms-frontend\AGENTS.md) as the current source of truth and update the docs accordingly.
+If README and implementation ever disagree, treat the codebase and [AGENTS.md](D:\Projects\Jivonex-F\AGENTS.md) as the current source of truth and update the docs accordingly.
