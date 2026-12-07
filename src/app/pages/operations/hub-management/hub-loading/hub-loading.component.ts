@@ -15,7 +15,6 @@ import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
-import { DatePickerModule } from 'primeng/datepicker';
 import { DialogModule } from 'primeng/dialog';
 import { TooltipModule } from 'primeng/tooltip';
 
@@ -63,7 +62,6 @@ import {
     FormsModule,
     ReactiveFormsModule,
     DialogModule,
-    DatePickerModule,
     ButtonModule,
     CheckboxModule,
     TooltipModule,
@@ -165,13 +163,21 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
             branchName: true,
             bayNumber: true
           }
+        },
+        type: {
+          select: {
+            codeValue: true
+          }
         }
       },
       search: '',
       sortBy: '',
       sortOrder: '',
       filters: {
-        ...(branchId ? { branchId } : {})
+        ...(branchId ? { branchId } : {}),
+        type: {
+          codeValue: 'Loading'
+        }
       }
     };
   }
@@ -304,11 +310,6 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
     }
 
     const bayId = (this.hubLoadingForm.get('bayId')?.value as string) || '';
-    if (!bayId) {
-      this.utilityService.showWarn(this.t('errorMessages.bayRequired', 'Bay is required.'));
-      this.hubLoadingForm.get('bayId')?.markAsTouched();
-      return;
-    }
 
     const destinationBranchId =
       (this.hubLoadingForm.get('destinationBranchId')?.value as string) || '';
@@ -456,9 +457,8 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
 
     this.hubLoadingForm = this.fb.group({
       branchId: [storedBranchId, Validators.required],
-      bayId: ['', Validators.required],
-      destinationBranchId: ['', Validators.required],
-      dateTime: [new Date()]
+      bayId: [''],
+      destinationBranchId: ['', Validators.required]
     });
 
     this.hubLoadingForm
@@ -466,23 +466,6 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       ?.valueChanges.pipe(takeUntil(this.destroy$))
       .subscribe((branchId: string) => {
         this.onBranchChanged(branchId || '');
-      });
-
-    this.hubLoadingForm
-      .get('destinationBranchId')
-      ?.valueChanges.pipe(takeUntil(this.destroy$))
-      .subscribe((destId: string) => {
-        const branchId = this.hubLoadingForm.get('branchId')?.value;
-        if (destId && branchId && destId === branchId) {
-          this.utilityService.showWarn(
-            this.t(
-              'errorMessages.destinationCannotBeSameAsCurrent',
-              'Destination Location cannot be same as Current Location.'
-            )
-          );
-          this.hubLoadingForm.get('destinationBranchId')?.setValue('', { emitEvent: false });
-          this.selectedDestBranchData.set(null);
-        }
       });
   }
 
@@ -496,12 +479,6 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       } else {
         this.fetchBranchDetails(branchId);
       }
-    }
-
-    const destId = this.hubLoadingForm.get('destinationBranchId')?.value;
-    if (destId && branchId && destId === branchId) {
-      this.hubLoadingForm.patchValue({ destinationBranchId: '' }, { emitEvent: false });
-      this.selectedDestBranchData.set(null);
     }
 
     this.selectedBayData.set(null);
@@ -560,8 +537,7 @@ export class HubLoadingComponent implements OnInit, OnDestroy {
       {
         branchId: storedBranchId,
         bayId: '',
-        destinationBranchId: '',
-        dateTime: new Date()
+        destinationBranchId: ''
       },
       { emitEvent: false }
     );

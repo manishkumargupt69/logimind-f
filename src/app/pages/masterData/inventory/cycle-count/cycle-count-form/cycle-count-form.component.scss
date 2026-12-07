@@ -1,0 +1,124 @@
+.cycle-count-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.cycle-count-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.cycle-count-toggle-field {
+  .toggle-control-wrap {
+    display: flex;
+    align-items: center;
+    height: 32px;
+  }
+}
+
+.cycle-count-filter-actions {
+  grid-column: span 2;
+
+  @media (max-width: 640px) {
+    grid-column: 1 / -1;
+  }
+
+  .invisible-label {
+    visibility: hidden;
+  }
+}
+
+.summary-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--app-border-soft);
+  background: var(--app-surface-muted);
+
+  .summary-chip-label {
+    color: var(--text-color-secondary);
+  }
+
+  &--accent {
+    border-color: var(--p-primary-300, #a5b4fc);
+    background: var(--p-primary-50, #eef2ff);
+    color: var(--p-primary-700, #4338ca);
+  }
+}
+
+.bulk-apply-bar {
+  padding: 0.55rem 0.7rem;
+  margin-bottom: 0.65rem;
+  border-radius: var(--app-radius-sm, 0.5rem);
+  border: 1px solid var(--app-border-soft);
+  background: var(--app-surface-muted);
+}
+
+.bulk-apply-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+
+  @media (max-width: 991px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr !important;
+  }
+
+  .invisible-label {
+    visibility: hidden;
+  }
+}
+
+.empty-sheet-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--text-color-secondary);
+}
+
+.table-input-cell {
+  width: 100%;
+}
+
+:host ::ng-deep {
+  .cycle-count-table-wrap {
+    .table-input-cell.cell-invalid {
+      .p-inputnumber-input,
+      .lazy-dropdown-trigger {
+        border-color: var(--p-red-500, #ef4444) !important;
+      }
+    }
+
+    .p-inputnumber,
+    .p-inputtext {
+      height: 32px !important;
+      width: 100% !important;
+    }
+
+    .p-inputnumber-input {
+      height: 32px !important;
+      padding: 0.25rem 0.5rem !important;
+      font-size: 12px !important;
+      width: 100% !important;
+    }
+
+    .lazy-dropdown-wrapper .lazy-dropdown-trigger {
+      height: 32px !important;
+      min-height: 32px !important;
+      padding: 0.25rem 0.5rem !important;
+    }
+
+    tr.cycle-count-row--selected > td {
+      background-color: color-mix(in srgb, var(--p-primary-50, #eef2ff) 55%, transparent) !important;
+    }
+  }
+}

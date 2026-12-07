@@ -113,4 +113,15 @@ export const INVENTORY_ROUTES: Routes = [
     data: { breadcrumb: 'Inventory Dashboard' },
     loadComponent: () => import('./inventory-dashboard/inventory-dashboard.component').then((m) => m.InventoryDashboardComponent)
   },
+  {
+    path: 'cycle-count',
+    data: { breadcrumb: 'Cycle Count' },
+    loadComponent: () => import('./cycle-count/cycle-count.component').then((m) => m.CycleCountComponent)
+  },
+  {
+    path: 'cycle-count/cycle-count-form',
+    data: { breadcrumb: 'Cycle Count Form' },
+    loadComponent: () => import('./cycle-count/cycle-count-form/cycle-count-form.component').then((m) => m.CycleCountFormComponent),
+    canActivate: [FormAccessGuard]
+  },
 ];

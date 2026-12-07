@@ -1389,7 +1389,7 @@ export const ADVANCE_VEHICLE_HIRE_ENDPOINTS = {
     GET_DETAIL: 'tripDeal/details-tripDeal'
 };
 export const BALANCE_VEHICLE_HIRE_ENDPOINTS = {
-    ADD: 'balanceVehicleHire/add-balanceVehicleHire',
+    ADD: 'tripDeal/add-payment',
     GET_ALL: 'tripDeal/search-tripDeal',
     UPDATE: 'balanceVehicleHire/update-balanceVehicleHire',
     DELETE: 'balanceVehicleHire/delete-balanceVehicleHire',
@@ -1583,4 +1583,11 @@ export const POD_UPLOAD_ENDPOINTS = {
 
 export const FILE_UPLOAD_ENDPOINTS = {
     APK_SIGNED_URL: 'fileUpload/apk-signed-url'
+};
+
+export const CYCLE_COUNT_ENDPOINTS = {
+    GET_ALL: 'cycleCount/search-cycle-count',
+    GET_DETAILS: 'cycleCount/details-cycle-count',
+    ADD: 'cycleCount/submit-count',
+    DUE_ITEMS: 'cycleCount/due-items'
 };

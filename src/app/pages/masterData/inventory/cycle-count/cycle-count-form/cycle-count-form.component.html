@@ -1,0 +1,453 @@
+<div class="cycle-count-container">
+  <form [formGroup]="cycleCountForm" class="cycle-count-form">
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SECTION 1 – CYCLE COUNT HEADER & DUE ITEM FILTERS
+    ══════════════════════════════════════════════════════════════════ -->
+    <p-panel [toggleable]="true" [collapsed]="false" styleClass="cycle-count-panel">
+      <ng-template pTemplate="header">
+        <div class="flex items-center justify-between w-full gap-2">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-list-check text-primary"></i>
+            <span class="font-semibold text-base">{{ t('group.cycleCountSheet', 'Cycle Count Sheet') }}</span>
+          </div>
+          <p-tag
+            *ngIf="activeBlindCount()"
+            severity="info"
+            icon="pi pi-eye-slash"
+            [value]="t('common.blindCountActive', 'Blind Count Mode')"
+          ></p-tag>
+        </div>
+      </ng-template>
+
+      <div class="form-grid">
+        <!-- Location -->
+        <div class="form-field">
+          <label for="cc_location">
+            {{ t('label.location', 'Location') }} <span class="required">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="cc_location"
+            [endpoint]="dropdownEndpoints.location"
+            [payload]="locationPayload"
+            [optionLabel]="'nameCode'"
+            [optionValue]="'id'"
+            [labelField]="'nameCode'"
+            [selectedOptionData]="selectedLocationOption"
+            formControlName="locationId"
+            (optionSelect)="onLocationSelect($event)"
+            [disabled]="viewOnly()"
+            [placeholder]="t('placeholder.selectLocation', 'Select Location')"
+          ></app-lazy-dropdown>
+          <div
+            class="error-message"
+            *ngIf="!viewOnly() && cycleCountForm.get('locationId')?.invalid && cycleCountForm.get('locationId')?.touched"
+          >
+            {{ t('errorMessages.locationRequired', 'Location is required') }}
+          </div>
+        </div>
+
+        <!-- Store -->
+        <div class="form-field">
+          <label for="cc_store">
+            {{ t('label.store', 'Store') }} <span class="required">*</span>
+          </label>
+          <app-lazy-dropdown
+            id="cc_store"
+            [endpoint]="dropdownEndpoints.store"
+            [payload]="storePayload"
+            [optionLabel]="'storeName'"
+            [optionValue]="'id'"
+            [labelField]="'storeName'"
+            [selectedOptionData]="selectedStoreOption"
+            formControlName="storeId"
+            (optionSelect)="onStoreSelect($event)"
+            [disabled]="viewOnly() || !cycleCountForm.get('locationId')?.value"
+            [placeholder]="t('placeholder.selectStore', 'Select Store')"
+          ></app-lazy-dropdown>
+          <div
+            class="error-message"
+            *ngIf="!viewOnly() && cycleCountForm.get('storeId')?.invalid && cycleCountForm.get('storeId')?.touched"
+          >
+            {{ t('errorMessages.storeRequired', 'Store is required') }}
+          </div>
+        </div>
+
+        <!-- Header Remarks -->
+        <div class="form-field cycle-count-remarks-field">
+          <label for="cc_remarks">
+            {{ t('label.remarks', 'Remarks') }}
+          </label>
+          <input
+            pInputText
+            id="cc_remarks"
+            formControlName="remarks"
+            [readonly]="viewOnly()"
+            [placeholder]="t('placeholder.cycleCountRemarks', 'e.g. Scheduled cycle count')"
+          />
+        </div>
+
+        <!-- Blind Count -->
+        <div class="form-field cycle-count-toggle-field" *ngIf="!viewOnly()">
+          <label
+            for="cc_blind_count"
+            [pTooltip]="t('tooltips.blindCountTooltip', 'Hide system on-hand quantities during physical counting')"
+            tooltipPosition="top"
+          >
+            {{ t('label.blindCount', 'Blind Count') }}
+          </label>
+          <div class="toggle-control-wrap">
+            <p-toggleswitch inputId="cc_blind_count" formControlName="blindCount"></p-toggleswitch>
+          </div>
+        </div>
+
+        <!-- Include Zero Stock -->
+        <div class="form-field cycle-count-toggle-field" *ngIf="!viewOnly()">
+          <label
+            for="cc_zero_stock"
+            [pTooltip]="t('tooltips.includeZeroStockTooltip', 'Include items with zero stock in due items list')"
+            tooltipPosition="top"
+          >
+            {{ t('label.includeZeroStock', 'Include Zero Stock') }}
+          </label>
+          <div class="toggle-control-wrap">
+            <p-toggleswitch inputId="cc_zero_stock" formControlName="includeZeroStock"></p-toggleswitch>
+          </div>
+        </div>
+
+        <!-- Filter Action Buttons -->
+        <div class="form-field cycle-count-filter-actions" *ngIf="!viewOnly()">
+          <label class="invisible-label">&nbsp;</label>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              pButton
+              icon="pi pi-search"
+              [label]="t('buttons.fetchDueItems', 'Fetch Due Items')"
+              [loading]="isFetchingDueItems()"
+              (click)="fetchDueItems()"
+            ></button>
+            <button
+              type="button"
+              pButton
+              icon="pi pi-refresh"
+              severity="secondary"
+              [outlined]="true"
+              [label]="t('buttons.reset', 'Reset')"
+              [disabled]="isFetchingDueItems() || isSubmitting()"
+              (click)="resetFilters()"
+            ></button>
+          </div>
+        </div>
+      </div>
+    </p-panel>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SECTION 2 – DUE / COUNTED ITEMS TABLE
+    ══════════════════════════════════════════════════════════════════ -->
+    <p-panel [toggleable]="false" styleClass="cycle-count-panel">
+      <ng-template pTemplate="header">
+        <div class="flex items-center justify-between w-full flex-wrap gap-2">
+          <div class="flex items-center gap-2">
+            <i class="pi pi-table text-primary"></i>
+            <span class="font-semibold text-base">
+              {{
+                viewOnly()
+                  ? t('label.countedItems', 'Counted Items')
+                  : t('group.dueItemsCountSheet', 'Due Items Count Sheet')
+              }}
+            </span>
+            <p-tag
+              *ngIf="dueMeta()?.countType"
+              severity="secondary"
+              [value]="t('label.countType', 'Count Type') + ': ' + dueMeta()?.countType"
+            ></p-tag>
+          </div>
+
+          <div class="flex items-center gap-3 flex-wrap text-xs" *ngIf="dueMeta() as meta">
+            <span class="summary-chip" *ngIf="!viewOnly()">
+              <span class="summary-chip-label">{{ t('label.totalDueItems', 'Total Due Items') }}:</span>
+              <strong>{{ meta.totalDueItems }}</strong>
+            </span>
+            <span class="summary-chip summary-chip--accent">
+              <span class="summary-chip-label">{{ t('label.selectedItems', 'Selected Items') }}:</span>
+              <strong>{{ selectedCount() }}</strong>
+            </span>
+            <span class="summary-chip">
+              <span class="summary-chip-label">{{ t('label.totalCountedQty', 'Total Counted Qty') }}:</span>
+              <strong>{{ totalCountedQty() }}</strong>
+            </span>
+          </div>
+        </div>
+      </ng-template>
+
+      <!-- Bulk Status Quick-Apply Toolbar -->
+      <div class="bulk-apply-bar" *ngIf="!viewOnly() && tableRows().length > 0">
+        <div class="form-grid bulk-apply-grid">
+          <div class="form-field">
+            <label for="cc_bulk_inv_status">
+              {{ t('label.defaultInventoryStatus', 'Default Inventory Status') }}
+            </label>
+            <app-lazy-dropdown
+              id="cc_bulk_inv_status"
+              [endpoint]="dropdownEndpoints.inventoryStatus"
+              [payload]="inventoryStatusPayload"
+              [optionLabel]="'nameCode'"
+              [optionValue]="'id'"
+              [labelField]="'nameCode'"
+              [selectedOptionData]="bulkInventoryStatusOption"
+              [value]="bulkInventoryStatusId"
+              (optionSelect)="onBulkInventoryStatusSelect($event)"
+              [placeholder]="t('placeholder.selectInventoryStatus', 'Select Inventory Status')"
+            ></app-lazy-dropdown>
+          </div>
+
+          <div class="form-field">
+            <label for="cc_bulk_stock_status">
+              {{ t('label.defaultStockStatus', 'Default Stock Status') }}
+            </label>
+            <app-lazy-dropdown
+              id="cc_bulk_stock_status"
+              [endpoint]="dropdownEndpoints.stockStatus"
+              [payload]="stockStatusPayload"
+              [optionLabel]="'nameCode'"
+              [optionValue]="'id'"
+              [labelField]="'nameCode'"
+              [selectedOptionData]="bulkStockStatusOption"
+              [value]="bulkStockStatusId"
+              (optionSelect)="onBulkStockStatusSelect($event)"
+              [placeholder]="t('placeholder.selectStockStatus', 'Select Stock Status')"
+            ></app-lazy-dropdown>
+          </div>
+
+          <div class="form-field bulk-apply-actions">
+            <label class="invisible-label">&nbsp;</label>
+            <div
+              class="flex items-center gap-2 flex-wrap"
+              [pTooltip]="t('tooltips.applyDefaultStatusTooltip', 'Apply selected default statuses to selected or all rows')"
+              tooltipPosition="top"
+            >
+              <button
+                type="button"
+                pButton
+                icon="pi pi-check"
+                size="small"
+                [outlined]="true"
+                [label]="t('buttons.applyToSelected', 'Apply to Selected')"
+                [disabled]="selectedCount() === 0 || (!bulkInventoryStatusId && !bulkStockStatusId)"
+                (click)="applyDefaultStatuses('selected')"
+              ></button>
+              <button
+                type="button"
+                pButton
+                icon="pi pi-check-square"
+                size="small"
+                severity="secondary"
+                [outlined]="true"
+                [label]="t('buttons.applyToAll', 'Apply to All')"
+                [disabled]="tableRows().length === 0 || (!bulkInventoryStatusId && !bulkStockStatusId)"
+                (click)="applyDefaultStatuses('all')"
+              ></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty / Prompt State before first fetch -->
+      <div class="empty-sheet-state" *ngIf="!viewOnly() && !hasFetched() && !isFetchingDueItems()">
+        <i class="pi pi-inbox text-3xl text-color-secondary"></i>
+        <p>{{ t('common.selectLocationToFetchDueItems', 'Select a location and click Fetch Due Items to load the count sheet.') }}</p>
+      </div>
+
+      <!-- Due / Counted Items Table -->
+      <div *ngIf="hasFetched() || tableRows().length > 0" class="cycle-count-table-wrap">
+        <app-sortable-filter-table
+          [columns]="tableColumns()"
+          [data]="tableRows()"
+          [rowClass]="getRowClass"
+          [paginator]="true"
+          [rows]="20"
+          [rowsPerPageOptions]="[10, 20, 50, 100]"
+          [download]="true"
+          exportFileName="cycle-count-items"
+          [headerCheckboxState]="allSelected()"
+          [headerCheckboxDisabled]="viewOnly() || tableRows().length === 0"
+          (headerCheckboxToggle)="onHeaderSelectAllToggle($event)"
+          [emptyMessage]="
+            viewOnly()
+              ? t('common.noRecordsFound', 'No records found.')
+              : t('common.noDueItemsFound', 'No due cycle count items found for the selected criteria.')
+          "
+          [cellTemplates]="{
+            selected: selectedTpl,
+            classification: classificationTpl,
+            countStatus: countStatusTpl,
+            nextDueDate: nextDueDateTpl,
+            countedQty: countedQtyTpl,
+            inventoryStatusId: inventoryStatusTpl,
+            stockStatusId: stockStatusTpl,
+            remarks: rowRemarksTpl
+          }"
+        ></app-sortable-filter-table>
+
+        <ng-template #selectedTpl let-row>
+          <div [formGroup]="row" class="flex justify-center items-center" (click)="$event.stopPropagation()">
+            <p-checkbox formControlName="selected" [binary]="true" [disabled]="viewOnly()"></p-checkbox>
+          </div>
+        </ng-template>
+
+        <ng-template #classificationTpl let-row>
+          <div class="flex items-center gap-1 flex-wrap">
+            <p-tag
+              *ngIf="row.get('fsn_abc')?.value && row.get('fsn_abc')?.value !== '-'"
+              severity="secondary"
+              [value]="row.get('fsn_abc')?.value"
+            ></p-tag>
+            <span class="text-xs text-color-secondary">
+              {{ row.get('fsnCategory')?.value }}
+            </span>
+          </div>
+        </ng-template>
+
+        <ng-template #countStatusTpl let-row>
+          <p-tag
+            [severity]="getDueStatusSeverity(row)"
+            [value]="getDueStatusLabel(row)"
+          ></p-tag>
+        </ng-template>
+
+        <ng-template #nextDueDateTpl let-row>
+          <span>{{ formatDisplayDate(row.get('nextDueDate')?.value) }}</span>
+        </ng-template>
+
+        <ng-template #countedQtyTpl let-row>
+          <div [formGroup]="row" class="table-input-cell" [class.cell-invalid]="isRowControlInvalid(row, 'countedQty')">
+            <p-inputNumber
+              formControlName="countedQty"
+              [min]="0"
+              [minFractionDigits]="0"
+              [maxFractionDigits]="4"
+              [useGrouping]="false"
+              [disabled]="viewOnly()"
+              styleClass="w-full"
+              [placeholder]="t('placeholder.enterCountedQty', 'Enter Qty')"
+            ></p-inputNumber>
+          </div>
+        </ng-template>
+
+        <ng-template #inventoryStatusTpl let-row>
+          <div
+            [formGroup]="row"
+            class="table-input-cell"
+            [class.cell-invalid]="isRowControlInvalid(row, 'inventoryStatusId')"
+          >
+            <app-lazy-dropdown
+              [endpoint]="dropdownEndpoints.inventoryStatus"
+              [payload]="inventoryStatusPayload"
+              [optionLabel]="'nameCode'"
+              [optionValue]="'id'"
+              [labelField]="'nameCode'"
+              [selectedOptionData]="row.get('_inventoryStatusOption')?.value"
+              formControlName="inventoryStatusId"
+              (optionSelect)="onRowInventoryStatusSelect(row, $event)"
+              [disabled]="viewOnly()"
+              [placeholder]="t('placeholder.selectInventoryStatus', 'Select Inventory Status')"
+            ></app-lazy-dropdown>
+          </div>
+        </ng-template>
+
+        <ng-template #stockStatusTpl let-row>
+          <div
+            [formGroup]="row"
+            class="table-input-cell"
+            [class.cell-invalid]="isRowControlInvalid(row, 'stockStatusId')"
+          >
+            <app-lazy-dropdown
+              [endpoint]="dropdownEndpoints.stockStatus"
+              [payload]="stockStatusPayload"
+              [optionLabel]="'nameCode'"
+              [optionValue]="'id'"
+              [labelField]="'nameCode'"
+              [selectedOptionData]="row.get('_stockStatusOption')?.value"
+              formControlName="stockStatusId"
+              (optionSelect)="onRowStockStatusSelect(row, $event)"
+              [disabled]="viewOnly()"
+              [placeholder]="t('placeholder.selectStockStatus', 'Select Stock Status')"
+            ></app-lazy-dropdown>
+          </div>
+        </ng-template>
+
+        <ng-template #rowRemarksTpl let-row>
+          <div [formGroup]="row" class="table-input-cell">
+            <input
+              pInputText
+              formControlName="remarks"
+              [readonly]="viewOnly()"
+              class="w-full"
+              [placeholder]="t('placeholder.itemRemarks', 'Item remarks')"
+            />
+          </div>
+        </ng-template>
+      </div>
+    </p-panel>
+  </form>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       STICKY ACTION BAR
+  ══════════════════════════════════════════════════════════════════ -->
+  <div class="dynamic-form-sticky-actions split-actions" *ngIf="viewOnly()">
+    <div class="sticky-actions-left">
+      <button
+        type="button"
+        pButton
+        icon="pi pi-arrow-left"
+        severity="secondary"
+        [label]="t('buttons.back', 'Back')"
+        (click)="cancel()"
+      ></button>
+    </div>
+  </div>
+
+  <div class="dynamic-form-sticky-actions split-actions" *ngIf="!viewOnly()">
+    <div class="sticky-actions-left">
+      <button
+        type="button"
+        pButton
+        icon="pi pi-times"
+        severity="secondary"
+        [outlined]="true"
+        [label]="t('buttons.cancel', 'Cancel')"
+        [disabled]="isSubmitting()"
+        (click)="cancel()"
+      ></button>
+      <button
+        type="button"
+        pButton
+        icon="pi pi-eraser"
+        severity="secondary"
+        [outlined]="true"
+        [label]="t('buttons.clear', 'Clear')"
+        [disabled]="selectedCount() === 0 || isSubmitting()"
+        (click)="clearSelection()"
+      ></button>
+    </div>
+
+    <div class="sticky-actions-right">
+      <button
+        type="button"
+        pButton
+        icon="pi pi-check-circle"
+        [label]="
+          selectedCount() > 0
+            ? t('buttons.submitCount', 'Submit Count') + ' (' + selectedCount() + ')'
+            : t('buttons.submitCount', 'Submit Count')
+        "
+        [loading]="isSubmitting()"
+        [disabled]="isFetchingDueItems() || tableRows().length === 0"
+        (click)="confirmSubmit()"
+      ></button>
+    </div>
+  </div>
+</div>
+
+<p-confirmDialog></p-confirmDialog>
