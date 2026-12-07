@@ -4948,7 +4948,6 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "namePattern": "Name can only contain letters, spaces, and dots.",
         "companyTypeRequired": "Please select a company type.",
         "customerGroupRequired": "Customer Group is required.",
-        "panRequired": "PAN No is required.",
         "tanRequired": "TAN No is required.",
         "tanLength": "TAN number must be 10 characters.",
         "lobRequired": "LOB is required.",
