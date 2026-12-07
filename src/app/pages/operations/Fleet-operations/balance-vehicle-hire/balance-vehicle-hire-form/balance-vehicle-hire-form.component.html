@@ -34,6 +34,7 @@
             labelField="tripNumber"
             [placeholder]="t('placeholder.selectTrip', 'Select Trip')"
             [selectedOptionData]="selectedTripOption"
+            [readonly]="isTripReadonly"
             [disabled]="isViewMode"
             (optionSelect)="onTripSelect($event)"
             class="w-full trip-summary-dropdown"

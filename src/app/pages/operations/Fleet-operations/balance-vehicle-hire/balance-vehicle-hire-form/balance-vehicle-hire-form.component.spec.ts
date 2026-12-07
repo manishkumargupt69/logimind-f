@@ -1,12 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideRouter, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { provideRouter, Router, ActivatedRoute } from '@angular/router';
+import { BehaviorSubject, of } from 'rxjs';
+import { By } from '@angular/platform-browser';
 
 import { BalanceVehicleHireFormComponent } from './balance-vehicle-hire-form.component';
 import { BalanceVehicleHireService } from '../balance-vehicle-hire.service';
 import { UtilityService } from '@/layout/service/utility.service';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 
 describe('BalanceVehicleHireFormComponent', () => {
   let component: BalanceVehicleHireFormComponent;
@@ -14,6 +16,7 @@ describe('BalanceVehicleHireFormComponent', () => {
   let mockService: jasmine.SpyObj<BalanceVehicleHireService>;
   let mockUtilityService: jasmine.SpyObj<UtilityService>;
   let router: Router;
+  let queryParams$: BehaviorSubject<Record<string, any>>;
 
   const sampleTripResponse = {
     status: 'success',
@@ -81,12 +84,15 @@ describe('BalanceVehicleHireFormComponent', () => {
       'showError'
     ]);
 
+    queryParams$ = new BehaviorSubject<Record<string, any>>({});
+
     await TestBed.configureTestingModule({
       imports: [BalanceVehicleHireFormComponent],
       providers: [
         provideHttpClient(),
         provideNoopAnimations(),
         provideRouter([]),
+        { provide: ActivatedRoute, useValue: { queryParams: queryParams$.asObservable() } },
         { provide: BalanceVehicleHireService, useValue: mockService },
         { provide: UtilityService, useValue: mockUtilityService }
       ]
@@ -332,5 +338,26 @@ describe('BalanceVehicleHireFormComponent', () => {
 
     component.editPaymentRow(row);
     expect(component.isRowEditing(row)).toBeTrue();
+  });
+
+  it('should keep trip dropdown editable in simple add mode and readonly when trip is prefilled from list selection', () => {
+    expect(component.isTripReadonly).toBeFalse();
+    const tripDropdownDebug = fixture.debugElement.query(By.css('#tripId'));
+    const tripDropdown = tripDropdownDebug.componentInstance as LazyDropdownComponent;
+    expect(tripDropdown.readonly).toBeFalse();
+
+    queryParams$.next({
+      mode: 'add',
+      id: 'DEAL_UUID',
+      tripId: 'trip-1',
+      lockTrip: 'true'
+    });
+    fixture.detectChanges();
+
+    expect(component.isViewMode).toBeFalse();
+    expect(component.isTripReadonly).toBeTrue();
+    expect(component.form.get('tripId')?.value).toBe('trip-1');
+    expect(tripDropdown.readonly).toBeTrue();
+    expect(tripDropdown.disabled).toBeFalse();
   });
 });

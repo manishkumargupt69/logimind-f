@@ -188,6 +188,7 @@ export class ClientComponent implements OnDestroy {
     //   return;
     // }
     this.router.navigate(['/masterData/global/client/client-form'], {
+      queryParams: { id: selected?.id },
       info: {
         master: 'client',
         initialValue: selected,
@@ -205,6 +206,7 @@ export class ClientComponent implements OnDestroy {
     }
     const selected = Array.isArray(row) ? row[0] : row;
     this.router.navigate(['/masterData/global/client/client-form'], {
+      queryParams: { id: selected?.id, viewOnly: true },
       info: {
         master: 'client',
         initialValue: selected,
