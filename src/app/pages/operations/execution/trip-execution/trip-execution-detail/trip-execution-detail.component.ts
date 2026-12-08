@@ -27,7 +27,7 @@ import { FileUploadComponent, FileUploadConfig, UploadedFile } from '@/shared/co
 import { SimpleDocumentUploadComponent } from '@/shared/components/simple-document-upload/simple-document-upload.component';
 import { ExecutionService } from '../../execution.service';
 import { TripService } from '@/pages/masterData/fleet/trip/trip.service';
-import { HubManagementService } from '@/pages/operations/hub-management/hub.service';
+import { HubManagementService, flattenDepsHistory } from '@/pages/operations/hub-management/hub.service';
 import { QUICK_CODE_ENDPOINTS, GHU_ENDPOINTS, EVENT_ENDPOINTS, SUB_EVENT_ENDPOINTS, BAY_MASTER_ENDPOINT } from '@/apiEndPoint';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
@@ -4499,35 +4499,7 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
     ).subscribe({
       next: (res: any) => {
         const data = res?.data?.data || res?.data || res || [];
-        const rawList = Array.isArray(data) ? data : (data && typeof data === 'object' ? [data] : []);
-        const flattenedList: any[] = [];
-        rawList.forEach(item => {
-          if (!item) return;
-          const incidents = Array.isArray(item.incidents) ? item.incidents : [];
-          incidents.forEach((inc: any) => {
-            if (!inc) return;
-            flattenedList.push({
-              caseId: item.id,
-              depsCaseNumber: item.depsCaseNumber,
-              createdAt: item.createdAt || inc.createdAt || inc.incidentDateTime,
-              totalClaimAmount: item.totalClaimAmount,
-              incidentId: inc.id,
-              depsIncidentNumber: inc.depsIncidentNumber,
-              incidentLocation: inc.incidentLocation,
-              incidentEvent: inc.incidentEvent,
-              incidentDateTime: inc.incidentDateTime,
-              incidentReportingDateTime: inc.incidentReportingDateTime,
-              damageType: inc.damageType,
-              damageSeverity: inc.damageSeverity,
-              damageRemark: inc.damageRemark,
-              depsType: inc.depsType,
-              images: Array.isArray(inc.photosVideos)
-                ? inc.photosVideos.map((img: any) => img.signedUrl || img.url)
-                : (Array.isArray(inc.images) ? inc.images : [])
-            });
-          });
-        });
-        this.ghuHistoryList.set(flattenedList);
+        this.ghuHistoryList.set(flattenDepsHistory(data));
       },
       error: (err: any) => {
         console.error('Fetch GHU history error:', err);
