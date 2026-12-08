@@ -3205,6 +3205,9 @@ export class TripExecutionDetailComponent implements OnInit, OnDestroy {
   }
 
   private getExcessBaseQtyForCurrentCn(): number {
+    if (this.availableGhusForCurrentCn().length > 0) {
+      return this.selectedGhuSet().size;
+    }
     const itemForm = this.executionItems.at(0);
     const totalPackages = itemForm?.controls.totalPackages.value;
     if (totalPackages != null && !isNaN(Number(totalPackages)) && Number(totalPackages) > 0) {
