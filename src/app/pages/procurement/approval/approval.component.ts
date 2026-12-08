@@ -34,6 +34,7 @@ import { PoFormComponent } from '../po/po-form/po-form.component';
 import { MaterialRequestFormComponent } from '../material-request/material-request-form/material-request-form.component';
 import { VendorFormComponent } from '@/pages/masterData/account/vendor/vendor-form/vendor-form.component';
 import { SessionContextService } from '@/core/session/session-context.service';
+import { DepsIncidentComponent } from '@/pages/order-management/deps/deps-form/components/deps-incident/deps-incident.component';
 
 export interface Approval {
   id: string;
@@ -82,6 +83,7 @@ export interface Approval {
     AdvanceVehicleHireFormComponent,
     MaterialRequestFormComponent,
     VendorFormComponent,
+    DepsIncidentComponent,
     TableModule],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
@@ -330,6 +332,16 @@ export class ApprovalComponent implements OnInit, OnDestroy {
         case 'order bill':
           documentId = this.selectedHyperlinkRow.orderTyreId || this.selectedHyperlinkRow.tyreOrderId || this.selectedHyperlinkRow.orderBillId || this.selectedHyperlinkRow.tyreOrderBillId || this.selectedHyperlinkRow.orderId || this.selectedHyperlinkRow.id;
           this.masterType = 'tyreOrder';
+          break;
+
+        case 'bay':
+          documentId =
+            this.selectedHyperlinkRow.depsIncidentId ||
+            this.selectedHyperlinkRow.incidentId ||
+            this.selectedHyperlinkRow.bayId ||
+            this.selectedHyperlinkRow.documentId ||
+            this.selectedHyperlinkRow.id;
+          this.masterType = 'bay';
           break;
 
         default:
@@ -1122,6 +1134,9 @@ export class ApprovalComponent implements OnInit, OnDestroy {
       case 'orderbill':
         docId = row?.orderTyreId || row?.tyreOrderId || row?.orderBillId || row?.tyreOrderBillId || row?.orderId || row?.documentId;
         break;
+      case 'bay':
+        docId = row?.depsIncidentId || row?.incidentId || row?.bayId || row?.documentId;
+        break;
       default:
         docId = row?.documentId || '';
     }
@@ -1488,6 +1503,10 @@ export class ApprovalComponent implements OnInit, OnDestroy {
   isTripDealType(type: string): boolean {
     const cleaned = (type || '').toLowerCase().replace(/[\s_-]/g, '');
     return cleaned === 'tripdeal';
+  }
+
+  isBayType(type: string): boolean {
+    return (type || '').trim().toLowerCase() === 'bay';
   }
 
   isMaterialRequestDoc(row: any): boolean {
