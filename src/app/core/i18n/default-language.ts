@@ -5243,6 +5243,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "tripExpenseUpdated": "Trip Expense updated successfully.",
         "tripExpenseSubmitted": "Trip Expense submitted successfully.",
         "loadingDetails": "Loading job sheet details...",
+        "loadingIncidentDetails": "Loading incident details...",
+        "noIncidentFound": "No incident details found.",
         "loadingMaterialRequestDetails": "Loading material request details...",
         "loadingApprovalLevels": "Loading approval levels...",
         "noMaterialsRequired": "No materials required for this job sheet.",

@@ -1,7 +1,45 @@
 :host {
   display: block;
 
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3.5px;
+    min-width: 0;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .cn-scroll-content {
+    scroll-behavior: smooth;
+  }
+
   ::ng-deep {
+    .form-field {
+      .p-datepicker,
+      .p-dropdown,
+      .p-select,
+      .p-inputnumber,
+      .p-inputtext,
+      .p-multiselect {
+        width: 100%;
+      }
+    }
+
+    .p-multiselect {
+      width: 100%;
+      min-height: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+    }
+
     .p-chips {
       width: 100%;
 
