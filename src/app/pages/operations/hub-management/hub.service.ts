@@ -7,6 +7,85 @@ import { environment } from 'src/environment/environment';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { BAY_MASTER_ENDPOINT, BAY_TO_BAY_TRANSFER, BAY_TRANSFER_ENDPOINTS, HUB_FREIGHT_CONSOLIDATE_ENDPOINTS, HUB_INVENTORY_ENDPOINTS, HUB_LOADING_ENDPOINTS, HUB_RECEIPT_ENDPOINTS, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 
+export interface DepsHistoryRow {
+  caseId?: string;
+  depsCaseNumber: string;
+  createdAt?: unknown;
+  totalClaimAmount?: unknown;
+  incidentId?: string;
+  depsIncidentNumber: string;
+  incidentLocation: string;
+  incidentEvent: string;
+  incidentDateTime?: unknown;
+  incidentReportingDateTime?: unknown;
+  damageType: string;
+  damageSeverity: string;
+  damageRemark: string;
+  depsType: string;
+  packageNumbers: string[];
+  packageNumbersDisplay: string;
+  images: string[];
+}
+
+function extractDepsPackageNumbers(inc: Record<string, unknown>, item: Record<string, unknown>): string[] {
+  const rawList = inc['packageNumbers'];
+  if (Array.isArray(rawList)) {
+    const cleaned = rawList.map(v => String(v ?? '').trim()).filter(Boolean);
+    if (cleaned.length > 0) return cleaned;
+  }
+  const single = inc['packageNumber'] ?? item['packageNumber'];
+  if (single != null && String(single).trim()) {
+    return [String(single).trim()];
+  }
+  return [];
+}
+
+/** Flattens DEPS case/incident API payloads into table-ready incident history rows. */
+export function flattenDepsHistory(data: unknown): DepsHistoryRow[] {
+  const rawList = Array.isArray(data) ? data : (data && typeof data === 'object' ? [data] : []);
+  const flattenedList: DepsHistoryRow[] = [];
+
+  rawList.forEach((rawItem: unknown) => {
+    if (!rawItem || typeof rawItem !== 'object') return;
+    const item = rawItem as Record<string, any>;
+    const incidents = Array.isArray(item['incidents'])
+      ? item['incidents']
+      : (item['depsType'] ? [item] : []);
+
+    incidents.forEach((inc: any) => {
+      if (!inc || typeof inc !== 'object') return;
+      const packageNumbers = extractDepsPackageNumbers(inc, item);
+      const images = Array.isArray(inc.photosVideos)
+        ? inc.photosVideos
+            .map((img: any) => img?.signedUrl || img?.url || img?.attachmentUrl)
+            .filter((url: unknown): url is string => typeof url === 'string' && url.length > 0)
+        : (Array.isArray(inc.images) ? inc.images : []);
+
+      flattenedList.push({
+        caseId: item['id'] || inc.depsCaseId,
+        depsCaseNumber: item['depsCaseNumber'] || inc.depsCaseNumber || '-',
+        createdAt: item['createdAt'] || inc.createdAt || inc.incidentDateTime,
+        totalClaimAmount: item['totalClaimAmount'],
+        incidentId: inc.id,
+        depsIncidentNumber: inc.depsIncidentNumber || '-',
+        incidentLocation: inc.incidentLocation || '',
+        incidentEvent: inc.incidentEvent || '',
+        incidentDateTime: inc.incidentDateTime,
+        incidentReportingDateTime: inc.incidentReportingDateTime,
+        damageType: inc.damageType || '-',
+        damageSeverity: inc.damageSeverity || '-',
+        damageRemark: inc.damageRemark || '',
+        depsType: inc.depsType || item['depsType'] || 'Damage',
+        packageNumbers,
+        packageNumbersDisplay: packageNumbers.join(', ') || '-',
+        images
+      });
+    });
+  });
+
+  return flattenedList;
+}
+
 export interface HubCnInvTransactionInclude {
   hubCNInvDetail?: {
     select?: {
