@@ -20,7 +20,7 @@ import { FormsModule } from '@angular/forms';
 import { GhuLabelPrintService } from '@/shared/services/ghu-label-print.service';
 import { cnManagementService } from '../cn-management/services/cn-managementService';
 import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-preview-modal.component';
-import { HubManagementService } from '../hub-management/hub.service';
+import { HubManagementService, flattenDepsHistory } from '../hub-management/hub.service';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { SimpleDocumentUploadComponent } from '@/shared/components/simple-document-upload/simple-document-upload.component';
 import { FileUploadConfig, UploadedFile } from '@/shared/components/file-upload';
@@ -457,7 +457,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
       { key: 'seq', header: this.t('label.seq', 'Seq'), width: '55px', align: 'center', sortable: false, filterable: false },
       { key: 'depsCaseNumber', header: this.t('label.caseNumber', 'Case No.'), minWidth: '110px', sortable: true, filterable: true },
       { key: 'depsIncidentNumber', header: this.t('label.incidentNumber', 'Incident No.'), minWidth: '110px', sortable: true, filterable: true },
-      { key: 'packageNumbers', header: this.t('label.ghuNumber', 'GHU / Serial'), minWidth: '120px', sortable: true, filterable: true, getValue: (r: any) => r.packageNumbers?.join(', ') || r.ghuSerialNo || '-' },
+      { key: 'packageNumbers', header: this.t('label.ghuLabelSerial', 'GHU Label Serial'), minWidth: '130px', sortable: true, filterable: true, getValue: (r: any) => (Array.isArray(r.packageNumbers) && r.packageNumbers.length ? r.packageNumbers.join(', ') : (r.ghuSerialNo || '-')) },
       { key: 'locationEvent', header: this.t('label.locationEvent', 'Location / Event'), minWidth: '140px', sortable: true, filterable: true, getValue: (r: any) => `${r.incidentEvent || ''} ${r.incidentLocation ? '@ ' + r.incidentLocation : ''}`.trim() || '-' },
       { key: 'incidentDateTime', header: this.t('label.incidentDate', 'Incident Date'), minWidth: '140px', sortable: true, filterable: true, getValue: (r: any) => r.incidentDateTime ? new Date(r.incidentDateTime).toLocaleDateString() : '-' },
       { key: 'incidentReportingDateTime', header: this.t('label.reportedDate', 'Reported Date'), minWidth: '140px', sortable: true, filterable: true, getValue: (r: any) => r.incidentReportingDateTime ? new Date(r.incidentReportingDateTime).toLocaleDateString() : '-' },
@@ -741,36 +741,7 @@ export class ConsignmentNoteComponent implements OnInit, OnDestroy {
   }
 
   private flattenDepsHistory(data: any): any[] {
-    const rawList = Array.isArray(data) ? data : (data && typeof data === 'object' ? [data] : []);
-    const flattenedList: any[] = [];
-    rawList.forEach((item: any) => {
-      if (!item) return;
-      const incidents = Array.isArray(item.incidents) ? item.incidents : (item.depsType ? [item] : []);
-      incidents.forEach((inc: any) => {
-        if (!inc) return;
-        flattenedList.push({
-          caseId: item.id || inc.depsCaseId,
-          depsCaseNumber: item.depsCaseNumber || inc.depsCaseNumber || '-',
-          createdAt: item.createdAt || inc.createdAt || inc.incidentDateTime,
-          totalClaimAmount: item.totalClaimAmount,
-          incidentId: inc.id,
-          depsIncidentNumber: inc.depsIncidentNumber || '-',
-          incidentLocation: inc.incidentLocation || '',
-          incidentEvent: inc.incidentEvent || '',
-          incidentDateTime: inc.incidentDateTime,
-          incidentReportingDateTime: inc.incidentReportingDateTime,
-          damageType: inc.damageType || '-',
-          damageSeverity: inc.damageSeverity || '-',
-          damageRemark: inc.damageRemark || '',
-          depsType: inc.depsType || item.depsType || 'Damage',
-          packageNumbers: inc.packageNumbers || (item.packageNumber ? [item.packageNumber] : []),
-          images: Array.isArray(inc.photosVideos)
-            ? inc.photosVideos.map((img: any) => img.signedUrl || img.url || img.attachmentUrl)
-            : (Array.isArray(inc.images) ? inc.images : [])
-        });
-      });
-    });
-    return flattenedList;
+    return flattenDepsHistory(data);
   }
 
   isGhuNumberBlank(ghu?: string | null): boolean {

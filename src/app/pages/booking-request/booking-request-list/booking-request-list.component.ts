@@ -19,7 +19,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
 import { SortableFilterTableComponent, SortableFilterColumn } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
-import { HubManagementService } from '@/pages/operations/hub-management/hub.service';
+import { HubManagementService, flattenDepsHistory } from '@/pages/operations/hub-management/hub.service';
 
 
 
@@ -1018,35 +1018,7 @@ export class BookingRequestListComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         this.loadingGhuHistory = false;
         const data = res?.data?.data || res?.data || res || [];
-        const rawList = Array.isArray(data) ? data : (data && typeof data === 'object' ? [data] : []);
-        const flattenedList: any[] = [];
-        rawList.forEach((item: any) => {
-          if (!item) return;
-          const incidents = Array.isArray(item.incidents) ? item.incidents : [];
-          incidents.forEach((inc: any) => {
-            if (!inc) return;
-            flattenedList.push({
-              caseId: item.id,
-              depsCaseNumber: item.depsCaseNumber,
-              createdAt: item.createdAt || inc.createdAt || inc.incidentDateTime,
-              totalClaimAmount: item.totalClaimAmount,
-              incidentId: inc.id,
-              depsIncidentNumber: inc.depsIncidentNumber,
-              incidentLocation: inc.incidentLocation,
-              incidentEvent: inc.incidentEvent,
-              incidentDateTime: inc.incidentDateTime,
-              incidentReportingDateTime: inc.incidentReportingDateTime,
-              damageType: inc.damageType,
-              damageSeverity: inc.damageSeverity,
-              damageRemark: inc.damageRemark,
-              depsType: inc.depsType,
-              images: Array.isArray(inc.photosVideos)
-                ? inc.photosVideos.map((img: any) => img.signedUrl || img.url)
-                : (Array.isArray(inc.images) ? inc.images : [])
-            });
-          });
-        });
-        this.ghuHistoryList = flattenedList;
+        this.ghuHistoryList = flattenDepsHistory(data);
       },
       error: (err: any) => {
         this.loadingGhuHistory = false;
