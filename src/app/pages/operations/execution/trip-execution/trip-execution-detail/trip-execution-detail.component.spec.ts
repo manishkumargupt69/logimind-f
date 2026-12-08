@@ -135,3 +135,114 @@ describe('TripExecutionDetailComponent POD visibility', () => {
     expect(component.isPodButtonVisible(cnPending, segment)).toBeFalse();
   });
 });
+
+describe('TripExecutionDetailComponent UNLOAD excess GHU calculation', () => {
+  let fixture: ComponentFixture<TripExecutionDetailComponent>;
+  let component: TripExecutionDetailComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TripExecutionDetailComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        ConfirmationService,
+        MessageService
+      ]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(TripExecutionDetailComponent);
+    component = fixture.componentInstance;
+  });
+
+  function setupUnloadDialogWithGhus(ghuNumbers: string[], totalPackages = ghuNumbers.length) {
+    const cn = {
+      cnNumber: 'CN44',
+      cnId: 'cn-44',
+      totalPackages,
+      ghuDetails: ghuNumbers.map((num, idx) => ({
+        id: `ghu-${idx + 1}`,
+        ghuId: `ghu-type-${idx + 1}`,
+        ghuNumber: num,
+        ghuName: 'Cartoon Box',
+        ghuCode: 'GHU002'
+      }))
+    };
+
+    const segment: any = {
+      id: 'seg-unload',
+      sequence: 2,
+      location: 'Dest',
+      loadCns: [],
+      unloadCns: [cn],
+      unloadCnsDetails: [cn],
+      operationEvents: []
+    };
+
+    component.selectedTrip = {
+      id: 'trip-44',
+      routeSegment: [segment]
+    };
+
+    component.openTripExecutionActionDialog(segment, 'UNLOAD', 'CN44');
+    return { cn, segment };
+  }
+
+  it('should add extra rows based on selected (ticked) GHU count when Selected Qty is manually increased', () => {
+    setupUnloadDialogWithGhus(['MY126', 'MY127', 'MY128', 'MY129', 'MY130', 'MY131', 'MY132'], 7);
+
+    expect(component.selectedGhuSet().size).toBe(7);
+    expect(component.executionItems.at(0).controls.unloadQty.value).toBe(7);
+    expect(component.excessGhuRows().length).toBe(0);
+
+    // Untick 2 rows -> Selected Qty drops to 5
+    component.toggleGhuSelection('MY126', false);
+    component.toggleGhuSelection('MY127', false);
+    expect(component.selectedGhuSet().size).toBe(5);
+    expect(component.executionItems.at(0).controls.unloadQty.value).toBe(5);
+
+    // Manually increase Selected Qty from 5 to 7 -> should add 2 extra rows (7 - 5)
+    component.executionItems.at(0).controls.unloadQty.setValue(7);
+    component.onCnSelectedQtyChange('7');
+    component.onCnSelectedQtyChangeOrBlur('7');
+
+    expect(component.excessGhuRows().length).toBe(2);
+  });
+
+  it('should dynamically reduce extra rows and keep unloadQty synced with ticked + extra rows', () => {
+    setupUnloadDialogWithGhus(['MY126', 'MY127', 'MY128', 'MY129', 'MY130', 'MY131', 'MY132'], 7);
+
+    component.toggleGhuSelection('MY126', false);
+    component.toggleGhuSelection('MY127', false);
+
+    component.executionItems.at(0).controls.unloadQty.setValue(7);
+    component.onCnSelectedQtyChange('7');
+    expect(component.excessGhuRows().length).toBe(2);
+
+    // Tick one more standard row while 2 extra rows exist -> Selected Qty becomes 6 + 2 = 8
+    component.toggleGhuSelection('MY126', true);
+    expect(component.selectedGhuSet().size).toBe(6);
+    expect(component.executionItems.at(0).controls.unloadQty.value).toBe(8);
+
+    // Delete 1 extra row -> Selected Qty becomes 6 + 1 = 7
+    component.removeExcessRow(0);
+    expect(component.excessGhuRows().length).toBe(1);
+    expect(component.executionItems.at(0).controls.unloadQty.value).toBe(7);
+
+    // Decrease Selected Qty back to 6 -> 0 extra rows
+    component.executionItems.at(0).controls.unloadQty.setValue(6);
+    component.onCnSelectedQtyChange('6');
+    expect(component.excessGhuRows().length).toBe(0);
+  });
+
+  it('should fall back to totalPackages as excess base when no standard GHU list exists', () => {
+    setupUnloadDialogWithGhus([], 5);
+
+    expect(component.availableGhusForCurrentCn().length).toBe(0);
+    component.executionItems.at(0).controls.unloadQty.setValue(7);
+    component.onCnSelectedQtyChange('7');
+
+    expect(component.excessGhuRows().length).toBe(2);
+  });
+});
