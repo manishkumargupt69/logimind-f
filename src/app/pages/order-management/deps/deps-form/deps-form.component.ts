@@ -13,6 +13,11 @@ import { OrderManagementService } from '../../order-management.service';
 import { DOCUMENT_TYPE_ENDPOINTS, GN, QUICK_CODE_ENDPOINTS } from '@/apiEndPoint';
 import { environment } from 'src/environment/environment';
 import { DepsIncidentComponent } from './components/deps-incident/deps-incident.component';
+import {
+  buildDepsIncidentFormGroup,
+  buildDepsResponsiblePersonGroup,
+  extractIncidentSerialNumbers
+} from './components/deps-incident/deps-incident-form.helper';
 import { DepsInvestigationComponent } from './components/deps-investigation/deps-investigation.component';
 import { DEPS_Type, SerialOption } from '../deps.model';
 @Component({
@@ -212,40 +217,7 @@ export class DepsFormComponent implements OnInit {
   }
 
   private extractSerialNumbers(shipmentDetails: any[], existingIncidents?: any[]): void {
-    const list: SerialOption[] = [];
-    if (Array.isArray(shipmentDetails)) {
-      shipmentDetails.forEach((item: any) => {
-        const ghu = item.ghuName || item.ghuCode || '';
-        // 1. labelSerials
-        if (Array.isArray(item.labelSerials)) {
-          item.labelSerials.forEach((ls: any) => {
-            const num = ls.serialNo != null ? String(ls.serialNo) : (ls.serialNumber != null ? String(ls.serialNumber) : null);
-            if (num && !list.some(s => s.value === num)) {
-              list.push({
-                label: ghu ? `${num} (${ghu})` : num,
-                value: num,
-                ghuName: ghu
-              });
-            }
-          });
-        }
-      });
-    }
-
-    // Preserve any existing package numbers from edit mode
-    if (Array.isArray(existingIncidents)) {
-      existingIncidents.forEach((inc: any) => {
-        if (Array.isArray(inc.packageNumbers)) {
-          inc.packageNumbers.forEach((p: string) => {
-            if (p && !list.some(s => s.value === String(p))) {
-              list.push({ label: String(p), value: String(p) });
-            }
-          });
-        }
-      });
-    }
-
-    this.availableSerialNumbers = list;
+    this.availableSerialNumbers = extractIncidentSerialNumbers(shipmentDetails, existingIncidents);
   }
 
   getAttachmentCount(incItem: { index: number; group: FormGroup }): number {
@@ -253,131 +225,19 @@ export class DepsFormComponent implements OnInit {
   }
 
   createIncidentGroup(data: any = {}): FormGroup {
-    const depsReasonIdVal = data.depsReasonId || data.depsReason?.id || null;
-    const depsReasonOpt = data.depsReason || data.depsReasonOption || (depsReasonIdVal ? { id: depsReasonIdVal, codeValue: data.depsReason?.codeValue || data.depsReasonCodeValue } : null);
-
-    const incLocationVal = typeof data.incidentLocation === 'object'
-      ? data.incidentLocation?.codeValue || data.incidentLocation?.id
-      : data.incidentLocation || null;
-    const incLocationOpt = data.incidentLocationOption || (data.incidentLocation ? (typeof data.incidentLocation === 'object' ? data.incidentLocation : { codeValue: data.incidentLocation }) : null);
-
-    const incEventVal = typeof data.incidentEvent === 'object'
-      ? data.incidentEvent?.codeValue || data.incidentEvent?.id
-      : data.incidentEvent || null;
-    const incEventOpt = data.incidentEventOption || (data.incidentEvent ? (typeof data.incidentEvent === 'object' ? data.incidentEvent : { codeValue: data.incidentEvent }) : null);
-
-    const initialPkgQty = data.incidentPkgQty != null ? Number(data.incidentPkgQty) : null;
-    const initialPkgs = Array.isArray(data.packageNumbers) ? [...data.packageNumbers] : [];
-    const invoiceQty = this.totalCnPackages || Number(data.cnInvoiceQty || this.selectedCnData?.totalPackages || 0);
-
-    // Photos / Videos parsing & deduplication
-    const rawFiles = data.photosVideos || data.files || [];
-    const parsedFiles: any[] = [];
-    if (Array.isArray(rawFiles)) {
-      rawFiles.forEach((f: any) => {
-        const fileUrl = typeof f.attachmentUrl === 'string'
-          ? f.attachmentUrl
-          : (f.attachmentUrl?.signedUrl || f.url?.signedUrl || f.url?.publicUrl || f.signedUrl || null);
-        const fileObj = {
-          id: f.id,
-          name: f.name,
-          size: f.size,
-          type: f.type,
-          documentType: f.documentType || '',
-          documentNumber: f.documentNumber || '',
-          description: f.description || '',
-          attachmentUrl: fileUrl,
-          signedUrl: fileUrl
-        };
-        const existingIdx = parsedFiles.findIndex(pf =>
-          (f.id && pf.id === f.id) ||
-          (f.name && (pf.name === f.name || pf.name?.endsWith(f.name) || f.name?.endsWith(pf.name)))
-        );
-        if (existingIdx >= 0) {
-          if (!parsedFiles[existingIdx].signedUrl && fileUrl) {
-            parsedFiles[existingIdx] = fileObj;
-          }
-        } else {
-          parsedFiles.push(fileObj);
-        }
-      });
-    }
-
-    return this.fb.group({
-      id: [data.id || null],
-      depsCaseId: [data.depsCaseId || null],
-      depsIncidentNumber: [data.depsIncidentNumber || null],
-      status: [{ value: data.depsIncidentStatus?.codeValue || data.status || 'Open', disabled: this.isReadOnly }],
-      depsType: [{ value: data.depsType || DEPS_Type.Damage, disabled: this.isReadOnly }, Validators.required],
-      depsReasonId: [{ value: depsReasonIdVal, disabled: this.isReadOnly }],
-      depsReasonOption: [depsReasonOpt],
-      incidentLocation: [{ value: incLocationVal, disabled: this.isReadOnly }],
-      incidentLocationOption: [incLocationOpt],
-      incidentEvent: [{ value: incEventVal, disabled: this.isReadOnly }],
-      incidentEventOption: [incEventOpt],
-      incidentDateTime: [{ value: data.incidentDateTime ? new Date(data.incidentDateTime) : new Date(), disabled: this.isReadOnly }, Validators.required],
-      incidentReportingDateTime: [{ value: data.incidentReportingDateTime ? new Date(data.incidentReportingDateTime) : new Date(), disabled: this.isReadOnly }],
-      incidentDescription: [{ value: data.incidentDescription || '', disabled: this.isReadOnly }],
-      incidentReportedBy: [{ value: data.incidentReportedBy || 'Internal', disabled: this.isReadOnly }],
-      customerRefNo: [{ value: data.customerRefNo || '', disabled: this.isReadOnly }],
-      incidentClaimAmount: [{ value: data.incidentClaimAmount ?? 0, disabled: this.isReadOnly }],
-      incidentPkgQty: [{ value: initialPkgQty, disabled: this.isReadOnly }, [Validators.required, Validators.min(0)]],
-      packageNumbers: [{ value: initialPkgs, disabled: this.isReadOnly }],
-      cnInvoiceQty: [{ value: invoiceQty, disabled: true }],
-      cnInvoiceValue: [{ value: data.cnInvoiceValue ?? null, disabled: this.isReadOnly }],
-      sealStatus: [{ value: data.sealStatus || '', disabled: this.isReadOnly }],
-      files: [parsedFiles],
-
-      // Investigation Controls
-      investigatorId: [{ value: data.investigatorId || null, disabled: this.isReadOnly }],
-      investigatorName: [{ value: data.investigatorName || '', disabled: this.isReadOnly }],
-      investigatorOption: [data.investigatorOption || (data.investigatorId ? { id: data.investigatorId, nameCode: data.investigatorName } : null)],
-      investigationFindingId: [{ value: data.investigationFindingId || data.investigationFinding?.id || null, disabled: this.isReadOnly }],
-      investigationFindingOption: [data.investigationFinding || null],
-      investigationFindingRemarks: [{ value: data.investigationFindingRemarks || '', disabled: this.isReadOnly }],
-      assessedClaimAmount: [{ value: data.assessedClaimAmount ?? null, disabled: this.isReadOnly }],
-      recoverySettledAmount: [{ value: data.recoverySettledAmount ?? null, disabled: this.isReadOnly }],
-      recoverySettlementModeId: [{ value: data.recoverySettlementModeId || data.recoverySettlementMode?.id || null, disabled: this.isReadOnly }],
-      recoverySettlementModeOption: [data.recoverySettlementMode || null],
-      depsIncidentStatusId: [{ value: data.depsIncidentStatusId || data.depsIncidentStatus?.id || null, disabled: this.isReadOnly }],
-      depsIncidentStatusOption: [data.depsIncidentStatus || null],
-      supervisorRemarks: [{ value: data.supervisorRemarks || '', disabled: this.isReadOnly }],
-      responsiblePersons: this.fb.array(
-        (data.responsiblePersons || []).map((rp: any) => this.createResponsiblePersonGroup(rp))
-      )
+    const totalCnPackages = this.totalCnPackages || Number(this.selectedCnData?.totalPackages || 0);
+    return buildDepsIncidentFormGroup(this.fb, data, {
+      isReadOnly: this.isReadOnly,
+      totalCnPackages
     });
   }
 
   createResponsiblePersonGroup(data: any = {}): FormGroup {
-    return this.fb.group({
-      id: [data.id || null],
-      depsIncidentId: [data.depsIncidentId || null],
-      roleId: [{ value: data.roleId || null, disabled: this.isReadOnly }, Validators.required],
-      roleName: [{ value: data.roleName || '', disabled: this.isReadOnly }],
-      roleOption: [data.roleOption || (data.roleId ? { id: data.roleId, roleName: data.roleName } : null)],
-      userId: [{ value: data.userId || null, disabled: this.isReadOnly }, Validators.required],
-      userName: [{ value: data.userName || '', disabled: this.isReadOnly }],
-      userOption: [data.userOption || (data.userId ? { id: data.userId, nameCode: data.userName } : null)],
-      recoveryPercentage: [{ value: data.recoveryPercentage ?? 0, disabled: this.isReadOnly }, [Validators.required, Validators.min(0), Validators.max(100)]],
-      recoveryAmount: [{ value: data.recoveryAmount ?? 0, disabled: this.isReadOnly }, [Validators.required, Validators.min(0)]],
-      remarks: [{ value: data.remarks || '', disabled: this.isReadOnly }]
-    });
+    return buildDepsResponsiblePersonGroup(this.fb, data, this.isReadOnly);
   }
 
   initResponsiblePersonForm(data: any = {}): void {
-    this.responsiblePersonForm = this.fb.group({
-      id: [data.id || null],
-      depsIncidentId: [data.depsIncidentId || null],
-      roleId: [{ value: data.roleId || null, disabled: this.isReadOnly }, Validators.required],
-      roleName: [{ value: data.roleName || '', disabled: this.isReadOnly }],
-      roleOption: [data.roleOption || (data.roleId ? { id: data.roleId, roleName: data.roleName } : null)],
-      userId: [{ value: data.userId || null, disabled: this.isReadOnly }, Validators.required],
-      userName: [{ value: data.userName || '', disabled: this.isReadOnly }],
-      userOption: [data.userOption || (data.userId ? { id: data.userId, nameCode: data.userName } : null)],
-      recoveryPercentage: [{ value: data.recoveryPercentage ?? 0, disabled: this.isReadOnly }, [Validators.required, Validators.min(0), Validators.max(100)]],
-      recoveryAmount: [{ value: data.recoveryAmount ?? 0, disabled: this.isReadOnly }, [Validators.required, Validators.min(0)]],
-      remarks: [{ value: data.remarks || '', disabled: this.isReadOnly }]
-    });
+    this.responsiblePersonForm = buildDepsResponsiblePersonGroup(this.fb, data, this.isReadOnly);
   }
 
 
