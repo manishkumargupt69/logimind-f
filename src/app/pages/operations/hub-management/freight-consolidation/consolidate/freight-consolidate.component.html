@@ -335,6 +335,7 @@
               <th class="w-12 text-center">Seq</th>
               <th>{{ t('label.caseNumber', 'Case Number') }}</th>
               <th>{{ t('label.incidentNumber', 'Incident Number') }}</th>
+              <th>{{ t('label.ghuLabelSerial', 'GHU Label Serial') }}</th>
               <th>{{ t('label.locationEvent', 'Location / Event') }}</th>
               <th>{{ t('label.incidentDate', 'Incident Date') }}</th>
               <th>{{ t('label.reportedDate', 'Reported Date') }}</th>
@@ -350,6 +351,7 @@
               <td class="text-center">{{ i + 1 }}</td>
               <td class="font-semibold text-gray-700">{{ row.depsCaseNumber }}</td>
               <td class="text-gray-600">{{ row.depsIncidentNumber }}</td>
+              <td class="font-mono text-gray-700">{{ row.packageNumbers?.length ? row.packageNumbers.join(', ') : '-' }}</td>
               <td>
                 <span class="font-medium">{{ row.incidentEvent }}</span>
                 <span class="text-xs text-gray-500 block">&#64; {{ row.incidentLocation }}</span>
@@ -375,7 +377,7 @@
           </ng-template>
           <ng-template pTemplate="emptymessage">
             <tr>
-              <td colspan="11" class="text-center p-4 text-gray-500">
+              <td colspan="12" class="text-center p-4 text-gray-500">
                 {{ t('empty.history', 'No history records found.') }}
               </td>
             </tr>
