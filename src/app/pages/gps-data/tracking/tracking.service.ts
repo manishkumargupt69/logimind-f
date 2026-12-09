@@ -393,11 +393,20 @@ export class TrackingService {
           .filter(p => this.isValidCoordinatePair(p.lat, p.lng))
       : [];
 
+    const toOptionalKm = (val: unknown): number | undefined => {
+      if (val === null || val === undefined || val === '') return undefined;
+      const num = Number(val);
+      return Number.isFinite(num) ? num : undefined;
+    };
+
     return {
       vehicleNumber: raw.vehicleNumber || vehicleNumber,
       tripId: raw.tripId,
       tripNumber: raw.tripNumber,
       tripStatus: raw.tripStatus,
+      totalKm: toOptionalKm((raw as Record<string, unknown>)['totalKm']),
+      coveredKm: toOptionalKm((raw as Record<string, unknown>)['coveredKm']),
+      remainingKm: toOptionalKm((raw as Record<string, unknown>)['remainingKm']),
       startPoint,
       endPoint,
       currentPoint,
