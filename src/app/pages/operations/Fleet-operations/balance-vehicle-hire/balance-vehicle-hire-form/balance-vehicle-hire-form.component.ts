@@ -22,6 +22,7 @@ import { SelectModule } from 'primeng/select';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { DialogModule } from 'primeng/dialog';
+import { TabsModule } from 'primeng/tabs';
 
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import { TranslationService } from '@/core/i18n/translation.service';
@@ -33,6 +34,8 @@ import {
 } from '../balance-vehicle-hire.service';
 
 type FormSectionKey = 'tripDetails' | 'previousPayments' | 'paymentDetails';
+type TabSectionKey = 'paymentDetails' | 'previousPayments';
+type FormViewMode = 'tabs' | 'list';
 
 interface BankAccountOption {
   id: string;
@@ -107,6 +110,7 @@ interface TripSummaryView {
     ButtonModule,
     TooltipModule,
     DialogModule,
+    TabsModule,
     LazyDropdownComponent
   ],
   templateUrl: './balance-vehicle-hire-form.component.html',
@@ -157,6 +161,8 @@ export class BalanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
   dynamicBalanceAmount = 0;
   isOverBalance = false;
   private remarkManuallyEdited = false;
+  formViewMode: FormViewMode = 'tabs';
+  activeTab: TabSectionKey = 'paymentDetails';
 
   // Vendor documents popup viewer state
   vendorDocsDialogVisible = false;
@@ -397,6 +403,9 @@ export class BalanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
       if (this.form) {
         if (this.isViewMode) {
           this.form.disable({ emitEvent: false });
+          if (this.tripSummary || this.previousPaymentItems.length > 0) {
+            this.activeTab = 'previousPayments';
+          }
         } else {
           this.form.enable({ emitEvent: false });
         }
@@ -485,6 +494,8 @@ export class BalanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
 
       if (this.isViewMode) {
         this.form.disable({ emitEvent: false });
+        this.activeTab = 'previousPayments';
+        this.cdr.markForCheck();
       }
     });
   }
@@ -546,6 +557,9 @@ export class BalanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
         ...(this.remarkManuallyEdited ? {} : { remark: '' })
       }, { emitEvent: false });
       this.paymentsArray.controls.forEach(ctrl => ctrl.patchValue({ bankAccountId: null }, { emitEvent: false }));
+      if (!this.isViewMode && this.activeTab === 'previousPayments') {
+        this.activeTab = 'paymentDetails';
+      }
       this.recalculatePaymentTotals();
       return;
     }
@@ -588,13 +602,15 @@ export class BalanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
             this.applyTripWithoutDeal(tripDetail);
           }
         },
-        error: () => {
+        error: (err: any) => {
           if (fallbackDeal) {
             this.populateForm(fallbackDeal);
           } else if (fallbackTrip) {
             this.applyTripWithoutDeal(fallbackTrip);
           }
-          this.utilityService.showError(this.t('errorMessages.loadTripDetailsFailed', 'Failed to load trip details.'));
+          this.utilityService.showError(
+            this.getServerErrorMessage(err, this.t('errorMessages.loadTripDetailsFailed', 'Failed to load trip details.'))
+          );
           this.cdr.markForCheck();
         }
       });
@@ -723,6 +739,9 @@ export class BalanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
 
     if (this.isViewMode) {
       this.form.disable({ emitEvent: false });
+      this.activeTab = 'previousPayments';
+    } else if (this.activeTab === 'previousPayments' && !this.tripSummary && this.previousPaymentItems.length === 0) {
+      this.activeTab = 'paymentDetails';
     }
     this.cdr.markForCheck();
   }
@@ -1046,6 +1065,19 @@ export class BalanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
     return Boolean(this.collapsedSections[section]);
   }
 
+  toggleFormViewMode(event?: Event): void {
+    event?.stopPropagation();
+    this.formViewMode = this.formViewMode === 'tabs' ? 'list' : 'tabs';
+    this.cdr.markForCheck();
+  }
+
+  onTabChange(tab: string | number | undefined): void {
+    if (tab === 'paymentDetails' || tab === 'previousPayments') {
+      this.activeTab = tab;
+      this.cdr.markForCheck();
+    }
+  }
+
   onHorizontalWheelScroll(event: WheelEvent): void {
     const el = event.currentTarget as HTMLElement | null;
     if (!el || el.scrollWidth <= el.clientWidth) {
@@ -1185,6 +1217,9 @@ export class BalanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
       this.form.markAllAsTouched();
       this.collapsedSections.tripDetails = false;
       this.collapsedSections.paymentDetails = false;
+      if (this.formViewMode === 'tabs' && this.form.get('paymentDate')?.invalid) {
+        this.activeTab = 'paymentDetails';
+      }
       this.utilityService.showWarn(this.t('errorMessages.fillRequiredFields', 'Please fill all required fields.'));
       this.cdr.markForCheck();
       return;
@@ -1202,6 +1237,9 @@ export class BalanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
 
     if (!this.paymentsArray.length) {
       this.collapsedSections.paymentDetails = false;
+      if (this.formViewMode === 'tabs') {
+        this.activeTab = 'paymentDetails';
+      }
       this.utilityService.showWarn(this.t('errorMessages.noPaymentsAdded', 'Please add at least one payment row.'));
       this.cdr.markForCheck();
       return;
@@ -1215,6 +1253,9 @@ export class BalanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
         ctrl.markAllAsTouched();
         this.editingRows.add(ctrl);
         this.collapsedSections.paymentDetails = false;
+        if (this.formViewMode === 'tabs') {
+          this.activeTab = 'paymentDetails';
+        }
         this.utilityService.showWarn(
           this.t(
             'errorMessages.paymentRowMandatory',
@@ -1229,6 +1270,9 @@ export class BalanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
         ctrl.get('bankAccountId')?.markAsTouched();
         this.editingRows.add(ctrl);
         this.collapsedSections.paymentDetails = false;
+        if (this.formViewMode === 'tabs') {
+          this.activeTab = 'paymentDetails';
+        }
         this.utilityService.showWarn(
           this.t('errorMessages.bankAccountRequiredForNetBanking', 'Bank Account is required when Payment Mode is Net Banking.')
         );
@@ -1239,6 +1283,9 @@ export class BalanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
 
     if (this.isOverBalance) {
       this.collapsedSections.paymentDetails = false;
+      if (this.formViewMode === 'tabs') {
+        this.activeTab = 'paymentDetails';
+      }
       this.utilityService.showWarn(
         this.t('errorMessages.paymentExceedsBalance', 'Total paid amount cannot exceed the available balance amount.')
       );
@@ -1277,21 +1324,73 @@ export class BalanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
     this.service.saveBalanceVehicleHire(payload)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: () => {
+        next: (res: any) => {
           this.isSubmitting = false;
+          if (res?.status === 'error') {
+            this.utilityService.showError(
+              this.getServerErrorMessage(res, this.t('errorMessages.saveFailed', 'Failed to save Balance Vehicle Hire.'))
+            );
+            this.cdr.markForCheck();
+            return;
+          }
+          const serverMessage = this.getServerSuccessMessage(res);
           this.utilityService.showSuccess(
-            this.t('dialogs.balanceVehicleHireSaved', 'Balance Vehicle Hire saved successfully')
+            serverMessage || this.t('dialogs.balanceVehicleHireSaved', 'Balance Vehicle Hire saved successfully')
           );
           this.router.navigateByUrl(this.returnUrl || '/operations/fleet-operations/balance-vehicle-hire');
         },
-        error: () => {
+        error: (err: any) => {
           this.isSubmitting = false;
           this.utilityService.showError(
-            this.t('errorMessages.saveFailed', 'Failed to save Balance Vehicle Hire.')
+            this.getServerErrorMessage(err, this.t('errorMessages.saveFailed', 'Failed to save Balance Vehicle Hire.'))
           );
           this.cdr.markForCheck();
         }
       });
+  }
+
+  private getServerSuccessMessage(res: any): string {
+    const directMessage = Array.isArray(res?.message)
+      ? res.message.join(', ')
+      : res?.message;
+    if (typeof directMessage === 'string' && directMessage.trim()) {
+      return directMessage.trim();
+    }
+
+    const dataMessage = Array.isArray(res?.data?.message)
+      ? res.data.message.join(', ')
+      : res?.data?.message;
+    if (typeof dataMessage === 'string' && dataMessage.trim()) {
+      return dataMessage.trim();
+    }
+
+    return '';
+  }
+
+  private getServerErrorMessage(err: any, fallback: string): string {
+    const bodyMessage = Array.isArray(err?.error?.message)
+      ? err.error.message.join(', ')
+      : err?.error?.message;
+    if (typeof bodyMessage === 'string' && bodyMessage.trim()) {
+      return bodyMessage.trim();
+    }
+
+    if (typeof err?.error?.error === 'string' && err.error.error.trim()) {
+      return err.error.error.trim();
+    }
+
+    if (typeof err?.error === 'string' && err.error.trim()) {
+      return err.error.trim();
+    }
+
+    const directMessage = Array.isArray(err?.message)
+      ? err.message.join(', ')
+      : err?.message;
+    if (typeof directMessage === 'string' && directMessage.trim()) {
+      return directMessage.trim();
+    }
+
+    return fallback;
   }
 
   onCancel(): void {
