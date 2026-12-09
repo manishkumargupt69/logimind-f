@@ -386,8 +386,8 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
       formRaw.balanceAmount !== undefined && formRaw.balanceAmount !== null
         ? this.roundAmount(Number(formRaw.balanceAmount) || 0)
         : (this.dealRecordData?.balanceAmount !== undefined && this.dealRecordData?.balanceAmount !== null
-            ? this.roundAmount(Number(this.dealRecordData.balanceAmount) || 0)
-            : this.roundAmount(finalDealAmt - amountPaidVal));
+          ? this.roundAmount(Number(this.dealRecordData.balanceAmount) || 0)
+          : this.roundAmount(finalDealAmt - amountPaidVal));
 
     const tripDate =
       trip?.tripDate ??
@@ -738,46 +738,46 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
     this.chargesArray.clear({ emitEvent: false });
     const chargeRows: ChargeRow[] = Array.isArray(data.charges) && data.charges.length
       ? data.charges.map((ch: any) => ({
+        id: ch.id,
+        itemId: ch.itemId ?? ch.additionId ?? null,
+        itemName: ch.item?.itemName ?? ch.itemName ?? ch.additionName ?? ch.item?.nameCode ?? '',
+        amount: ch.amount ?? 0,
+        remark: ch.remark || ''
+      }))
+      : (Array.isArray(data.additionCharges) ? data.additionCharges : [])
+        .filter((ch: any) => ch.additionId || Number(ch.amount) > 0 || String(ch.remark || '').trim())
+        .map((ch: any) => ({
           id: ch.id,
-          itemId: ch.itemId ?? ch.additionId ?? null,
-          itemName: ch.item?.itemName ?? ch.itemName ?? ch.additionName ?? ch.item?.nameCode ?? '',
+          itemId: ch.additionId ?? null,
+          itemName: ch.item?.itemName ?? ch.additionName ?? '',
           amount: ch.amount ?? 0,
           remark: ch.remark || ''
-        }))
-      : (Array.isArray(data.additionCharges) ? data.additionCharges : [])
-          .filter((ch: any) => ch.additionId || Number(ch.amount) > 0 || String(ch.remark || '').trim())
-          .map((ch: any) => ({
-            id: ch.id,
-            itemId: ch.additionId ?? null,
-            itemName: ch.item?.itemName ?? ch.additionName ?? '',
-            amount: ch.amount ?? 0,
-            remark: ch.remark || ''
-          }));
+        }));
     chargeRows.forEach(item => this.addChargeRow(item, false));
 
     this.deductionsArray.clear({ emitEvent: false });
     const deductionRows: DeductionRow[] = Array.isArray(data.deductions) && data.deductions.length
       ? data.deductions.map((d: any) => ({
+        id: d.id,
+        slaMasterId: d.slaMasterId ?? d.deductionId ?? null,
+        slaMasterName:
+          d.slaMaster?.KPI?.codeValue ??
+          d.slaMasterName ??
+          d.deductionName ??
+          d.slaMaster?.nameCode ??
+          '',
+        amount: d.amount ?? 0,
+        remark: d.remark || ''
+      }))
+      : (Array.isArray(data.deductionCharges) ? data.deductionCharges : [])
+        .filter((d: any) => d.deductionId || Number(d.amount) > 0 || String(d.remark || '').trim())
+        .map((d: any) => ({
           id: d.id,
-          slaMasterId: d.slaMasterId ?? d.deductionId ?? null,
-          slaMasterName:
-            d.slaMaster?.KPI?.codeValue ??
-            d.slaMasterName ??
-            d.deductionName ??
-            d.slaMaster?.nameCode ??
-            '',
+          slaMasterId: d.deductionId ?? null,
+          slaMasterName: d.slaMaster?.KPI?.codeValue ?? d.deductionName ?? '',
           amount: d.amount ?? 0,
           remark: d.remark || ''
-        }))
-      : (Array.isArray(data.deductionCharges) ? data.deductionCharges : [])
-          .filter((d: any) => d.deductionId || Number(d.amount) > 0 || String(d.remark || '').trim())
-          .map((d: any) => ({
-            id: d.id,
-            slaMasterId: d.deductionId ?? null,
-            slaMasterName: d.slaMaster?.KPI?.codeValue ?? d.deductionName ?? '',
-            amount: d.amount ?? 0,
-            remark: d.remark || ''
-          }));
+        }));
     deductionRows.forEach(item => this.addDeductionRow(item, false));
 
     this.recalculateDealTotals(true);
@@ -1437,13 +1437,15 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
 
           this.applyTripDetailData(tripDetail, updateFormFields);
         },
-        error: () => {
+        error: (err: any) => {
           if (fallbackDeal) {
             this.populateForm(fallbackDeal);
           } else if (updateFormFields && fallbackTrip) {
             this.applyTripDetailData(fallbackTrip, true);
           }
-          this.utilityService.showError(this.t('errorMessages.loadTripDetailsFailed', 'Failed to load trip details.'));
+          this.utilityService.showError(
+            this.getServerErrorMessage(err, this.t('errorMessages.loadTripDetailsFailed', 'Failed to load trip details.'))
+          );
           this.cdr.markForCheck();
         }
       });
@@ -1801,22 +1803,76 @@ export class AdvanceVehicleHireFormComponent implements OnInit, OnDestroy, OnCha
     this.service.saveAdvanceVehicleHire(payload, recordId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: () => {
+        next: (res: any) => {
           this.isSubmitting = false;
-          const msg = isSubmit
+          if (res?.status === 'error') {
+            this.utilityService.showError(
+              this.getServerErrorMessage(res, this.t('errorMessages.saveFailed', 'Failed to save Advance Vehicle Hire.'))
+            );
+            this.cdr.markForCheck();
+            return;
+          }
+          const fallbackMsg = isSubmit
             ? this.t('dialogs.vendorDealSubmitted', 'Vendor deal submitted successfully.')
             : (this.isEditMode
-                ? this.t('dialogs.vendorDealUpdated', 'Vendor deal updated successfully.')
-                : this.t('dialogs.vendorDealSaved', 'Vendor deal saved successfully.'));
-          this.utilityService.showSuccess(msg);
+              ? this.t('dialogs.vendorDealUpdated', 'Vendor deal updated successfully.')
+              : this.t('dialogs.vendorDealSaved', 'Vendor deal saved successfully.'));
+          const serverMessage = this.getServerSuccessMessage(res);
+          this.utilityService.showSuccess(serverMessage || fallbackMsg);
           this.router.navigateByUrl(this.returnUrl || '/operations/fleet-operations/advance-vehicle-hire');
         },
-        error: () => {
+        error: (err: any) => {
           this.isSubmitting = false;
-          this.utilityService.showError(this.t('errorMessages.saveFailed', 'Failed to save Advance Vehicle Hire.'));
+          this.utilityService.showError(
+            this.getServerErrorMessage(err, this.t('errorMessages.saveFailed', 'Failed to save Advance Vehicle Hire.'))
+          );
           this.cdr.markForCheck();
         }
       });
+  }
+
+  private getServerSuccessMessage(res: any): string {
+    const directMessage = Array.isArray(res?.message)
+      ? res.message.join(', ')
+      : res?.message;
+    if (typeof directMessage === 'string' && directMessage.trim()) {
+      return directMessage.trim();
+    }
+
+    const dataMessage = Array.isArray(res?.data?.message)
+      ? res.data.message.join(', ')
+      : res?.data?.message;
+    if (typeof dataMessage === 'string' && dataMessage.trim()) {
+      return dataMessage.trim();
+    }
+
+    return '';
+  }
+
+  private getServerErrorMessage(err: any, fallback: string): string {
+    const bodyMessage = Array.isArray(err?.error?.message)
+      ? err.error.message.join(', ')
+      : err?.error?.message;
+    if (typeof bodyMessage === 'string' && bodyMessage.trim()) {
+      return bodyMessage.trim();
+    }
+
+    if (typeof err?.error?.error === 'string' && err.error.error.trim()) {
+      return err.error.error.trim();
+    }
+
+    if (typeof err?.error === 'string' && err.error.trim()) {
+      return err.error.trim();
+    }
+
+    const directMessage = Array.isArray(err?.message)
+      ? err.message.join(', ')
+      : err?.message;
+    if (typeof directMessage === 'string' && directMessage.trim()) {
+      return directMessage.trim();
+    }
+
+    return fallback;
   }
 
   onCancel(): void {
