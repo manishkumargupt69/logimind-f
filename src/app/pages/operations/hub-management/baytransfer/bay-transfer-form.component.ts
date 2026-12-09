@@ -5,10 +5,14 @@ import {
   EventEmitter,
   Input,
   OnChanges,
+  OnDestroy,
   OnInit,
   Output,
   SimpleChanges,
+  ViewChild,
+  computed,
   inject,
+  signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -19,29 +23,42 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { forkJoin, Observable } from 'rxjs';
-import { ConfirmationService } from 'primeng/api';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { Subject } from 'rxjs';
+import { finalize, takeUntil } from 'rxjs/operators';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TooltipModule } from 'primeng/tooltip';
-import { DividerModule } from 'primeng/divider';
 import { CheckboxModule } from 'primeng/checkbox';
 
-import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
-import { LazyMultiselectDropdownComponent } from '@/shared/lazy-multiselect-dropdown/lazy-multiselect-dropdown.component';
-import {
-  SortableFilterTableComponent,
-  SortableFilterColumn,
-} from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
-import { TranslationService } from '@/core/i18n/translation.service';
-import { SESSION_KEYS, SessionContextService } from '@/core/session/session-context.service';
-import { UtilityService } from '@/layout/service/utility.service';
-import { HubManagementService } from '../hub.service';
 import {
   BAY_MASTER_ENDPOINT,
   HUB_INVENTORY_ENDPOINTS,
+  LOCATION_ENDPOINTS,
 } from '@/apiEndPoint';
+import { TranslationService } from '@/core/i18n/translation.service';
+import { SESSION_KEYS, SessionContextService } from '@/core/session/session-context.service';
+import { UtilityService } from '@/layout/service/utility.service';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
+import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
+import {
+  SortableFilterColumn,
+  SortableFilterTableComponent,
+} from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
+
+import { HubManagementService } from '../hub.service';
+import {
+  buildEligibleConsignmentColumns,
+  extractEligibleConsignments,
+  getInitialBranchData,
+  mapBayOptions,
+  mapBranchOption,
+} from '../hub-loading/hub-loading.helpers';
+import {
+  HUB_LOADING_UOM,
+  HubBayOption,
+  HubBranchOption,
+  HubEligibleConsignment,
+} from '../hub-loading/hub-loading.models';
 
 export interface TransferGhuItem {
   id: string;
@@ -61,6 +78,36 @@ export interface BayTransferPrefillData {
   items: Partial<TransferGhuItem>[];
 }
 
+export interface BayTransferCnTransaction {
+  id?: string;
+  packageNumber?: string | null;
+  weightUom?: string | null;
+  bayNumber?: {
+    id?: string;
+    bayNumber?: string | null;
+    type?: {
+      codeValue?: string | null;
+    } | null;
+  } | null;
+}
+
+export interface TransferEligibleConsignment extends HubEligibleConsignment {
+  hubCNInvId?: string;
+  transactionId?: string;
+  packageNumber?: string;
+  bayId?: string | null;
+  bayNumber?: string;
+  bayType?: string;
+  weightUom?: string;
+  transactions?: BayTransferCnTransaction[];
+}
+
+export interface BayToBayTransferPayload {
+  toBayId: string;
+  ghuLabelSerial: string[];
+  remarks: string;
+}
+
 @Component({
   selector: 'app-bay-transfer-form',
   standalone: true,
@@ -68,31 +115,32 @@ export interface BayTransferPrefillData {
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    ConfirmDialogModule,
     ButtonModule,
     InputTextModule,
     TooltipModule,
-    DividerModule,
     CheckboxModule,
     LazyDropdownComponent,
-    LazyMultiselectDropdownComponent,
     SortableFilterTableComponent,
   ],
-  providers: [ConfirmationService],
   templateUrl: './bay-transfer-form.component.html',
   styleUrl: './bay-transfer-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BayTransferFormComponent implements OnInit, OnChanges {
-  private fb = inject(FormBuilder);
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
-  private confirmationService = inject(ConfirmationService);
-  private utilityService = inject(UtilityService);
-  private hubService = inject(HubManagementService);
-  private translationService = inject(TranslationService);
-  private sessionCtx = inject(SessionContextService);
-  private cdr = inject(ChangeDetectorRef);
+export class BayTransferFormComponent implements OnInit, OnChanges, OnDestroy {
+  private readonly fb = inject(FormBuilder);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly utilityService = inject(UtilityService);
+  private readonly hubService = inject(HubManagementService);
+  private readonly adminService = inject(AdminService);
+  private readonly translationService = inject(TranslationService);
+  private readonly sessionCtx = inject(SessionContextService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  private readonly destroy$ = new Subject<void>();
+
+  @ViewChild(SortableFilterTableComponent)
+  private eligibleTable?: SortableFilterTableComponent;
 
   readonly t = this.translationService.translate.bind(this.translationService);
 
@@ -101,32 +149,73 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
   @Output() transferSuccess = new EventEmitter<void>();
   @Output() cancelTransfer = new EventEmitter<void>();
 
-  // Form (only toBayId and remarks in basic info header)
   bayTransferForm!: FormGroup;
 
   isReadOnly = false;
   isEditMode = false;
-  isSubmitting = false;
   isSavingDraft = false;
   isLoadingDetail = false;
   transferId: string | null = null;
   returnUrl = '/operations/hub-management/bay-transfer';
 
-  // Consignments (CN/GC) Multi-Select State
-  selectedCnValues: string[] = [];
-  selectedCnOptions: any[] = [];
+  // Endpoints
+  readonly LOCATION_ENDPOINTS = LOCATION_ENDPOINTS;
+  readonly BAY_MASTER_ENDPOINT = BAY_MASTER_ENDPOINT;
+  readonly endpoints = {
+    location: LOCATION_ENDPOINTS.GET_ALL,
+    bay: BAY_MASTER_ENDPOINT.GET_ALL,
+    hubCnInv: HUB_INVENTORY_ENDPOINTS.GET_ALL,
+  };
 
-  // GHU Items from selected CNs
+  readonly branchPayload = {
+    sortBy: 'nameCode',
+    sortOrder: 'asc',
+    select: {
+      id: true,
+      nameCode: true,
+      branchName: true,
+      branchCode: true,
+    },
+  };
+
+  private branchOptions: HubBranchOption[] = [];
+  selectedLocationBranchData = signal<HubBranchOption | null>(null);
+  selectedSourceBayData = signal<HubBayOption | null>(null);
+  selectedDestBayOption: HubBayOption | null = null;
+
+  hasSearched = signal<boolean>(false);
+  isSearching = signal<boolean>(false);
+
+  eligibleColumns: SortableFilterColumn[] = [];
+  eligibleConsignments = signal<TransferEligibleConsignment[]>([]);
+  selectedCnIds = signal<Set<string>>(new Set());
+
+  // Prefill GHU Items (used by modal prefill from Excess / Short screens)
   transferGhuList: TransferGhuItem[] = [];
 
-  // Destination Bay selection
-  selectedDestBayOption: any = null;
+  private cachedBayPayloadBranchId: string | null = null;
+  private cachedBayPayload: Record<string, unknown> | null = null;
 
-  // API Endpoints
-  readonly endpoints = {
-    bay: BAY_MASTER_ENDPOINT.GET_ALL,
-    hubCnInv: HUB_INVENTORY_ENDPOINTS.GET_ALL, // 'hubCNInv/search-HubCNInv'
+  readonly selectedConsignments = computed<TransferEligibleConsignment[]>(() => {
+    const ids = this.selectedCnIds();
+    return this.eligibleConsignments().filter((row) => ids.has(row.id));
+  });
+
+  readonly isAllEligibleSelected = computed<boolean>(() => {
+    const rows = this.eligibleConsignments();
+    const ids = this.selectedCnIds();
+    return rows.length > 0 && rows.every((row) => ids.has(row.id));
+  });
+
+  readonly branchResponseTransform = (res: any): HubBranchOption[] => {
+    const list = res?.data?.data || res?.data || [];
+    return Array.isArray(list) ? list.map(mapBranchOption) : [];
   };
+
+  readonly bayResponseTransform = (res: any): HubBayOption[] => mapBayOptions(res);
+
+  readonly getEligibleRowClass = (row: TransferEligibleConsignment): string | null =>
+    this.isRowSelected(row) ? 'selected-row' : null;
 
   private get currentBranchId(): string {
     const signalBranchId = this.sessionCtx.branchId();
@@ -138,9 +227,12 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
       : '';
   }
 
-  // Payloads
-  get destinationBayPayload(): Record<string, unknown> {
-    const branchId = this.currentBranchId;
+  private get activeBranchId(): string {
+    const formBranchId = (this.bayTransferForm?.get('branchId')?.value as string) || '';
+    return formBranchId || this.currentBranchId;
+  }
+
+  private buildBayPayloadForBranch(branchId: string): Record<string, unknown> {
     return {
       sortOrder: 'asc',
       select: {
@@ -149,6 +241,7 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
         branch: {
           select: {
             id: true,
+            branchCode: true,
             branchName: true,
             bayNumber: true,
           },
@@ -164,41 +257,76 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
     };
   }
 
-  readonly cnSearchPayload = {
-    page: 1,
-    limit: 25,
-    filters: {
-      transactions: {
-        some: {},
+  get bayPayload(): Record<string, unknown> {
+    const branchId = this.activeBranchId;
+    if (!this.cachedBayPayload || this.cachedBayPayloadBranchId !== branchId) {
+      this.cachedBayPayloadBranchId = branchId;
+      this.cachedBayPayload = this.buildBayPayloadForBranch(branchId);
+    }
+    return this.cachedBayPayload;
+  }
+
+  get destinationBayPayload(): Record<string, unknown> {
+    return this.bayPayload;
+  }
+
+  /**
+   * Builds the hubCNInv/search-HubCNInv search payload matching hub-loading
+   * with the mandatory `transactions: { some: {} }` filter.
+   */
+  buildCnSearchPayload(branchId: string, bayId?: string | null): Record<string, unknown> {
+    return {
+      filters: {
+        status: 'received',
+        branchId,
+        ...(bayId ? { bayId } : {}),
+        transactions: {
+          some: {},
+        },
       },
-    },
-    include: {
-      transactions: {
-        where: {
-          activityType: {
-            in: ['shortage'],
-          },
-          bayNumber: {
-            type: {
-              codeValue: {
-                in: ['shortage'],
-                mode: 'insensitive',
+      select: {
+        id: true,
+        docNumber: true,
+        docType: true,
+        customerName: true,
+        consignorName: true,
+        consigneeName: true,
+        consignorAddress: true,
+        consigneeAddress: true,
+        sourceBranchName: true,
+        totalPackages: true,
+        totalVolume: true,
+        gcId: true,
+        totalWeight: true,
+        destinationBranchName: true,
+        branch: {
+          select: { nameCode: true },
+        },
+        nextLocation: {
+          select: { nameCode: true },
+        },
+        transactions: {
+          select: {
+            id: true,
+            packageNumber: true,
+            bayNumber: {
+              select: {
+                id: true,
+                bayNumber: true,
+                type: {
+                  select: {
+                    codeValue: true,
+                  },
+                },
               },
             },
           },
         },
-        include: {
-          bayNumber: {
-            include: {
-              type: true,
-            },
-          },
-        },
       },
-    },
-  };
+    };
+  }
 
-  // Table Columns
+  // Prefill table columns (used only when opened as modal with prefillData items)
   readonly transferColumns: SortableFilterColumn[] = [
     {
       key: 'selected',
@@ -266,120 +394,6 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
     },
   ];
 
-  private formatBayLabel(bay: any): string {
-    const bayNumber = bay?.bayNumber ?? bay?.branch?.bayNumber ?? '';
-    const bayType = bay?.type?.codeValue ?? '';
-    if (bayNumber && bayType) {
-      return `${bayNumber} - ${bayType}`;
-    }
-    return bayNumber || bayType || '';
-  }
-
-  private formatBayOption(bay: any): any {
-    if (!bay) {
-      return null;
-    }
-    const bayNumber = bay?.bayNumber ?? bay?.branch?.bayNumber ?? '';
-    return {
-      ...bay,
-      id: bay.id || bay.branch?.id || bay._id,
-      bayNumber,
-      bayLabel: this.formatBayLabel({ ...bay, bayNumber }),
-    };
-  }
-
-  // Response Transforms
-  bayResponseTransform = (res: any) => {
-    const list = res?.data?.data || res?.data || res || [];
-    const arr = Array.isArray(list) ? list : typeof list === 'object' ? [list] : [];
-    return arr.map((bay: any) => this.formatBayOption(bay));
-  };
-
-  cnResponseTransform = (res: any): any[] => {
-    const data = res?.data?.data ?? res?.data ?? res ?? [];
-    const list = Array.isArray(data) ? data : data && typeof data === 'object' ? [data] : [];
-    return list.map((item: any) => {
-      const rawItems = Array.isArray(item.transactions)
-        ? item.transactions
-        : Array.isArray(item.shipmentDetails)
-          ? item.shipmentDetails
-          : [];
-
-      return {
-        id: item.id || item.gcId,
-        gcId: item.gcId || item.id,
-        gcNumber: item.docNumber || item.gcNumber || item.cnNumber || item.id,
-        shipmentDetails: rawItems.map((s: any, idx: number) => {
-          const bayLabel = s?.bayNumber?.bayNumber ? String(s.bayNumber.bayNumber) : '';
-          const fallbackDescription = [bayLabel, s?.remarks || s?.activityType || '']
-            .filter(Boolean)
-            .join(' - ');
-
-          return {
-            id: s.id || `${item.id || item.gcId}-ghu-${idx}`,
-            ghuName: String(s.packageNumber || s.ghuName || '').trim() || `GHU-${idx + 1}`,
-            ghuDescription: s.ghuDescription ?? fallbackDescription,
-            quantity: Number(s.quantity ?? 1),
-            goodsValue: Number(s.goodsValue ?? 0),
-            weight: Number(s.weight ?? 0),
-          };
-        }),
-      };
-    });
-  };
-
-  customCnSearchFilter = (searchTerm: string) => {
-    const terms = String(searchTerm || '')
-      .split(',')
-      .map((term) => term.trim())
-      .filter(Boolean);
-
-    if (!terms.length) {
-      return {};
-    }
-
-    return {
-      OR: [
-        ...terms.map((term) => ({
-          docNumber: term,
-          mode: 'insensitive',
-        })),
-        {
-          transactions: {
-            some: {
-              packageNumber: {
-                in: terms,
-                mode: 'insensitive',
-              },
-            },
-          },
-        },
-      ],
-    };
-  };
-
-  cnClientFilterFn = (option: any, searchTerm: string): boolean => {
-    const terms = String(searchTerm || '')
-      .split(',')
-      .map((term) => term.trim().toLowerCase())
-      .filter(Boolean);
-
-    if (!terms.length) {
-      return true;
-    }
-
-    const gcNumber = String(option?.gcNumber || '').toLowerCase();
-    const ghuNames = Array.isArray(option?.shipmentDetails)
-      ? option.shipmentDetails.map((detail: any) => String(detail?.ghuName || '').toLowerCase())
-      : [];
-
-    return terms.some(
-      (term) =>
-        gcNumber.includes(term) ||
-        ghuNames.some((ghuName: string) => ghuName.includes(term))
-    );
-  };
-
   private readonly navigationInfo: any;
 
   constructor() {
@@ -391,7 +405,10 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
+    this.eligibleColumns = this.buildTransactionTableColumns();
     this.buildForm();
+    this.loadInitialBranchIfPresent();
+
     if (this.isModal) {
       if (this.prefillData) {
         this.applyModalPrefill(this.prefillData);
@@ -407,30 +424,137 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
     }
   }
 
-  private applyModalPrefill(data: BayTransferPrefillData | null): void {
-    this.isSubmitting = false;
-    this.isSavingDraft = false;
-    this.selectedDestBayOption = null;
-    this.bayTransferForm.reset({
-      toBayId: null,
-      remarks: '',
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  get isPrefillMode(): boolean {
+    return this.isModal && this.transferGhuList.length > 0;
+  }
+
+  get selectedTransferCount(): number {
+    return this.isPrefillMode
+      ? this.selectedGhuItems.length
+      : this.selectedConsignments().length;
+  }
+
+  private resolveInitialBranch(): { branchId: string; initialBranch: HubBranchOption | null } {
+    const initialBranch = typeof localStorage !== 'undefined' ? getInitialBranchData() : null;
+    const branchId = this.currentBranchId || initialBranch?.id || '';
+    if (initialBranch && (!this.currentBranchId || initialBranch.id === this.currentBranchId)) {
+      return { branchId, initialBranch };
+    }
+    return { branchId, initialBranch: null };
+  }
+
+  private buildForm(): void {
+    const { branchId, initialBranch } = this.resolveInitialBranch();
+    this.selectedLocationBranchData.set(initialBranch);
+    if (initialBranch) {
+      this.cacheBranchOption(initialBranch);
+    }
+
+    this.bayTransferForm = this.fb.group({
+      branchId: [branchId, [Validators.required]],
+      bayId: [''],
+      toBayId: [null, [Validators.required]],
+      remarks: [''],
     });
+
+    this.bayTransferForm
+      .get('branchId')
+      ?.valueChanges.pipe(takeUntil(this.destroy$))
+      .subscribe((nextBranchId: string) => {
+        this.onBranchChanged(nextBranchId || '');
+      });
+  }
+
+  private onBranchChanged(branchId: string): void {
+    if (!branchId) {
+      this.selectedLocationBranchData.set(null);
+    } else if (
+      !this.selectedLocationBranchData() ||
+      this.selectedLocationBranchData()?.id !== branchId
+    ) {
+      const existing = this.branchOptions.find((b) => b.id === branchId);
+      if (existing) {
+        this.selectedLocationBranchData.set(existing);
+      } else {
+        this.fetchBranchDetails(branchId);
+      }
+    }
+
+    this.selectedSourceBayData.set(null);
+    this.selectedDestBayOption = null;
+    this.bayTransferForm.patchValue({ bayId: '', toBayId: null }, { emitEvent: false });
+
+    this.eligibleConsignments.set([]);
+    this.selectedCnIds.set(new Set());
+    this.hasSearched.set(false);
+    this.cdr.markForCheck();
+  }
+
+  private loadInitialBranchIfPresent(): void {
+    const branchId = (this.bayTransferForm?.get('branchId')?.value as string) || '';
+    if (branchId) {
+      this.fetchBranchDetails(branchId);
+    }
+  }
+
+  private fetchBranchDetails(branchId: string): void {
+    if (!branchId) return;
+    this.adminService
+      .getLocation({
+        page: 1,
+        limit: 10,
+        filters: { id: branchId },
+        select: { id: true, nameCode: true, branchName: true, branchCode: true },
+      })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          const match = res?.data?.data?.[0];
+          if (!match) return;
+          const updatedBranch = mapBranchOption(match);
+          this.selectedLocationBranchData.set(updatedBranch);
+          this.cacheBranchOption(updatedBranch);
+          this.cdr.markForCheck();
+        },
+        error: (err: any) => {
+          console.error('Error fetching initial branch:', err);
+        },
+      });
+  }
+
+  private cacheBranchOption(option: HubBranchOption | null): void {
+    if (option?.id && !this.branchOptions.some((b) => b.id === option.id)) {
+      this.branchOptions.push(option);
+    }
+  }
+
+  private applyModalPrefill(data: BayTransferPrefillData | null): void {
+    this.isSavingDraft = false;
+    this.selectedSourceBayData.set(null);
+    this.selectedDestBayOption = null;
+
+    const { branchId } = this.resolveInitialBranch();
+    this.bayTransferForm.reset(
+      {
+        branchId,
+        bayId: '',
+        toBayId: null,
+        remarks: '',
+      },
+      { emitEvent: false }
+    );
 
     if (data && Array.isArray(data.items) && data.items.length > 0) {
       this.patchFormWithTransferDetail(data);
     } else {
       this.transferGhuList = [];
-      this.selectedCnOptions = [];
-      this.selectedCnValues = [];
     }
     this.cdr.markForCheck();
-  }
-
-  private buildForm(): void {
-    this.bayTransferForm = this.fb.group({
-      toBayId: [null, [Validators.required]],
-      remarks: [''],
-    });
   }
 
   private hydrateFromNavigation(): void {
@@ -465,178 +589,200 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
 
   private loadTransferDetail(id: string, fallbackData?: any): void {
     this.isLoadingDetail = true;
-    this.hubService.getBaytransferDetail(id, {}).subscribe({
-      next: (res: any) => {
-        this.isLoadingDetail = false;
-        const data = res?.data || fallbackData;
-        if (data) {
-          this.patchFormWithTransferDetail(data);
-        }
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.isLoadingDetail = false;
-        if (fallbackData && Object.keys(fallbackData).length > 0) {
-          this.patchFormWithTransferDetail(fallbackData);
-        }
-        this.cdr.markForCheck();
-      },
-    });
+    this.hubService
+      .getBaytransferDetail(id, {})
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          this.isLoadingDetail = false;
+          const data = res?.data || fallbackData;
+          if (data) {
+            this.patchFormWithTransferDetail(data);
+          }
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.isLoadingDetail = false;
+          if (fallbackData && Object.keys(fallbackData).length > 0) {
+            this.patchFormWithTransferDetail(fallbackData);
+          }
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   private patchFormWithTransferDetail(data: any): void {
     if (!data) return;
 
-    this.bayTransferForm.patchValue({
-      toBayId: data.toBayId || data.destinationBayId,
-      remarks: data.remarks || '',
-    });
+    const patchBranchId = data.branchId || this.bayTransferForm.get('branchId')?.value || '';
+    const patchSourceBayId = data.fromBayId || data.bayId || '';
+    const patchToBayId = data.toBayId || data.destinationBayId || null;
+
+    if (data.branch) {
+      const mappedBranch = mapBranchOption(data.branch);
+      this.selectedLocationBranchData.set(mappedBranch);
+      this.cacheBranchOption(mappedBranch);
+    }
+
+    if (data.fromBay || data.bay) {
+      const mappedSource = mapBayOptions({ data: [data.fromBay || data.bay] })[0] || null;
+      this.selectedSourceBayData.set(mappedSource);
+    }
 
     if (data.toBay || data.destinationBay) {
-      const bayData = data.toBay || data.destinationBay;
-      this.selectedDestBayOption = this.formatBayOption(bayData);
+      this.selectedDestBayOption =
+        mapBayOptions({ data: [data.toBay || data.destinationBay] })[0] || null;
     }
+
+    this.bayTransferForm.patchValue(
+      {
+        branchId: patchBranchId,
+        bayId: patchSourceBayId,
+        toBayId: patchToBayId,
+        remarks: data.remarks || '',
+      },
+      { emitEvent: false }
+    );
 
     if (data.items && Array.isArray(data.items)) {
       this.transferGhuList = data.items.map((it: any, idx: number) => ({
         id: it.id || it.ghuId || `ghu-${idx}`,
         cnId: it.cnId || it.consignmentId || '',
         gcNumber: it.gcNumber || it.consignmentNo || it.cnNumber || '',
-        ghuName: it.ghuName || it.ghuCode || it.code || `GHU-${idx + 1}`,
+        ghuName: it.ghuName || it.ghuCode || it.code || '',
         ghuDescription: it.ghuDescription || it.article || '',
         quantity: Number(it.quantity ?? 1),
         weight: Number(it.weight ?? 0),
         goodsValue: Number(it.goodsValue ?? 0),
         selected: it.selected !== false,
       }));
-
-      // Populate selected CNs from items
-      const uniqueCns = new Map<string, any>();
-      this.transferGhuList.forEach((it) => {
-        const cnKey = it.gcNumber || it.cnId;
-        if (!cnKey) {
-          return;
-        }
-        const detail = {
-          id: it.id,
-          ghuName: it.ghuName,
-          ghuDescription: it.ghuDescription,
-          quantity: it.quantity,
-          weight: it.weight,
-          goodsValue: it.goodsValue,
-        };
-        const existingCn = uniqueCns.get(cnKey);
-        if (!existingCn) {
-          uniqueCns.set(cnKey, {
-            id: it.cnId || it.gcNumber,
-            gcNumber: it.gcNumber || it.cnId,
-            shipmentDetails: [detail],
-          });
-        } else {
-          existingCn.shipmentDetails.push(detail);
-        }
-      });
-      this.selectedCnOptions = Array.from(uniqueCns.values());
-      this.selectedCnValues = this.selectedCnOptions.map((c) => c.id);
     }
 
     if (this.isReadOnly) {
-      this.bayTransferForm.disable();
+      this.bayTransferForm.disable({ emitEvent: false });
     }
   }
 
-  // Dropdown Selection Handler
-  onDestBaySelect(bay: any): void {
-    this.selectedDestBayOption = bay;
+  // Dropdown Selection Handlers
+  onLocationBranchSelect(option: HubBranchOption | null): void {
+    this.selectedLocationBranchData.set(option || null);
+    this.cacheBranchOption(option);
+  }
+
+  onSourceBaySelect(bay: HubBayOption | null): void {
+    this.selectedSourceBayData.set(bay || null);
+  }
+
+  onDestBaySelect(bay: HubBayOption | null): void {
+    this.selectedDestBayOption = bay || null;
     this.cdr.markForCheck();
   }
 
   // -------------------------------------------------------------
-  // CN & GHU Multi-Selection Logic
+  // Inventory Search & CN Selection (Matching Hub Loading)
   // -------------------------------------------------------------
-  onCnOptionsSelected(options: any[]): void {
-    this.selectedCnOptions = options || [];
-    this.syncGhuItemsFromSelectedCns();
-  }
-
-  onCnValueChange(values: any[]): void {
-    this.selectedCnValues = values || [];
-    if (!this.selectedCnValues.length) {
-      this.transferGhuList = [];
-      this.cdr.markForCheck();
+  searchInventory(silent = false): void {
+    const branchId = (this.bayTransferForm.get('branchId')?.value as string) || '';
+    if (!branchId) {
+      this.bayTransferForm.get('branchId')?.markAsTouched();
+      if (!silent) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.selectLocationFirst', 'Please select a Location (Branch) first.')
+        );
+      }
+      return;
     }
-  }
 
-  syncGhuItemsFromSelectedCns(): void {
-    const existingMap = new Map<string, TransferGhuItem>();
-    this.transferGhuList.forEach((it) => {
-      existingMap.set(it.id, it);
-    });
+    const bayId = (this.bayTransferForm.get('bayId')?.value as string) || '';
+    const payload = this.buildCnSearchPayload(branchId, bayId);
 
-    const newGhuList: TransferGhuItem[] = [];
-
-    this.selectedCnOptions.forEach((cn: any) => {
-      const cnId = cn.id;
-      const gcNumber = cn.gcNumber || cn.cnNumber || cn.docNumber || cnId;
-      const shipmentDetails = Array.isArray(cn.shipmentDetails) ? cn.shipmentDetails : [];
-
-      shipmentDetails.forEach((ghu: any, idx: number) => {
-        const ghuId = ghu.id || `${cnId}-ghu-${idx}`;
-        const existing = existingMap.get(ghuId);
-
-        if (existing) {
-          newGhuList.push({
-            ...existing,
-            cnId,
-            gcNumber,
-          });
-        } else {
-          newGhuList.push({
-            id: ghuId,
-            cnId,
-            gcNumber,
-            ghuName: ghu.ghuName || `GHU-${idx + 1}`,
-            ghuDescription: ghu.ghuDescription || '',
-            quantity: Number(ghu.quantity ?? 1),
-            weight: Number(ghu.weight ?? 0),
-            goodsValue: Number(ghu.goodsValue ?? 0),
-            selected: true,
-          });
-        }
+    this.isSearching.set(true);
+    this.hubService
+      .geteligibleCnList(payload)
+      .pipe(
+        finalize(() => {
+          this.isSearching.set(false);
+          this.cdr.markForCheck();
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: (response: unknown) => {
+          this.eligibleConsignments.set(this.flattenAndSortTransactions(response));
+          this.selectedCnIds.set(new Set());
+          this.hasSearched.set(true);
+        },
+        error: (err: any) => {
+          console.error('Bay transfer inventory fetch error:', err);
+          this.utilityService.showError(
+            err?.error?.message ||
+              this.t(
+                'errorMessages.failedToFetchInventory',
+                'Failed to fetch inventory for selected location.'
+              )
+          );
+          this.eligibleConsignments.set([]);
+          this.selectedCnIds.set(new Set());
+          this.hasSearched.set(true);
+        },
       });
-    });
-
-    this.transferGhuList = newGhuList;
-    this.cdr.markForCheck();
   }
 
+  isRowSelected(row: TransferEligibleConsignment | null | undefined): boolean {
+    return Boolean(row?.id && this.selectedCnIds().has(row.id));
+  }
+
+  onToggleAllEligible(checked: boolean): void {
+    if (this.isReadOnly) return;
+    const visibleRows: TransferEligibleConsignment[] =
+      this.eligibleTable?.processedData?.map(
+        (item) => item.row as TransferEligibleConsignment
+      ) ?? this.eligibleConsignments();
+
+    const nextIds = new Set(this.selectedCnIds());
+    if (checked) {
+      visibleRows.forEach((row) => {
+        if (row?.id) nextIds.add(row.id);
+      });
+    } else {
+      visibleRows.forEach((row) => {
+        if (row?.id) nextIds.delete(row.id);
+      });
+    }
+
+    this.selectedCnIds.set(nextIds);
+    this.eligibleConsignments.update((rows) => [...rows]);
+  }
+
+  onEligibleRowClick(row: TransferEligibleConsignment): void {
+    if (this.isReadOnly) return;
+    this.setRowSelected(row, !this.isRowSelected(row));
+  }
+
+  onRowSelect(checked: boolean, row: TransferEligibleConsignment): void {
+    if (this.isReadOnly) return;
+    this.setRowSelected(row, Boolean(checked));
+  }
+
+  private setRowSelected(row: TransferEligibleConsignment, selected: boolean): void {
+    if (!row?.id) return;
+    const nextIds = new Set(this.selectedCnIds());
+    if (selected) {
+      nextIds.add(row.id);
+    } else {
+      nextIds.delete(row.id);
+    }
+    this.selectedCnIds.set(nextIds);
+    this.eligibleConsignments.update((rows) => [...rows]);
+  }
+
+  // -------------------------------------------------------------
+  // Prefill GHU Selection Logic (Modal mode from Excess/Short)
+  // -------------------------------------------------------------
   toggleSelectAllGhus(selected: boolean): void {
     if (this.isReadOnly) return;
     this.transferGhuList.forEach((it) => (it.selected = selected));
     this.cdr.markForCheck();
-  }
-
-  toggleSelectGhusForCn(gcNumber: string, selected: boolean): void {
-    if (this.isReadOnly) return;
-    this.transferGhuList.forEach((it) => {
-      if (it.gcNumber === gcNumber) {
-        it.selected = selected;
-      }
-    });
-    this.cdr.markForCheck();
-  }
-
-  isAllGhusSelectedForCn(gcNumber: string): boolean {
-    const items = this.transferGhuList.filter((it) => it.gcNumber === gcNumber);
-    return items.length > 0 && items.every((it) => it.selected);
-  }
-
-  getSelectedGhuCountForCn(gcNumber: string): number {
-    return this.transferGhuList.filter((it) => it.gcNumber === gcNumber && it.selected).length;
-  }
-
-  getTotalGhuCountForCn(gcNumber: string): number {
-    return this.transferGhuList.filter((it) => it.gcNumber === gcNumber).length;
   }
 
   onGhuSelectionChange(): void {
@@ -646,14 +792,6 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
   removeGhuItem(index: number): void {
     if (this.isReadOnly) return;
     this.transferGhuList.splice(index, 1);
-    this.cdr.markForCheck();
-  }
-
-  clearTransferTable(): void {
-    if (this.isReadOnly) return;
-    this.transferGhuList = [];
-    this.selectedCnValues = [];
-    this.selectedCnOptions = [];
     this.cdr.markForCheck();
   }
 
@@ -701,136 +839,253 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
   }
 
   // -------------------------------------------------------------
-  // Form Submission & Save (Draft / Submit)
+  // Minimal Transfer Payload Builder & Submission (Save / Submit)
   // -------------------------------------------------------------
-  onSaveDraft(): void {
-    if (this.bayTransferForm.invalid) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.fillRequiredFields', 'Please fill all required fields.')
-      );
-      this.bayTransferForm.markAllAsTouched();
-      return;
-    }
+  private buildTransactionTableColumns(): SortableFilterColumn[] {
+    const baseCols = buildEligibleConsignmentColumns(this.t.bind(this));
+    const consigneeColIndex = baseCols.findIndex((col) => col.key === 'consigneeName');
+    const visibleBaseCols =
+      consigneeColIndex >= 0 ? baseCols.slice(0, consigneeColIndex + 1) : baseCols;
+    const cnColIndex = visibleBaseCols.findIndex((col) => col.key === 'docNumber');
+    const ghuCol: SortableFilterColumn = {
+      key: 'packageNumber',
+      header: this.t('label.ghuLabelSerial', 'GHU Label Serial'),
+      width: '130px',
+      minWidth: '110px',
+      sortable: true,
+      filterable: true,
+      wrap: false,
+    };
+    const bayCol: SortableFilterColumn = {
+      key: 'bayNumber',
+      header: this.t('label.bayNumber', 'Bay Number'),
+      width: '140px',
+      minWidth: '120px',
+      sortable: true,
+      filterable: true,
+      wrap: false,
+    };
+    const bayTypeCol: SortableFilterColumn = {
+      key: 'bayType',
+      header: this.t('label.bayType', 'Bay Type'),
+      width: '120px',
+      minWidth: '100px',
+      sortable: true,
+      filterable: true,
+      wrap: false,
+    };
 
-    this.executeTransfer(this.bayTransferForm.getRawValue(), 'Draft');
+    const insertAt = cnColIndex >= 0 ? cnColIndex + 1 : 1;
+    return [
+      ...visibleBaseCols.slice(0, insertAt),
+      ghuCol,
+      bayCol,
+      bayTypeCol,
+      ...visibleBaseCols.slice(insertAt),
+    ];
   }
 
-  onSubmitTransfer(): void {
+  private compareNatural(a: unknown, b: unknown): number {
+    return String(a ?? '').localeCompare(String(b ?? ''), undefined, {
+      numeric: true,
+      sensitivity: 'base',
+    });
+  }
+
+  flattenAndSortTransactions(response: unknown): TransferEligibleConsignment[] {
+    const cnRecords = extractEligibleConsignments(response) as TransferEligibleConsignment[];
+    const rows: TransferEligibleConsignment[] = [];
+
+    cnRecords.forEach((cn) => {
+      const txs = Array.isArray(cn?.transactions) ? cn.transactions : [];
+      if (txs.length === 0) {
+        rows.push({
+          ...cn,
+          hubCNInvId: cn.id,
+          packageNumber: '',
+          bayId: null,
+          bayNumber: '-',
+          bayType: '-',
+        });
+        return;
+      }
+
+      txs.forEach((tx, idx) => {
+        const txId = String(tx?.id || '').trim();
+        const packageNumber = String(tx?.packageNumber || '').trim();
+        const bayNumber = String(tx?.bayNumber?.bayNumber || '').trim() || '-';
+        const bayType = String(tx?.bayNumber?.type?.codeValue || '').trim() || '-';
+        rows.push({
+          ...cn,
+          id: txId || `${cn.id}-${packageNumber || idx}`,
+          hubCNInvId: cn.id,
+          transactionId: txId,
+          packageNumber,
+          bayId: tx?.bayNumber?.id || null,
+          bayNumber,
+          bayType,
+          weightUom: tx?.weightUom || cn.weightUom || HUB_LOADING_UOM.WEIGHT,
+        });
+      });
+    });
+
+    return rows.sort((a, b) => {
+      const cnCmp = this.compareNatural(a.docNumber, b.docNumber);
+      if (cnCmp !== 0) return cnCmp;
+      const ghuCmp = this.compareNatural(a.packageNumber, b.packageNumber);
+      if (ghuCmp !== 0) return ghuCmp;
+      return this.compareNatural(a.transactionId || a.id, b.transactionId || b.id);
+    });
+  }
+
+  private collectSelectedGhuSerials(): {
+    serials: string[];
+    missingSerialCns: string[];
+  } {
+    const serials = new Set<string>();
+    const missingSerialCns = new Set<string>();
+
+    if (this.isPrefillMode) {
+      this.selectedGhuItems.forEach((item) => {
+        const cn = String(item.gcNumber || item.cnId || item.id || '').trim();
+        const serial = item.ghuName ? this.extractGhuCode(item) : '';
+        if (!serial) {
+          if (cn) missingSerialCns.add(cn);
+          return;
+        }
+        serials.add(serial);
+      });
+    } else {
+      this.selectedConsignments().forEach((row) => {
+        const cn = String(
+          row.docNumber || row.gcId || row.hubCNInvId || row.id || ''
+        ).trim();
+        const serial = String(row.packageNumber || '').trim();
+        if (!serial) {
+          if (cn) missingSerialCns.add(cn);
+          return;
+        }
+        serials.add(serial);
+      });
+    }
+
+    return {
+      serials: Array.from(serials),
+      missingSerialCns: Array.from(missingSerialCns),
+    };
+  }
+
+  buildTransferPayload(formValue: {
+    toBayId: string;
+    remarks?: string;
+  }): BayToBayTransferPayload {
+    const { serials } = this.collectSelectedGhuSerials();
+    return {
+      toBayId: formValue.toBayId,
+      ghuLabelSerial: serials,
+      remarks: String(formValue.remarks || '').trim(),
+    };
+  }
+
+  private validateBeforeTransfer(): boolean {
     if (this.bayTransferForm.invalid) {
       this.utilityService.showWarn(
         this.t('errorMessages.fillRequiredFields', 'Please fill all required fields.')
       );
       this.bayTransferForm.markAllAsTouched();
-      return;
+      return false;
     }
 
-    if (this.selectedGhuItems.length === 0) {
+    if (this.selectedTransferCount === 0) {
       this.utilityService.showWarn(
+        this.isPrefillMode
+          ? this.t(
+              'errorMessages.selectAtLeastOneGhu',
+              'Please select at least one GHU item to transfer.'
+            )
+          : this.t(
+              'errorMessages.selectAtLeastOneCn',
+              'Please select at least one Consignment Note.'
+            )
+      );
+      return false;
+    }
+
+    const { serials, missingSerialCns } = this.collectSelectedGhuSerials();
+    if (missingSerialCns.length > 0) {
+      this.utilityService.showError(
         this.t(
-          'errorMessages.selectAtLeastOneGhu',
-          'Please select at least one GHU item to transfer.'
+          'errorMessages.missingGhuSerialForCns',
+          'GHU serial is missing for Consignment(s): {cns}',
+          { cns: missingSerialCns.join(', ') }
         )
       );
+      return false;
+    }
+
+    if (serials.length === 0) {
+      this.utilityService.showError(
+        this.t(
+          'errorMessages.missingGhuSerialForCns',
+          'GHU serial is missing for Consignment(s): {cns}',
+          { cns: '-' }
+        )
+      );
+      return false;
+    }
+
+    return true;
+  }
+
+  onSaveDraft(): void {
+    if (!this.validateBeforeTransfer()) {
       return;
     }
 
-    const formValue = this.bayTransferForm.getRawValue();
-    const count = this.selectedGhuItems.length;
-    const destCode =
-      this.selectedDestBayOption?.bayNumber ||
-      this.selectedDestBayOption?.branch?.bayNumber ||
-      'Destination Bay';
-
-    this.confirmationService.confirm({
-      header: this.t('dialogs.confirmBayTransfer', 'Confirm Bay Transfer'),
-      message: this.t(
-        'dialogs.confirmBayTransferMsg',
-        `Are you sure you want to submit and execute transfer of ${count} GHU item(s) to ${destCode}?`,
-        { count, toBay: destCode }
-      ),
-      icon: 'pi pi-exclamation-triangle',
-      acceptLabel: this.t('buttons.submit', 'Submit'),
-      rejectLabel: this.t('buttons.cancel', 'Cancel'),
-      accept: () => {
-        this.executeTransfer(formValue, 'Submitted');
-      },
-    });
+    this.executeTransfer(this.bayTransferForm.getRawValue());
   }
 
-  private executeTransfer(formValue: any, actionStatus: 'Draft' | 'Submitted'): void {
-    if (actionStatus === 'Draft') {
-      this.isSavingDraft = true;
-    } else {
-      this.isSubmitting = true;
+  private executeTransfer(formValue: any): void {
+    const payload = this.buildTransferPayload(formValue);
+    if (!payload.ghuLabelSerial.length) {
+      return;
     }
+
+    this.isSavingDraft = true;
     this.cdr.markForCheck();
 
-    const selectedItems = this.selectedGhuItems;
-
-    // Group selected GHUs by Consignment (cnNumber)
-    const ghuByCn = new Map<string, string[]>();
-    selectedItems.forEach((item) => {
-      const cn = item.gcNumber || item.cnId;
-      const ghuCode = this.extractGhuCode(item);
-      if (!ghuByCn.has(cn)) {
-        ghuByCn.set(cn, []);
-      }
-      ghuByCn.get(cn)!.push(ghuCode);
-    });
-
-    // Payloads strictly matching the required API structure:
-    // {
-    //   "toBayId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-    //   "ghuList": ["GHU001", "GHU002"],
-    //   "cnNumber": "CN-2026-0001",
-    //   "remarks": "Shifted to Staging Bay"
-    // }
-    const payloads = Array.from(ghuByCn.entries()).map(([cnNumber, ghuList]) => ({
-      toBayId: formValue.toBayId,
-      ghuList: ghuList,
-      cnNumber: cnNumber,
-      remarks: formValue.remarks || '',
-    }));
-
-    const requests$: Observable<any> =
-      payloads.length === 1
-        ? this.hubService.bayToBayTransfer(payloads[0])
-        : forkJoin(payloads.map((p) => this.hubService.bayToBayTransfer(p)));
-
-    requests$.subscribe({
-      next: () => {
-        this.isSavingDraft = false;
-        this.isSubmitting = false;
-        const msg =
-          actionStatus === 'Draft'
-            ? this.t('info.bayTransferSavedSuccess', 'Bay transfer saved successfully.')
-            : this.t('info.bayTransferSuccess', 'Bay Transfer submitted and executed successfully.');
-        this.utilityService.showSuccess(msg);
-        if (this.isModal) {
-          this.transferSuccess.emit();
-        } else {
-          this.navigateBack();
-        }
-      },
-      error: (err: any) => {
-        this.isSavingDraft = false;
-        this.isSubmitting = false;
-        this.cdr.markForCheck();
-        const msg =
-          err?.error?.message ||
-          (actionStatus === 'Draft'
-            ? this.t('errorMessages.errorSavingBayTransfer', 'Error saving Bay Transfer.')
-            : this.t('errorMessages.errorExecutingBayTransfer', 'Error executing Bay Transfer.'));
-        this.utilityService.showError(msg);
-      },
-    });
+    this.hubService
+      .bayToBayTransfer(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          this.isSavingDraft = false;
+          this.utilityService.showSuccess(
+            res?.message ||
+              this.t('info.bayTransferSavedSuccess', 'Bay transfer saved successfully.')
+          );
+          if (this.isModal) {
+            this.transferSuccess.emit();
+          } else {
+            this.navigateBack();
+          }
+        },
+        error: (err: any) => {
+          this.isSavingDraft = false;
+          this.cdr.markForCheck();
+          this.utilityService.showError(
+            err?.error?.message ||
+              this.t('errorMessages.errorSavingBayTransfer', 'Error saving Bay Transfer.')
+          );
+        },
+      });
   }
 
   navigateBack(): void {
     const targetUrl =
       this.returnUrl &&
-        typeof this.returnUrl === 'string' &&
-        this.returnUrl.startsWith('/operations/hub-management/bay-transfer')
+      typeof this.returnUrl === 'string' &&
+      this.returnUrl.startsWith('/operations/hub-management/bay-transfer')
         ? this.returnUrl
         : '/operations/hub-management/bay-transfer';
     this.router.navigateByUrl(targetUrl);
