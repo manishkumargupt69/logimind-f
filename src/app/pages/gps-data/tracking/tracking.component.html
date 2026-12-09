@@ -251,6 +251,7 @@
                   <app-vehicle-card
                     [vehicle]="vehicle"
                     [selected]="selectedVehicle()?.id === vehicle.id"
+                    [liveActive]="isLiveRouteMode() && liveRouteVehicle()?.id === vehicle.id"
                     (vehicleSelect)="onVehicleSelect($event)"
                     (detailOpen)="onOpenDetails($event)"
                     (playbackOpen)="onOpenPlayback($event)"
@@ -314,6 +315,82 @@
           </button>
         </div>
       </div>
+
+      @if (isLiveRouteMode() && liveRouteVehicle(); as liveVehicle) {
+        <div
+          #liveChipEl
+          class="trk-sel-chip trk-live-chip"
+          [class.trk-live-chip--dragging]="isDraggingLiveChip()"
+          [style.left.px]="liveChipPosition() ? liveChipPosition()!.x : null"
+          [style.top.px]="liveChipPosition() ? liveChipPosition()!.y : null"
+          [style.transform]="liveChipPosition() ? 'none' : null"
+          (pointerdown)="onLiveChipPointerDown($event, liveChipEl)">
+          <div class="trk-live-chip__top">
+            <i class="pi pi-bars trk-live-drag-grip" aria-hidden="true"></i>
+            <span class="trk-live-dot"></span>
+            <span class="trk-sel-vno">{{ liveVehicle.vehicleNo }}</span>
+            @if (livePathData()?.tripNumber || liveVehicle.tripNo) {
+              <span class="trk-live-trip">{{ livePathData()?.tripNumber || liveVehicle.tripNo }}</span>
+            }
+            @if (liveVehicle.trip?.source || liveVehicle.trip?.destination) {
+              @let routeText = (livePathData()?.startPoint?.location || liveVehicle.trip?.source || t('label.source')) + ' \u2192 ' + (liveVehicle.trip?.destination || t('label.destination'));
+              <span class="trk-live-route" [pTooltip]="routeText" tooltipPosition="bottom">{{ routeText }}</span>
+            }
+            <div class="trk-live-actions">
+              <button
+                type="button"
+                class="trk-sel-btn"
+                [pTooltip]="t('tooltips.refreshLivePath')"
+                tooltipPosition="bottom"
+                (click)="onRefreshLiveRoute()">
+                <i class="pi pi-refresh"></i>
+              </button>
+              <button
+                type="button"
+                class="trk-sel-btn"
+                [pTooltip]="t('tooltips.closeLiveTracking')"
+                tooltipPosition="bottom"
+                (click)="onCloseLiveRoute()">
+                <i class="pi pi-times"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="trk-live-chip__controls">
+            <div class="trk-live-legend">
+              <button
+                type="button"
+                class="trk-live-toggle"
+                [class.trk-live-toggle--off]="!showCoveredLine()"
+                [attr.aria-pressed]="showCoveredLine()"
+                [pTooltip]="t('tooltips.toggleCoveredLine')"
+                tooltipPosition="bottom"
+                (click)="onToggleCoveredLine(!showCoveredLine())">
+                <span class="trk-live-legend__line trk-live-legend__line--covered"></span>
+                <span>{{ t('label.coveredRoute') }}</span>
+              </button>
+              <button
+                type="button"
+                class="trk-live-toggle"
+                [class.trk-live-toggle--off]="!showRemainingLine()"
+                [attr.aria-pressed]="showRemainingLine()"
+                [pTooltip]="t('tooltips.toggleRemainingLine')"
+                tooltipPosition="bottom"
+                (click)="onToggleRemainingLine(!showRemainingLine())">
+                <span class="trk-live-legend__line trk-live-legend__line--remaining"></span>
+                <span>{{ t('label.remainingRoute') }}</span>
+              </button>
+            </div>
+
+            @if (isLivePathLoading()) {
+              <span class="trk-live-loading">
+                <i class="pi pi-spin pi-spinner"></i>
+                {{ t('label.loadingLivePath') }}
+              </span>
+            }
+          </div>
+        </div>
+      }
 
       @if (isPlaybackMode() && isPlaybackLoading()) {
         <div class="trk-pb-loading">
