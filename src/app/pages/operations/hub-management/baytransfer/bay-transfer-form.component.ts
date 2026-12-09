@@ -274,7 +274,12 @@ export class BayTransferFormComponent implements OnInit, OnChanges, OnDestroy {
    * Builds the hubCNInv/search-HubCNInv search payload matching hub-loading
    * with the mandatory `transactions: { some: {} }` filter.
    */
-  buildCnSearchPayload(branchId: string, bayId?: string | null): Record<string, unknown> {
+  buildCnSearchPayload(
+    branchId: string,
+    bayId?: string | null,
+    cnGhu?: string | null
+  ): Record<string, unknown> {
+    const trimmedCnGhu = cnGhu?.trim();
     return {
       filters: {
         status: 'received',
@@ -283,6 +288,14 @@ export class BayTransferFormComponent implements OnInit, OnChanges, OnDestroy {
         transactions: {
           some: {},
         },
+        ...(trimmedCnGhu
+          ? {
+              OR: [
+                { docNumber: trimmedCnGhu },
+                { transactions: { some: { packageNumber: trimmedCnGhu } } },
+              ],
+            }
+          : {}),
       },
       select: {
         id: true,
@@ -460,6 +473,7 @@ export class BayTransferFormComponent implements OnInit, OnChanges, OnDestroy {
       bayId: [''],
       toBayId: [null, [Validators.required]],
       remarks: [''],
+      cnGhu: [''],
     });
 
     this.bayTransferForm
@@ -694,7 +708,8 @@ export class BayTransferFormComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     const bayId = (this.bayTransferForm.get('bayId')?.value as string) || '';
-    const payload = this.buildCnSearchPayload(branchId, bayId);
+    const cnGhu = (this.bayTransferForm.get('cnGhu')?.value as string) || '';
+    const payload = this.buildCnSearchPayload(branchId, bayId, cnGhu);
 
     this.isSearching.set(true);
     this.hubService
