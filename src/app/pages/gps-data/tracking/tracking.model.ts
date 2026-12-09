@@ -43,11 +43,67 @@ export interface Vehicle {
   driverMobile: string;
   tripNo?: string;
   tripStatus: string;
+  trip?: VehicleTrip;
   lastUpdate: string;
   stoppedSince?: string;
   totalDistance?: number;
   runningTime?: string;
   stoppedTime?: string;
+}
+
+export interface VehicleTrip {
+  tripId: string;
+  tripNumber: string;
+  status: string;
+  source: string;
+  destination: string;
+  sourceLat: number;
+  sourceLng: number;
+  destinationLat: number;
+  destinationLng: number;
+  totalKm?: number;
+  coveredKm?: number;
+  remainingKm?: number;
+}
+
+export interface LiveTripStartPoint {
+  location?: string;
+  lat: number;
+  lng: number;
+  time?: string;
+}
+
+export interface LiveTripCurrentPoint {
+  lat: number;
+  lng: number;
+  speed: number;
+  address?: string;
+  trackingTime?: string;
+}
+
+export interface LiveTripPathPoint {
+  lat: number;
+  lng: number;
+  speed?: number;
+  trackingTime?: string;
+}
+
+export interface LiveTripPathData {
+  vehicleNumber: string;
+  tripId?: string;
+  tripNumber?: string;
+  tripStatus?: string;
+  startPoint?: LiveTripStartPoint;
+  endPoint?: LiveTripStartPoint;
+  currentPoint?: LiveTripCurrentPoint;
+  path: LiveTripPathPoint[];
+  totalPoints: number;
+}
+
+export interface ApiLiveTripPathResponse {
+  status: string | number;
+  message?: string;
+  data?: LiveTripPathData;
 }
 
 export interface VehicleAlert {

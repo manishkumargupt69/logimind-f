@@ -334,7 +334,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "dispatchStn": "Proceed to Dispatch STN",
         "blindCountTooltip": "Hide system on-hand quantities during physical counting",
         "includeZeroStockTooltip": "Include items with zero stock in due items list",
-        "applyDefaultStatusTooltip": "Apply selected default statuses to selected or all rows"
+        "applyDefaultStatusTooltip": "Apply selected default statuses to selected or all rows",
+        "refreshLivePath": "Refresh live trip path",
+        "closeLiveTracking": "Exit live tracking view",
+        "toggleCoveredLine": "Show or hide covered route line",
+        "toggleRemainingLine": "Show or hide pending route line"
     },
     "dialogs": {
         "confirmDeleteAdvanceVehicleHire": "Are you sure you want to delete this record?",
@@ -4204,7 +4208,11 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "totalPaidAmount": "Total Paid Amount",
         "availableBalance": "Available Balance",
         "remainingBalance": "Remaining Balance",
-        "customerAddress": "Customer Address"
+        "customerAddress": "Customer Address",
+        "liveTracking": "Live Tracking",
+        "loadingLivePath": "Loading live trip path...",
+        "coveredRoute": "Covered",
+        "remainingRoute": "Remaining"
     },
 
     "errorMessages": {

@@ -7,8 +7,15 @@ import 'leaflet.markercluster';
 import {
   Vehicle, PlaybackSession, TrackPoint,
   STATUS_COLORS, PlaybackSpeed,
-  PlaybackProgress, buildCumulativeDistances, haversineKm
+  PlaybackProgress, buildCumulativeDistances,
+  LiveTripPathData
 } from '@/pages/gps-data/tracking/tracking.model';
+
+export interface LiveTripRouteDisplay {
+  vehicle: Vehicle;
+  liveData?: LiveTripPathData | null;
+  remainingRoadCoords?: [number, number][];
+}
 
 @Injectable()
 export class TrackingMapService {
@@ -29,6 +36,19 @@ export class TrackingMapService {
   private currentPointIndex = 0;
   private playbackSession: PlaybackSession | null = null;
   private cumulativeDistances: number[] = [];
+
+  // ── Card Trip Endpoints & Live Route
+  private tripSourceMarker: L.Marker | null = null;
+  private tripDestMarker: L.Marker | null = null;
+  private liveSourceMarker: L.Marker | null = null;
+  private liveDestMarker: L.Marker | null = null;
+  private liveVehicleMarker: L.Marker | null = null;
+  private liveCoveredPolyline: L.Polyline | null = null;
+  private liveRemainingPolyline: L.Polyline | null = null;
+  private liveArrowMarkers: L.Marker[] = [];
+  private liveCoveredVisible = true;
+  private liveRemainingVisible = true;
+  private suppressClusterMarkers = false;
 
   // ── Callbacks
   private onMarkerClickCb?: (vehicle: Vehicle) => void;
@@ -217,13 +237,246 @@ export class TrackingMapService {
 
     // Batch add — markercluster addLayers() is orders of magnitude faster
     // than individual addLayer() for large sets
-    if (toAdd.length > 0) {
+    if (!this.suppressClusterMarkers && toAdd.length > 0) {
       if (typeof this.clusterGroup.addLayers === 'function') {
         this.clusterGroup.addLayers(toAdd);
       } else {
         toAdd.forEach(m => this.clusterGroup.addLayer(m));
       }
     }
+  }
+
+  showTripEndpoints(vehicle: Vehicle): void {
+    if (!this.map) return;
+    this.clearTripEndpoints();
+
+    const trip = vehicle.trip;
+    const hasSource = !!trip && this.isValidCoord(trip.sourceLat, trip.sourceLng);
+    const hasDest = !!trip && this.isValidCoord(trip.destinationLat, trip.destinationLng);
+
+    if (!hasSource && !hasDest) {
+      this.zoomToVehicle(vehicle);
+      return;
+    }
+
+    const tripNumber = vehicle.tripNo || trip?.tripNumber || '';
+    const boundsPoints: [number, number][] = [];
+
+    if (this.isValidCoord(vehicle.lat, vehicle.lng)) {
+      boundsPoints.push([vehicle.lat, vehicle.lng]);
+    }
+
+    if (hasSource && trip) {
+      this.tripSourceMarker = L.marker([trip.sourceLat, trip.sourceLng], {
+        icon: this.buildEndpointIcon('start', '#16a34a'),
+        zIndexOffset: 700
+      })
+        .bindPopup(this.buildEndpointPopupHtml('Source', trip.source || 'Source', tripNumber))
+        .addTo(this.map);
+      boundsPoints.push([trip.sourceLat, trip.sourceLng]);
+    }
+
+    if (hasDest && trip) {
+      this.tripDestMarker = L.marker([trip.destinationLat, trip.destinationLng], {
+        icon: this.buildEndpointIcon('end', '#dc2626'),
+        zIndexOffset: 700
+      })
+        .bindPopup(this.buildEndpointPopupHtml('Destination', trip.destination || 'Destination', tripNumber))
+        .addTo(this.map);
+      boundsPoints.push([trip.destinationLat, trip.destinationLng]);
+    }
+
+    if (boundsPoints.length >= 2) {
+      this.map.flyToBounds(L.latLngBounds(boundsPoints), {
+        padding: [60, 60],
+        maxZoom: 14,
+        animate: true,
+        duration: 0.9
+      });
+    } else {
+      this.zoomToVehicle(vehicle);
+    }
+  }
+
+  clearTripEndpoints(): void {
+    this.tripSourceMarker?.remove();
+    this.tripSourceMarker = null;
+    this.tripDestMarker?.remove();
+    this.tripDestMarker = null;
+  }
+
+  setLiveRouteMode(isLiveRoute: boolean): void {
+    this.setClusterVisibility(!isLiveRoute);
+  }
+
+  displayLiveTripRoute(params: LiveTripRouteDisplay): void {
+    if (!this.map) return;
+
+    const { vehicle, liveData, remainingRoadCoords } = params;
+    this.clearTripEndpoints();
+    this.clearLiveRouteLayers();
+
+    const trip = vehicle.trip;
+    const tripNumber = liveData?.tripNumber || vehicle.tripNo || trip?.tripNumber || '';
+
+    const sourcePoint = this.resolveLiveSourcePoint(vehicle, liveData);
+    const destPoint = this.resolveLiveDestPoint(vehicle, liveData);
+    const currentPoint = this.resolveLiveCurrentPoint(vehicle, liveData);
+
+    const coveredLatLngs: [number, number][] = [];
+    if (sourcePoint) {
+      coveredLatLngs.push([sourcePoint.lat, sourcePoint.lng]);
+    }
+    if (liveData?.path?.length) {
+      for (const pt of liveData.path) {
+        if (this.isValidCoord(pt.lat, pt.lng)) {
+          coveredLatLngs.push([pt.lat, pt.lng]);
+        }
+      }
+    }
+    if (currentPoint) {
+      coveredLatLngs.push([currentPoint.lat, currentPoint.lng]);
+    }
+
+    const dedupedCovered = this.dedupeConsecutiveLatLngs(coveredLatLngs);
+    if (dedupedCovered.length >= 2) {
+      this.liveCoveredPolyline = L.polyline(dedupedCovered, {
+        color: '#1d4ed8',
+        weight: 5,
+        opacity: 0.95
+      });
+      if (this.liveCoveredVisible) {
+        this.liveCoveredPolyline.addTo(this.map);
+      }
+      this.addArrowsForCoords(dedupedCovered, this.liveArrowMarkers, this.liveCoveredVisible);
+    }
+
+    const remainingCoords = this.resolveRemainingCoords(currentPoint, destPoint, remainingRoadCoords);
+    if (remainingCoords.length >= 2) {
+      this.liveRemainingPolyline = L.polyline(remainingCoords, {
+        color: '#475569',
+        weight: 4,
+        opacity: 0.88,
+        dashArray: '8, 8',
+        lineCap: 'round'
+      });
+      if (this.liveRemainingVisible) {
+        this.liveRemainingPolyline.addTo(this.map);
+      }
+    }
+
+    if (sourcePoint) {
+      this.liveSourceMarker = L.marker([sourcePoint.lat, sourcePoint.lng], {
+        icon: this.buildEndpointIcon('start', '#16a34a'),
+        zIndexOffset: 700
+      })
+        .bindPopup(this.buildEndpointPopupHtml('Source', sourcePoint.label, tripNumber, sourcePoint.time))
+        .addTo(this.map);
+    }
+
+    if (destPoint) {
+      this.liveDestMarker = L.marker([destPoint.lat, destPoint.lng], {
+        icon: this.buildEndpointIcon('end', '#dc2626'),
+        zIndexOffset: 700
+      })
+        .bindPopup(this.buildEndpointPopupHtml('Destination', destPoint.label, tripNumber, destPoint.time))
+        .addTo(this.map);
+    }
+
+    if (currentPoint) {
+      const heading = this.resolveLiveHeading(dedupedCovered, vehicle.heading);
+      this.liveVehicleMarker = L.marker([currentPoint.lat, currentPoint.lng], {
+        icon: this.buildLiveVehicleIcon(vehicle, currentPoint.speed, heading),
+        zIndexOffset: 1000
+      })
+        .bindPopup(this.buildLiveVehiclePopupHtml(vehicle, currentPoint, tripNumber), {
+          maxWidth: 300,
+          minWidth: 255,
+          className: 'trk-popup'
+        })
+        .addTo(this.map);
+    }
+
+    const boundsCoords: [number, number][] = [
+      ...dedupedCovered,
+      ...remainingCoords
+    ];
+    if (sourcePoint) boundsCoords.push([sourcePoint.lat, sourcePoint.lng]);
+    if (destPoint) boundsCoords.push([destPoint.lat, destPoint.lng]);
+    if (currentPoint) boundsCoords.push([currentPoint.lat, currentPoint.lng]);
+
+    if (boundsCoords.length >= 2) {
+      this.map.fitBounds(L.latLngBounds(boundsCoords), { padding: [60, 60], maxZoom: 15 });
+    } else if (currentPoint) {
+      this.map.flyTo([currentPoint.lat, currentPoint.lng], 15, { animate: true, duration: 0.9 });
+    }
+  }
+
+  updateLiveRemainingRoute(roadLatLngs: [number, number][]): void {
+    if (!this.map || roadLatLngs.length < 2) return;
+
+    if (this.liveRemainingPolyline) {
+      this.liveRemainingPolyline.setLatLngs(roadLatLngs);
+      if (this.liveRemainingVisible && !this.map.hasLayer(this.liveRemainingPolyline)) {
+        this.liveRemainingPolyline.addTo(this.map);
+      }
+    } else {
+      this.liveRemainingPolyline = L.polyline(roadLatLngs, {
+        color: '#475569',
+        weight: 4,
+        opacity: 0.88,
+        dashArray: '8, 8',
+        lineCap: 'round'
+      });
+      if (this.liveRemainingVisible) {
+        this.liveRemainingPolyline.addTo(this.map);
+      }
+    }
+  }
+
+  setLiveCoveredVisibility(visible: boolean): void {
+    this.liveCoveredVisible = visible;
+    if (!this.map) return;
+
+    if (this.liveCoveredPolyline) {
+      if (visible) {
+        if (!this.map.hasLayer(this.liveCoveredPolyline)) {
+          this.liveCoveredPolyline.addTo(this.map);
+        }
+      } else {
+        this.liveCoveredPolyline.remove();
+      }
+    }
+
+    for (const arrow of this.liveArrowMarkers) {
+      if (visible) {
+        if (!this.map.hasLayer(arrow)) {
+          arrow.addTo(this.map);
+        }
+      } else {
+        arrow.remove();
+      }
+    }
+  }
+
+  setLiveRemainingVisibility(visible: boolean): void {
+    this.liveRemainingVisible = visible;
+    if (!this.map || !this.liveRemainingPolyline) return;
+
+    if (visible) {
+      if (!this.map.hasLayer(this.liveRemainingPolyline)) {
+        this.liveRemainingPolyline.addTo(this.map);
+      }
+    } else {
+      this.liveRemainingPolyline.remove();
+    }
+  }
+
+  clearLiveRoute(): void {
+    this.liveCoveredVisible = true;
+    this.liveRemainingVisible = true;
+    this.clearLiveRouteLayers();
+    this.setClusterVisibility(true);
   }
 
   zoomToVehicle(vehicle: Vehicle): void {
@@ -498,11 +751,40 @@ export class TrackingMapService {
   }
 
   setPlaybackMode(isPlayback: boolean): void {
-    if (isPlayback) {
-      if (typeof this.clusterGroup.clearLayers === 'function') this.clusterGroup.clearLayers();
+    this.setClusterVisibility(!isPlayback);
+  }
+
+  private setClusterVisibility(visible: boolean): void {
+    this.suppressClusterMarkers = !visible;
+    if (!this.clusterGroup) return;
+
+    if (!visible) {
+      if (typeof this.clusterGroup.clearLayers === 'function') {
+        this.clusterGroup.clearLayers();
+      }
     } else {
-      this.markers.forEach(marker => this.clusterGroup?.addLayer(marker));
+      if (typeof this.clusterGroup.clearLayers === 'function') {
+        this.clusterGroup.clearLayers();
+      }
+      const allMarkers = Array.from(this.markers.values());
+      if (allMarkers.length > 0) {
+        if (typeof this.clusterGroup.addLayers === 'function') {
+          this.clusterGroup.addLayers(allMarkers);
+        } else {
+          allMarkers.forEach(marker => this.clusterGroup.addLayer(marker));
+        }
+      }
     }
+  }
+
+  private clearLiveRouteLayers(): void {
+    this.liveSourceMarker?.remove(); this.liveSourceMarker = null;
+    this.liveDestMarker?.remove(); this.liveDestMarker = null;
+    this.liveVehicleMarker?.remove(); this.liveVehicleMarker = null;
+    this.liveCoveredPolyline?.remove(); this.liveCoveredPolyline = null;
+    this.liveRemainingPolyline?.remove(); this.liveRemainingPolyline = null;
+    this.liveArrowMarkers.forEach(m => m.remove());
+    this.liveArrowMarkers = [];
   }
 
   private clearPlaybackLayers(): void {
@@ -513,6 +795,143 @@ export class TrackingMapService {
     this.endPointMarker?.remove(); this.endPointMarker = null;
     this.arrowMarkers.forEach(m => m.remove());
     this.arrowMarkers = [];
+  }
+
+  private addArrowsForCoords(coords: [number, number][], bucket: L.Marker[], addToMap = true): void {
+    if (!this.map || coords.length < 2) return;
+    const step = Math.max(1, Math.floor(coords.length / 10));
+    for (let i = step; i < coords.length - 1; i += step) {
+      const p1 = coords[i];
+      const p2 = coords[i + 1] ?? coords[i];
+      const angle = this.bearing(p1[0], p1[1], p2[0], p2[1]);
+      const arrow = L.marker([p1[0], p1[1]], {
+        icon: this.buildArrowIcon(angle),
+        interactive: false,
+        zIndexOffset: 500
+      });
+      if (addToMap) {
+        arrow.addTo(this.map);
+      }
+      bucket.push(arrow);
+    }
+  }
+
+  private resolveLiveSourcePoint(
+    vehicle: Vehicle,
+    liveData?: LiveTripPathData | null
+  ): { lat: number; lng: number; label: string; time?: string } | null {
+    if (liveData?.startPoint && this.isValidCoord(liveData.startPoint.lat, liveData.startPoint.lng)) {
+      return {
+        lat: liveData.startPoint.lat,
+        lng: liveData.startPoint.lng,
+        label: liveData.startPoint.location || vehicle.trip?.source || 'Source',
+        time: liveData.startPoint.time
+      };
+    }
+    if (vehicle.trip && this.isValidCoord(vehicle.trip.sourceLat, vehicle.trip.sourceLng)) {
+      return {
+        lat: vehicle.trip.sourceLat,
+        lng: vehicle.trip.sourceLng,
+        label: vehicle.trip.source || 'Source'
+      };
+    }
+    return null;
+  }
+
+  private resolveLiveDestPoint(
+    vehicle: Vehicle,
+    liveData?: LiveTripPathData | null
+  ): { lat: number; lng: number; label: string; time?: string } | null {
+    if (liveData?.endPoint && this.isValidCoord(liveData.endPoint.lat, liveData.endPoint.lng)) {
+      return {
+        lat: liveData.endPoint.lat,
+        lng: liveData.endPoint.lng,
+        label: liveData.endPoint.location || vehicle.trip?.destination || 'Destination',
+        time: liveData.endPoint.time
+      };
+    }
+    if (vehicle.trip && this.isValidCoord(vehicle.trip.destinationLat, vehicle.trip.destinationLng)) {
+      return {
+        lat: vehicle.trip.destinationLat,
+        lng: vehicle.trip.destinationLng,
+        label: vehicle.trip.destination || 'Destination'
+      };
+    }
+    return null;
+  }
+
+  private resolveLiveCurrentPoint(
+    vehicle: Vehicle,
+    liveData?: LiveTripPathData | null
+  ): { lat: number; lng: number; speed: number; address: string; trackingTime: string } | null {
+    if (liveData?.currentPoint && this.isValidCoord(liveData.currentPoint.lat, liveData.currentPoint.lng)) {
+      return {
+        lat: liveData.currentPoint.lat,
+        lng: liveData.currentPoint.lng,
+        speed: Number(liveData.currentPoint.speed ?? vehicle.speed ?? 0),
+        address: liveData.currentPoint.address || vehicle.address || '',
+        trackingTime: liveData.currentPoint.trackingTime || vehicle.lastUpdate || ''
+      };
+    }
+    if (this.isValidCoord(vehicle.lat, vehicle.lng)) {
+      return {
+        lat: vehicle.lat,
+        lng: vehicle.lng,
+        speed: Number(vehicle.speed ?? 0),
+        address: vehicle.address || '',
+        trackingTime: vehicle.lastUpdate || ''
+      };
+    }
+    return null;
+  }
+
+  private resolveRemainingCoords(
+    currentPoint: { lat: number; lng: number } | null,
+    destPoint: { lat: number; lng: number } | null,
+    remainingRoadCoords?: [number, number][]
+  ): [number, number][] {
+    if (!currentPoint || !destPoint) return [];
+    if (remainingRoadCoords && remainingRoadCoords.length >= 2) {
+      return remainingRoadCoords;
+    }
+    return [
+      [currentPoint.lat, currentPoint.lng],
+      [destPoint.lat, destPoint.lng]
+    ];
+  }
+
+  private dedupeConsecutiveLatLngs(coords: [number, number][]): [number, number][] {
+    const result: [number, number][] = [];
+    for (const pt of coords) {
+      const prev = result[result.length - 1];
+      if (!prev || Math.abs(prev[0] - pt[0]) > 1e-6 || Math.abs(prev[1] - pt[1]) > 1e-6) {
+        result.push(pt);
+      }
+    }
+    return result;
+  }
+
+  private resolveLiveHeading(coveredCoords: [number, number][], fallbackHeading: number): number {
+    if (coveredCoords.length >= 2) {
+      const prev = coveredCoords[coveredCoords.length - 2];
+      const curr = coveredCoords[coveredCoords.length - 1];
+      if (Math.abs(prev[0] - curr[0]) > 1e-6 || Math.abs(prev[1] - curr[1]) > 1e-6) {
+        return this.bearing(prev[0], prev[1], curr[0], curr[1]);
+      }
+    }
+    return fallbackHeading || 90;
+  }
+
+  private isValidCoord(lat: number, lng: number): boolean {
+    return (
+      Number.isFinite(lat) &&
+      Number.isFinite(lng) &&
+      !(lat === 0 && lng === 0) &&
+      lat >= -90 &&
+      lat <= 90 &&
+      lng >= -180 &&
+      lng <= 180
+    );
   }
 
   // ─── Icon Builders ────────────────────────────────────────────────────────
@@ -543,6 +962,71 @@ export class TrackingMapService {
       angleDeg: 90,
       className: 'veh-div-icon'
     });
+  }
+
+  private buildLiveVehicleIcon(vehicle: Vehicle, speed: number, angleDeg: number): L.DivIcon {
+    const color = STATUS_COLORS[vehicle.status] ?? STATUS_COLORS[vehicle.gpsStatus] ?? '#1d4ed8';
+    const roundedSpeed = Math.round(Number(speed) || 0);
+    return this.buildTruckMarkerIcon({
+      color,
+      ignition: vehicle.ignition || roundedSpeed > 0,
+      bodyText: vehicle.vehicleNo.slice(-4),
+      badgeText: `${roundedSpeed} km/h`,
+      angleDeg,
+      className: 'playback-div-icon'
+    });
+  }
+
+  private buildEndpointPopupHtml(
+    kind: 'Source' | 'Destination',
+    locationName: string,
+    tripNumber: string,
+    time?: string
+  ): string {
+    const color = kind === 'Source' ? '#16a34a' : '#dc2626';
+    const formattedTime = time ? this.formatEndpointTime(time) : '';
+    return `
+      <div class="trk-popup-inner">
+        <div class="trk-popup-header">
+          <span class="trk-popup-vno" style="color:${color};">${kind}</span>
+          ${tripNumber ? `<span class="trk-popup-status" style="font-weight:700">${tripNumber}</span>` : ''}
+        </div>
+        <div class="trk-popup-row"><span class="trk-pi">📍</span><span><strong>${locationName}</strong></span></div>
+        ${formattedTime ? `<div class="trk-popup-row"><span class="trk-pi">🕐</span><span>${formattedTime}</span></div>` : ''}
+      </div>`;
+  }
+
+  private buildLiveVehiclePopupHtml(
+    v: Vehicle,
+    currentPoint: { lat: number; lng: number; speed: number; address: string; trackingTime: string },
+    tripNumber: string
+  ): string {
+    const col = STATUS_COLORS[v.status] ?? '#1d4ed8';
+    const formattedTime = this.formatEndpointTime(currentPoint.trackingTime);
+    return `
+      <div class="trk-popup-inner">
+        <div class="trk-popup-header">
+          <span class="trk-popup-vno">${v.vehicleNo}</span>
+          <span class="trk-popup-status" style="color:${col};font-weight:700">${v.status}</span>
+        </div>
+        ${tripNumber ? `<div class="trk-popup-row"><span class="trk-pi">🧾</span><span>Trip: <strong>${tripNumber}</strong></span></div>` : ''}
+        <div class="trk-popup-row"><span class="trk-pi">📍</span><span>${currentPoint.address || v.address || '-'}</span></div>
+        <div class="trk-popup-row"><span class="trk-pi">👤</span><span><strong>${v.driver || '-'}</strong>${v.driverMobile ? ' | ' + v.driverMobile : ''}</span></div>
+        <div class="trk-popup-row">
+          <span class="trk-pi">🚛</span>
+          <span>${currentPoint.speed} km/h &nbsp;|&nbsp; IGN: ${v.ignition
+            ? '<b style="color:#16a34a">ON</b>' : '<b style="color:#dc2626">OFF</b>'}</span>
+        </div>
+        <div class="trk-popup-row"><span class="trk-pi">📌</span><span>${currentPoint.lat.toFixed(5)}, ${currentPoint.lng.toFixed(5)}</span></div>
+        ${formattedTime ? `<div class="trk-popup-row"><span class="trk-pi">🕐</span><span>${formattedTime}</span></div>` : ''}
+      </div>`;
+  }
+
+  private formatEndpointTime(raw: string): string {
+    if (!raw) return '';
+    const parsed = new Date(raw);
+    if (Number.isNaN(parsed.getTime())) return raw;
+    return parsed.toLocaleString();
   }
 
   private buildPlaybackTruckIcon(speed: number, eventType: string, angleDeg: number): L.DivIcon {
@@ -712,6 +1196,8 @@ export class TrackingMapService {
   destroy(): void {
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
+    this.clearTripEndpoints();
+    this.clearLiveRouteLayers();
     this.clearPlayback();
     this.map?.remove();
     this.map = null;
