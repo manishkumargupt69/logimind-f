@@ -6,6 +6,37 @@
 .balance-vehicle-hire-form {
   width: 100%;
 
+  .form-view-toggle-btn.p-button {
+    height: 24px !important;
+    min-height: 24px !important;
+    padding: 0 0.55rem !important;
+    font-size: 11px !important;
+    line-height: 1 !important;
+
+    .p-button-icon {
+      font-size: 11px !important;
+    }
+  }
+
+  .tabs-header-wrapper {
+    position: relative;
+
+    .tabs-view-toggle-btn {
+      position: absolute;
+      top: 4px;
+      right: 0;
+      z-index: 2;
+    }
+
+    .p-tablist-tab-list {
+      padding-right: 105px;
+    }
+  }
+
+  .p-tabpanels {
+    padding: 0.5rem 0 0 0;
+  }
+
   .vendor-doc-trigger-btn.p-button {
     height: 24px !important;
     min-height: 24px !important;

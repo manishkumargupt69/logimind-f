@@ -114,6 +114,7 @@ For list/table CRUD pages, default to shared master list:
 - For API responses, map and populate only required/limited fields from backend payloads; do not bind full raw response objects directly into UI/form state.
 - Prefer `ApiClientService` for new service work.
 - Avoid direct `HttpClient` calls in components.
+- For API responses (save, edit, submit, delete, etc.), always show the server-returned success or error message as-is (e.g., `res?.message`, `err?.error?.message`) instead of hardcoding static messages; only fall back to a generic localized message when the server response provides no message.
 
 ## UI/Theme Rules
 

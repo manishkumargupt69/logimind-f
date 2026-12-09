@@ -272,13 +272,28 @@ export class BalanceVehicleHireListComponent implements OnInit, OnDestroy {
       message: this.t('dialogs.confirmDeleteBalanceVehicleHire', 'Are you sure you want to delete this record?'),
       accept: () => {
         this.service.deleteBalanceVehicleHire(ids).pipe(takeUntil(this.destroy$)).subscribe({
-          next: () => {
+          next: (res: any) => {
+            if (res?.status === 'error') {
+              const serverError =
+                (Array.isArray(res?.message) ? res.message.join(', ') : res?.message) ||
+                this.t('errorMessages.deleteFailed', 'Failed to delete record.');
+              this.utilityService.showError(serverError);
+              return;
+            }
             this.selectedRows = [];
-            this.utilityService.showSuccess(this.t('dialogs.deleteSuccess', 'Record deleted successfully.'));
+            const serverSuccess =
+              (typeof res?.message === 'string' && res.message.trim())
+                ? res.message.trim()
+                : this.t('dialogs.deleteSuccess', 'Record deleted successfully.');
+            this.utilityService.showSuccess(serverSuccess);
             this.loadData();
           },
-          error: () => {
-            this.utilityService.showError(this.t('errorMessages.deleteFailed', 'Failed to delete record.'));
+          error: (err: any) => {
+            const serverError =
+              (Array.isArray(err?.error?.message) ? err.error.message.join(', ') : err?.error?.message) ||
+              err?.message ||
+              this.t('errorMessages.deleteFailed', 'Failed to delete record.');
+            this.utilityService.showError(serverError);
           }
         });
       }
