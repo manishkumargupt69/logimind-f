@@ -335,6 +335,14 @@
       [disabled]="lines.length === 0" (click)="onDispatchStockTransfer()">
       <i class="pi pi-send mr-1"></i>{{ t('buttons.dispatch', 'Dispatch') }}
     </button>
+    <span *ngIf="isReceive && isEditMode && !isReadOnly" class="inline-flex"
+      [pTooltip]="t('tooltips.unpackStn', 'Unpack packed GHU items')"
+      tooltipPosition="top">
+      <button pButton type="button" class="p-button p-button-primary"
+        [disabled]="!canUnpackCurrentStn" (click)="onUnpackStockTransfer()">
+        <i class="pi pi-box mr-1"></i>{{ t('buttons.unpack', 'UNPACK') }}
+      </button>
+    </span>
     <button pButton type="button" class="p-button p-button-primary" *ngIf="isReceive && !isReadOnly"
       [disabled]="lines.length === 0" (click)="onReceiveStockTransfer()">
       <i class="pi pi-save mr-1"></i>{{ t('buttons.receive', 'Receive') }}

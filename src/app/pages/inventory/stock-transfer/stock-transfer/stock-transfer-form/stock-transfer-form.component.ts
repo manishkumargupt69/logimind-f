@@ -972,6 +972,27 @@ export class StockTransferFormComponent implements OnInit {
             && this.pickAllowedStatuses.has(this.currentStatus);
     }
 
+    get canUnpackCurrentStn(): boolean {
+        return this.isReceive
+            && this.isEditMode
+            && !!this.currentTransferId;
+    }
+
+    onUnpackStockTransfer(): void {
+        if (!this.currentTransferId) return;
+        this.router.navigate(['/inventory/stock-transfer/unpack-stn'], {
+            queryParams: { id: this.currentTransferId },
+            state: {
+                info: {
+                    stnId: this.currentTransferId,
+                    stnNo: this.currentStnNo,
+                    initialValue: this.currentTransferData,
+                    returnUrl: this.router.url
+                }
+            }
+        });
+    }
+
     onPickStockTransfer(): void {
         if (!this.currentTransferId) return;
         if (!this.pickAllowedStatuses.has(this.currentStatus)) {
