@@ -1,21 +1,25 @@
 import { Component, ViewEncapsulation, inject, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilityService } from '../../../../../app/layout/service/utility.service';
 import { MasterListComponent } from '@/shared/master-list.component';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
+import { ButtonModule } from 'primeng/button';
+import { TooltipModule } from 'primeng/tooltip';
 import { MasterFormEventsService } from '@/shared/services/master-form-events.service';
 import { MasterFieldConfigService } from '@/shared/services/master-field-config.service';
 import { RoleManagementService } from '@/shared/services/role-management.service';
 import { Subject } from 'rxjs';
 import { CommonFunctionService } from '@/shared/services/common-function.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { StockTransferService } from '../stock-transfer.service';
 
 @Component({
   selector: 'app-istn-receive',
   standalone: true,
   providers: [ConfirmationService],
-  imports: [MasterListComponent, ConfirmDialogModule],
+  imports: [CommonModule, MasterListComponent, ConfirmDialogModule, ButtonModule, TooltipModule],
   templateUrl: './istn-receive.component.html',
   styleUrl: './istn-receive.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -26,6 +30,8 @@ export class IstnReceiveComponent implements OnDestroy {
   private utilityService = inject(UtilityService);
   private stockService = inject(StockTransferService);
   private roleManagementService = inject(RoleManagementService);
+  private translationService = inject(TranslationService);
+  readonly t = this.translationService.translate.bind(this.translationService);
   private destroy$ = new Subject<void>();
   private commonFunctionService = inject(CommonFunctionService);
 
@@ -150,6 +156,39 @@ export class IstnReceiveComponent implements OnDestroy {
         }
       }
     };
+  }
+
+  get selectedSingleRow(): any {
+    if (!this.selectedRow) return null;
+    return Array.isArray(this.selectedRow)
+      ? (this.selectedRow.length === 1 ? this.selectedRow[0] : null)
+      : this.selectedRow;
+  }
+
+  get isSingleRowSelected(): boolean {
+    return !!this.selectedSingleRow;
+  }
+
+  onUnpack(row?: any) {
+    const raw = row ?? this.selectedRow;
+    if (!raw || (Array.isArray(raw) && raw.length !== 1)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectRowToUnpack', 'Please select a single STN row to unpack.')
+      );
+      return;
+    }
+    const selected = Array.isArray(raw) ? raw[0] : raw;
+    this.router.navigate(['/inventory/stock-transfer/unpack-stn'], {
+      queryParams: { id: selected.id },
+      state: {
+        info: {
+          stnId: selected.id,
+          stnNo: selected.stnNo,
+          initialValue: selected,
+          returnUrl: this.router.url
+        }
+      }
+    });
   }
 
   async onReceive(row: any) {

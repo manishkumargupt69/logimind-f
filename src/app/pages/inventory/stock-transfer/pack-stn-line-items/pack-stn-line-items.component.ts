@@ -28,6 +28,7 @@ import {
 } from '@/shared/components/sortable-filter-table/sortable-filter-table.component';
 import { LazyDropdownComponent } from '@/shared/lazy-dropdown/lazy-dropdown.component';
 import {
+  PackStnGhuPayload,
   PackStnPayload,
   StnDetailsApiResponse,
   StockTransferService
@@ -87,6 +88,39 @@ export interface PackStnLineRow {
   pickedSerials: string[];
   alreadyPackedInBackend: boolean;
   selected?: boolean;
+}
+
+export interface StagedGhuLine {
+  lineId: string;
+  itemId: string;
+  itemName: string;
+  itemSubGroupName: string;
+  uom: string;
+  stockStatusName: string;
+  pickedQty: number;
+  packedQty: number | null;
+  requiresSerial: boolean;
+  serialNo: string[];
+  pickedSerials: string[];
+  alreadyPackedInBackend?: boolean;
+}
+
+export interface PackedGhuCard {
+  localId: string;
+  ghuId: string;
+  ghuOption: GhuDropdownOptionData | null;
+  ghuLabel: string;
+  isSerializedGhu: boolean;
+  ghuSerialNo: string;
+  remarks: string;
+  expanded: boolean;
+  lines: StagedGhuLine[];
+  readonly?: boolean;
+}
+
+export interface PackSerialOption {
+  serialNo: string;
+  usedInOtherGhu: boolean;
 }
 
 const STN_DETAIL_INCLUDE = {
@@ -252,19 +286,30 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
   isSubmittingPack = false;
   isPackConfirmed = false;
   layoutMode: 'side' | 'list' = 'side';
+  leftPanelCollapsed = false;
+  rightPanelCollapsed = false;
 
   allLines: PackStnLineRow[] = [];
   pendingLines: PackStnLineRow[] = [];
   filteredPendingLines: PackStnLineRow[] = [];
   selectedPendingLines: PackStnLineRow[] = [];
-  stagedPackLines: PackStnLineRow[] = [];
+
+  /** GHUs added by the user in the right panel; each row expands to show its packed line items. */
+  packedGhus: PackedGhuCard[] = [];
+  activeGhuLocalId: string | null = null;
+  private ghuSeq = 0;
 
   pendingColumns: SortableFilterColumn[] = [];
-  stagedColumns: SortableFilterColumn[] = [];
 
-  // Read-only serial inspection dialog
+  // Picked / Pack Serial dialog state (both read-only inspection and pack serial selection)
   serialDialogVisible = false;
-  activeSerialRow: PackStnLineRow | null = null;
+  serialDialogReadOnly = false;
+  activeSerialRow: PackStnLineRow | StagedGhuLine | null = null;
+  private pendingPackAddContext: { ghu: PackedGhuCard; row: PackStnLineRow; addQty: number; targetQty: number } | null = null;
+  private editingStagedSerialContext: { ghu: PackedGhuCard; line: StagedGhuLine } | null = null;
+  availableSerialOptions: PackSerialOption[] = [];
+  tempSelectedSerials: string[] = [];
+  serialSearchText = '';
 
   get isStnPicked(): boolean {
     return this.stnDetails?.statusCode === 'Picked';
@@ -289,6 +334,32 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
     );
   }
 
+  get activeGhu(): PackedGhuCard | null {
+    if (!this.activeGhuLocalId) return null;
+    return this.packedGhus.find(g => g.localId === this.activeGhuLocalId) || null;
+  }
+
+  get activeGhuDisplayLabel(): string {
+    return this.activeGhu?.ghuLabel || '';
+  }
+
+  get canAddGhu(): boolean {
+    if (!this.canEditPack) return false;
+    const ghuId = this.ghuForm?.get('ghuId')?.value;
+    if (!ghuId) return false;
+    if (this.isSelectedGhuSerialized) {
+      const ghuSerialNo = String(this.ghuForm?.get('ghuSerialNo')?.value || '').trim();
+      if (!ghuSerialNo || this.isDuplicateSerializedGhu(ghuId, ghuSerialNo)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  get allGhusExpanded(): boolean {
+    return this.packedGhus.length > 0 && this.packedGhus.every(g => g.expanded);
+  }
+
   get fromLocationStoreDisplay(): string {
     if (!this.stnDetails) return '';
     return [this.stnDetails.fromLocationLabel, this.stnDetails.fromStoreLabel].filter(Boolean).join(' — ');
@@ -307,8 +378,15 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
     return this.pendingLines.reduce((sum, row) => sum + (Number(row.remainingQty) || 0), 0);
   }
 
-  get totalStagedPackQty(): number {
-    return this.stagedPackLines.reduce((sum, row) => sum + (Number(row.packedQty) || 0), 0);
+  get totalPackedLineCount(): number {
+    return this.packedGhus.reduce((sum, ghu) => sum + ghu.lines.length, 0);
+  }
+
+  get totalPackedGhuQty(): number {
+    return this.packedGhus.reduce(
+      (sum, ghu) => sum + ghu.lines.reduce((lSum, l) => lSum + (Number(l.packedQty) || 0), 0),
+      0
+    );
   }
 
   get totalAlreadyPackedQty(): number {
@@ -322,21 +400,41 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
     );
   }
 
+  get activeSerialItemName(): string {
+    return this.activeSerialRow?.itemName || '';
+  }
+
+  get activeSerialItemSubGroup(): string {
+    return this.activeSerialRow?.itemSubGroupName || '';
+  }
+
+  get activeSerialRequiredQty(): number {
+    if (this.pendingPackAddContext) {
+      return this.pendingPackAddContext.targetQty;
+    }
+    if (this.editingStagedSerialContext) {
+      return Number(this.editingStagedSerialContext.line.packedQty || 0);
+    }
+    return this.activeSerialRow?.pickedSerials?.length || 0;
+  }
+
+  get filteredSerialOptions(): PackSerialOption[] {
+    const term = this.serialSearchText.trim().toLowerCase();
+    if (!term) return this.availableSerialOptions;
+    return this.availableSerialOptions.filter(opt => opt.serialNo.toLowerCase().includes(term));
+  }
+
   get canConfirmPack(): boolean {
-    if (!this.canEditPack || this.stagedPackLines.length === 0) {
+    if (!this.canEditPack || this.packedGhus.length === 0) {
       return false;
     }
-    const ghuId = this.ghuForm?.get('ghuId')?.value;
-    if (!ghuId) {
-      return false;
-    }
-    if (this.isSelectedGhuSerialized) {
-      const ghuSerialNo = String(this.ghuForm?.get('ghuSerialNo')?.value || '').trim();
-      if (!ghuSerialNo) {
-        return false;
-      }
-    }
-    return this.stagedPackLines.every(line => !this.isStagedQtyInvalid(line));
+    return this.packedGhus.every(
+      ghu =>
+        ghu.lines.length > 0 &&
+        ghu.lines.every(
+          line => !this.isGhuLineQtyInvalid(ghu, line) && !this.isGhuLineSerialMismatch(line)
+        )
+    );
   }
 
   get canDispatch(): boolean {
@@ -441,52 +539,6 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
         filterable: false
       }
     ];
-
-    this.stagedColumns = [
-      {
-        key: 'action',
-        header: this.t('label.action', 'Action'),
-        width: '64px',
-        minWidth: '60px',
-        align: 'center',
-        sortable: false,
-        filterable: false
-      },
-      {
-        key: 'itemName',
-        header: this.t('label.item', 'Item Name'),
-        minWidth: '190px',
-        sortable: true,
-        filterable: true
-      },
-      {
-        key: 'uom',
-        header: this.t('label.uom', 'UOM'),
-        width: '70px',
-        minWidth: '64px',
-        align: 'center',
-        sortable: true,
-        filterable: true
-      },
-      {
-        key: 'pickedQty',
-        header: this.t('label.pickedQtyShort', 'Picked'),
-        width: '78px',
-        minWidth: '72px',
-        align: 'right',
-        sortable: true,
-        filterable: true
-      },
-      {
-        key: 'packedQty',
-        header: this.t('label.qtyToPack', 'Pack Qty'),
-        width: '96px',
-        minWidth: '86px',
-        align: 'center',
-        sortable: false,
-        filterable: false
-      }
-    ];
   }
 
   private resolveInitialNavigationContext(): void {
@@ -560,24 +612,54 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
+  toggleLeftPanel(): void {
+    this.leftPanelCollapsed = !this.leftPanelCollapsed;
+    this.cdr.markForCheck();
+  }
+
+  toggleRightPanel(): void {
+    this.rightPanelCollapsed = !this.rightPanelCollapsed;
+    this.cdr.markForCheck();
+  }
+
   private clearLoadedState(): void {
     this.hasSearched = false;
     this.isPackConfirmed = false;
+    this.leftPanelCollapsed = false;
+    this.rightPanelCollapsed = false;
     this.stnDetails = null;
     this.rawStnData = null;
     this.allLines = [];
     this.pendingLines = [];
     this.filteredPendingLines = [];
     this.selectedPendingLines = [];
-    this.stagedPackLines = [];
-    this.serialDialogVisible = false;
-    this.activeSerialRow = null;
-    this.selectedGhuOption = null;
+    this.packedGhus = [];
+    this.activeGhuLocalId = null;
+    this.ghuSeq = 0;
+    this.closeSerialDialog();
+    this.resetGhuForm();
     this.ghuForm?.enable({ emitEvent: false });
+    this.packStnForm?.patchValue({ filterText: '' }, { emitEvent: false });
+  }
+
+  private resetGhuForm(): void {
+    this.selectedGhuOption = null;
     this.ghuForm?.reset({ ghuId: '', ghuSerialNo: '', remarks: '' }, { emitEvent: false });
     this.ghuForm?.get('ghuSerialNo')?.clearValidators();
     this.ghuForm?.get('ghuSerialNo')?.updateValueAndValidity({ emitEvent: false });
-    this.packStnForm?.patchValue({ filterText: '' }, { emitEvent: false });
+  }
+
+  private resolveGhuLabel(option: GhuDropdownOptionData | null, fallbackId = ''): string {
+    if (!option) return fallbackId;
+    return (
+      option.nameCode ||
+      option.name ||
+      option.code ||
+      option.ghuCode?.itemName ||
+      option.description ||
+      option.id ||
+      fallbackId
+    );
   }
 
   searchStnDetails(silent = false): void {
@@ -714,33 +796,56 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
     };
 
     this.selectedPendingLines = [];
-    this.syncSplitTablesFromAllLines();
+    this.packedGhus = [];
+    this.activeGhuLocalId = null;
+    this.ghuSeq = 0;
+    this.resetGhuForm();
 
     const ghuData = data['ghu'] || null;
-    if (data['ghuId'] || ghuData?.id) {
-      this.selectedGhuOption = {
-        id: data['ghuId'] || ghuData?.id,
-        nameCode: ghuData?.nameCode || ghuData?.name || data['ghuName'] || data['ghuId'],
-        code: ghuData?.code || '',
-        description: ghuData?.description || '',
-        ghuCode: ghuData?.ghuCode
-      };
-      this.ghuForm.patchValue(
-        {
-          ghuId: this.selectedGhuOption.id,
+    if (statusCode === 'Packed') {
+      const packedLines = this.allLines
+        .filter(l => l.packedQtyFromApi > 0 || l.pickedQty > 0)
+        .map(l => this.toStagedGhuLine(l, l.packedQtyFromApi || l.pickedQty, l.pickedSerials, true));
+
+      if (packedLines.length > 0) {
+        const ghuOption: GhuDropdownOptionData | null =
+          data['ghuId'] || ghuData?.id
+            ? {
+                id: data['ghuId'] || ghuData?.id,
+                nameCode: ghuData?.nameCode || ghuData?.name || data['ghuName'] || data['ghuId'],
+                code: ghuData?.code || '',
+                description: ghuData?.description || '',
+                ghuCode: ghuData?.ghuCode
+              }
+            : null;
+        const card: PackedGhuCard = {
+          localId: `ghu-${++this.ghuSeq}`,
+          ghuId: ghuOption?.id || '',
+          ghuOption,
+          ghuLabel: ghuOption
+            ? this.resolveGhuLabel(ghuOption)
+            : this.t('label.packedItemsInGhuTitle', 'Packed Items'),
+          isSerializedGhu: Boolean(
+            ghuOption?.ghuCode?.serialNumber === true ||
+            ghuOption?.serialNumber === true ||
+            data['ghuSerialNo']
+          ),
           ghuSerialNo: data['ghuSerialNo'] || '',
-          remarks: data['packRemarks'] || data['remarks'] || ''
-        },
-        { emitEvent: false }
-      );
-    } else {
-      this.onGhuSelect(null);
-      this.ghuForm.patchValue({ remarks: '' }, { emitEvent: false });
+          remarks: data['packRemarks'] || data['remarks'] || '',
+          expanded: true,
+          lines: packedLines,
+          readonly: true
+        };
+        this.packedGhus = [card];
+        this.activeGhuLocalId = card.localId;
+      }
     }
+
+    this.syncSplitTablesFromAllLines();
 
     this.isPackConfirmed =
       statusCode === 'Packed' ||
-      (this.allLines.length > 0 && this.pendingLines.length === 0 && this.stagedPackLines.length > 0);
+      (this.allLines.length > 0 && this.pendingLines.length === 0 && this.totalPackedLineCount > 0);
 
     if (this.isPackConfirmed || statusCode !== 'Picked') {
       this.ghuForm.disable({ emitEvent: false });
@@ -760,14 +865,67 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
     }
   }
 
+  private toStagedGhuLine(
+    line: PackStnLineRow,
+    packedQty: number,
+    serialNo: string[],
+    alreadyPackedInBackend = false
+  ): StagedGhuLine {
+    return {
+      lineId: line.id,
+      itemId: line.itemId,
+      itemName: line.itemName,
+      itemSubGroupName: line.itemSubGroupName,
+      uom: line.uom,
+      stockStatusName: line.stockStatusName,
+      pickedQty: line.pickedQty,
+      packedQty,
+      requiresSerial: line.requiresSerial,
+      serialNo: [...serialNo],
+      pickedSerials: [...line.pickedSerials],
+      alreadyPackedInBackend
+    };
+  }
+
+  private getUsedQtyAcrossGhus(lineId: string, excludeGhuLocalId?: string): number {
+    return this.packedGhus
+      .filter(g => !g.readonly && g.localId !== excludeGhuLocalId)
+      .reduce((sum, ghu) => {
+        const lineSum = ghu.lines
+          .filter(l => l.lineId === lineId)
+          .reduce((acc, l) => acc + (Number(l.packedQty) || 0), 0);
+        return sum + lineSum;
+      }, 0);
+  }
+
+  private getSerialsUsedInOtherGhus(excludeGhuLocalId: string | null, lineId: string): Set<string> {
+    const used = new Set<string>();
+    this.packedGhus.forEach(ghu => {
+      if (ghu.readonly || (excludeGhuLocalId && ghu.localId === excludeGhuLocalId)) return;
+      ghu.lines.forEach(line => {
+        if (line.lineId !== lineId) return;
+        line.serialNo.forEach(sn => used.add(sn));
+      });
+    });
+    return used;
+  }
+
+  getAvailableSerialsForPendingRow(row: PackStnLineRow): string[] {
+    if (!row.requiresSerial || row.pickedSerials.length === 0) return [];
+    const usedAnywhere = this.getSerialsUsedInOtherGhus(null, row.id);
+    return row.pickedSerials.filter(sn => !usedAnywhere.has(sn));
+  }
+
   private syncSplitTablesFromAllLines(): void {
     this.allLines.forEach(line => {
       if (line.alreadyPackedInBackend || line.packedQtyFromApi > 0) {
         line.remainingQty = 0;
+        line.stagedQty = line.packedQtyFromApi;
         line.packQtyInput = 0;
         line.selected = false;
         return;
       }
+      line.stagedQty = this.getUsedQtyAcrossGhus(line.id);
       line.remainingQty = Math.max(0, line.pickedQty - line.packedQtyFromApi - line.stagedQty);
       if (line.remainingQty === 0) {
         line.packQtyInput = 0;
@@ -784,14 +942,112 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
     this.pendingLines = this.allLines.filter(
       l => !l.alreadyPackedInBackend && l.packedQtyFromApi <= 0 && l.remainingQty > 0
     );
-    if (this.isStnPacked) {
-      this.stagedPackLines = this.allLines.filter(l => l.packedQtyFromApi > 0 || l.pickedQty > 0);
-    } else {
-      this.stagedPackLines = this.allLines.filter(l => l.stagedQty > 0);
-    }
-
+    this.packedGhus = [...this.packedGhus];
     this.applyPendingFilter(this.packStnForm?.get('filterText')?.value || '');
   }
+
+  // --- Add / Select / Collapse / Remove GHUs in Right Table ---
+
+  private isDuplicateSerializedGhu(ghuId: string, ghuSerialNo: string): boolean {
+    const normalized = ghuSerialNo.trim().toLowerCase();
+    return this.packedGhus.some(
+      g =>
+        !g.readonly &&
+        g.isSerializedGhu &&
+        g.ghuId === ghuId &&
+        g.ghuSerialNo.trim().toLowerCase() === normalized
+    );
+  }
+
+  onAddGhu(): void {
+    if (!this.canEditPack) return;
+
+    Object.keys(this.ghuForm.controls).forEach(key => this.ghuForm.get(key)?.markAsTouched());
+
+    const ghuId = this.ghuForm.get('ghuId')?.value;
+    if (!ghuId) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectGhuFirst', 'Please select a GHU before saving.')
+      );
+      return;
+    }
+
+    const ghuSerialNo = String(this.ghuForm.get('ghuSerialNo')?.value || '').trim();
+    if (this.isSelectedGhuSerialized) {
+      if (!ghuSerialNo) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.ghuSerialNoRequired', 'GHU Serial No is required for a serialized GHU.')
+        );
+        return;
+      }
+      if (this.isDuplicateSerializedGhu(ghuId, ghuSerialNo)) {
+        this.utilityService.showWarn(
+          this.t(
+            'errorMessages.duplicateGhuSerialNo',
+            "GHU Serial No '{serialNo}' is already added for this GHU.",
+            { serialNo: ghuSerialNo }
+          )
+        );
+        return;
+      }
+    }
+
+    const remarks = String(this.ghuForm.get('remarks')?.value || '').trim();
+    const newCard: PackedGhuCard = {
+      localId: `ghu-${++this.ghuSeq}`,
+      ghuId,
+      ghuOption: this.selectedGhuOption,
+      ghuLabel: this.resolveGhuLabel(this.selectedGhuOption, ghuId),
+      isSerializedGhu: this.isSelectedGhuSerialized,
+      ghuSerialNo,
+      remarks,
+      expanded: true,
+      lines: []
+    };
+
+    this.packedGhus = [...this.packedGhus, newCard];
+    this.activeGhuLocalId = newCard.localId;
+    this.rightPanelCollapsed = false;
+    this.resetGhuForm();
+    this.cdr.markForCheck();
+  }
+
+  onSelectGhuRow(card: PackedGhuCard): void {
+    if (card.readonly) return;
+    this.activeGhuLocalId = card.localId;
+    card.expanded = true;
+    this.cdr.markForCheck();
+  }
+
+  toggleGhuRowExpand(card: PackedGhuCard, event?: Event): void {
+    event?.stopPropagation();
+    card.expanded = !card.expanded;
+    this.cdr.markForCheck();
+  }
+
+  toggleAllGhusExpand(): void {
+    const nextExpanded = !this.allGhusExpanded;
+    this.packedGhus = this.packedGhus.map(g => ({ ...g, expanded: nextExpanded }));
+    this.cdr.markForCheck();
+  }
+
+  onRemovePackedGhu(card: PackedGhuCard, event?: Event): void {
+    event?.stopPropagation();
+    if (!this.canEditPack || card.readonly) return;
+
+    this.packedGhus = this.packedGhus.filter(g => g.localId !== card.localId);
+    if (this.activeGhuLocalId === card.localId) {
+      this.activeGhuLocalId = this.packedGhus.find(g => !g.readonly)?.localId || null;
+    }
+    this.syncSplitTablesFromAllLines();
+    this.cdr.markForCheck();
+  }
+
+  getGhuTotalQty(card: PackedGhuCard): number {
+    return card.lines.reduce((sum, l) => sum + (Number(l.packedQty) || 0), 0);
+  }
+
+  // --- Serial Extraction ---
 
   private extractSerialStrings(entries: unknown): string[] {
     if (!Array.isArray(entries)) return [];
@@ -928,7 +1184,7 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  // --- Pack Qty Validation (Pending Left Table & Staged Right Table) ---
+  // --- Pack Qty Validation (Pending Left Table & Nested GHU Lines) ---
 
   private sanitizeIntegerInput(event: Event): number | null {
     const input = event.target as HTMLInputElement;
@@ -978,18 +1234,21 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  onStagedQtyInput(event: Event, row: PackStnLineRow): void {
+  onGhuLineQtyInput(event: Event, ghu: PackedGhuCard, row: StagedGhuLine): void {
     const val = this.sanitizeIntegerInput(event);
     row.packedQty = val;
-    if (val != null && val > 0 && val <= this.getMaxPackableQty(row)) {
-      row.stagedQty = val;
-      this.syncRemainingForRow(row);
+    const maxQty = this.getMaxPackableQtyForLineInGhu(ghu, row.lineId);
+    if (val != null && val > 0 && val <= maxQty) {
+      if (row.requiresSerial && row.serialNo.length > val) {
+        row.serialNo = row.serialNo.slice(0, val);
+      }
+      this.syncSplitTablesFromAllLines();
     }
     this.cdr.markForCheck();
   }
 
-  validateStagedQty(row: PackStnLineRow): void {
-    const maxQty = this.getMaxPackableQty(row);
+  validateGhuLineQty(ghu: PackedGhuCard, row: StagedGhuLine): void {
+    const maxQty = this.getMaxPackableQtyForLineInGhu(ghu, row.lineId);
     const qty = row.packedQty != null ? Number(row.packedQty) : null;
     if (qty == null || isNaN(qty) || qty <= 0) {
       this.utilityService.showWarn(
@@ -1002,23 +1261,21 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
         this.t('errorMessages.packQtyExceedsRemaining', 'Pack Qty cannot exceed remaining Picked Qty.')
       );
       row.packedQty = maxQty;
-      row.stagedQty = maxQty;
-      this.syncRemainingForRow(row);
-      this.cdr.markForCheck();
-      return;
     }
-    row.stagedQty = qty;
-    this.syncRemainingForRow(row);
+    if (row.requiresSerial && row.serialNo.length > Number(row.packedQty)) {
+      row.serialNo = row.serialNo.slice(0, Number(row.packedQty));
+    }
+    this.syncSplitTablesFromAllLines();
   }
 
-  isStagedQtyInvalid(row: PackStnLineRow): boolean {
-    const maxQty = this.getMaxPackableQty(row);
+  isGhuLineQtyInvalid(ghu: PackedGhuCard, row: StagedGhuLine): boolean {
+    const maxQty = this.getMaxPackableQtyForLineInGhu(ghu, row.lineId);
     const qty = row?.packedQty != null ? Number(row.packedQty) : 0;
     return !Number.isFinite(qty) || qty <= 0 || qty > maxQty;
   }
 
-  getStagedQtyValidationError(row: PackStnLineRow): string | null {
-    const maxQty = this.getMaxPackableQty(row);
+  getGhuLineQtyValidationError(ghu: PackedGhuCard, row: StagedGhuLine): string | null {
+    const maxQty = this.getMaxPackableQtyForLineInGhu(ghu, row.lineId);
     const qty = row?.packedQty != null ? Number(row.packedQty) : 0;
     if (!Number.isFinite(qty) || qty <= 0) {
       return this.t('errorMessages.packQtyInvalid', 'Pack Qty must be greater than 0.');
@@ -1029,23 +1286,36 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  private getMaxPackableQty(row: PackStnLineRow): number {
-    return Math.max(0, row.pickedQty - row.packedQtyFromApi);
-  }
-
-  private syncRemainingForRow(row: PackStnLineRow): void {
-    row.remainingQty =
-      row.alreadyPackedInBackend || row.packedQtyFromApi > 0
-        ? 0
-        : Math.max(0, row.pickedQty - row.packedQtyFromApi - row.stagedQty);
-    row.packQtyInput = row.remainingQty > 0 ? row.remainingQty : 0;
-    this.pendingLines = this.allLines.filter(
-      l => !l.alreadyPackedInBackend && l.packedQtyFromApi <= 0 && l.remainingQty > 0
+  isGhuLineSerialMismatch(row: StagedGhuLine): boolean {
+    return Boolean(
+      row.requiresSerial &&
+      row.pickedSerials.length > 0 &&
+      row.serialNo.length !== Number(row.packedQty || 0)
     );
-    this.applyPendingFilter(this.packStnForm?.get('filterText')?.value || '');
   }
 
-  // --- Stage / Unstage Rows Between Left & Right Tables ---
+  private getMaxPackableQtyForLineInGhu(ghu: PackedGhuCard, lineId: string): number {
+    const baseRow = this.allLines.find(l => l.id === lineId);
+    if (!baseRow) return 0;
+    return Math.max(0, baseRow.pickedQty - baseRow.packedQtyFromApi - this.getUsedQtyAcrossGhus(lineId, ghu.localId));
+  }
+
+  // --- Pack / Unpack Items into Active GHU ---
+
+  private requireActiveGhu(): PackedGhuCard | null {
+    const current = this.activeGhu;
+    if (current && !current.readonly) {
+      return current;
+    }
+    this.ghuForm?.get('ghuId')?.markAsTouched();
+    this.utilityService.showWarn(
+      this.t(
+        'errorMessages.selectOrAddGhuFirst',
+        'Please add and select a GHU in the right panel before packing items.'
+      )
+    );
+    return null;
+  }
 
   onPackSingleRow(row: PackStnLineRow, event?: Event): void {
     event?.stopPropagation();
@@ -1056,17 +1326,29 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const targetGhu = this.requireActiveGhu();
+    if (!targetGhu) return;
+
     const qtyError = this.getPendingQtyValidationError(row);
     if (qtyError) {
       this.utilityService.showWarn(qtyError);
       return;
     }
 
-    this.stageRowQty(row, Number(row.packQtyInput));
+    const addQty = Number(row.packQtyInput);
+    if (row.requiresSerial && row.pickedSerials.length > 0) {
+      this.openSerialDialogForPackAdd(targetGhu, row, addQty);
+      return;
+    }
+
+    this.stageRowQtyIntoGhu(targetGhu, row, addQty, []);
   }
 
   onPackSelected(): void {
     if (!this.canEditPack || this.selectedPendingLines.length === 0) return;
+
+    const targetGhu = this.requireActiveGhu();
+    if (!targetGhu) return;
 
     const invalidRow = this.selectedPendingLines.find(r => !!this.getPendingQtyValidationError(r));
     if (invalidRow) {
@@ -1074,15 +1356,31 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.selectedPendingLines.forEach(row => {
-      this.applyRowStageQty(row, Number(row.packQtyInput));
+    const nonSerialRows = this.selectedPendingLines.filter(r => !r.requiresSerial || r.pickedSerials.length === 0);
+    const serialRows = this.selectedPendingLines.filter(r => r.requiresSerial && r.pickedSerials.length > 0);
+
+    nonSerialRows.forEach(row => {
+      this.applyRowStageIntoGhu(targetGhu, row, Number(row.packQtyInput), []);
     });
-    this.selectedPendingLines = [];
-    this.syncSplitTablesFromAllLines();
+
+    if (nonSerialRows.length > 0) {
+      targetGhu.expanded = true;
+      this.rightPanelCollapsed = false;
+      this.selectedPendingLines = this.selectedPendingLines.filter(r => r.requiresSerial && r.pickedSerials.length > 0);
+      this.syncSplitTablesFromAllLines();
+    }
+
+    if (serialRows.length > 0) {
+      const firstSerial = serialRows[0];
+      this.openSerialDialogForPackAdd(targetGhu, firstSerial, Number(firstSerial.packQtyInput));
+    }
   }
 
   onPackAllReady(): void {
     if (!this.canEditPack || this.pendingLines.length === 0) return;
+
+    const targetGhu = this.requireActiveGhu();
+    if (!targetGhu) return;
 
     const invalidRow = this.pendingLines.find(r => !!this.getPendingQtyValidationError(r));
     if (invalidRow) {
@@ -1090,117 +1388,348 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.pendingLines.forEach(row => {
-      this.applyRowStageQty(row, Number(row.packQtyInput));
+    const nonSerialRows = this.pendingLines.filter(r => !r.requiresSerial || r.pickedSerials.length === 0);
+    const serialRows = this.pendingLines.filter(r => r.requiresSerial && r.pickedSerials.length > 0);
+
+    nonSerialRows.forEach(row => {
+      this.applyRowStageIntoGhu(targetGhu, row, Number(row.packQtyInput), []);
     });
+
+    if (nonSerialRows.length > 0) {
+      targetGhu.expanded = true;
+      this.rightPanelCollapsed = false;
+    }
+
     this.selectedPendingLines = [];
     this.syncSplitTablesFromAllLines();
+
+    if (serialRows.length > 0) {
+      const firstSerial = serialRows[0];
+      this.openSerialDialogForPackAdd(targetGhu, firstSerial, Number(firstSerial.packQtyInput));
+    }
   }
 
-  private stageRowQty(row: PackStnLineRow, qty: number): void {
-    this.applyRowStageQty(row, qty);
+  private stageRowQtyIntoGhu(ghu: PackedGhuCard, row: PackStnLineRow, qty: number, serials: string[]): void {
+    this.applyRowStageIntoGhu(ghu, row, qty, serials);
+    ghu.expanded = true;
+    this.rightPanelCollapsed = false;
+    this.selectedPendingLines = this.selectedPendingLines.filter(r => r.id !== row.id);
     this.syncSplitTablesFromAllLines();
   }
 
-  private applyRowStageQty(row: PackStnLineRow, qty: number): void {
-    const newStaged = Math.min(this.getMaxPackableQty(row), row.stagedQty + qty);
-    row.stagedQty = newStaged;
-    row.packedQty = newStaged;
+  private applyRowStageIntoGhu(
+    ghu: PackedGhuCard,
+    row: PackStnLineRow,
+    addQty: number,
+    serialsForTargetQty: string[]
+  ): void {
+    const maxAllowed = this.getMaxPackableQtyForLineInGhu(ghu, row.id);
+    const existing = ghu.lines.find(l => l.lineId === row.id);
+    if (existing) {
+      const nextQty = Math.min(maxAllowed, Number(existing.packedQty || 0) + addQty);
+      existing.packedQty = nextQty;
+      if (row.requiresSerial && serialsForTargetQty.length > 0) {
+        existing.serialNo = [...serialsForTargetQty];
+      }
+    } else {
+      const nextQty = Math.min(maxAllowed, addQty);
+      ghu.lines = [...ghu.lines, this.toStagedGhuLine(row, nextQty, serialsForTargetQty)];
+    }
     row.selected = false;
   }
 
-  onUnpackRow(row: PackStnLineRow, event?: Event): void {
+  onRemoveLineFromGhu(ghu: PackedGhuCard, row: StagedGhuLine, event?: Event): void {
     event?.stopPropagation();
-    if (!this.canEditPack || row.alreadyPackedInBackend) return;
+    if (!this.canEditPack || ghu.readonly || row.alreadyPackedInBackend) return;
 
-    row.stagedQty = 0;
-    row.packedQty = null;
-    row.selected = false;
+    ghu.lines = ghu.lines.filter(l => l.lineId !== row.lineId);
     this.syncSplitTablesFromAllLines();
   }
 
-  openViewSerials(row: PackStnLineRow, event?: Event): void {
+  // --- Serial Selection & Inspection Dialog ---
+
+  openViewSerials(row: PackStnLineRow | StagedGhuLine, event?: Event, targetGhu?: PackedGhuCard): void {
     event?.stopPropagation();
+    const lineId = 'lineId' in row ? row.lineId : row.id;
+    const isStagedLine = 'lineId' in row && !!targetGhu;
+
     this.activeSerialRow = row;
+    this.pendingPackAddContext = null;
+    this.editingStagedSerialContext =
+      isStagedLine && targetGhu && this.canEditPack && !targetGhu.readonly && !row.alreadyPackedInBackend
+        ? { ghu: targetGhu, line: row }
+        : null;
+    this.serialDialogReadOnly = !this.editingStagedSerialContext;
+
+    if (this.serialDialogReadOnly) {
+      const displaySerials =
+        'lineId' in row && row.serialNo.length > 0
+          ? row.serialNo
+          : this.getAvailableSerialsForPendingRow(row as PackStnLineRow);
+      const fallbackSerials = displaySerials.length > 0 ? displaySerials : row.pickedSerials;
+      this.availableSerialOptions = fallbackSerials.map(sn => ({
+        serialNo: sn,
+        usedInOtherGhu: false
+      }));
+      this.tempSelectedSerials = [...fallbackSerials];
+    } else if (targetGhu) {
+      const usedInOtherGhus = this.getSerialsUsedInOtherGhus(targetGhu.localId, lineId);
+      this.availableSerialOptions = row.pickedSerials.map(sn => ({
+        serialNo: sn,
+        usedInOtherGhu: usedInOtherGhus.has(sn)
+      }));
+      this.tempSelectedSerials = 'lineId' in row ? [...row.serialNo] : [];
+    }
+
+    this.serialSearchText = '';
     this.serialDialogVisible = true;
     this.cdr.markForCheck();
   }
 
-  closeSerialDialog(): void {
-    this.serialDialogVisible = false;
-    this.activeSerialRow = null;
+  private openSerialDialogForPackAdd(ghu: PackedGhuCard, row: PackStnLineRow, addQty: number): void {
+    const existing = ghu.lines.find(l => l.lineId === row.id);
+    const maxAllowed = this.getMaxPackableQtyForLineInGhu(ghu, row.id);
+    const targetQty = Math.min(maxAllowed, (existing ? Number(existing.packedQty || 0) : 0) + addQty);
+
+    const usedInOtherGhus = this.getSerialsUsedInOtherGhus(ghu.localId, row.id);
+    this.activeSerialRow = row;
+    this.pendingPackAddContext = { ghu, row, addQty, targetQty };
+    this.editingStagedSerialContext = null;
+    this.serialDialogReadOnly = false;
+    this.availableSerialOptions = row.pickedSerials.map(sn => ({
+      serialNo: sn,
+      usedInOtherGhu: usedInOtherGhus.has(sn)
+    }));
+    this.tempSelectedSerials = existing ? [...existing.serialNo] : [];
+    this.serialSearchText = '';
+    this.serialDialogVisible = true;
     this.cdr.markForCheck();
   }
 
-  // --- Confirm Pack (Exact CURL Payload) & Navigate to Dispatch ---
+  isSerialTempSelected(serialNo: string): boolean {
+    return this.tempSelectedSerials.includes(serialNo);
+  }
+
+  toggleSerialSelection(option: PackSerialOption): void {
+    if (this.serialDialogReadOnly || option.usedInOtherGhu) return;
+
+    if (this.tempSelectedSerials.includes(option.serialNo)) {
+      this.tempSelectedSerials = this.tempSelectedSerials.filter(s => s !== option.serialNo);
+    } else {
+      if (this.tempSelectedSerials.length >= this.activeSerialRequiredQty) {
+        this.utilityService.showWarn(
+          this.t('errorMessages.serialLimitReached', 'Required serial count ({count}) already selected.', {
+            count: this.activeSerialRequiredQty
+          })
+        );
+        return;
+      }
+      this.tempSelectedSerials = [...this.tempSelectedSerials, option.serialNo];
+    }
+    this.cdr.markForCheck();
+  }
+
+  onSerialScanEnter(event: Event): void {
+    event.preventDefault();
+    if (this.serialDialogReadOnly) return;
+
+    const term = this.serialSearchText.trim();
+    if (!term) return;
+
+    const match = this.availableSerialOptions.find(
+      s => s.serialNo.toLowerCase() === term.toLowerCase() && !s.usedInOtherGhu
+    );
+    if (!match) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.serialNotFoundInStnDetails', 'Serial number "{serial}" not found in STN details.', {
+          serial: term
+        })
+      );
+      return;
+    }
+
+    if (this.isSerialTempSelected(match.serialNo)) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.serialAlreadySelected', 'Serial number "{serial}" is already selected.', {
+          serial: match.serialNo
+        })
+      );
+      this.serialSearchText = '';
+      this.cdr.markForCheck();
+      return;
+    }
+
+    if (this.tempSelectedSerials.length >= this.activeSerialRequiredQty) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.serialLimitReached', 'Required serial count ({count}) already selected.', {
+          count: this.activeSerialRequiredQty
+        })
+      );
+      return;
+    }
+
+    this.tempSelectedSerials = [...this.tempSelectedSerials, match.serialNo];
+    this.serialSearchText = '';
+    this.cdr.markForCheck();
+  }
+
+  autoSelectSerials(): void {
+    if (this.serialDialogReadOnly) return;
+    const needed = this.activeSerialRequiredQty - this.tempSelectedSerials.length;
+    if (needed <= 0) return;
+
+    const candidates = this.filteredSerialOptions.filter(
+      s => !s.usedInOtherGhu && !this.tempSelectedSerials.includes(s.serialNo)
+    );
+    const additions = candidates.slice(0, needed).map(s => s.serialNo);
+    if (additions.length === 0) return;
+
+    this.tempSelectedSerials = [...this.tempSelectedSerials, ...additions];
+    this.cdr.markForCheck();
+  }
+
+  clearTempSelectedSerials(): void {
+    if (this.serialDialogReadOnly) return;
+    this.tempSelectedSerials = [];
+    this.cdr.markForCheck();
+  }
+
+  confirmSelectedSerials(): void {
+    if (this.serialDialogReadOnly) {
+      this.closeSerialDialog();
+      return;
+    }
+
+    const requiredQty = this.activeSerialRequiredQty;
+    if (this.tempSelectedSerials.length !== requiredQty) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.selectExactSerialCount', 'Please select exactly {count} serial number(s).', {
+          count: requiredQty
+        })
+      );
+      return;
+    }
+
+    const chosenSerials = [...this.tempSelectedSerials];
+    const packAdd = this.pendingPackAddContext;
+    const stagedEdit = this.editingStagedSerialContext;
+
+    this.closeSerialDialog();
+
+    if (packAdd) {
+      this.stageRowQtyIntoGhu(packAdd.ghu, packAdd.row, packAdd.addQty, chosenSerials);
+    } else if (stagedEdit) {
+      stagedEdit.line.serialNo = chosenSerials;
+      this.packedGhus = [...this.packedGhus];
+      this.cdr.markForCheck();
+    }
+  }
+
+  closeSerialDialog(): void {
+    this.serialDialogVisible = false;
+    this.serialDialogReadOnly = false;
+    this.activeSerialRow = null;
+    this.pendingPackAddContext = null;
+    this.editingStagedSerialContext = null;
+    this.availableSerialOptions = [];
+    this.tempSelectedSerials = [];
+    this.serialSearchText = '';
+    this.cdr.markForCheck();
+  }
+
+  // --- Confirm Pack & Submit Multi-GHU Payload ---
+
+  private validatePackagesForSubmission(): PackedGhuCard[] | null {
+    const packages = this.packedGhus.filter(g => !g.readonly);
+    if (packages.length === 0) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.addAtLeastOneGhu', 'Please create at least one GHU before confirming pack.')
+      );
+      return null;
+    }
+
+    for (const ghu of packages) {
+      if (ghu.lines.length === 0) {
+        this.utilityService.showWarn(
+          this.t(
+            'errorMessages.emptyGhuExists',
+            'Every added GHU must contain at least one item. Please pack items into empty GHUs or remove them.'
+          )
+        );
+        return null;
+      }
+      for (const line of ghu.lines) {
+        const qtyError = this.getGhuLineQtyValidationError(ghu, line);
+        if (qtyError) {
+          this.utilityService.showWarn(qtyError);
+          return null;
+        }
+        if (this.isGhuLineSerialMismatch(line)) {
+          this.utilityService.showWarn(
+            this.t(
+              'errorMessages.packSerialCountMismatch',
+              'Selected serial count must match Pack Qty ({count}) for {item}.',
+              { count: Number(line.packedQty || 0), item: line.itemName }
+            )
+          );
+          return null;
+        }
+      }
+    }
+
+    return packages;
+  }
 
   onConfirmPack(): void {
     if (!this.stnDetails || !this.canEditPack) return;
 
-    Object.keys(this.ghuForm.controls).forEach(key => this.ghuForm.get(key)?.markAsTouched());
+    const packages = this.validatePackagesForSubmission();
+    if (!packages) return;
 
-    const ghuId = this.ghuForm.get('ghuId')?.value;
-    if (!ghuId) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.selectGhuFirst', 'Please select a GHU before saving.')
-      );
-      return;
-    }
-
-    if (this.isSelectedGhuSerialized) {
-      const ghuSerialNo = String(this.ghuForm.get('ghuSerialNo')?.value || '').trim();
-      if (!ghuSerialNo) {
-        this.utilityService.showWarn(
-          this.t('errorMessages.ghuSerialNoRequired', 'GHU Serial No is required for a serialized GHU.')
-        );
-        return;
-      }
-    }
-
-    if (this.stagedPackLines.length === 0) {
-      this.utilityService.showWarn(
-        this.t('errorMessages.addLinesToPackFirst', 'Please move at least one picked item to pack into the GHU.')
-      );
-      return;
-    }
-
-    for (const line of this.stagedPackLines) {
-      const qtyError = this.getStagedQtyValidationError(line);
-      if (qtyError) {
-        this.utilityService.showWarn(qtyError);
-        return;
-      }
-    }
+    const totalLineCount = packages.reduce((sum, pkg) => sum + pkg.lines.length, 0);
+    const confirmMessage =
+      packages.length === 1
+        ? this.t(
+            'dialogs.confirmPackMessage',
+            'Are you sure you want to confirm packing {count} line item(s) into this GHU?',
+            { count: totalLineCount }
+          )
+        : this.t(
+            'dialogs.confirmPackMultiGhuMessage',
+            'Are you sure you want to confirm packing {count} line item(s) across {ghuCount} GHU(s)?',
+            { count: totalLineCount, ghuCount: packages.length }
+          );
 
     this.confirmationService.confirm({
       key: 'packStnConfirm',
       header: this.t('dialogs.confirmPackTitle', 'Confirm Pack'),
-      message: this.t(
-        'dialogs.confirmPackMessage',
-        'Are you sure you want to confirm packing {count} line item(s) into this GHU?',
-        { count: this.stagedPackLines.length }
-      ),
+      message: confirmMessage,
       icon: 'pi pi-check-circle',
-      accept: () => this.submitPackToApi()
+      accept: () => this.submitPackToApi(packages)
     });
   }
 
-  private submitPackToApi(): void {
+  private buildPackPayload(packages: PackedGhuCard[]): PackStnPayload {
+    const pack: PackStnGhuPayload[] = packages.map(pkg => ({
+      ghuId: pkg.ghuId,
+      ...(pkg.isSerializedGhu && pkg.ghuSerialNo ? { ghuSerialNo: pkg.ghuSerialNo } : {}),
+      ...(pkg.remarks ? { remarks: pkg.remarks } : {}),
+      lines: pkg.lines.map(line => ({
+        itemId: line.itemId,
+        packedQty: Number(line.packedQty),
+        ...(line.requiresSerial ? { serialNo: [...line.serialNo] } : {})
+      }))
+    }));
+    return { pack };
+  }
+
+  private submitPackToApi(packages?: PackedGhuCard[]): void {
     if (!this.stnDetails) return;
 
-    const ghuId = this.ghuForm.get('ghuId')?.value;
-    const ghuSerialNo = String(this.ghuForm.get('ghuSerialNo')?.value || '').trim();
-    const remarks = String(this.ghuForm.get('remarks')?.value || '').trim();
+    const packagesToSubmit = packages || this.validatePackagesForSubmission();
+    if (!packagesToSubmit) return;
 
-    const payload: PackStnPayload = {
-      ghuId,
-      ...(this.isSelectedGhuSerialized && ghuSerialNo ? { ghuSerialNo } : {}),
-      ...(remarks ? { remarks } : {}),
-      lines: this.stagedPackLines.map(line => ({
-        id: line.id,
-        packedQty: Number(line.packedQty)
-      }))
-    };
+    const payload = this.buildPackPayload(packagesToSubmit);
 
     this.isSubmittingPack = true;
     this.cdr.markForCheck();
@@ -1226,11 +1755,18 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
             return;
           }
 
-          const packedById = new Map<string, number>();
-          payload.lines.forEach(item => packedById.set(item.id, item.packedQty));
+          const packedByLineId = new Map<string, number>();
+          packagesToSubmit.forEach(pkg => {
+            pkg.lines.forEach(line => {
+              packedByLineId.set(
+                line.lineId,
+                (packedByLineId.get(line.lineId) || 0) + Number(line.packedQty || 0)
+              );
+            });
+          });
 
           this.allLines.forEach(line => {
-            const addedQty = packedById.get(line.id) || 0;
+            const addedQty = packedByLineId.get(line.id) || 0;
             if (addedQty > 0) {
               line.packedQtyFromApi = Math.min(line.pickedQty, line.packedQtyFromApi + addedQty);
               line.stagedQty = 0;
@@ -1250,14 +1786,18 @@ export class PackStnLineItemsComponent implements OnInit, OnDestroy {
               this.stnDetails = { ...this.stnDetails, statusCode: responseStatus || 'Packed' };
             }
             this.ghuForm.disable({ emitEvent: false });
-            this.allLines.forEach(line => {
-              line.alreadyPackedInBackend = true;
-              line.packedQty = line.packedQtyFromApi;
-            });
+            this.packedGhus = packagesToSubmit.map(pkg => ({
+              ...pkg,
+              expanded: true,
+              readonly: true,
+              lines: pkg.lines.map(l => ({ ...l, alreadyPackedInBackend: true }))
+            }));
+            this.activeGhuLocalId = null;
             this.syncSplitTablesFromAllLines();
           } else {
-            this.onGhuSelect(null);
-            this.ghuForm.patchValue({ remarks: '' }, { emitEvent: false });
+            this.packedGhus = [];
+            this.activeGhuLocalId = null;
+            this.resetGhuForm();
             this.allLines.forEach(line => {
               line.stagedQty = 0;
               line.packedQty = line.packedQtyFromApi > 0 ? line.packedQtyFromApi : null;
