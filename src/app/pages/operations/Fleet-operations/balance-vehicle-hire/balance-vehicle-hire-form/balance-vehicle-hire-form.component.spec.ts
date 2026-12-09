@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router, ActivatedRoute } from '@angular/router';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 import { By } from '@angular/platform-browser';
 
 import { BalanceVehicleHireFormComponent } from './balance-vehicle-hire-form.component';
@@ -359,5 +359,59 @@ describe('BalanceVehicleHireFormComponent', () => {
     expect(component.form.get('tripId')?.value).toBe('trip-1');
     expect(tripDropdown.readonly).toBeTrue();
     expect(tripDropdown.disabled).toBeFalse();
+  });
+
+  it('should display server error message as-is when saving balance vehicle hire fails', () => {
+    component.onTripSelect({ id: 'trip-1', tripNumber: 'TRIP20260215A' });
+    component.onPaymentModeSelect(0, { codeValue: 'Cash' });
+    component.paymentsArray.at(0).patchValue({
+      amount: 500,
+      remark: 'Partial payment'
+    });
+    component.form.patchValue({ paymentDate: new Date(2026, 11, 5) });
+
+    mockService.saveBalanceVehicleHire.and.returnValue(
+      throwError(() => ({ error: { message: 'Payment exceeds approved trip deal balance' } }))
+    );
+    component.onSubmit();
+    expect(component.isSubmitting).toBeFalse();
+    expect(mockUtilityService.showError).toHaveBeenCalledWith('Payment exceeds approved trip deal balance');
+
+    mockService.saveBalanceVehicleHire.and.returnValue(
+      of({ status: 'error', message: 'Duplicate reference number' })
+    );
+    component.onSubmit();
+    expect(component.isSubmitting).toBeFalse();
+    expect(mockUtilityService.showError).toHaveBeenCalledWith('Duplicate reference number');
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+
+    mockService.saveBalanceVehicleHire.and.returnValue(
+      of({ status: 'success', message: 'Balance payment recorded successfully on server' })
+    );
+    component.onSubmit();
+    expect(mockUtilityService.showSuccess).toHaveBeenCalledWith('Balance payment recorded successfully on server');
+  });
+
+  it('should support tab view and list view switching for payment details and previous payment history', () => {
+    expect(component.formViewMode).toBe('tabs');
+    expect(component.activeTab).toBe('paymentDetails');
+    expect(fixture.nativeElement.querySelectorAll('p-tab').length).toBe(2);
+
+    component.onTripSelect({ id: 'trip-1', tripNumber: 'TRIP20260215A' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('p-tab').length).toBe(2);
+
+    component.onTabChange('previousPayments');
+    fixture.detectChanges();
+    expect(component.activeTab).toBe('previousPayments');
+
+    component.toggleFormViewMode();
+    fixture.detectChanges();
+    expect(component.formViewMode).toBe('list');
+    expect(fixture.nativeElement.querySelectorAll('p-tab').length).toBe(0);
+
+    component.toggleFormViewMode();
+    fixture.detectChanges();
+    expect(component.formViewMode).toBe('tabs');
   });
 });
