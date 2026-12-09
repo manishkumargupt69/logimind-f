@@ -14,7 +14,7 @@ import { AccountService, VendorActiveInactiveHistoryItem } from '../account.serv
 import { VENDOR_ENDPOINTS } from '@/apiEndPoint';
 import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
 import { TranslationService } from '@/core/i18n/translation.service';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { TagModule } from 'primeng/tag';
 import {
@@ -72,7 +72,7 @@ export class VendorComponent implements OnDestroy {
   pendingStatusVendor: any = null;
   pendingIsActive: boolean | null = null;
   statusForm = new FormGroup({
-    reason: new FormControl('', { nonNullable: true }),
+    reason: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     remark: new FormControl('', { nonNullable: true })
   });
   showBlockedHistoryDialog = false;
@@ -384,6 +384,11 @@ export class VendorComponent implements OnDestroy {
 
   submitVendorStatus(): void {
     if (!this.pendingStatusVendor?.id || this.pendingIsActive === null || this.isUpdatingVendorStatus) {
+      return;
+    }
+
+    if (this.statusForm.invalid) {
+      this.statusForm.markAllAsTouched();
       return;
     }
 

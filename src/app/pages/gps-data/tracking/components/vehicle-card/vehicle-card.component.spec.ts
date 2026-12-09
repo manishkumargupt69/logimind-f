@@ -35,6 +35,20 @@ describe('VehicleCardComponent', () => {
     driverMobile: '9813421792',
     tripNo: 'TRP-001',
     tripStatus: 'Started',
+    trip: {
+      tripId: 'trip-1',
+      tripNumber: 'TRP-001',
+      status: 'Started',
+      source: 'GURGAON',
+      destination: 'JAIPUR',
+      sourceLat: 28.4575,
+      sourceLng: 77.0263,
+      destinationLat: 26.92207,
+      destinationLng: 75.778885,
+      totalKm: 246.07,
+      coveredKm: 0,
+      remainingKm: 1333.38
+    },
     lastUpdate: '12 Nov 2026 04:06',
     stoppedSince: '00 hrs:11 min',
     totalDistance: 0,
@@ -61,7 +75,7 @@ describe('VehicleCardComponent', () => {
     return host.querySelector('.vcard') as HTMLElement;
   }
 
-  it('should show Stopped Since next to Run without extra bottom space', () => {
+  it('should show Stopped Since and trip KM fields without extra bottom space', () => {
     const card = renderAtWidth(340);
     expect(card).toBeTruthy();
 
@@ -69,17 +83,24 @@ describe('VehicleCardComponent', () => {
       (el.textContent || '').trim()
     );
     expect(labels).toContain('Stopped Since:');
-    expect(labels).toContain('Run:');
+    expect(labels).not.toContain('Run:');
 
     expect(card.scrollHeight).toBeLessThanOrEqual(card.clientHeight);
 
     const cardRect = card.getBoundingClientRect();
     const fields = Array.from(card.querySelectorAll('.vcard__field')) as HTMLElement[];
-    expect(fields.length).toBe(20);
+    expect(fields.length).toBe(21);
 
-    const runField = fields.find(f => f.textContent?.includes('Run:'))!;
-    const stoppedField = fields.find(f => f.textContent?.includes('Stopped Since:'))!;
-    expect(Math.abs(runField.getBoundingClientRect().top - stoppedField.getBoundingClientRect().top)).toBeLessThanOrEqual(2);
+    expect(labels).toContain('Total KM:');
+    expect(labels).toContain('Covered KM:');
+    expect(labels).toContain('Remaining KM:');
+    expect(card.textContent).toContain('246.07 km');
+    expect(card.textContent).toContain('0 km');
+    expect(card.textContent).toContain('1333.38 km');
+
+    const coveredField = fields.find(f => f.textContent?.includes('Covered KM:'))!;
+    const remainingField = fields.find(f => f.textContent?.includes('Remaining KM:'))!;
+    expect(Math.abs(coveredField.getBoundingClientRect().top - remainingField.getBoundingClientRect().top)).toBeLessThanOrEqual(2);
 
     const lastBottom = Math.max(...fields.map(f => f.getBoundingClientRect().bottom));
     expect(cardRect.bottom - lastBottom).toBeLessThanOrEqual(12);
@@ -97,7 +118,7 @@ describe('VehicleCardComponent', () => {
     const card = renderAtWidth(340);
     const cardRect = card.getBoundingClientRect();
     const fields = Array.from(card.querySelectorAll('.vcard__field')) as HTMLElement[];
-    expect(fields.length).toBe(19);
+    expect(fields.length).toBe(20);
 
     const lastBottom = Math.max(...fields.map(f => f.getBoundingClientRect().bottom));
     expect(cardRect.bottom - lastBottom).toBeLessThanOrEqual(12);

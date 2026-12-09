@@ -20,10 +20,12 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 
 import {
   Vehicle, FilterTab, PlaybackSession, PlaybackProgress,
-  PlaybackSpeed, VehicleSummary, TrackingFilter, GpsStatus, VehicleStatus
+  PlaybackSpeed, VehicleSummary, TrackingFilter, GpsStatus,
+  LiveTripPathData
 } from '@/pages/gps-data/tracking/tracking.model';
 import { TrackingFacade } from '@/pages/gps-data/tracking/tracking.facade';
 import { TrackingMapService } from '@/pages/gps-data/tracking/tracking-map.service';
+import { TranslationService } from '@/core/i18n/translation.service';
 import { VehicleCardComponent } from '@/pages/gps-data/tracking/components/vehicle-card/vehicle-card.component';
 import { PlaybackBarComponent } from '@/pages/gps-data/tracking/components/playback-bar/playback-bar.component';
 import { TrackingDetailsPanelComponent } from '@/pages/gps-data/tracking/components/tracking-details-panel/tracking-details-panel.component';
@@ -46,17 +48,24 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private readonly trackingFacade = inject(TrackingFacade);
   private readonly mapService = inject(TrackingMapService);
+  private readonly translationService = inject(TranslationService);
   private readonly destroy$ = new Subject<void>();
-  // Virtual scroll item height matching natural dynamic card height (~285px card + 7px margin)
-  readonly VEHICLE_CARD_HEIGHT = 292;
+  readonly t = (key: string) => this.translationService.translate(key);
+  // Virtual scroll item height matching natural dynamic card height
+  readonly VEHICLE_CARD_HEIGHT = 296;
 
   private hasCenteredOnce = false;
   private mapRefreshTimer: ReturnType<typeof setTimeout> | null = null;
   private mapInvalidateFrame: number | null = null;
   private vehicleNoCommitTimer: ReturnType<typeof setTimeout> | null = null;
   private detailPanelPreviousWidth: number | null = null;
+  private livePathRequestId = 0;
   // RAF handle for resize throttle — prevents signal storm on every mousemove pixel
   private resizeRafId: number | null = null;
+  private liveChipDragRafId: number | null = null;
+  private liveChipDragOffset = { x: 0, y: 0 };
+  private liveChipBounds = { maxX: 0, maxY: 0 };
+  private liveChipParentRect: DOMRect | null = null;
   private readonly excelBorder = {
     top: { style: 'thin' as const, color: { argb: 'FFD1D5DB' } },
     left: { style: 'thin' as const, color: { argb: 'FFD1D5DB' } },
@@ -114,6 +123,27 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly playbackDateRange = signal<Date[]>([
     new Date(Date.now() - 86400000), new Date()
   ]);
+
+  // ─── Live route state ──────────────────────────────────────────────────────
+
+  readonly isLiveRouteMode = signal<boolean>(false);
+  readonly liveRouteVehicle = signal<Vehicle | null>(null);
+  readonly livePathData = signal<LiveTripPathData | null>(null);
+  readonly isLivePathLoading = signal<boolean>(false);
+  readonly showCoveredLine = signal<boolean>(true);
+  readonly showRemainingLine = signal<boolean>(true);
+  readonly liveChipPosition = signal<{ x: number; y: number } | null>(null);
+  readonly isDraggingLiveChip = signal<boolean>(false);
+
+  readonly liveCoveredKmText = computed(() => {
+    const val = this.livePathData()?.coveredKm ?? this.liveRouteVehicle()?.trip?.coveredKm;
+    return val !== null && val !== undefined && Number.isFinite(val) ? `${val} km` : '';
+  });
+
+  readonly liveRemainingKmText = computed(() => {
+    const val = this.livePathData()?.remainingKm ?? this.liveRouteVehicle()?.trip?.remainingKm;
+    return val !== null && val !== undefined && Number.isFinite(val) ? `${val} km` : '';
+  });
 
   // ─── Computed ──────────────────────────────────────────────────────────────
 
@@ -215,6 +245,7 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     document.removeEventListener('mousemove', this.boundOnDocumentMouseMove);
     document.removeEventListener('mouseup', this.boundOnDocumentMouseUp);
+    this.cleanupLiveChipDrag();
     this.destroy$.next();
     this.destroy$.complete();
     this.mapService.destroy();
@@ -222,6 +253,8 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private boundOnDocumentMouseMove = (event: MouseEvent) => this.onDocumentMouseMove(event);
   private boundOnDocumentMouseUp = () => this.onDocumentMouseUp();
+  private boundOnLiveChipPointerMove = (event: PointerEvent) => this.onLiveChipPointerMove(event);
+  private boundOnLiveChipPointerUp = () => this.onLiveChipPointerUp();
 
   onResizeMouseDown(event: MouseEvent): void {
     event.preventDefault();
@@ -404,11 +437,14 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   // ─── UI handlers ───────────────────────────────────────────────────────────
 
   onVehicleSelect(vehicle: Vehicle): void {
+    if (this.isLiveRouteMode()) {
+      this.onCloseLiveRoute(false);
+    }
     this.selectedVehicle.set(vehicle);
     if (this.isDetailsPanelOpen()) {
       this.detailVehicle.set(vehicle);
     }
-    this.mapService.zoomToVehicle(vehicle);
+    this.mapService.showTripEndpoints(vehicle);
   }
 
   onOpenDetails(vehicle: Vehicle): void {
@@ -441,6 +477,10 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onFitAll(): void {
+    if (this.isLiveRouteMode()) {
+      this.onCloseLiveRoute(false);
+    }
+    this.mapService.clearTripEndpoints();
     this.selectedVehicle.set(null);
     this.detailVehicle.set(null);
     this.isDetailsPanelOpen.set(false);
@@ -451,9 +491,188 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onToggleLive(vehicle: Vehicle): void {
-    this.isLive.update(v => !v);
+    if (this.isPlaybackMode()) {
+      this.onClosePlayback();
+    }
+    this.mapService.clearTripEndpoints();
+    this.isLive.set(true);
     this.selectedVehicle.set(vehicle);
-    this.mapService.zoomToVehicle(vehicle);
+    this.liveRouteVehicle.set(vehicle);
+    this.isLiveRouteMode.set(true);
+    this.showCoveredLine.set(true);
+    this.showRemainingLine.set(true);
+    this.mapService.setLiveCoveredVisibility(true);
+    this.mapService.setLiveRemainingVisibility(true);
+    this.loadLiveTripPath(vehicle);
+  }
+
+  onToggleCoveredLine(visible: boolean): void {
+    const next = !!visible;
+    this.showCoveredLine.set(next);
+    this.mapService.setLiveCoveredVisibility(next);
+  }
+
+  onToggleRemainingLine(visible: boolean): void {
+    const next = !!visible;
+    this.showRemainingLine.set(next);
+    this.mapService.setLiveRemainingVisibility(next);
+  }
+
+  onLiveChipPointerDown(event: PointerEvent, chipEl: HTMLElement): void {
+    if (event.button !== 0 && event.pointerType === 'mouse') return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('button, input, label, .p-checkbox, .trk-live-toggle')) {
+      return;
+    }
+
+    const parentEl = chipEl.offsetParent as HTMLElement | null;
+    if (!parentEl) return;
+
+    event.preventDefault();
+    const chipRect = chipEl.getBoundingClientRect();
+    const parentRect = parentEl.getBoundingClientRect();
+
+    const currentX = chipRect.left - parentRect.left;
+    const currentY = chipRect.top - parentRect.top;
+
+    this.liveChipParentRect = parentRect;
+    this.liveChipPosition.set({ x: currentX, y: currentY });
+    this.liveChipDragOffset = {
+      x: event.clientX - chipRect.left,
+      y: event.clientY - chipRect.top
+    };
+    this.liveChipBounds = {
+      maxX: Math.max(8, parentRect.width - chipRect.width - 8),
+      maxY: Math.max(8, parentRect.height - chipRect.height - 8)
+    };
+
+    this.isDraggingLiveChip.set(true);
+    document.body.style.userSelect = 'none';
+    document.addEventListener('pointermove', this.boundOnLiveChipPointerMove);
+    document.addEventListener('pointerup', this.boundOnLiveChipPointerUp);
+    document.addEventListener('pointercancel', this.boundOnLiveChipPointerUp);
+  }
+
+  private onLiveChipPointerMove(event: PointerEvent): void {
+    if (!this.isDraggingLiveChip() || !this.liveChipParentRect) return;
+    if (this.liveChipDragRafId !== null) return;
+
+    const clientX = event.clientX;
+    const clientY = event.clientY;
+    const parentRect = this.liveChipParentRect;
+
+    this.liveChipDragRafId = requestAnimationFrame(() => {
+      this.liveChipDragRafId = null;
+      const rawX = clientX - parentRect.left - this.liveChipDragOffset.x;
+      const rawY = clientY - parentRect.top - this.liveChipDragOffset.y;
+      const clampedX = Math.max(8, Math.min(this.liveChipBounds.maxX, rawX));
+      const clampedY = Math.max(8, Math.min(this.liveChipBounds.maxY, rawY));
+      this.liveChipPosition.set({ x: clampedX, y: clampedY });
+    });
+  }
+
+  private onLiveChipPointerUp(): void {
+    this.cleanupLiveChipDrag();
+  }
+
+  private cleanupLiveChipDrag(): void {
+    this.liveChipParentRect = null;
+    if (this.isDraggingLiveChip()) {
+      this.isDraggingLiveChip.set(false);
+    }
+    if (this.liveChipDragRafId !== null) {
+      cancelAnimationFrame(this.liveChipDragRafId);
+      this.liveChipDragRafId = null;
+    }
+    document.body.style.userSelect = '';
+    document.removeEventListener('pointermove', this.boundOnLiveChipPointerMove);
+    document.removeEventListener('pointerup', this.boundOnLiveChipPointerUp);
+    document.removeEventListener('pointercancel', this.boundOnLiveChipPointerUp);
+  }
+
+  onRefreshLiveRoute(): void {
+    const vehicle = this.liveRouteVehicle() ?? this.selectedVehicle();
+    if (vehicle) {
+      this.loadLiveTripPath(vehicle);
+    }
+  }
+
+  onCloseLiveRoute(refreshMap = true): void {
+    ++this.livePathRequestId;
+    this.cleanupLiveChipDrag();
+    this.liveChipPosition.set(null);
+    this.showCoveredLine.set(true);
+    this.showRemainingLine.set(true);
+    this.isLiveRouteMode.set(false);
+    this.isLivePathLoading.set(false);
+    this.liveRouteVehicle.set(null);
+    this.livePathData.set(null);
+    this.mapService.clearLiveRoute();
+    if (refreshMap) {
+      this.scheduleMapRefresh();
+    }
+  }
+
+  private loadLiveTripPath(vehicle: Vehicle): void {
+    const requestId = ++this.livePathRequestId;
+    this.isLivePathLoading.set(true);
+    this.livePathData.set(null);
+    this.mapService.setLiveRouteMode(true);
+    this.mapService.displayLiveTripRoute({ vehicle });
+
+    this.trackingFacade.getLivePath(vehicle.vehicleNo)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (liveData) => {
+          if (requestId !== this.livePathRequestId || !this.isLiveRouteMode()) return;
+          this.livePathData.set(liveData);
+          this.isLivePathLoading.set(false);
+          this.mapService.displayLiveTripRoute({ vehicle, liveData });
+          this.fetchRemainingRoadRoute(vehicle, liveData, requestId);
+        },
+        error: (err) => {
+          if (requestId !== this.livePathRequestId || !this.isLiveRouteMode()) return;
+          console.error('Failed to load live path:', err);
+          this.isLivePathLoading.set(false);
+          this.fetchRemainingRoadRoute(vehicle, null, requestId);
+        }
+      });
+  }
+
+  private fetchRemainingRoadRoute(
+    vehicle: Vehicle,
+    liveData: LiveTripPathData | null,
+    requestId: number
+  ): void {
+    const currentLat = liveData?.currentPoint?.lat ?? vehicle.lat;
+    const currentLng = liveData?.currentPoint?.lng ?? vehicle.lng;
+    const destLat = liveData?.endPoint?.lat ?? vehicle.trip?.destinationLat;
+    const destLng = liveData?.endPoint?.lng ?? vehicle.trip?.destinationLng;
+
+    if (!this.isValidCoordinate(currentLat, currentLng) || !this.isValidCoordinate(destLat, destLng)) {
+      return;
+    }
+
+    this.trackingFacade.getRoadRoute(currentLat, currentLng, destLat!, destLng!)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(roadCoords => {
+        if (requestId !== this.livePathRequestId || !this.isLiveRouteMode()) return;
+        this.mapService.updateLiveRemainingRoute(roadCoords);
+      });
+  }
+
+  private isValidCoordinate(lat?: number, lng?: number): boolean {
+    return (
+      typeof lat === 'number' &&
+      typeof lng === 'number' &&
+      Number.isFinite(lat) &&
+      Number.isFinite(lng) &&
+      !(lat === 0 && lng === 0) &&
+      lat >= -90 &&
+      lat <= 90 &&
+      lng >= -180 &&
+      lng <= 180
+    );
   }
   onToggleFilterPanel(): void {
     this.isFilterPanelOpen.update(v => !v);
@@ -475,6 +694,10 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   // ─── Playback handlers ─────────────────────────────────────────────────────
 
   onOpenPlayback(vehicle: Vehicle): void {
+    if (this.isLiveRouteMode()) {
+      this.onCloseLiveRoute(false);
+    }
+    this.mapService.clearTripEndpoints();
     if (this.isDetailsPanelOpen()) {
       this.onCloseDetails();
     }
