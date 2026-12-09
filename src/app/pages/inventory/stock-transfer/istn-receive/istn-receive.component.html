@@ -1,5 +1,24 @@
 <p-confirmDialog></p-confirmDialog>
 
+<ng-template #unpackActionTpl>
+  <span
+    *ngIf="showAdd || showEdit"
+    class="inline-flex"
+    [pTooltip]="t('tooltips.unpackStn', 'Unpack packed GHU items')"
+    tooltipPosition="top">
+    <button
+      pButton
+      type="button"
+      icon="pi pi-box"
+      [label]="t('buttons.unpack', 'UNPACK')"
+      class="p-button-sm rounded-lg px-4 py-2 font-medium transition-all"
+      style="height: 2rem; font-size: 13px; background: var(--topbar-menu-button-bg); border: var(--topbar-menu-button-bg); color: var(--topbar-menu-button-text-color);"
+      [disabled]="!isSingleRowSelected"
+      (click)="onUnpack()">
+    </button>
+  </span>
+</ng-template>
+
 <app-master-list
   [tableKey]="'ISTN-RECEIVE'"
 
@@ -16,11 +35,13 @@
 [exportFn]="exportFn"
 [showPagination]="true"
 (payloadChange)="onTablePayload($event)"
+(selectionChange)="selectedRow = $event"
 [showAdd]="false"
 [showEdit]="false"
 [showDelete]="false"
 [showView]="false"
 [moduleName]="moduleName"
 [componentName]="componentName"
+[extraActionsTemplate]="unpackActionTpl"
 (receive)="onReceive($event)">
 </app-master-list>

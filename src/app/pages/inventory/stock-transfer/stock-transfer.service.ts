@@ -20,15 +20,32 @@ export interface PickStnPayload {
 }
 
 export interface PackStnLinePayload {
-    id: string;
+    itemId: string;
     packedQty: number;
+    serialNo?: string[];
 }
 
-export interface PackStnPayload {
+export interface PackStnGhuPayload {
     ghuId: string;
     ghuSerialNo?: string;
     remarks?: string;
     lines: PackStnLinePayload[];
+}
+
+export interface PackStnPayload {
+    pack: PackStnGhuPayload[];
+}
+
+export interface UnpackStnLinePayload {
+    id: string;
+    unpackedQty: number;
+}
+
+export interface UnpackStnPayload {
+    ghuId?: string;
+    ghuSerialNo?: string;
+    remarks?: string;
+    lines: UnpackStnLinePayload[];
 }
 
 export interface StnDetailsApiResponse {
@@ -97,6 +114,10 @@ export class StockTransferService {
 
     packStockTransfer(id: string, data: PackStnPayload) {
         return this.apiClient.put(`${INTERNAL_STOCK_TRANSFER_ENDPOINTS['PACK']}/${id}`, data);
+    }
+
+    unpackStockTransfer(id: string, data: UnpackStnPayload) {
+        return this.apiClient.put(`${INTERNAL_STOCK_TRANSFER_ENDPOINTS['UNPACK']}/${id}`, data);
     }
     // istn dispatch
     getIStnDispatchList(payload: any) {

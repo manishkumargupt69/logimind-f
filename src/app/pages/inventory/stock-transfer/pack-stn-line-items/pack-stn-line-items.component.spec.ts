@@ -38,13 +38,13 @@ describe('PackStnLineItemsComponent', () => {
           {
             id: '43d0be3e-f2b3-4f96-baa5-f406f33b02fa',
             istnId: '52dcb6c6-6da7-47e9-be8b-835526e848c7',
-            itemId: 'item-1',
+            itemId: 'e2e70a7f-8429-4b01-bb37-97eaca1daac6',
             requestedQty: 10,
             pickedQty: 10,
             uom: 'NOS',
             stockStatus: { id: 'ss-1', nameCode: 'Available (AVL)' },
             inventoryStatus: { id: 'is-1', nameCode: 'New (NEW)' },
-            item: { id: 'item-1', itemName: 'Apms', serialNumber: false },
+            item: { id: 'e2e70a7f-8429-4b01-bb37-97eaca1daac6', itemName: 'Apms', serialNumber: false },
             itemSubGroup: { id: 'isg-1', nameCode: 'Welding & Body' }
           },
           {
@@ -102,47 +102,55 @@ describe('PackStnLineItemsComponent', () => {
     });
   });
 
-  it('should require ghuSerialNo only when selected GHU is serialized and omit it otherwise', () => {
+  it('should add GHU to right table, select it, pack non-serial items inside it, and submit pack payload', () => {
     component.packStnForm.patchValue({ stnId: '52dcb6c6-6da7-47e9-be8b-835526e848c7' });
     component.searchStnDetails();
 
-    component.onPackSingleRow(component.pendingLines[0]);
-    expect(component.stagedPackLines.length).toBe(1);
-    expect(component.stagedPackLines[0].packedQty).toBe(10);
+    // Packing before adding/selecting a GHU should warn and not pack
+    const warnSpy = spyOn((component as any).utilityService, 'showWarn');
+    const nonSerialRow = component.pendingLines[0];
+    nonSerialRow.packQtyInput = 2;
+    component.onPackSingleRow(nonSerialRow);
+    expect(warnSpy).toHaveBeenCalled();
+    expect(component.packedGhus.length).toBe(0);
 
-    // Non-serialized GHU: ghuSerialNo NOT required and NOT sent in payload
+    // Add GHU -> appears in right table, expanded & selected
     component.onGhuSelect({
-      id: '2fa474c7-3e10-41d7-a03e-b9bf1fb0f9db',
+      id: '64bf329e-6a56-444a-b08f-cfcb4bec4ad6',
       nameCode: 'Box 1',
       ghuCode: { itemName: 'Box', serialNumber: false }
     });
-    component.ghuForm.patchValue({ ghuId: '2fa474c7-3e10-41d7-a03e-b9bf1fb0f9db', remarks: 'Packed in Box 1' });
-    expect(component.isSelectedGhuSerialized).toBeFalse();
-    expect(component.canConfirmPack).toBeTrue();
+    component.ghuForm.patchValue({ ghuId: '64bf329e-6a56-444a-b08f-cfcb4bec4ad6', remarks: 'okk' });
+    component.onAddGhu();
 
-    // Switch to serialized GHU: ghuSerialNo becomes required
-    component.onGhuSelect({
-      id: '2fa474c7-3e10-41d7-a03e-b9bf1fb0f9db',
-      nameCode: 'Serialized Box',
-      ghuCode: { itemName: 'Box', serialNumber: true }
-    });
-    expect(component.isSelectedGhuSerialized).toBeTrue();
-    expect(component.canConfirmPack).toBeFalse();
+    expect(component.packedGhus.length).toBe(1);
+    expect(component.packedGhus[0].expanded).toBeTrue();
+    expect(component.activeGhuLocalId).toBe(component.packedGhus[0].localId);
+    expect(component.canConfirmPack).toBeFalse(); // empty GHU cannot be confirmed yet
 
-    component.ghuForm.patchValue({ ghuSerialNo: '102', remarks: 'Packed in Box 1' });
+    // Pack 2 qty of Apms into selected GHU
+    nonSerialRow.packQtyInput = 2;
+    component.onPackSingleRow(nonSerialRow);
+
+    expect(component.packedGhus[0].lines.length).toBe(1);
+    expect(component.packedGhus[0].lines[0].packedQty).toBe(2);
+    expect(component.pendingLines[0].remainingQty).toBe(8);
     expect(component.canConfirmPack).toBeTrue();
 
     (component as any).submitPackToApi();
     expect(mockStockService.packStockTransfer).toHaveBeenCalledWith(
       '52dcb6c6-6da7-47e9-be8b-835526e848c7',
       {
-        ghuId: '2fa474c7-3e10-41d7-a03e-b9bf1fb0f9db',
-        ghuSerialNo: '102',
-        remarks: 'Packed in Box 1',
-        lines: [
+        pack: [
           {
-            id: '43d0be3e-f2b3-4f96-baa5-f406f33b02fa',
-            packedQty: 10
+            ghuId: '64bf329e-6a56-444a-b08f-cfcb4bec4ad6',
+            remarks: 'okk',
+            lines: [
+              {
+                itemId: 'e2e70a7f-8429-4b01-bb37-97eaca1daac6',
+                packedQty: 2
+              }
+            ]
           }
         ]
       }
@@ -151,35 +159,124 @@ describe('PackStnLineItemsComponent', () => {
     expect(component.isPackConfirmed).toBeFalse();
   });
 
-  it('should omit ghuSerialNo in payload for non-serialized GHU and enable Dispatch once all lines packed', () => {
+  it('should add multiple GHUs, switch selection, toggle collapse on GHU rows and panels, and pack serialized items', () => {
     component.packStnForm.patchValue({ stnId: '52dcb6c6-6da7-47e9-be8b-835526e848c7' });
     component.searchStnDetails();
 
-    component.onPackAllReady();
-    expect(component.pendingLines.length).toBe(0);
-    expect(component.stagedPackLines.length).toBe(2);
-
+    // Add GHU 1 (non-serialized)
     component.onGhuSelect({
-      id: '2fa474c7-3e10-41d7-a03e-b9bf1fb0f9db',
+      id: 'ghu-1-id',
       nameCode: 'Standard Crate',
       ghuCode: { itemName: 'Crate', serialNumber: false }
     });
-    component.ghuForm.patchValue({ ghuId: '2fa474c7-3e10-41d7-a03e-b9bf1fb0f9db', remarks: 'Full Crate' });
-    (component as any).submitPackToApi();
+    component.ghuForm.patchValue({ ghuId: 'ghu-1-id', remarks: 'Crate 1' });
+    component.onAddGhu();
 
+    // Add GHU 2 (serialized)
+    component.onGhuSelect({
+      id: 'ghu-2-id',
+      nameCode: 'Serialized Box',
+      ghuCode: { itemName: 'Box', serialNumber: true }
+    });
+    component.ghuForm.patchValue({ ghuId: 'ghu-2-id', ghuSerialNo: 'GHU-102', remarks: 'Box 2' });
+    component.onAddGhu();
+
+    expect(component.packedGhus.length).toBe(2);
+    expect(component.activeGhuLocalId).toBe(component.packedGhus[1].localId);
+
+    // Select GHU 1 and pack 4 Apms + 1 Battery (SN001)
+    component.onSelectGhuRow(component.packedGhus[0]);
+    expect(component.activeGhuLocalId).toBe(component.packedGhus[0].localId);
+
+    const apmsRow = component.pendingLines.find(l => l.itemId === 'e2e70a7f-8429-4b01-bb37-97eaca1daac6')!;
+    apmsRow.packQtyInput = 4;
+    component.onPackSingleRow(apmsRow);
+
+    const batteryRow = component.pendingLines.find(l => l.itemId === 'item-2')!;
+    batteryRow.packQtyInput = 1;
+    component.onPackSingleRow(batteryRow);
+    expect(component.serialDialogVisible).toBeTrue();
+    component.toggleSerialSelection(component.availableSerialOptions[0]);
+    component.confirmSelectedSerials();
+
+    // Collapse GHU 1 row and test panel collapse toggles
+    component.toggleGhuRowExpand(component.packedGhus[0]);
+    expect(component.packedGhus[0].expanded).toBeFalse();
+    component.toggleLeftPanel();
+    expect(component.leftPanelCollapsed).toBeTrue();
+    component.toggleRightPanel();
+    expect(component.rightPanelCollapsed).toBeTrue();
+    component.toggleLeftPanel();
+    component.toggleRightPanel();
+
+    // Select GHU 2 and pack remaining 6 Apms + 1 Battery (SN002)
+    component.onSelectGhuRow(component.packedGhus[1]);
+    component.onPackAllReady();
+    expect(component.serialDialogVisible).toBeTrue();
+    expect(component.availableSerialOptions.find(o => o.serialNo === 'SN001')?.usedInOtherGhu).toBeTrue();
+    component.autoSelectSerials();
+    expect(component.tempSelectedSerials).toEqual(['SN002']);
+    component.confirmSelectedSerials();
+
+    expect(component.canConfirmPack).toBeTrue();
+    (component as any).submitPackToApi();
     expect(mockStockService.packStockTransfer).toHaveBeenCalledWith(
       '52dcb6c6-6da7-47e9-be8b-835526e848c7',
       {
-        ghuId: '2fa474c7-3e10-41d7-a03e-b9bf1fb0f9db',
-        remarks: 'Full Crate',
-        lines: [
-          { id: '43d0be3e-f2b3-4f96-baa5-f406f33b02fa', packedQty: 10 },
-          { id: 'line-2', packedQty: 2 }
+        pack: [
+          {
+            ghuId: 'ghu-1-id',
+            remarks: 'Crate 1',
+            lines: [
+              { itemId: 'e2e70a7f-8429-4b01-bb37-97eaca1daac6', packedQty: 4 },
+              { itemId: 'item-2', packedQty: 1, serialNo: ['SN001'] }
+            ]
+          },
+          {
+            ghuId: 'ghu-2-id',
+            ghuSerialNo: 'GHU-102',
+            remarks: 'Box 2',
+            lines: [
+              { itemId: 'e2e70a7f-8429-4b01-bb37-97eaca1daac6', packedQty: 6 },
+              { itemId: 'item-2', packedQty: 1, serialNo: ['SN002'] }
+            ]
+          }
         ]
       }
     );
     expect(component.isPackConfirmed).toBeTrue();
     expect(component.canDispatch).toBeTrue();
+  });
+
+  it('should restore items back to pending list when removing a line or GHU', () => {
+    component.packStnForm.patchValue({ stnId: '52dcb6c6-6da7-47e9-be8b-835526e848c7' });
+    component.searchStnDetails();
+
+    component.onGhuSelect({
+      id: 'ghu-1-id',
+      nameCode: 'Crate A',
+      ghuCode: { itemName: 'Crate', serialNumber: false }
+    });
+    component.ghuForm.patchValue({ ghuId: 'ghu-1-id' });
+    component.onAddGhu();
+
+    const apmsRow = component.pendingLines[0];
+    apmsRow.packQtyInput = 5;
+    component.onPackSingleRow(apmsRow);
+    expect(component.pendingLines.find(l => l.itemId === 'e2e70a7f-8429-4b01-bb37-97eaca1daac6')?.remainingQty).toBe(5);
+
+    // Remove line from GHU -> restores 5
+    component.onRemoveLineFromGhu(component.packedGhus[0], component.packedGhus[0].lines[0]);
+    expect(component.packedGhus[0].lines.length).toBe(0);
+    expect(component.pendingLines.find(l => l.itemId === 'e2e70a7f-8429-4b01-bb37-97eaca1daac6')?.remainingQty).toBe(10);
+
+    // Pack again then remove entire GHU -> restores 10 and clears activeGhuLocalId
+    apmsRow.packQtyInput = 6;
+    component.onPackSingleRow(apmsRow);
+    component.onRemovePackedGhu(component.packedGhus[0]);
+    expect(component.packedGhus.length).toBe(0);
+    expect(component.activeGhuLocalId).toBeNull();
+    expect(component.pendingLines.find(l => l.itemId === 'e2e70a7f-8429-4b01-bb37-97eaca1daac6')?.remainingQty).toBe(10);
   });
 
   it('should load already Packed STN without warning and enable Dispatch', () => {
@@ -211,6 +308,8 @@ describe('PackStnLineItemsComponent', () => {
     expect(component.isStnPacked).toBeTrue();
     expect(component.isPackConfirmed).toBeTrue();
     expect(component.canDispatch).toBeTrue();
+    expect(component.packedGhus.length).toBe(1);
+    expect(component.packedGhus[0].readonly).toBeTrue();
     expect(warnSpy).not.toHaveBeenCalled();
 
     component.onDispatch();
@@ -288,7 +387,7 @@ describe('PackStnLineItemsComponent', () => {
     expect(component.isStnPacked).toBeTrue();
     expect(component.isPackConfirmed).toBeTrue();
     expect(component.pendingLines.length).toBe(0);
-    expect(component.stagedPackLines.length).toBe(2);
+    expect(component.packedGhus[0].lines.length).toBe(2);
     expect(component.canDispatch).toBeTrue();
     expect(infoSpy).toHaveBeenCalledWith('All line items for this STN are already packed.');
   });
