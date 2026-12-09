@@ -6,7 +6,6 @@ import {
   CYCLE_COUNT_ENDPOINTS,
   GHU_ENDPOINTS,
   HSN_CODE_ENDPOINTS,
-  INVENTORY_STATUS_ENDPOINTS,
   INVENTORY_TRANSACTION_ENDPOINTS,
   ITEM_ENDPOINTS,
   ITEM_GROUP_ENDPOINTS,
@@ -15,7 +14,6 @@ import {
   OEM_ENDPOINTS,
   ON_HAND_INVENTORY_DAY_WISE_ENDPOINTS,
   ON_HAND_INVENTORY_ENDPOINTS,
-  STOCK_STATUS_ENDPOINTS,
   STORE_ENDPOINTS
 } from '@/apiEndPoint';
 
@@ -83,11 +81,10 @@ export interface InventoryStockSummaryResponse {
 export interface CycleCountDueItemsRequest {
   locationId: string;
   storeId?: string;
+  date: string;
   abcCategory?: string;
   fsnCategory?: string;
   fsn_abc?: string;
-  blindCount?: boolean;
-  includeZeroStock?: boolean;
 }
 
 export interface CycleCountDueItem {
@@ -129,15 +126,13 @@ export interface CycleCountDueItemsResponse {
 export interface CycleCountSubmitItem {
   itemId: string;
   countedQty: number;
-  inventoryStatusId: string;
-  stockStatusId: string;
   remarks?: string;
 }
 
 export interface CycleCountSubmitRequest {
   locationId: string;
   storeId: string;
-  remarks?: string;
+  submit: boolean;
   items: CycleCountSubmitItem[];
 }
 
@@ -234,8 +229,6 @@ export interface CycleCountDetailResponse {
 export interface CycleCountDropdownEndpoints {
   readonly location: string;
   readonly store: string;
-  readonly inventoryStatus: string;
-  readonly stockStatus: string;
 }
 
 @Injectable({
@@ -246,9 +239,7 @@ export class InventoryService {
 
   readonly cycleCountDropdownEndpoints: CycleCountDropdownEndpoints = {
     location: LOCATION_ENDPOINTS.GET_ALL,
-    store: STORE_ENDPOINTS.GET_ALL,
-    inventoryStatus: INVENTORY_STATUS_ENDPOINTS.GET_ALL,
-    stockStatus: STOCK_STATUS_ENDPOINTS.GET_ALL
+    store: STORE_ENDPOINTS.GET_ALL
   };
 
   // GHU

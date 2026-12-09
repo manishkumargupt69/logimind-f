@@ -21,9 +21,7 @@ describe('CycleCountFormComponent', () => {
       {
         cycleCountDropdownEndpoints: {
           location: 'location/search-location',
-          store: 'store/search-store',
-          inventoryStatus: 'inventoryStatus/search-inventoryStatus',
-          stockStatus: 'stockStatus/search-stockStatus'
+          store: 'store/search-store'
         }
       }
     );
@@ -91,16 +89,33 @@ describe('CycleCountFormComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should fetch due items for selected location and populate count sheet rows', () => {
+  it('should fetch due items with locationId, optional storeId, and mandatory date', () => {
+    component.cycleCountForm.patchValue({ date: new Date(2026, 11, 9) });
     component.onLocationSelect({ id: 'loc-1', nameCode: 'Gurgaon' });
+    component.onStoreSelect({ id: 'store-1', storeName: 'Main Store' });
+    component.fetchDueItems();
 
     expect(inventoryServiceSpy.getCycleCountDueItems).toHaveBeenCalledWith({
       locationId: 'loc-1',
-      blindCount: true,
-      includeZeroStock: false
+      date: '2026-12-09'
+    });
+    expect(inventoryServiceSpy.getCycleCountDueItems).toHaveBeenCalledWith({
+      locationId: 'loc-1',
+      storeId: 'store-1',
+      date: '2026-12-09'
     });
     expect(component.tableRows().length).toBe(1);
     expect(component.tableRows()[0].get('itemCode')?.value).toBe('FORKLIFT');
+  });
+
+  it('should not fetch due items when date is missing', () => {
+    inventoryServiceSpy.getCycleCountDueItems.calls.reset();
+    component.cycleCountForm.patchValue({ locationId: 'loc-1', date: null });
+
+    component.fetchDueItems();
+
+    expect(inventoryServiceSpy.getCycleCountDueItems).not.toHaveBeenCalled();
+    expect(component.cycleCountForm.get('date')?.touched).toBeTrue();
   });
 
   it('should auto-select row and compute totalCountedQty when countedQty is entered', () => {
@@ -112,5 +127,49 @@ describe('CycleCountFormComponent', () => {
     expect(row.get('selected')?.value).toBeTrue();
     expect(component.selectedCount()).toBe(1);
     expect(component.totalCountedQty()).toBe(15);
+  });
+
+  it('should save selected rows with submit: false on Save and submit: true on Submit', () => {
+    component.cycleCountForm.patchValue({ date: new Date(2026, 11, 9) });
+    component.onLocationSelect({ id: 'loc-1', nameCode: 'Gurgaon' });
+    component.onStoreSelect({ id: 'store-1', storeName: 'Main Store' });
+
+    const row = component.tableRows()[0];
+    row.get('countedQty')?.setValue(12);
+    row.get('remarks')?.setValue('Verified count');
+
+    component.confirmSubmit(false);
+
+    expect(inventoryServiceSpy.submitCycleCount).toHaveBeenCalledWith({
+      locationId: 'loc-1',
+      storeId: 'store-1',
+      submit: false,
+      items: [
+        {
+          itemId: 'item-1',
+          countedQty: 12,
+          remarks: 'Verified count'
+        }
+      ]
+    });
+
+    inventoryServiceSpy.submitCycleCount.calls.reset();
+    (component as unknown as { executeSubmit: (rows: unknown[], isSubmit?: boolean) => void }).executeSubmit(
+      [row],
+      true
+    );
+
+    expect(inventoryServiceSpy.submitCycleCount).toHaveBeenCalledWith({
+      locationId: 'loc-1',
+      storeId: 'store-1',
+      submit: true,
+      items: [
+        {
+          itemId: 'item-1',
+          countedQty: 12,
+          remarks: 'Verified count'
+        }
+      ]
+    });
   });
 });

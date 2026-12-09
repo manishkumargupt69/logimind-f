@@ -23,12 +23,11 @@ import { Subject, takeUntil } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { DatePickerModule } from 'primeng/datepicker';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { PanelModule } from 'primeng/panel';
 import { TagModule } from 'primeng/tag';
-import { ToggleSwitchModule } from 'primeng/toggleswitch';
-import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmationService } from 'primeng/api';
 
 import { TranslationService } from '@/core/i18n/translation.service';
@@ -69,12 +68,11 @@ interface LookupOption {
     ButtonModule,
     CheckboxModule,
     ConfirmDialogModule,
+    DatePickerModule,
     InputNumberModule,
     InputTextModule,
     PanelModule,
     TagModule,
-    ToggleSwitchModule,
-    TooltipModule,
     LazyDropdownComponent,
     SortableFilterTableComponent
   ],
@@ -104,27 +102,10 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
     select: { id: true, nameCode: true }
   };
 
-  readonly inventoryStatusPayload = {
-    sortBy: 'nameCode',
-    sortOrder: 'asc',
-    select: { id: true, nameCode: true, usable: true }
-  };
-
-  readonly stockStatusPayload = {
-    sortBy: 'nameCode',
-    sortOrder: 'asc',
-    select: { id: true, nameCode: true, status: true, code: true }
-  };
-
   storePayload: Record<string, unknown> = this.buildStorePayload(null);
 
   selectedLocationOption: LookupOption | null = null;
   selectedStoreOption: LookupOption | null = null;
-
-  bulkInventoryStatusId: string | null = null;
-  bulkInventoryStatusOption: LookupOption | null = null;
-  bulkStockStatusId: string | null = null;
-  bulkStockStatusOption: LookupOption | null = null;
 
   returnUrl = '/masterData/inventory/cycle-count';
   cycleCountId: string | null = null;
@@ -132,7 +113,8 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
   readonly viewOnly = signal(false);
   readonly isFetchingDueItems = signal(false);
   readonly isLoadingDetail = signal(false);
-  readonly isSubmitting = signal(false);
+  readonly savingAction = signal<'save' | 'submit' | null>(null);
+  readonly isSubmitting = computed(() => this.savingAction() !== null);
   readonly hasFetched = signal(false);
   readonly dueMeta = signal<Omit<CycleCountDueItemsData, 'items'> | null>(null);
   readonly tableRows = signal<FormGroup[]>([]);
@@ -143,11 +125,7 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
     if (this.viewOnly()) {
       return false;
     }
-    const meta = this.dueMeta();
-    if (meta) {
-      return !!meta.blindCount;
-    }
-    return !!this.cycleCountForm?.get('blindCount')?.value;
+    return !!this.dueMeta()?.blindCount;
   });
 
   readonly allSelected = computed<boolean>(() => {
@@ -283,22 +261,6 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
         }
       },
       {
-        key: 'inventoryStatusId',
-        header: this.t('label.inventoryStatus', 'Inventory Status'),
-        minWidth: '12.5rem',
-        sortable: false,
-        filterable: false,
-        getValue: (row: FormGroup) => String(row.get('_inventoryStatusOption')?.value?.nameCode ?? '')
-      },
-      {
-        key: 'stockStatusId',
-        header: this.t('label.stockStatus', 'Stock Status'),
-        minWidth: '12.5rem',
-        sortable: false,
-        filterable: false,
-        getValue: (row: FormGroup) => String(row.get('_stockStatusOption')?.value?.nameCode ?? '')
-      },
-      {
         key: 'remarks',
         header: this.t('label.remarks', 'Remarks'),
         minWidth: '12rem',
@@ -343,9 +305,7 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
     this.cycleCountForm = this.fb.group({
       locationId: [null as string | null, Validators.required],
       storeId: [null as string | null, Validators.required],
-      blindCount: [true],
-      includeZeroStock: [false],
-      remarks: [''],
+      date: [new Date() as Date | null, Validators.required],
       items: this.fb.array<FormGroup>([])
     });
   }
@@ -428,7 +388,7 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
       {
         locationId,
         storeId,
-        remarks: record.remarks || ''
+        date: this.parseDateValue(record.countDate)
       },
       { emitEvent: false }
     );
@@ -453,11 +413,6 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
           ? rawUom
           : rawUom?.codeValue || rawUom?.nameCode || '-';
       const normalizedUom = uomLabel && uomLabel.toUpperCase() !== 'NULL' ? uomLabel : '-';
-
-      const invStatusId = item.inventoryStatusId || item.inventoryStatus?.id || null;
-      const invStatusLabel = item.inventoryStatus?.nameCode || item.inventoryStatus?.codeValue || '';
-      const stockStatusId = item.stockStatusId || item.stockStatus?.id || null;
-      const stockStatusLabel = item.stockStatus?.nameCode || item.stockStatus?.codeValue || '';
       const countedQty = item.countedQty ?? null;
       if (countedQty !== null && !Number.isNaN(Number(countedQty))) {
         totalQty += Number(countedQty);
@@ -482,11 +437,7 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
         neverCounted: [false],
         systemQty: [item.systemQty ?? null],
         countedQty: [countedQty],
-        inventoryStatusId: [invStatusId],
-        stockStatusId: [stockStatusId],
-        remarks: [item.remarks || ''],
-        _inventoryStatusOption: [invStatusId ? { id: invStatusId, nameCode: invStatusLabel } : null],
-        _stockStatusOption: [stockStatusId ? { id: stockStatusId, nameCode: stockStatusLabel } : null]
+        remarks: [item.remarks || '']
       });
 
       this.itemsFormArray.push(rowGroup);
@@ -574,7 +525,9 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
       return;
     }
     const locationControl = this.cycleCountForm.get('locationId');
+    const dateControl = this.cycleCountForm.get('date');
     const locationId = locationControl?.value as string | null;
+    const formattedDate = this.formatDateToYMD(dateControl?.value);
 
     if (!locationId) {
       locationControl?.markAsTouched();
@@ -582,12 +535,17 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (!formattedDate) {
+      dateControl?.markAsTouched();
+      this.utilityService.showWarn(this.t('errorMessages.dateRequired', 'Date is required'));
+      return;
+    }
+
     const raw = this.cycleCountForm.getRawValue();
     const payload: CycleCountDueItemsRequest = {
       locationId,
       ...(raw.storeId ? { storeId: raw.storeId } : {}),
-      blindCount: !!raw.blindCount,
-      includeZeroStock: !!raw.includeZeroStock
+      date: formattedDate
     };
 
     this.isFetchingDueItems.set(true);
@@ -668,11 +626,7 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
         neverCounted: [!!item.neverCounted],
         systemQty: [item.systemQty ?? null],
         countedQty: [null as number | null],
-        inventoryStatusId: [null as string | null],
-        stockStatusId: [null as string | null],
-        remarks: [''],
-        _inventoryStatusOption: [null as LookupOption | null],
-        _stockStatusOption: [null as LookupOption | null]
+        remarks: ['']
       });
 
       this.bindRowListeners(rowGroup);
@@ -707,22 +661,14 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
 
   private applyRowValidators(rowGroup: FormGroup, isSelected: boolean): void {
     const qtyCtrl = rowGroup.get('countedQty');
-    const invStatusCtrl = rowGroup.get('inventoryStatusId');
-    const stockStatusCtrl = rowGroup.get('stockStatusId');
 
     if (isSelected) {
       qtyCtrl?.setValidators([Validators.required, Validators.min(0)]);
-      invStatusCtrl?.setValidators([Validators.required]);
-      stockStatusCtrl?.setValidators([Validators.required]);
     } else {
       qtyCtrl?.clearValidators();
-      invStatusCtrl?.clearValidators();
-      stockStatusCtrl?.clearValidators();
     }
 
     qtyCtrl?.updateValueAndValidity({ emitEvent: false });
-    invStatusCtrl?.updateValueAndValidity({ emitEvent: false });
-    stockStatusCtrl?.updateValueAndValidity({ emitEvent: false });
   }
 
   onHeaderSelectAllToggle(checked: boolean): void {
@@ -734,76 +680,6 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
       this.applyRowValidators(row, checked);
     }
     this.recomputeTotals();
-    this.cdr.markForCheck();
-  }
-
-  onRowInventoryStatusSelect(row: FormGroup, option: LookupOption | null): void {
-    row.patchValue(
-      {
-        inventoryStatusId: option?.id || null,
-        _inventoryStatusOption: option
-      },
-      { emitEvent: false }
-    );
-    row.get('inventoryStatusId')?.updateValueAndValidity({ emitEvent: false });
-    this.cdr.markForCheck();
-  }
-
-  onRowStockStatusSelect(row: FormGroup, option: LookupOption | null): void {
-    row.patchValue(
-      {
-        stockStatusId: option?.id || null,
-        _stockStatusOption: option
-      },
-      { emitEvent: false }
-    );
-    row.get('stockStatusId')?.updateValueAndValidity({ emitEvent: false });
-    this.cdr.markForCheck();
-  }
-
-  onBulkInventoryStatusSelect(option: LookupOption | null): void {
-    this.bulkInventoryStatusOption = option;
-    this.bulkInventoryStatusId = option?.id || null;
-  }
-
-  onBulkStockStatusSelect(option: LookupOption | null): void {
-    this.bulkStockStatusOption = option;
-    this.bulkStockStatusId = option?.id || null;
-  }
-
-  applyDefaultStatuses(target: 'selected' | 'all'): void {
-    if (this.viewOnly() || (!this.bulkInventoryStatusId && !this.bulkStockStatusId)) {
-      return;
-    }
-
-    const rows =
-      target === 'selected'
-        ? this.itemsFormArray.controls.filter((row) => !!row.get('selected')?.value)
-        : this.itemsFormArray.controls;
-
-    for (const row of rows) {
-      if (this.bulkInventoryStatusId) {
-        row.patchValue(
-          {
-            inventoryStatusId: this.bulkInventoryStatusId,
-            _inventoryStatusOption: this.bulkInventoryStatusOption
-          },
-          { emitEvent: false }
-        );
-        row.get('inventoryStatusId')?.updateValueAndValidity({ emitEvent: false });
-      }
-      if (this.bulkStockStatusId) {
-        row.patchValue(
-          {
-            stockStatusId: this.bulkStockStatusId,
-            _stockStatusOption: this.bulkStockStatusOption
-          },
-          { emitEvent: false }
-        );
-        row.get('stockStatusId')?.updateValueAndValidity({ emitEvent: false });
-      }
-    }
-
     this.cdr.markForCheck();
   }
 
@@ -865,15 +741,17 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
     return value.split(' ')[0] || value;
   }
 
-  confirmSubmit(): void {
+  confirmSubmit(isSubmit = true): void {
     if (this.viewOnly()) {
       return;
     }
 
     const locationCtrl = this.cycleCountForm.get('locationId');
     const storeCtrl = this.cycleCountForm.get('storeId');
+    const dateCtrl = this.cycleCountForm.get('date');
     locationCtrl?.markAsTouched();
     storeCtrl?.markAsTouched();
+    dateCtrl?.markAsTouched();
 
     if (!locationCtrl?.value) {
       this.utilityService.showWarn(this.t('errorMessages.locationRequired', 'Location is required'));
@@ -883,6 +761,12 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
 
     if (!storeCtrl?.value) {
       this.utilityService.showWarn(this.t('errorMessages.storeRequired', 'Store is required'));
+      this.cdr.markForCheck();
+      return;
+    }
+
+    if (!this.formatDateToYMD(dateCtrl?.value)) {
+      this.utilityService.showWarn(this.t('errorMessages.dateRequired', 'Date is required'));
       this.cdr.markForCheck();
       return;
     }
@@ -908,10 +792,15 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
       this.utilityService.showWarn(
         this.t(
           'errorMessages.invalidCountRows',
-          'Please enter counted quantity, inventory status, and stock status for all selected items.'
+          'Please enter counted quantity for all selected items.'
         )
       );
       this.cdr.markForCheck();
+      return;
+    }
+
+    if (!isSubmit) {
+      this.executeSubmit(selectedRows, false);
       return;
     }
 
@@ -925,19 +814,17 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
       icon: 'pi pi-check-circle',
       acceptLabel: this.t('buttons.submit', 'Submit'),
       rejectLabel: this.t('buttons.cancel', 'Cancel'),
-      accept: () => this.executeSubmit(selectedRows)
+      accept: () => this.executeSubmit(selectedRows, true)
     });
   }
 
-  private executeSubmit(selectedRows: FormGroup[]): void {
+  private executeSubmit(selectedRows: FormGroup[], isSubmit = true): void {
     const rawHeader = this.cycleCountForm.getRawValue();
     const items: CycleCountSubmitItem[] = selectedRows.map((row) => {
       const itemVal = row.getRawValue();
       const entry: CycleCountSubmitItem = {
         itemId: itemVal.itemId,
-        countedQty: Number(itemVal.countedQty),
-        inventoryStatusId: itemVal.inventoryStatusId,
-        stockStatusId: itemVal.stockStatusId
+        countedQty: Number(itemVal.countedQty)
       };
       const itemRemark = String(itemVal.remarks || '').trim();
       if (itemRemark) {
@@ -949,28 +836,33 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
     const payload: CycleCountSubmitRequest = {
       locationId: rawHeader.locationId,
       storeId: rawHeader.storeId,
-      ...(String(rawHeader.remarks || '').trim() ? { remarks: String(rawHeader.remarks).trim() } : {}),
+      submit: isSubmit,
       items
     };
 
-    this.isSubmitting.set(true);
+    this.savingAction.set(isSubmit ? 'submit' : 'save');
     this.inventoryService
       .submitCycleCount(payload)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res) => {
-          this.isSubmitting.set(false);
+          this.savingAction.set(null);
           this.utilityService.showSuccess(
-            res?.message || this.t('common.cycleCountSubmittedSuccess', 'Cycle count submitted successfully.')
+            res?.message ||
+              (isSubmit
+                ? this.t('common.cycleCountSubmittedSuccess', 'Cycle count submitted successfully.')
+                : this.t('common.cycleCountSavedSuccess', 'Cycle count saved successfully.'))
           );
           this.cancel();
         },
         error: (err) => {
-          this.isSubmitting.set(false);
+          this.savingAction.set(null);
           this.utilityService.showError(
             err?.error?.message ||
               err?.message ||
-              this.t('errorMessages.failedToSubmitCycleCount', 'Failed to submit cycle count.')
+              (isSubmit
+                ? this.t('errorMessages.failedToSubmitCycleCount', 'Failed to submit cycle count.')
+                : this.t('errorMessages.failedToSaveCycleCount', 'Failed to save cycle count.'))
           );
           this.cdr.markForCheck();
         }
@@ -984,23 +876,56 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
     this.cycleCountForm.patchValue(
       {
         storeId: null,
-        blindCount: true,
-        includeZeroStock: false,
-        remarks: ''
+        date: new Date()
       },
       { emitEvent: false }
     );
     this.selectedStoreOption = null;
-    this.bulkInventoryStatusId = null;
-    this.bulkInventoryStatusOption = null;
-    this.bulkStockStatusId = null;
-    this.bulkStockStatusOption = null;
 
     if (this.cycleCountForm.get('locationId')?.value) {
       this.fetchDueItems();
     } else {
       this.clearCountSheet();
     }
+  }
+
+  private formatDateToYMD(value: unknown): string | null {
+    if (!value) {
+      return null;
+    }
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+        return trimmed;
+      }
+      const parsed = new Date(trimmed);
+      if (Number.isNaN(parsed.getTime())) {
+        return null;
+      }
+      return this.formatLocalYMD(parsed);
+    }
+    if (value instanceof Date && !Number.isNaN(value.getTime())) {
+      return this.formatLocalYMD(value);
+    }
+    return null;
+  }
+
+  private formatLocalYMD(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  private parseDateValue(value: string | Date | null | undefined): Date | null {
+    if (!value) {
+      return null;
+    }
+    if (value instanceof Date) {
+      return Number.isNaN(value.getTime()) ? null : value;
+    }
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
   }
 
   clearSelection(): void {
