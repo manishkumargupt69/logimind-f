@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { AdvanceVehicleHireFormComponent } from './advance-vehicle-hire-form.component';
 import { AdvanceVehicleHireService } from '../advance-vehicle-hire.service';
@@ -609,5 +609,70 @@ describe('AdvanceVehicleHireFormComponent', () => {
     (component as any).populateForm(dealPayload);
     expect(component.chargesArray.at(0).get('itemName')?.value).toBe('CartonBoxSmallCorSheet001');
     expect(component.deductionsArray.at(0).get('slaMasterName')?.value).toBe('Accidents Per Million Km');
+  });
+
+  it('should display server error message as-is on save, edit, and submit failures', () => {
+    component.form.patchValue({
+      tripId: 'trip-1',
+      voucherDate: new Date(2026, 11, 4),
+      freight: 1000
+    });
+
+    mockService.saveAdvanceVehicleHire.and.returnValue(
+      throwError(() => ({ error: { message: 'Deal already approved for this trip' } }))
+    );
+    component.onSubmit(false);
+    expect(component.isSubmitting).toBeFalse();
+    expect(mockUtilityService.showError).toHaveBeenCalledWith('Deal already approved for this trip');
+
+    component.isEditMode = true;
+    mockService.saveAdvanceVehicleHire.and.returnValue(
+      throwError(() => ({ error: { message: ['freight invalid', 'dueDate required'] } }))
+    );
+    component.onSubmit(false);
+    expect(component.isSubmitting).toBeFalse();
+    expect(mockUtilityService.showError).toHaveBeenCalledWith('freight invalid, dueDate required');
+
+    mockService.saveAdvanceVehicleHire.and.returnValue(
+      throwError(() => ({ error: { error: 'Trip deal cannot be submitted without bank details' } }))
+    );
+    component.onSubmit(true);
+    expect(component.isSubmitting).toBeFalse();
+    expect(mockUtilityService.showError).toHaveBeenCalledWith('Trip deal cannot be submitted without bank details');
+
+    mockService.saveAdvanceVehicleHire.and.returnValue(
+      throwError(() => ({
+        error: {
+          status: 'error',
+          message:
+            '[generateApprovalFlow - Approval] No approval workflow found for this document type. Please configure the workflow first.'
+        }
+      }))
+    );
+    component.onSubmit(true);
+    expect(component.isSubmitting).toBeFalse();
+    expect(mockUtilityService.showError).toHaveBeenCalledWith(
+      '[generateApprovalFlow - Approval] No approval workflow found for this document type. Please configure the workflow first.'
+    );
+
+    mockService.saveAdvanceVehicleHire.and.returnValue(
+      of({ status: 'error', message: 'Server rejected submission' })
+    );
+    component.onSubmit(true);
+    expect(component.isSubmitting).toBeFalse();
+    expect(mockUtilityService.showError).toHaveBeenCalledWith('Server rejected submission');
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+
+    mockService.saveAdvanceVehicleHire.and.returnValue(
+      of({ status: 'success', message: 'Trip deal saved in draft from server' })
+    );
+    component.onSubmit(false);
+    expect(mockUtilityService.showSuccess).toHaveBeenCalledWith('Trip deal saved in draft from server');
+
+    mockService.saveAdvanceVehicleHire.and.returnValue(
+      of({ status: 'success', message: 'Trip deal submitted for approval from server' })
+    );
+    component.onSubmit(true);
+    expect(mockUtilityService.showSuccess).toHaveBeenCalledWith('Trip deal submitted for approval from server');
   });
 });

@@ -113,6 +113,7 @@ RxJS 7, Reactive Forms, Dynamic JSON forms, Tailwind (where present).
 - For API responses, map and populate only the required/limited fields from backend payloads; avoid binding full raw payload objects directly to UI/form state.
 - Prefer `ApiClientService` for new service work
 - No direct `HttpClient` calls in components
+- For API responses (save, edit, submit, delete, etc.), always show the server-returned success or error message as-is (e.g., `res?.message`, `err?.error?.message`) instead of hardcoding static messages; only fall back to a generic localized message when the server response provides no message.
 
 ## Do Not
 - Do not create another form or dynamic-form framework
