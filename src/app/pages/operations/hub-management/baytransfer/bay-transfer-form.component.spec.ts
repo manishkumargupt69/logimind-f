@@ -1,24 +1,45 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { SESSION_KEYS, SessionContextService } from '@/core/session/session-context.service';
+import { AdminService } from '@/pages/masterData/admin/admin.service';
+import { HubManagementService } from '../hub.service';
 import { BayTransferFormComponent } from './bay-transfer-form.component';
 
 describe('BayTransferFormComponent', () => {
   let component: BayTransferFormComponent;
   let fixture: ComponentFixture<BayTransferFormComponent>;
   let sessionCtx: SessionContextService;
+  let hubServiceSpy: jasmine.SpyObj<HubManagementService>;
+  let adminServiceSpy: jasmine.SpyObj<AdminService>;
 
   beforeEach(async () => {
     localStorage.removeItem(SESSION_KEYS.BRANCH_ID);
+
+    hubServiceSpy = jasmine.createSpyObj<HubManagementService>('HubManagementService', [
+      'geteligibleCnList',
+      'bayToBayTransfer',
+      'getBaytransferDetail',
+    ]);
+    hubServiceSpy.geteligibleCnList.and.returnValue(of({ data: { data: [] } }));
+    hubServiceSpy.bayToBayTransfer.and.returnValue(
+      of({ status: 'success', data: {}, message: 'Transferred' } as any)
+    );
+
+    adminServiceSpy = jasmine.createSpyObj<AdminService>('AdminService', ['getLocation']);
+    adminServiceSpy.getLocation.and.returnValue(of({ data: { data: [] } }));
 
     await TestBed.configureTestingModule({
       imports: [BayTransferFormComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideNoopAnimations(),
+        { provide: HubManagementService, useValue: hubServiceSpy },
+        { provide: AdminService, useValue: adminServiceSpy },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -41,12 +62,16 @@ describe('BayTransferFormComponent', () => {
     localStorage.removeItem(SESSION_KEYS.BRANCH_ID);
   });
 
-  it('should create', () => {
+  it('should create with required branchId/toBayId and non-mandatory bayId', () => {
     expect(component).toBeTruthy();
+    expect(component.bayTransferForm.get('branchId')?.hasError('required')).toBeTrue();
+    expect(component.bayTransferForm.get('bayId')?.valid).toBeTrue();
+    expect(component.bayTransferForm.get('toBayId')?.hasError('required')).toBeTrue();
   });
 
-  it('should filter destination bays by SessionContextService branchId when present', () => {
+  it('should filter bay and destinationBay by SessionContextService branchId when present', () => {
     sessionCtx.branchId.set('branch-123');
+    expect(component.bayPayload['filters']).toEqual({ branchId: 'branch-123' });
     expect(component.destinationBayPayload['filters']).toEqual({ branchId: 'branch-123' });
   });
 
@@ -59,138 +84,273 @@ describe('BayTransferFormComponent', () => {
     expect(component.destinationBayPayload['filters']).toBeUndefined();
   });
 
-  it('should configure hubCNInv search endpoint and default transactions filter', () => {
-    expect(component.endpoints.hubCnInv).toBe('hubCNInv/search-HubCNInv');
-    expect(component.cnSearchPayload).toEqual({
-      page: 1,
-      limit: 25,
-      filters: {
-        transactions: {
-          some: {},
+  it('should update both bay payloads and reset selections when branchId changes', () => {
+    component.bayTransferForm.patchValue({
+      branchId: 'branch-1',
+      bayId: 'bay-1',
+      toBayId: 'bay-2',
+    });
+    expect(component.bayPayload['filters']).toEqual({ branchId: 'branch-1' });
+    expect(component.destinationBayPayload['filters']).toEqual({ branchId: 'branch-1' });
+
+    component.eligibleConsignments.set([{ id: 'cn-1', docNumber: 'CN-001' }]);
+    component.selectedCnIds.set(new Set(['cn-1']));
+    component.hasSearched.set(true);
+
+    component.bayTransferForm.get('branchId')?.setValue('branch-2');
+
+    expect(component.bayPayload['filters']).toEqual({ branchId: 'branch-2' });
+    expect(component.destinationBayPayload['filters']).toEqual({ branchId: 'branch-2' });
+    expect(component.bayTransferForm.get('bayId')?.value).toBe('');
+    expect(component.bayTransferForm.get('toBayId')?.value).toBeNull();
+    expect(component.eligibleConsignments()).toEqual([]);
+    expect(component.selectedCnIds().size).toBe(0);
+    expect(component.hasSearched()).toBeFalse();
+  });
+
+  it('should build hubCNInv search payload matching hub-loading with transactions some filter', () => {
+    const withBay = component.buildCnSearchPayload('branch-1', 'bay-1');
+    expect(withBay['filters']).toEqual({
+      status: 'received',
+      branchId: 'branch-1',
+      bayId: 'bay-1',
+      transactions: {
+        some: {},
+      },
+    });
+    expect((withBay['select'] as Record<string, unknown>)['transactions']).toEqual({
+      select: {
+        id: true,
+        packageNumber: true,
+        bayNumber: {
+          select: {
+            id: true,
+            bayNumber: true,
+            type: {
+              select: {
+                codeValue: true,
+              },
+            },
+          },
         },
       },
-      include: {
-        transactions: {
-          where: {
-            activityType: {
-              in: ['shortage'],
-            },
-            bayNumber: {
-              type: {
-                codeValue: {
-                  in: ['shortage'],
-                  mode: 'insensitive',
-                },
-              },
-            },
-          },
-          include: {
-            bayNumber: {
-              include: {
-                type: true,
-              },
-            },
-          },
-        },
+    });
+
+    const withoutBay = component.buildCnSearchPayload('branch-1', '');
+    expect(withoutBay['filters']).toEqual({
+      status: 'received',
+      branchId: 'branch-1',
+      transactions: {
+        some: {},
       },
     });
   });
 
-  it('should build OR docNumber and packageNumber insensitive filter for CN/GHU search', () => {
-    expect(component.customCnSearchFilter('CN53')).toEqual({
-      OR: [
-        {
-          docNumber: 'CN53',
-          mode: 'insensitive',
-        },
-        {
-          transactions: {
-            some: {
-              packageNumber: {
-                in: ['CN53'],
-                mode: 'insensitive',
-              },
-            },
-          },
-        },
-      ],
-    });
-
-    expect(component.customCnSearchFilter('my162, my163')).toEqual({
-      OR: [
-        {
-          docNumber: 'my162',
-          mode: 'insensitive',
-        },
-        {
-          docNumber: 'my163',
-          mode: 'insensitive',
-        },
-        {
-          transactions: {
-            some: {
-              packageNumber: {
-                in: ['my162', 'my163'],
-                mode: 'insensitive',
-              },
-            },
-          },
-        },
-      ],
-    });
-
-    expect(component.customCnSearchFilter('   ')).toEqual({});
-  });
-
-  it('should transform search-HubCNInv response transactions into GHU items and match client filter by packageNumber', () => {
-    const apiResponse = {
-      status: 'success',
-      data: {
-        data: [
-          {
-            id: 'b7548892-8506-4804-8fdd-7939e0a13d3f',
-            gcId: '5484eb6f-a8cc-4d2b-91f9-1867bb8a757f',
-            docNumber: 'CN53',
-            transactions: [
-              {
-                id: '195206bf-4f3f-4909-b678-31aa823675a0',
-                packageNumber: 'MY162',
-                weight: 12,
-                activityType: 'shortage',
-                remarks: 'Shortage (BAY02DEC0001) on Unload from Trip TRIP20260261A',
-                bayNumber: {
-                  bayNumber: 'BAY02DEC0001',
+  it('should flatten transactions, sort by CN then GHU serial, display bayNumber, and send grouped minimal payload on save', () => {
+    hubServiceSpy.geteligibleCnList.and.returnValue(
+      of({
+        status: 'success',
+        data: {
+          data: [
+            {
+              id: 'inv-2',
+              gcId: 'gc-2',
+              docNumber: 'CN58',
+              totalPackages: 2,
+              totalWeight: 2,
+              totalVolume: 2662,
+              weightUom: 'KG',
+              transactions: [
+                {
+                  id: 'tx-1',
+                  packageNumber: 'MY184',
+                  bayNumber: {
+                    id: 'bay-9',
+                    bayNumber: 'BAY09DEC0001',
+                    type: { codeValue: 'Staging' },
+                  },
+                  weightUom: 'KG',
                 },
-              },
-            ],
-          },
-        ],
-      },
-    };
+                {
+                  id: 'tx-2',
+                  packageNumber: 'GHU002',
+                  bayNumber: null,
+                  weightUom: 'KG',
+                },
+                {
+                  id: 'tx-3',
+                  packageNumber: 'MY183',
+                  bayNumber: {
+                    id: 'bay-3',
+                    bayNumber: 'BAY03DEC0001',
+                    type: { codeValue: 'Loading' },
+                  },
+                  weightUom: 'KG',
+                },
+              ],
+            },
+            {
+              id: 'inv-1',
+              gcId: 'gc-1',
+              docNumber: 'CN53',
+              totalPackages: 12,
+              totalWeight: 0.144,
+              totalVolume: 12,
+              weightUom: 'KG',
+              transactions: [
+                {
+                  id: 'tx-4',
+                  packageNumber: 'MY162',
+                  bayNumber: {
+                    id: 'bay-2',
+                    bayNumber: 'BAY02DEC0001',
+                    type: { codeValue: 'Shortage' },
+                  },
+                  weightUom: 'KG',
+                },
+                {
+                  id: 'tx-5',
+                  packageNumber: 'GHU008',
+                  bayNumber: null,
+                  weightUom: 'KG',
+                },
+              ],
+            },
+          ],
+        },
+      })
+    );
 
-    const transformed = component.cnResponseTransform(apiResponse);
-    expect(transformed.length).toBe(1);
-    expect(transformed[0].id).toBe('b7548892-8506-4804-8fdd-7939e0a13d3f');
-    expect(transformed[0].gcNumber).toBe('CN53');
-    expect(transformed[0].shipmentDetails).toEqual([
-      {
-        id: '195206bf-4f3f-4909-b678-31aa823675a0',
-        ghuName: 'MY162',
-        ghuDescription: 'BAY02DEC0001 - Shortage (BAY02DEC0001) on Unload from Trip TRIP20260261A',
-        quantity: 1,
-        goodsValue: 0,
-        weight: 12,
-      },
+    component.bayTransferForm.patchValue({
+      branchId: 'branch-1',
+      bayId: '',
+      toBayId: 'dest-bay-99',
+      remarks: 'Assign to bay',
+    });
+
+    component.searchInventory();
+
+    expect(hubServiceSpy.geteligibleCnList).toHaveBeenCalledWith(
+      component.buildCnSearchPayload('branch-1', '')
+    );
+    expect(component.hasSearched()).toBeTrue();
+
+    const rows = component.eligibleConsignments();
+    expect(rows.length).toBe(5);
+    expect(rows.map((r) => `${r.docNumber}:${r.packageNumber}:${r.bayNumber}:${r.bayType}`)).toEqual([
+      'CN53:GHU008:-:-',
+      'CN53:MY162:BAY02DEC0001:Shortage',
+      'CN58:GHU002:-:-',
+      'CN58:MY183:BAY03DEC0001:Loading',
+      'CN58:MY184:BAY09DEC0001:Staging',
+    ]);
+    const bayNoIdx = component.eligibleColumns.findIndex((c) => c.key === 'bayNumber');
+    const bayTypeIdx = component.eligibleColumns.findIndex((c) => c.key === 'bayType');
+    expect(bayTypeIdx).toBe(bayNoIdx + 1);
+    expect(component.eligibleColumns.map((c) => c.key)).toEqual([
+      'select',
+      'docNumber',
+      'packageNumber',
+      'bayNumber',
+      'bayType',
+      'customerName',
+      'consignorName',
+      'consigneeName',
     ]);
 
-    expect(component.cnClientFilterFn(transformed[0], 'my162')).toBeTrue();
-    expect(component.cnClientFilterFn(transformed[0], 'cn53')).toBeTrue();
-    expect(component.cnClientFilterFn(transformed[0], 'unknown')).toBeFalse();
+    // Select CN53 GHU008, CN58 GHU002 and CN58 MY183
+    component.onRowSelect(true, rows[0]);
+    component.onRowSelect(true, rows[2]);
+    component.onRowSelect(true, rows[3]);
+    component.onSaveDraft();
 
-    component.onCnOptionsSelected(transformed);
-    expect(component.transferGhuList.length).toBe(1);
-    expect(component.transferGhuList[0].gcNumber).toBe('CN53');
-    expect(component.transferGhuList[0].ghuName).toBe('MY162');
-    expect(component.extractGhuCode(component.transferGhuList[0])).toBe('MY162');
+    expect(hubServiceSpy.bayToBayTransfer).toHaveBeenCalledWith({
+      toBayId: 'dest-bay-99',
+      ghuLabelSerial: ['GHU008', 'GHU002', 'MY183'],
+      remarks: 'Assign to bay',
+    });
+  });
+
+  it('should block save with error naming CNs missing GHU serials', () => {
+    const utilitySpy = spyOn((component as any).utilityService, 'showError');
+    component.eligibleConsignments.set([
+      {
+        id: 'tx-no-serial',
+        hubCNInvId: 'inv-9',
+        docNumber: 'CN99',
+        packageNumber: '',
+        bayNumber: '-',
+      },
+      {
+        id: 'tx-with-serial',
+        hubCNInvId: 'inv-10',
+        docNumber: 'CN100',
+        packageNumber: 'GHU100',
+        bayNumber: 'BAY01',
+      },
+    ]);
+    component.bayTransferForm.patchValue({
+      branchId: 'branch-1',
+      toBayId: 'dest-bay-99',
+      remarks: 'Test',
+    });
+
+    component.onRowSelect(true, component.eligibleConsignments()[0]);
+    component.onRowSelect(true, component.eligibleConsignments()[1]);
+
+    component.onSaveDraft();
+    expect(hubServiceSpy.bayToBayTransfer).not.toHaveBeenCalled();
+    expect(utilitySpy).toHaveBeenCalledWith(jasmine.stringContaining('CN99'));
+  });
+
+  it('should support modal prefill mode and send ghuLabelSerial, remarks, and toBayId only', () => {
+    component.isModal = true;
+    component.prefillData = {
+      items: [
+        {
+          id: 'tx-1',
+          cnId: 'gc-1',
+          gcNumber: 'CN31',
+          ghuName: '6774432',
+          quantity: 1,
+          weight: 1,
+          goodsValue: 0,
+          selected: true,
+        },
+        {
+          id: 'tx-2',
+          cnId: 'gc-1',
+          gcNumber: 'CN31',
+          ghuName: '213331',
+          quantity: 1,
+          weight: 12,
+          goodsValue: 0,
+          selected: true,
+        },
+      ],
+    };
+    component.ngOnChanges({
+      prefillData: {
+        currentValue: component.prefillData,
+        previousValue: null,
+        firstChange: false,
+        isFirstChange: () => false,
+      },
+    });
+
+    component.bayTransferForm.patchValue({
+      branchId: 'branch-1',
+      toBayId: 'dest-bay-1',
+      remarks: 'Excess transfer',
+    });
+
+    expect(component.isPrefillMode).toBeTrue();
+    component.onSaveDraft();
+
+    expect(hubServiceSpy.bayToBayTransfer).toHaveBeenCalledWith({
+      toBayId: 'dest-bay-1',
+      ghuLabelSerial: ['6774432', '213331'],
+      remarks: 'Excess transfer',
+    });
   });
 });

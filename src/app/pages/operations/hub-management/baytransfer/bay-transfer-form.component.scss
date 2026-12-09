@@ -4,19 +4,28 @@
 
 .form-page {
   padding: 5px;
-  background: var(--surface-card, #ffffff);
-  min-height: 80%;
   display: flex;
   flex-direction: column;
 
   &.bay-form-modal {
     min-height: auto;
     padding: 0;
+
+    .p-card {
+      margin: 0;
+      box-shadow: none;
+    }
   }
 }
 
-.bay-form__card {
+.p-card {
+  margin: 0.75rem auto;
+  max-width: 1340px;
   width: 100%;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  padding: 0.9rem 1rem;
+  background: #fff;
 }
 
 .bay-form__loading {
@@ -27,154 +36,214 @@
   color: var(--primary-color, #1976d2);
 }
 
-// ── Section Title ────────────────────────────────────────────
-.section-header {
-  margin-bottom: 0.65rem;
-  border-bottom: 1px solid var(--surface-border, #f1f5f9);
-  padding-bottom: 0.45rem;
-}
-
-.section-title {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--text-color, #1e293b);
-  display: inline-flex;
-  align-items: center;
-}
-
-// ── Responsive Form Grid (Standardized as per AGENTS.md) ──────
+// ── Responsive 4-column Single Row Grid (matching Hub Loading) ──
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  row-gap: 0.6rem;
-  column-gap: 0.9rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem 0.9rem;
+  margin-bottom: 0.75rem;
+  margin-top: 0;
+  padding: 0.25rem 0;
+}
 
-  .form-field {
-    grid-column: span 12;
-    display: flex;
-    flex-direction: column;
-    gap: 3.5px;
-    min-width: 0;
-
-    @media (min-width: 768px) {
-      grid-column: span 6;
-    }
-
-    @media (min-width: 1024px) {
-      grid-column: span 3;
-    }
-
-    &.span-6 {
-      @media (min-width: 1024px) {
-        grid-column: span 6;
-      }
-    }
+@media (max-width: 960px) {
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
-// ── Form Label & Error ───────────────────────────────────────
-.form-label {
-  display: block;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-color, #334155);
-  margin: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-
-  .required {
-    color: #dc2626;
-    margin-left: 2px;
+@media (max-width: 540px) {
+  .form-grid {
+    grid-template-columns: 1fr;
   }
 }
 
-.form-error {
-  color: #dc2626 !important;
-  font-size: 0.725rem;
-  font-weight: 500;
-  margin-top: 2px;
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3.5px;
+  min-width: 0;
+
+  label {
+    font-size: 11px;
+    font-weight: 500;
+    margin: 0;
+    display: block;
+  }
+}
+
+.bay-field-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.bay-search-btn.p-button {
+  height: 32px;
+  width: 32px;
+  min-width: 32px;
+  padding: 0;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+
+.validation-error {
+  color: #ef4444;
+  font-size: 11px;
+  line-height: 1.2;
+  margin-top: 1px;
   display: block;
 }
 
 // ── Controls sizing (Standardized 32px height) ────────────────
 input.p-inputtext,
-p-datepicker,
-app-lazy-dropdown,
-app-lazy-multiselect-dropdown {
+app-lazy-dropdown {
   width: 100%;
   height: 32px;
   font-size: 0.85rem;
 }
 
-// ── Items Selection Bar ──────────────────────────────────────
-.transfer-selection-bar {
-  background: var(--surface-50, #f8fafc);
-  border: 1px solid var(--surface-border, #e2e8f0);
-  border-radius: 6px;
+// ── Tables Card (matching Hub Loading) ────────────────────────
+.hub-tables-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+  margin-bottom: 0.6rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
 }
 
-.items-count-badge {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 12px;
-  background: #e0f2fe;
-  color: #0369a1;
-}
-
-// ── Metrics Bar ──────────────────────────────────────────────
-.transfer-metrics-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  padding: 0.45rem 0.75rem;
-  background: var(--surface-50, #f8fafc);
-  border: 1px solid var(--surface-border, #e2e8f0);
-  border-radius: 6px;
-}
-
-.metric-chip {
+.hub-tables-placeholder {
   display: flex;
   flex-direction: column;
-  padding: 0.2rem 0.6rem;
-  border-radius: 6px;
-  background: var(--surface-card, #ffffff);
-  border: 1px solid var(--surface-border, #e2e8f0);
-  min-width: 90px;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+  min-height: 180px;
+  color: #6b7280;
+  text-align: center;
 
-  &.highlight {
-    background: #eff6ff;
-    border-color: #bfdbfe;
-
-    .metric-value {
-      color: var(--primary-color, #1976d2);
-    }
+  i {
+    font-size: 2rem;
+    color: #9ca3af;
+    margin-bottom: 0.5rem;
   }
 
-  .metric-label {
-    font-size: 0.68rem;
-    font-weight: 600;
-    color: #64748b;
-    text-transform: uppercase;
-  }
-
-  .metric-value {
-    font-size: 0.9rem;
-    font-weight: 800;
-    color: #0f172a;
+  span {
+    font-size: 0.85rem;
+    font-weight: 500;
   }
 }
 
-// ── Cargo Table ──────────────────────────────────────────────
-.cargo-table-container {
-  border: 1px solid var(--surface-border, #e2e8f0);
-  border-radius: 6px;
-  overflow: hidden;
+.consignment-list {
+  padding: 0.65rem 0.75rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-// ── Badges & Pills ────────────────────────────────────────────
+.consignment-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+  min-width: 0;
+}
+
+.consignment-title {
+  white-space: nowrap;
+  font-size: 0.85rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.consignment-metrics {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.consignment-metrics .metric {
+  font-size: 11px;
+  font-weight: 500;
+  color: #111827;
+  background: rgba(17, 24, 39, 0.05);
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.eligible-table-wrapper {
+  min-height: 220px;
+  max-height: 360px;
+  display: flex;
+  flex-direction: column;
+}
+
+:host ::ng-deep app-sortable-filter-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+
+  .sft-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .sft-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: auto;
+  }
+
+  .sft-table th {
+    padding: 0.25rem 0.4rem !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    height: 28px !important;
+    line-height: 1.2 !important;
+  }
+
+  .sft-table td {
+    padding: 0.2rem 0.4rem !important;
+    font-size: 11px !important;
+    vertical-align: middle !important;
+    height: 26px !important;
+    line-height: 1.2 !important;
+  }
+
+  .sft-cell-content {
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+  }
+
+  .p-checkbox .p-checkbox-box {
+    width: 16px !important;
+    height: 16px !important;
+  }
+}
+
+.selected-row td {
+  background: rgba(102, 126, 234, 0.08) !important;
+}
+
 .tag-pill {
   display: inline-flex;
   align-items: center;
@@ -184,23 +253,6 @@ app-lazy-multiselect-dropdown {
   padding: 2px 7px;
   border-radius: 12px;
 
-  &.cold-chain-pill {
-    background: #e0f2fe;
-    color: #0369a1;
-    border: 1px solid #bae6fd;
-  }
-
-  &.hazmat-pill {
-    background: #fee2e2;
-    color: #b91c1c;
-    border: 1px solid #fecaca;
-  }
-
-  &.fragile-pill {
-    background: #fef3c7;
-    color: #92400e;
-    border: 1px solid #fde68a;
-  }
   &.tag-selected {
     background: #ecfdf5;
     color: #065f46;
@@ -212,52 +264,9 @@ app-lazy-multiselect-dropdown {
     color: #94a3b8;
     border: 1px solid #e2e8f0;
   }
-
 }
 
-// ── Guardrail Alerts ──────────────────────────────────────────
-.guardrail-alerts-container {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.guardrail-alert {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.45rem 0.8rem;
-  border-radius: 6px;
-  font-size: 0.825rem;
-  font-weight: 600;
-
-  .alert-icon {
-    font-size: 1.1rem;
-    flex-shrink: 0;
-  }
-
-  &.error-alert {
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #b91c1c;
-
-    .alert-icon {
-      color: #dc2626;
-    }
-  }
-
-  &.warning-alert {
-    background: #fffbeb;
-    border: 1px solid #fde68a;
-    color: #b45309;
-
-    .alert-icon {
-      color: #d97706;
-    }
-  }
-}
-
-// ── Sticky Action Bar (Standardized as per Hub Management / AGENTS.md) ─────────
+// ── Sticky Action Bar ─────────────────────────────────────────
 .dynamic-form-sticky-actions {
   position: sticky;
   bottom: 0;
@@ -266,16 +275,13 @@ app-lazy-multiselect-dropdown {
   padding: 0.5rem 1rem;
   border-top: 1px solid #e5e7eb;
   border-radius: 0 0 0.5rem 0.5rem;
+  max-width: 1340px;
+  width: 100%;
+  margin: 0 auto;
 
   button,
   p-button {
     margin-left: 0.25rem;
     margin-right: 0.25rem;
   }
-}
-
-.cn-selection-chip {
-  background: var(--surface-card, #ffffff);
-  border: 1px solid var(--surface-border, #e2e8f0);
-  border-radius: 4px;
 }
