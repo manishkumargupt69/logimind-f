@@ -1003,6 +1003,8 @@ export class TrackingMapService {
   ): string {
     const col = STATUS_COLORS[v.status] ?? '#1d4ed8';
     const formattedTime = this.formatEndpointTime(currentPoint.trackingTime);
+    const hasCovered = v.trip?.coveredKm !== undefined && Number.isFinite(v.trip.coveredKm);
+    const hasRemaining = v.trip?.remainingKm !== undefined && Number.isFinite(v.trip.remainingKm);
     return `
       <div class="trk-popup-inner">
         <div class="trk-popup-header">
@@ -1010,6 +1012,7 @@ export class TrackingMapService {
           <span class="trk-popup-status" style="color:${col};font-weight:700">${v.status}</span>
         </div>
         ${tripNumber ? `<div class="trk-popup-row"><span class="trk-pi">🧾</span><span>Trip: <strong>${tripNumber}</strong></span></div>` : ''}
+        ${(hasCovered || hasRemaining) ? `<div class="trk-popup-row"><span class="trk-pi">🛣️</span><span>${hasCovered ? `Covered: <strong>${v.trip!.coveredKm} km</strong>` : ''}${hasCovered && hasRemaining ? ' &nbsp;|&nbsp; ' : ''}${hasRemaining ? `Remaining: <strong>${v.trip!.remainingKm} km</strong>` : ''}</span></div>` : ''}
         <div class="trk-popup-row"><span class="trk-pi">📍</span><span>${currentPoint.address || v.address || '-'}</span></div>
         <div class="trk-popup-row"><span class="trk-pi">👤</span><span><strong>${v.driver || '-'}</strong>${v.driverMobile ? ' | ' + v.driverMobile : ''}</span></div>
         <div class="trk-popup-row">

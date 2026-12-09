@@ -622,7 +622,7 @@
 }
 
 .trk-live-chip {
-  width: 440px;
+  width: 480px;
   max-width: calc(100% - 2rem);
   box-sizing: border-box;
   flex-direction: column;
@@ -747,6 +747,19 @@
     opacity: 0.48;
     background: #f1f5f9;
     text-decoration: line-through;
+  }
+}
+
+.trk-live-km {
+  font-weight: 700;
+  font-size: 0.7rem;
+
+  &--covered {
+    color: #1d4ed8;
+  }
+
+  &--remaining {
+    color: #d97706;
   }
 }
 

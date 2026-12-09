@@ -368,6 +368,9 @@
                 (click)="onToggleCoveredLine(!showCoveredLine())">
                 <span class="trk-live-legend__line trk-live-legend__line--covered"></span>
                 <span>{{ t('label.coveredRoute') }}</span>
+                @if (liveCoveredKmText(); as coveredKm) {
+                  <span class="trk-live-km trk-live-km--covered">{{ coveredKm }}</span>
+                }
               </button>
               <button
                 type="button"
@@ -379,6 +382,9 @@
                 (click)="onToggleRemainingLine(!showRemainingLine())">
                 <span class="trk-live-legend__line trk-live-legend__line--remaining"></span>
                 <span>{{ t('label.remainingRoute') }}</span>
+                @if (liveRemainingKmText(); as remainingKm) {
+                  <span class="trk-live-km trk-live-km--remaining">{{ remainingKm }}</span>
+                }
               </button>
             </div>
 

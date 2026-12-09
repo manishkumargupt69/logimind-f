@@ -135,6 +135,16 @@ export class TrackingComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly liveChipPosition = signal<{ x: number; y: number } | null>(null);
   readonly isDraggingLiveChip = signal<boolean>(false);
 
+  readonly liveCoveredKmText = computed(() => {
+    const val = this.livePathData()?.coveredKm ?? this.liveRouteVehicle()?.trip?.coveredKm;
+    return val !== null && val !== undefined && Number.isFinite(val) ? `${val} km` : '';
+  });
+
+  readonly liveRemainingKmText = computed(() => {
+    const val = this.livePathData()?.remainingKm ?? this.liveRouteVehicle()?.trip?.remainingKm;
+    return val !== null && val !== undefined && Number.isFinite(val) ? `${val} km` : '';
+  });
+
   // ─── Computed ──────────────────────────────────────────────────────────────
 
   readonly filteredVehicles = computed(() => {

@@ -93,6 +93,9 @@ export interface LiveTripPathData {
   tripId?: string;
   tripNumber?: string;
   tripStatus?: string;
+  totalKm?: number;
+  coveredKm?: number;
+  remainingKm?: number;
   startPoint?: LiveTripStartPoint;
   endPoint?: LiveTripStartPoint;
   currentPoint?: LiveTripCurrentPoint;
