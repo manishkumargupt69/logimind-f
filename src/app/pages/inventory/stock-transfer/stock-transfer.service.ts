@@ -20,15 +20,20 @@ export interface PickStnPayload {
 }
 
 export interface PackStnLinePayload {
-    id: string;
+    itemId: string;
     packedQty: number;
+    serialNo?: string[];
 }
 
-export interface PackStnPayload {
+export interface PackStnGhuPayload {
     ghuId: string;
     ghuSerialNo?: string;
     remarks?: string;
     lines: PackStnLinePayload[];
+}
+
+export interface PackStnPayload {
+    pack: PackStnGhuPayload[];
 }
 
 export interface UnpackStnLinePayload {

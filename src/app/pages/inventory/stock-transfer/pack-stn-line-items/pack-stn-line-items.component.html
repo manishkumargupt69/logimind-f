@@ -1,6 +1,6 @@
 <p-confirmDialog key="packStnConfirm" [style]="{ width: '440px' }" appendTo="body"></p-confirmDialog>
 
-<!-- Picked Serial Inspection Dialog -->
+<!-- Picked / Pack Serial Numbers Selection & Inspection Dialog -->
 <p-dialog
   [(visible)]="serialDialogVisible"
   [modal]="true"
@@ -8,7 +8,7 @@
   [resizable]="false"
   [closable]="true"
   [dismissableMask]="true"
-  [style]="{ width: '520px', maxWidth: '95vw' }"
+  [style]="{ width: '640px', maxWidth: '95vw' }"
   appendTo="body"
   (onHide)="closeSerialDialog()">
 
@@ -19,34 +19,150 @@
       </div>
       <div>
         <h3 class="text-sm font-bold text-slate-800 m-0 leading-snug">
-          {{ t('dialogs.viewSerialNumbers', 'View Serial Numbers') }}
+          {{ serialDialogReadOnly ? t('dialogs.viewSerialNumbers', 'View Serial Numbers') : t('dialogs.selectPickedSerials', 'Select Picked Serial Numbers') }}
         </h3>
         <p class="text-xs text-slate-500 m-0 mt-0.5" *ngIf="activeSerialRow">
-          {{ activeSerialRow.itemName }}
-          <span *ngIf="activeSerialRow.itemSubGroupName" class="text-slate-400"> • {{ activeSerialRow.itemSubGroupName }}</span>
+          {{ activeSerialItemName }}
+          <span *ngIf="activeSerialItemSubGroup" class="text-slate-400"> • {{ activeSerialItemSubGroup }}</span>
         </p>
       </div>
     </div>
   </ng-template>
 
-  <div class="p-1 flex flex-wrap gap-2" *ngIf="activeSerialRow">
-    <span *ngFor="let sn of activeSerialRow.pickedSerials"
-      class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-slate-300 bg-slate-50 text-xs font-mono text-slate-700">
-      {{ sn }}
-    </span>
-    <span *ngIf="activeSerialRow.pickedSerials.length === 0" class="text-xs text-slate-400">
-      {{ t('errorMessages.noSerialsInStnDetails', 'No serial numbers found in STN details for this item.') }}
-    </span>
+  <div class="p-1 flex flex-col gap-3" *ngIf="activeSerialRow">
+    <!-- Status & Counter Banner (Interactive mode) -->
+    <div *ngIf="!serialDialogReadOnly" class="flex items-center justify-between p-3 rounded-lg border bg-slate-50 border-slate-200">
+      <div class="flex items-center gap-2.5">
+        <i class="pi pi-barcode text-blue-600 text-xl"></i>
+        <div>
+          <div class="text-xs font-semibold text-slate-700">
+            {{ t('label.selected', 'Selected') }}:
+            <span class="text-sm font-bold text-blue-700">{{ tempSelectedSerials.length }}</span>
+            <span class="text-slate-500"> / {{ activeSerialRequiredQty }}</span>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-0.5">
+            {{ t('label.totalFound', 'Total Found') }}: {{ availableSerialOptions.length }}
+          </div>
+        </div>
+      </div>
+      <div>
+        <span
+          *ngIf="activeSerialRequiredQty > 0 && tempSelectedSerials.length === activeSerialRequiredQty"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 border border-green-200">
+          <i class="pi pi-check-circle text-xs"></i>
+          {{ t('label.countMatches', 'Count Matches') }}
+        </span>
+        <span
+          *ngIf="tempSelectedSerials.length > 0 && tempSelectedSerials.length !== activeSerialRequiredQty"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+          <i class="pi pi-info-circle text-xs"></i>
+          {{ tempSelectedSerials.length }} / {{ activeSerialRequiredQty }}
+        </span>
+        <span
+          *ngIf="tempSelectedSerials.length === 0"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+          {{ t('label.noneSelected', 'None Selected') }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Search / Scan & Quick Selection Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-2" *ngIf="!serialDialogReadOnly">
+      <div class="relative flex-1 min-w-[200px]">
+        <input
+          type="text"
+          pInputText
+          [(ngModel)]="serialSearchText"
+          [ngModelOptions]="{ standalone: true }"
+          (keydown.enter)="onSerialScanEnter($event)"
+          [placeholder]="t('placeholder.searchOrScanSerial', 'Search or scan serial number...')"
+          class="w-full h-8 text-xs rounded-md pr-7" />
+        <i
+          *ngIf="serialSearchText"
+          class="pi pi-times-circle absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer"
+          (click)="serialSearchText = ''">
+        </i>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button
+          pButton
+          type="button"
+          [label]="t('buttons.autoSelect', 'Auto-Select') + ' (' + activeSerialRequiredQty + ')'"
+          icon="pi pi-bolt"
+          class="p-button-outlined p-button-primary p-button-sm text-xs h-8 py-0 px-2.5"
+          [disabled]="availableSerialOptions.length === 0 || tempSelectedSerials.length >= activeSerialRequiredQty"
+          (click)="autoSelectSerials()">
+        </button>
+        <button
+          pButton
+          type="button"
+          [label]="t('buttons.clear', 'Clear')"
+          icon="pi pi-times"
+          class="p-button-outlined p-button-secondary p-button-sm text-xs h-8 py-0 px-2.5"
+          [disabled]="tempSelectedSerials.length === 0"
+          (click)="clearTempSelectedSerials()">
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="availableSerialOptions.length === 0"
+      class="flex flex-col items-center justify-center py-8 px-4 border border-dashed border-slate-300 rounded-lg text-center bg-slate-50">
+      <i class="pi pi-exclamation-circle text-amber-500 text-2xl mb-2"></i>
+      <span class="text-xs font-semibold text-slate-700">
+        {{ t('errorMessages.noSerialsInStnDetails', 'No serial numbers found in STN details for this item.') }}
+      </span>
+    </div>
+
+    <!-- Selectable / Read-only Serial Chips -->
+    <div *ngIf="availableSerialOptions.length > 0" class="flex flex-col gap-1.5">
+      <div class="flex items-center justify-between text-[11px] text-slate-500 px-0.5" *ngIf="!serialDialogReadOnly">
+        <span>{{ t('info.clickSerialToSelect', 'Click a serial number or scan/press Enter to select:') }}</span>
+        <span>{{ filteredSerialOptions.length }} / {{ availableSerialOptions.length }}</span>
+      </div>
+
+      <div class="max-h-64 overflow-y-auto p-3 border border-slate-200 rounded-lg bg-slate-50/70 flex flex-wrap gap-2 content-start">
+        <button
+          type="button"
+          *ngFor="let item of filteredSerialOptions"
+          (click)="toggleSerialSelection(item)"
+          [disabled]="serialDialogReadOnly || !!item.usedInOtherGhu"
+          [ngClass]="serialDialogReadOnly
+            ? 'bg-white text-slate-700 border-slate-300'
+            : (isSerialTempSelected(item.serialNo)
+              ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+              : (item.usedInOtherGhu
+                ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                : 'bg-white text-slate-700 border-slate-300 hover:border-blue-400 hover:bg-blue-50/50'))"
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium transition-all select-none"
+          [class.cursor-pointer]="!serialDialogReadOnly && !item.usedInOtherGhu">
+          <i *ngIf="!serialDialogReadOnly" class="pi text-[11px]"
+            [ngClass]="isSerialTempSelected(item.serialNo) ? 'pi-check-circle text-white' : 'pi-circle text-slate-400'">
+          </i>
+          <span class="font-mono">{{ item.serialNo }}</span>
+        </button>
+      </div>
+    </div>
   </div>
 
   <ng-template #footer>
-    <div class="flex justify-end w-full pt-2 border-t border-slate-200">
+    <div class="flex justify-end gap-2 w-full pt-2 border-t border-slate-200">
       <button
         pButton
         type="button"
-        [label]="t('buttons.close', 'Close')"
+        [label]="serialDialogReadOnly ? t('buttons.close', 'Close') : t('buttons.cancel', 'Cancel')"
         class="p-button-secondary p-button-outlined p-button-sm text-xs"
         (click)="closeSerialDialog()">
+      </button>
+      <button
+        *ngIf="!serialDialogReadOnly"
+        pButton
+        type="button"
+        icon="pi pi-check"
+        [label]="t('buttons.applyAndPack', 'Apply & Pack')"
+        class="p-button-primary p-button-sm text-xs"
+        [disabled]="tempSelectedSerials.length !== activeSerialRequiredQty"
+        (click)="confirmSelectedSerials()">
       </button>
     </div>
   </ng-template>
@@ -144,8 +260,8 @@
       </div>
     </div>
 
-    <!-- GHU Selection, GHU Serial No (when serialized) & Remarks -->
-    <div *ngIf="showStnDetailsFields" class="ghu-header-grid" [formGroup]="ghuForm">
+    <!-- Add GHU Bar -->
+    <div *ngIf="showStnDetailsFields && canEditPack" class="ghu-header-grid" [formGroup]="ghuForm">
       <div class="form-field">
         <label for="packGhuId">{{ t('label.ghuTitle', 'Ghu') }} <span class="text-red-500">*</span></label>
         <app-lazy-dropdown
@@ -158,7 +274,7 @@
           labelField="nameCode"
           [selectedOptionData]="selectedGhuOption"
           [placeholder]="t('placeholder.selectGhu', 'Select GHU')"
-          [showClear]="canEditPack"
+          [showClear]="true"
           (optionSelect)="onGhuSelect($event)"
           class="w-full">
         </app-lazy-dropdown>
@@ -189,6 +305,18 @@
           [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
           class="w-full" />
       </div>
+
+      <div class="ghu-header-actions">
+        <button
+          pButton
+          type="button"
+          icon="pi pi-plus"
+          [label]="t('buttons.addGhu', 'Add GHU')"
+          class="p-button-primary p-button-sm ghu-action-btn"
+          [disabled]="!canAddGhu"
+          (click)="onAddGhu()">
+        </button>
+      </div>
     </div>
 
     <!-- Dual-Table Container -->
@@ -196,132 +324,200 @@
       <div *ngIf="hasSearched">
 
         <!-- SIDE VIEW -->
-        <div class="stn-flex-row" *ngIf="layoutMode === 'side'">
+        <div
+          class="stn-flex-row"
+          *ngIf="layoutMode === 'side'"
+          [class.left-collapsed]="leftPanelCollapsed"
+          [class.right-collapsed]="rightPanelCollapsed">
 
-          <!-- Left Table: Picked Items Pending Packing -->
-          <div class="stn-list pending">
-            <div class="stn-panel-header shrink-0">
-              <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
-                <span class="stn-panel-title">
-                  <i class="pi pi-inbox text-blue-500 mr-1"></i>{{ t('label.pickedItemsReady', 'Picked Items') }}
-                </span>
-                <div class="stn-table-search">
-                  <i class="pi pi-search stn-search-icon"></i>
-                  <input
-                    type="text"
-                    pInputText
-                    formControlName="filterText"
-                    [placeholder]="t('placeholder.searchPickedItems', 'Search picked items...')"
-                    class="stn-search-input" />
-                  <button
-                    *ngIf="packStnForm.get('filterText')?.value"
-                    type="button"
-                    class="stn-search-clear"
-                    (click)="packStnForm.patchValue({ filterText: '' })">
-                    <i class="pi pi-times"></i>
-                  </button>
-                </div>
-                <p-button
-                  *ngIf="selectedPendingLines.length > 0 && canEditPack"
-                  type="button"
-                  [label]="t('buttons.packSelected', 'Pack Selected') + ' (' + selectedPendingLines.length + ')'"
-                  icon="pi pi-arrow-right"
-                  size="small"
-                  styleClass="p-button-outlined p-button-success shrink-0 h-6 text-xs px-2"
-                  (onClick)="onPackSelected()">
-                </p-button>
-                <p-button
-                  *ngIf="pendingLines.length > 0 && canEditPack"
-                  type="button"
-                  [label]="t('buttons.packAll', 'Pack All')"
-                  icon="pi pi-forward"
-                  size="small"
-                  styleClass="p-button-outlined p-button-primary shrink-0 h-6 text-xs px-2"
-                  (onClick)="onPackAllReady()">
-                </p-button>
-              </div>
-              <span class="stn-metrics">
-                <span class="metric">{{ t('label.count', 'Count') }}: {{ filteredPendingLines.length }}</span>
-                <span class="metric">{{ t('label.remainingTotalQty', 'Remaining Qty') }}: {{ totalRemainingQty }}</span>
+          <!-- Left Panel: Picked Items (Collapsible) -->
+          <div class="stn-list pending" [class.panel-collapsed]="leftPanelCollapsed">
+            <!-- Collapsed Vertical Rail (Desktop) / Compact Bar (Mobile or Both Collapsed) -->
+            <div *ngIf="leftPanelCollapsed" class="collapsed-panel-bar" (click)="toggleLeftPanel()">
+              <button
+                pButton
+                type="button"
+                icon="pi pi-chevron-right"
+                class="p-button-text p-button-sm panel-collapse-btn"
+                [pTooltip]="t('tooltips.expandPanel', 'Expand panel')"
+                tooltipPosition="top"
+                (click)="toggleLeftPanel(); $event.stopPropagation()">
+              </button>
+              <span class="collapsed-panel-title">
+                <i class="pi pi-inbox text-blue-500"></i>
+                {{ t('label.pickedItemsReady', 'Picked Items') }}
+              </span>
+              <span class="stn-metrics collapsed-metrics">
+                <span class="metric">{{ filteredPendingLines.length }}</span>
+                <span class="metric">{{ totalRemainingQty }}</span>
               </span>
             </div>
 
-            <div class="flex-1 min-h-0 relative">
-              <app-sortable-filter-table
-                [data]="filteredPendingLines"
-                [columns]="pendingColumns"
-                [cellTemplates]="{
-                select: pendingSelectTpl,
-                action: pendingActionTpl,
-                itemName: itemNameTpl,
-                packQtyInput: pendingQtyInputTpl
-                }"
-                [headerCheckboxState]="isAllPendingSelected"
-                [headerCheckboxDisabled]="!canEditPack"
-                (headerCheckboxToggle)="onToggleAllPending($event)"
-                [rowClickable]="false"
-                [paginator]="false"
-                [emptyMessage]="t('info.noPickedItemsToPack', 'All picked quantities have been assigned to GHUs')">
-              </app-sortable-filter-table>
-            </div>
+            <!-- Expanded Left Panel -->
+            <ng-container *ngIf="!leftPanelCollapsed">
+              <div class="stn-panel-header shrink-0">
+                <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-chevron-left"
+                    class="p-button-text p-button-sm panel-collapse-btn"
+                    [pTooltip]="t('tooltips.collapsePanel', 'Collapse panel')"
+                    tooltipPosition="top"
+                    (click)="toggleLeftPanel()">
+                  </button>
+                  <span class="stn-panel-title">
+                    <i class="pi pi-inbox text-blue-500 mr-1"></i>{{ t('label.pickedItemsReady', 'Picked Items') }}
+                  </span>
+                  <div class="stn-table-search">
+                    <i class="pi pi-search stn-search-icon"></i>
+                    <input
+                      type="text"
+                      pInputText
+                      formControlName="filterText"
+                      [placeholder]="t('placeholder.searchPickedItems', 'Search picked items...')"
+                      class="stn-search-input" />
+                    <button
+                      *ngIf="packStnForm.get('filterText')?.value"
+                      type="button"
+                      class="stn-search-clear"
+                      (click)="packStnForm.patchValue({ filterText: '' })">
+                      <i class="pi pi-times"></i>
+                    </button>
+                  </div>
+                  <p-button
+                    *ngIf="selectedPendingLines.length > 0 && canEditPack"
+                    type="button"
+                    [label]="t('buttons.packSelected', 'Pack Selected') + ' (' + selectedPendingLines.length + ')'"
+                    icon="pi pi-arrow-right"
+                    size="small"
+                    styleClass="p-button-outlined p-button-success shrink-0 h-6 text-xs px-2"
+                    (onClick)="onPackSelected()">
+                  </p-button>
+                  <p-button
+                    *ngIf="pendingLines.length > 0 && canEditPack"
+                    type="button"
+                    [label]="t('buttons.packAll', 'Pack All')"
+                    icon="pi pi-forward"
+                    size="small"
+                    styleClass="p-button-outlined p-button-primary shrink-0 h-6 text-xs px-2"
+                    (onClick)="onPackAllReady()">
+                  </p-button>
+                </div>
+                <span class="stn-metrics">
+                  <span class="metric">{{ t('label.count', 'Count') }}: {{ filteredPendingLines.length }}</span>
+                  <span class="metric">{{ t('label.remainingTotalQty', 'Remaining Qty') }}: {{ totalRemainingQty }}</span>
+                </span>
+              </div>
+
+              <div class="flex-1 min-h-0 relative">
+                <ng-container *ngTemplateOutlet="pickedItemsTableTpl"></ng-container>
+              </div>
+            </ng-container>
           </div>
 
-          <!-- Right Table: Items to Pack into Selected GHU -->
-          <div class="stn-list packed">
-            <div class="stn-panel-header shrink-0">
-              <span class="stn-panel-title">
-                <i class="pi pi-box text-emerald-500 mr-1"></i>{{ t('label.ghuPacking', 'GHU Packing') }}
+          <!-- Right Panel: GHU Containers with Collapsible Line Items (Collapsible) -->
+          <div class="stn-list packed" [class.panel-collapsed]="rightPanelCollapsed">
+            <!-- Collapsed Rail / Bar -->
+            <div *ngIf="rightPanelCollapsed" class="collapsed-panel-bar" (click)="toggleRightPanel()">
+              <button
+                pButton
+                type="button"
+                icon="pi pi-chevron-left"
+                class="p-button-text p-button-sm panel-collapse-btn"
+                [pTooltip]="t('tooltips.expandPanel', 'Expand panel')"
+                tooltipPosition="top"
+                (click)="toggleRightPanel(); $event.stopPropagation()">
+              </button>
+              <span class="collapsed-panel-title">
+                <i class="pi pi-box text-emerald-500"></i>
+                {{ t('label.ghuPacking', 'GHU Packing') }}
               </span>
-              <div class="flex items-center gap-2">
-                <span class="stn-metrics">
-                  <span class="metric">{{ t('label.itemsInGhu', 'Packed Items') }}: {{ stagedPackLines.length }}</span>
-                  <span class="metric">{{ t('label.packedTotalQty', 'Packed Qty') }}: {{ totalStagedPackQty || totalAlreadyPackedQty }}</span>
-                </span>
-                <div class="view-toggle-segment" role="group">
-                  <button
-                    type="button"
-                    class="view-toggle-btn active"
-                    (click)="layoutMode = 'side'"
-                    [pTooltip]="t('tooltips.gridView', 'Grid View')"
-                    tooltipPosition="top">
-                    <i class="pi pi-th-large"></i>
-                  </button>
-                  <button
-                    type="button"
-                    class="view-toggle-btn"
-                    (click)="layoutMode = 'list'"
-                    [pTooltip]="t('tooltips.listView', 'List View')"
-                    tooltipPosition="top">
-                    <i class="pi pi-list"></i>
-                  </button>
-                </div>
-              </div>
+              <span class="stn-metrics collapsed-metrics">
+                <span class="metric">{{ packedGhus.length }}</span>
+                <span class="metric">{{ totalPackedGhuQty }}</span>
+              </span>
             </div>
 
-            <div class="flex-1 min-h-0 relative">
-              <app-sortable-filter-table
-                [data]="stagedPackLines"
-                [columns]="stagedColumns"
-                [cellTemplates]="{
-                action: stagedActionTpl,
-                itemName: itemNameTpl,
-                packedQty: stagedQtyTpl
-                }"
-                [rowClickable]="false"
-                [paginator]="false"
-                [emptyMessage]="t('info.noItemsStagedInGhu', 'Select picked item(s) from the left panel to assign into this GHU')">
-              </app-sortable-filter-table>
-            </div>
+            <!-- Expanded Right Panel -->
+            <ng-container *ngIf="!rightPanelCollapsed">
+              <div class="stn-panel-header shrink-0">
+                <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-chevron-right"
+                    class="p-button-text p-button-sm panel-collapse-btn"
+                    [pTooltip]="t('tooltips.collapsePanel', 'Collapse panel')"
+                    tooltipPosition="top"
+                    (click)="toggleRightPanel()">
+                  </button>
+                  <span class="stn-panel-title">
+                    <i class="pi pi-box text-emerald-500 mr-1"></i>{{ t('label.ghuPacking', 'GHU Packing') }}
+                  </span>
+                  <span *ngIf="activeGhuDisplayLabel" class="ghu-active-pill" [title]="activeGhuDisplayLabel">
+                    {{ activeGhuDisplayLabel }}
+                  </span>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button
+                    *ngIf="packedGhus.length > 0"
+                    pButton
+                    type="button"
+                    [icon]="allGhusExpanded ? 'pi pi-angle-double-up' : 'pi pi-angle-double-down'"
+                    class="p-button-outlined p-button-secondary p-button-sm ghu-expand-all-btn"
+                    [pTooltip]="allGhusExpanded ? t('buttons.collapseAll', 'Collapse All') : t('buttons.expandAll', 'Expand All')"
+                    tooltipPosition="top"
+                    (click)="toggleAllGhusExpand()">
+                  </button>
+                  <span class="stn-metrics">
+                    <span class="metric">{{ t('label.ghus', 'GHUs') }}: {{ packedGhus.length }}</span>
+                    <span class="metric">{{ t('label.packedTotalQty', 'Packed Qty') }}: {{ totalPackedGhuQty || totalAlreadyPackedQty }}</span>
+                  </span>
+                  <div class="view-toggle-segment" role="group">
+                    <button
+                      type="button"
+                      class="view-toggle-btn active"
+                      (click)="layoutMode = 'side'"
+                      [pTooltip]="t('tooltips.gridView', 'Grid View')"
+                      tooltipPosition="top">
+                      <i class="pi pi-th-large"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="view-toggle-btn"
+                      (click)="layoutMode = 'list'"
+                      [pTooltip]="t('tooltips.listView', 'List View')"
+                      tooltipPosition="top">
+                      <i class="pi pi-list"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex-1 min-h-0 relative ghu-table-scroll">
+                <ng-container *ngTemplateOutlet="ghuPackingTableTpl"></ng-container>
+              </div>
+            </ng-container>
           </div>
         </div>
 
-        <!-- LIST VIEW (Top / Bottom Full Width) -->
+        <!-- LIST VIEW (Top / Bottom Full Width, Both Collapsible) -->
         <div *ngIf="layoutMode === 'list'">
           <div class="stn-list-section">
             <div class="stn-list-section-header">
               <div class="flex items-center gap-2 flex-wrap">
+                <button
+                  pButton
+                  type="button"
+                  [icon]="leftPanelCollapsed ? 'pi pi-chevron-right' : 'pi pi-chevron-down'"
+                  class="p-button-text p-button-sm panel-collapse-btn"
+                  [pTooltip]="leftPanelCollapsed ? t('tooltips.expandPanel', 'Expand panel') : t('tooltips.collapsePanel', 'Collapse panel')"
+                  tooltipPosition="top"
+                  (click)="toggleLeftPanel()">
+                </button>
                 <span class="font-semibold text-sm">{{ t('label.pickedItemsReady', 'Picked Items') }}</span>
-                <div class="stn-table-search">
+                <div class="stn-table-search" *ngIf="!leftPanelCollapsed">
                   <i class="pi pi-search stn-search-icon"></i>
                   <input
                     type="text"
@@ -331,7 +527,7 @@
                     class="stn-search-input" />
                 </div>
                 <p-button
-                  *ngIf="selectedPendingLines.length > 0 && canEditPack"
+                  *ngIf="!leftPanelCollapsed && selectedPendingLines.length > 0 && canEditPack"
                   type="button"
                   [label]="t('buttons.packSelected', 'Pack Selected') + ' (' + selectedPendingLines.length + ')'"
                   icon="pi pi-arrow-right"
@@ -340,7 +536,7 @@
                   (onClick)="onPackSelected()">
                 </p-button>
                 <p-button
-                  *ngIf="pendingLines.length > 0 && canEditPack"
+                  *ngIf="!leftPanelCollapsed && pendingLines.length > 0 && canEditPack"
                   type="button"
                   [label]="t('buttons.packAll', 'Pack All')"
                   icon="pi pi-forward"
@@ -374,47 +570,47 @@
                 </div>
               </div>
             </div>
-            <div class="p-2" style="height: 250px;">
-              <app-sortable-filter-table
-                [data]="filteredPendingLines"
-                [columns]="pendingColumns"
-                [cellTemplates]="{
-                select: pendingSelectTpl,
-                action: pendingActionTpl,
-                itemName: itemNameTpl,
-                packQtyInput: pendingQtyInputTpl
-                }"
-                [headerCheckboxState]="isAllPendingSelected"
-                [headerCheckboxDisabled]="!canEditPack"
-                (headerCheckboxToggle)="onToggleAllPending($event)"
-                [rowClickable]="false"
-                [paginator]="false"
-                [emptyMessage]="t('info.noPickedItemsToPack', 'All picked quantities have been assigned to GHUs')">
-              </app-sortable-filter-table>
+            <div class="p-2" style="height: 260px;" *ngIf="!leftPanelCollapsed">
+              <ng-container *ngTemplateOutlet="pickedItemsTableTpl"></ng-container>
             </div>
           </div>
 
           <div class="stn-list-section stn-list-section-divider">
             <div class="stn-list-section-header">
-              <span class="font-semibold text-sm">{{ t('label.ghuPacking', 'GHU Packing') }}</span>
-              <span class="stn-metrics">
-                <span class="metric">{{ t('label.itemsInGhu', 'Packed Items') }}: {{ stagedPackLines.length }}</span>
-                <span class="metric">{{ t('label.packedTotalQty', 'Packed Qty') }}: {{ totalStagedPackQty || totalAlreadyPackedQty }}</span>
-              </span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button
+                  pButton
+                  type="button"
+                  [icon]="rightPanelCollapsed ? 'pi pi-chevron-right' : 'pi pi-chevron-down'"
+                  class="p-button-text p-button-sm panel-collapse-btn"
+                  [pTooltip]="rightPanelCollapsed ? t('tooltips.expandPanel', 'Expand panel') : t('tooltips.collapsePanel', 'Collapse panel')"
+                  tooltipPosition="top"
+                  (click)="toggleRightPanel()">
+                </button>
+                <span class="font-semibold text-sm">{{ t('label.ghuPacking', 'GHU Packing') }}</span>
+                <span *ngIf="activeGhuDisplayLabel" class="ghu-active-pill" [title]="activeGhuDisplayLabel">
+                  {{ activeGhuDisplayLabel }}
+                </span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  *ngIf="!rightPanelCollapsed && packedGhus.length > 0"
+                  pButton
+                  type="button"
+                  [icon]="allGhusExpanded ? 'pi pi-angle-double-up' : 'pi pi-angle-double-down'"
+                  class="p-button-outlined p-button-secondary p-button-sm ghu-expand-all-btn"
+                  [pTooltip]="allGhusExpanded ? t('buttons.collapseAll', 'Collapse All') : t('buttons.expandAll', 'Expand All')"
+                  tooltipPosition="top"
+                  (click)="toggleAllGhusExpand()">
+                </button>
+                <span class="stn-metrics">
+                  <span class="metric">{{ t('label.ghus', 'GHUs') }}: {{ packedGhus.length }}</span>
+                  <span class="metric">{{ t('label.packedTotalQty', 'Packed Qty') }}: {{ totalPackedGhuQty || totalAlreadyPackedQty }}</span>
+                </span>
+              </div>
             </div>
-            <div class="p-2" style="height: 250px;">
-              <app-sortable-filter-table
-                [data]="stagedPackLines"
-                [columns]="stagedColumns"
-                [cellTemplates]="{
-                action: stagedActionTpl,
-                itemName: itemNameTpl,
-                packedQty: stagedQtyTpl
-                }"
-                [rowClickable]="false"
-                [paginator]="false"
-                [emptyMessage]="t('info.noItemsStagedInGhu', 'Select picked item(s) from the left panel to assign into this GHU')">
-              </app-sortable-filter-table>
+            <div class="p-2 ghu-table-scroll" style="max-height: 320px;" *ngIf="!rightPanelCollapsed">
+              <ng-container *ngTemplateOutlet="ghuPackingTableTpl"></ng-container>
             </div>
           </div>
         </div>
@@ -426,7 +622,186 @@
         <span>{{ t('info.searchToViewPickedStn', 'Select a Picked STN and click Search to pack items into GHUs') }}</span>
       </div>
 
-      <!-- Shared Cell Templates -->
+      <!-- Reusable Left Table Template -->
+      <ng-template #pickedItemsTableTpl>
+        <app-sortable-filter-table
+          [data]="filteredPendingLines"
+          [columns]="pendingColumns"
+          [cellTemplates]="{
+            select: pendingSelectTpl,
+            action: pendingActionTpl,
+            itemName: pendingItemNameTpl,
+            packQtyInput: pendingQtyInputTpl
+          }"
+          [headerCheckboxState]="isAllPendingSelected"
+          [headerCheckboxDisabled]="!canEditPack"
+          (headerCheckboxToggle)="onToggleAllPending($event)"
+          [rowClickable]="false"
+          [paginator]="false"
+          [emptyMessage]="t('info.noPickedItemsToPack', 'All picked quantities have been assigned to GHUs')">
+        </app-sortable-filter-table>
+      </ng-template>
+
+      <!-- Reusable Right Table (Collapsible GHU Rows + Nested Items) Template -->
+      <ng-template #ghuPackingTableTpl>
+        <div *ngIf="packedGhus.length === 0" class="ghu-empty-state">
+          <i class="pi pi-box text-2xl text-slate-400"></i>
+          <span>{{ t('info.noGhusAddedYet', 'No GHUs added yet. Select a GHU above and click Add GHU.') }}</span>
+        </div>
+
+        <div *ngIf="packedGhus.length > 0" class="ghu-accordion-list">
+          <div
+            *ngFor="let ghu of packedGhus"
+            class="ghu-row-card"
+            [class.active-ghu]="activeGhuLocalId === ghu.localId && !ghu.readonly">
+
+            <!-- Parent GHU Row (Clickable to select GHU; chevron toggles collapse) -->
+            <div
+              class="ghu-row-header"
+              [class.selectable]="!ghu.readonly"
+              [pTooltip]="!ghu.readonly ? t('tooltips.selectGhuRow', 'Select this GHU to pack items into it') : ''"
+              tooltipPosition="top"
+              (click)="onSelectGhuRow(ghu)">
+
+              <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <button
+                  pButton
+                  type="button"
+                  [icon]="ghu.expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+                  class="p-button-text p-button-sm ghu-chevron-btn"
+                  [pTooltip]="t('tooltips.toggleGhuExpand', 'Expand / collapse GHU items')"
+                  tooltipPosition="top"
+                  (click)="toggleGhuRowExpand(ghu, $event)">
+                </button>
+
+                <i
+                  *ngIf="!ghu.readonly"
+                  class="pi text-sm shrink-0"
+                  [ngClass]="activeGhuLocalId === ghu.localId ? 'pi-check-circle text-emerald-600' : 'pi-circle text-slate-400'">
+                </i>
+
+                <span class="font-semibold text-xs text-slate-800 truncate">{{ ghu.ghuLabel }}</span>
+
+                <span *ngIf="activeGhuLocalId === ghu.localId && !ghu.readonly" class="ghu-selected-badge">
+                  {{ t('label.active', 'Active') }}
+                </span>
+
+                <span *ngIf="ghu.isSerializedGhu && ghu.ghuSerialNo" class="ghu-meta-chip font-mono">
+                  {{ t('label.ghuSerialNo', 'GHU S.No.') }}: {{ ghu.ghuSerialNo }}
+                </span>
+
+                <span *ngIf="ghu.remarks" class="ghu-meta-chip truncate max-w-[140px]" [title]="ghu.remarks">
+                  {{ ghu.remarks }}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="stn-metrics">
+                  <span class="metric">{{ t('label.itemsInGhu', 'Packed Items') }}: {{ ghu.lines.length }}</span>
+                  <span class="metric">{{ t('label.packedTotalQty', 'Packed Qty') }}: {{ getGhuTotalQty(ghu) }}</span>
+                </span>
+                <button
+                  *ngIf="canEditPack && !ghu.readonly"
+                  pButton
+                  type="button"
+                  icon="pi pi-trash"
+                  class="p-button-text p-button-danger p-button-sm unpick-row-btn"
+                  [pTooltip]="t('tooltips.removeGhu', 'Remove GHU and unpack items')"
+                  tooltipPosition="top"
+                  (click)="onRemovePackedGhu(ghu, $event)">
+                </button>
+              </div>
+            </div>
+
+            <!-- Collapsible Nested Items Table inside this GHU -->
+            <div *ngIf="ghu.expanded" class="ghu-row-body">
+              <div *ngIf="ghu.lines.length === 0" class="ghu-row-empty">
+                {{ t('info.noItemsInSelectedGhu', 'No items packed in this GHU yet. Select items from the left panel to pack.') }}
+              </div>
+
+              <table *ngIf="ghu.lines.length > 0" class="ghu-nested-table">
+                <thead>
+                  <tr>
+                    <th class="col-action">{{ t('label.action', 'Action') }}</th>
+                    <th>{{ t('label.item', 'Item Name') }}</th>
+                    <th class="col-uom">{{ t('label.uom', 'UOM') }}</th>
+                    <th class="col-num">{{ t('label.pickedQtyShort', 'Picked') }}</th>
+                    <th class="col-qty">{{ t('label.qtyToPack', 'Pack Qty') }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let line of ghu.lines">
+                    <td class="col-action">
+                      <button
+                        pButton
+                        type="button"
+                        icon="pi pi-undo"
+                        class="p-button-sm p-button-text p-button-danger unpick-row-btn"
+                        [pTooltip]="t('tooltips.removeFromGhu', 'Remove item from GHU')"
+                        tooltipPosition="top"
+                        [disabled]="!canEditPack || ghu.readonly || line.alreadyPackedInBackend"
+                        (click)="onRemoveLineFromGhu(ghu, line, $event)">
+                      </button>
+                    </td>
+                    <td>
+                      <div class="flex items-center justify-between gap-2 min-w-0">
+                        <div class="flex flex-col leading-tight min-w-0 flex-1">
+                          <span class="font-medium text-slate-800 truncate" [title]="line.itemName">{{ line.itemName }}</span>
+                          <span
+                            class="text-[10.5px] text-slate-500 truncate"
+                            *ngIf="line.itemSubGroupName || line.stockStatusName">
+                            {{ line.itemSubGroupName }}
+                            <ng-container *ngIf="line.itemSubGroupName && line.stockStatusName"> • </ng-container>
+                            {{ line.stockStatusName }}
+                          </span>
+                        </div>
+                        <button
+                          *ngIf="line.requiresSerial && (line.pickedSerials?.length || 0) > 0"
+                          pButton
+                          type="button"
+                          icon="pi pi-list"
+                          [label]="(canEditPack && !ghu.readonly && !line.alreadyPackedInBackend)
+                            ? (line.serialNo.length + ' / ' + (line.packedQty || 0))
+                            : ((line.serialNo.length || line.pickedSerials.length) + '')"
+                          [ngClass]="isGhuLineSerialMismatch(line) ? 'p-button-danger' : 'p-button-info'"
+                          class="p-button-outlined p-button-sm serial-view-pill shrink-0"
+                          [pTooltip]="(canEditPack && !ghu.readonly && !line.alreadyPackedInBackend) ? t('buttons.selectSerials', 'Select Serials') : t('buttons.viewSerials', 'View Serials')"
+                          tooltipPosition="top"
+                          (click)="openViewSerials(line, $event, ghu)">
+                        </button>
+                      </div>
+                    </td>
+                    <td class="col-uom">{{ line.uom }}</td>
+                    <td class="col-num">{{ line.pickedQty }}</td>
+                    <td class="col-qty">
+                      <ng-container *ngIf="canEditPack && !ghu.readonly && !line.alreadyPackedInBackend; else readonlyLineQtyTpl">
+                        <input
+                          type="text"
+                          inputmode="numeric"
+                          pattern="[0-9]*"
+                          pInputText
+                          [value]="line.packedQty ?? ''"
+                          (input)="onGhuLineQtyInput($event, ghu, line)"
+                          (blur)="validateGhuLineQty(ghu, line)"
+                          [placeholder]="t('placeholder.enterQtyToPack', 'Qty to pack')"
+                          [pTooltip]="getGhuLineQtyValidationError(ghu, line) || ''"
+                          tooltipPosition="top"
+                          [ngClass]="{ 'inline-qty-invalid': isGhuLineQtyInvalid(ghu, line) }"
+                          class="inline-qty-input" />
+                      </ng-container>
+                      <ng-template #readonlyLineQtyTpl>
+                        <span class="font-semibold text-slate-800">{{ line.packedQty ?? 0 }}</span>
+                      </ng-template>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+
+      <!-- Left Table Cell Templates -->
       <ng-template #pendingSelectTpl let-row>
         <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
           <p-checkbox
@@ -455,7 +830,7 @@
         </div>
       </ng-template>
 
-      <ng-template #itemNameTpl let-row>
+      <ng-template #pendingItemNameTpl let-row>
         <div class="flex items-center justify-between gap-2 py-0.5 w-full min-w-0">
           <div class="flex flex-col leading-tight min-w-0 flex-1">
             <span class="font-medium text-slate-800 truncate" [title]="row.itemName">{{ row.itemName }}</span>
@@ -473,7 +848,7 @@
             pButton
             type="button"
             icon="pi pi-list"
-            [label]="row.pickedSerials.length + ''"
+            [label]="getAvailableSerialsForPendingRow(row).length + ''"
             class="p-button-outlined p-button-info p-button-sm serial-view-pill shrink-0"
             [pTooltip]="t('buttons.viewSerials', 'View Serials')"
             tooltipPosition="top"
@@ -501,44 +876,6 @@
           </ng-container>
           <ng-template #readonlyPendingQtyTpl>
             <span class="font-semibold text-slate-800">{{ row.packQtyInput ?? 0 }}</span>
-          </ng-template>
-        </div>
-      </ng-template>
-
-      <ng-template #stagedActionTpl let-row>
-        <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
-          <button
-            pButton
-            type="button"
-            icon="pi pi-undo"
-            class="p-button-sm p-button-text p-button-danger unpick-row-btn"
-            [pTooltip]="t('tooltips.unpickItem', 'Move back to pending')"
-            tooltipPosition="top"
-            [disabled]="!canEditPack || row.alreadyPackedInBackend"
-            (click)="onUnpackRow(row, $event)">
-          </button>
-        </div>
-      </ng-template>
-
-      <ng-template #stagedQtyTpl let-row>
-        <div class="flex items-center justify-center" (click)="$event.stopPropagation()">
-          <ng-container *ngIf="canEditPack && !row.alreadyPackedInBackend; else readonlyStagedQtyTpl">
-            <input
-              type="text"
-              inputmode="numeric"
-              pattern="[0-9]*"
-              pInputText
-              [value]="row.packedQty ?? ''"
-              (input)="onStagedQtyInput($event, row)"
-              (blur)="validateStagedQty(row)"
-              [placeholder]="t('placeholder.enterQtyToPack', 'Qty to pack')"
-              [pTooltip]="getStagedQtyValidationError(row) || ''"
-              tooltipPosition="top"
-              [ngClass]="{ 'inline-qty-invalid': isStagedQtyInvalid(row) }"
-              class="inline-qty-input" />
-          </ng-container>
-          <ng-template #readonlyStagedQtyTpl>
-            <span class="font-semibold text-slate-800">{{ row.packedQty ?? 0 }}</span>
           </ng-template>
         </div>
       </ng-template>
@@ -571,21 +908,6 @@
           [disabled]="!canConfirmPack"
           (click)="onConfirmPack()">
         </button>
-
-        <!-- <span
-          class="inline-flex"
-          [pTooltip]="t('tooltips.dispatchStn', 'Proceed to Dispatch STN')"
-          tooltipPosition="top">
-          <button
-            pButton
-            type="button"
-            icon="pi pi-send"
-            [label]="t('buttons.dispatch', 'Dispatch')"
-            class="p-button-success"
-            [disabled]="!canDispatch"
-            (click)="onDispatch()">
-          </button>
-        </span> -->
       </div>
     </div>
   </form>
