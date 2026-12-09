@@ -40,7 +40,7 @@ import { UtilityService } from '@/layout/service/utility.service';
 import { HubManagementService } from '../hub.service';
 import {
   BAY_MASTER_ENDPOINT,
-  GN,
+  HUB_INVENTORY_ENDPOINTS,
 } from '@/apiEndPoint';
 
 export interface TransferGhuItem {
@@ -125,7 +125,7 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
   // API Endpoints
   readonly endpoints = {
     bay: BAY_MASTER_ENDPOINT.GET_ALL,
-    gc: GN.GET_ALL, // 'gc/search-gc'
+    hubCnInv: HUB_INVENTORY_ENDPOINTS.GET_ALL, // 'hubCNInv/search-HubCNInv'
   };
 
   private get currentBranchId(): string {
@@ -166,24 +166,36 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
 
   readonly cnSearchPayload = {
     page: 1,
-    limit: 50,
-    select: {
-      gcNumber: true,
-      id: true,
-      shipmentDetails: {
-        select: {
-          id: true,
-          ghuName: true,
-          ghuDescription: true,
-          quantity: true,
-          goodsValue: true,
-          weight: true,
+    limit: 25,
+    filters: {
+      transactions: {
+        some: {},
+      },
+    },
+    include: {
+      transactions: {
+        where: {
+          activityType: {
+            in: ['shortage'],
+          },
+          bayNumber: {
+            type: {
+              codeValue: {
+                in: ['shortage'],
+                mode: 'insensitive',
+              },
+            },
+          },
+        },
+        include: {
+          bayNumber: {
+            include: {
+              type: true,
+            },
+          },
         },
       },
     },
-    sortBy: 'createdAt',
-    sortOrder: 'desc',
-    filters: {},
   };
 
   // Table Columns
@@ -286,29 +298,86 @@ export class BayTransferFormComponent implements OnInit, OnChanges {
   cnResponseTransform = (res: any): any[] => {
     const data = res?.data?.data ?? res?.data ?? res ?? [];
     const list = Array.isArray(data) ? data : data && typeof data === 'object' ? [data] : [];
-    return list.map((item: any) => ({
-      id: item.id,
-      gcNumber: item.gcNumber || item.cnNumber || item.docNumber || item.id,
-      shipmentDetails: Array.isArray(item.shipmentDetails)
-        ? item.shipmentDetails.map((s: any, idx: number) => ({
-          id: s.id || `${item.id}-ghu-${idx}`,
-          ghuName: s.ghuName || 'GHU',
-          ghuDescription: s.ghuDescription || '',
-          quantity: Number(s.quantity ?? 1),
-          goodsValue: Number(s.goodsValue ?? 0),
-          weight: Number(s.weight ?? 0),
-        }))
-        : [],
-    }));
+    return list.map((item: any) => {
+      const rawItems = Array.isArray(item.transactions)
+        ? item.transactions
+        : Array.isArray(item.shipmentDetails)
+          ? item.shipmentDetails
+          : [];
+
+      return {
+        id: item.id || item.gcId,
+        gcId: item.gcId || item.id,
+        gcNumber: item.docNumber || item.gcNumber || item.cnNumber || item.id,
+        shipmentDetails: rawItems.map((s: any, idx: number) => {
+          const bayLabel = s?.bayNumber?.bayNumber ? String(s.bayNumber.bayNumber) : '';
+          const fallbackDescription = [bayLabel, s?.remarks || s?.activityType || '']
+            .filter(Boolean)
+            .join(' - ');
+
+          return {
+            id: s.id || `${item.id || item.gcId}-ghu-${idx}`,
+            ghuName: String(s.packageNumber || s.ghuName || '').trim() || `GHU-${idx + 1}`,
+            ghuDescription: s.ghuDescription ?? fallbackDescription,
+            quantity: Number(s.quantity ?? 1),
+            goodsValue: Number(s.goodsValue ?? 0),
+            weight: Number(s.weight ?? 0),
+          };
+        }),
+      };
+    });
   };
 
   customCnSearchFilter = (searchTerm: string) => {
+    const terms = String(searchTerm || '')
+      .split(',')
+      .map((term) => term.trim())
+      .filter(Boolean);
+
+    if (!terms.length) {
+      return {};
+    }
+
     return {
-      gcNumber: {
-        contains: searchTerm,
-        mode: 'insensitive',
-      },
+      OR: [
+        ...terms.map((term) => ({
+          docNumber: term,
+          mode: 'insensitive',
+        })),
+        {
+          transactions: {
+            some: {
+              packageNumber: {
+                in: terms,
+                mode: 'insensitive',
+              },
+            },
+          },
+        },
+      ],
     };
+  };
+
+  cnClientFilterFn = (option: any, searchTerm: string): boolean => {
+    const terms = String(searchTerm || '')
+      .split(',')
+      .map((term) => term.trim().toLowerCase())
+      .filter(Boolean);
+
+    if (!terms.length) {
+      return true;
+    }
+
+    const gcNumber = String(option?.gcNumber || '').toLowerCase();
+    const ghuNames = Array.isArray(option?.shipmentDetails)
+      ? option.shipmentDetails.map((detail: any) => String(detail?.ghuName || '').toLowerCase())
+      : [];
+
+    return terms.some(
+      (term) =>
+        gcNumber.includes(term) ||
+        ghuNames.some((ghuName: string) => ghuName.includes(term))
+    );
   };
 
   private readonly navigationInfo: any;
