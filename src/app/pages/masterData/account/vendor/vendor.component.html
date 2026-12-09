@@ -3,17 +3,15 @@
   [page]="lastPayload.page" [limit]="lastPayload.limit" (add)="addData()" (edit)="editData($event)"
   (view)="viewData($event)" [showActionToolbar]="true" [showGlobalSearch]="true" [showExportButtons]="true"
   [showPagination]="true" [exportFn]="exportFn" (payloadChange)="onTablePayload($event)" [showAdd]="showAdd"
-  [showEdit]="showEdit" [enableEdit]="canEditVendor" [showView]="showView" [showDelete]="false" (delete)="toggleVendorStatus($event, true)"
-  [button1Show]="showToggleStatus" [button1Enable]="canToggleActiveStatus" [button1Label]="toggleButtonLabel"
-  [button1Icon]="toggleButtonIcon" [button1Tooltip]="toggleButtonLabel" (button1Function)="toggleVendorStatus($event)"
-  [button2Show]="true" [button2Enable]="true" [button2Label]="deletedFilterButtonLabel"
-  [button2Icon]="deletedFilterButtonIcon" [button2Tooltip]="deletedFilterButtonTooltip"
-  (button2Function)="toggleDeletedFilter()"
-  [button3Show]="true" [button3Enable]="canViewBlockedHistory"
-  [button3Label]="t('buttons.blockedHistory', 'Blocked History')" [button3Icon]="'pi pi-history'"
-  [button3Tooltip]="t('tooltips.viewBlockedHistory', 'View Blocked History')"
-  (button3Function)="openBlockedHistory($event)"
-  (selectionChange)="onSelectionChange($event)" [moduleName]="moduleName"
+  [showEdit]="showEdit" [enableEdit]="canEditVendor" [showView]="showView" [showDelete]="false"
+  (delete)="toggleVendorStatus($event, true)" [button1Show]="showToggleStatus" [button1Enable]="canToggleActiveStatus"
+  [button1Label]="toggleButtonLabel" [button1Icon]="toggleButtonIcon" [button1Tooltip]="toggleButtonLabel"
+  (button1Function)="toggleVendorStatus($event)" [button2Show]="true" [button2Enable]="true"
+  [button2Label]="deletedFilterButtonLabel" [button2Icon]="deletedFilterButtonIcon"
+  [button2Tooltip]="deletedFilterButtonTooltip" (button2Function)="toggleDeletedFilter()" [button3Show]="true"
+  [button3Enable]="canViewBlockedHistory" [button3Label]="t('buttons.blockedHistory', 'Blocked History')"
+  [button3Icon]="'pi pi-history'" [button3Tooltip]="t('tooltips.viewBlockedHistory', 'View Blocked History')"
+  (button3Function)="openBlockedHistory($event)" (selectionChange)="onSelectionChange($event)" [moduleName]="moduleName"
   [componentName]="componentName"></app-master-list>
 
 <!-- Vendor Status Dialog -->
@@ -37,9 +35,14 @@
     <div class="flex flex-col gap-1">
       <label for="vendorStatusReason" class="text-sm font-medium">
         {{ t('label.reason', 'Reason') }}
+        <span class="text-red-500">*</span>
       </label>
       <input pInputText id="vendorStatusReason" type="text" formControlName="reason"
-        [placeholder]="t('placeholder.enterReasonOptional', 'Enter reason (optional)')" [maxlength]="200" />
+        [placeholder]="t('placeholder.enterReason', 'Enter Reason')" [maxlength]="200" />
+      <small class="text-red-500 text-xs"
+        *ngIf="statusForm.controls.reason.invalid && statusForm.controls.reason.touched">
+        {{ t('errorMessages.reasonIsRequired', 'Reason is required.') }}
+      </small>
     </div>
 
     <!-- Remark Field -->
@@ -93,19 +96,12 @@
   </div>
 
   <div *ngIf="!isLoadingBlockedHistory && !blockedHistoryError" class="py-2">
-    <app-sortable-filter-table
-      [data]="blockedHistoryList"
-      [columns]="blockedHistoryColumns"
+    <app-sortable-filter-table [data]="blockedHistoryList" [columns]="blockedHistoryColumns"
       [cellTemplates]="{ changedBy: historyChangedByTpl, action: historyActionTpl }"
-      [emptyMessage]="t('info.noHistoryRecordsFound', 'No history records found.')"
-      [rowsVisible]="10"
-      [paginator]="blockedHistoryTotalRecords > 0"
-      [serverSidePagination]="true"
-      [rows]="blockedHistoryLimit"
-      [rowsPerPageOptions]="[10, 20, 50, 100]"
-      [totalRecords]="blockedHistoryTotalRecords"
-      [firstIndex]="(blockedHistoryPage - 1) * blockedHistoryLimit"
-      [showCurrentPageReport]="true"
+      [emptyMessage]="t('info.noHistoryRecordsFound', 'No history records found.')" [rowsVisible]="10"
+      [paginator]="blockedHistoryTotalRecords > 0" [serverSidePagination]="true" [rows]="blockedHistoryLimit"
+      [rowsPerPageOptions]="[10, 20, 50, 100]" [totalRecords]="blockedHistoryTotalRecords"
+      [firstIndex]="(blockedHistoryPage - 1) * blockedHistoryLimit" [showCurrentPageReport]="true"
       (pageChange)="onBlockedHistoryPageChange($event)">
     </app-sortable-filter-table>
 
@@ -115,8 +111,7 @@
     </ng-template>
 
     <ng-template #historyActionTpl let-row>
-      <p-tag
-        [value]="getHistoryActionLabel(row?.action)"
+      <p-tag [value]="getHistoryActionLabel(row?.action)"
         [severity]="row?.action === 'ACTIVATE' ? 'success' : (row?.action === 'DEACTIVATE' ? 'danger' : 'info')">
       </p-tag>
     </ng-template>
