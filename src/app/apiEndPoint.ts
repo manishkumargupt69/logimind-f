@@ -711,7 +711,8 @@ export const INTERNAL_STOCK_TRANSFER_ENDPOINTS = {
     DISPATCH: 'internalStockTransfer/dispatch-internalStockTransfer',
     RECEIVE: 'internalStockTransfer/receive-internalStockTransfer',
     PICK: 'internalStockTransfer/pick-internalStockTransfer',// METHOD: PUT , /:id
-    PACK: 'internalStockTransfer/pack-internalStockTransfer'// METHOD: PUT , /:id
+    PACK: 'internalStockTransfer/pack-internalStockTransfer',// METHOD: PUT , /:id
+    UNPACK: 'internalStockTransfer/unpack-internalStockTransfer'// METHOD: PUT , /:id
 };
 export const RFQ_ENDPOINTS = {
     GET_ALL: 'rfq/search-rfq',
