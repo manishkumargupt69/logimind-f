@@ -27,6 +27,7 @@ import {
 export class VehicleCardComponent implements OnInit {
   @Input({ required: true }) vehicle!: Vehicle;
   @Input() selected = false;
+  @Input() liveActive = false;
 
   @Output() vehicleSelect = new EventEmitter<Vehicle>();
   @Output() detailOpen = new EventEmitter<Vehicle>();
@@ -59,6 +60,13 @@ export class VehicleCardComponent implements OnInit {
   }
 
   onCardClick(): void { this.vehicleSelect.emit(this.vehicle); }
+
+  formatTripKm(value?: number): string {
+    if (value === null || value === undefined || !Number.isFinite(value)) {
+      return '-';
+    }
+    return `${value} km`;
+  }
 
   getGpsStatusColor(): string { return GPS_STATUS_COLORS[this.vehicle.gpsStatus] ?? '#4b5563'; }
 
