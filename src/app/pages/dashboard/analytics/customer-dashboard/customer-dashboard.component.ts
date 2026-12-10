@@ -224,6 +224,16 @@ export class CustomerDashboardComponent implements OnInit, OnDestroy {
     return this.dashboardData?.qualityAndClaims || null;
   }
 
+  get periodStartDisplay(): Date | string | null {
+    if (this.fromDate) return this.fromDate;
+    return this.period?.startDate ? this.period.startDate.slice(0, 10) : null;
+  }
+
+  get periodEndDisplay(): Date | string | null {
+    if (this.toDate) return this.toDate;
+    return this.period?.endDate ? this.period.endDate.slice(0, 10) : null;
+  }
+
   ngOnInit(): void {
     this.initDashboardViews();
     this.loadCustomerDashboardOverview();
