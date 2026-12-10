@@ -121,7 +121,8 @@ describe('OrderDashboardComponent', () => {
     expect(component.tripAccidentCards().length).toBe(4);
   });
 
-  it('should send fromDate, toDate, and customerId to API on customer select and search', () => {
+  it('should not hit API on custom date or customer change, and should send payload on Search click', () => {
+    component.selectPreset('custom');
     component.onFromDateChange(new Date(2026, 10, 1));
     component.onToDateChange(new Date(2026, 10, 30));
     component.onCustomerSelect({
@@ -130,14 +131,7 @@ describe('OrderDashboardComponent', () => {
       nameCode: 'Orbit Tech Pvt Ltd (CUST-1042)'
     });
 
-    const req = httpMock.expectOne((r) => r.url.includes('booking/dashboard'));
-    expect(req.request.body).toEqual({
-      fromDate: '2026-11-01',
-      toDate: '2026-11-30',
-      customerId: 'cust-uuid-1'
-    });
-    req.flush({ status: 'success', data: structuredClone(TEST_DASHBOARD_DATA) });
-    fixture.detectChanges();
+    httpMock.expectNone((r) => r.url.includes('booking/dashboard'));
 
     component.onSearch();
     const searchReq = httpMock.expectOne((r) => r.url.includes('booking/dashboard'));

@@ -457,7 +457,6 @@ export class OrderDashboardComponent implements OnInit, OnDestroy {
   onCustomerSelect(option: CustomerOptionItem | null): void {
     this.selectedCustomerOption.set(option);
     this.selectedCustomerId.set(option?.id ?? null);
-    this.loadData(false, true);
   }
 
   toggleSection(section: OrderDashboardSectionKey): void {
