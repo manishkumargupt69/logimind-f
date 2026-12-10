@@ -291,8 +291,8 @@
 
         <div *ngIf="!isSectionCollapsed('customerPerformance')">
           <!-- Active Filter Caption -->
-          <div class="customer-data-caption">
-            {{ t('label.dataLabel', 'Data') }} · {{ activeCustomerDisplayName() }} · {{ activePeriodDisplayLabel() }}
+          <div class="customer-data-caption" *ngIf="activeCustomerDisplayName() || activePeriodDisplayLabel()">
+            {{ t('label.dataLabel', 'Data') }}<ng-container *ngIf="activeCustomerDisplayName()"> · {{ activeCustomerDisplayName() }}</ng-container><ng-container *ngIf="activePeriodDisplayLabel()"> · {{ activePeriodDisplayLabel() }}</ng-container>
           </div>
 
           <!-- Customer Metrics Two-Column List -->

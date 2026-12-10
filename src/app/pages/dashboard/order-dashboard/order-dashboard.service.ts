@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { CUSTOMER_ENDPOINTS, ORDER_DASHBOARD_ENDPOINTS } from '@/apiEndPoint';
 import {
@@ -8,7 +8,6 @@ import {
   OrderDashboardData,
   OrderDashboardFilterPayload
 } from './order-dashboard.model';
-import { HARDCODED_ORDER_DASHBOARD_DATA } from './order-dashboard.mock';
 
 @Injectable({
   providedIn: 'root'
@@ -32,8 +31,8 @@ export class OrderDashboardService {
   };
 
   /**
-   * Sends date range (fromDate, toDate) and optional customerId to the Orders Dashboard API.
-   * Falls back to the hardcoded JSON payload only when the endpoint is not yet available (404/network 0).
+   * Calls POST booking/dashboard with the selected date range (fromDate, toDate)
+   * and optional customerId.
    */
   getOrderDashboardSummary(
     payload: OrderDashboardFilterPayload = {}
@@ -49,18 +48,7 @@ export class OrderDashboardService {
         ORDER_DASHBOARD_ENDPOINTS.SUMMARY,
         requestPayload
       )
-      .pipe(
-        map((response) => this.normalizeApiResponse(response)),
-        catchError((err) => {
-          if (err?.status === 404 || err?.status === 0) {
-            return of({
-              status: 'success',
-              data: this.buildFallbackData(requestPayload)
-            });
-          }
-          return throwError(() => err);
-        })
-      );
+      .pipe(map((response) => this.normalizeApiResponse(response)));
   }
 
   private normalizeApiResponse(
@@ -76,21 +64,5 @@ export class OrderDashboardService {
       };
     }
     return response as OrderDashboardApiResponse;
-  }
-
-  private buildFallbackData(payload: OrderDashboardFilterPayload): OrderDashboardData {
-    const data = structuredClone(HARDCODED_ORDER_DASHBOARD_DATA);
-    if (payload.fromDate && payload.toDate) {
-      data.customerPerformance.filters.period = {
-        ...data.customerPerformance.filters.period,
-        from: payload.fromDate,
-        to: payload.toDate,
-        label: `${payload.fromDate} - ${payload.toDate}`
-      };
-    }
-    if (payload.customerId) {
-      data.customerPerformance.filters.customerId = payload.customerId;
-    }
-    return data;
   }
 }

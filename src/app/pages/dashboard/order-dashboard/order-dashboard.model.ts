@@ -127,6 +127,8 @@ export interface OrderDashboardFilterPayload {
   fromDate?: string;
   toDate?: string;
   customerId?: string;
+  period?: string;
+  branchId?: string;
 }
 
 export interface CustomerOptionItem {

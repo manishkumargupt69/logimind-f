@@ -75,7 +75,7 @@ export const FLEET_DASHBOARD_ENDPOINTS = {
 };
 
 export const ORDER_DASHBOARD_ENDPOINTS = {
-    SUMMARY: `orderDashboard/summary`
+    SUMMARY: `booking/dashboard`
 };
 
 

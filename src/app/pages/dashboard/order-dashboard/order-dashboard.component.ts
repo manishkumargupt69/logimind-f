@@ -245,16 +245,11 @@ export class OrderDashboardComponent implements OnInit, OnDestroy {
   });
 
   readonly activePeriodDisplayLabel = computed(() => {
-    const apiLabel = this.customerPerformance()?.filters?.period?.label;
-    if (apiLabel) {
-      return apiLabel;
-    }
-    const from = this.formatApiDate(this.fromDate());
-    const to = this.formatApiDate(this.toDate());
-    if (from && to) {
-      return `${from} - ${to}`;
-    }
-    return from || to || '';
+    const period = this.customerPerformance()?.filters?.period;
+    if (!period) return '';
+    if (period.label) return period.label;
+    if (period.from && period.to) return `${period.from} - ${period.to}`;
+    return period.from || period.to || '';
   });
 
   readonly customerRevenueDisplay = computed(() => {
@@ -354,6 +349,7 @@ export class OrderDashboardComponent implements OnInit, OnDestroy {
           if (response?.data) {
             this.dashboardData.set(response.data);
           } else {
+            this.dashboardData.set(null);
             this.errorMessage.set(
               response?.message ||
                 this.t('errorMessages.failedToLoadOrderDashboard', 'Failed to load orders dashboard summary.')
@@ -367,6 +363,7 @@ export class OrderDashboardComponent implements OnInit, OnDestroy {
             err?.error?.message ||
             err?.message ||
             this.t('errorMessages.failedToLoadOrderDashboard', 'Failed to load orders dashboard summary.');
+          this.dashboardData.set(null);
           this.errorMessage.set(msg);
           this.isLoading.set(false);
           this.isSearching.set(false);
