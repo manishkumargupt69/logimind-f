@@ -31,6 +31,9 @@ export default [
     { path: 'vehicle-performance-dashboard', data: { breadcrumb: 'Vehicle Performance Dashboard' }, loadComponent: () => import('./vehicle-performance-dashboard/vehicle-performance-dashboard.component').then((c) => c.VehiclePerformanceDashboardComponent) },
     { path: 'vehicle-performance', redirectTo: 'vehicle-performance-dashboard' },
     { path: 'driver-dashboard', data: { breadcrumb: 'Driver Dashboard' }, loadComponent: () => import('./driver-dashboard/driver-dashboard.component').then((c) => c.DriverDashboardComponent) },
-    { path: 'driver', redirectTo: 'driver-dashboard' }
+    { path: 'driver', redirectTo: 'driver-dashboard' },
+    { path: 'order-dashboard', data: { breadcrumb: 'Order Dashboard' }, loadComponent: () => import('./order-dashboard/order-dashboard.component').then((c) => c.OrderDashboardComponent) },
+    { path: 'orders-dashboard', redirectTo: 'order-dashboard' },
+    { path: 'order', redirectTo: 'order-dashboard' }
 
 ] as Routes;

@@ -378,4 +378,25 @@ describe('PickStnLineItemsComponent', () => {
       replaceUrl: true
     }));
   });
+
+  it('should default returnUrl to /inventory/stock-transfer/pick-stn and enforce viewOnly mode', () => {
+    expect(component.returnUrl).toBe('/inventory/stock-transfer/pick-stn');
+
+    const router = TestBed.inject(Router);
+    const navByUrlSpy = spyOn(router, 'navigateByUrl').and.resolveTo(true);
+    component.onBack();
+    expect(navByUrlSpy).toHaveBeenCalledWith('/inventory/stock-transfer/pick-stn');
+
+    component.isViewOnly = true;
+    component.pickStnForm.patchValue({ stnId: '3c1da413-f22e-4b14-b8ad-672a8cb6d12a' });
+    component.searchStnDetails();
+
+    expect(component.canConfirmPick).toBeFalse();
+    expect(component.canPack).toBeFalse();
+    component.onPickSingleRow(component.pendingLines[0]);
+    expect(component.pickedLines.length).toBe(0);
+
+    component.openSerialDialog(component.pendingLines[1], false);
+    expect(component.serialDialogReadOnly).toBeTrue();
+  });
 });

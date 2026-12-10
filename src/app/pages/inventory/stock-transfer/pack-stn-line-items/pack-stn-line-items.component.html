@@ -185,7 +185,8 @@
             labelField="stnNo"
             [selectedOptionData]="selectedStnOption"
             [placeholder]="t('placeholder.selectStn', 'Select STN')"
-            [showClear]="true"
+            [showClear]="!isViewOnly"
+            [readonly]="isViewOnly"
             (optionSelect)="onStnSelect($event)"
             class="flex-1 min-w-0">
           </app-lazy-dropdown>
@@ -198,7 +199,7 @@
             tooltipPosition="top"
             [attr.aria-label]="t('buttons.search', 'Search')"
             [loading]="isSearching"
-            [disabled]="isSearching || !packStnForm.get('stnId')?.value"
+            [disabled]="isViewOnly || isSearching || !packStnForm.get('stnId')?.value"
             (click)="searchStnDetails()">
           </button>
         </div>
@@ -882,10 +883,19 @@
     </div>
 
     <!-- Footer Actions Bar -->
-    <div *ngIf="showStnDetailsFields" class="stn-footer-bar">
+    <div class="stn-footer-bar">
       <div class="flex items-center gap-2">
         <button
-          *ngIf="canEditPack"
+          pButton
+          type="button"
+          icon="pi pi-arrow-left"
+          [label]="t('buttons.back', 'Back')"
+          class="p-button-secondary p-button-outlined"
+          (click)="onBack()">
+        </button>
+
+        <button
+          *ngIf="showStnDetailsFields && canEditPack"
           pButton
           type="button"
           icon="pi pi-refresh"
@@ -896,7 +906,7 @@
         </button>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2" *ngIf="showStnDetailsFields && !isViewOnly">
         <button
           *ngIf="!isPackConfirmed && !isStnPacked"
           pButton
