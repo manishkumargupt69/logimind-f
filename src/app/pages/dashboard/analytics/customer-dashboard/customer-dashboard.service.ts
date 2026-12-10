@@ -2,11 +2,13 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiClientService } from '@/core/api/api-client.service';
 import { CUSTOMER_DASHBOARD_ENDPOINTS } from '@/apiEndPoint';
-import { CustomerDashboardResponse } from './customer-dashboard.component';
+import type { CustomerDashboardResponse } from './customer-dashboard.component';
 
 export interface CustomerDashboardOverviewPayload {
   customerId: string;
   branchId: string;
+  fromDate?: string;
+  toDate?: string;
 }
 
 export interface CustomerDashboardApiResponse {

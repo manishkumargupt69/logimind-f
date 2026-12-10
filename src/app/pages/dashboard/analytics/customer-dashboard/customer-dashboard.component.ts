@@ -1,7 +1,9 @@
 import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ChartModule } from 'primeng/chart';
+import { DatePickerModule } from 'primeng/datepicker';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { TranslationService } from '@/core/i18n/translation.service';
@@ -18,6 +20,7 @@ export interface SummaryCardItem {
   description: string;
   icon: string;
   color: 'blue' | 'orange' | 'purple' | 'green' | string;
+  onClick?: () => void;
 }
 
 export interface CustomerProfile {
@@ -165,7 +168,7 @@ export interface OverviewMetricItem {
 @Component({
   selector: 'app-customer-dashboard',
   standalone: true,
-  imports: [CommonModule, ChartModule],
+  imports: [CommonModule, FormsModule, ChartModule, DatePickerModule],
   templateUrl: './customer-dashboard.component.html',
   styleUrl: './customer-dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -181,7 +184,11 @@ export class CustomerDashboardComponent implements OnInit, OnDestroy {
 
   dashboardData: CustomerDashboardResponse | null = null;
   summaryCards: SummaryCardItem[] = [];
-  isLoading = false;
+  trendMode: 'count' | 'revenue' = 'count';
+  activePreset: '7d' | 'this_month' | '3m' | 'this_year' | 'custom' = 'this_month';
+  dateRange: Date[] | null = null;
+  fromDate: Date | null = null;
+  toDate: Date | null = null;
 
   performanceChartData: any;
   performanceChartOptions: any;
@@ -217,14 +224,6 @@ export class CustomerDashboardComponent implements OnInit, OnDestroy {
     return this.dashboardData?.qualityAndClaims || null;
   }
 
-  get slaPerformance(): SlaPerformance | null {
-    return this.dashboardData?.slaPerformance || null;
-  }
-
-  get kpiSummary(): KpiSummary | null {
-    return this.dashboardData?.kpiSummary || null;
-  }
-
   ngOnInit(): void {
     this.initDashboardViews();
     this.loadCustomerDashboardOverview();
@@ -235,23 +234,72 @@ export class CustomerDashboardComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  private formatDate(date: Date | null): string | undefined {
+    if (!date) return undefined;
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  selectDatePreset(preset: '7d' | 'this_month' | '3m' | 'this_year'): void {
+    this.activePreset = preset;
+    const now = new Date();
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let start: Date;
+
+    if (preset === '7d') {
+      start = new Date(end);
+      start.setDate(end.getDate() - 6);
+    } else if (preset === '3m') {
+      start = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+    } else if (preset === 'this_year') {
+      start = new Date(now.getFullYear(), 0, 1);
+    } else {
+      start = new Date(now.getFullYear(), now.getMonth(), 1);
+    }
+
+    this.fromDate = start;
+    this.toDate = end;
+    this.dateRange = [start, end];
+    this.loadCustomerDashboardOverview();
+  }
+
+  onDateRangeSelect(): void {
+    const [from, to] = this.dateRange || [];
+    if (from && to) {
+      this.activePreset = 'custom';
+      this.fromDate = from;
+      this.toDate = to;
+      this.loadCustomerDashboardOverview();
+    }
+  }
+
+  resetDateFilter(): void {
+    this.activePreset = 'this_month';
+    this.dateRange = null;
+    this.fromDate = null;
+    this.toDate = null;
+    this.loadCustomerDashboardOverview();
+  }
+
   loadCustomerDashboardOverview(): void {
     const userData = JSON.parse(localStorage.getItem('userData') || '{}');
     const branchId = localStorage.getItem('selectBranchId') || '';
+    const fromDate = this.formatDate(this.fromDate);
+    const toDate = this.formatDate(this.toDate);
     const payload: CustomerDashboardOverviewPayload = {
       customerId: userData?.customerId || '',
-      branchId
+      branchId,
+      ...(fromDate ? { fromDate } : {}),
+      ...(toDate ? { toDate } : {})
     };
-
-    this.isLoading = true;
-    this.cdr.markForCheck();
 
     this.customerDashboardService
       .getCustomerDashboardOverview(payload)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res: CustomerDashboardApiResponse | CustomerDashboardResponse) => {
-          this.isLoading = false;
           const data = (res as CustomerDashboardApiResponse)?.data ?? (res as CustomerDashboardResponse);
           if (data) {
             this.dashboardData = data;
@@ -260,7 +308,6 @@ export class CustomerDashboardComponent implements OnInit, OnDestroy {
           this.cdr.markForCheck();
         },
         error: (err: any) => {
-          this.isLoading = false;
           this.cdr.markForCheck();
           this.utilityService.showError(
             err?.error?.message ||
@@ -289,14 +336,16 @@ export class CustomerDashboardComponent implements OnInit, OnDestroy {
         label: this.t('label.totalBookings', 'Total Bookings'),
         description: `${bookings?.confirmed ?? 0} ${this.t('label.confirmed', 'Confirmed')} • ${kpi?.bookingToCnConversionPercent ?? 0}% ${this.t('label.converted', 'Converted')}`,
         icon: 'pi pi-box',
-        color: 'blue'
+        color: 'blue',
+        onClick: () => this.goToBookings()
       },
       {
         count: kpi?.activeShipments ?? 0,
         label: this.t('label.activeShipments', 'Active Shipments'),
         description: `${kpi?.totalConsignments ?? 0} ${this.t('label.totalConsignments', 'Total Consignments')}`,
         icon: 'pi pi-truck',
-        color: 'orange'
+        color: 'orange',
+        onClick: () => this.goToConsignments()
       },
       {
         count: kpi?.totalPackages ?? 0,
@@ -310,33 +359,55 @@ export class CustomerDashboardComponent implements OnInit, OnDestroy {
         label: this.t('label.delivered', 'Delivered'),
         description: `${sla?.onTimeDeliveryPercent ?? 0}% ${this.t('label.onTimeSla', 'On-Time SLA')}`,
         icon: 'pi pi-check-circle',
-        color: 'green'
+        color: 'green',
+        onClick: () => this.goToTracking()
       }
     ];
   }
 
+  setTrendMode(mode: 'count' | 'revenue'): void {
+    if (this.trendMode === mode) return;
+    this.trendMode = mode;
+    this.initPerformanceChart();
+    this.cdr.markForCheck();
+  }
+
   private initPerformanceChart(): void {
     const trend = this.dashboardData?.monthlyTrend || [];
+    const datasets =
+      this.trendMode === 'revenue'
+        ? [
+            {
+              label: this.t('label.revenue', 'Revenue') + ' (₹)',
+              backgroundColor: '#0ea5e9',
+              hoverBackgroundColor: '#0284c7',
+              borderRadius: 4,
+              maxBarThickness: 20,
+              data: trend.map((item) => item.revenue)
+            }
+          ]
+        : [
+            {
+              label: this.t('label.bookings', 'Bookings'),
+              backgroundColor: '#2563eb',
+              hoverBackgroundColor: '#1d4ed8',
+              borderRadius: 4,
+              maxBarThickness: 16,
+              data: trend.map((item) => item.bookings)
+            },
+            {
+              label: this.t('label.consignments', 'Consignments'),
+              backgroundColor: '#16a34a',
+              hoverBackgroundColor: '#15803d',
+              borderRadius: 4,
+              maxBarThickness: 16,
+              data: trend.map((item) => item.consignments)
+            }
+          ];
+
     this.performanceChartData = {
       labels: trend.map((item) => item.month),
-      datasets: [
-        {
-          label: this.t('label.bookings', 'Bookings'),
-          backgroundColor: '#2563eb',
-          hoverBackgroundColor: '#1d4ed8',
-          borderRadius: 4,
-          maxBarThickness: 16,
-          data: trend.map((item) => item.bookings)
-        },
-        {
-          label: this.t('label.consignments', 'Consignments'),
-          backgroundColor: '#16a34a',
-          hoverBackgroundColor: '#15803d',
-          borderRadius: 4,
-          maxBarThickness: 16,
-          data: trend.map((item) => item.consignments)
-        }
-      ]
+      datasets
     };
 
     this.performanceChartOptions = {
@@ -482,10 +553,14 @@ export class CustomerDashboardComponent implements OnInit, OnDestroy {
   }
 
   goToBookings(): void {
-    this.router.navigate(['/booking-request']);
+    this.router.navigate(['/operations/booking_request']);
   }
 
   goToTracking(): void {
-    this.router.navigate(['/visibility/booking-tracking']);
+    this.router.navigate(['/visibility/cn-tracking']);
+  }
+
+  goToConsignments(): void {
+    this.router.navigate(['/operations/consignment']);
   }
 }
