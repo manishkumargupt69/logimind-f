@@ -256,7 +256,7 @@ export class StockTransferComponent implements OnDestroy {
       );
       return;
     }
-    this.router.navigate(['/inventory/stock-transfer/pick-stn'], {
+    this.router.navigate(['/inventory/stock-transfer/pick-stn/form'], {
       queryParams: { id: selected.id },
       state: {
         info: {

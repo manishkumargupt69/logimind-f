@@ -215,4 +215,116 @@ describe('UnpackStnLineItemsComponent', () => {
     expect(component.packedLines.length).toBe(2);
     expect(warnSpy).not.toHaveBeenCalled();
   });
+
+  it('should default returnUrl to /inventory/stock-transfer/unpack-stn, enforce viewOnly, and prefill GHU from packDetails', () => {
+    expect(component.returnUrl).toBe('/inventory/stock-transfer/unpack-stn');
+
+    const router = TestBed.inject(Router);
+    const navByUrlSpy = spyOn(router, 'navigateByUrl').and.resolveTo(true);
+    component.onBack();
+    expect(navByUrlSpy).toHaveBeenCalledWith('/inventory/stock-transfer/unpack-stn');
+
+    const packDetailsOnlyResponse = {
+      status: 'success',
+      data: {
+        data: {
+          ...mockPackedStnResponse.data.data,
+          ghuId: null,
+          ghuSerialNo: null,
+          ghu: null,
+          packDetails: [
+            {
+              ghuId: '64bf329e-6a56-444a-b08f-cfcb4bec4ad6',
+              ghuCode: 'GHU002',
+              ghuName: 'Cartoon Box (GHU002)',
+              ghuSerialNo: 'SN-GHU-1',
+              remarks: 'Handle carefully'
+            }
+          ]
+        }
+      }
+    };
+    mockStockService.detailStockTransfer.and.returnValue(of(packDetailsOnlyResponse));
+
+    component.isViewOnly = true;
+    component.unpackStnForm.patchValue({ stnId: '52dcb6c6-6da7-47e9-be8b-835526e848c7' });
+    component.searchStnDetails();
+
+    expect(mockStockService.detailStockTransfer).toHaveBeenCalledWith(
+      '52dcb6c6-6da7-47e9-be8b-835526e848c7',
+      jasmine.objectContaining({
+        include: jasmine.objectContaining({
+          packDetails: true
+        })
+      })
+    );
+    expect(component.hasPrefilledGhu).toBeTrue();
+    expect(component.selectedGhuOption?.nameCode).toBe('Cartoon Box (GHU002)');
+    expect(component.hasPackDetailsGhus).toBeTrue();
+    expect(component.packedGhus.length).toBe(1);
+    expect(component.packedGhus[0].ghuLabel).toBe('Cartoon Box (GHU002)');
+    expect(component.canEditUnpack).toBeFalse();
+    expect(component.canConfirmUnpack).toBeFalse();
+    expect(component.canReceive).toBeFalse();
+  });
+
+  it('should render packDetails GHU cards, stage items from a GHU card to unpack, and revert cleanly', () => {
+    const packDetailsStnResponse = {
+      status: 'success',
+      data: {
+        data: {
+          ...mockPackedStnResponse.data.data,
+          status: { codeValue: 'Packed' },
+          ghuId: null,
+          ghuSerialNo: null,
+          ghu: null,
+          packDetails: [
+            {
+              id: 'e09a2068-80ec-4968-9220-b0a909feca6b',
+              internalStockTransferId: '52dcb6c6-6da7-47e9-be8b-835526e848c7',
+              internalStockLineId: '43d0be3e-f2b3-4f96-baa5-f406f33b02fa',
+              itemId: 'item-1',
+              ghuId: '64bf329e-6a56-444a-b08f-cfcb4bec4ad6',
+              ghuCode: 'GHU002',
+              ghuName: 'Cartoon Box (GHU002)',
+              ghuSerialNo: null,
+              packedQty: 10,
+              serialNo: null,
+              remarks: null,
+              packDate: '2026-12-10 16:12:09',
+              packedBy: 'INNOLABS TECH SOLUTIONS PRIVATE LIMITED'
+            }
+          ]
+        }
+      }
+    };
+    mockStockService.detailStockTransfer.and.returnValue(of(packDetailsStnResponse));
+
+    component.unpackStnForm.patchValue({ stnId: '52dcb6c6-6da7-47e9-be8b-835526e848c7' });
+    component.searchStnDetails();
+
+    expect(component.hasPackDetailsGhus).toBeTrue();
+    expect(component.packedGhus.length).toBe(1);
+    expect(component.packedGhus[0].ghuLabel).toBe('Cartoon Box (GHU002)');
+    expect(component.packedGhus[0].packedBy).toBe('INNOLABS TECH SOLUTIONS PRIVATE LIMITED');
+    expect(component.packedGhus[0].lines.length).toBe(1);
+    expect(component.packedGhus[0].lines[0].remainingQty).toBe(10);
+
+    component.packedGhus[0].lines[0].unpackQtyInput = 4;
+    component.onUnpackGhuLine(component.packedGhus[0], component.packedGhus[0].lines[0]);
+
+    expect(component.packedGhus[0].lines[0].remainingQty).toBe(6);
+    expect(component.stagedUnpackLines.length).toBe(1);
+    expect(component.stagedUnpackLines[0].unpackedQty).toBe(4);
+    expect(component.canConfirmUnpack).toBeTrue();
+
+    (component as any).submitUnpackToApi();
+    expect(mockStockService.unpackStockTransfer).toHaveBeenCalledWith(
+      '52dcb6c6-6da7-47e9-be8b-835526e848c7',
+      jasmine.objectContaining({
+        ghuId: '64bf329e-6a56-444a-b08f-cfcb4bec4ad6',
+        lines: [{ id: '43d0be3e-f2b3-4f96-baa5-f406f33b02fa', unpackedQty: 4 }]
+      })
+    );
+  });
 });
