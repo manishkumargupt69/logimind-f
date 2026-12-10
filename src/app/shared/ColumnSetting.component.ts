@@ -22,6 +22,7 @@ export interface ColumnSetting {
   isNested?: boolean;
   isHyperLink?: boolean;
   isHtml?: boolean;
+  isGeo?: boolean;
   nestedHeaders?: ColumnSetting[];
   isDate?: boolean;
   isDateTime?: boolean;

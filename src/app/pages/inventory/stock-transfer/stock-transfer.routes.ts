@@ -48,6 +48,11 @@ export const STOCK_TRANSFER_ROUTES: Routes = [
         loadComponent: () => import('./pack-stn-line-items/pack-stn-line-items.component').then(m => m.PackStnLineItemsComponent)
     },
     {
+        path: 'unpack-stn',
+        data: { breadcrumb: 'Unpack STN' },
+        loadComponent: () => import('./unpack-stn-line-items/unpack-stn-line-items.component').then(m => m.UnpackStnLineItemsComponent)
+    },
+    {
         path: 'dispatch-stn/form',
         data: { breadcrumb: 'Dispatch STN Form' },
         loadComponent: () => import('./stock-transfer/stock-transfer-form/stock-transfer-form.component').then((m) => m.StockTransferFormComponent)

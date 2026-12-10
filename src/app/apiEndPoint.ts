@@ -601,7 +601,8 @@ export const SERVICE_JOB_MAPPING_ENDPOINTS = {
 export const TRACKING_ENDPOINTS = {
     GET_ALL: 'tracking/live',
     PLAYBACK: 'tracking/playback',
-    JOURNEY_DETAILS: 'tracking/playback-detail'
+    JOURNEY_DETAILS: 'tracking/playback-detail',
+    LIVE_PATH: 'tracking/live-path'
 };
 export const KILOMETER_ENDPOINTS = {
     GET_KILOMETERS: 'public/getKilometer'
@@ -711,7 +712,8 @@ export const INTERNAL_STOCK_TRANSFER_ENDPOINTS = {
     DISPATCH: 'internalStockTransfer/dispatch-internalStockTransfer',
     RECEIVE: 'internalStockTransfer/receive-internalStockTransfer',
     PICK: 'internalStockTransfer/pick-internalStockTransfer',// METHOD: PUT , /:id
-    PACK: 'internalStockTransfer/pack-internalStockTransfer'// METHOD: PUT , /:id
+    PACK: 'internalStockTransfer/pack-internalStockTransfer',// METHOD: PUT , /:id
+    UNPACK: 'internalStockTransfer/unpack-internalStockTransfer'// METHOD: PUT , /:id
 };
 export const RFQ_ENDPOINTS = {
     GET_ALL: 'rfq/search-rfq',
