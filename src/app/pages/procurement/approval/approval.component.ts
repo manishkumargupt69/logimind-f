@@ -35,6 +35,7 @@ import { MaterialRequestFormComponent } from '../material-request/material-reque
 import { VendorFormComponent } from '@/pages/masterData/account/vendor/vendor-form/vendor-form.component';
 import { SessionContextService } from '@/core/session/session-context.service';
 import { DepsIncidentComponent } from '@/pages/order-management/deps/deps-form/components/deps-incident/deps-incident.component';
+import { CycleCountFormComponent } from '@/pages/masterData/inventory/cycle-count/cycle-count-form/cycle-count-form.component';
 
 export interface Approval {
   id: string;
@@ -84,6 +85,7 @@ export interface Approval {
     MaterialRequestFormComponent,
     VendorFormComponent,
     DepsIncidentComponent,
+    CycleCountFormComponent,
     TableModule],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
@@ -342,6 +344,17 @@ export class ApprovalComponent implements OnInit, OnDestroy {
             this.selectedHyperlinkRow.documentId ||
             this.selectedHyperlinkRow.id;
           this.masterType = 'bay';
+          break;
+
+        case 'cyclecount':
+        case 'cycle count':
+        case 'cycle_count':
+          documentId =
+            this.selectedHyperlinkRow.cycleCountId ||
+            this.selectedHyperlinkRow.cycleCountMasterId ||
+            this.selectedHyperlinkRow.documentId ||
+            this.selectedHyperlinkRow.id;
+          this.masterType = 'CycleCount';
           break;
 
         default:
@@ -1507,6 +1520,11 @@ export class ApprovalComponent implements OnInit, OnDestroy {
 
   isBayType(type: string): boolean {
     return (type || '').trim().toLowerCase() === 'bay';
+  }
+
+  isCycleCountType(type: string): boolean {
+    const cleaned = (type || '').toLowerCase().replace(/[\s_-]/g, '');
+    return cleaned === 'cyclecount';
   }
 
   isMaterialRequestDoc(row: any): boolean {

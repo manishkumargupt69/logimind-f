@@ -12,13 +12,6 @@
     [showExportButtons]="true"
     [showPagination]="true"
     [exportFn]="exportFn"
-    [button1Show]="true"
-    [button1Label]="t('buttons.transfer', 'Transfer')"
-    [button1Icon]="'pi pi-arrow-right-arrow-left'"
-    [button1Tooltip]="t('buttons.transfer', 'Transfer')"
-    [button1Enable]="selectedRows().length > 0"
-    (button1Function)="openTransferModal($event)"
-    (selectionChange)="onSelectionChange($event)"
     (payloadChange)="onTablePayload($event)"
     [showAdd]="false"
     [showEdit]="false"
@@ -28,17 +21,3 @@
     [componentName]="componentName"
 >
 </app-master-list>
-
-<p-dialog
-    [visible]="showTransferModal()"
-    (visibleChange)="onTransferDialogVisibleChange($event)"
-    [modal]="true"
-    [draggable]="false"
-    [resizable]="false"
-    [style]="{ width: '85vw', 'max-width': '1150px' }"
-    [contentStyle]="{ 'max-height': '80vh', overflow: 'auto' }"
-    [header]="t('dialogs.bayTransfer', 'Bay Transfer')"
-    appendTo="body"
->
-    <app-bay-transfer-form *ngIf="showTransferModal()" [isModal]="true" [prefillData]="transferPrefillData()" (transferSuccess)="onTransferCompleted()" (cancelTransfer)="closeTransferModal()"> </app-bay-transfer-form>
-</p-dialog>

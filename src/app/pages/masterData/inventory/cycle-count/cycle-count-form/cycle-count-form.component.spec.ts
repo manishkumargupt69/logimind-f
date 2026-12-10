@@ -304,4 +304,44 @@ describe('CycleCountFormComponent', () => {
     component.toggleRightPanel();
     expect(component.rightPanelCollapsed()).toBeTrue();
   });
+
+  it('should load cycle count details in viewOnly modal mode using @Input editId', () => {
+    const detailRecord = {
+      id: 'cc-modal-1',
+      locationId: 'loc-1',
+      locationName: 'Gurgaon',
+      storeId: 'store-1',
+      storeName: 'Main Store',
+      countDate: '2026-12-09',
+      status: 'Submitted',
+      items: [
+        {
+          itemId: 'item-1',
+          itemCode: 'FORKLIFT',
+          itemName: 'Fork Lift',
+          uom: 'UNIT',
+          countedQty: 10,
+          remarks: 'Modal view'
+        }
+      ]
+    };
+
+    inventoryServiceSpy.getCycleCountDetail.and.returnValue(of({ status: 'success', data: detailRecord }));
+    inventoryServiceSpy.unwrapCycleCountDetail.and.returnValue(detailRecord);
+    inventoryServiceSpy.getCycleCountDetail.calls.reset();
+
+    const modalFixture = TestBed.createComponent(CycleCountFormComponent);
+    const modalComponent = modalFixture.componentInstance;
+    modalComponent.editId = 'cc-modal-1';
+    modalComponent.viewOnlyInput = true;
+    modalComponent.isModal = true;
+    modalComponent.showActions = false;
+    modalFixture.detectChanges();
+
+    expect(inventoryServiceSpy.getCycleCountDetail).toHaveBeenCalledWith('cc-modal-1');
+    expect(modalComponent.viewOnly()).toBeTrue();
+    expect(modalComponent.cycleCountForm.disabled).toBeTrue();
+    expect(modalComponent.tableRows().length).toBe(1);
+    expect(modalFixture.nativeElement.querySelector('.dynamic-form-sticky-actions')).toBeNull();
+  });
 });

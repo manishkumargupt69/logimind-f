@@ -345,7 +345,7 @@
   </div>
 
   <div class="dialog-body"
-    *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage!=='ORM' && fromPage?.toLowerCase() !== 'vendor' && fromPage?.toLowerCase() !== 'jobsheet' && fromPage?.toLowerCase() !== 'repair order' && fromPage?.toLowerCase() !== 'repairorder' && fromPage?.toLowerCase() !== 'trip' && fromPage?.toLowerCase() !== 'trip advance request' && fromPage?.toLowerCase() !== 'trip advance requestst' && fromPage?.toLowerCase() !== 'trip expense request' && fromPage?.toLowerCase() !== 'gatepass' && fromPage?.toLowerCase() !== 'gate pass' && fromPage?.toLowerCase() !== 'gate_pass' && fromPage?.toLowerCase() !== 'tyreorder' && fromPage?.toLowerCase() !== 'tyre order' && fromPage?.toLowerCase() !== 'tyre_order' && fromPage?.toLowerCase() !== 'orderbill' && fromPage?.toLowerCase() !== 'order bill' && fromPage?.toLowerCase() !== 'pr' && fromPage?.toLowerCase() !== 'purchaserequisition' && fromPage?.toLowerCase() !== 'purchase requisition' && fromPage?.toLowerCase() !== 'purchase_requisition' && fromPage?.toLowerCase() !== 'po' && fromPage?.toLowerCase() !== 'purchaseorder' && fromPage?.toLowerCase() !== 'purchase order' && fromPage?.toLowerCase() !== 'purchase_order' && !isMaterialRequestType(fromPage) && !isTripDealType(fromPage) && !isBayType(fromPage)">
+    *ngIf="fromPage!=='Contract' && fromPage!=='GSRN' && fromPage!=='ORM' && fromPage?.toLowerCase() !== 'vendor' && fromPage?.toLowerCase() !== 'jobsheet' && fromPage?.toLowerCase() !== 'repair order' && fromPage?.toLowerCase() !== 'repairorder' && fromPage?.toLowerCase() !== 'trip' && fromPage?.toLowerCase() !== 'trip advance request' && fromPage?.toLowerCase() !== 'trip advance requestst' && fromPage?.toLowerCase() !== 'trip expense request' && fromPage?.toLowerCase() !== 'gatepass' && fromPage?.toLowerCase() !== 'gate pass' && fromPage?.toLowerCase() !== 'gate_pass' && fromPage?.toLowerCase() !== 'tyreorder' && fromPage?.toLowerCase() !== 'tyre order' && fromPage?.toLowerCase() !== 'tyre_order' && fromPage?.toLowerCase() !== 'orderbill' && fromPage?.toLowerCase() !== 'order bill' && fromPage?.toLowerCase() !== 'pr' && fromPage?.toLowerCase() !== 'purchaserequisition' && fromPage?.toLowerCase() !== 'purchase requisition' && fromPage?.toLowerCase() !== 'purchase_requisition' && fromPage?.toLowerCase() !== 'po' && fromPage?.toLowerCase() !== 'purchaseorder' && fromPage?.toLowerCase() !== 'purchase order' && fromPage?.toLowerCase() !== 'purchase_order' && !isMaterialRequestType(fromPage) && !isTripDealType(fromPage) && !isBayType(fromPage) && !isCycleCountType(fromPage)">
     <app-master-form [selectedData]="selectedHyperlinkRow" [masterType]="masterType" [isReadOnly]="true"
       [fromUrl]="returnUrl">
     </app-master-form>
@@ -414,6 +414,15 @@
 
   <div class="dialog-body" *ngIf="isBayType(fromPage)">
     <app-deps-incident [incidentId]="selectedHyperlinkRow.id" [isReadOnly]="true"></app-deps-incident>
+  </div>
+
+  <div class="dialog-body" *ngIf="isCycleCountType(fromPage)">
+    <app-cycle-count-form
+      [editId]="selectedHyperlinkRow.id"
+      [viewOnly]="true"
+      [isModal]="true"
+      [showActions]="false">
+    </app-cycle-count-form>
   </div>
 
   <ng-template pTemplate="footer">

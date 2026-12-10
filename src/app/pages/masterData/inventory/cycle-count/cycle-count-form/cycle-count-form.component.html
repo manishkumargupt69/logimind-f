@@ -433,7 +433,7 @@
   <!-- ══════════════════════════════════════════════════════════════════
        STICKY ACTION BAR
   ══════════════════════════════════════════════════════════════════ -->
-  <div class="dynamic-form-sticky-actions split-actions" *ngIf="viewOnly()">
+  <div class="dynamic-form-sticky-actions split-actions" *ngIf="showActions && viewOnly()">
     <div class="sticky-actions-left">
       <button
         type="button"
@@ -446,7 +446,7 @@
     </div>
   </div>
 
-  <div class="dynamic-form-sticky-actions split-actions" *ngIf="!viewOnly()">
+  <div class="dynamic-form-sticky-actions split-actions" *ngIf="showActions && !viewOnly()">
     <div class="sticky-actions-left">
       <button
         type="button"
@@ -503,4 +503,4 @@
   </div>
 </div>
 
-<p-confirmDialog></p-confirmDialog>
+<p-confirmDialog *ngIf="!isModal"></p-confirmDialog>

@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  Input,
   OnDestroy,
   OnInit,
   computed,
@@ -101,6 +102,14 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
   private readonly navigationInfo: Record<string, unknown>;
   private readonly dueItemById = new Map<string, CycleCountDueItem>();
   private readonly cycleCountIdSignal = signal<string | null>(null);
+  private inputViewOnly?: boolean;
+
+  @Input() editId: string | null = null;
+  @Input('viewOnly') set viewOnlyInput(value: boolean) {
+    this.inputViewOnly = value;
+  }
+  @Input() isModal = false;
+  @Input() showActions = true;
 
   readonly dropdownEndpoints = this.inventoryService.cycleCountDropdownEndpoints;
 
@@ -358,7 +367,9 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
 
   private hydrateNavigationContext(): void {
     const info = this.navigationInfo;
-    const isView = !!info['viewOnly'] || this.route.snapshot.queryParamMap.get('viewOnly') === 'true';
+    const isView =
+      this.inputViewOnly ??
+      (!!info['viewOnly'] || this.route.snapshot.queryParamMap.get('viewOnly') === 'true');
     this.viewOnly.set(isView);
 
     if (typeof info['returnUrl'] === 'string' && info['returnUrl']) {
@@ -367,7 +378,7 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
 
     const initialValue = (info['initialValue'] as CycleCountDetailRecord | undefined) || null;
     const routeId = this.route.snapshot.paramMap.get('id') || this.route.snapshot.queryParamMap.get('id');
-    this.cycleCountId = initialValue?.id || routeId || null;
+    this.cycleCountId = this.editId || initialValue?.id || routeId || null;
 
     if (this.cycleCountId) {
       if (initialValue) {
