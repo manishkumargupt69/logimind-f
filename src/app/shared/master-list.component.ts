@@ -166,6 +166,82 @@ export function formatMasterListNumber(value: any, format: string = DEFAULT_NUMB
 
 export { formatMasterListNumber as formatNumber };
 
+export interface GeoCoordinates {
+    lat: string;
+    lng: string;
+}
+
+function pickFirstCoordinateValue(source: Record<string, any>, keys: string[]): string | null {
+    for (const key of keys) {
+        if (!Object.prototype.hasOwnProperty.call(source, key)) continue;
+        const raw = source[key];
+        if (raw === null || raw === undefined || typeof raw === 'boolean') continue;
+        const str = typeof raw === 'string' ? raw.trim() : String(raw);
+        if (!str) continue;
+        const num = Number(str);
+        if (Number.isFinite(num)) {
+            return str;
+        }
+    }
+    return null;
+}
+
+/**
+ * Extracts latitude and longitude from geo objects ({ latitude, longitude } or { lat, lng }),
+ * JSON strings, or "lat, lng" coordinate strings.
+ */
+export function extractGeoCoordinates(value: any): GeoCoordinates | null {
+    if (value === null || value === undefined || typeof value === 'boolean') {
+        return null;
+    }
+
+    let source: any = value;
+    if (typeof source === 'string') {
+        const trimmed = source.trim();
+        if (!trimmed) return null;
+        if (trimmed.startsWith('{')) {
+            try {
+                source = JSON.parse(trimmed);
+            } catch {
+                return null;
+            }
+        } else {
+            const pairMatch = /^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/.exec(trimmed);
+            if (!pairMatch) return null;
+            const latNum = Number(pairMatch[1]);
+            const lngNum = Number(pairMatch[2]);
+            if (Number.isFinite(latNum) && Number.isFinite(lngNum)) {
+                return { lat: pairMatch[1], lng: pairMatch[2] };
+            }
+            return null;
+        }
+    }
+
+    if (typeof source !== 'object' || Array.isArray(source)) {
+        return null;
+    }
+
+    const lat = pickFirstCoordinateValue(source, ['latitude', 'lat', 'Latitude', 'Lat']);
+    const lng = pickFirstCoordinateValue(source, ['longitude', 'lng', 'lon', 'long', 'Longitude', 'Lng', 'Lon', 'Long']);
+    if (lat === null || lng === null) {
+        return null;
+    }
+
+    return { lat, lng };
+}
+
+/** Formats a geo coordinate value as "lat, lng" (or empty string if invalid/absent). */
+export function formatGeoCoordinates(value: any): string {
+    const coords = extractGeoCoordinates(value);
+    return coords ? `${coords.lat}, ${coords.lng}` : '';
+}
+
+/** Builds a Google Maps link for a geo coordinate value, or null when coordinates are invalid. */
+export function buildGoogleMapsUrl(value: any): string | null {
+    const coords = extractGeoCoordinates(value);
+    return coords ? `https://www.google.com/maps?q=${encodeURIComponent(coords.lat)},${encodeURIComponent(coords.lng)}` : null;
+}
+
 export interface NestedDialogState {
     visible: boolean;
     header: string;
@@ -664,6 +740,19 @@ export class HtmlTooltipComponent {
                     >
                         View
                     </button>
+                </ng-template>
+                <ng-template #nestedGeoTemplate let-row let-key="key">
+                    @if (getGeoMapLink(getNestedGeoValue(row, key)); as mapUrl) {
+                        <a
+                            [href]="mapUrl"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            (click)="$event.stopPropagation()"
+                            style="color: #1976d2; text-decoration: underline; cursor: pointer;"
+                        >
+                            {{ formatGeoValue(getNestedGeoValue(row, key)) }}
+                        </a>
+                    }
                 </ng-template>
                 <p-dialog header="Preview" [(visible)]="showHtmlDialog" [modal]="true" [style]="{ width: '90dvw', maxHeight: '80vh' }" [maximizable]="true" [resizable]="true">
                     <div [innerHTML]="htmlDialogContent" style="padding: 0.5rem; overflow: auto;"></div>
@@ -1722,6 +1811,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
 
     @ViewChild('nestedButtonTemplate', { static: true }) nestedButtonTemplate!: TemplateRef<any>;
     @ViewChild('nestedViewTemplate', { static: true }) nestedViewTemplate!: TemplateRef<any>;
+    @ViewChild('nestedGeoTemplate', { static: true }) nestedGeoTemplate!: TemplateRef<any>;
     showHtmlDialog = false;
     htmlDialogContent = '';
 
@@ -1845,6 +1935,67 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         return `******${last4}`;
     }
 
+    formatGeoValue(val: any): string {
+        return formatGeoCoordinates(val);
+    }
+
+    getGeoMapLink(val: any): string | null {
+        return buildGoogleMapsUrl(val);
+    }
+
+    getNestedGeoValue(row: any, field: string): any {
+        return this.getRawNestedValue(row, field);
+    }
+
+    private createGeoCellRenderer(): (params: any) => HTMLElement | string {
+        return (params: any) => {
+            const text = formatGeoCoordinates(params?.value);
+            if (!text) {
+                return '';
+            }
+            if ((params?.colDef as any)?.['masked']) {
+                return this.maskValue(text);
+            }
+            const mapUrl = buildGoogleMapsUrl(params?.value);
+            if (!mapUrl) {
+                return text;
+            }
+            const link = document.createElement('a');
+            link.href = mapUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = text;
+            link.style.cssText = 'color: #1976d2 !important; text-decoration: underline !important; cursor: pointer !important; transition: color 0.2s ease !important;';
+            link.addEventListener('mouseover', () => {
+                link.style.setProperty('color', '#1565c0', 'important');
+            });
+            link.addEventListener('mouseout', () => {
+                link.style.setProperty('color', '#1976d2', 'important');
+            });
+            link.addEventListener('click', (event: MouseEvent) => {
+                event.stopPropagation();
+            });
+            return link;
+        };
+    }
+
+    private getGeoColDefProps(field: string, isMasked: boolean = false): Record<string, any> {
+        return {
+            isGeo: true,
+            filterValueGetter: (params: any) => {
+                const raw = params?.data ? this.getRawNestedValue(params.data, field) : params?.value;
+                return formatGeoCoordinates(raw);
+            },
+            comparator: (valueA: any, valueB: any) => formatGeoCoordinates(valueA).localeCompare(formatGeoCoordinates(valueB)),
+            tooltipValueGetter: (params: any) => {
+                const text = formatGeoCoordinates(params?.value);
+                if (!text) return null;
+                return isMasked ? this.maskValue(text) : text;
+            },
+            cellRenderer: this.createGeoCellRenderer()
+        };
+    }
+
     private normalizeTextAlign(align?: string): 'left' | 'right' | 'center' {
         if (!align) return 'left';
         const l = String(align).toLowerCase().trim();
@@ -1914,6 +2065,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 isDateTime: match?.isDateTime ?? false,
                 isHyperLink: match?.isHyperLink ?? false,
                 isHtml: match?.isHtml ?? false,
+                isGeo: match?.isGeo ?? (colDef as any)?.['isGeo'] ?? false,
                 isEditable: match?.isEditable ?? (colDef as any)?.editable ?? false,
                 masked: setting.masked ?? match?.masked ?? (colDef as any)?.['masked'] ?? false,
                 numberFormat: setting.numberFormat ?? match?.numberFormat ?? (colDef as any)?.numberFormat ?? null
@@ -2055,13 +2207,17 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 updatedDef.filterParams = this.getDateFilterParams();
             }
             delete updatedDef.tooltipField;
+            const isGeoCol = !!(def as any)?.['isGeo'];
+            const isMaskedCol = !!(def as any)?.['masked'];
             const numFormat = (def as any)?.numberFormat;
             const existingFormatter = def.valueFormatter;
             const effectiveFormat = (numFormat !== undefined && numFormat !== null && String(numFormat).trim() !== '')
                 ? String(numFormat).trim()
                 : (this.defaultNumberFormat || DEFAULT_NUMBER_FORMAT || '').trim();
 
-            if (effectiveFormat.includes('#')) {
+            if (isGeoCol) {
+                updatedDef.valueFormatter = (params: any) => formatGeoCoordinates(params.value);
+            } else if (effectiveFormat.includes('#')) {
                 if (existingFormatter) {
                     updatedDef.valueFormatter = existingFormatter;
                 } else {
@@ -2080,16 +2236,31 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                     return params.value;
                 };
             }
-            if ((def as any)?.['masked']) {
-                const baseFormatter = def.valueFormatter;
+            if (isMaskedCol) {
+                const baseFormatter = isGeoCol ? updatedDef.valueFormatter : def.valueFormatter;
                 updatedDef.valueFormatter = (params: any) => {
                     const val = typeof baseFormatter === 'function' ? baseFormatter(params) : params.value;
                     return this.maskValue(val);
                 };
                 const baseTooltip = def.tooltipValueGetter;
                 updatedDef.tooltipValueGetter = (params: any) => {
+                    if (isGeoCol) {
+                        const geoText = formatGeoCoordinates(params.value);
+                        return geoText ? this.maskValue(geoText) : null;
+                    }
                     if (typeof baseTooltip === 'function') return this.maskValue(baseTooltip(params));
                     return params.value != null ? this.maskValue(params.value) : null;
+                };
+            }
+            if (isGeoCol) {
+                const geoProps = this.getGeoColDefProps(def.field || '', isMaskedCol);
+                updatedDef = {
+                    ...updatedDef,
+                    isGeo: true,
+                    filterValueGetter: updatedDef.filterValueGetter || geoProps['filterValueGetter'],
+                    comparator: updatedDef.comparator || geoProps['comparator'],
+                    tooltipValueGetter: isMaskedCol ? updatedDef.tooltipValueGetter : geoProps['tooltipValueGetter'],
+                    cellRenderer: updatedDef.cellRenderer || geoProps['cellRenderer']
                 };
             }
             const isNested = (def as any)?.isNested || ((def as any)?.nestedHeaders && (def as any).nestedHeaders.length > 0);
@@ -3212,6 +3383,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 nestedHeaders: previousSetting?.nestedHeaders ?? (col as any)?.['nestedHeaders'] ?? [],
                 isDate: previousSetting?.isDate ?? (col as any)?.['isDate'] ?? false,
                 isHtml: previousSetting?.isHtml ?? (col as any)?.['isHtml'] ?? false,
+                isGeo: previousSetting?.isGeo ?? (col as any)?.['isGeo'] ?? false,
                 numberFormat: previousSetting?.numberFormat ?? (col as any)?.['numberFormat'] ?? '#',
                 isDateTime: previousSetting?.isDateTime ?? (col as any)?.['isDateTime'] ?? false,
                 isEditable: previousSetting?.isEditable ?? (col as any)?.['editable'] ?? false,
@@ -3255,12 +3427,15 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             if (!col) return defs;
 
             const isMasked = setting.masked ?? (col as any)['masked'] ?? false;
+            const isGeoCol = !!(setting.isGeo ?? (col as any)?.['isGeo']);
             const numFormat = setting.numberFormat ?? (col as any)?.numberFormat;
             const effectiveFormat = (numFormat !== undefined && numFormat !== null && String(numFormat).trim() !== '')
                 ? String(numFormat).trim()
                 : (this.defaultNumberFormat || DEFAULT_NUMBER_FORMAT || '').trim();
             let valFormatter = col.valueFormatter;
-            if (effectiveFormat.includes('#')) {
+            if (isGeoCol) {
+                valFormatter = (params: any) => formatGeoCoordinates(params.value);
+            } else if (effectiveFormat.includes('#')) {
                 const baseFmt = col.valueFormatter;
                 valFormatter = (params: any) => (typeof baseFmt === 'function' ? baseFmt(params) : params.value);
             } else if (numFormat) {
@@ -3278,7 +3453,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 };
             }
             if (isMasked) {
-                const baseFmt = col.valueFormatter;
+                const baseFmt = isGeoCol ? valFormatter : col.valueFormatter;
                 valFormatter = (params: any) => {
                     const val = typeof baseFmt === 'function' ? baseFmt(params) : params.value;
                     return this.maskValue(val);
@@ -3321,9 +3496,11 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 isNested: setting.isNested ?? (col as any)['isNested'],
                 isHyperLink: setting.isHyperLink ?? false,
                 isHtml: setting?.isHtml ?? false,
+                isGeo: isGeoCol,
                 nestedHeaders: setting.nestedHeaders ?? (col as any)['nestedHeaders'],
                 masked: isMasked,
                 ...(valFormatter ? { valueFormatter: valFormatter } : {}),
+                ...(isGeoCol && !isNestedCol && !setting?.isHtml ? this.getGeoColDefProps(setting.field, isMasked) : {}),
                 ...(isNestedCol
                     ? {
                         filterValueGetter: (params: any) => {
@@ -3378,6 +3555,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 isDateTime: (colDef as any)?.['isDateTime'] ?? prevSetting?.isDateTime ?? false,
                 isHyperLink: (colDef as any)?.['isHyperLink'] ?? prevSetting?.isHyperLink ?? false,
                 isHtml: (colDef as any)?.['isHtml'] ?? prevSetting?.isHtml ?? false,
+                isGeo: (colDef as any)?.['isGeo'] ?? prevSetting?.isGeo ?? false,
                 isEditable: (colDef as any)?.['editable'] ?? prevSetting?.isEditable ?? false,
                 masked: (colDef as any)?.['masked'] ?? prevSetting?.masked ?? false
             };
@@ -3398,6 +3576,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 old.isNested !== newSetting.isNested ||
                 old.isHyperLink !== newSetting.isHyperLink ||
                 old.isHtml !== newSetting.isHtml ||
+                old.isGeo !== newSetting.isGeo ||
                 old.masked !== newSetting.masked ||
                 JSON.stringify(old.nestedHeaders) !== JSON.stringify(newSetting.nestedHeaders)
             );
@@ -3551,7 +3730,8 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             headerName: col.headerName || col.field || '',
             visible: true,
             textAlign: (col as any)?.['textAlign'] || 'Left',
-            numberFormat: (col as any)?.['numberFormat']
+            numberFormat: (col as any)?.['numberFormat'],
+            isGeo: (col as any)?.['isGeo'] ?? false
         }));
         this.applySettingsToGrid(this.columnSettings);
     }
@@ -3594,12 +3774,15 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         const updatedDefs = this.columnDefs.map((col) => {
             const match = settings.find((s) => s.field === col.field);
             const isMasked = match?.masked ?? (col as any)['masked'] ?? false;
+            const isGeoCol = !!(match?.isGeo ?? (col as any)?.['isGeo']);
             const numFormat = match?.numberFormat ?? (col as any)?.numberFormat;
             const effectiveFormat = (numFormat !== undefined && numFormat !== null && String(numFormat).trim() !== '')
                 ? String(numFormat).trim()
                 : (this.defaultNumberFormat || DEFAULT_NUMBER_FORMAT || '').trim();
             let valFormatter = col.valueFormatter;
-            if (effectiveFormat.includes('#')) {
+            if (isGeoCol) {
+                valFormatter = (params: any) => formatGeoCoordinates(params.value);
+            } else if (effectiveFormat.includes('#')) {
                 const baseFmt = col.valueFormatter;
                 valFormatter = (params: any) => (typeof baseFmt === 'function' ? baseFmt(params) : params.value);
             } else if (numFormat) {
@@ -3617,7 +3800,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 };
             }
             if (isMasked) {
-                const baseFmt = col.valueFormatter;
+                const baseFmt = isGeoCol ? valFormatter : col.valueFormatter;
                 valFormatter = (params: any) => {
                     const val = typeof baseFmt === 'function' ? baseFmt(params) : params.value;
                     return this.maskValue(val);
@@ -3641,12 +3824,14 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 isNested: match?.isNested ?? (col as any)['isNested'],
                 isHyperLink: match?.isHyperLink ?? false,
                 isHtml: match?.isHtml ?? false,
+                isGeo: isGeoCol,
                 nestedHeaders: match?.nestedHeaders ?? (col as any)['nestedHeaders'],
                 masked: isMasked,
                 numberFormat: numFormat || '#',
                 isDate: match?.isDate ?? (col as any)?.isDate ?? false,
                 isDateTime: match?.isDateTime ?? (col as any)?.isDateTime ?? false,
                 ...(valFormatter ? { valueFormatter: valFormatter } : {}),
+                ...(isGeoCol && !(match?.isNested ?? (col as any)['isNested']) && !(match?.isHtml ?? (col as any)['isHtml']) ? this.getGeoColDefProps(col.field || '', isMasked) : {}),
                 ...(isDateCol && col.filter !== false && match?.filter !== false ? { filter: 'agDateColumnFilter', filterParams: this.getDateFilterParams() } : {})
             };
         });
@@ -3743,6 +3928,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                     isNested: s.isNested ?? (colDef as any)?.['isNested'] ?? false,
                     isHyperLink: s.isHyperLink ?? (colDef as any)?.['isHyperLink'] ?? false,
                     isHtml: s.isHtml ?? (colDef as any)?.['isHtml'] ?? false,
+                    isGeo: s.isGeo ?? (colDef as any)?.['isGeo'] ?? false,
                     nestedHeaders: s.nestedHeaders ?? (colDef as any)?.['nestedHeaders'] ?? [],
                     isDate: s.isDate ?? (colDef as any)?.['isDate'] ?? false,
                     isDateTime: s.isDateTime ?? (colDef as any)?.['isDateTime'] ?? false,
@@ -3766,13 +3952,8 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 const isFirstVisible = index === firstVisibleIndex;
 
                 const matchedColDef = currentColumnDefs.find((col) => col.field === setting.field);
+                const isGeoCol = !!(setting.isGeo ?? (matchedColDef as any)?.['isGeo']);
                 let valueFormatter: ((params: any) => any) | undefined = undefined;
-                if (setting.field === 'fromGoogleLoc' || setting.field === 'toGoogleLoc') {
-                    valueFormatter = (params: any) => {
-                        const loc = params.value;
-                        return loc && loc.latitude && loc.longitude ? `${loc.latitude} - ${loc.longitude}` : '';
-                    };
-                }
                 const numFormat = setting.numberFormat ?? (matchedColDef as any)?.numberFormat;
                 const effectiveFormat = (numFormat !== undefined && numFormat !== null && String(numFormat).trim() !== '')
                     ? String(numFormat).trim()
@@ -3781,6 +3962,8 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                     valueFormatter = (params: any) => this.tmsDatePipe.transform(params.value, 'datetime');
                 } else if (setting.isDate) {
                     valueFormatter = (params: any) => this.tmsDatePipe.transform(params.value, 'date');
+                } else if (isGeoCol) {
+                    valueFormatter = (params: any) => formatGeoCoordinates(params.value);
                 } else if (effectiveFormat.includes('#')) {
                     const baseFmt = matchedColDef?.valueFormatter;
                     valueFormatter = (params: any) => (typeof baseFmt === 'function' ? baseFmt(params) : params.value);
@@ -3853,6 +4036,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                     textAlign: setting.textAlign || (matchedColDef as any)?.['textAlign'] || 'Left',
                     isDate: setting.isDate ?? (matchedColDef as any)?.isDate ?? false,
                     isDateTime: setting.isDateTime ?? (matchedColDef as any)?.isDateTime ?? false,
+                    isGeo: isGeoCol,
                     numberFormat: numFormat,
                     ...(setting.masked ? ({ masked: true } as any) : {}),
                     ...(filter !== undefined ? { filter } : {}),
@@ -3887,9 +4071,8 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                             const val = valueFormatter ? valueFormatter(params) : params.value != null ? String(params.value) : '';
                             return this.maskValue(val);
                         }
-                        if (setting.field === 'fromGoogleLoc' || setting.field === 'toGoogleLoc') {
-                            const loc = params.value;
-                            return loc && loc.latitude && loc.longitude ? `Location: ${loc.latitude}, ${loc.longitude}` : null;
+                        if (isGeoCol) {
+                            return formatGeoCoordinates(params.value) || null;
                         }
                         if (setting.isDate && params.value) {
                             const date = new Date(params.value);
@@ -4006,7 +4189,7 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                         tooltipValueGetter: (params: any) => (params.value && typeof params.value === 'string' ? params.value : null)
                     }),
 
-                    ...(setting.isHyperLink && {
+                    ...(setting.isHyperLink && !isGeoCol && {
                         cellRenderer: (params: any) => {
                             return `<a 
                     href="javascript:void(0)" 
@@ -4032,6 +4215,8 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                             }
                         }
                     }),
+
+                    ...(isGeoCol && !isNestedCol && !setting.isHtml ? this.getGeoColDefProps(setting.field, !!setting.masked) : {}),
 
                     valueFormatter
                 };
@@ -4192,6 +4377,10 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                     if (this.nestedViewTemplate) {
                         cellTemplates[fieldKey] = this.nestedViewTemplate;
                     }
+                } else if (nh.isGeo) {
+                    if (this.nestedGeoTemplate) {
+                        cellTemplates[fieldKey] = this.nestedGeoTemplate;
+                    }
                 }
                 return {
                     key: fieldKey,
@@ -4199,6 +4388,9 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                     sortable: true,
                     filterable: true,
                     getValue: (row: any) => {
+                        if (nh.isGeo) {
+                            return formatGeoCoordinates(this.getRawNestedValue(row, fieldKey));
+                        }
                         const val = this.resolveNestedValue(row, fieldKey);
                         const nhNumFormat = nh?.numberFormat;
                         const effectiveFormat = (nhNumFormat !== undefined && nhNumFormat !== null && String(nhNumFormat).trim() !== '')
