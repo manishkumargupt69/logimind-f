@@ -6,9 +6,9 @@
                 <i class="pi pi-building text-blue-600"></i>
                 {{ customer.nameCode || customer.name }}
             </span>
-            <span *ngIf="period" class="period-chip">
+            <span *ngIf="periodStartDisplay && periodEndDisplay" class="period-chip">
                 <i class="pi pi-calendar text-slate-500"></i>
-                {{ period.startDate | date:'dd MMM yyyy' }} – {{ period.endDate | date:'dd MMM yyyy' }}
+                {{ periodStartDisplay | date:'dd MMM yyyy' }} – {{ periodEndDisplay | date:'dd MMM yyyy' }}
             </span>
         </div>
         <div class="strip-right">
