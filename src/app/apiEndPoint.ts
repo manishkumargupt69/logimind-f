@@ -74,6 +74,10 @@ export const FLEET_DASHBOARD_ENDPOINTS = {
     JOBSHEET_SUMMARY: `fleetDashboard/jobsheet-summary`
 };
 
+export const ORDER_DASHBOARD_ENDPOINTS = {
+    SUMMARY: `booking/dashboard`
+};
+
 
 export const COUNTRY_ENDPOINTS = {
     ADD: `country/add-country`,
