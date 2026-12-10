@@ -980,7 +980,7 @@ export class StockTransferFormComponent implements OnInit {
 
     onUnpackStockTransfer(): void {
         if (!this.currentTransferId) return;
-        this.router.navigate(['/inventory/stock-transfer/unpack-stn'], {
+        this.router.navigate(['/inventory/stock-transfer/unpack-stn/form'], {
             queryParams: { id: this.currentTransferId },
             state: {
                 info: {

@@ -69,7 +69,8 @@
             labelField="stnNo"
             [selectedOptionData]="selectedStnOption"
             [placeholder]="t('placeholder.selectStn', 'Select STN')"
-            [showClear]="true"
+            [showClear]="!isViewOnly"
+            [readonly]="isViewOnly"
             (optionSelect)="onStnSelect($event)"
             class="flex-1 min-w-0">
           </app-lazy-dropdown>
@@ -82,7 +83,7 @@
             tooltipPosition="top"
             [attr.aria-label]="t('buttons.search', 'Search')"
             [loading]="isSearching"
-            [disabled]="isSearching || !unpackStnForm.get('stnId')?.value"
+            [disabled]="isViewOnly || isSearching || !unpackStnForm.get('stnId')?.value"
             (click)="searchStnDetails()">
           </button>
         </div>
@@ -178,6 +179,7 @@
           id="unpackGhuRemarks"
           pInputText
           formControlName="remarks"
+          [readonly]="!canEditUnpack"
           [placeholder]="t('placeholder.enterRemarks', 'Enter Remarks')"
           class="w-full" />
       </div>
@@ -190,12 +192,13 @@
         <!-- SIDE VIEW -->
         <div class="stn-flex-row" *ngIf="layoutMode === 'side'">
 
-          <!-- Left Table: Packed GHU Items -->
+          <!-- Left Table: Packed GHUs (from packDetails) or Packed Items -->
           <div class="stn-list pending">
             <div class="stn-panel-header shrink-0">
               <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
                 <span class="stn-panel-title">
-                  <i class="pi pi-box text-blue-500 mr-1"></i>{{ t('label.packedItemsInGhuTitle', 'Packed Items') }}
+                  <i class="pi pi-box text-blue-500 mr-1"></i>
+                  {{ hasPackDetailsGhus ? t('label.packedGhus', 'Packed GHUs') : t('label.packedItemsInGhuTitle', 'Packed Items') }}
                 </span>
                 <div class="stn-table-search">
                   <i class="pi pi-search stn-search-icon"></i>
@@ -214,7 +217,7 @@
                   </button>
                 </div>
                 <p-button
-                  *ngIf="selectedPackedLines.length > 0 && canEditUnpack"
+                  *ngIf="!hasPackDetailsGhus && selectedPackedLines.length > 0 && canEditUnpack"
                   type="button"
                   [label]="t('buttons.unpackSelected', 'Unpack Selected') + ' (' + selectedPackedLines.length + ')'"
                   icon="pi pi-arrow-right"
@@ -223,7 +226,7 @@
                   (onClick)="onUnpackSelected()">
                 </p-button>
                 <p-button
-                  *ngIf="packedLines.length > 0 && canEditUnpack"
+                  *ngIf="!hasPackDetailsGhus && packedLines.length > 0 && canEditUnpack"
                   type="button"
                   [label]="t('buttons.unpackAll', 'Unpack All')"
                   icon="pi pi-forward"
@@ -232,38 +235,66 @@
                   (onClick)="onUnpackAllReady()">
                 </p-button>
               </div>
-              <span class="stn-metrics">
-                <span class="metric">{{ t('label.count', 'Count') }}: {{ filteredPackedLines.length }}</span>
-                <span class="metric">{{ t('label.remainingTotalQty', 'Remaining Qty') }}: {{ totalRemainingQty }}</span>
-              </span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button
+                  *ngIf="hasPackDetailsGhus && filteredPackedGhus.length > 0"
+                  pButton
+                  type="button"
+                  [icon]="allGhusExpanded ? 'pi pi-angle-double-up' : 'pi pi-angle-double-down'"
+                  class="p-button-outlined p-button-secondary p-button-sm ghu-expand-all-btn"
+                  [pTooltip]="allGhusExpanded ? t('buttons.collapseAll', 'Collapse All') : t('buttons.expandAll', 'Expand All')"
+                  tooltipPosition="top"
+                  (click)="toggleAllGhusExpand()">
+                </button>
+                <span class="stn-metrics">
+                  <span class="metric">
+                    {{ hasPackDetailsGhus ? t('label.ghus', 'GHUs') : t('label.count', 'Count') }}:
+                    {{ hasPackDetailsGhus ? filteredPackedGhus.length : filteredPackedLines.length }}
+                  </span>
+                  <span class="metric">
+                    {{ t('label.remainingTotalQty', 'Remaining Qty') }}:
+                    {{ hasPackDetailsGhus ? totalGhuRemainingQty : totalRemainingQty }}
+                  </span>
+                </span>
+              </div>
             </div>
 
-            <div class="flex-1 min-h-0 relative">
-              <app-sortable-filter-table
-                [data]="filteredPackedLines"
-                [columns]="packedColumns"
-                [cellTemplates]="{
-                select: packedSelectTpl,
-                action: packedActionTpl,
-                itemName: itemNameTpl,
-                unpackQtyInput: packedQtyInputTpl
-                }"
-                [headerCheckboxState]="isAllPackedSelected"
-                [headerCheckboxDisabled]="!canEditUnpack"
-                (headerCheckboxToggle)="onToggleAllPacked($event)"
-                [rowClickable]="false"
-                [paginator]="false"
-                [emptyMessage]="t('info.noPackedItemsToUnpack', 'All packed quantities have been unpacked from GHU')">
-              </app-sortable-filter-table>
+            <div class="stn-panel-body" [class.ghu-table-scroll]="hasPackDetailsGhus">
+              <ng-container *ngIf="hasPackDetailsGhus; else flatPackedTableTpl">
+                <ng-container *ngTemplateOutlet="packedGhusListTpl"></ng-container>
+              </ng-container>
+              <ng-template #flatPackedTableTpl>
+                <app-sortable-filter-table
+                  [data]="filteredPackedLines"
+                  [columns]="packedColumns"
+                  [cellTemplates]="{
+                  select: packedSelectTpl,
+                  action: packedActionTpl,
+                  itemName: itemNameTpl,
+                  unpackQtyInput: packedQtyInputTpl
+                  }"
+                  [headerCheckboxState]="isAllPackedSelected"
+                  [headerCheckboxDisabled]="!canEditUnpack"
+                  (headerCheckboxToggle)="onToggleAllPacked($event)"
+                  [rowClickable]="false"
+                  [paginator]="false"
+                  [emptyMessage]="t('info.noPackedItemsToUnpack', 'All packed quantities have been unpacked from GHU')">
+                </app-sortable-filter-table>
+              </ng-template>
             </div>
           </div>
 
           <!-- Right Table: Unpacked Items -->
           <div class="stn-list packed">
             <div class="stn-panel-header shrink-0">
-              <span class="stn-panel-title">
-                <i class="pi pi-inbox text-emerald-500 mr-1"></i>{{ t('label.ghuUnpacking', 'GHU Unpacking') }}
-              </span>
+              <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                <span class="stn-panel-title">
+                  <i class="pi pi-inbox text-emerald-500 mr-1"></i>{{ t('label.ghuUnpacking', 'GHU Unpacking') }}
+                </span>
+                <span *ngIf="hasPackDetailsGhus && activeUnpackGhuLabel" class="ghu-active-pill" [title]="activeUnpackGhuLabel">
+                  {{ activeUnpackGhuLabel }}
+                </span>
+              </div>
               <div class="flex items-center gap-2">
                 <span class="stn-metrics">
                   <span class="metric">{{ t('label.unpackedItems', 'Unpacked Items') }}: {{ stagedUnpackLines.length }}</span>
@@ -290,7 +321,7 @@
               </div>
             </div>
 
-            <div class="flex-1 min-h-0 relative">
+            <div class="stn-panel-body">
               <app-sortable-filter-table
                 [data]="stagedUnpackLines"
                 [columns]="stagedColumns"
@@ -312,7 +343,9 @@
           <div class="stn-list-section">
             <div class="stn-list-section-header">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-semibold text-sm">{{ t('label.packedItemsInGhuTitle', 'Packed Items') }}</span>
+                <span class="font-semibold text-sm">
+                  {{ hasPackDetailsGhus ? t('label.packedGhus', 'Packed GHUs') : t('label.packedItemsInGhuTitle', 'Packed Items') }}
+                </span>
                 <div class="stn-table-search">
                   <i class="pi pi-search stn-search-icon"></i>
                   <input
@@ -323,7 +356,7 @@
                     class="stn-search-input" />
                 </div>
                 <p-button
-                  *ngIf="selectedPackedLines.length > 0 && canEditUnpack"
+                  *ngIf="!hasPackDetailsGhus && selectedPackedLines.length > 0 && canEditUnpack"
                   type="button"
                   [label]="t('buttons.unpackSelected', 'Unpack Selected') + ' (' + selectedPackedLines.length + ')'"
                   icon="pi pi-arrow-right"
@@ -332,7 +365,7 @@
                   (onClick)="onUnpackSelected()">
                 </p-button>
                 <p-button
-                  *ngIf="packedLines.length > 0 && canEditUnpack"
+                  *ngIf="!hasPackDetailsGhus && packedLines.length > 0 && canEditUnpack"
                   type="button"
                   [label]="t('buttons.unpackAll', 'Unpack All')"
                   icon="pi pi-forward"
@@ -342,9 +375,25 @@
                 </p-button>
               </div>
               <div class="flex items-center gap-2">
+                <button
+                  *ngIf="hasPackDetailsGhus && filteredPackedGhus.length > 0"
+                  pButton
+                  type="button"
+                  [icon]="allGhusExpanded ? 'pi pi-angle-double-up' : 'pi pi-angle-double-down'"
+                  class="p-button-outlined p-button-secondary p-button-sm ghu-expand-all-btn"
+                  [pTooltip]="allGhusExpanded ? t('buttons.collapseAll', 'Collapse All') : t('buttons.expandAll', 'Expand All')"
+                  tooltipPosition="top"
+                  (click)="toggleAllGhusExpand()">
+                </button>
                 <span class="stn-metrics">
-                  <span class="metric">{{ t('label.count', 'Count') }}: {{ filteredPackedLines.length }}</span>
-                  <span class="metric">{{ t('label.remainingTotalQty', 'Remaining Qty') }}: {{ totalRemainingQty }}</span>
+                  <span class="metric">
+                    {{ hasPackDetailsGhus ? t('label.ghus', 'GHUs') : t('label.count', 'Count') }}:
+                    {{ hasPackDetailsGhus ? filteredPackedGhus.length : filteredPackedLines.length }}
+                  </span>
+                  <span class="metric">
+                    {{ t('label.remainingTotalQty', 'Remaining Qty') }}:
+                    {{ hasPackDetailsGhus ? totalGhuRemainingQty : totalRemainingQty }}
+                  </span>
                 </span>
                 <div class="view-toggle-segment" role="group">
                   <button
@@ -366,35 +415,45 @@
                 </div>
               </div>
             </div>
-            <div class="p-2" style="height: 250px;">
-              <app-sortable-filter-table
-                [data]="filteredPackedLines"
-                [columns]="packedColumns"
-                [cellTemplates]="{
-                select: packedSelectTpl,
-                action: packedActionTpl,
-                itemName: itemNameTpl,
-                unpackQtyInput: packedQtyInputTpl
-                }"
-                [headerCheckboxState]="isAllPackedSelected"
-                [headerCheckboxDisabled]="!canEditUnpack"
-                (headerCheckboxToggle)="onToggleAllPacked($event)"
-                [rowClickable]="false"
-                [paginator]="false"
-                [emptyMessage]="t('info.noPackedItemsToUnpack', 'All packed quantities have been unpacked from GHU')">
-              </app-sortable-filter-table>
+            <div class="p-2 stn-list-section-body" [class.ghu-table-scroll]="hasPackDetailsGhus" [style.height]="hasPackDetailsGhus ? 'auto' : '250px'" [style.max-height]="hasPackDetailsGhus ? '300px' : null">
+              <ng-container *ngIf="hasPackDetailsGhus; else flatPackedListTableTpl">
+                <ng-container *ngTemplateOutlet="packedGhusListTpl"></ng-container>
+              </ng-container>
+              <ng-template #flatPackedListTableTpl>
+                <app-sortable-filter-table
+                  [data]="filteredPackedLines"
+                  [columns]="packedColumns"
+                  [cellTemplates]="{
+                  select: packedSelectTpl,
+                  action: packedActionTpl,
+                  itemName: itemNameTpl,
+                  unpackQtyInput: packedQtyInputTpl
+                  }"
+                  [headerCheckboxState]="isAllPackedSelected"
+                  [headerCheckboxDisabled]="!canEditUnpack"
+                  (headerCheckboxToggle)="onToggleAllPacked($event)"
+                  [rowClickable]="false"
+                  [paginator]="false"
+                  [emptyMessage]="t('info.noPackedItemsToUnpack', 'All packed quantities have been unpacked from GHU')">
+                </app-sortable-filter-table>
+              </ng-template>
             </div>
           </div>
 
           <div class="stn-list-section stn-list-section-divider">
             <div class="stn-list-section-header">
-              <span class="font-semibold text-sm">{{ t('label.ghuUnpacking', 'GHU Unpacking') }}</span>
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-sm">{{ t('label.ghuUnpacking', 'GHU Unpacking') }}</span>
+                <span *ngIf="hasPackDetailsGhus && activeUnpackGhuLabel" class="ghu-active-pill" [title]="activeUnpackGhuLabel">
+                  {{ activeUnpackGhuLabel }}
+                </span>
+              </div>
               <span class="stn-metrics">
                 <span class="metric">{{ t('label.unpackedItems', 'Unpacked Items') }}: {{ stagedUnpackLines.length }}</span>
                 <span class="metric">{{ t('label.unpackedTotalQty', 'Unpacked Qty') }}: {{ totalStagedUnpackQty || totalAlreadyUnpackedQty }}</span>
               </span>
             </div>
-            <div class="p-2" style="height: 250px;">
+            <div class="p-2 stn-list-section-body" style="height: 250px;">
               <app-sortable-filter-table
                 [data]="stagedUnpackLines"
                 [columns]="stagedColumns"
@@ -417,6 +476,165 @@
         <i class="pi pi-search"></i>
         <span>{{ t('info.searchToViewPackedStn', 'Select an STN and click Search to unpack items from GHUs') }}</span>
       </div>
+
+      <!-- PackDetails GHU Accordion Cards Template -->
+      <ng-template #packedGhusListTpl>
+        <div *ngIf="filteredPackedGhus.length === 0" class="ghu-empty-state">
+          <i class="pi pi-box text-2xl text-slate-400"></i>
+          <span>{{ t('info.noPackedItemsToUnpack', 'All packed quantities have been unpacked from GHU') }}</span>
+        </div>
+
+        <div *ngIf="filteredPackedGhus.length > 0" class="ghu-accordion-list">
+          <div
+            *ngFor="let ghu of filteredPackedGhus"
+            class="ghu-row-card"
+            [class.active-ghu]="activeUnpackGhuLocalId === ghu.localId">
+
+            <div
+              class="ghu-row-header selectable"
+              (click)="onSelectSourceGhu(ghu)">
+
+              <div class="flex items-center gap-1.5 min-w-0 flex-1 flex-wrap">
+                <button
+                  pButton
+                  type="button"
+                  [icon]="ghu.expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+                  class="p-button-text p-button-sm ghu-chevron-btn"
+                  [pTooltip]="t('tooltips.toggleGhuExpand', 'Expand / collapse GHU items')"
+                  tooltipPosition="top"
+                  (click)="toggleGhuRowExpand(ghu, $event)">
+                </button>
+
+                <i
+                  class="pi text-sm shrink-0"
+                  [ngClass]="activeUnpackGhuLocalId === ghu.localId ? 'pi-check-circle text-emerald-600' : 'pi-box text-blue-500'">
+                </i>
+
+                <span class="font-semibold text-xs text-slate-800 truncate">{{ ghu.ghuLabel }}</span>
+
+                <span *ngIf="activeUnpackGhuLocalId === ghu.localId" class="ghu-selected-badge">
+                  {{ t('label.active', 'Active') }}
+                </span>
+
+                <span *ngIf="ghu.ghuSerialNo" class="ghu-meta-chip font-mono">
+                  {{ t('label.ghuSerialNo', 'GHU S.No.') }}: {{ ghu.ghuSerialNo }}
+                </span>
+
+                <span *ngIf="ghu.packDate" class="ghu-meta-chip">
+                  {{ ghu.packDate }}
+                </span>
+
+                <span *ngIf="ghu.packedBy" class="ghu-meta-chip truncate max-w-[160px]" [title]="t('label.packedBy', 'Packed By') + ': ' + ghu.packedBy">
+                  {{ ghu.packedBy }}
+                </span>
+
+                <span *ngIf="ghu.remarks" class="ghu-meta-chip truncate max-w-[140px]" [title]="ghu.remarks">
+                  {{ ghu.remarks }}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="stn-metrics">
+                  <span class="metric">{{ t('label.itemsInGhu', 'Packed Items') }}: {{ ghu.lines.length }}</span>
+                  <span class="metric">{{ t('label.remainingTotalQty', 'Remaining Qty') }}: {{ getGhuRemainingQty(ghu) }}</span>
+                </span>
+                <button
+                  *ngIf="canEditUnpack && getGhuRemainingQty(ghu) > 0"
+                  pButton
+                  type="button"
+                  icon="pi pi-forward"
+                  [label]="t('buttons.unpackGhu', 'Unpack GHU')"
+                  class="p-button-outlined p-button-primary p-button-sm pick-row-btn"
+                  [pTooltip]="t('tooltips.unpackGhu', 'Unpack all items from this GHU')"
+                  tooltipPosition="top"
+                  (click)="onUnpackGhuCard(ghu, $event)">
+                </button>
+              </div>
+            </div>
+
+            <div *ngIf="ghu.expanded" class="ghu-row-body">
+              <table class="ghu-nested-table">
+                <thead>
+                  <tr>
+                    <th class="col-action">{{ t('label.action', 'Action') }}</th>
+                    <th>{{ t('label.item', 'Item Name') }}</th>
+                    <th class="col-uom">{{ t('label.uom', 'UOM') }}</th>
+                    <th class="col-num">{{ t('label.packedQtyShort', 'Packed') }}</th>
+                    <th class="col-num">{{ t('label.remainingQtyShort', 'Remaining') }}</th>
+                    <th class="col-qty">{{ t('label.qtyToUnpack', 'Unpack Qty') }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let line of ghu.lines">
+                    <td class="col-action">
+                      <button
+                        pButton
+                        type="button"
+                        icon="pi pi-arrow-right"
+                        [label]="t('buttons.unpack', 'UNPACK')"
+                        class="p-button-sm p-button-success pick-row-btn"
+                        [pTooltip]="t('tooltips.unpackItemFromGhu', 'Unpack item from GHU')"
+                        tooltipPosition="top"
+                        [disabled]="!canEditUnpack || line.alreadyUnpackedInBackend || line.remainingQty <= 0"
+                        (click)="onUnpackGhuLine(ghu, line, $event)">
+                      </button>
+                    </td>
+                    <td>
+                      <div class="flex items-center justify-between gap-2 min-w-0">
+                        <div class="flex flex-col leading-tight min-w-0 flex-1">
+                          <span class="font-medium text-slate-800 truncate" [title]="line.itemName">{{ line.itemName }}</span>
+                          <span
+                            class="text-[10.5px] text-slate-500 truncate"
+                            *ngIf="line.itemSubGroupName || line.stockStatusName"
+                            [title]="(line.itemSubGroupName || '') + (line.itemSubGroupName && line.stockStatusName ? ' • ' : '') + (line.stockStatusName || '')">
+                            {{ line.itemSubGroupName }}
+                            <ng-container *ngIf="line.itemSubGroupName && line.stockStatusName"> • </ng-container>
+                            {{ line.stockStatusName }}
+                          </span>
+                        </div>
+                        <button
+                          *ngIf="line.requiresSerial && line.packedSerials.length > 0"
+                          pButton
+                          type="button"
+                          icon="pi pi-list"
+                          [label]="line.packedSerials.length + ''"
+                          class="p-button-outlined p-button-info p-button-sm serial-view-pill shrink-0"
+                          [pTooltip]="t('buttons.viewSerials', 'View Serials')"
+                          tooltipPosition="top"
+                          (click)="openViewSerials(line, $event)">
+                        </button>
+                      </div>
+                    </td>
+                    <td class="col-uom">{{ line.uom }}</td>
+                    <td class="col-num">{{ line.packedQty }}</td>
+                    <td class="col-num">{{ line.remainingQty }}</td>
+                    <td class="col-qty">
+                      <ng-container *ngIf="canEditUnpack && !line.alreadyUnpackedInBackend && line.remainingQty > 0; else readonlyGhuQtyTpl">
+                        <input
+                          type="text"
+                          inputmode="numeric"
+                          pattern="[0-9]*"
+                          pInputText
+                          [value]="line.unpackQtyInput ?? ''"
+                          (input)="onGhuLineQtyInput($event, line)"
+                          (blur)="validateGhuLineQty(line)"
+                          [placeholder]="t('placeholder.enterQtyToUnpack', 'Qty to unpack')"
+                          [pTooltip]="getGhuLineQtyValidationError(line) || ''"
+                          tooltipPosition="top"
+                          [ngClass]="{ 'inline-qty-invalid': isGhuLineQtyInvalid(line) }"
+                          class="inline-qty-input" />
+                      </ng-container>
+                      <ng-template #readonlyGhuQtyTpl>
+                        <span class="font-semibold text-slate-800">{{ line.unpackQtyInput ?? 0 }}</span>
+                      </ng-template>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </ng-template>
 
       <!-- Shared Cell Templates -->
       <ng-template #packedSelectTpl let-row>
@@ -537,10 +755,19 @@
     </div>
 
     <!-- Footer Actions Bar -->
-    <div *ngIf="showStnDetailsFields" class="stn-footer-bar">
+    <div class="stn-footer-bar">
       <div class="flex items-center gap-2">
         <button
-          *ngIf="canEditUnpack"
+          pButton
+          type="button"
+          icon="pi pi-arrow-left"
+          [label]="t('buttons.back', 'Back')"
+          class="p-button-secondary p-button-outlined"
+          (click)="onBack()">
+        </button>
+
+        <button
+          *ngIf="showStnDetailsFields && canEditUnpack"
           pButton
           type="button"
           icon="pi pi-refresh"
@@ -551,7 +778,7 @@
         </button>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2" *ngIf="showStnDetailsFields && !isViewOnly">
         <button
           *ngIf="!isUnpackConfirmed && !isStnUnpacked"
           pButton

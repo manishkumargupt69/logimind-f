@@ -60,6 +60,11 @@ export const STOCK_TRANSFER_ROUTES: Routes = [
     {
         path: 'unpack-stn',
         data: { breadcrumb: 'Unpack STN' },
+        loadComponent: () => import('./unpack-stn/unpack-stn.component').then(m => m.UnpackStnComponent)
+    },
+    {
+        path: 'unpack-stn/form',
+        data: { breadcrumb: 'Unpack STN Form' },
         loadComponent: () => import('./unpack-stn-line-items/unpack-stn-line-items.component').then(m => m.UnpackStnLineItemsComponent)
     },
     {

@@ -72,6 +72,7 @@ export interface StockTransferLineSummary {
     requestedQty?: number;
     pickedQty?: number;
     packedQty?: number;
+    unpackedQty?: number;
     uom?: string;
     pickRemarks?: string | null;
     stockStatus?: { nameCode?: string };
@@ -105,6 +106,7 @@ export interface PickStnListRecord {
 }
 
 export type PackStnListRecord = PickStnListRecord;
+export type UnpackStnListRecord = PickStnListRecord;
 
 export interface StockTransferSearchPayload {
     page?: number;
