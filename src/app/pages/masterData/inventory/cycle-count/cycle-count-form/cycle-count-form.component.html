@@ -4,23 +4,9 @@
     <!-- ══════════════════════════════════════════════════════════════════
          SECTION 1 – CYCLE COUNT HEADER & DUE ITEM FILTERS
     ══════════════════════════════════════════════════════════════════ -->
-    <p-panel [toggleable]="true" [collapsed]="false" styleClass="cycle-count-panel">
-      <ng-template pTemplate="header">
-        <div class="flex items-center justify-between w-full gap-2">
-          <div class="flex items-center gap-2">
-            <i class="pi pi-list-check text-primary"></i>
-            <span class="font-semibold text-base">{{ t('group.cycleCountSheet', 'Cycle Count Sheet') }}</span>
-          </div>
-          <p-tag
-            *ngIf="activeBlindCount()"
-            severity="info"
-            icon="pi pi-eye-slash"
-            [value]="t('common.blindCountActive', 'Blind Count Mode')"
-          ></p-tag>
-        </div>
-      </ng-template>
+    <p-panel [showHeader]="false" [toggleable]="false" styleClass="cycle-count-panel">
 
-      <div class="cycle-count-header-grid">
+      <div class="cycle-count-header-grid" [class.cycle-count-header-grid--compact]="!isAddMode()">
         <!-- Location -->
         <div class="form-field">
           <label for="cc_location">
@@ -36,12 +22,13 @@
             [selectedOptionData]="selectedLocationOption"
             formControlName="locationId"
             (optionSelect)="onLocationSelect($event)"
-            [disabled]="viewOnly()"
+            [disabled]="!isAddMode()"
+            [readonly]="!isAddMode()"
             [placeholder]="t('placeholder.selectLocation', 'Select Location')"
           ></app-lazy-dropdown>
           <div
             class="error-message"
-            *ngIf="!viewOnly() && cycleCountForm.get('locationId')?.invalid && cycleCountForm.get('locationId')?.touched"
+            *ngIf="isAddMode() && cycleCountForm.get('locationId')?.invalid && cycleCountForm.get('locationId')?.touched"
           >
             {{ t('errorMessages.locationRequired', 'Location is required') }}
           </div>
@@ -62,12 +49,13 @@
             [selectedOptionData]="selectedStoreOption"
             formControlName="storeId"
             (optionSelect)="onStoreSelect($event)"
-            [disabled]="viewOnly() || !cycleCountForm.get('locationId')?.value"
+            [disabled]="!isAddMode() || !cycleCountForm.get('locationId')?.value"
+            [readonly]="!isAddMode()"
             [placeholder]="t('placeholder.selectStore', 'Select Store')"
           ></app-lazy-dropdown>
           <div
             class="error-message"
-            *ngIf="!viewOnly() && cycleCountForm.get('storeId')?.invalid && cycleCountForm.get('storeId')?.touched"
+            *ngIf="isAddMode() && cycleCountForm.get('storeId')?.invalid && cycleCountForm.get('storeId')?.touched"
           >
             {{ t('errorMessages.storeRequired', 'Store is required') }}
           </div>
@@ -84,8 +72,8 @@
             dateFormat="dd-M-yy"
             [showIcon]="true"
             [showOnFocus]="false"
-            [disabled]="viewOnly()"
-            [readonlyInput]="viewOnly()"
+            [disabled]="!isAddMode()"
+            [readonlyInput]="!isAddMode()"
             appendTo="body"
             [placeholder]="t('placeholder.selectDate', 'Select Date')"
             class="w-full"
@@ -93,14 +81,14 @@
           ></p-datepicker>
           <div
             class="error-message"
-            *ngIf="!viewOnly() && cycleCountForm.get('date')?.invalid && cycleCountForm.get('date')?.touched"
+            *ngIf="isAddMode() && cycleCountForm.get('date')?.invalid && cycleCountForm.get('date')?.touched"
           >
             {{ t('errorMessages.dateRequired', 'Date is required') }}
           </div>
         </div>
 
-        <!-- Filter Action Buttons -->
-        <div class="form-field cycle-count-filter-actions" *ngIf="!viewOnly()">
+        <!-- Filter Action Buttons (Add mode only) -->
+        <div class="form-field cycle-count-filter-actions" *ngIf="isAddMode()">
           <label class="invisible-label">&nbsp;</label>
           <div class="flex items-center gap-2">
             <button
@@ -108,8 +96,11 @@
               pButton
               size="small"
               icon="pi pi-search"
-              [label]="t('buttons.fetchDueItems', 'Fetch Due Items')"
+              [pTooltip]="t('buttons.search', 'Search')"
+              tooltipPosition="top"
+              [attr.aria-label]="t('buttons.search', 'Search')"
               [loading]="isFetchingDueItems()"
+              [disabled]="isLoadingDetail() || isSubmitting()"
               (click)="fetchDueItems()"
             ></button>
             <button
@@ -120,7 +111,7 @@
               severity="secondary"
               [outlined]="true"
               [label]="t('buttons.reset', 'Reset')"
-              [disabled]="isFetchingDueItems() || isSubmitting()"
+              [disabled]="isFetchingDueItems() || isLoadingDetail() || isSubmitting()"
               (click)="resetFilters()"
             ></button>
           </div>
@@ -129,32 +120,189 @@
     </p-panel>
 
     <!-- ══════════════════════════════════════════════════════════════════
-         SECTION 2 – DUE / COUNTED ITEMS TABLE
+         SECTION 2 – DUE ITEMS & ITEMS TO COUNT (SIDE-BY-SIDE IN ADD MODE)
     ══════════════════════════════════════════════════════════════════ -->
-    <p-panel [toggleable]="false" styleClass="cycle-count-panel">
+    <div
+      class="cycle-count-tables-grid"
+      [class.cycle-count-tables-grid--split]="isAddMode()"
+      [class.left-collapsed]="isAddMode() && leftPanelCollapsed()"
+      [class.right-collapsed]="isAddMode() && rightPanelCollapsed()"
+    >
+    <p-panel
+      *ngIf="isAddMode()"
+      [toggleable]="false"
+      [showHeader]="!leftPanelCollapsed()"
+      [class.panel-collapsed]="leftPanelCollapsed()"
+      styleClass="cycle-count-panel cycle-count-table-panel"
+    >
       <ng-template pTemplate="header">
         <div class="flex items-center justify-between w-full flex-wrap gap-2">
-          <div class="flex items-center gap-2">
-            <i class="pi pi-table text-primary"></i>
-            <span class="font-semibold text-base">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button
+              type="button"
+              pButton
+              size="small"
+              [text]="true"
+              icon="pi pi-chevron-left"
+              class="panel-collapse-btn"
+              [pTooltip]="t('tooltips.collapsePanel', 'Collapse panel')"
+              tooltipPosition="top"
+              (click)="toggleLeftPanel()"
+            ></button>
+            <i class="pi pi-inbox text-primary text-xs"></i>
+            <span class="cycle-count-panel-title">{{ t('group.dueItems', 'Due Items') }}</span>
+            <span class="summary-chip" *ngIf="hasFetched()">
+              <span class="summary-chip-label">{{ t('label.totalDueItems', 'Total Due Items') }}:</span>
+              <strong>{{ dueRows().length }}</strong>
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap" *ngIf="hasFetched() && dueRows().length > 0" (click)="$event.stopPropagation()">
+            <button
+              type="button"
+              pButton
+              size="small"
+              class="cycle-count-header-btn"
+              [icon]="dueSelectedCount() > 0 ? 'pi pi-plus' : 'pi pi-forward'"
+              [severity]="dueSelectedCount() > 0 ? 'primary' : 'secondary'"
+              [outlined]="dueSelectedCount() === 0"
+              [label]="
+                dueSelectedCount() > 0
+                  ? t('buttons.addSelected', 'Add Selected') + ' (' + dueSelectedCount() + ')'
+                  : t('buttons.addAll', 'Add All')
+              "
+              (click)="addDueItemsAction()"
+            ></button>
+          </div>
+        </div>
+      </ng-template>
+
+      <div *ngIf="leftPanelCollapsed()" class="collapsed-panel-bar" (click)="toggleLeftPanel()">
+        <button
+          type="button"
+          pButton
+          size="small"
+          [text]="true"
+          icon="pi pi-chevron-right"
+          class="panel-collapse-btn"
+          [pTooltip]="t('tooltips.expandPanel', 'Expand panel')"
+          tooltipPosition="top"
+          (click)="toggleLeftPanel(); $event.stopPropagation()"
+        ></button>
+        <span class="collapsed-panel-title">
+          <i class="pi pi-inbox text-primary"></i>
+          {{ t('group.dueItems', 'Due Items') }}
+        </span>
+        <span class="summary-chip" *ngIf="hasFetched()">
+          <strong>{{ dueRows().length }}</strong>
+        </span>
+      </div>
+
+      <ng-container *ngIf="!leftPanelCollapsed()">
+        <div class="empty-sheet-state" *ngIf="!hasFetched() && !isFetchingDueItems()">
+          <i class="pi pi-inbox text-3xl text-color-secondary"></i>
+          <p>{{ t('common.selectLocationToFetchDueItems', 'Select Location, Store, and Date, then click Search to load due items.') }}</p>
+        </div>
+
+        <div *ngIf="hasFetched()" class="cycle-count-table-wrap">
+          <app-sortable-filter-table
+            [columns]="dueTableColumns()"
+            [data]="dueRows()"
+            [rowClass]="getDueRowClass"
+            [paginator]="true"
+            [rows]="10"
+            [rowsPerPageOptions]="[10, 20, 50, 100]"
+            [download]="true"
+            exportFileName="cycle-count-due-items"
+            [headerCheckboxState]="allDueSelected()"
+            [headerCheckboxDisabled]="dueRows().length === 0"
+            (headerCheckboxToggle)="onDueHeaderSelectAllToggle($event)"
+            [emptyMessage]="
+              tableRows().length > 0
+                ? t('common.allDueItemsAdded', 'All due items have been added to the count sheet.')
+                : t('common.noDueItemsFound', 'No due cycle count items found for the selected criteria.')
+            "
+            [cellTemplates]="{
+              selected: dueSelectedTpl,
+              classification: dueClassificationTpl,
+              countStatus: dueCountStatusTpl,
+              nextDueDate: dueNextDueDateTpl
+            }"
+          ></app-sortable-filter-table>
+
+          <ng-template #dueSelectedTpl let-row>
+            <div class="flex justify-center items-center" (click)="$event.stopPropagation()">
+              <p-checkbox
+                [ngModel]="row.selected"
+                [ngModelOptions]="{ standalone: true }"
+                [binary]="true"
+                (ngModelChange)="onDueRowCheckboxChange(row, $event)"
+              ></p-checkbox>
+            </div>
+          </ng-template>
+
+          <ng-template #dueClassificationTpl let-row>
+            <div class="flex items-center gap-1 flex-wrap">
+              <p-tag
+                *ngIf="row.fsn_abc && row.fsn_abc !== '-'"
+                severity="secondary"
+                [value]="row.fsn_abc"
+              ></p-tag>
+              <span class="text-xs text-color-secondary">
+                {{ row.fsnCategory }}
+              </span>
+            </div>
+          </ng-template>
+
+          <ng-template #dueCountStatusTpl let-row>
+            <p-tag
+              [severity]="getDueItemStatusSeverity(row)"
+              [value]="getDueItemStatusLabel(row)"
+            ></p-tag>
+          </ng-template>
+
+          <ng-template #dueNextDueDateTpl let-row>
+            <span>{{ formatDisplayDate(row.nextDueDate) }}</span>
+          </ng-template>
+        </div>
+      </ng-container>
+    </p-panel>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         SECTION 2B – ITEMS TO COUNT (COUNT SHEET TABLE)
+    ══════════════════════════════════════════════════════════════════ -->
+    <p-panel
+      [toggleable]="false"
+      [showHeader]="!(isAddMode() && rightPanelCollapsed())"
+      [class.panel-collapsed]="isAddMode() && rightPanelCollapsed()"
+      styleClass="cycle-count-panel cycle-count-table-panel"
+    >
+      <ng-template pTemplate="header">
+        <div class="flex items-center justify-between w-full flex-wrap gap-2">
+          <div class="flex items-center gap-1.5">
+            <button
+              *ngIf="isAddMode()"
+              type="button"
+              pButton
+              size="small"
+              [text]="true"
+              icon="pi pi-chevron-right"
+              class="panel-collapse-btn"
+              [pTooltip]="t('tooltips.collapsePanel', 'Collapse panel')"
+              tooltipPosition="top"
+              (click)="toggleRightPanel()"
+            ></button>
+            <i class="pi pi-table text-primary text-xs"></i>
+            <span class="cycle-count-panel-title">
               {{
                 viewOnly()
                   ? t('label.countedItems', 'Counted Items')
-                  : t('group.dueItemsCountSheet', 'Due Items Count Sheet')
+                  : t('group.itemsToCount', 'Items to Count')
               }}
             </span>
-            <p-tag
-              *ngIf="dueMeta()?.countType"
-              severity="secondary"
-              [value]="t('label.countType', 'Count Type') + ': ' + dueMeta()?.countType"
-            ></p-tag>
           </div>
 
-          <div class="flex items-center gap-3 flex-wrap text-xs" *ngIf="dueMeta() as meta">
-            <span class="summary-chip" *ngIf="!viewOnly()">
-              <span class="summary-chip-label">{{ t('label.totalDueItems', 'Total Due Items') }}:</span>
-              <strong>{{ meta.totalDueItems }}</strong>
-            </span>
+          <div class="flex items-center gap-1.5 flex-wrap">
             <span class="summary-chip summary-chip--accent">
               <span class="summary-chip-label">{{ t('label.selectedItems', 'Selected Items') }}:</span>
               <strong>{{ selectedCount() }}</strong>
@@ -163,74 +311,76 @@
               <span class="summary-chip-label">{{ t('label.totalCountedQty', 'Total Counted Qty') }}:</span>
               <strong>{{ totalCountedQty() }}</strong>
             </span>
+            <button
+              *ngIf="isAddMode() && tableRows().length > 0"
+              type="button"
+              pButton
+              size="small"
+              class="cycle-count-header-btn"
+              icon="pi pi-eraser"
+              severity="secondary"
+              [outlined]="true"
+              [label]="t('buttons.clearAll', 'Clear All')"
+              [disabled]="isSubmitting()"
+              (click)="clearCountItems()"
+            ></button>
           </div>
         </div>
       </ng-template>
 
-      <!-- Empty / Prompt State before first fetch -->
-      <div class="empty-sheet-state" *ngIf="!viewOnly() && !hasFetched() && !isFetchingDueItems()">
-        <i class="pi pi-inbox text-3xl text-color-secondary"></i>
-        <p>{{ t('common.selectLocationToFetchDueItems', 'Select a location and click Fetch Due Items to load the count sheet.') }}</p>
+      <div *ngIf="isAddMode() && rightPanelCollapsed()" class="collapsed-panel-bar" (click)="toggleRightPanel()">
+        <button
+          type="button"
+          pButton
+          size="small"
+          [text]="true"
+          icon="pi pi-chevron-left"
+          class="panel-collapse-btn"
+          [pTooltip]="t('tooltips.expandPanel', 'Expand panel')"
+          tooltipPosition="top"
+          (click)="toggleRightPanel(); $event.stopPropagation()"
+        ></button>
+        <span class="collapsed-panel-title">
+          <i class="pi pi-table text-primary"></i>
+          {{ t('group.itemsToCount', 'Items to Count') }}
+        </span>
+        <span class="summary-chip summary-chip--accent">
+          <strong>{{ selectedCount() }}</strong>
+        </span>
       </div>
 
-      <!-- Due / Counted Items Table -->
-      <div *ngIf="hasFetched() || tableRows().length > 0" class="cycle-count-table-wrap">
+      <ng-container *ngIf="!(isAddMode() && rightPanelCollapsed())">
+
+      <!-- Loading Detail State -->
+      <div class="empty-sheet-state" *ngIf="isLoadingDetail()">
+        <i class="pi pi-spin pi-spinner text-3xl text-primary"></i>
+        <p>{{ t('common.loadingCycleCountDetails', 'Loading cycle count details...') }}</p>
+      </div>
+
+      <!-- Count Sheet Table -->
+      <div *ngIf="!isLoadingDetail()" class="cycle-count-table-wrap">
         <app-sortable-filter-table
           [columns]="tableColumns()"
           [data]="tableRows()"
-          [rowClass]="getRowClass"
           [paginator]="true"
           [rows]="20"
           [rowsPerPageOptions]="[10, 20, 50, 100]"
           [download]="true"
           exportFileName="cycle-count-items"
-          [headerCheckboxState]="allSelected()"
-          [headerCheckboxDisabled]="viewOnly() || tableRows().length === 0"
-          (headerCheckboxToggle)="onHeaderSelectAllToggle($event)"
+          [actionTemplate]="!viewOnly() ? countRowActionTpl : null"
+          [actionHeader]="!viewOnly() ? t('label.action', 'Action') : ''"
+          [frozenActionColumn]="!viewOnly()"
+          [actionColumnWidth]="'4.5rem'"
           [emptyMessage]="
             viewOnly()
               ? t('common.noRecordsFound', 'No records found.')
-              : t('common.noDueItemsFound', 'No due cycle count items found for the selected criteria.')
+              : t('common.noItemsAddedToCount', 'Add items from the Due Items table to start counting.')
           "
           [cellTemplates]="{
-            selected: selectedTpl,
-            classification: classificationTpl,
-            countStatus: countStatusTpl,
-            nextDueDate: nextDueDateTpl,
             countedQty: countedQtyTpl,
             remarks: rowRemarksTpl
           }"
         ></app-sortable-filter-table>
-
-        <ng-template #selectedTpl let-row>
-          <div [formGroup]="row" class="flex justify-center items-center" (click)="$event.stopPropagation()">
-            <p-checkbox formControlName="selected" [binary]="true" [disabled]="viewOnly()"></p-checkbox>
-          </div>
-        </ng-template>
-
-        <ng-template #classificationTpl let-row>
-          <div class="flex items-center gap-1 flex-wrap">
-            <p-tag
-              *ngIf="row.get('fsn_abc')?.value && row.get('fsn_abc')?.value !== '-'"
-              severity="secondary"
-              [value]="row.get('fsn_abc')?.value"
-            ></p-tag>
-            <span class="text-xs text-color-secondary">
-              {{ row.get('fsnCategory')?.value }}
-            </span>
-          </div>
-        </ng-template>
-
-        <ng-template #countStatusTpl let-row>
-          <p-tag
-            [severity]="getDueStatusSeverity(row)"
-            [value]="getDueStatusLabel(row)"
-          ></p-tag>
-        </ng-template>
-
-        <ng-template #nextDueDateTpl let-row>
-          <span>{{ formatDisplayDate(row.get('nextDueDate')?.value) }}</span>
-        </ng-template>
 
         <ng-template #countedQtyTpl let-row>
           <div [formGroup]="row" class="table-input-cell" [class.cell-invalid]="isRowControlInvalid(row, 'countedQty')">
@@ -258,8 +408,26 @@
             />
           </div>
         </ng-template>
+
+        <ng-template #countRowActionTpl let-row>
+          <div class="flex justify-center">
+            <button
+              type="button"
+              pButton
+              size="small"
+              icon="pi pi-trash"
+              severity="danger"
+              [text]="true"
+              [pTooltip]="t('tooltips.removeFromCountSheet', 'Remove from Count Sheet')"
+              tooltipPosition="top"
+              (click)="removeCountItem(row)"
+            ></button>
+          </div>
+        </ng-template>
       </div>
+      </ng-container>
     </p-panel>
+    </div>
   </form>
 
   <!-- ══════════════════════════════════════════════════════════════════
@@ -291,6 +459,7 @@
         (click)="cancel()"
       ></button>
       <button
+        *ngIf="isAddMode()"
         type="button"
         pButton
         icon="pi pi-eraser"
@@ -298,7 +467,7 @@
         [outlined]="true"
         [label]="t('buttons.clear', 'Clear')"
         [disabled]="selectedCount() === 0 || isSubmitting()"
-        (click)="clearSelection()"
+        (click)="clearCountItems()"
       ></button>
     </div>
 
@@ -314,7 +483,7 @@
             : t('buttons.save', 'Save')
         "
         [loading]="savingAction() === 'save'"
-        [disabled]="isFetchingDueItems() || isSubmitting() || tableRows().length === 0"
+        [disabled]="isFetchingDueItems() || isLoadingDetail() || isSubmitting() || tableRows().length === 0"
         (click)="confirmSubmit(false)"
       ></button>
       <button
@@ -327,7 +496,7 @@
             : t('buttons.submit', 'Submit')
         "
         [loading]="savingAction() === 'submit'"
-        [disabled]="isFetchingDueItems() || isSubmitting() || tableRows().length === 0"
+        [disabled]="isFetchingDueItems() || isLoadingDetail() || isSubmitting() || tableRows().length === 0"
         (click)="confirmSubmit(true)"
       ></button>
     </div>

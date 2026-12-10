@@ -28,6 +28,7 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { PanelModule } from 'primeng/panel';
 import { TagModule } from 'primeng/tag';
+import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmationService } from 'primeng/api';
 
 import { TranslationService } from '@/core/i18n/translation.service';
@@ -56,6 +57,10 @@ interface LookupOption {
   code?: string;
 }
 
+export interface DueItemRow extends CycleCountDueItem {
+  selected: boolean;
+}
+
 @Component({
   selector: 'app-cycle-count-form',
   standalone: true,
@@ -73,6 +78,7 @@ interface LookupOption {
     InputTextModule,
     PanelModule,
     TagModule,
+    TooltipModule,
     LazyDropdownComponent,
     SortableFilterTableComponent
   ],
@@ -93,6 +99,8 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
 
   private readonly destroy$ = new Subject<void>();
   private readonly navigationInfo: Record<string, unknown>;
+  private readonly dueItemById = new Map<string, CycleCountDueItem>();
+  private readonly cycleCountIdSignal = signal<string | null>(null);
 
   readonly dropdownEndpoints = this.inventoryService.cycleCountDropdownEndpoints;
 
@@ -106,20 +114,38 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
 
   selectedLocationOption: LookupOption | null = null;
   selectedStoreOption: LookupOption | null = null;
+  private lastStoreOption: LookupOption | null = null;
 
   returnUrl = '/masterData/inventory/cycle-count';
-  cycleCountId: string | null = null;
+
+  get cycleCountId(): string | null {
+    return this.cycleCountIdSignal();
+  }
+  set cycleCountId(value: string | null) {
+    this.cycleCountIdSignal.set(value);
+  }
 
   readonly viewOnly = signal(false);
+  readonly isAddMode = computed(() => !this.viewOnly() && !this.cycleCountIdSignal());
+  readonly isEditMode = computed(() => !this.viewOnly() && !!this.cycleCountIdSignal());
+  readonly leftPanelCollapsed = signal(false);
+  readonly rightPanelCollapsed = signal(false);
   readonly isFetchingDueItems = signal(false);
   readonly isLoadingDetail = signal(false);
   readonly savingAction = signal<'save' | 'submit' | null>(null);
   readonly isSubmitting = computed(() => this.savingAction() !== null);
   readonly hasFetched = signal(false);
   readonly dueMeta = signal<Omit<CycleCountDueItemsData, 'items'> | null>(null);
+  readonly dueRows = signal<DueItemRow[]>([]);
   readonly tableRows = signal<FormGroup[]>([]);
-  readonly selectedCount = signal(0);
+  readonly selectedCount = computed(() => this.tableRows().length);
   readonly totalCountedQty = signal(0);
+
+  readonly dueSelectedCount = computed(() => this.dueRows().filter((row) => row.selected).length);
+  readonly allDueSelected = computed(() => {
+    const rows = this.dueRows();
+    return rows.length > 0 && rows.every((row) => row.selected);
+  });
 
   readonly activeBlindCount = computed<boolean>(() => {
     if (this.viewOnly()) {
@@ -128,19 +154,11 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
     return !!this.dueMeta()?.blindCount;
   });
 
-  readonly allSelected = computed<boolean>(() => {
-    const rows = this.tableRows();
-    return rows.length > 0 && this.selectedCount() === rows.length;
-  });
-
-  readonly tableColumns = computed<SortableFilterColumn[]>(() => {
+  readonly dueTableColumns = computed<SortableFilterColumn[]>(() => {
     this.translationService.languageAppliedVersion();
-    const isReadOnly = this.viewOnly();
 
-    const cols: SortableFilterColumn[] = [];
-
-    if (!isReadOnly) {
-      cols.push({
+    const cols: SortableFilterColumn[] = [
+      {
         key: 'selected',
         header: '',
         type: 'checkbox',
@@ -151,10 +169,88 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
         minWidth: '3rem',
         align: 'center',
         frozen: 'left'
+      },
+      {
+        key: 'nameCode',
+        header: this.t('label.item', 'Item Name'),
+        minWidth: '14rem',
+        sortable: true,
+        filterable: true,
+        frozen: 'left',
+        getValue: (row: DueItemRow) => this.getDueItemNameCode(row)
+      },
+      {
+        key: 'uom',
+        header: this.t('label.uom', 'UOM'),
+        minWidth: '5.5rem',
+        align: 'center',
+        sortable: true,
+        filterable: true,
+        getValue: (row: DueItemRow) => this.normalizeUom(row.uom)
+      },
+      {
+        key: 'itemGroupName',
+        header: this.t('label.itemGroup', 'Item Group'),
+        minWidth: '11rem',
+        sortable: true,
+        filterable: true,
+        getValue: (row: DueItemRow) => String(row.itemGroupName || '-')
+      },
+      {
+        key: 'itemSubGroupName',
+        header: this.t('label.itemSubGroup', 'Item Sub Group'),
+        minWidth: '10rem',
+        sortable: true,
+        filterable: true,
+        getValue: (row: DueItemRow) => String(row.itemSubGroupName || '-')
+      },
+      {
+        key: 'classification',
+        header: this.t('label.fsnAbc', 'FSN-ABC'),
+        minWidth: '9.5rem',
+        sortable: true,
+        filterable: true,
+        getValue: (row: DueItemRow) =>
+          [row.fsn_abc, row.abcCategory, row.fsnCategory].filter(Boolean).join(' ')
+      },
+      {
+        key: 'countStatus',
+        header: this.t('label.countStatus', 'Status'),
+        minWidth: '10rem',
+        sortable: true,
+        filterable: true,
+        getValue: (row: DueItemRow) => this.getDueItemStatusLabel(row)
+      },
+      {
+        key: 'nextDueDate',
+        header: this.t('label.nextDueDate', 'Next Due Date'),
+        minWidth: '9.5rem',
+        sortable: true,
+        filterable: true,
+        getValue: (row: DueItemRow) => this.formatDisplayDate(row.nextDueDate)
+      }
+    ];
+
+    if (!this.activeBlindCount()) {
+      cols.push({
+        key: 'systemQty',
+        header: this.t('label.systemQty', 'System Qty'),
+        minWidth: '7rem',
+        align: 'right',
+        sortable: true,
+        filterable: false,
+        getValue: (row: DueItemRow) =>
+          row.systemQty !== null && row.systemQty !== undefined ? String(row.systemQty) : '-'
       });
     }
 
-    cols.push(
+    return cols;
+  });
+
+  readonly tableColumns = computed<SortableFilterColumn[]>(() => {
+    this.translationService.languageAppliedVersion();
+
+    const cols: SortableFilterColumn[] = [
       {
         key: 'itemCode',
         header: this.t('label.itemCode', 'Item Code'),
@@ -181,57 +277,7 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
         filterable: true,
         getValue: (row: FormGroup) => String(row.get('uom')?.value ?? '-')
       }
-    );
-
-    if (!isReadOnly) {
-      cols.push(
-        {
-          key: 'itemGroupName',
-          header: this.t('label.itemGroup', 'Item Group'),
-          minWidth: '11rem',
-          sortable: true,
-          filterable: true,
-          getValue: (row: FormGroup) => String(row.get('itemGroupName')?.value ?? '-')
-        },
-        {
-          key: 'itemSubGroupName',
-          header: this.t('label.itemSubGroup', 'Item Sub Group'),
-          minWidth: '10rem',
-          sortable: true,
-          filterable: true,
-          getValue: (row: FormGroup) => String(row.get('itemSubGroupName')?.value ?? '-')
-        },
-        {
-          key: 'classification',
-          header: this.t('label.fsnAbc', 'FSN-ABC'),
-          minWidth: '9.5rem',
-          sortable: true,
-          filterable: true,
-          getValue: (row: FormGroup) => {
-            const fsnAbc = row.get('fsn_abc')?.value || '';
-            const abc = row.get('abcCategory')?.value || '';
-            const fsn = row.get('fsnCategory')?.value || '';
-            return [fsnAbc, abc, fsn].filter(Boolean).join(' ');
-          }
-        },
-        {
-          key: 'countStatus',
-          header: this.t('label.countStatus', 'Status'),
-          minWidth: '10.5rem',
-          sortable: true,
-          filterable: true,
-          getValue: (row: FormGroup) => this.getDueStatusLabel(row)
-        },
-        {
-          key: 'nextDueDate',
-          header: this.t('label.nextDueDate', 'Next Due Date'),
-          minWidth: '9.5rem',
-          sortable: true,
-          filterable: true,
-          getValue: (row: FormGroup) => this.formatDisplayDate(row.get('nextDueDate')?.value)
-        }
-      );
-    }
+    ];
 
     if (!this.activeBlindCount()) {
       cols.push({
@@ -252,7 +298,7 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
       {
         key: 'countedQty',
         header: this.t('label.countedQty', 'Counted Qty'),
-        minWidth: '8.5rem',
+        minWidth: '9rem',
         sortable: false,
         filterable: false,
         getValue: (row: FormGroup) => {
@@ -263,7 +309,7 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
       {
         key: 'remarks',
         header: this.t('label.remarks', 'Remarks'),
-        minWidth: '12rem',
+        minWidth: '13rem',
         sortable: false,
         filterable: false,
         getValue: (row: FormGroup) => String(row.get('remarks')?.value ?? '')
@@ -273,8 +319,8 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
     return cols;
   });
 
-  readonly getRowClass = (row: FormGroup): Record<string, boolean> => ({
-    'cycle-count-row--selected': !this.viewOnly() && !!row.get('selected')?.value
+  readonly getDueRowClass = (row: DueItemRow): Record<string, boolean> => ({
+    'cycle-count-row--selected': !!row.selected
   });
 
   cycleCountForm!: FormGroup;
@@ -323,18 +369,20 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
     const routeId = this.route.snapshot.paramMap.get('id') || this.route.snapshot.queryParamMap.get('id');
     this.cycleCountId = initialValue?.id || routeId || null;
 
-    if (isView && this.cycleCountId) {
-      const hasEmbeddedItems = !!(
-        initialValue &&
-        (initialValue.items || initialValue.cycleCountItems || initialValue.details)
-      );
+    if (this.cycleCountId) {
       if (initialValue) {
-        this.patchDetailRecord(initialValue);
+        this.patchHeaderFromRecord(initialValue);
+        const embeddedItems = initialValue.items || initialValue.cycleCountItems || initialValue.details;
+        if (Array.isArray(embeddedItems) && embeddedItems.length > 0) {
+          this.populateDetailItems(embeddedItems, initialValue);
+        }
       }
-      this.cycleCountForm.disable({ emitEvent: false });
-      if (!hasEmbeddedItems) {
-        this.loadCycleCountDetails(this.cycleCountId);
+      if (this.viewOnly()) {
+        this.cycleCountForm.disable({ emitEvent: false });
+      } else {
+        this.lockHeaderControls();
       }
+      this.loadCycleCountDetails(this.cycleCountId);
       return;
     }
 
@@ -370,7 +418,17 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
       });
   }
 
-  private patchDetailRecord(record: CycleCountDetailRecord): void {
+  private patchHeaderFromRecord(record: CycleCountDetailRecord): void {
+    const statusCode =
+      typeof record.status === 'string'
+        ? record.status
+        : record.status?.codeValue || record.status?.nameCode || '';
+    const isRecordSubmitted =
+      record.submit === true || statusCode.trim().toLowerCase() === 'submitted';
+    if (!this.viewOnly() && isRecordSubmitted) {
+      this.viewOnly.set(true);
+    }
+
     const locationId = record.locationId || record.location?.id || null;
     const locationLabel = record.locationName || record.location?.nameCode || locationId || '';
     if (locationId) {
@@ -382,26 +440,43 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
     const storeLabel = record.storeName || record.store?.storeName || storeId || '';
     if (storeId) {
       this.selectedStoreOption = { id: storeId, storeName: storeLabel };
+    } else {
+      this.selectedStoreOption = null;
     }
+    this.lastStoreOption = this.selectedStoreOption;
 
     this.cycleCountForm.patchValue(
       {
         locationId,
         storeId,
-        date: this.parseDateValue(record.countDate)
+        date: this.parseDateValue(record.countDate || record.date) ?? (this.viewOnly() ? null : new Date())
       },
       { emitEvent: false }
     );
 
+    if (!this.isAddMode()) {
+      this.lockHeaderControls();
+    }
+  }
+
+  private lockHeaderControls(): void {
+    this.cycleCountForm.get('locationId')?.disable({ emitEvent: false });
+    this.cycleCountForm.get('storeId')?.disable({ emitEvent: false });
+    this.cycleCountForm.get('date')?.disable({ emitEvent: false });
+  }
+
+  private patchDetailRecord(record: CycleCountDetailRecord): void {
+    this.patchHeaderFromRecord(record);
+
     const detailItems = record.items || record.cycleCountItems || record.details || [];
-    this.populateDetailItems(detailItems);
+    this.populateDetailItems(detailItems, record);
 
     if (this.viewOnly()) {
       this.cycleCountForm.disable({ emitEvent: false });
     }
   }
 
-  private populateDetailItems(items: CycleCountDetailItem[]): void {
+  private populateDetailItems(items: CycleCountDetailItem[], record?: CycleCountDetailRecord): void {
     this.itemsFormArray.clear();
     this.hasFetched.set(true);
 
@@ -412,50 +487,66 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
         typeof rawUom === 'string'
           ? rawUom
           : rawUom?.codeValue || rawUom?.nameCode || '-';
-      const normalizedUom = uomLabel && uomLabel.toUpperCase() !== 'NULL' ? uomLabel : '-';
+      const normalizedUom = this.normalizeUom(uomLabel);
       const countedQty = item.countedQty ?? null;
       if (countedQty !== null && !Number.isNaN(Number(countedQty))) {
         totalQty += Number(countedQty);
       }
 
-      const rowGroup = this.fb.group({
-        selected: [true],
-        itemId: [item.itemId || item.item?.id || ''],
-        itemCode: [item.itemCode || item.item?.itemCode || item.item?.nameCode || '-'],
-        itemName: [item.itemName || item.item?.itemName || item.item?.nameCode || '-'],
-        uom: [normalizedUom],
-        itemGroupName: ['-'],
-        itemSubGroupName: ['-'],
-        countType: ['-'],
-        abcCategory: ['-'],
-        fsnCategory: ['-'],
-        fsn_abc: ['-'],
-        intervalDays: [null],
-        lastCountDate: [null],
-        nextDueDate: [null],
-        overdueDays: [null],
-        neverCounted: [false],
-        systemQty: [item.systemQty ?? null],
-        countedQty: [countedQty],
-        remarks: [item.remarks || '']
+      const rowGroup = this.createCountRowGroup({
+        itemId: item.itemId || item.item?.id || '',
+        itemCode: item.itemCode || item.item?.itemCode || item.item?.nameCode || '-',
+        itemName: item.itemName || item.item?.itemName || item.item?.nameCode || '-',
+        uom: normalizedUom,
+        systemQty: item.systemQty ?? null,
+        countedQty,
+        remarks: item.remarks || ''
       });
+
+      if (!this.viewOnly()) {
+        this.applyRowValidators(rowGroup);
+        this.bindCountRowListeners(rowGroup);
+      }
 
       this.itemsFormArray.push(rowGroup);
     }
 
     this.tableRows.set([...this.itemsFormArray.controls]);
-    this.selectedCount.set(items.length);
     this.totalCountedQty.set(totalQty);
     this.dueMeta.set({
       locationId: this.cycleCountForm.get('locationId')?.value || '',
       locationName: this.selectedLocationOption?.nameCode || null,
       storeId: this.cycleCountForm.get('storeId')?.value || null,
       storeName: this.selectedStoreOption?.storeName || null,
-      countType: null,
-      blindCount: false,
+      countType: record?.countType ?? null,
+      blindCount: !!record?.blindCount,
       totalDueItems: items.length
     });
     this.cdr.markForCheck();
+  }
+
+  private createCountRowGroup(values: {
+    itemId: string;
+    itemCode: string;
+    itemName: string;
+    uom: string;
+    systemQty: number | null;
+    countedQty: number | null;
+    remarks: string;
+  }): FormGroup {
+    return this.fb.group({
+      itemId: [values.itemId],
+      itemCode: [values.itemCode],
+      itemName: [values.itemName],
+      uom: [values.uom],
+      systemQty: [values.systemQty],
+      countedQty: [values.countedQty],
+      remarks: [values.remarks]
+    });
+  }
+
+  private normalizeUom(value: string | null | undefined): string {
+    return value && value.toUpperCase() !== 'NULL' ? value : '-';
   }
 
   private prefillLocationFromSession(): void {
@@ -471,7 +562,6 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
     };
     this.cycleCountForm.patchValue({ locationId: branchId }, { emitEvent: false });
     this.storePayload = this.buildStorePayload(branchId);
-    this.fetchDueItems();
   }
 
   private buildStorePayload(locationId: string | null): Record<string, unknown> {
@@ -490,7 +580,7 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
   }
 
   onLocationSelect(location: LookupOption | null): void {
-    if (this.viewOnly()) {
+    if (!this.isAddMode()) {
       return;
     }
     this.selectedLocationOption = location;
@@ -503,35 +593,98 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
       { emitEvent: false }
     );
     this.selectedStoreOption = null;
+    this.lastStoreOption = null;
     this.storePayload = this.buildStorePayload(locationId);
-
-    if (locationId) {
-      this.fetchDueItems();
-    } else {
-      this.clearCountSheet();
-    }
+    this.clearCountSheet();
   }
 
   onStoreSelect(store: LookupOption | null): void {
-    if (this.viewOnly()) {
+    if (!this.isAddMode()) {
       return;
     }
+
+    const previousStore = this.lastStoreOption;
+    const prevStoreId = previousStore?.id || null;
+    const nextStoreId = store?.id || null;
+
+    if (prevStoreId === nextStoreId) {
+      this.selectedStoreOption = store;
+      this.lastStoreOption = store;
+      this.cycleCountForm.patchValue({ storeId: nextStoreId }, { emitEvent: false });
+      return;
+    }
+
+    if (this.itemsFormArray.length > 0) {
+      this.confirmationService.confirm({
+        header: this.t('dialogs.warning', 'Warning'),
+        message: this.t(
+          'dialogs.storeChangeClearItemsWarning',
+          'Changing the store will clear the Items to Count table. Do you want to continue?'
+        ),
+        icon: 'pi pi-exclamation-triangle',
+        acceptLabel: this.t('buttons.yes', 'Yes'),
+        rejectLabel: this.t('buttons.cancel', 'Cancel'),
+        accept: () => {
+          this.applyStoreSelection(store, true);
+        },
+        reject: () => {
+          this.selectedStoreOption = previousStore;
+          this.cycleCountForm.patchValue({ storeId: prevStoreId }, { emitEvent: false });
+          this.cdr.markForCheck();
+        }
+      });
+      return;
+    }
+
+    this.applyStoreSelection(store, false);
+  }
+
+  private applyStoreSelection(store: LookupOption | null, clearItems: boolean): void {
     this.selectedStoreOption = store;
+    this.lastStoreOption = store;
     this.cycleCountForm.patchValue({ storeId: store?.id || null }, { emitEvent: false });
+
+    if (clearItems) {
+      this.clearCountItems();
+    }
+
+    if (this.hasFetched()) {
+      this.dueRows.set([]);
+      this.dueItemById.clear();
+      this.dueMeta.set(null);
+      this.hasFetched.set(false);
+    }
+    this.cdr.markForCheck();
+  }
+
+  toggleLeftPanel(): void {
+    this.leftPanelCollapsed.update((collapsed) => !collapsed);
+  }
+
+  toggleRightPanel(): void {
+    this.rightPanelCollapsed.update((collapsed) => !collapsed);
   }
 
   fetchDueItems(): void {
-    if (this.viewOnly()) {
+    if (!this.isAddMode()) {
       return;
     }
     const locationControl = this.cycleCountForm.get('locationId');
+    const storeControl = this.cycleCountForm.get('storeId');
     const dateControl = this.cycleCountForm.get('date');
     const locationId = locationControl?.value as string | null;
+    const storeId = storeControl?.value as string | null;
     const formattedDate = this.formatDateToYMD(dateControl?.value);
 
     if (!locationId) {
       locationControl?.markAsTouched();
       this.utilityService.showWarn(this.t('errorMessages.locationRequired', 'Location is required'));
+      return;
+    }
+
+    if (!storeId) {
+      storeControl?.markAsTouched();
+      this.utilityService.showWarn(this.t('errorMessages.storeRequired', 'Store is required'));
       return;
     }
 
@@ -541,10 +694,9 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const raw = this.cycleCountForm.getRawValue();
     const payload: CycleCountDueItemsRequest = {
       locationId,
-      ...(raw.storeId ? { storeId: raw.storeId } : {}),
+      storeId,
       date: formattedDate
     };
 
@@ -560,7 +712,9 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
 
           const data = res?.data;
           if (!data) {
-            this.clearCountSheet(true);
+            this.dueRows.set([]);
+            this.dueItemById.clear();
+            this.dueMeta.set(null);
             this.cdr.markForCheck();
             return;
           }
@@ -577,6 +731,7 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
               id: data.storeId,
               storeName: data.storeName
             };
+            this.lastStoreOption = this.selectedStoreOption;
           }
 
           this.dueMeta.set({
@@ -603,101 +758,160 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
   }
 
   private populateDueItems(items: CycleCountDueItem[]): void {
-    this.itemsFormArray.clear();
+    this.dueItemById.clear();
+    const alreadyAddedIds = new Set(
+      this.itemsFormArray.controls.map((row) => String(row.get('itemId')?.value ?? ''))
+    );
 
+    const availableRows: DueItemRow[] = [];
     for (const item of items) {
-      const normalizedUom = item.uom && item.uom.toUpperCase() !== 'NULL' ? item.uom : '-';
-      const rowGroup = this.fb.group({
-        selected: [false],
-        itemId: [item.itemId],
-        itemCode: [item.itemCode || '-'],
-        itemName: [item.itemName || '-'],
-        uom: [normalizedUom],
-        itemGroupName: [item.itemGroupName || '-'],
-        itemSubGroupName: [item.itemSubGroupName || '-'],
-        countType: [item.countType || '-'],
-        abcCategory: [item.abcCategory || '-'],
-        fsnCategory: [item.fsnCategory || '-'],
-        fsn_abc: [item.fsn_abc || '-'],
-        intervalDays: [item.intervalDays ?? null],
-        lastCountDate: [item.lastCountDate || null],
-        nextDueDate: [item.nextDueDate || null],
-        overdueDays: [item.overdueDays ?? null],
-        neverCounted: [!!item.neverCounted],
-        systemQty: [item.systemQty ?? null],
-        countedQty: [null as number | null],
-        remarks: ['']
+      this.dueItemById.set(item.itemId, item);
+      if (!alreadyAddedIds.has(item.itemId)) {
+        availableRows.push({ ...item, selected: false });
+      }
+    }
+
+    this.dueRows.set(availableRows);
+  }
+
+  onDueRowCheckboxChange(row: DueItemRow, checked: boolean): void {
+    row.selected = checked;
+    this.dueRows.set([...this.dueRows()]);
+  }
+
+  onDueHeaderSelectAllToggle(checked: boolean): void {
+    if (!this.isAddMode()) {
+      return;
+    }
+    this.dueRows.set(this.dueRows().map((row) => ({ ...row, selected: checked })));
+  }
+
+  addDueItemsAction(): void {
+    if (!this.isAddMode()) {
+      return;
+    }
+    const selected = this.dueRows().filter((row) => row.selected);
+    const itemsToMove = selected.length > 0 ? selected : this.dueRows();
+    if (itemsToMove.length === 0) {
+      return;
+    }
+    this.moveDueItemsToCountSheet(itemsToMove);
+  }
+
+  getDueItemNameCode(row: DueItemRow): string {
+    return row.nameCode || [row.itemCode, row.itemName].filter(Boolean).join(' - ') || '-';
+  }
+
+  private moveDueItemsToCountSheet(itemsToAdd: DueItemRow[]): void {
+    const existingIds = new Set(
+      this.itemsFormArray.controls.map((row) => String(row.get('itemId')?.value ?? ''))
+    );
+    const movedIds = new Set<string>();
+
+    for (const item of itemsToAdd) {
+      if (existingIds.has(item.itemId)) {
+        movedIds.add(item.itemId);
+        continue;
+      }
+
+      const rowGroup = this.createCountRowGroup({
+        itemId: item.itemId,
+        itemCode: item.itemCode || '-',
+        itemName: item.itemName || '-',
+        uom: this.normalizeUom(item.uom),
+        systemQty: item.systemQty ?? null,
+        countedQty: null,
+        remarks: ''
       });
 
-      this.bindRowListeners(rowGroup);
+      this.applyRowValidators(rowGroup);
+      this.bindCountRowListeners(rowGroup);
       this.itemsFormArray.push(rowGroup);
+      existingIds.add(item.itemId);
+      movedIds.add(item.itemId);
+    }
+
+    this.dueRows.set(this.dueRows().filter((row) => !movedIds.has(row.itemId)));
+    this.tableRows.set([...this.itemsFormArray.controls]);
+    this.recomputeTotals();
+  }
+
+  removeCountItem(row: FormGroup): void {
+    if (this.viewOnly()) {
+      return;
+    }
+    const index = this.itemsFormArray.controls.indexOf(row);
+    if (index === -1) {
+      return;
+    }
+
+    const itemId = String(row.get('itemId')?.value ?? '');
+    this.itemsFormArray.removeAt(index);
+
+    if (this.isAddMode()) {
+      this.restoreDueItemIfKnown(itemId);
     }
 
     this.tableRows.set([...this.itemsFormArray.controls]);
     this.recomputeTotals();
   }
 
-  private bindRowListeners(rowGroup: FormGroup): void {
-    rowGroup
-      .get('selected')
-      ?.valueChanges.pipe(takeUntil(this.destroy$))
-      .subscribe((isSelected: boolean) => {
-        this.applyRowValidators(rowGroup, !!isSelected);
-        this.recomputeTotals();
-      });
+  clearCountItems(): void {
+    if (!this.isAddMode() || this.itemsFormArray.length === 0) {
+      return;
+    }
 
+    const currentRows = [...this.itemsFormArray.controls];
+    this.itemsFormArray.clear();
+
+    for (const row of currentRows) {
+      const itemId = String(row.get('itemId')?.value ?? '');
+      this.restoreDueItemIfKnown(itemId);
+    }
+
+    this.tableRows.set([]);
+    this.recomputeTotals();
+  }
+
+  private restoreDueItemIfKnown(itemId: string): void {
+    const original = this.dueItemById.get(itemId);
+    if (!original) {
+      return;
+    }
+    const alreadyInDue = this.dueRows().some((r) => r.itemId === itemId);
+    if (!alreadyInDue) {
+      this.dueRows.set([...this.dueRows(), { ...original, selected: false }]);
+    }
+  }
+
+  private bindCountRowListeners(rowGroup: FormGroup): void {
     rowGroup
       .get('countedQty')
       ?.valueChanges.pipe(takeUntil(this.destroy$))
-      .subscribe((qty: number | null) => {
-        const hasQty = qty !== null && qty !== undefined && !Number.isNaN(Number(qty));
-        if (hasQty && !rowGroup.get('selected')?.value) {
-          rowGroup.get('selected')?.setValue(true, { emitEvent: true });
-        } else {
-          this.recomputeTotals();
-        }
+      .subscribe(() => {
+        this.recomputeTotals();
       });
   }
 
-  private applyRowValidators(rowGroup: FormGroup, isSelected: boolean): void {
+  private applyRowValidators(rowGroup: FormGroup): void {
     const qtyCtrl = rowGroup.get('countedQty');
-
-    if (isSelected) {
-      qtyCtrl?.setValidators([Validators.required, Validators.min(0)]);
-    } else {
-      qtyCtrl?.clearValidators();
-    }
-
+    qtyCtrl?.setValidators([Validators.required, Validators.min(0)]);
     qtyCtrl?.updateValueAndValidity({ emitEvent: false });
   }
 
-  onHeaderSelectAllToggle(checked: boolean): void {
-    if (this.viewOnly()) {
-      return;
-    }
-    for (const row of this.itemsFormArray.controls) {
-      row.get('selected')?.setValue(checked, { emitEvent: false });
-      this.applyRowValidators(row, checked);
-    }
-    this.recomputeTotals();
-    this.cdr.markForCheck();
-  }
-
   private recomputeTotals(): void {
-    let selected = 0;
     let totalQty = 0;
 
     for (const row of this.itemsFormArray.controls) {
-      if (row.get('selected')?.value) {
-        selected += 1;
-        const qty = Number(row.get('countedQty')?.value);
+      const val = row.get('countedQty')?.value;
+      if (val !== null && val !== undefined && val !== '') {
+        const qty = Number(val);
         if (!Number.isNaN(qty)) {
           totalQty += qty;
         }
       }
     }
 
-    this.selectedCount.set(selected);
     this.totalCountedQty.set(totalQty);
     this.cdr.markForCheck();
   }
@@ -706,28 +920,26 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
     if (this.viewOnly()) {
       return false;
     }
-    const isSelected = !!row.get('selected')?.value;
     const ctrl = row.get(controlName);
-    return isSelected && !!ctrl && ctrl.invalid && (ctrl.touched || ctrl.dirty);
+    return !!ctrl && ctrl.invalid && (ctrl.touched || ctrl.dirty);
   }
 
-  getDueStatusLabel(row: FormGroup): string {
-    const neverCounted = !!row.get('neverCounted')?.value;
-    if (neverCounted) {
+  getDueItemStatusLabel(item: CycleCountDueItem): string {
+    if (item.neverCounted) {
       return this.t('label.neverCounted', 'Never Counted');
     }
-    const overdueDays = row.get('overdueDays')?.value as number | null;
+    const overdueDays = item.overdueDays;
     if (overdueDays !== null && overdueDays !== undefined && overdueDays > 0) {
       return this.t('common.daysOverdue', '{days}d overdue', { days: overdueDays });
     }
     return this.t('label.due', 'Due');
   }
 
-  getDueStatusSeverity(row: FormGroup): 'warn' | 'danger' | 'info' {
-    if (row.get('neverCounted')?.value) {
+  getDueItemStatusSeverity(item: CycleCountDueItem): 'warn' | 'danger' | 'info' {
+    if (item.neverCounted) {
       return 'warn';
     }
-    const overdueDays = row.get('overdueDays')?.value as number | null;
+    const overdueDays = item.overdueDays;
     if (overdueDays !== null && overdueDays !== undefined && overdueDays > 0) {
       return 'danger';
     }
@@ -771,17 +983,17 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const selectedRows = this.itemsFormArray.controls.filter((row) => !!row.get('selected')?.value);
-    if (selectedRows.length === 0) {
+    const rowsToSubmit = this.itemsFormArray.controls;
+    if (rowsToSubmit.length === 0) {
       this.utilityService.showWarn(
-        this.t('errorMessages.selectAtLeastOneCountItem', 'Please select and enter count details for at least one item.')
+        this.t('errorMessages.addAtLeastOneCountItem', 'Please add at least one item to the count sheet.')
       );
       return;
     }
 
     let hasInvalidRow = false;
-    for (const row of selectedRows) {
-      this.applyRowValidators(row, true);
+    for (const row of rowsToSubmit) {
+      this.applyRowValidators(row);
       if (row.invalid) {
         row.markAllAsTouched();
         hasInvalidRow = true;
@@ -800,7 +1012,7 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
     }
 
     if (!isSubmit) {
-      this.executeSubmit(selectedRows, false);
+      this.executeSubmit(rowsToSubmit, false);
       return;
     }
 
@@ -809,12 +1021,12 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
       message: this.t(
         'dialogs.confirmSubmitCycleCount',
         'Are you sure you want to submit physical count for {count} item(s)?',
-        { count: selectedRows.length }
+        { count: rowsToSubmit.length }
       ),
       icon: 'pi pi-check-circle',
       acceptLabel: this.t('buttons.submit', 'Submit'),
       rejectLabel: this.t('buttons.cancel', 'Cancel'),
-      accept: () => this.executeSubmit(selectedRows, true)
+      accept: () => this.executeSubmit(rowsToSubmit, true)
     });
   }
 
@@ -834,6 +1046,7 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
     });
 
     const payload: CycleCountSubmitRequest = {
+      ...(this.cycleCountId ? { id: this.cycleCountId } : {}),
       locationId: rawHeader.locationId,
       storeId: rawHeader.storeId,
       submit: isSubmit,
@@ -870,7 +1083,7 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
   }
 
   resetFilters(): void {
-    if (this.viewOnly()) {
+    if (!this.isAddMode()) {
       return;
     }
     this.cycleCountForm.patchValue(
@@ -881,12 +1094,8 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
       { emitEvent: false }
     );
     this.selectedStoreOption = null;
-
-    if (this.cycleCountForm.get('locationId')?.value) {
-      this.fetchDueItems();
-    } else {
-      this.clearCountSheet();
-    }
+    this.lastStoreOption = null;
+    this.clearCountSheet();
   }
 
   private formatDateToYMD(value: unknown): string | null {
@@ -928,10 +1137,6 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
     return Number.isNaN(parsed.getTime()) ? null : parsed;
   }
 
-  clearSelection(): void {
-    this.onHeaderSelectAllToggle(false);
-  }
-
   cancel(): void {
     this.router.navigateByUrl(this.returnUrl);
   }
@@ -939,9 +1144,10 @@ export class CycleCountFormComponent implements OnInit, OnDestroy {
   private clearCountSheet(keepFetchedFlag = false): void {
     this.itemsFormArray.clear();
     this.tableRows.set([]);
+    this.dueRows.set([]);
+    this.dueItemById.clear();
     this.dueMeta.set(null);
     this.hasFetched.set(keepFetchedFlag);
-    this.selectedCount.set(0);
     this.totalCountedQty.set(0);
     this.cdr.markForCheck();
   }
