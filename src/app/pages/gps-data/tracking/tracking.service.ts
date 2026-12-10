@@ -5,16 +5,33 @@ import {
   VehicleActivityDetails,
   VehicleActivityItem,
   VehicleActivitySummary,
-  Vehicle, PlaybackSession, VehicleEvent, TrackPoint,
+  Vehicle, VehicleTrip, PlaybackSession, VehicleEvent, TrackPoint,
   VehicleSummary, TrackingFilter, VehicleStatus, GpsStatus,
   ApiPlaybackRequest, ApiPlaybackResponse,
-  ApiJourneyDetailsRequest, ApiJourneyDetailsResponse
+  ApiJourneyDetailsRequest, ApiJourneyDetailsResponse,
+  ApiLiveTripPathResponse, LiveTripPathData, LiveTripPathPoint
 } from './tracking.model';
 import { ApiClientService } from '@/core/api/api-client.service';
+import { OlaMapsService } from '@/core/ola-maps/ola-maps.service';
 import { TRACKING_ENDPOINTS } from '@/apiEndPoint';
 
 
 // ─── Raw API shapes ────────────────────────────────────────────────────────────
+interface ApiVehicleTrip {
+  tripId?: string;
+  tripNumber?: string;
+  status?: string;
+  source?: string;
+  destination?: string;
+  sourceLat?: number | string;
+  sourceLng?: number | string;
+  destinationLat?: number | string;
+  destinationLng?: number | string;
+  totalKm?: number | string;
+  coveredKm?: number | string;
+  remainingKm?: number | string;
+}
+
 interface ApiVehicle {
   id: string;
   vehicleNo: string;
@@ -41,6 +58,7 @@ interface ApiVehicle {
   driverMobile: string;
   tripNo?: string;
   tripStatus: string;
+  trip?: ApiVehicleTrip | null;
   lastUpdate: string;
   stoppedSince: string | null;
   alertCount: number;
@@ -80,7 +98,10 @@ export class TrackingService {
 
   private apiResponse$: Observable<ApiResponse> | null = null;
 
-  constructor(private apiClient: ApiClientService) {}
+  constructor(
+    private apiClient: ApiClientService,
+    private olaMapsService: OlaMapsService
+  ) {}
 
 
  getTrackingData(forceRefresh = false): Observable<ApiResponse> {
@@ -107,7 +128,34 @@ export class TrackingService {
     return VALID_GPS_STATUSES.has(normalised) ? normalised : 'No GPS';
   }
 
+  private mapApiTrip(rawTrip?: ApiVehicleTrip | null): VehicleTrip | undefined {
+    if (!rawTrip) return undefined;
+    const toOptionalKm = (val: unknown): number | undefined => {
+      if (val === null || val === undefined || val === '') return undefined;
+      const num = Number(val);
+      return Number.isFinite(num) ? num : undefined;
+    };
+    return {
+      tripId: String(rawTrip.tripId || ''),
+      tripNumber: String(rawTrip.tripNumber || '').trim(),
+      status: String(rawTrip.status || '').trim(),
+      source: String(rawTrip.source || '').trim(),
+      destination: String(rawTrip.destination || '').trim(),
+      sourceLat: Number(rawTrip.sourceLat),
+      sourceLng: Number(rawTrip.sourceLng),
+      destinationLat: Number(rawTrip.destinationLat),
+      destinationLng: Number(rawTrip.destinationLng),
+      totalKm: toOptionalKm(rawTrip.totalKm),
+      coveredKm: toOptionalKm(rawTrip.coveredKm),
+      remainingKm: toOptionalKm(rawTrip.remainingKm),
+    };
+  }
+
   private mapApiVehicle(v: ApiVehicle): Vehicle {
+    const trip = this.mapApiTrip(v.trip);
+    const resolvedTripNo = trip?.tripNumber || v.tripNo || '';
+    const resolvedTripStatus = v.tripStatus || trip?.status || '';
+
     return {
       id:               v.id,
       vehicleNo:        v.vehicleNo,
@@ -133,8 +181,9 @@ export class TrackingService {
       insidePoi:        v.insidePoi     ?? false,
       driver:           v.driver        || '',
       driverMobile:     v.driverMobile  || '',
-      tripNo:           v.tripNo        || '',
-      tripStatus:       v.tripStatus    || '',
+      tripNo:           resolvedTripNo,
+      tripStatus:       resolvedTripStatus,
+      trip,
       lastUpdate:       v.lastUpdate,
       stoppedSince:     v.stoppedSince  ?? undefined,
       alertCount:       v.alertCount    ?? 0,
@@ -247,6 +296,258 @@ export class TrackingService {
   getVehicleById(id: string): Observable<Vehicle | undefined> {
     return this.getVehicles().pipe(
       map(vehicles => vehicles.find(v => v.id === id))
+    );
+  }
+
+  getLivePath(vehicleNumber: string): Observable<LiveTripPathData | null> {
+    const cleanVehicleNumber = String(vehicleNumber || '').trim();
+    if (!cleanVehicleNumber) {
+      return of(null);
+    }
+
+    return this.apiClient
+      .get<ApiLiveTripPathResponse>(`${TRACKING_ENDPOINTS.LIVE_PATH}/${encodeURIComponent(cleanVehicleNumber)}`)
+      .pipe(map(res => this.mapLivePathResponse(res, cleanVehicleNumber)));
+  }
+
+  /**
+   * Fetches driving road coordinates between origin and destination using Ola Maps Directions,
+   * falling back to a direct 2-point coordinate segment if routing fails or returns empty.
+   */
+  getRoadRoute(originLat: number, originLng: number, destLat: number, destLng: number): Observable<[number, number][]> {
+    if (!this.isValidCoordinatePair(originLat, originLng) || !this.isValidCoordinatePair(destLat, destLng)) {
+      return of([]);
+    }
+
+    const fallback: [number, number][] = [
+      [originLat, originLng],
+      [destLat, destLng]
+    ];
+
+    return this.olaMapsService.getDirectionsBasic({
+      origin: `${originLat},${originLng}`,
+      destination: `${destLat},${destLng}`,
+      mode: 'driving',
+      alternatives: false,
+      overview: 'full'
+    }).pipe(
+      map(response => {
+        const coords = this.extractRouteCoordinates(response);
+        if (coords.length < 2) {
+          return fallback;
+        }
+        return this.ensureRouteBoundaries(coords, [originLat, originLng], [destLat, destLng]);
+      }),
+      catchError(() => of(fallback))
+    );
+  }
+
+  private mapLivePathResponse(res: ApiLiveTripPathResponse, vehicleNumber: string): LiveTripPathData | null {
+    const raw = (res?.data ?? res) as Partial<LiveTripPathData> | undefined;
+    if (!raw || typeof raw !== 'object') {
+      return null;
+    }
+
+    const startLat = Number(raw.startPoint?.lat);
+    const startLng = Number(raw.startPoint?.lng);
+    const startPoint = this.isValidCoordinatePair(startLat, startLng)
+      ? {
+          location: raw.startPoint?.location || '',
+          lat: startLat,
+          lng: startLng,
+          time: raw.startPoint?.time
+        }
+      : undefined;
+
+    const endLat = Number(raw.endPoint?.lat);
+    const endLng = Number(raw.endPoint?.lng);
+    const endPoint = this.isValidCoordinatePair(endLat, endLng)
+      ? {
+          location: raw.endPoint?.location || '',
+          lat: endLat,
+          lng: endLng,
+          time: raw.endPoint?.time
+        }
+      : undefined;
+
+    const currentLat = Number(raw.currentPoint?.lat);
+    const currentLng = Number(raw.currentPoint?.lng);
+    const currentPoint = this.isValidCoordinatePair(currentLat, currentLng)
+      ? {
+          lat: currentLat,
+          lng: currentLng,
+          speed: Number(raw.currentPoint?.speed) || 0,
+          address: raw.currentPoint?.address || '',
+          trackingTime: raw.currentPoint?.trackingTime
+        }
+      : undefined;
+
+    const path: LiveTripPathPoint[] = Array.isArray(raw.path)
+      ? raw.path
+          .map(p => ({
+            lat: Number(p?.lat),
+            lng: Number(p?.lng),
+            speed: p?.speed !== undefined ? Number(p.speed) : undefined,
+            trackingTime: p?.trackingTime
+          }))
+          .filter(p => this.isValidCoordinatePair(p.lat, p.lng))
+      : [];
+
+    const toOptionalKm = (val: unknown): number | undefined => {
+      if (val === null || val === undefined || val === '') return undefined;
+      const num = Number(val);
+      return Number.isFinite(num) ? num : undefined;
+    };
+
+    return {
+      vehicleNumber: raw.vehicleNumber || vehicleNumber,
+      tripId: raw.tripId,
+      tripNumber: raw.tripNumber,
+      tripStatus: raw.tripStatus,
+      totalKm: toOptionalKm((raw as Record<string, unknown>)['totalKm']),
+      coveredKm: toOptionalKm((raw as Record<string, unknown>)['coveredKm']),
+      remainingKm: toOptionalKm((raw as Record<string, unknown>)['remainingKm']),
+      startPoint,
+      endPoint,
+      currentPoint,
+      path,
+      totalPoints: Number(raw.totalPoints ?? path.length)
+    };
+  }
+
+  private extractRouteCoordinates(response: unknown): [number, number][] {
+    const payload = response as Record<string, any>;
+    const route = payload?.['routes']?.[0]
+      || payload?.['data']?.['routes']?.[0]
+      || payload?.['data']?.['data']?.['routes']?.[0];
+    if (!route) return [];
+
+    const rawPolyline =
+      route?.['overview_polyline']
+      || route?.['overviewPolyline']
+      || route?.['polyline']
+      || route?.['geometry']
+      || route?.['encodedPolyline'];
+
+    const encodedString = typeof rawPolyline === 'string'
+      ? rawPolyline.trim()
+      : typeof rawPolyline?.['points'] === 'string'
+        ? rawPolyline['points'].trim()
+        : '';
+
+    if (encodedString) {
+      const decoded = this.decodePolyline(encodedString);
+      if (decoded.length >= 2) {
+        return decoded;
+      }
+    }
+
+    const routeCoords = route?.['coordinates'] || route?.['path'] || route?.['geometry']?.['coordinates'];
+    if (Array.isArray(routeCoords)) {
+      const normalized = routeCoords
+        .map((coord: any) => this.normalizeRouteCoordinate(coord))
+        .filter((coord: [number, number] | null): coord is [number, number] => !!coord);
+      if (normalized.length >= 2) {
+        return normalized;
+      }
+    }
+
+    const legs = Array.isArray(route?.['legs']) ? route['legs'] : [];
+    const stepCoords: [number, number][] = [];
+    for (const leg of legs) {
+      const steps = Array.isArray(leg?.steps) ? leg.steps : [];
+      for (const step of steps) {
+        const stepEncoded = typeof step?.polyline === 'string'
+          ? step.polyline
+          : step?.polyline?.points || '';
+        if (stepEncoded) {
+          stepCoords.push(...this.decodePolyline(stepEncoded));
+        }
+      }
+    }
+    return stepCoords;
+  }
+
+  private normalizeRouteCoordinate(coord: any): [number, number] | null {
+    if (Array.isArray(coord)) {
+      const first = Number(coord[0]);
+      const second = Number(coord[1]);
+      if (this.isValidCoordinatePair(first, second)) {
+        return [first, second];
+      }
+      if (this.isValidCoordinatePair(second, first)) {
+        return [second, first];
+      }
+      return null;
+    }
+
+    const lat = Number(coord?.lat ?? coord?.latitude);
+    const lng = Number(coord?.lng ?? coord?.lon ?? coord?.longitude);
+    return this.isValidCoordinatePair(lat, lng) ? [lat, lng] : null;
+  }
+
+  private decodePolyline(encoded: string): [number, number][] {
+    const coordinates: [number, number][] = [];
+    let index = 0;
+    let lat = 0;
+    let lng = 0;
+
+    while (index < encoded.length) {
+      let result = 0;
+      let shift = 0;
+      let byte = 0;
+      do {
+        byte = encoded.charCodeAt(index++) - 63;
+        result |= (byte & 0x1f) << shift;
+        shift += 5;
+      } while (byte >= 0x20 && index < encoded.length);
+      lat += (result & 1) ? ~(result >> 1) : (result >> 1);
+
+      result = 0;
+      shift = 0;
+      do {
+        byte = encoded.charCodeAt(index++) - 63;
+        result |= (byte & 0x1f) << shift;
+        shift += 5;
+      } while (byte >= 0x20 && index < encoded.length);
+      lng += (result & 1) ? ~(result >> 1) : (result >> 1);
+
+      const pointLat = lat / 1e5;
+      const pointLng = lng / 1e5;
+      if (this.isValidCoordinatePair(pointLat, pointLng)) {
+        coordinates.push([pointLat, pointLng]);
+      }
+    }
+
+    return coordinates;
+  }
+
+  private ensureRouteBoundaries(
+    coords: [number, number][],
+    origin: [number, number],
+    dest: [number, number]
+  ): [number, number][] {
+    const result = [...coords];
+    const first = result[0];
+    if (!first || Math.abs(first[0] - origin[0]) > 1e-4 || Math.abs(first[1] - origin[1]) > 1e-4) {
+      result.unshift(origin);
+    }
+    const last = result[result.length - 1];
+    if (!last || Math.abs(last[0] - dest[0]) > 1e-4 || Math.abs(last[1] - dest[1]) > 1e-4) {
+      result.push(dest);
+    }
+    return result;
+  }
+
+  private isValidCoordinatePair(lat: number, lng: number): boolean {
+    return (
+      Number.isFinite(lat) &&
+      Number.isFinite(lng) &&
+      !(lat === 0 && lng === 0) &&
+      lat >= -90 &&
+      lat <= 90 &&
+      lng >= -180 &&
+      lng <= 180
     );
   }
 

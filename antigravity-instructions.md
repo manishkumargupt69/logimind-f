@@ -101,6 +101,7 @@ This file contains optimized instructions and guidelines for the Antigravity age
 - **No Direct Calls**: Components must never invoke `ApiClientService` or `HttpClient` directly.
 - **Typed Payloads**: Define request/response interfaces close to the feature. Map only needed fields from backend payloads; do not bind raw response objects directly to UI/form states.
 - **Endpoints**: Declare endpoints in `src/app/apiEndPoint.ts` and import them strictly within services.
+- **Server Messages**: For API responses (save, edit, submit, delete, etc.), always show the server-returned success or error message as-is (e.g., `res?.message`, `err?.error?.message`) instead of hardcoding static messages; only fall back to a generic localized message when the server response provides no message.
 
 ---
 

@@ -1,320 +1,241 @@
-<p-confirmDialog appendTo="body"></p-confirmDialog>
-
 <div class="form-page" [class.bay-form-modal]="isModal">
-  <form [formGroup]="bayTransferForm" (ngSubmit)="onSubmitTransfer()" autocomplete="off">
-
-    <!-- ───────────── Main Form Card ───────────── -->
-    <div class="card w-full mt-1.5 p-4 bay-form__card">
-
+  <form [formGroup]="bayTransferForm" autocomplete="off">
+    <div class="p-card bay-form__card">
       <!-- Loading overlay -->
       <div *ngIf="isLoadingDetail" class="bay-form__loading">
         <i class="pi pi-spin pi-spinner" style="font-size: 1.5rem"></i>
       </div>
 
-      <!-- ════════ Section 1: Basic Information ════════ -->
-      <div class="section-header">
-        <span class="section-title">
-          <i class="pi pi-sliders-h mr-2 text-primary"></i>
-          {{ t('group.basicInformation', 'Basic Information') }}
-        </span>
-      </div>
-
+      <!-- Single Row: Location (Branch), Bay (optional), Destination Bay, Remarks + Search button -->
       <div class="form-grid">
-        <!-- 1. Destination Bay (To) -->
         <div class="form-field">
-          <label class="form-label" for="toBayId">
-            {{ t('label.destinationBay', 'Destination Bay (To)') }} <span class="required">*</span>
+          <label for="branchId">
+            {{ t('label.locationBranch', 'Location (Branch)') }} <span class="text-red-500">*</span>
           </label>
-          <app-lazy-dropdown
-            id="toBayId"
-            formControlName="toBayId"
-            [endpoint]="endpoints.bay"
-            [payload]="destinationBayPayload"
-            optionLabel="bayLabel"
-            optionValue="id"
-            labelField="bayNumber"
-            [placeholder]="t('placeholder.selectDestinationBay', 'Select Destination Bay')"
-            [selectedOptionData]="selectedDestBayOption"
-            [responseTransform]="bayResponseTransform"
-            (optionSelect)="onDestBaySelect($event)"
-            [disabled]="isReadOnly">
+          <app-lazy-dropdown id="branchId" formControlName="branchId" [endpoint]="LOCATION_ENDPOINTS.GET_ALL"
+            [payload]="branchPayload" optionLabel="nameCode" optionValue="id" labelField="nameCode"
+            [responseTransform]="branchResponseTransform" [selectedOptionData]="selectedLocationBranchData()"
+            [placeholder]="t('placeholder.selectLocation', 'Select Location')" [showClear]="!isReadOnly"
+            [disabled]="isReadOnly" (optionSelect)="onLocationBranchSelect($event)" class="w-full">
           </app-lazy-dropdown>
-          <small class="form-error" *ngIf="bayTransferForm.get('toBayId')?.touched && bayTransferForm.get('toBayId')?.errors?.['required']">
-            {{ t('errorMessages.fillRequiredFields', 'Destination bay is required.') }}
+          <small class="validation-error"
+            *ngIf="bayTransferForm.get('branchId')?.touched && bayTransferForm.get('branchId')?.invalid">
+            {{ t('errorMessages.locationBranchRequired', 'Location (Branch) is required.') }}
           </small>
         </div>
 
-        <!-- 2. Remarks / Handling Notes -->
-        <div class="form-field span-6">
-          <label class="form-label" for="remarks">
-            {{ t('label.remarks', 'Remarks / Handling Notes') }}
+        <div class="form-field">
+          <label for="bayId">
+            {{ t('label.bay', 'Bay') }}
           </label>
-          <input
-            id="remarks"
-            type="text"
-            pInputText
-            formControlName="remarks"
-            class="p-inputtext-sm"
-            [placeholder]="t('placeholder.enterTransferRemarks', 'Enter remarks or instructions...')"
+          <app-lazy-dropdown id="bayId" formControlName="bayId" [endpoint]="BAY_MASTER_ENDPOINT.GET_ALL"
+            [payload]="bayPayload" optionLabel="bayLabel" optionValue="id" labelField="bayNumber"
+            [responseTransform]="bayResponseTransform" [selectedOptionData]="selectedSourceBayData()"
+            [placeholder]="t('placeholder.selectBay', 'Select Bay')"
+            [disabled]="isReadOnly || !bayTransferForm.get('branchId')?.value" [showClear]="!isReadOnly"
+            (optionSelect)="onSourceBaySelect($event)" class="w-full">
+          </app-lazy-dropdown>
+        </div>
+
+        <div class="form-field">
+          <label for="toBayId">
+            {{ t('label.destinationBay', 'Destination Bay (To)') }} <span class="text-red-500">*</span>
+          </label>
+          <app-lazy-dropdown id="toBayId" formControlName="toBayId" [endpoint]="BAY_MASTER_ENDPOINT.GET_ALL"
+            [payload]="destinationBayPayload" optionLabel="bayLabel" optionValue="id" labelField="bayNumber"
+            [responseTransform]="bayResponseTransform" [selectedOptionData]="selectedDestBayOption"
+            [placeholder]="t('placeholder.selectDestinationBay', 'Select Destination Bay')"
+            [disabled]="isReadOnly || !bayTransferForm.get('branchId')?.value" [showClear]="!isReadOnly"
+            (optionSelect)="onDestBaySelect($event)" class="w-full">
+          </app-lazy-dropdown>
+          <small class="validation-error"
+            *ngIf="bayTransferForm.get('toBayId')?.touched && bayTransferForm.get('toBayId')?.errors?.['required']">
+            {{ t('errorMessages.destinationBayRequired', 'Destination Bay is required.') }}
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="remarks">
+            {{ t('label.remarks', 'Remarks') }}
+          </label>
+          <input id="remarks" type="text" pInputText formControlName="remarks" class="p-inputtext-sm w-full"
+            [placeholder]="t('placeholder.enterTransferRemarks', 'Enter remarks / reason for reassigning')"
             [readonly]="isReadOnly" />
         </div>
-      </div>
 
-      <!-- ════════ Section 2: Items / Consignments to Transfer ════════ -->
-      <p-divider></p-divider>
-      <div class="section-header flex justify-between items-center flex-wrap gap-2">
-        <div class="flex items-center gap-2">
-          <span class="section-title">
-            <i class="pi pi-box mr-2 text-primary"></i>
-            {{ t('label.itemsConsignmentsToTransfer', 'Items / Consignments to Transfer') }}
-          </span>
-          <span *ngIf="transferGhuList.length > 0" class="items-count-badge">
-            {{ selectedGhuItems.length }} / {{ transferGhuList.length }} {{ t('label.selectedGhus', 'GHU(s) selected') }}
-          </span>
-        </div>
-
-        <!-- Quick Toolbar: Select All / Deselect All / Clear Table -->
-        <div class="flex items-center gap-2" *ngIf="!isReadOnly && transferGhuList.length > 0">
-          <button
-            pButton
-            type="button"
-            icon="pi pi-check-square"
-            class="p-button-text p-button-sm text-xs"
-            [label]="t('buttons.selectAllGhus', 'Select All GHUs')"
-            (click)="toggleSelectAllGhus(true)">
-          </button>
-          <button
-            pButton
-            type="button"
-            icon="pi pi-stop"
-            class="p-button-text p-button-secondary p-button-sm text-xs"
-            [label]="t('buttons.deselectAll', 'Deselect All')"
-            (click)="toggleSelectAllGhus(false)">
-          </button>
-          <button
-            pButton
-            type="button"
-            icon="pi pi-times"
-            class="p-button-text p-button-danger p-button-sm text-xs"
-            [label]="t('buttons.clearAll', 'Clear All')"
-            (click)="clearTransferTable()">
-          </button>
-        </div>
-      </div>
-
-      <!-- Search & Select Multiple CNs Bar -->
-      <div *ngIf="!isReadOnly" class="transfer-selection-bar mt-2 p-2.5">
-        <div class="flex flex-col gap-1.5">
-          <label class="form-label text-xs font-semibold flex items-center justify-between">
-            <span class="flex items-center gap-1.5">
-              <i class="pi pi-search text-primary"></i>
-              {{ t('label.selectConsignments', 'Search & Select Consignment(s) (CN / GC)') }}
-            </span>
-            <span *ngIf="selectedCnOptions.length > 0" class="text-xs text-500 font-normal">
-              {{ selectedCnOptions.length }} {{ t('label.consignmentsSelected', 'Consignment(s) selected') }}
-            </span>
+        <div class="form-field" *ngIf="!isPrefillMode">
+          <label for="cnGhu">
+            {{ t('label.cnGhu', 'CN/GHU') }}
           </label>
-
-          <app-lazy-multiselect-dropdown
-            id="cnSearchDropdown"
-            [endpoint]="endpoints.hubCnInv"
-            [payload]="cnSearchPayload"
-            optionLabel="gcNumber"
-            optionValue="id"
-            labelField="gcNumber"
-            [placeholder]="t('placeholder.searchSelectCn', 'Search and select Consignment(s) (CN / GC)...')"
-            [(value)]="selectedCnValues"
-            [selectedOptionsData]="selectedCnOptions"
-            [responseTransform]="cnResponseTransform"
-            [customSearchFilter]="customCnSearchFilter"
-            [clientFilterFn]="cnClientFilterFn"
-            (optionSelect)="onCnOptionsSelected($event)"
-            (valueChange)="onCnValueChange($event)"
-            [disabled]="isReadOnly"
-            class="w-full">
-          </app-lazy-multiselect-dropdown>
-        </div>
-
-        <!-- CN Chips with quick toggle per CN -->
-        <div *ngIf="selectedCnOptions.length > 1" class="flex flex-wrap items-center gap-2 mt-2 pt-2 border-top-1 surface-border">
-          <span class="text-xs text-600 font-semibold">{{ t('label.filterByCn', 'By CN:') }}</span>
-          <div
-            *ngFor="let cn of selectedCnOptions"
-            class="cn-selection-chip flex items-center gap-1.5 px-2 py-1 bg-white border-1 surface-border border-round text-xs">
-            <i class="pi pi-file text-primary"></i>
-            <span class="font-bold">{{ cn.gcNumber }}</span>
-            <span class="text-500">({{ getSelectedGhuCountForCn(cn.gcNumber) }}/{{ getTotalGhuCountForCn(cn.gcNumber) }})</span>
-            <button
-              pButton
-              type="button"
-              class="p-button-text p-0 text-xs text-primary underline ml-1 cursor-pointer"
-              [label]="isAllGhusSelectedForCn(cn.gcNumber) ? t('buttons.deselect', 'None') : t('buttons.all', 'All')"
-              (click)="toggleSelectGhusForCn(cn.gcNumber, !isAllGhusSelectedForCn(cn.gcNumber))">
+          <div class="bay-field-row">
+            <input id="cnGhu" type="text" pInputText formControlName="cnGhu" class="p-inputtext-sm flex-1 min-w-0"
+              [placeholder]="t('placeholder.enterCnGhu', 'Enter CN/GHU')" [readonly]="isReadOnly"
+              (keydown.enter)="searchInventory()" />
+            <button pButton type="button" icon="pi pi-search" class="p-button-primary bay-search-btn"
+              [pTooltip]="t('buttons.search', 'Search')" tooltipPosition="top"
+              [attr.aria-label]="t('buttons.search', 'Search')" [loading]="isSearching()"
+              [disabled]="isSearching() || isReadOnly || !bayTransferForm.get('branchId')?.value"
+              (click)="searchInventory()">
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Quick Metrics Summary Bar (shown when table has items) -->
-      <div *ngIf="transferGhuList.length > 0" class="transfer-metrics-bar mt-2">
-        <div class="metric-chip highlight">
-          <span class="metric-label">{{ t('label.selectedGhus', 'Selected GHUs') }}</span>
-          <span class="metric-value">{{ selectedGhuItems.length }} / {{ transferGhuList.length }}</span>
-        </div>
-        <div class="metric-chip">
-          <span class="metric-label">{{ t('label.totalCns', 'Total CNs') }}</span>
-          <span class="metric-value">{{ selectedCnOptions.length }}</span>
-        </div>
-        <div class="metric-chip">
-          <span class="metric-label">{{ t('label.totalTransferWeight', 'Transfer Weight') }}</span>
-          <span class="metric-value">{{ totalSelectedWeight.toFixed(2) }} kg</span>
-        </div>
-        <div class="metric-chip">
-          <span class="metric-label">{{ t('label.quantity', 'Total Quantity') }}</span>
-          <span class="metric-value">{{ totalSelectedQuantity }}</span>
-        </div>
-        <div class="metric-chip">
-          <span class="metric-label">{{ t('label.goodsValue', 'Goods Value') }}</span>
-          <span class="metric-value">₹{{ totalSelectedGoodsValue.toFixed(2) }}</span>
-        </div>
-      </div>
+      <!-- Standard Mode: Hub Loading style Eligible Consignments Table -->
+      <div *ngIf="!isPrefillMode" class="hub-tables-card">
+        <div *ngIf="hasSearched()" class="consignment-list eligible">
+          <div class="consignment-header shrink-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="consignment-title">
+                <i class="pi pi-inbox text-blue-500 mr-1"></i>{{ t('label.eligibleConsignments', 'Eligible
+                Consignments') }}
+              </span>
+            </div>
+            <div class="consignment-metrics">
+              <span class="metric">
+                {{ t('label.selected', 'Selected') }}: {{ selectedConsignments().length }}
+              </span>
+            </div>
+          </div>
 
-      <!-- Table of GHU items from selected CNs -->
-      <div class="cargo-table-container mt-2">
-        <app-sortable-filter-table
-          [data]="transferGhuList"
-          [columns]="transferColumns"
-          [rowsVisible]="8"
-          [emptyMessage]="selectedCnOptions.length > 0 ? t('errorMessages.noGhusFoundForSelectedCns', 'No GHU shipment details found for the selected Consignment(s).') : t('placeholder.searchSelectCn', 'Search and select Consignment(s) (CN / GC) to view and select GHUs to transfer.')"
-          [headerTemplates]="{
-          selected: headerCheckboxTpl
-          }"
-          [cellTemplates]="{
-          selected: cellCheckboxTpl,
-          gcNumber: cellGcTpl,
-          ghuName: cellGhuTpl,
-          status: cellStatusTpl,
-          actions: cellActionsTpl
-          }">
-        </app-sortable-filter-table>
+          <div class="eligible-table-wrapper">
+            <app-sortable-filter-table [data]="eligibleConsignments()" [columns]="eligibleColumns"
+              [cellTemplates]="{ select: eligibleSelectTpl }" [headerCheckboxState]="isAllEligibleSelected()"
+              (headerCheckboxToggle)="onToggleAllEligible($event)" [rowClickable]="!isReadOnly"
+              [rowClass]="getEligibleRowClass" (rowClick)="onEligibleRowClick($event)" [paginator]="false"
+              [rowsVisible]="10" [emptyMessage]="t('info.noEligibleConsignments', 'No eligible consignments')">
+            </app-sortable-filter-table>
+          </div>
+        </div>
 
-        <!-- Header Master Checkbox Template -->
-        <ng-template #headerCheckboxTpl>
-          <div class="flex justify-center items-center w-full" (click)="$event.stopPropagation()">
-            <p-checkbox
-              [binary]="true"
-              [ngModel]="isAllGhusSelected"
-              (ngModelChange)="toggleSelectAllGhus($event)"
-              [disabled]="isReadOnly || transferGhuList.length === 0"
-              [pTooltip]="isAllGhusSelected ? t('tooltips.deselectAll', 'Deselect All') : t('tooltips.selectAll', 'Select All')">
+        <div *ngIf="!hasSearched()" class="hub-tables-placeholder">
+          <i class="pi pi-search"></i>
+          <span>{{ t('info.searchToViewConsignments', 'Select criteria and click Search to view consignments') }}</span>
+        </div>
+
+        <ng-template #eligibleSelectTpl let-row>
+          <div class="flex items-center justify-center w-full" (click)="$event.stopPropagation()">
+            <p-checkbox [binary]="true" [ngModel]="isRowSelected(row)" [ngModelOptions]="{ standalone: true }"
+              [disabled]="isReadOnly" (onChange)="onRowSelect($event.checked, row)">
             </p-checkbox>
           </div>
         </ng-template>
-
-        <!-- Cell Row Checkbox Template -->
-        <ng-template #cellCheckboxTpl let-row>
-          <div class="flex justify-center items-center">
-            <p-checkbox
-              [binary]="true"
-              [(ngModel)]="row.selected"
-              [ngModelOptions]="{standalone: true}"
-              (onChange)="onGhuSelectionChange()"
-              [disabled]="isReadOnly">
-            </p-checkbox>
-          </div>
-        </ng-template>
-
-        <!-- Cell GC Number Template -->
-        <ng-template #cellGcTpl let-row>
-          <div class="flex items-center gap-1.5 font-bold text-gray-800">
-            <i class="pi pi-file text-primary"></i>
-            <span>{{ row.gcNumber }}</span>
-          </div>
-        </ng-template>
-
-        <!-- Cell GHU Name Template -->
-        <ng-template #cellGhuTpl let-row>
-          <div class="flex items-center gap-1.5 font-semibold text-gray-800">
-            <i class="pi pi-box text-primary"></i>
-            <span>{{ row.ghuName }}</span>
-          </div>
-        </ng-template>
-
-        <!-- Cell Status Template -->
-        <ng-template #cellStatusTpl let-row>
-          <span *ngIf="row.selected" class="tag-pill tag-selected">
-            <i class="pi pi-check"></i> {{ t('label.selected', 'Selected') }}
-          </span>
-          <span *ngIf="!row.selected" class="tag-pill tag-unselected text-gray-400">
-            {{ t('label.unselected', 'Excluded') }}
-          </span>
-        </ng-template>
-
-        <!-- Cell Remove Action Template -->
-        <ng-template #cellActionsTpl let-row let-rowIndex="rowIndex">
-          <button
-            *ngIf="!isReadOnly"
-            pButton
-            type="button"
-            icon="pi pi-trash"
-            class="p-button-text p-button-danger p-button-sm p-0 w-7 h-7"
-            (click)="removeGhuItem(rowIndex)"
-            [pTooltip]="t('buttons.delete', 'Remove')">
-          </button>
-        </ng-template>
       </div>
 
-    </div> <!-- End .card -->
+      <!-- Modal Prefill Mode (used by Excess / Short screens) -->
+      <div *ngIf="isPrefillMode" class="hub-tables-card">
+        <div class="consignment-list eligible">
+          <div class="consignment-header shrink-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="consignment-title">
+                <i class="pi pi-box text-blue-500 mr-1"></i>{{ t('label.itemsConsignmentsToTransfer', 'Items /
+                Consignments to Transfer') }}
+              </span>
+            </div>
+            <div class="consignment-metrics">
+              <span class="metric">
+                {{ t('label.selectedGhus', 'Selected GHUs') }}: {{ selectedGhuItems.length }} / {{
+                transferGhuList.length }}
+              </span>
+              <span class="metric">
+                {{ t('label.quantity', 'Quantity') }}: {{ totalSelectedQuantity }}
+              </span>
+              <span class="metric">
+                {{ t('label.weightKg', 'Weight (kg)') }}: {{ totalSelectedWeight.toFixed(2) }} kg
+              </span>
+              <span class="metric">
+                {{ t('label.goodsValue', 'Goods Value') }}: ₹{{ totalSelectedGoodsValue.toFixed(2) }}
+              </span>
+            </div>
+          </div>
 
-    <!-- ───────────── Sticky Action Bar ───────────── -->
+          <div class="eligible-table-wrapper">
+            <app-sortable-filter-table [data]="transferGhuList" [columns]="transferColumns" [rowsVisible]="8"
+              [emptyMessage]="t('info.noEligibleConsignments', 'No eligible consignments')"
+              [headerTemplates]="{ selected: headerCheckboxTpl }" [cellTemplates]="{
+                selected: cellCheckboxTpl,
+                gcNumber: cellGcTpl,
+                ghuName: cellGhuTpl,
+                status: cellStatusTpl,
+                actions: cellActionsTpl
+              }">
+            </app-sortable-filter-table>
+          </div>
+
+          <ng-template #headerCheckboxTpl>
+            <div class="flex justify-center items-center w-full" (click)="$event.stopPropagation()">
+              <p-checkbox [binary]="true" [ngModel]="isAllGhusSelected" [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="toggleSelectAllGhus($event)" [disabled]="isReadOnly || transferGhuList.length === 0"
+                [pTooltip]="isAllGhusSelected ? t('tooltips.deselectAll', 'Deselect All') : t('tooltips.selectAll', 'Select All')">
+              </p-checkbox>
+            </div>
+          </ng-template>
+
+          <ng-template #cellCheckboxTpl let-row>
+            <div class="flex justify-center items-center">
+              <p-checkbox [binary]="true" [(ngModel)]="row.selected" [ngModelOptions]="{ standalone: true }"
+                (onChange)="onGhuSelectionChange()" [disabled]="isReadOnly">
+              </p-checkbox>
+            </div>
+          </ng-template>
+
+          <ng-template #cellGcTpl let-row>
+            <div class="flex items-center gap-1.5 font-bold text-gray-800">
+              <i class="pi pi-file text-primary"></i>
+              <span>{{ row.gcNumber }}</span>
+            </div>
+          </ng-template>
+
+          <ng-template #cellGhuTpl let-row>
+            <div class="flex items-center gap-1.5 font-semibold text-gray-800">
+              <i class="pi pi-box text-primary"></i>
+              <span>{{ row.ghuName }}</span>
+            </div>
+          </ng-template>
+
+          <ng-template #cellStatusTpl let-row>
+            <span *ngIf="row.selected" class="tag-pill tag-selected">
+              <i class="pi pi-check"></i> {{ t('label.selected', 'Selected') }}
+            </span>
+            <span *ngIf="!row.selected" class="tag-pill tag-unselected text-gray-400">
+              {{ t('label.unselected', 'Excluded') }}
+            </span>
+          </ng-template>
+
+          <ng-template #cellActionsTpl let-row let-rowIndex="rowIndex">
+            <button *ngIf="!isReadOnly" pButton type="button" icon="pi pi-trash"
+              class="p-button-text p-button-danger p-button-sm p-0 w-7 h-7" (click)="removeGhuItem(rowIndex)"
+              [pTooltip]="t('buttons.delete', 'Remove')">
+            </button>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Action Bar -->
     <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions" *ngIf="!isReadOnly">
       <div class="sticky-actions-left flex gap-2">
-        <button
-          pButton
-          type="button"
-          icon="pi pi-times"
-          class="p-button-text p-button-secondary"
-          [label]="t('buttons.cancel', 'Cancel')"
-          (click)="onCancel()"
-          [disabled]="isSubmitting || isSavingDraft"
-        ></button>
+        <button pButton type="button" icon="pi pi-times" class="p-button-text p-button-secondary"
+          [label]="t('buttons.cancel', 'Cancel')" (click)="onCancel()" [disabled]="isSavingDraft">
+        </button>
       </div>
 
       <div class="sticky-actions-right flex gap-2">
-        <button
-          pButton
-          type="button"
-          icon="pi pi-save"
-          class="p-button-outlined"
-          [label]="isEditMode ? t('buttons.update', 'Update') : t('buttons.save', 'Save')"
-          (click)="onSaveDraft()"
+        <button pButton type="button" icon="pi pi-save"
+          [label]="isEditMode ? t('buttons.update', 'Update') : t('buttons.save', 'Save')" (click)="onSaveDraft()"
           [loading]="isSavingDraft"
-          [disabled]="isSubmitting || isSavingDraft || bayTransferForm.invalid"
-        ></button>
-        <button
-          pButton
-          type="submit"
-          icon="pi pi-check"
-          [label]="t('buttons.submit', 'Submit')"
-          [loading]="isSubmitting"
-          [disabled]="isSubmitting || isSavingDraft || bayTransferForm.invalid || selectedGhuItems.length === 0"
-        ></button>
+          [disabled]="isSavingDraft || bayTransferForm.invalid || selectedTransferCount === 0">
+        </button>
       </div>
     </div>
 
     <!-- View Mode Back Button -->
     <div class="dynamic-form-sticky-actions transport-route-form-sticky-actions split-actions" *ngIf="isReadOnly">
       <div class="sticky-actions-left flex">
-        <button
-          pButton
-          type="button"
-          icon="pi pi-arrow-left"
-          class="p-button-text p-button-secondary"
-          [label]="t('buttons.back', 'Back')"
-          (click)="onCancel()"
-        ></button>
+        <button pButton type="button" icon="pi pi-arrow-left" class="p-button-text p-button-secondary"
+          [label]="t('buttons.back', 'Back')" (click)="onCancel()">
+        </button>
       </div>
     </div>
-
   </form>
 </div>

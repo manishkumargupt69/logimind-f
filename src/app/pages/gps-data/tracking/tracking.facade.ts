@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 
 import {
   VehicleActivityDetails,
+  LiveTripPathData,
   PlaybackSession,
   TrackingFilter,
   Vehicle,
@@ -34,6 +35,14 @@ export class TrackingFacade {
 
   getPlaybackData(vehicleId: string, startDate: Date, endDate: Date, vehicleNo?: string): Observable<PlaybackSession> {
     return this.trackingService.getPlaybackData(vehicleId, startDate, endDate, vehicleNo);
+  }
+
+  getLivePath(vehicleNumber: string): Observable<LiveTripPathData | null> {
+    return this.trackingService.getLivePath(vehicleNumber);
+  }
+
+  getRoadRoute(originLat: number, originLng: number, destLat: number, destLng: number): Observable<[number, number][]> {
+    return this.trackingService.getRoadRoute(originLat, originLng, destLat, destLng);
   }
 
   getVehicleActivityDetails(vehicleId: string, startDate: Date, endDate: Date): Observable<VehicleActivityDetails> {

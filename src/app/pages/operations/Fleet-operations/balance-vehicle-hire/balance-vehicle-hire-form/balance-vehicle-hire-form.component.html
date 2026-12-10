@@ -194,139 +194,251 @@
     </div>
   </div>
 
-  <!-- SECTION: PREVIOUS PAYMENT HISTORY -->
-  <div *ngIf="tripSummary || previousPaymentItems.length > 0" class="card w-full mt-2 p-3">
-    <div
-      class="user-form__section-header section-header--collapsible"
-      [class.mb-2]="!isSectionCollapsed('previousPayments')"
-      [class.mb-0]="isSectionCollapsed('previousPayments')"
-      role="button"
-      tabindex="0"
-      [attr.aria-expanded]="!isSectionCollapsed('previousPayments')"
-      (click)="toggleSection('previousPayments')"
-      (keydown.enter)="toggleSection('previousPayments')"
-      (keydown.space)="$event.preventDefault(); toggleSection('previousPayments')"
-    >
-      <div class="flex items-center gap-2">
-        <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('previousPayments') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
-        <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.previousPaymentHistory', 'Previous Payment History') }}</h3>
-      </div>
+  <!-- TAB VIEW (PAYMENT DETAILS + PREVIOUS PAYMENT HISTORY) -->
+  <div *ngIf="formViewMode === 'tabs' && (!isViewMode || tripSummary || previousPaymentItems.length > 0)" class="card w-full mt-2 p-3">
+    <div class="tabs-header-wrapper relative">
+      <button
+        pButton
+        type="button"
+        icon="pi pi-list"
+        [label]="t('buttons.listView', 'List View')"
+        [pTooltip]="t('tooltips.listView', 'List View')"
+        tooltipPosition="left"
+        class="p-button-outlined p-button-sm form-view-toggle-btn tabs-view-toggle-btn"
+        (click)="toggleFormViewMode($event)"
+      ></button>
 
-      <div
-        class="flex flex-wrap items-center gap-2"
-        (click)="$event.stopPropagation()"
-        (keydown.enter)="$event.stopPropagation()"
-        (keydown.space)="$event.stopPropagation()"
-      >
-        <div class="py-1 px-2.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded whitespace-nowrap">
-          {{ t('label.previousPayments', 'Previous Payments') }}:
-          <span class="text-slate-900 ml-1">{{ previousPaymentItems.length }}</span>
-        </div>
+      <p-tabs [value]="activeTab" (valueChange)="onTabChange($event)" [scrollable]="true" class="w-full">
+        <p-tablist>
+          <p-tab *ngIf="!isViewMode" value="paymentDetails">
+            <span>{{ t('label.paymentDetails', 'Payment Details') }}</span>
+          </p-tab>
+          <p-tab value="previousPayments">
+            <span>{{ t('label.previousPaymentHistory', 'Previous Payment History') }}</span>
+          </p-tab>
+        </p-tablist>
 
-        <div class="py-1 px-2.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded whitespace-nowrap">
-          {{ t('label.totalPaidAmount', 'Total Paid Amount') }}:
-          <span class="ml-1">{{ totalPreviousPaidAmount | number:'1.2-2' }}</span>
-        </div>
-      </div>
-    </div>
+        <p-tabpanels>
+          <p-tabpanel *ngIf="!isViewMode" value="paymentDetails">
+            <ng-container *ngTemplateOutlet="paymentDetailsBodyTpl"></ng-container>
+          </p-tabpanel>
 
-    <div class="section-body" [class.section-body--collapsed]="isSectionCollapsed('previousPayments')">
-      <ng-container *ngIf="previousPaymentItems.length > 0; else noPreviousPaymentsTpl">
-        <div class="user-form__table-wrap">
-          <table class="user-form__table payment-history-table">
-            <thead>
-              <tr>
-                <th class="payment-history-table__index-col">#</th>
-                <th class="payment-history-table__date-col">{{ t('label.paymentDate', 'Payment Date') }}</th>
-                <th class="payment-history-table__mode-col">{{ t('label.paymentMode', 'Payment Mode') }}</th>
-                <th class="payment-history-table__bank-col">{{ t('label.bankAccount', 'Bank Account') }}</th>
-                <th class="payment-history-table__amount-col text-right">{{ t('label.amount', 'Amount') }}</th>
-                <th class="payment-history-table__ref-col">{{ t('label.referenceNumber', 'Reference Number') }}</th>
-                <th class="payment-history-table__remark-col">{{ t('label.remark', 'Remark') }}</th>
-                <th class="payment-history-table__paidby-col">{{ t('label.paidBy', 'Paid By') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let item of previousPaymentItems; let pIdx = index">
-                <td class="text-center font-medium">{{ pIdx + 1 }}</td>
-                <td>{{ item.paymentDate ? (item.paymentDate | date:'dd-MMM-yyyy') : '-' }}</td>
-                <td>{{ item.paymentMode || '-' }}</td>
-                <td>
-                  <ng-container *ngIf="isNetBankingModeValue(item.paymentMode); else historyNoBankTpl">
-                    <div class="text-xs font-medium text-slate-800">{{ item.bankAccountLabel || '-' }}</div>
-                    <div *ngIf="item.bankIfscCode" class="text-[11px] text-slate-500">{{ item.bankIfscCode }}</div>
-                  </ng-container>
-                  <ng-template #historyNoBankTpl>
-                    <span class="text-xs text-slate-400 italic">{{ t('label.notRequired', 'Not Required') }}</span>
-                  </ng-template>
-                </td>
-                <td class="text-right font-semibold tabular-nums">{{ item.amount | number:'1.2-2' }}</td>
-                <td>{{ item.referenceNumber || '-' }}</td>
-                <td>{{ item.remark || '-' }}</td>
-                <td>{{ item.paidBy || '-' }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </ng-container>
-
-      <ng-template #noPreviousPaymentsTpl>
-        <div class="text-center py-3 text-xs text-slate-500 bg-slate-50 rounded border border-dashed border-slate-200">
-          {{ t('common.noPreviousPayments', 'No previous payments recorded yet.') }}
-        </div>
-      </ng-template>
+          <p-tabpanel value="previousPayments">
+            <ng-container *ngTemplateOutlet="previousPaymentsBodyTpl"></ng-container>
+          </p-tabpanel>
+        </p-tabpanels>
+      </p-tabs>
     </div>
   </div>
 
-  <!-- SECTION 2: PAYMENT DETAILS -->
-  <div *ngIf="!isViewMode" class="card w-full mt-2 p-3">
-    <div
-      class="user-form__section-header section-header--collapsible"
-      [class.mb-2]="!isSectionCollapsed('paymentDetails')"
-      [class.mb-0]="isSectionCollapsed('paymentDetails')"
-      role="button"
-      tabindex="0"
-      [attr.aria-expanded]="!isSectionCollapsed('paymentDetails')"
-      (click)="toggleSection('paymentDetails')"
-      (keydown.enter)="toggleSection('paymentDetails')"
-      (keydown.space)="$event.preventDefault(); toggleSection('paymentDetails')"
-    >
-      <div class="flex items-center gap-2">
-        <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('paymentDetails') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
-        <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.paymentDetails', 'Payment Details') }}</h3>
+  <!-- LIST VIEW (PREVIOUS PAYMENT HISTORY + PAYMENT DETAILS) -->
+  <ng-container *ngIf="formViewMode === 'list'">
+    <!-- SECTION: PREVIOUS PAYMENT HISTORY -->
+    <div *ngIf="tripSummary || previousPaymentItems.length > 0" class="card w-full mt-2 p-3">
+      <div
+        class="user-form__section-header section-header--collapsible"
+        [class.mb-2]="!isSectionCollapsed('previousPayments')"
+        [class.mb-0]="isSectionCollapsed('previousPayments')"
+        role="button"
+        tabindex="0"
+        [attr.aria-expanded]="!isSectionCollapsed('previousPayments')"
+        (click)="toggleSection('previousPayments')"
+        (keydown.enter)="toggleSection('previousPayments')"
+        (keydown.space)="$event.preventDefault(); toggleSection('previousPayments')"
+      >
+        <div class="flex items-center gap-2">
+          <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('previousPayments') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
+          <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.previousPaymentHistory', 'Previous Payment History') }}</h3>
+        </div>
+
+        <div
+          class="flex flex-wrap items-center gap-2"
+          (click)="$event.stopPropagation()"
+          (keydown.enter)="$event.stopPropagation()"
+          (keydown.space)="$event.stopPropagation()"
+        >
+          <div class="py-1 px-2.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded whitespace-nowrap">
+            {{ t('label.previousPayments', 'Previous Payments') }}:
+            <span class="text-slate-900 ml-1">{{ previousPaymentItems.length }}</span>
+          </div>
+
+          <div class="py-1 px-2.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded whitespace-nowrap">
+            {{ t('label.totalPaidAmount', 'Total Paid Amount') }}:
+            <span class="ml-1">{{ totalPreviousPaidAmount | number:'1.2-2' }}</span>
+          </div>
+
+          <button
+            pButton
+            type="button"
+            icon="pi pi-table"
+            [label]="t('buttons.tabView', 'Tab View')"
+            [pTooltip]="t('tooltips.tabView', 'Tab View')"
+            tooltipPosition="left"
+            class="p-button-outlined p-button-sm form-view-toggle-btn"
+            (click)="toggleFormViewMode($event)"
+            (keydown.enter)="$event.stopPropagation()"
+            (keydown.space)="$event.stopPropagation()"
+          ></button>
+        </div>
       </div>
 
-      <div
-        class="flex flex-wrap items-center gap-2"
-        (click)="$event.stopPropagation()"
-        (keydown.enter)="$event.stopPropagation()"
-        (keydown.space)="$event.stopPropagation()"
-      >
-        <div class="py-1 px-2.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded whitespace-nowrap">
-          {{ t('label.availableBalance', 'Available Balance') }}:
-          <span class="text-slate-900 ml-1">{{ availableMaxBalance | number:'1.2-2' }}</span>
-        </div>
-
-        <div
-          class="py-1 px-2.5 text-xs font-semibold border rounded whitespace-nowrap"
-          [ngClass]="isOverBalance ? 'text-red-700 bg-red-50 border-red-200' : 'text-blue-700 bg-blue-50 border-blue-200'"
-        >
-          {{ t('label.totalPaidAmount', 'Total Paid Amount') }}:
-          <span class="ml-1">{{ totalPaidAmount | number:'1.2-2' }}</span>
-        </div>
-
-        <div
-          class="py-1 px-2.5 text-xs font-semibold border rounded whitespace-nowrap"
-          [ngClass]="dynamicBalanceAmount < 0 ? 'text-red-700 bg-red-50 border-red-200' : 'text-green-700 bg-green-50 border-green-200'"
-        >
-          {{ t('label.remainingBalance', 'Remaining Balance') }}:
-          <span class="ml-1">{{ dynamicBalanceAmount | number:'1.2-2' }}</span>
-        </div>
+      <div class="section-body" [class.section-body--collapsed]="isSectionCollapsed('previousPayments')">
+        <ng-container *ngTemplateOutlet="previousPaymentsBodyTpl"></ng-container>
       </div>
     </div>
 
-    <div class="section-body" [class.section-body--collapsed]="isSectionCollapsed('paymentDetails')">
-      <div class="grid grid-cols-12 form-grid-row mb-2">
+    <!-- SECTION 2: PAYMENT DETAILS -->
+    <div *ngIf="!isViewMode" class="card w-full mt-2 p-3">
+      <div
+        class="user-form__section-header section-header--collapsible"
+        [class.mb-2]="!isSectionCollapsed('paymentDetails')"
+        [class.mb-0]="isSectionCollapsed('paymentDetails')"
+        role="button"
+        tabindex="0"
+        [attr.aria-expanded]="!isSectionCollapsed('paymentDetails')"
+        (click)="toggleSection('paymentDetails')"
+        (keydown.enter)="toggleSection('paymentDetails')"
+        (keydown.space)="$event.preventDefault(); toggleSection('paymentDetails')"
+      >
+        <div class="flex items-center gap-2">
+          <i class="pi section-toggle-icon" [ngClass]="isSectionCollapsed('paymentDetails') ? 'pi-chevron-down' : 'pi-chevron-up'"></i>
+          <h3 class="text-base font-semibold mb-0 text-slate-800">{{ t('label.paymentDetails', 'Payment Details') }}</h3>
+        </div>
+
+        <div
+          class="flex flex-wrap items-center gap-2"
+          (click)="$event.stopPropagation()"
+          (keydown.enter)="$event.stopPropagation()"
+          (keydown.space)="$event.stopPropagation()"
+        >
+          <div class="py-1 px-2.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded whitespace-nowrap">
+            {{ t('label.availableBalance', 'Available Balance') }}:
+            <span class="text-slate-900 ml-1">{{ availableMaxBalance | number:'1.2-2' }}</span>
+          </div>
+
+          <div
+            class="py-1 px-2.5 text-xs font-semibold border rounded whitespace-nowrap"
+            [ngClass]="isOverBalance ? 'text-red-700 bg-red-50 border-red-200' : 'text-blue-700 bg-blue-50 border-blue-200'"
+          >
+            {{ t('label.totalPaidAmount', 'Total Paid Amount') }}:
+            <span class="ml-1">{{ totalPaidAmount | number:'1.2-2' }}</span>
+          </div>
+
+          <div
+            class="py-1 px-2.5 text-xs font-semibold border rounded whitespace-nowrap"
+            [ngClass]="dynamicBalanceAmount < 0 ? 'text-red-700 bg-red-50 border-red-200' : 'text-green-700 bg-green-50 border-green-200'"
+          >
+            {{ t('label.remainingBalance', 'Remaining Balance') }}:
+            <span class="ml-1">{{ dynamicBalanceAmount | number:'1.2-2' }}</span>
+          </div>
+
+          <button
+            *ngIf="!(tripSummary || previousPaymentItems.length > 0)"
+            pButton
+            type="button"
+            icon="pi pi-table"
+            [label]="t('buttons.tabView', 'Tab View')"
+            [pTooltip]="t('tooltips.tabView', 'Tab View')"
+            tooltipPosition="left"
+            class="p-button-outlined p-button-sm form-view-toggle-btn"
+            (click)="toggleFormViewMode($event)"
+            (keydown.enter)="$event.stopPropagation()"
+            (keydown.space)="$event.stopPropagation()"
+          ></button>
+        </div>
+      </div>
+
+      <div class="section-body" [class.section-body--collapsed]="isSectionCollapsed('paymentDetails')">
+        <ng-container *ngTemplateOutlet="paymentDetailsBodyTpl"></ng-container>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- SHARED SECTION TEMPLATES -->
+  <ng-template #previousPaymentsBodyTpl>
+    <div *ngIf="formViewMode === 'tabs'" class="flex flex-wrap items-center justify-end gap-2 mb-2">
+      <div class="py-1 px-2.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded whitespace-nowrap">
+        {{ t('label.previousPayments', 'Previous Payments') }}:
+        <span class="text-slate-900 ml-1">{{ previousPaymentItems.length }}</span>
+      </div>
+
+      <div class="py-1 px-2.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded whitespace-nowrap">
+        {{ t('label.totalPaidAmount', 'Total Paid Amount') }}:
+        <span class="ml-1">{{ totalPreviousPaidAmount | number:'1.2-2' }}</span>
+      </div>
+    </div>
+
+    <ng-container *ngIf="previousPaymentItems.length > 0; else noPreviousPaymentsTpl">
+      <div class="user-form__table-wrap">
+        <table class="user-form__table payment-history-table">
+          <thead>
+            <tr>
+              <th class="payment-history-table__index-col">#</th>
+              <th class="payment-history-table__date-col">{{ t('label.paymentDate', 'Payment Date') }}</th>
+              <th class="payment-history-table__mode-col">{{ t('label.paymentMode', 'Payment Mode') }}</th>
+              <th class="payment-history-table__bank-col">{{ t('label.bankAccount', 'Bank Account') }}</th>
+              <th class="payment-history-table__amount-col text-right">{{ t('label.amount', 'Amount') }}</th>
+              <th class="payment-history-table__ref-col">{{ t('label.referenceNumber', 'Reference Number') }}</th>
+              <th class="payment-history-table__remark-col">{{ t('label.remark', 'Remark') }}</th>
+              <th class="payment-history-table__paidby-col">{{ t('label.paidBy', 'Paid By') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of previousPaymentItems; let pIdx = index">
+              <td class="text-center font-medium">{{ pIdx + 1 }}</td>
+              <td>{{ item.paymentDate ? (item.paymentDate | date:'dd-MMM-yyyy') : '-' }}</td>
+              <td>{{ item.paymentMode || '-' }}</td>
+              <td>
+                <ng-container *ngIf="isNetBankingModeValue(item.paymentMode); else historyNoBankTpl">
+                  <div class="text-xs font-medium text-slate-800">{{ item.bankAccountLabel || '-' }}</div>
+                  <div *ngIf="item.bankIfscCode" class="text-[11px] text-slate-500">{{ item.bankIfscCode }}</div>
+                </ng-container>
+                <ng-template #historyNoBankTpl>
+                  <span class="text-xs text-slate-400 italic">{{ t('label.notRequired', 'Not Required') }}</span>
+                </ng-template>
+              </td>
+              <td class="text-right font-semibold tabular-nums">{{ item.amount | number:'1.2-2' }}</td>
+              <td>{{ item.referenceNumber || '-' }}</td>
+              <td>{{ item.remark || '-' }}</td>
+              <td>{{ item.paidBy || '-' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+
+    <ng-template #noPreviousPaymentsTpl>
+      <div class="text-center py-3 text-xs text-slate-500 bg-slate-50 rounded border border-dashed border-slate-200">
+        {{ t('common.noPreviousPayments', 'No previous payments recorded yet.') }}
+      </div>
+    </ng-template>
+  </ng-template>
+
+  <ng-template #paymentDetailsBodyTpl>
+    <div *ngIf="formViewMode === 'tabs'" class="flex flex-wrap items-center justify-end gap-2 mb-2">
+      <div class="py-1 px-2.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded whitespace-nowrap">
+        {{ t('label.availableBalance', 'Available Balance') }}:
+        <span class="text-slate-900 ml-1">{{ availableMaxBalance | number:'1.2-2' }}</span>
+      </div>
+
+      <div
+        class="py-1 px-2.5 text-xs font-semibold border rounded whitespace-nowrap"
+        [ngClass]="isOverBalance ? 'text-red-700 bg-red-50 border-red-200' : 'text-blue-700 bg-blue-50 border-blue-200'"
+      >
+        {{ t('label.totalPaidAmount', 'Total Paid Amount') }}:
+        <span class="ml-1">{{ totalPaidAmount | number:'1.2-2' }}</span>
+      </div>
+
+      <div
+        class="py-1 px-2.5 text-xs font-semibold border rounded whitespace-nowrap"
+        [ngClass]="dynamicBalanceAmount < 0 ? 'text-red-700 bg-red-50 border-red-200' : 'text-green-700 bg-green-50 border-green-200'"
+      >
+        {{ t('label.remainingBalance', 'Remaining Balance') }}:
+        <span class="ml-1">{{ dynamicBalanceAmount | number:'1.2-2' }}</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-12 form-grid-row mb-2">
         <div class="form-field col-span-12 md:col-span-3">
           <label for="paymentDate" class="form-label">
             {{ t('label.paymentDate', 'Payment Date') }} <span class="text-red-500">*</span>
@@ -535,8 +647,7 @@
           {{ t('common.noRecordsFound', 'No records found.') }}
         </div>
       </div>
-    </div>
-  </div>
+  </ng-template>
 </form>
 
 <!-- STICKY ACTION BAR (Add-only: Cancel / Back + Save) -->

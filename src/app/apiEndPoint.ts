@@ -601,7 +601,8 @@ export const SERVICE_JOB_MAPPING_ENDPOINTS = {
 export const TRACKING_ENDPOINTS = {
     GET_ALL: 'tracking/live',
     PLAYBACK: 'tracking/playback',
-    JOURNEY_DETAILS: 'tracking/playback-detail'
+    JOURNEY_DETAILS: 'tracking/playback-detail',
+    LIVE_PATH: 'tracking/live-path'
 };
 export const KILOMETER_ENDPOINTS = {
     GET_KILOMETERS: 'public/getKilometer'
@@ -1229,6 +1230,9 @@ export const GPS_ENDPOINTS = {
 export const VENDOR_DASHBOARD_ENDPOINTS = {
     GET_DASHBOARD_DATA: `bid/status-count`
 }
+export const CUSTOMER_DASHBOARD_ENDPOINTS = {
+    OVERVIEW: `customerDashboard/overview`
+};
 export const API_LOG_EXECUTION_ENDPOINTS = {
     LOG_DATA: `apiExecutionLog/search-apiExecutionLog`,
 }
