@@ -36,6 +36,7 @@ import { PrintPreviewModalComponent } from '@/shared/print-preview-modal/print-p
 import { ApprovalHistoryModalComponent } from '@/shared/components/approval-history-modal/approval-history-modal.component';
 import { ApprovalHistoryConfig } from '@/shared/services/approval-history.service';
 import { SortableFilterTableComponent, SortableFilterColumn } from './components/sortable-filter-table/sortable-filter-table.component';
+import { MapComponent } from './components/leaflet-location/map.component';
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 export interface CellEditEvent {
@@ -350,7 +351,8 @@ export class HtmlTooltipComponent {
         primeNgModules,
         PrintPreviewModalComponent,
         ApprovalHistoryModalComponent,
-        SortableFilterTableComponent
+        SortableFilterTableComponent,
+        MapComponent
     ],
     template: `
         <div class="master-list-shell" [style.height]="effectiveShellHeight">
@@ -741,22 +743,27 @@ export class HtmlTooltipComponent {
                         View
                     </button>
                 </ng-template>
-                <ng-template #nestedGeoTemplate let-row let-key="key">
-                    @if (getGeoMapLink(getNestedGeoValue(row, key)); as mapUrl) {
+                <ng-template #nestedGeoTemplate let-row let-key="key" let-col="col">
+                    @if (formatGeoValue(getNestedGeoValue(row, key)); as geoLabel) {
                         <a
-                            [href]="mapUrl"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            (click)="$event.stopPropagation()"
+                            href="javascript:void(0)"
+                            (click)="$event.preventDefault(); $event.stopPropagation(); openGeoMapPopup(getNestedGeoValue(row, key), col?.header)"
                             style="color: #1976d2; text-decoration: underline; cursor: pointer;"
                         >
-                            {{ formatGeoValue(getNestedGeoValue(row, key)) }}
+                            {{ geoLabel }}
                         </a>
                     }
                 </ng-template>
                 <p-dialog header="Preview" [(visible)]="showHtmlDialog" [modal]="true" [style]="{ width: '90dvw', maxHeight: '80vh' }" [maximizable]="true" [resizable]="true">
                     <div [innerHTML]="htmlDialogContent" style="padding: 0.5rem; overflow: auto;"></div>
                 </p-dialog>
+                <app-map-viewer
+                    [(visible)]="showGeoMapDialog"
+                    [latitude]="geoMapLatitude"
+                    [longitude]="geoMapLongitude"
+                    [title]="geoMapTitle"
+                    [address]="geoMapAddress"
+                ></app-map-viewer>
             </div>
 
             <!-- Print Preview Modal -->
@@ -1814,6 +1821,11 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
     @ViewChild('nestedGeoTemplate', { static: true }) nestedGeoTemplate!: TemplateRef<any>;
     showHtmlDialog = false;
     htmlDialogContent = '';
+    showGeoMapDialog = false;
+    geoMapLatitude: number | null = null;
+    geoMapLongitude: number | null = null;
+    geoMapTitle = '';
+    geoMapAddress = '';
 
     tooltipShowDelay = 500;
 
@@ -1947,6 +1959,28 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
         return this.getRawNestedValue(row, field);
     }
 
+    openGeoMapPopup(value: any, title?: string, address?: string): void {
+        const coords = extractGeoCoordinates(value);
+        if (!coords) {
+            return;
+        }
+        const lat = Number(coords.lat);
+        const lng = Number(coords.lng);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+            return;
+        }
+
+        this.ngZone.run(() => {
+            this.geoMapLatitude = lat;
+            this.geoMapLongitude = lng;
+            this.geoMapTitle = title || this.t('tooltips.mapView', 'Map View');
+            this.geoMapAddress = address || '';
+            this.showGeoMapDialog = true;
+            this.cdr.markForCheck();
+            this.cdr.detectChanges();
+        });
+    }
+
     private createGeoCellRenderer(): (params: any) => HTMLElement | string {
         return (params: any) => {
             const text = formatGeoCoordinates(params?.value);
@@ -1956,14 +1990,8 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
             if ((params?.colDef as any)?.['masked']) {
                 return this.maskValue(text);
             }
-            const mapUrl = buildGoogleMapsUrl(params?.value);
-            if (!mapUrl) {
-                return text;
-            }
             const link = document.createElement('a');
-            link.href = mapUrl;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
+            link.href = 'javascript:void(0)';
             link.textContent = text;
             link.style.cssText = 'color: #1976d2 !important; text-decoration: underline !important; cursor: pointer !important; transition: color 0.2s ease !important;';
             link.addEventListener('mouseover', () => {
@@ -1973,7 +2001,9 @@ export class MasterListComponent implements OnInit, OnChanges, AfterViewInit, On
                 link.style.setProperty('color', '#1976d2', 'important');
             });
             link.addEventListener('click', (event: MouseEvent) => {
+                event.preventDefault();
                 event.stopPropagation();
+                this.openGeoMapPopup(params?.value, params?.colDef?.headerName);
             });
             return link;
         };

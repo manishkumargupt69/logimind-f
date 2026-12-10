@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { of } from 'rxjs';
 import {
@@ -81,6 +82,7 @@ describe('MasterListComponent isGeo column support', () => {
             providers: [
                 provideHttpClient(),
                 provideHttpClientTesting(),
+                provideNoopAnimations(),
                 ConfirmationService,
                 MessageService,
                 { provide: ConfigService, useValue: mockConfigService },
@@ -92,7 +94,8 @@ describe('MasterListComponent isGeo column support', () => {
         component = fixture.componentInstance;
     });
 
-    it('should render isGeo columns as "lat, lng" Google Maps hyperlinks for both {latitude, longitude} and {lat, lng}', async () => {
+    it('should render isGeo columns as "lat, lng" hyperlinks and open Leaflet map popup with Google Maps option on click', async () => {
+        const windowOpenSpy = spyOn(window, 'open');
         component.tableKey = 'TRANSPORT-ROUTE';
         component.rowData = [
             {
@@ -119,13 +122,34 @@ describe('MasterListComponent isGeo column support', () => {
 
         expect(fromCells.length).toBe(1);
         expect(fromCells[0].textContent?.trim()).toBe('28.4654122, 77.0033483');
-        expect(fromCells[0].getAttribute('href')).toBe('https://www.google.com/maps?q=28.4654122,77.0033483');
-        expect(fromCells[0].getAttribute('target')).toBe('_blank');
-
         expect(toCells.length).toBe(1);
         expect(toCells[0].textContent?.trim()).toBe('28.6303925, 77.2227095');
-        expect(toCells[0].getAttribute('href')).toBe('https://www.google.com/maps?q=28.6303925,77.2227095');
-        expect(toCells[0].getAttribute('target')).toBe('_blank');
+
+        fromCells[0].click();
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        fixture.detectChanges();
+
+        expect(windowOpenSpy).not.toHaveBeenCalled();
+        expect(component.showGeoMapDialog).toBeTrue();
+        expect(component.geoMapLatitude).toBe(28.4654122);
+        expect(component.geoMapLongitude).toBe(77.0033483);
+        expect(component.geoMapTitle).toBe('From Google Location');
+
+        const dialogButtons = Array.from(document.body.querySelectorAll('.p-dialog-footer button')) as HTMLButtonElement[];
+        const googleMapsBtn = dialogButtons.find((btn) => btn.textContent?.includes('Open in Google Maps'));
+        expect(googleMapsBtn).toBeDefined();
+        expect(googleMapsBtn!.disabled).toBeFalse();
+
+        googleMapsBtn!.click();
+        expect(windowOpenSpy).toHaveBeenCalledWith(
+            'https://www.google.com/maps?q=28.4654122,77.0033483',
+            '_blank',
+            'noopener,noreferrer'
+        );
+
+        const closeBtn = dialogButtons.find((btn) => btn.textContent?.includes('Close'));
+        closeBtn?.click();
+        fixture.detectChanges();
 
         const fromColDef = component.columnDefs.find((c) => c.field === 'fromGoogleLoc') as any;
         expect(fromColDef.isGeo).toBeTrue();
