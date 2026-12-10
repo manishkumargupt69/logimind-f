@@ -346,7 +346,9 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "refreshLivePath": "Refresh live trip path",
         "closeLiveTracking": "Exit live tracking view",
         "toggleCoveredLine": "Show or hide covered route line",
-        "toggleRemainingLine": "Show or hide pending route line"
+        "toggleRemainingLine": "Show or hide pending route line",
+        "addToCountSheet": "Add to Count Sheet",
+        "removeFromCountSheet": "Remove from Count Sheet"
     },
     "dialogs": {
         "confirmDeleteAdvanceVehicleHire": "Are you sure you want to delete this record?",
@@ -581,7 +583,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "ghuLabels": "GHU Labels",
         "selectPickedSerials": "Select Picked Serial Numbers",
         "packedItemsInGhu": "Packed Items in GHU",
-        "confirmSubmitCycleCount": "Are you sure you want to submit physical count for {count} item(s)?"
+        "confirmSubmitCycleCount": "Are you sure you want to submit physical count for {count} item(s)?",
+        "storeChangeClearItemsWarning": "Changing the store will clear the Items to Count table. Do you want to continue?"
     },
     "tabs": {
         "mechanicAssign": "Mechanic Assign",
@@ -1028,7 +1031,10 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "fetchDueItems": "Fetch Due Items",
         "submitCount": "Submit Count",
         "applyToSelected": "Apply to Selected",
-        "applyToAll": "Apply to All"
+        "applyToAll": "Apply to All",
+        "addSelected": "Add Selected",
+        "addAll": "Add All",
+        "clearAll": "Clear All"
     },
     "group": {
         "tyres": "Tyres",
@@ -1099,6 +1105,8 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "cycleCountSheet": "Cycle Count Sheet",
         "countSheetFilters": "Count Sheet Filters",
         "dueItemsCountSheet": "Due Items Count Sheet",
+        "dueItems": "Due Items",
+        "itemsToCount": "Items to Count",
         "taxAndRegistration": "Tax & Registration"
     },
     "placeholder": {
@@ -4989,6 +4997,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "addLinesToUnpackFirst": "Please move at least one packed item to unpack from the GHU.",
         "failedToUnpackStn": "Failed to unpack STN line items.",
         "selectAtLeastOneCountItem": "Please select and enter count details for at least one item.",
+        "addAtLeastOneCountItem": "Please add at least one item to the count sheet.",
         "invalidCountRows": "Please enter counted quantity for all selected items.",
         "failedToLoadDueItems": "Failed to fetch due cycle count items.",
         "failedToSaveCycleCount": "Failed to save cycle count.",
@@ -5570,9 +5579,12 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noDueJobsFoundInSelectedCns": "No due jobs found in selected CNs.",
         "cycleCountSavedSuccess": "Cycle count saved successfully.",
         "cycleCountSubmittedSuccess": "Cycle count submitted successfully.",
+        "loadingCycleCountDetails": "Loading cycle count details...",
         "dueItemsLoaded": "Loaded {count} due item(s).",
         "noDueItemsFound": "No due cycle count items found for the selected criteria.",
-        "selectLocationToFetchDueItems": "Select a location and click Fetch Due Items to load the count sheet.",
+        "allDueItemsAdded": "All due items have been added to the count sheet.",
+        "noItemsAddedToCount": "Add items from the Due Items table to start counting.",
+        "selectLocationToFetchDueItems": "Select Location, Store, and Date, then click Search to load due items.",
         "blindCountActive": "Blind Count Mode",
         "daysOverdue": "{days}d overdue",
         "noGstDetailsAdded": "No GST details added yet.",

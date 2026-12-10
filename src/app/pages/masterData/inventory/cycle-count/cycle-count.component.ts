@@ -127,7 +127,7 @@ export class CycleCountComponent implements OnInit, OnDestroy {
     const permissions = this.roleManagementService.getPermissionsForComponent(this.moduleName, this.componentName);
     this.showView = permissions.includes('read') || permissions.length === 0;
     this.showAdd = permissions.includes('write') || permissions.length === 0;
-    this.showEdit = false;
+    this.showEdit = permissions.includes('write') || permissions.length === 0;
     this.showDelete = false;
   }
 
@@ -164,6 +164,26 @@ export class CycleCountComponent implements OnInit, OnDestroy {
     });
   }
 
+  editData(row: CycleCountListRecord | CycleCountListRecord[] | null | undefined): void {
+    const selected = Array.isArray(row) ? row[0] : row;
+    if (!selected?.id) {
+      this.utilityService.showWarn(this.t('errorMessages.selectRowToEdit', 'Please select a row to edit.'));
+      return;
+    }
+
+    if (this.isSubmittedRecord(selected)) {
+      this.utilityService.showWarn(
+        this.t(
+          'errorMessages.cannotEditAlreadySubmitted',
+          "You can't edit this form because it has already been submitted."
+        )
+      );
+      return;
+    }
+
+    this.openDetailForm(selected, false);
+  }
+
   viewData(row: CycleCountListRecord | CycleCountListRecord[] | null | undefined): void {
     if (!row) {
       this.getData(this.lastPayload);
@@ -176,27 +196,28 @@ export class CycleCountComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.inventoryService
-      .getCycleCountDetail(selected.id)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (res) => {
-          const detailRecord = this.inventoryService.unwrapCycleCountDetail(res);
+    this.openDetailForm(selected, true);
+  }
 
-          this.router.navigate(['/masterData/inventory/cycle-count/cycle-count-form'], {
-            info: {
-              master: 'cycle-count',
-              initialValue: detailRecord || selected,
-              returnUrl: this.router.url,
-              viewOnly: true
-            }
-          });
-        },
-        error: () => {
-          this.utilityService.showError(
-            this.t('errorMessages.failedToLoadCycleCountDetails', 'Failed to load cycle count details.')
-          );
-        }
-      });
+  private isSubmittedRecord(record: CycleCountListRecord): boolean {
+    if ((record as { submit?: boolean }).submit === true) {
+      return true;
+    }
+    const status =
+      typeof record.status === 'string'
+        ? record.status
+        : record.status?.codeValue || record.status?.nameCode || '';
+    return status.trim().toLowerCase() === 'submitted';
+  }
+
+  private openDetailForm(selected: CycleCountListRecord, viewOnly: boolean): void {
+    this.router.navigate(['/masterData/inventory/cycle-count/cycle-count-form'], {
+      info: {
+        master: 'cycle-count',
+        initialValue: selected,
+        returnUrl: this.router.url,
+        viewOnly
+      }
+    });
   }
 }

@@ -105,16 +105,46 @@ describe('CycleCountComponent', () => {
     );
   });
 
-  it('should fetch details and navigate in viewOnly mode on viewData()', () => {
-    const navSpy = spyOn(router, 'navigate');
-    component.viewData({ id: 'cc-1' });
+  it('should enable showEdit based on permissions', () => {
+    expect(component.showEdit).toBeTrue();
+  });
 
-    expect(inventoryServiceSpy.getCycleCountDetail).toHaveBeenCalledWith('cc-1');
+  it('should navigate with viewOnly: false on editData() for draft/saved row', () => {
+    const navSpy = spyOn(router, 'navigate');
+    component.editData({ id: 'cc-1', status: 'Draft' });
+
+    expect(inventoryServiceSpy.getCycleCountDetail).not.toHaveBeenCalled();
     expect(navSpy).toHaveBeenCalledWith(
       ['/masterData/inventory/cycle-count/cycle-count-form'],
       jasmine.objectContaining({
         info: jasmine.objectContaining({
           master: 'cycle-count',
+          initialValue: { id: 'cc-1', status: 'Draft' },
+          viewOnly: false
+        })
+      })
+    );
+  });
+
+  it('should prevent editing when record is already submitted', () => {
+    const navSpy = spyOn(router, 'navigate');
+    component.editData({ id: 'cc-1', status: 'Submitted' });
+
+    expect(inventoryServiceSpy.getCycleCountDetail).not.toHaveBeenCalled();
+    expect(navSpy).not.toHaveBeenCalled();
+  });
+
+  it('should navigate in viewOnly mode on viewData()', () => {
+    const navSpy = spyOn(router, 'navigate');
+    component.viewData({ id: 'cc-1' });
+
+    expect(inventoryServiceSpy.getCycleCountDetail).not.toHaveBeenCalled();
+    expect(navSpy).toHaveBeenCalledWith(
+      ['/masterData/inventory/cycle-count/cycle-count-form'],
+      jasmine.objectContaining({
+        info: jasmine.objectContaining({
+          master: 'cycle-count',
+          initialValue: { id: 'cc-1' },
           viewOnly: true
         })
       })

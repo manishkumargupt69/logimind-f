@@ -80,7 +80,7 @@ export interface InventoryStockSummaryResponse {
 
 export interface CycleCountDueItemsRequest {
   locationId: string;
-  storeId?: string;
+  storeId: string;
   date: string;
   abcCategory?: string;
   fsnCategory?: string;
@@ -89,6 +89,7 @@ export interface CycleCountDueItemsRequest {
 
 export interface CycleCountDueItem {
   itemId: string;
+  nameCode?: string | null;
   itemCode: string;
   itemName: string;
   uom: string | null;
@@ -130,6 +131,7 @@ export interface CycleCountSubmitItem {
 }
 
 export interface CycleCountSubmitRequest {
+  id?: string;
   locationId: string;
   storeId: string;
   submit: boolean;
@@ -197,6 +199,17 @@ export interface CycleCountDetailItem {
   itemCode?: string;
   itemName?: string;
   uom?: string | null;
+  itemGroupName?: string | null;
+  itemSubGroupName?: string | null;
+  countType?: string | null;
+  abcCategory?: string | null;
+  fsnCategory?: string | null;
+  fsn_abc?: string | null;
+  intervalDays?: number | null;
+  lastCountDate?: string | null;
+  nextDueDate?: string | null;
+  overdueDays?: number | null;
+  neverCounted?: boolean;
   countedQty?: number | null;
   systemQty?: number | null;
   inventoryStatusId?: string | null;
@@ -208,12 +221,17 @@ export interface CycleCountDetailItem {
     itemName?: string;
     nameCode?: string;
     uom?: string | { codeValue?: string; nameCode?: string } | null;
+    itemGroup?: { itemGroupName?: string; nameCode?: string } | null;
+    itemSubGroup?: { itemSubGroupName?: string; nameCode?: string } | null;
   } | null;
   inventoryStatus?: { id?: string; nameCode?: string; codeValue?: string } | null;
   stockStatus?: { id?: string; nameCode?: string; codeValue?: string } | null;
 }
 
 export interface CycleCountDetailRecord extends CycleCountListRecord {
+  date?: string | null;
+  blindCount?: boolean;
+  submit?: boolean;
   items?: CycleCountDetailItem[];
   cycleCountItems?: CycleCountDetailItem[];
   details?: CycleCountDetailItem[];
