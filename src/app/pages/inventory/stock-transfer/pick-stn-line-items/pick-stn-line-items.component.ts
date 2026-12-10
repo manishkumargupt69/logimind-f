@@ -223,7 +223,8 @@ export class PickStnLineItemsComponent implements OnInit, OnDestroy {
   pickStnForm!: FormGroup;
   selectedStnOption: StnDropdownOption | null = null;
   stnDetails: StnHeaderDetails | null = null;
-  returnUrl = '/inventory/stock-transfer/generate-stn';
+  returnUrl = '/inventory/stock-transfer/pick-stn';
+  isViewOnly = false;
 
   hasSearched = false;
   isSearching = false;
@@ -300,7 +301,7 @@ export class PickStnLineItemsComponent implements OnInit, OnDestroy {
   }
 
   get canConfirmPick(): boolean {
-    if (!this.hasSearched || !this.stnDetails || !this.isStnSubmitted || this.isPickConfirmed || this.isSubmittingPick) {
+    if (this.isViewOnly || !this.hasSearched || !this.stnDetails || !this.isStnSubmitted || this.isPickConfirmed || this.isSubmittingPick) {
       return false;
     }
     if (this.pendingLines.length > 0 || this.pickedLines.length === 0) {
@@ -313,7 +314,7 @@ export class PickStnLineItemsComponent implements OnInit, OnDestroy {
   }
 
   get canPack(): boolean {
-    return this.hasSearched && !!this.stnDetails && (this.isPickConfirmed || this.isStnPicked) && this.pickedLines.length > 0;
+    return !this.isViewOnly && this.hasSearched && !!this.stnDetails && (this.isPickConfirmed || this.isStnPicked) && this.pickedLines.length > 0;
   }
 
   get filteredSerialOptions(): StnSerialOption[] {
@@ -545,6 +546,12 @@ export class PickStnLineItemsComponent implements OnInit, OnDestroy {
       this.returnUrl = info.returnUrl;
     }
 
+    this.isViewOnly = Boolean(info?.viewOnly || this.route.snapshot.queryParamMap.get('viewOnly') === 'true');
+    if (this.isViewOnly) {
+      this.pickStnForm.get('stnId')?.disable({ emitEvent: false });
+      this.pickStnForm.get('pickDate')?.disable({ emitEvent: false });
+    }
+
     const queryId = this.route.snapshot.queryParamMap.get('id');
     const stnId = info?.stnId || info?.initialValue?.id || queryId || '';
 
@@ -561,6 +568,17 @@ export class PickStnLineItemsComponent implements OnInit, OnDestroy {
     }
 
     this.route.queryParamMap.pipe(skip(1), takeUntil(this.destroy$)).subscribe(params => {
+      const nextViewOnly = params.get('viewOnly') === 'true';
+      if (nextViewOnly !== this.isViewOnly) {
+        this.isViewOnly = nextViewOnly;
+        if (this.isViewOnly) {
+          this.pickStnForm.get('stnId')?.disable({ emitEvent: false });
+          this.pickStnForm.get('pickDate')?.disable({ emitEvent: false });
+        } else {
+          this.pickStnForm.get('stnId')?.enable({ emitEvent: false });
+        }
+      }
+
       const nextId = params.get('id') || '';
       const currentFormId = this.pickStnForm.get('stnId')?.value || '';
       if (nextId === currentFormId) return;
@@ -748,14 +766,14 @@ export class PickStnLineItemsComponent implements OnInit, OnDestroy {
     this.selectedPendingLines = [];
     this.applyPendingFilter(this.pickStnForm.get('filterText')?.value || '');
     this.isPickConfirmed = this.pickedLines.length > 0 && this.pendingLines.length === 0;
-    if (this.isPickConfirmed || statusCode !== 'Submitted') {
+    if (this.isViewOnly || this.isPickConfirmed || statusCode !== 'Submitted') {
       this.pickStnForm.get('pickDate')?.disable({ emitEvent: false });
     } else {
       this.pickStnForm.get('pickDate')?.enable({ emitEvent: false });
     }
     this.hasSearched = true;
 
-    if (statusCode !== 'Submitted' && statusCode !== 'Picked') {
+    if (!this.isViewOnly && statusCode !== 'Submitted' && statusCode !== 'Picked') {
       this.utilityService.showWarn(
         this.t('errorMessages.onlySubmittedStnCanBePicked', "Only STN with status 'Submitted' can be picked.")
       );
@@ -956,6 +974,7 @@ export class PickStnLineItemsComponent implements OnInit, OnDestroy {
 
   onPickSingleRow(row: PickStnLineRow, event?: Event): void {
     event?.stopPropagation();
+    if (this.isViewOnly) return;
     if (!this.isStnSubmitted || this.isPickConfirmed) {
       this.utilityService.showWarn(
         this.t('errorMessages.onlySubmittedStnCanBePicked', "Only STN with status 'Submitted' can be picked.")
@@ -979,7 +998,7 @@ export class PickStnLineItemsComponent implements OnInit, OnDestroy {
   }
 
   onPickSelected(): void {
-    if (!this.isStnSubmitted || this.isPickConfirmed) return;
+    if (this.isViewOnly || !this.isStnSubmitted || this.isPickConfirmed) return;
     if (this.selectedPendingLines.length === 0) return;
 
     const readyRows: PickStnLineRow[] = [];
@@ -1023,7 +1042,7 @@ export class PickStnLineItemsComponent implements OnInit, OnDestroy {
   }
 
   onPickAllReady(): void {
-    if (!this.isStnSubmitted || this.isPickConfirmed || this.pendingLines.length === 0) return;
+    if (this.isViewOnly || !this.isStnSubmitted || this.isPickConfirmed || this.pendingLines.length === 0) return;
 
     const readyRows = this.pendingLines.filter(row => this.isLineValidForPick(row));
     const remainingSerialRow = this.pendingLines.find(
@@ -1065,7 +1084,7 @@ export class PickStnLineItemsComponent implements OnInit, OnDestroy {
 
   onUnpickRow(row: PickStnLineRow, event?: Event): void {
     event?.stopPropagation();
-    if (this.isPickConfirmed || row.alreadyPickedInBackend) return;
+    if (this.isViewOnly || this.isPickConfirmed || row.alreadyPickedInBackend) return;
 
     row.selected = false;
     this.pickedLines = this.pickedLines.filter(r => r.id !== row.id);
@@ -1079,7 +1098,7 @@ export class PickStnLineItemsComponent implements OnInit, OnDestroy {
   openSerialDialog(row: PickStnLineRow, readOnly = false, pickAfterSave = false, event?: Event): void {
     event?.stopPropagation();
     this.activeSerialRow = row;
-    this.serialDialogReadOnly = readOnly || this.isPickConfirmed || row.alreadyPickedInBackend || !this.isStnSubmitted;
+    this.serialDialogReadOnly = readOnly || this.isViewOnly || this.isPickConfirmed || row.alreadyPickedInBackend || !this.isStnSubmitted;
     this.pickAfterSerialSave = pickAfterSave;
     this.tempSelectedSerials = [...(row.serialNo || [])];
     this.serialSearchText = '';
@@ -1253,7 +1272,7 @@ export class PickStnLineItemsComponent implements OnInit, OnDestroy {
   // --- Confirm Pick & Pack ---
 
   onConfirmPick(): void {
-    if (!this.stnDetails || !this.isStnSubmitted || this.isPickConfirmed || this.isSubmittingPick) {
+    if (this.isViewOnly || !this.stnDetails || !this.isStnSubmitted || this.isPickConfirmed || this.isSubmittingPick) {
       return;
     }
 
@@ -1359,7 +1378,7 @@ export class PickStnLineItemsComponent implements OnInit, OnDestroy {
 
   onPack(): void {
     if (!this.canPack || !this.stnDetails?.id) return;
-    this.router.navigate(['/inventory/stock-transfer/pack-stn'], {
+    this.router.navigate(['/inventory/stock-transfer/pack-stn/form'], {
       queryParams: { id: this.stnDetails.id },
       state: {
         info: {
@@ -1372,12 +1391,12 @@ export class PickStnLineItemsComponent implements OnInit, OnDestroy {
   }
 
   onResetStaged(): void {
-    if (!this.hasSearched || this.isPickConfirmed) return;
+    if (this.isViewOnly || !this.hasSearched || this.isPickConfirmed) return;
     this.searchStnDetails(true);
   }
 
   onBack(): void {
-    this.router.navigateByUrl(this.returnUrl || '/inventory/stock-transfer/generate-stn');
+    this.router.navigateByUrl(this.returnUrl || '/inventory/stock-transfer/pick-stn');
   }
 
   updateMaxDate(): void {

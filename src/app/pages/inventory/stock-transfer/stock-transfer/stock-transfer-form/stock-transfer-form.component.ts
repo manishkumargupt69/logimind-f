@@ -1001,7 +1001,7 @@ export class StockTransferFormComponent implements OnInit {
             );
             return;
         }
-        this.router.navigate(['/inventory/stock-transfer/pick-stn'], {
+        this.router.navigate(['/inventory/stock-transfer/pick-stn/form'], {
             queryParams: { id: this.currentTransferId },
             state: {
                 info: {

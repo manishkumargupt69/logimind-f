@@ -40,11 +40,21 @@ export const STOCK_TRANSFER_ROUTES: Routes = [
     {
         path: 'pick-stn',
         data: { breadcrumb: 'Pick STN' },
+        loadComponent: () => import('./pick-stn-list/pick-stn-list.component').then(m => m.PickStnListComponent)
+    },
+    {
+        path: 'pick-stn/form',
+        data: { breadcrumb: 'Pick STN Form' },
         loadComponent: () => import('./pick-stn-line-items/pick-stn-line-items.component').then(m => m.PickStnLineItemsComponent)
     },
     {
         path: 'pack-stn',
         data: { breadcrumb: 'Pack STN' },
+        loadComponent: () => import('./pack-stn-list/pack-stn-list.component').then(m => m.PackStnListComponent)
+    },
+    {
+        path: 'pack-stn/form',
+        data: { breadcrumb: 'Pack STN Form' },
         loadComponent: () => import('./pack-stn-line-items/pack-stn-line-items.component').then(m => m.PackStnLineItemsComponent)
     },
     {
