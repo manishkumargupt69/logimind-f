@@ -1230,6 +1230,9 @@ export const GPS_ENDPOINTS = {
 export const VENDOR_DASHBOARD_ENDPOINTS = {
     GET_DASHBOARD_DATA: `bid/status-count`
 }
+export const CUSTOMER_DASHBOARD_ENDPOINTS = {
+    OVERVIEW: `customerDashboard/overview`
+};
 export const API_LOG_EXECUTION_ENDPOINTS = {
     LOG_DATA: `apiExecutionLog/search-apiExecutionLog`,
 }

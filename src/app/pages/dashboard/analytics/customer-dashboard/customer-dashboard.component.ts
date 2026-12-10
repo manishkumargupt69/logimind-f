@@ -1,9 +1,16 @@
-import { Component, ChangeDetectionStrategy, OnInit, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ChartModule } from 'primeng/chart';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { TranslationService } from '@/core/i18n/translation.service';
-import dashboardData from './customer-dashboard.json';
+import { UtilityService } from '@/layout/service/utility.service';
+import {
+  CustomerDashboardApiResponse,
+  CustomerDashboardOverviewPayload,
+  CustomerDashboardService
+} from './customer-dashboard.service';
 
 export interface SummaryCardItem {
   count: number;
@@ -11,80 +18,131 @@ export interface SummaryCardItem {
   description: string;
   icon: string;
   color: 'blue' | 'orange' | 'purple' | 'green' | string;
-  translationKey?: string;
-  descriptionKey?: string;
 }
 
-export interface CustomerDashboardSummary {
-  totalBookings: SummaryCardItem;
-  activeShipments: SummaryCardItem;
-  inTransit: SummaryCardItem;
-  delivered: SummaryCardItem;
-  [key: string]: SummaryCardItem;
+export interface CustomerProfile {
+  id: string;
+  name: string;
+  code: string;
+  nameCode: string;
+  mobile: string;
+  email: string;
+  panNo: string;
+  city: string;
+  state: string;
+  accountManager: string;
+  creditLimit: number;
+  creditUtilized: number;
+  creditAvailable: number | null;
+  creditUtilizationPercent: number;
 }
 
-export interface ShipmentPerformanceData {
-  labels: string[];
-  bookings: number[];
-  deliveries: number[];
+export interface PeriodInfo {
+  appliedPeriod: string;
+  startDate: string;
+  endDate: string;
 }
 
-export interface ShipmentDistributionData {
-  delivered: number;
-  inTransit: number;
-  pending: number;
-  delayed: number;
-}
-
-export interface ShipmentOverviewData {
+export interface KpiSummary {
+  totalBookings: number;
+  totalConsignments: number;
+  activeShipments: number;
+  deliveredShipments: number;
+  cancelledShipments: number;
+  totalWeightKg: number;
+  totalWeightMT: number;
   totalPackages: number;
-  totalWeight: number;
-  weightUnit: string;
-  totalDistance: number;
-  distanceUnit: string;
+  totalVolume: number;
+  totalFreightRevenue: number;
+  bookingToCnConversionPercent: number;
 }
 
-export interface ShipmentAnalytics {
-  shipmentPerformance: ShipmentPerformanceData;
-  shipmentDistribution: ShipmentDistributionData;
-  shipmentOverview: ShipmentOverviewData;
+export interface BookingsBreakdown {
+  total: number;
+  draft: number;
+  confirmed: number;
+  completed: number;
+  cancelled: number;
+  other: number;
+  convertedToCN: number;
 }
 
-export interface UpcomingShipmentItem {
-  bookingNo: string;
-  cnNumber: string;
-  origin: string;
-  destination: string;
-  pickupDate: string;
+export interface ConsignmentsBreakdown {
+  total: number;
+  active: number;
+  inTransit: number;
+  delivered: number;
+  cancelled: number;
+}
+
+export interface SlaPerformance {
+  onTimeDeliveryPercent: number;
+  onTimeCount: number;
+  delayedCount: number;
+  totalDeliveredEvaluated: number;
+}
+
+export interface PodAndBilling {
+  totalDelivered: number;
+  podCollected: number;
+  podVerified: number;
+  podPending: number;
+  podRejected: number;
+  podCompliancePercent: number;
+  billedCount: number;
+  unbilledCount: number;
+  unbilledFreightAmount: number;
+}
+
+export interface QualityAndClaims {
+  safeDeliveryPercent: number;
+  totalDepsCases: number;
+  totalIncidentItems: number;
+  totalClaimAmount: number;
+  totalSettledAmount: number;
+}
+
+export interface TopLaneItem {
+  fromCity: string;
+  toCity: string;
+  lane: string;
+  shipmentCount: number;
+  totalWeightMT: number;
+  totalFreight: number;
+}
+
+export interface ContractItem {
+  id: string;
+  contractName: string;
+  version: string;
+  startDate: string;
+  endDate: string;
+  isActive: boolean;
   status: string;
+  daysRemaining: number;
+  isExpiringSoon: boolean;
 }
 
-export interface LiveTrackingItem {
-  cnNumber: string;
-  origin: string;
-  destination: string;
-  currentLocation: string;
-  status: string;
-  expectedDeliveryDate: string;
-}
-
-export interface RecentActivityItem {
-  cnNumber: string;
-  activity: string;
-  description: string;
-  dateTime: string;
-}
-
-export interface OperationalDetails {
-  upcomingShipments: UpcomingShipmentItem[];
-  liveTracking: LiveTrackingItem[];
-  recentActivities: RecentActivityItem[];
+export interface MonthlyTrendItem {
+  month: string;
+  bookings: number;
+  consignments: number;
+  revenue: number;
+  weightMT: number;
 }
 
 export interface CustomerDashboardResponse {
-  summary: CustomerDashboardSummary;
-  shipmentAnalytics: ShipmentAnalytics;
-  operationalDetails: OperationalDetails;
+  customer: CustomerProfile;
+  period: PeriodInfo;
+  kpiSummary: KpiSummary;
+  bookingsBreakdown: BookingsBreakdown;
+  consignmentsBreakdown: ConsignmentsBreakdown;
+  slaPerformance: SlaPerformance;
+  podAndBilling: PodAndBilling;
+  qualityAndClaims: QualityAndClaims;
+  topLanes: TopLaneItem[];
+  contracts: ContractItem[];
+  monthlyTrend: MonthlyTrendItem[];
 }
 
 export interface DistributionItem {
@@ -98,6 +156,7 @@ export interface OverviewMetricItem {
   label: string;
   value: number;
   unit?: string;
+  prefix?: string;
   icon: string;
   theme: string;
   description: string;
@@ -111,13 +170,18 @@ export interface OverviewMetricItem {
   styleUrl: './customer-dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CustomerDashboardComponent implements OnInit {
+export class CustomerDashboardComponent implements OnInit, OnDestroy {
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private utilityService = inject(UtilityService);
+  private customerDashboardService = inject(CustomerDashboardService);
+  private destroy$ = new Subject<void>();
   readonly translationService = inject(TranslationService);
   readonly t = this.translationService.translate.bind(this.translationService);
 
-  readonly dashboardData: CustomerDashboardResponse = dashboardData as CustomerDashboardResponse;
-  readonly summaryCards: SummaryCardItem[] = Object.values(this.dashboardData.summary);
+  dashboardData: CustomerDashboardResponse | null = null;
+  summaryCards: SummaryCardItem[] = [];
+  isLoading = false;
 
   performanceChartData: any;
   performanceChartOptions: any;
@@ -129,28 +193,132 @@ export class CustomerDashboardComponent implements OnInit {
 
   overviewMetrics: OverviewMetricItem[] = [];
 
-  get upcomingShipments(): UpcomingShipmentItem[] {
-    return this.dashboardData.operationalDetails?.upcomingShipments || [];
+  get customer(): CustomerProfile | null {
+    return this.dashboardData?.customer || null;
   }
 
-  get liveTracking(): LiveTrackingItem[] {
-    return this.dashboardData.operationalDetails?.liveTracking || [];
+  get period(): PeriodInfo | null {
+    return this.dashboardData?.period || null;
   }
 
-  get recentActivities(): RecentActivityItem[] {
-    return this.dashboardData.operationalDetails?.recentActivities || [];
+  get topLanes(): TopLaneItem[] {
+    return this.dashboardData?.topLanes || [];
+  }
+
+  get contracts(): ContractItem[] {
+    return this.dashboardData?.contracts || [];
+  }
+
+  get podAndBilling(): PodAndBilling | null {
+    return this.dashboardData?.podAndBilling || null;
+  }
+
+  get qualityAndClaims(): QualityAndClaims | null {
+    return this.dashboardData?.qualityAndClaims || null;
+  }
+
+  get slaPerformance(): SlaPerformance | null {
+    return this.dashboardData?.slaPerformance || null;
+  }
+
+  get kpiSummary(): KpiSummary | null {
+    return this.dashboardData?.kpiSummary || null;
   }
 
   ngOnInit(): void {
+    this.initDashboardViews();
+    this.loadCustomerDashboardOverview();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  loadCustomerDashboardOverview(): void {
+    const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+    const branchId = localStorage.getItem('selectBranchId') || '';
+    const payload: CustomerDashboardOverviewPayload = {
+      customerId: userData?.customerId || '',
+      branchId
+    };
+
+    this.isLoading = true;
+    this.cdr.markForCheck();
+
+    this.customerDashboardService
+      .getCustomerDashboardOverview(payload)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: CustomerDashboardApiResponse | CustomerDashboardResponse) => {
+          this.isLoading = false;
+          const data = (res as CustomerDashboardApiResponse)?.data ?? (res as CustomerDashboardResponse);
+          if (data) {
+            this.dashboardData = data;
+            this.initDashboardViews();
+          }
+          this.cdr.markForCheck();
+        },
+        error: (err: any) => {
+          this.isLoading = false;
+          this.cdr.markForCheck();
+          this.utilityService.showError(
+            err?.error?.message ||
+              err?.message ||
+              this.t('errorMessages.failedToLoadCustomerDashboard', 'Failed to load customer dashboard overview.')
+          );
+        }
+      });
+  }
+
+  private initDashboardViews(): void {
+    this.initSummaryCards();
     this.initPerformanceChart();
     this.initDistributionChart();
     this.initOverviewMetrics();
   }
 
+  private initSummaryCards(): void {
+    const kpi = this.dashboardData?.kpiSummary;
+    const bookings = this.dashboardData?.bookingsBreakdown;
+    const sla = this.dashboardData?.slaPerformance;
+
+    this.summaryCards = [
+      {
+        count: kpi?.totalBookings ?? 0,
+        label: this.t('label.totalBookings', 'Total Bookings'),
+        description: `${bookings?.confirmed ?? 0} ${this.t('label.confirmed', 'Confirmed')} • ${kpi?.bookingToCnConversionPercent ?? 0}% ${this.t('label.converted', 'Converted')}`,
+        icon: 'pi pi-box',
+        color: 'blue'
+      },
+      {
+        count: kpi?.activeShipments ?? 0,
+        label: this.t('label.activeShipments', 'Active Shipments'),
+        description: `${kpi?.totalConsignments ?? 0} ${this.t('label.totalConsignments', 'Total Consignments')}`,
+        icon: 'pi pi-truck',
+        color: 'orange'
+      },
+      {
+        count: kpi?.totalPackages ?? 0,
+        label: this.t('label.totalPackages', 'Total Packages'),
+        description: `${kpi?.totalWeightKg ?? 0} KG (${kpi?.totalWeightMT ?? 0} MT)`,
+        icon: 'pi pi-th-large',
+        color: 'purple'
+      },
+      {
+        count: kpi?.deliveredShipments ?? 0,
+        label: this.t('label.delivered', 'Delivered'),
+        description: `${sla?.onTimeDeliveryPercent ?? 0}% ${this.t('label.onTimeSla', 'On-Time SLA')}`,
+        icon: 'pi pi-check-circle',
+        color: 'green'
+      }
+    ];
+  }
+
   private initPerformanceChart(): void {
-    const perf = this.dashboardData.shipmentAnalytics.shipmentPerformance;
+    const trend = this.dashboardData?.monthlyTrend || [];
     this.performanceChartData = {
-      labels: perf.labels,
+      labels: trend.map((item) => item.month),
       datasets: [
         {
           label: this.t('label.bookings', 'Bookings'),
@@ -158,15 +326,15 @@ export class CustomerDashboardComponent implements OnInit {
           hoverBackgroundColor: '#1d4ed8',
           borderRadius: 4,
           maxBarThickness: 16,
-          data: perf.bookings
+          data: trend.map((item) => item.bookings)
         },
         {
-          label: this.t('label.deliveries', 'Deliveries'),
+          label: this.t('label.consignments', 'Consignments'),
           backgroundColor: '#16a34a',
           hoverBackgroundColor: '#15803d',
           borderRadius: 4,
           maxBarThickness: 16,
-          data: perf.deliveries
+          data: trend.map((item) => item.consignments)
         }
       ]
     };
@@ -209,35 +377,40 @@ export class CustomerDashboardComponent implements OnInit {
   }
 
   private initDistributionChart(): void {
-    const dist = this.dashboardData.shipmentAnalytics.shipmentDistribution;
-    this.distributionTotal = dist.delivered + dist.inTransit + dist.pending + dist.delayed;
+    const dist = this.dashboardData?.consignmentsBreakdown;
+    const active = dist?.active ?? 0;
+    const inTransit = dist?.inTransit ?? 0;
+    const delivered = dist?.delivered ?? 0;
+    const cancelled = dist?.cancelled ?? 0;
+
+    this.distributionTotal = dist?.total ?? active + inTransit + delivered + cancelled;
 
     const calcPct = (val: number): string =>
       this.distributionTotal > 0 ? ((val / this.distributionTotal) * 100).toFixed(0) : '0';
 
     this.distributionBreakdown = [
       {
-        label: this.t('label.delivered', 'Delivered'),
-        count: dist.delivered,
-        percentage: calcPct(dist.delivered),
-        color: '#16a34a'
+        label: this.t('label.active', 'Active'),
+        count: active,
+        percentage: calcPct(active),
+        color: '#2563eb'
       },
       {
         label: this.t('label.inTransit', 'In Transit'),
-        count: dist.inTransit,
-        percentage: calcPct(dist.inTransit),
+        count: inTransit,
+        percentage: calcPct(inTransit),
         color: '#9333ea'
       },
       {
-        label: this.t('label.pending', 'Pending'),
-        count: dist.pending,
-        percentage: calcPct(dist.pending),
-        color: '#f59e0b'
+        label: this.t('label.delivered', 'Delivered'),
+        count: delivered,
+        percentage: calcPct(delivered),
+        color: '#16a34a'
       },
       {
-        label: this.t('label.delayed', 'Delayed'),
-        count: dist.delayed,
-        percentage: calcPct(dist.delayed),
+        label: this.t('label.cancelled', 'Cancelled'),
+        count: cancelled,
+        percentage: calcPct(cancelled),
         color: '#ef4444'
       }
     ];
@@ -248,7 +421,7 @@ export class CustomerDashboardComponent implements OnInit {
         {
           data: this.distributionBreakdown.map((item) => item.count),
           backgroundColor: this.distributionBreakdown.map((item) => item.color),
-          hoverBackgroundColor: ['#15803d', '#7e22ce', '#d97706', '#dc2626'],
+          hoverBackgroundColor: ['#1d4ed8', '#7e22ce', '#15803d', '#dc2626'],
           borderWidth: 0
         }
       ]
@@ -279,11 +452,11 @@ export class CustomerDashboardComponent implements OnInit {
   }
 
   private initOverviewMetrics(): void {
-    const ov = this.dashboardData.shipmentAnalytics.shipmentOverview;
+    const kpi = this.dashboardData?.kpiSummary;
     this.overviewMetrics = [
       {
         label: this.t('label.totalPackages', 'Total Packages'),
-        value: ov.totalPackages,
+        value: kpi?.totalPackages ?? 0,
         unit: 'PKGS',
         icon: 'pi pi-box',
         theme: 'blue',
@@ -291,68 +464,28 @@ export class CustomerDashboardComponent implements OnInit {
       },
       {
         label: this.t('label.totalShipmentWeight', 'Total Shipment Weight'),
-        value: ov.totalWeight,
-        unit: ov.weightUnit,
+        value: kpi?.totalWeightKg ?? 0,
+        unit: 'KG',
         icon: 'pi pi-database',
         theme: 'teal',
         description: this.t('label.cumulativeWeight', 'Cumulative cargo weight carried')
       },
       {
-        label: this.t('label.totalDistanceTravelled', 'Total Distance Travelled'),
-        value: ov.totalDistance,
-        unit: ov.distanceUnit,
-        icon: 'pi pi-compass',
+        label: this.t('label.totalFreightRevenue', 'Total Freight Revenue'),
+        value: kpi?.totalFreightRevenue ?? 0,
+        prefix: '₹',
+        icon: 'pi pi-indian-rupee',
         theme: 'orange',
-        description: this.t('label.cumulativeTransitDistance', 'Total transit route covered')
+        description: this.t('label.cumulativeFreightValue', 'Cumulative freight revenue')
       }
     ];
-  }
-
-  getLabel(card: SummaryCardItem): string {
-    const keyMap: Record<string, string> = {
-      'Total Bookings': 'label.totalBookings',
-      'Active Shipments': 'label.activeShipments',
-      'In Transit': 'label.inTransit',
-      'Delivered': 'label.delivered'
-    };
-    const key = card.translationKey || keyMap[card.label] || `label.${card.label}`;
-    return this.t(key, card.label);
-  }
-
-  getDescription(card: SummaryCardItem): string {
-    const keyMap: Record<string, string> = {
-      'All-time bookings': 'label.allTimeBookings',
-      'Currently active shipments': 'label.currentlyActiveShipments',
-      'Currently in transit': 'label.currentlyInTransit',
-      'Successfully delivered shipments': 'label.successfullyDeliveredShipments'
-    };
-    const key = card.descriptionKey || keyMap[card.description] || card.description;
-    return this.t(key, card.description);
   }
 
   goToBookings(): void {
     this.router.navigate(['/booking-request']);
   }
 
-  goToTracking(cnNumber?: string): void {
-    if (cnNumber) {
-      this.router.navigate(['/visibility/booking-tracking'], { queryParams: { cnNumber } });
-    } else {
-      this.router.navigate(['/visibility/booking-tracking']);
-    }
-  }
-
-  goToActivities(): void {
+  goToTracking(): void {
     this.router.navigate(['/visibility/booking-tracking']);
-  }
-
-  getActivityIcon(activity: string): string {
-    const act = (activity || '').toLowerCase();
-    if (act.includes('created')) return 'pi pi-plus-circle text-blue-500';
-    if (act.includes('picked')) return 'pi pi-box text-amber-500';
-    if (act.includes('transit')) return 'pi pi-send text-purple-500';
-    if (act.includes('out') || act.includes('delivery')) return 'pi pi-truck text-indigo-500';
-    if (act.includes('delivered')) return 'pi pi-check-circle text-green-500';
-    return 'pi pi-info-circle text-slate-500';
   }
 }
