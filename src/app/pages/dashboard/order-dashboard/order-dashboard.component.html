@@ -1,0 +1,416 @@
+<div class="order-dashboard-container px-1 pt-0.5 pb-2 space-y-2">
+  <!-- Top Bar: Date Presets + Custom Date Range (From / To) + Customer Filter + Search Button -->
+  <div class="dashboard-top-bar flex flex-wrap justify-start items-center gap-2">
+    <div class="preset-filter-group inline-flex flex-wrap items-center rounded-md border border-slate-300 p-0.5 bg-slate-100/80 shadow-2xs">
+      <button
+        *ngFor="let preset of datePresets"
+        type="button"
+        (click)="selectPreset(preset.key)"
+        [class]="'preset-btn ' + (selectedPreset() === preset.key ? 'active' : '')">
+        {{ preset.label }}
+      </button>
+    </div>
+
+    <div *ngIf="selectedPreset() === 'custom'" class="custom-date-group flex flex-wrap items-center gap-1.5">
+      <div class="date-control-group flex items-center gap-1">
+        <label for="orderFromDate" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">
+          {{ t('label.fromDate', 'From Date') }}:
+        </label>
+        <p-datepicker
+          id="orderFromDate"
+          [ngModel]="fromDate()"
+          (ngModelChange)="onFromDateChange($event)"
+          dateFormat="dd-M-yy"
+          [showIcon]="true"
+          [showOnFocus]="false"
+          appendTo="body"
+          [maxDate]="toDate() ?? undefined"
+          [placeholder]="t('placeholder.from', 'From')"
+          styleClass="dashboard-datepicker">
+        </p-datepicker>
+      </div>
+
+      <div class="date-control-group flex items-center gap-1">
+        <label for="orderToDate" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">
+          {{ t('label.toDate', 'To Date') }}:
+        </label>
+        <p-datepicker
+          id="orderToDate"
+          [ngModel]="toDate()"
+          (ngModelChange)="onToDateChange($event)"
+          dateFormat="dd-M-yy"
+          [showIcon]="true"
+          [showOnFocus]="false"
+          appendTo="body"
+          [minDate]="fromDate() ?? undefined"
+          [placeholder]="t('placeholder.to', 'To')"
+          styleClass="dashboard-datepicker">
+        </p-datepicker>
+      </div>
+    </div>
+
+    <div class="top-customer-filter">
+      <app-lazy-dropdown
+        id="orderDashboardCustomerSelect"
+        [endpoint]="customerSearchEndpoint"
+        [payload]="customerLazyPayload"
+        [optionLabel]="'nameCode'"
+        [optionValue]="'id'"
+        [labelField]="'nameCode'"
+        [value]="selectedCustomerId()"
+        [selectedOptionData]="selectedCustomerOption()"
+        [showClear]="true"
+        [placeholder]="t('placeholder.selectCustomer', 'Select Customer')"
+        (optionSelect)="onCustomerSelect($event)"
+        class="w-full">
+      </app-lazy-dropdown>
+    </div>
+
+    <button
+      pButton
+      type="button"
+      [label]="t('buttons.search', 'Search')"
+      [icon]="isSearching() ? 'pi pi-spin pi-spinner' : 'pi pi-search'"
+      [disabled]="isLoading() || isSearching()"
+      (click)="onSearch()"
+      class="p-button-primary btn-search">
+    </button>
+  </div>
+
+  <!-- Error Alert -->
+  <div
+    *ngIf="errorMessage() && !isLoading()"
+    class="p-2 rounded-md bg-red-50 border border-red-200 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <i class="pi pi-exclamation-circle text-red-600 text-sm"></i>
+      <span class="text-xs font-medium text-red-800">{{ errorMessage() }}</span>
+    </div>
+    <button
+      pButton
+      type="button"
+      [label]="t('buttons.tryAgain', 'Try Again')"
+      icon="pi pi-refresh"
+      (click)="loadData()"
+      class="p-button-outlined p-button-danger p-button-sm">
+    </button>
+  </div>
+
+  <!-- Loading Skeletons -->
+  <div *ngIf="isLoading()" class="space-y-2">
+    <div class="section-card">
+      <p-skeleton width="14rem" height="1.15rem" styleClass="mb-2"></p-skeleton>
+      <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-1.5">
+        <div *ngFor="let item of [1,2,3,4,5,6,7,8]" class="mini-kpi-card">
+          <p-skeleton width="55%" height="0.75rem" styleClass="mb-2"></p-skeleton>
+          <p-skeleton width="45%" height="1.5rem"></p-skeleton>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <p-skeleton width="12rem" height="1.15rem" styleClass="mb-2"></p-skeleton>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        <div *ngFor="let item of [1,2,3,4]" class="mini-kpi-card">
+          <p-skeleton width="60%" height="0.75rem" styleClass="mb-2"></p-skeleton>
+          <p-skeleton width="40%" height="1.5rem" styleClass="mb-1.5"></p-skeleton>
+          <p-skeleton width="55%" height="0.7rem"></p-skeleton>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <p-skeleton width="15rem" height="1.15rem" styleClass="mb-3"></p-skeleton>
+      <p-skeleton width="100%" height="8rem"></p-skeleton>
+    </div>
+  </div>
+
+  <!-- Main Dashboard Content -->
+  <ng-container *ngIf="!isLoading() && dashboardData() as data">
+    <!-- SECTION 1: ORDER STATUS -->
+    <section class="section-card">
+      <button
+        type="button"
+        class="section-toggle-header"
+        [class.is-collapsed]="isSectionCollapsed('orderStatus')"
+        (click)="toggleSection('orderStatus')"
+        [attr.aria-expanded]="!isSectionCollapsed('orderStatus')"
+        [pTooltip]="isSectionCollapsed('orderStatus') ? t('tooltips.expand', 'Expand') : t('tooltips.collapse', 'Collapse')"
+        tooltipPosition="left">
+        <h2 class="section-title">
+          {{ t('label.orderStatus', 'Order Status') }} · {{ totalOrdersCount() | number }} {{ t('label.ordersCountUnit', 'orders') }}
+        </h2>
+        <i
+          class="pi section-chevron"
+          [ngClass]="isSectionCollapsed('orderStatus') ? 'pi-chevron-down' : 'pi-chevron-up'">
+        </i>
+      </button>
+
+      <div *ngIf="!isSectionCollapsed('orderStatus')" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-1.5">
+        <div
+          *ngFor="let card of orderStatusCards()"
+          class="mini-kpi-card"
+          [style.--accent-color]="card.accentColor">
+          <div class="mini-kpi-label">{{ card.label }}</div>
+          <div class="mini-kpi-value">{{ card.count | number }}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: ORDER PERFORMANCE -->
+    <section class="section-card">
+      <button
+        type="button"
+        class="section-toggle-header"
+        [class.is-collapsed]="isSectionCollapsed('orderPerformance')"
+        (click)="toggleSection('orderPerformance')"
+        [attr.aria-expanded]="!isSectionCollapsed('orderPerformance')"
+        [pTooltip]="isSectionCollapsed('orderPerformance') ? t('tooltips.expand', 'Expand') : t('tooltips.collapse', 'Collapse')"
+        tooltipPosition="left">
+        <h2 class="section-title">
+          {{ t('label.orderPerformance', 'Order Performance') }}
+        </h2>
+        <i
+          class="pi section-chevron"
+          [ngClass]="isSectionCollapsed('orderPerformance') ? 'pi-chevron-down' : 'pi-chevron-up'">
+        </i>
+      </button>
+
+      <div *ngIf="!isSectionCollapsed('orderPerformance')" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        <div
+          *ngFor="let card of orderPerformanceCards()"
+          class="mini-kpi-card"
+          [style.--accent-color]="card.accentColor">
+          <div class="mini-kpi-label">{{ card.label }}</div>
+          <div class="mini-kpi-value">{{ card.count | number }}</div>
+          <div class="mini-kpi-subtext">{{ card.subText }}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 & 4: ORDER FINANCIAL PERFORMANCE & CUSTOMER WISE PERFORMANCE -->
+    <div
+      class="grid grid-cols-1 lg:grid-cols-2 gap-2"
+      [ngClass]="(isSectionCollapsed('financialPerformance') || isSectionCollapsed('customerPerformance')) ? 'items-start' : 'items-stretch'">
+      <!-- SECTION 3: ORDER FINANCIAL PERFORMANCE -->
+      <section class="section-card h-full flex flex-col">
+        <button
+          type="button"
+          class="section-toggle-header"
+          [class.is-collapsed]="isSectionCollapsed('financialPerformance')"
+          (click)="toggleSection('financialPerformance')"
+          [attr.aria-expanded]="!isSectionCollapsed('financialPerformance')"
+          [pTooltip]="isSectionCollapsed('financialPerformance') ? t('tooltips.expand', 'Expand') : t('tooltips.collapse', 'Collapse')"
+          tooltipPosition="left">
+          <h2 class="section-title">
+            {{ t('label.orderFinancialPerformance', 'Order Financial Performance') }}
+          </h2>
+          <i
+            class="pi section-chevron"
+            [ngClass]="isSectionCollapsed('financialPerformance') ? 'pi-chevron-down' : 'pi-chevron-up'">
+          </i>
+        </button>
+
+        <div *ngIf="!isSectionCollapsed('financialPerformance')" class="financial-compact-body">
+          <!-- Overall Profitability % Strip -->
+          <div class="financial-overview-strip">
+            <div class="flex items-baseline gap-2">
+              <span class="sub-section-heading">
+                {{ t('label.overallProfitabilityPercent', 'Overall Profitability %') }}
+              </span>
+              <span class="profitability-hero-value">
+                {{ overallProfitabilityDisplay() }}
+              </span>
+            </div>
+            <div class="profitability-hero-subtext">
+              {{ t('label.revenue', 'Revenue') }} <span class="font-semibold text-slate-700">{{ overallRevenueDisplay() }}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Profitability by Service -->
+            <div class="financial-bars-col">
+              <div class="sub-section-heading mb-1.5">
+                {{ t('label.profitabilityByService', 'Profitability by Service') }}
+              </div>
+              <div class="bar-list">
+                <div *ngFor="let bar of serviceProfitabilityBars()" class="bar-row bar-row-compact">
+                  <span class="bar-label" [title]="bar.label">{{ bar.label }}</span>
+                  <div class="bar-track">
+                    <div
+                      class="bar-fill"
+                      [style.width.%]="bar.widthPercent"
+                      [style.background-color]="bar.barColor">
+                    </div>
+                  </div>
+                  <span class="bar-value">{{ bar.displayValue }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Profitability by Location -->
+            <div class="financial-bars-col">
+              <div class="sub-section-heading mb-1.5">
+                {{ t('label.profitabilityByLocation', 'Profitability by Location') }}
+              </div>
+              <div class="bar-list">
+                <div *ngFor="let bar of locationProfitabilityBars()" class="bar-row bar-row-location-compact">
+                  <span class="bar-label" [title]="bar.label">{{ bar.label }}</span>
+                  <div class="bar-track">
+                    <div
+                      class="bar-fill"
+                      [style.width.%]="bar.widthPercent"
+                      [style.background-color]="bar.barColor">
+                    </div>
+                  </div>
+                  <span class="bar-value">{{ bar.displayValue }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: CUSTOMER WISE PERFORMANCE -->
+      <section class="section-card h-full flex flex-col" *ngIf="customerPerformance() as cust">
+        <button
+          type="button"
+          class="section-toggle-header"
+          [class.is-collapsed]="isSectionCollapsed('customerPerformance')"
+          (click)="toggleSection('customerPerformance')"
+          [attr.aria-expanded]="!isSectionCollapsed('customerPerformance')"
+          [pTooltip]="isSectionCollapsed('customerPerformance') ? t('tooltips.expand', 'Expand') : t('tooltips.collapse', 'Collapse')"
+          tooltipPosition="left">
+          <h2 class="section-title">
+            {{ t('label.customerWisePerformance', 'Customer wise Performance') }}
+          </h2>
+          <i
+            class="pi section-chevron"
+            [ngClass]="isSectionCollapsed('customerPerformance') ? 'pi-chevron-down' : 'pi-chevron-up'">
+          </i>
+        </button>
+
+        <div *ngIf="!isSectionCollapsed('customerPerformance')">
+          <!-- Active Filter Caption -->
+          <div class="customer-data-caption">
+            {{ t('label.dataLabel', 'Data') }} · {{ activeCustomerDisplayName() }} · {{ activePeriodDisplayLabel() }}
+          </div>
+
+          <!-- Customer Metrics Two-Column List -->
+          <div class="customer-metrics-grid">
+            <div class="customer-metrics-col">
+              <div class="metric-list-row">
+                <span class="metric-list-label">{{ t('label.totalOrdersLower', 'Total orders') }}</span>
+                <span class="metric-list-value">{{ cust.totalOrders | number }}</span>
+              </div>
+              <div class="metric-list-row">
+                <span class="metric-list-label">{{ t('label.delivered', 'Delivered') }}</span>
+                <span class="metric-list-value">{{ cust.delivered | number }}</span>
+              </div>
+              <div class="metric-list-row">
+                <span class="metric-list-label">{{ t('label.deliveredOnTimeLower', 'Delivered on time') }}</span>
+                <span class="metric-list-value">{{ cust.deliveredOnTime | number }}</span>
+              </div>
+              <div class="metric-list-row metric-list-row-last">
+                <span class="metric-list-label">{{ t('label.deliveredLateLower', 'Delivered late') }}</span>
+                <span class="metric-list-value">{{ cust.deliveredLate | number }}</span>
+              </div>
+            </div>
+
+            <div class="customer-metrics-col">
+              <div class="metric-list-row">
+                <span class="metric-list-label">{{ t('label.cancelled', 'Cancelled') }}</span>
+                <span class="metric-list-value">{{ cust.cancelled | number }}</span>
+              </div>
+              <div class="metric-list-row">
+                <span class="metric-list-label">{{ t('label.revenue', 'Revenue') }}</span>
+                <span class="metric-list-value">{{ customerRevenueDisplay() }}</span>
+              </div>
+              <div class="metric-list-row metric-list-row-last">
+                <span class="metric-list-label">{{ t('label.profitability', 'Profitability') }}</span>
+                <span class="metric-list-value metric-list-value-positive">{{ customerProfitabilityDisplay() }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- SECTION 5: TRIP DELAY REASONS & TRIP ACCIDENTS -->
+    <div
+      class="grid grid-cols-1 lg:grid-cols-2 gap-2"
+      [ngClass]="(isSectionCollapsed('tripDelayReasons') || isSectionCollapsed('tripAccidents')) ? 'items-start' : 'items-stretch'">
+      <!-- Trip Delay Reasons -->
+      <section class="section-card h-full flex flex-col">
+        <button
+          type="button"
+          class="section-toggle-header"
+          [class.is-collapsed]="isSectionCollapsed('tripDelayReasons')"
+          (click)="toggleSection('tripDelayReasons')"
+          [attr.aria-expanded]="!isSectionCollapsed('tripDelayReasons')"
+          [pTooltip]="isSectionCollapsed('tripDelayReasons') ? t('tooltips.expand', 'Expand') : t('tooltips.collapse', 'Collapse')"
+          tooltipPosition="left">
+          <h2 class="section-title">
+            {{ t('label.tripDelayReasons', 'Trip Delay Reasons') }} · {{ totalDelayedTrips() | number }} {{ t('label.delayedTripsUnit', 'delayed trips') }}
+          </h2>
+          <i
+            class="pi section-chevron"
+            [ngClass]="isSectionCollapsed('tripDelayReasons') ? 'pi-chevron-down' : 'pi-chevron-up'">
+          </i>
+        </button>
+
+        <div *ngIf="!isSectionCollapsed('tripDelayReasons')">
+          <div class="section-subnote mb-2">
+            {{ t('label.delayedTripsByReasonSubtitle', 'Number of delayed trips by reason') }}
+          </div>
+
+          <div class="bar-list bar-list-delay">
+            <div *ngFor="let bar of tripDelayBars()" class="bar-row bar-row-delay">
+              <span class="bar-label bar-label-wide" [title]="bar.label">{{ bar.label }}</span>
+              <div class="bar-track bar-track-tall">
+                <div
+                  class="bar-fill"
+                  [style.width.%]="bar.widthPercent"
+                  [style.background-color]="bar.barColor">
+                </div>
+              </div>
+              <span class="bar-value">{{ bar.displayValue }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trip Accident / Transhipment -->
+      <section class="section-card h-full flex flex-col">
+        <button
+          type="button"
+          class="section-toggle-header"
+          [class.is-collapsed]="isSectionCollapsed('tripAccidents')"
+          (click)="toggleSection('tripAccidents')"
+          [attr.aria-expanded]="!isSectionCollapsed('tripAccidents')"
+          [pTooltip]="isSectionCollapsed('tripAccidents') ? t('tooltips.expand', 'Expand') : t('tooltips.collapse', 'Collapse')"
+          tooltipPosition="left">
+          <h2 class="section-title">
+            {{ t('label.tripAccidentTranshipment', 'Trip Accident / Transhipment') }}
+          </h2>
+          <i
+            class="pi section-chevron"
+            [ngClass]="isSectionCollapsed('tripAccidents') ? 'pi-chevron-down' : 'pi-chevron-up'">
+          </i>
+        </button>
+
+        <div *ngIf="!isSectionCollapsed('tripAccidents')" class="flex-1 flex flex-col">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1 auto-rows-fr">
+            <div
+              *ngFor="let card of tripAccidentCards()"
+              class="mini-kpi-card mini-kpi-card-tall"
+              [style.--accent-color]="card.accentColor">
+              <div class="mini-kpi-label">{{ card.label }}</div>
+              <div class="mini-kpi-value">{{ card.count | number }}</div>
+              <div *ngIf="card.subText" class="mini-kpi-subtext">{{ card.subText }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </ng-container>
+</div>
