@@ -193,7 +193,8 @@
             labelField="stnNo"
             [selectedOptionData]="selectedStnOption"
             [placeholder]="t('placeholder.selectStn', 'Select STN')"
-            [showClear]="true"
+            [showClear]="!isViewOnly"
+            [readonly]="isViewOnly"
             (optionSelect)="onStnSelect($event)"
             class="flex-1 min-w-0">
           </app-lazy-dropdown>
@@ -206,7 +207,7 @@
             tooltipPosition="top"
             [attr.aria-label]="t('buttons.search', 'Search')"
             [loading]="isSearching"
-            [disabled]="isSearching || !pickStnForm.get('stnId')?.value"
+            [disabled]="isViewOnly || isSearching || !pickStnForm.get('stnId')?.value"
             (click)="searchStnDetails()">
           </button>
         </div>
@@ -321,7 +322,7 @@
                   </button>
                 </div> -->
                 <p-button
-                  *ngIf="selectedPendingLines.length > 0 && isStnSubmitted && !isPickConfirmed"
+                  *ngIf="selectedPendingLines.length > 0 && isStnSubmitted && !isPickConfirmed && !isViewOnly"
                   type="button"
                   [label]="t('buttons.pickSelected', 'Pick Selected') + ' (' + selectedPendingLines.length + ')'"
                   icon="pi pi-arrow-right"
@@ -330,7 +331,7 @@
                   (onClick)="onPickSelected()">
                 </p-button>
                 <p-button
-                  *ngIf="pendingLines.length > 0 && isStnSubmitted && !isPickConfirmed"
+                  *ngIf="pendingLines.length > 0 && isStnSubmitted && !isPickConfirmed && !isViewOnly"
                   type="button"
                   [label]="t('buttons.pickAll', 'Pick All')"
                   icon="pi pi-forward"
@@ -358,7 +359,7 @@
                 pickRemarks: pendingRemarksTpl
                 }"
                 [headerCheckboxState]="isAllPendingSelected"
-                [headerCheckboxDisabled]="!isStnSubmitted || isPickConfirmed"
+                [headerCheckboxDisabled]="isViewOnly || !isStnSubmitted || isPickConfirmed"
                 (headerCheckboxToggle)="onToggleAllPending($event)"
                 [rowClickable]="false"
                 [paginator]="false"
@@ -442,7 +443,7 @@
                   </button>
                 </div>
                 <p-button
-                  *ngIf="selectedPendingLines.length > 0 && isStnSubmitted && !isPickConfirmed"
+                  *ngIf="selectedPendingLines.length > 0 && isStnSubmitted && !isPickConfirmed && !isViewOnly"
                   type="button"
                   [label]="t('buttons.pickSelected', 'Pick Selected') + ' (' + selectedPendingLines.length + ')'"
                   icon="pi pi-arrow-right"
@@ -451,7 +452,7 @@
                   (onClick)="onPickSelected()">
                 </p-button>
                 <p-button
-                  *ngIf="pendingLines.length > 0 && isStnSubmitted && !isPickConfirmed"
+                  *ngIf="pendingLines.length > 0 && isStnSubmitted && !isPickConfirmed && !isViewOnly"
                   type="button"
                   [label]="t('buttons.pickAll', 'Pick All')"
                   icon="pi pi-forward"
@@ -479,7 +480,7 @@
                 pickRemarks: pendingRemarksTpl
                 }"
                 [headerCheckboxState]="isAllPendingSelected"
-                [headerCheckboxDisabled]="!isStnSubmitted || isPickConfirmed"
+                [headerCheckboxDisabled]="isViewOnly || !isStnSubmitted || isPickConfirmed"
                 (headerCheckboxToggle)="onToggleAllPending($event)"
                 [rowClickable]="false"
                 [paginator]="false"
@@ -553,7 +554,7 @@
             [binary]="true"
             [(ngModel)]="row.selected"
             [ngModelOptions]="{ standalone: true }"
-            [disabled]="!isStnSubmitted || isPickConfirmed"
+            [disabled]="isViewOnly || !isStnSubmitted || isPickConfirmed"
             (onChange)="onPendingRowSelect($event, row)">
           </p-checkbox>
         </div>
@@ -569,7 +570,7 @@
             class="p-button-sm p-button-success pick-row-btn"
             [pTooltip]="t('tooltips.pickItem', 'Pick item')"
             tooltipPosition="top"
-            [disabled]="!isStnSubmitted || isPickConfirmed"
+            [disabled]="isViewOnly || !isStnSubmitted || isPickConfirmed"
             (click)="onPickSingleRow(row, $event)">
           </button>
         </div>
@@ -604,7 +605,7 @@
 
       <ng-template #pickQtyTpl let-row>
         <div class="flex items-center justify-center" (click)="$event.stopPropagation()">
-          <ng-container *ngIf="!isPickConfirmed && !row.alreadyPickedInBackend && isStnSubmitted; else readonlyPickQtyTpl">
+          <ng-container *ngIf="!isViewOnly && !isPickConfirmed && !row.alreadyPickedInBackend && isStnSubmitted; else readonlyPickQtyTpl">
             <input
               type="text"
               inputmode="numeric"
@@ -637,8 +638,8 @@
               [ngClass]="(row.pickQty ?? 0) > 0 && (row.serialNo?.length || 0) === (row.pickQty ?? 0) ? 'p-button-success p-button-outlined' : 'p-button-warning p-button-outlined'"
               [pTooltip]="t('tooltips.selectStnSerials', 'Select serial numbers from STN details')"
               tooltipPosition="top"
-              [disabled]="!isStnSubmitted || isPickConfirmed"
-              (click)="openSerialDialog(row, false, false, $event)">
+              [disabled]="isViewOnly || !isStnSubmitted || isPickConfirmed"
+              (click)="openSerialDialog(row, isViewOnly, false, $event)">
             </button>
           </ng-container>
         </div>
@@ -651,7 +652,7 @@
             pInputText
             [(ngModel)]="row.pickRemarks"
             [ngModelOptions]="{ standalone: true }"
-            [readonly]="!isStnSubmitted || isPickConfirmed"
+            [readonly]="isViewOnly || !isStnSubmitted || isPickConfirmed"
             [placeholder]="t('placeholder.enterPickRemarks', 'Enter pick remarks...')"
             class="inline-remarks-input" />
         </div>
@@ -666,7 +667,7 @@
             class="p-button-sm p-button-text p-button-danger unpick-row-btn"
             [pTooltip]="t('tooltips.unpickItem', 'Move back to pending')"
             tooltipPosition="top"
-            [disabled]="isPickConfirmed || row.alreadyPickedInBackend"
+            [disabled]="isViewOnly || isPickConfirmed || row.alreadyPickedInBackend"
             (click)="onUnpickRow(row, $event)">
           </button>
         </div>
@@ -679,10 +680,10 @@
               pButton
               type="button"
               icon="pi pi-list"
-              [label]="(isPickConfirmed || row.alreadyPickedInBackend ? t('buttons.viewSerials', 'View Serials') : t('buttons.editSerials', 'Edit Serials')) + ' (' + (row.serialNo?.length || 0) + '/' + (row.pickQty ?? 0) + ')'"
+              [label]="(isViewOnly || isPickConfirmed || row.alreadyPickedInBackend ? t('buttons.viewSerials', 'View Serials') : t('buttons.editSerials', 'Edit Serials')) + ' (' + (row.serialNo?.length || 0) + '/' + (row.pickQty ?? 0) + ')'"
               class="p-button-sm p-button-outlined serial-select-btn"
               [ngClass]="(row.pickQty ?? 0) > 0 && (row.serialNo?.length || 0) === (row.pickQty ?? 0) ? 'p-button-success' : 'p-button-danger'"
-              (click)="openSerialDialog(row, isPickConfirmed || row.alreadyPickedInBackend, false, $event)">
+              (click)="openSerialDialog(row, isViewOnly || isPickConfirmed || row.alreadyPickedInBackend, false, $event)">
             </button>
           </ng-container>
         </div>
@@ -691,7 +692,7 @@
       <ng-template #pickedRemarksTpl let-row>
         <div (click)="$event.stopPropagation()">
           <input
-            *ngIf="!isPickConfirmed && !row.alreadyPickedInBackend; else readonlyRemarkTpl"
+            *ngIf="!isViewOnly && !isPickConfirmed && !row.alreadyPickedInBackend; else readonlyRemarkTpl"
             type="text"
             pInputText
             [(ngModel)]="row.pickRemarks"
@@ -710,11 +711,19 @@
     </div>
 
     <!-- Footer Actions Bar -->
-    <div *ngIf="showStnDetailsFields" class="stn-footer-bar">
+    <div class="stn-footer-bar">
       <div class="flex items-center gap-2">
-        
         <button
-          *ngIf="hasSearched && !isPickConfirmed && !isStnPicked"
+          pButton
+          type="button"
+          icon="pi pi-arrow-left"
+          [label]="t('buttons.back', 'Back')"
+          class="p-button-secondary p-button-outlined"
+          (click)="onBack()">
+        </button>
+
+        <button
+          *ngIf="showStnDetailsFields && hasSearched && !isViewOnly && !isPickConfirmed && !isStnPicked"
           pButton
           type="button"
           icon="pi pi-refresh"
@@ -725,7 +734,7 @@
         </button>
       </div>
 
-      <div class="flex items-center gap-2" *ngIf="hasSearched">
+      <div class="flex items-center gap-2" *ngIf="showStnDetailsFields && hasSearched && !isViewOnly">
         <button
           *ngIf="!isPickConfirmed && !isStnPicked"
           pButton

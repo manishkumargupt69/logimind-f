@@ -89,8 +89,42 @@ export interface UnpackStnLineRow {
   selected?: boolean;
 }
 
+export interface UnpackGhuLineItem {
+  packDetailId: string;
+  lineId: string;
+  itemId: string;
+  itemName: string;
+  itemSubGroupName: string;
+  uom: string;
+  stockStatusName: string;
+  packedQty: number;
+  unpackedQtyFromApi: number;
+  stagedQty: number;
+  remainingQty: number;
+  unpackQtyInput: number | null;
+  requiresSerial: boolean;
+  packedSerials: string[];
+  alreadyUnpackedInBackend: boolean;
+  selected?: boolean;
+}
+
+export interface UnpackSourceGhuCard {
+  localId: string;
+  ghuId: string;
+  ghuCode: string;
+  ghuName: string;
+  ghuLabel: string;
+  ghuSerialNo: string;
+  remarks: string;
+  packDate: string | null;
+  packedBy: string;
+  expanded: boolean;
+  lines: UnpackGhuLineItem[];
+}
+
 const STN_DETAIL_INCLUDE = {
   include: {
+    packDetails: true,
     internalStockSerial: true,
     InventoryTransaction: {
       select: {
@@ -242,7 +276,8 @@ export class UnpackStnLineItemsComponent implements OnInit, OnDestroy {
   selectedGhuOption: UnpackGhuDropdownOptionData | null = null;
   stnDetails: UnpackStnHeaderDetails | null = null;
   rawStnData: Record<string, any> | null = null;
-  returnUrl = '/inventory/stock-transfer/receive-stn';
+  returnUrl = '/inventory/stock-transfer/unpack-stn';
+  isViewOnly = false;
   hasPrefilledGhu = false;
 
   hasSearched = false;
@@ -257,12 +292,17 @@ export class UnpackStnLineItemsComponent implements OnInit, OnDestroy {
   selectedPackedLines: UnpackStnLineRow[] = [];
   stagedUnpackLines: UnpackStnLineRow[] = [];
 
+  packedGhus: UnpackSourceGhuCard[] = [];
+  filteredPackedGhus: UnpackSourceGhuCard[] = [];
+  activeUnpackGhuLocalId: string | null = null;
+  private ghuSeq = 0;
+
   packedColumns: SortableFilterColumn[] = [];
   stagedColumns: SortableFilterColumn[] = [];
 
   // Read-only serial inspection dialog
   serialDialogVisible = false;
-  activeSerialRow: UnpackStnLineRow | null = null;
+  activeSerialRow: { itemName: string; itemSubGroupName: string; packedSerials: string[] } | null = null;
 
   get isStnUnpacked(): boolean {
     return this.stnDetails?.statusCode === 'Unpacked';
@@ -278,6 +318,7 @@ export class UnpackStnLineItemsComponent implements OnInit, OnDestroy {
 
   get canEditUnpack(): boolean {
     return (
+      !this.isViewOnly &&
       this.hasSearched &&
       !!this.stnDetails &&
       !this.isStnUnpacked &&
@@ -327,6 +368,27 @@ export class UnpackStnLineItemsComponent implements OnInit, OnDestroy {
     );
   }
 
+  get hasPackDetailsGhus(): boolean {
+    return this.packedGhus.length > 0;
+  }
+
+  get activeUnpackGhu(): UnpackSourceGhuCard | null {
+    if (!this.activeUnpackGhuLocalId) return null;
+    return this.packedGhus.find(g => g.localId === this.activeUnpackGhuLocalId) || null;
+  }
+
+  get activeUnpackGhuLabel(): string {
+    return this.activeUnpackGhu?.ghuLabel || '';
+  }
+
+  get allGhusExpanded(): boolean {
+    return this.filteredPackedGhus.length > 0 && this.filteredPackedGhus.every(g => g.expanded);
+  }
+
+  get totalGhuRemainingQty(): number {
+    return this.packedGhus.reduce((sum, ghu) => sum + this.getGhuRemainingQty(ghu), 0);
+  }
+
   get canConfirmUnpack(): boolean {
     if (!this.canEditUnpack || this.stagedUnpackLines.length === 0) {
       return false;
@@ -336,6 +398,7 @@ export class UnpackStnLineItemsComponent implements OnInit, OnDestroy {
 
   get canReceive(): boolean {
     return (
+      !this.isViewOnly &&
       this.hasSearched &&
       !!this.stnDetails &&
       (this.isUnpackConfirmed || this.isStnUnpacked || this.isStnDispatched)
@@ -494,6 +557,12 @@ export class UnpackStnLineItemsComponent implements OnInit, OnDestroy {
       this.returnUrl = info.returnUrl;
     }
 
+    this.isViewOnly = Boolean(info?.viewOnly || this.route.snapshot.queryParamMap.get('viewOnly') === 'true');
+    if (this.isViewOnly) {
+      this.unpackStnForm.get('stnId')?.disable({ emitEvent: false });
+      this.ghuForm.disable({ emitEvent: false });
+    }
+
     const queryId = this.route.snapshot.queryParamMap.get('id');
     const stnId = info?.stnId || info?.initialValue?.id || queryId || '';
 
@@ -509,6 +578,17 @@ export class UnpackStnLineItemsComponent implements OnInit, OnDestroy {
     }
 
     this.route.queryParamMap.pipe(skip(1), takeUntil(this.destroy$)).subscribe(params => {
+      const nextViewOnly = params.get('viewOnly') === 'true';
+      if (nextViewOnly !== this.isViewOnly) {
+        this.isViewOnly = nextViewOnly;
+        if (this.isViewOnly) {
+          this.unpackStnForm.get('stnId')?.disable({ emitEvent: false });
+          this.ghuForm.disable({ emitEvent: false });
+        } else {
+          this.unpackStnForm.get('stnId')?.enable({ emitEvent: false });
+        }
+      }
+
       const nextId = params.get('id') || '';
       const currentFormId = this.unpackStnForm.get('stnId')?.value || '';
       if (nextId === currentFormId) return;
@@ -562,6 +642,10 @@ export class UnpackStnLineItemsComponent implements OnInit, OnDestroy {
     this.filteredPackedLines = [];
     this.selectedPackedLines = [];
     this.stagedUnpackLines = [];
+    this.packedGhus = [];
+    this.filteredPackedGhus = [];
+    this.activeUnpackGhuLocalId = null;
+    this.ghuSeq = 0;
     this.serialDialogVisible = false;
     this.activeSerialRow = null;
     this.selectedGhuOption = null;
@@ -717,23 +801,50 @@ export class UnpackStnLineItemsComponent implements OnInit, OnDestroy {
     };
 
     this.selectedPackedLines = [];
+    this.packedGhus = [];
+    this.filteredPackedGhus = [];
+    this.activeUnpackGhuLocalId = null;
+    this.ghuSeq = 0;
+
+    const rawPackDetails: any[] = Array.isArray(data['packDetails']) ? data['packDetails'] : [];
+    if (rawPackDetails.length > 0) {
+      this.buildPackedGhusFromPackDetails(rawPackDetails, statusCode);
+    }
+
     this.syncSplitTablesFromAllLines();
 
     const ghuData = data['ghu'] || null;
-    if (data['ghuId'] || ghuData?.id) {
+    const firstPackDetail = rawPackDetails[0] || null;
+    const preferredGhuCard =
+      this.packedGhus.find(g => this.getGhuRemainingQty(g) > 0) || this.packedGhus[0] || null;
+
+    if (preferredGhuCard) {
+      this.activeUnpackGhuLocalId = preferredGhuCard.localId;
+      this.applyGhuCardToForm(preferredGhuCard, data['unpackRemarks']);
+    } else if (data['ghuId'] || ghuData?.id || firstPackDetail?.ghuId) {
       this.hasPrefilledGhu = true;
       this.selectedGhuOption = {
-        id: data['ghuId'] || ghuData?.id,
-        nameCode: ghuData?.nameCode || ghuData?.name || data['ghuName'] || data['ghuId'],
-        code: ghuData?.code || '',
+        id: data['ghuId'] || ghuData?.id || firstPackDetail?.ghuId,
+        nameCode:
+          ghuData?.nameCode ||
+          ghuData?.name ||
+          data['ghuName'] ||
+          firstPackDetail?.ghuName ||
+          firstPackDetail?.ghuCode ||
+          data['ghuId'] ||
+          firstPackDetail?.ghuId,
+        code: ghuData?.code || firstPackDetail?.ghuCode || '',
         description: ghuData?.description || '',
-        ghuCode: ghuData?.ghuCode
+        ghuCode: ghuData?.ghuCode,
+        serialNumber: Boolean(
+          ghuData?.ghuCode?.serialNumber || ghuData?.serialNumber || firstPackDetail?.ghuSerialNo
+        )
       };
       this.ghuForm.patchValue(
         {
           ghuId: this.selectedGhuOption.id,
-          ghuSerialNo: data['ghuSerialNo'] || '',
-          remarks: data['unpackRemarks'] || ''
+          ghuSerialNo: data['ghuSerialNo'] || firstPackDetail?.ghuSerialNo || '',
+          remarks: data['unpackRemarks'] || firstPackDetail?.remarks || ''
         },
         { emitEvent: false }
       );
@@ -754,7 +865,7 @@ export class UnpackStnLineItemsComponent implements OnInit, OnDestroy {
       statusCode === 'Unpacked' ||
       (this.allLines.length > 0 && this.packedLines.length === 0 && this.stagedUnpackLines.length > 0);
 
-    if (!this.canEditUnpack) {
+    if (this.isViewOnly || !this.canEditUnpack) {
       this.ghuForm.disable({ emitEvent: false });
     } else {
       this.ghuForm.enable({ emitEvent: false });
@@ -765,11 +876,128 @@ export class UnpackStnLineItemsComponent implements OnInit, OnDestroy {
     }
     this.hasSearched = true;
 
-    if (statusCode === 'Unpacked' && allLinesUnpacked && !suppressUnpackedToast) {
+    if (!this.isViewOnly && statusCode === 'Unpacked' && allLinesUnpacked && !suppressUnpackedToast) {
       this.utilityService.showInfo(
         this.t('info.allStnLineItemsUnpacked', 'All line items for this STN are already unpacked.')
       );
     }
+  }
+
+  private buildPackedGhusFromPackDetails(rawPackDetails: any[], statusCode: string): void {
+    const lineById = new Map(this.allLines.map(l => [l.id, l]));
+    const lineByItemId = new Map(this.allLines.map(l => [l.itemId, l]));
+    const remainingUnpackedToAllocate = new Map<string, number>();
+    this.allLines.forEach(l => {
+      if (l.unpackedQtyFromApi > 0) {
+        remainingUnpackedToAllocate.set(l.id, l.unpackedQtyFromApi);
+      }
+    });
+
+    const ghuMap = new Map<string, UnpackSourceGhuCard>();
+    rawPackDetails.forEach((pd: any, index: number) => {
+      const ghuId = pd?.ghuId || '';
+      const ghuCode = pd?.ghuCode || '';
+      const ghuName = pd?.ghuName || '';
+      const ghuSerialNo = String(pd?.ghuSerialNo || '').trim();
+      const groupKey = `${ghuId}::${ghuSerialNo.toLowerCase()}`;
+      const matchedLine =
+        lineById.get(pd?.internalStockLineId || '') ||
+        lineByItemId.get(pd?.itemId || '');
+
+      const packedQty = Number(pd?.packedQty ?? matchedLine?.packedQty ?? 0);
+      const lineKey = matchedLine?.id || pd?.internalStockLineId || '';
+      const unallocated = remainingUnpackedToAllocate.get(lineKey) || 0;
+      const allocatedUnpacked =
+        statusCode === 'Unpacked' || matchedLine?.alreadyUnpackedInBackend
+          ? packedQty
+          : Math.min(packedQty, unallocated);
+      if (unallocated > 0 && lineKey) {
+        remainingUnpackedToAllocate.set(lineKey, Math.max(0, unallocated - allocatedUnpacked));
+      }
+
+      const alreadyUnpackedInBackend =
+        statusCode === 'Unpacked' ||
+        Boolean(matchedLine?.alreadyUnpackedInBackend) ||
+        (packedQty > 0 && allocatedUnpacked >= packedQty);
+      const remainingQty = alreadyUnpackedInBackend ? 0 : Math.max(0, packedQty - allocatedUnpacked);
+
+      const rawSerialInput = Array.isArray(pd?.serialNo)
+        ? pd.serialNo
+        : (typeof pd?.serialNo === 'string' && pd.serialNo.trim()
+            ? pd.serialNo.split(',').map((s: string) => s.trim())
+            : []);
+      const detailSerials = this.extractSerialStrings(rawSerialInput);
+      const packedSerials =
+        detailSerials.length > 0 ? detailSerials : [...(matchedLine?.packedSerials || [])];
+
+      const ghuLineItem: UnpackGhuLineItem = {
+        packDetailId: pd?.id || `pd-${index}`,
+        lineId: matchedLine?.id || pd?.internalStockLineId || pd?.id || `line-${index}`,
+        itemId: matchedLine?.itemId || pd?.itemId || '',
+        itemName: matchedLine?.itemName || pd?.itemName || pd?.itemId || '',
+        itemSubGroupName: matchedLine?.itemSubGroupName || '',
+        uom: matchedLine?.uom || '',
+        stockStatusName: matchedLine?.stockStatusName || '',
+        packedQty,
+        unpackedQtyFromApi: allocatedUnpacked,
+        stagedQty: 0,
+        remainingQty,
+        unpackQtyInput: remainingQty > 0 ? remainingQty : 0,
+        requiresSerial: Boolean(matchedLine?.requiresSerial || packedSerials.length > 0),
+        packedSerials,
+        alreadyUnpackedInBackend,
+        selected: false
+      };
+
+      let card = ghuMap.get(groupKey);
+      if (!card) {
+        card = {
+          localId: `unpack-ghu-${++this.ghuSeq}`,
+          ghuId,
+          ghuCode,
+          ghuName,
+          ghuLabel: ghuName || ghuCode || ghuId || this.t('label.packedItemsInGhuTitle', 'Packed Items'),
+          ghuSerialNo,
+          remarks: pd?.remarks || '',
+          packDate: pd?.packDate || null,
+          packedBy: pd?.packedBy || '',
+          expanded: true,
+          lines: []
+        };
+        ghuMap.set(groupKey, card);
+      } else if (!card.remarks && pd?.remarks) {
+        card.remarks = pd.remarks;
+      }
+
+      card.lines = [...card.lines, ghuLineItem];
+    });
+
+    this.packedGhus = Array.from(ghuMap.values());
+    this.filteredPackedGhus = [...this.packedGhus];
+  }
+
+  private applyGhuCardToForm(card: UnpackSourceGhuCard, overrideRemarks?: string): void {
+    if (card.ghuId) {
+      this.hasPrefilledGhu = true;
+      this.selectedGhuOption = {
+        id: card.ghuId,
+        nameCode: card.ghuLabel,
+        code: card.ghuCode,
+        serialNumber: Boolean(card.ghuSerialNo)
+      };
+    } else {
+      this.hasPrefilledGhu = false;
+      this.selectedGhuOption = null;
+    }
+
+    this.ghuForm.patchValue(
+      {
+        ghuId: card.ghuId || '',
+        ghuSerialNo: card.ghuSerialNo || '',
+        remarks: overrideRemarks ?? card.remarks ?? ''
+      },
+      { emitEvent: false }
+    );
   }
 
   private syncSplitTablesFromAllLines(): void {
@@ -906,6 +1134,7 @@ export class UnpackStnLineItemsComponent implements OnInit, OnDestroy {
     const term = text.trim().toLowerCase();
     if (!term) {
       this.filteredPackedLines = [...this.packedLines];
+      this.filteredPackedGhus = [...this.packedGhus];
     } else {
       this.filteredPackedLines = this.packedLines.filter(row =>
         (row.itemName || '').toLowerCase().includes(term) ||
@@ -913,10 +1142,207 @@ export class UnpackStnLineItemsComponent implements OnInit, OnDestroy {
         (row.uom || '').toLowerCase().includes(term) ||
         (row.stockStatusName || '').toLowerCase().includes(term)
       );
+
+      this.filteredPackedGhus = this.packedGhus
+        .map(ghu => {
+          const ghuMatches =
+            (ghu.ghuLabel || '').toLowerCase().includes(term) ||
+            (ghu.ghuCode || '').toLowerCase().includes(term) ||
+            (ghu.ghuSerialNo || '').toLowerCase().includes(term) ||
+            (ghu.remarks || '').toLowerCase().includes(term);
+
+          if (ghuMatches) {
+            return ghu;
+          }
+
+          const matchingLines = ghu.lines.filter(line =>
+            (line.itemName || '').toLowerCase().includes(term) ||
+            (line.itemSubGroupName || '').toLowerCase().includes(term) ||
+            (line.uom || '').toLowerCase().includes(term) ||
+            (line.stockStatusName || '').toLowerCase().includes(term)
+          );
+          return matchingLines.length > 0 ? { ...ghu, lines: matchingLines } : null;
+        })
+        .filter((g): g is UnpackSourceGhuCard => g !== null);
     }
     const visibleIds = new Set(this.filteredPackedLines.map(r => r.id));
     this.selectedPackedLines = this.selectedPackedLines.filter(r => visibleIds.has(r.id));
     this.cdr.markForCheck();
+  }
+
+  getGhuRemainingQty(ghu: UnpackSourceGhuCard): number {
+    return ghu.lines.reduce((sum, l) => sum + (Number(l.remainingQty) || 0), 0);
+  }
+
+  getGhuPackedQty(ghu: UnpackSourceGhuCard): number {
+    return ghu.lines.reduce((sum, l) => sum + (Number(l.packedQty) || 0), 0);
+  }
+
+  toggleGhuRowExpand(ghu: UnpackSourceGhuCard, event?: Event): void {
+    event?.stopPropagation();
+    ghu.expanded = !ghu.expanded;
+    this.cdr.markForCheck();
+  }
+
+  toggleAllGhusExpand(): void {
+    const nextExpanded = !this.allGhusExpanded;
+    this.packedGhus = this.packedGhus.map(g => ({ ...g, expanded: nextExpanded }));
+    this.applyPackedFilter(this.unpackStnForm?.get('filterText')?.value || '');
+  }
+
+  onSelectSourceGhu(ghu: UnpackSourceGhuCard): void {
+    if (
+      this.stagedUnpackLines.length > 0 &&
+      this.activeUnpackGhuLocalId &&
+      this.activeUnpackGhuLocalId !== ghu.localId
+    ) {
+      const currentLabel = this.activeUnpackGhuLabel || '';
+      this.utilityService.showWarn(
+        this.t(
+          'errorMessages.unpackSingleGhuAtATime',
+          "Please confirm or revert staged items from '{ghu}' before unpacking another GHU.",
+          { ghu: currentLabel }
+        )
+      );
+      return;
+    }
+
+    this.activeUnpackGhuLocalId = ghu.localId;
+    ghu.expanded = true;
+    this.applyGhuCardToForm(ghu);
+    this.cdr.markForCheck();
+  }
+
+  onGhuLineQtyInput(event: Event, ghuLine: UnpackGhuLineItem): void {
+    ghuLine.unpackQtyInput = this.sanitizeIntegerInput(event);
+    this.cdr.markForCheck();
+  }
+
+  validateGhuLineQty(ghuLine: UnpackGhuLineItem): void {
+    const qty = ghuLine.unpackQtyInput != null ? Number(ghuLine.unpackQtyInput) : null;
+    if (qty == null || isNaN(qty) || qty <= 0) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.unpackQtyInvalid', 'Unpack Qty must be greater than 0.')
+      );
+      return;
+    }
+    if (qty > ghuLine.remainingQty) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.unpackQtyExceedsRemaining', 'Unpack Qty cannot exceed remaining Packed Qty.')
+      );
+      ghuLine.unpackQtyInput = ghuLine.remainingQty;
+      this.cdr.markForCheck();
+    }
+  }
+
+  isGhuLineQtyInvalid(ghuLine: UnpackGhuLineItem): boolean {
+    const qty = ghuLine?.unpackQtyInput != null ? Number(ghuLine.unpackQtyInput) : 0;
+    return !Number.isFinite(qty) || qty <= 0 || qty > ghuLine.remainingQty;
+  }
+
+  getGhuLineQtyValidationError(ghuLine: UnpackGhuLineItem): string | null {
+    const qty = ghuLine?.unpackQtyInput != null ? Number(ghuLine.unpackQtyInput) : 0;
+    if (!Number.isFinite(qty) || qty <= 0) {
+      return this.t('errorMessages.unpackQtyInvalid', 'Unpack Qty must be greater than 0.');
+    }
+    if (qty > ghuLine.remainingQty) {
+      return this.t('errorMessages.unpackQtyExceedsRemaining', 'Unpack Qty cannot exceed remaining Packed Qty.');
+    }
+    return null;
+  }
+
+  onUnpackGhuLine(ghu: UnpackSourceGhuCard, ghuLine: UnpackGhuLineItem, event?: Event): void {
+    event?.stopPropagation();
+    if (!this.canEditUnpack) {
+      this.utilityService.showWarn(
+        this.t('errorMessages.onlyPackedStnCanBeUnpacked', 'Only STN with packed GHU items can be unpacked.')
+      );
+      return;
+    }
+    if (
+      this.stagedUnpackLines.length > 0 &&
+      this.activeUnpackGhuLocalId &&
+      this.activeUnpackGhuLocalId !== ghu.localId
+    ) {
+      this.utilityService.showWarn(
+        this.t(
+          'errorMessages.unpackSingleGhuAtATime',
+          "Please confirm or revert staged items from '{ghu}' before unpacking another GHU.",
+          { ghu: this.activeUnpackGhuLabel }
+        )
+      );
+      return;
+    }
+
+    const qtyError = this.getGhuLineQtyValidationError(ghuLine);
+    if (qtyError) {
+      this.utilityService.showWarn(qtyError);
+      return;
+    }
+
+    this.activeUnpackGhuLocalId = ghu.localId;
+    this.applyGhuCardToForm(ghu);
+    this.stageGhuLineQty(ghuLine, Number(ghuLine.unpackQtyInput));
+    this.syncLineStagedTotalsFromGhus();
+  }
+
+  onUnpackGhuCard(ghu: UnpackSourceGhuCard, event?: Event): void {
+    event?.stopPropagation();
+    if (!this.canEditUnpack) return;
+    if (
+      this.stagedUnpackLines.length > 0 &&
+      this.activeUnpackGhuLocalId &&
+      this.activeUnpackGhuLocalId !== ghu.localId
+    ) {
+      this.utilityService.showWarn(
+        this.t(
+          'errorMessages.unpackSingleGhuAtATime',
+          "Please confirm or revert staged items from '{ghu}' before unpacking another GHU.",
+          { ghu: this.activeUnpackGhuLabel }
+        )
+      );
+      return;
+    }
+
+    const pendingGhuLines = ghu.lines.filter(l => !l.alreadyUnpackedInBackend && l.remainingQty > 0);
+    if (pendingGhuLines.length === 0) return;
+
+    const invalidLine = pendingGhuLines.find(l => !!this.getGhuLineQtyValidationError(l));
+    if (invalidLine) {
+      this.utilityService.showWarn(this.getGhuLineQtyValidationError(invalidLine)!);
+      return;
+    }
+
+    this.activeUnpackGhuLocalId = ghu.localId;
+    this.applyGhuCardToForm(ghu);
+    pendingGhuLines.forEach(line => this.stageGhuLineQty(line, Number(line.unpackQtyInput)));
+    this.syncLineStagedTotalsFromGhus();
+  }
+
+  private stageGhuLineQty(ghuLine: UnpackGhuLineItem, qty: number): void {
+    const maxAllowed = Math.max(0, ghuLine.packedQty - ghuLine.unpackedQtyFromApi);
+    ghuLine.stagedQty = Math.min(maxAllowed, ghuLine.stagedQty + qty);
+    ghuLine.remainingQty = Math.max(0, maxAllowed - ghuLine.stagedQty);
+    ghuLine.unpackQtyInput = ghuLine.remainingQty > 0 ? ghuLine.remainingQty : 0;
+  }
+
+  private syncLineStagedTotalsFromGhus(): void {
+    const stagedByLineId = new Map<string, number>();
+    this.packedGhus.forEach(ghu => {
+      ghu.lines.forEach(gl => {
+        if (gl.stagedQty > 0) {
+          stagedByLineId.set(gl.lineId, (stagedByLineId.get(gl.lineId) || 0) + gl.stagedQty);
+        }
+      });
+    });
+
+    this.allLines.forEach(line => {
+      const staged = stagedByLineId.get(line.id) || 0;
+      line.stagedQty = staged;
+      line.unpackedQty = staged > 0 ? staged : (line.unpackedQtyFromApi > 0 ? line.unpackedQtyFromApi : null);
+    });
+
+    this.syncSplitTablesFromAllLines();
   }
 
   onToggleAllPacked(checked: boolean): void {
@@ -1000,6 +1426,7 @@ export class UnpackStnLineItemsComponent implements OnInit, OnDestroy {
     row.unpackedQty = val;
     if (val != null && val > 0 && val <= this.getMaxUnpackableQty(row)) {
       row.stagedQty = val;
+      this.syncGhuLinesFromStagedRow(row, val);
       this.syncRemainingForRow(row);
     }
     this.cdr.markForCheck();
@@ -1020,12 +1447,29 @@ export class UnpackStnLineItemsComponent implements OnInit, OnDestroy {
       );
       row.unpackedQty = maxQty;
       row.stagedQty = maxQty;
+      this.syncGhuLinesFromStagedRow(row, maxQty);
       this.syncRemainingForRow(row);
       this.cdr.markForCheck();
       return;
     }
     row.stagedQty = qty;
+    this.syncGhuLinesFromStagedRow(row, qty);
     this.syncRemainingForRow(row);
+  }
+
+  private syncGhuLinesFromStagedRow(row: UnpackStnLineRow, targetQty: number): void {
+    const targetGhu = this.activeUnpackGhu;
+    if (!targetGhu) return;
+    let remainingToAssign = targetQty;
+    targetGhu.lines.forEach(gl => {
+      if (gl.lineId !== row.id) return;
+      const maxGhuLine = Math.max(0, gl.packedQty - gl.unpackedQtyFromApi);
+      const assigned = Math.min(maxGhuLine, remainingToAssign);
+      gl.stagedQty = assigned;
+      gl.remainingQty = Math.max(0, maxGhuLine - assigned);
+      gl.unpackQtyInput = gl.remainingQty > 0 ? gl.remainingQty : 0;
+      remainingToAssign = Math.max(0, remainingToAssign - assigned);
+    });
   }
 
   isStagedQtyInvalid(row: UnpackStnLineRow): boolean {
@@ -1130,13 +1574,24 @@ export class UnpackStnLineItemsComponent implements OnInit, OnDestroy {
     event?.stopPropagation();
     if (!this.canEditUnpack || row.alreadyUnpackedInBackend) return;
 
+    this.packedGhus.forEach(ghu => {
+      ghu.lines.forEach(gl => {
+        if (gl.lineId === row.id && !gl.alreadyUnpackedInBackend) {
+          const maxAllowed = Math.max(0, gl.packedQty - gl.unpackedQtyFromApi);
+          gl.stagedQty = 0;
+          gl.remainingQty = maxAllowed;
+          gl.unpackQtyInput = maxAllowed > 0 ? maxAllowed : 0;
+        }
+      });
+    });
+
     row.stagedQty = 0;
     row.unpackedQty = row.unpackedQtyFromApi > 0 ? row.unpackedQtyFromApi : null;
     row.selected = false;
     this.syncSplitTablesFromAllLines();
   }
 
-  openViewSerials(row: UnpackStnLineRow, event?: Event): void {
+  openViewSerials(row: { itemName: string; itemSubGroupName: string; packedSerials: string[] }, event?: Event): void {
     event?.stopPropagation();
     this.activeSerialRow = row;
     this.serialDialogVisible = true;
@@ -1290,7 +1745,11 @@ export class UnpackStnLineItemsComponent implements OnInit, OnDestroy {
   }
 
   onResetStaged(): void {
-    if (!this.hasSearched || this.isUnpackConfirmed) return;
+    if (this.isViewOnly || !this.hasSearched || this.isUnpackConfirmed) return;
     this.searchStnDetails(true);
+  }
+
+  onBack(): void {
+    this.router.navigateByUrl(this.returnUrl || '/inventory/stock-transfer/unpack-stn');
   }
 }

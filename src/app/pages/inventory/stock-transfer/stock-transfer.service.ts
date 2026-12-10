@@ -57,6 +57,79 @@ export interface StnDetailsApiResponse {
     } & Record<string, any>;
 }
 
+export interface StockTransferSerialSummary {
+    id?: string;
+    serialNo?: string;
+    itemId?: string;
+    internalStockLineId?: string;
+}
+
+export interface StockTransferLineSummary {
+    id: string;
+    istnId?: string;
+    itemId?: string;
+    itemSubGroupId?: string;
+    requestedQty?: number;
+    pickedQty?: number;
+    packedQty?: number;
+    unpackedQty?: number;
+    uom?: string;
+    pickRemarks?: string | null;
+    stockStatus?: { nameCode?: string };
+    inventoryStatus?: { nameCode?: string };
+    item?: {
+        itemName?: string;
+        nameCode?: string;
+        serialNumber?: boolean;
+    };
+    itemSubGroup?: { nameCode?: string };
+    internalStockSerial?: StockTransferSerialSummary[];
+}
+
+export interface PickStnListRecord {
+    id: string;
+    stnNo?: string;
+    stockTransferDate?: string | null;
+    pickedAt?: string | null;
+    createdAt?: string | null;
+    remarks?: string | null;
+    reason?: string | null;
+    submit?: boolean;
+    clientId?: string | number | null;
+    itemGroup?: { nameCode?: string } | null;
+    fromStore?: { storeName?: string } | null;
+    toStore?: { storeName?: string } | null;
+    fromLocation?: { branchName?: string; nameCode?: string } | null;
+    toLocation?: { branchName?: string; nameCode?: string } | null;
+    status?: { codeValue?: string } | null;
+    lines?: StockTransferLineSummary[];
+}
+
+export type PackStnListRecord = PickStnListRecord;
+export type UnpackStnListRecord = PickStnListRecord;
+
+export interface StockTransferSearchPayload {
+    page?: number;
+    limit?: number;
+    search?: string | { name: string };
+    sortBy?: string;
+    sortOrder?: string;
+    filters?: Record<string, unknown>;
+    include?: Record<string, unknown>;
+    select?: Record<string, unknown>;
+}
+
+export interface StockTransferSearchResponse<T = PickStnListRecord> {
+    status?: string;
+    message?: string;
+    data?: {
+        data?: T[];
+        totalRecords?: number;
+        total?: number;
+        count?: number;
+    };
+}
+
 @Injectable({
     providedIn: 'root'
 })
@@ -65,8 +138,8 @@ export class StockTransferService {
     readonly stnSearchEndpoint = INTERNAL_STOCK_TRANSFER_ENDPOINTS.GET_ALL;
     readonly ghuSearchEndpoint = GHU_ENDPOINTS.GET_ALL;
 
-    getStockTransfers(payload: any) {
-        return this.apiClient.post(INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_ALL'], payload);
+    getStockTransfers<T = PickStnListRecord>(payload: StockTransferSearchPayload | Record<string, unknown>) {
+        return this.apiClient.post<StockTransferSearchResponse<T>>(INTERNAL_STOCK_TRANSFER_ENDPOINTS['GET_ALL'], payload);
     }
 
     getStockTransfersReceive(payload: any) {

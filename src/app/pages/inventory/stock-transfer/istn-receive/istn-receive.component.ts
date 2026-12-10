@@ -178,7 +178,7 @@ export class IstnReceiveComponent implements OnDestroy {
       return;
     }
     const selected = Array.isArray(raw) ? raw[0] : raw;
-    this.router.navigate(['/inventory/stock-transfer/unpack-stn'], {
+    this.router.navigate(['/inventory/stock-transfer/unpack-stn/form'], {
       queryParams: { id: selected.id },
       state: {
         info: {
