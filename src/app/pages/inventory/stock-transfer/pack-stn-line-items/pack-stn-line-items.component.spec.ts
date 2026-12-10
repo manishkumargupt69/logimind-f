@@ -447,4 +447,80 @@ describe('PackStnLineItemsComponent', () => {
     expect(nonSerializedLine?.pickedSerials).toEqual([]);
     expect(serializedLine?.pickedSerials).toEqual(['16', '17', '18', '19']);
   });
+
+  it('should default returnUrl to /inventory/stock-transfer/pack-stn and enforce viewOnly mode', () => {
+    expect(component.returnUrl).toBe('/inventory/stock-transfer/pack-stn');
+
+    const router = TestBed.inject(Router);
+    const navByUrlSpy = spyOn(router, 'navigateByUrl').and.resolveTo(true);
+    component.onBack();
+    expect(navByUrlSpy).toHaveBeenCalledWith('/inventory/stock-transfer/pack-stn');
+
+    component.isViewOnly = true;
+    component.packStnForm.patchValue({ stnId: '52dcb6c6-6da7-47e9-be8b-835526e848c7' });
+    component.searchStnDetails();
+
+    expect(component.canEditPack).toBeFalse();
+    expect(component.canConfirmPack).toBeFalse();
+    expect(component.canDispatch).toBeFalse();
+  });
+
+  it('should include packDetails in detail payload and group packDetails into GHU cards', () => {
+    const responseWithPackDetails = {
+      status: 'success',
+      data: {
+        data: {
+          ...mockPickedStnResponse.data.data,
+          status: { codeValue: 'Packed' },
+          packDetails: [
+            {
+              id: 'pd-1',
+              internalStockTransferId: '52dcb6c6-6da7-47e9-be8b-835526e848c7',
+              internalStockLineId: '43d0be3e-f2b3-4f96-baa5-f406f33b02fa',
+              itemId: 'e2e70a7f-8429-4b01-bb37-97eaca1daac6',
+              ghuId: '64bf329e-6a56-444a-b08f-cfcb4bec4ad6',
+              ghuCode: 'GHU002',
+              ghuName: 'Cartoon Box (GHU002)',
+              ghuSerialNo: null,
+              packedQty: 10,
+              serialNo: null,
+              remarks: 'Box A'
+            },
+            {
+              id: 'pd-2',
+              internalStockTransferId: '52dcb6c6-6da7-47e9-be8b-835526e848c7',
+              internalStockLineId: 'line-2',
+              itemId: 'item-2',
+              ghuId: '64bf329e-6a56-444a-b08f-cfcb4bec4ad6',
+              ghuCode: 'GHU002',
+              ghuName: 'Cartoon Box (GHU002)',
+              ghuSerialNo: null,
+              packedQty: 2,
+              serialNo: ['SN001', 'SN002'],
+              remarks: 'Box A'
+            }
+          ]
+        }
+      }
+    };
+    mockStockService.detailStockTransfer.and.returnValue(of(responseWithPackDetails));
+
+    component.packStnForm.patchValue({ stnId: '52dcb6c6-6da7-47e9-be8b-835526e848c7' });
+    component.searchStnDetails();
+
+    expect(mockStockService.detailStockTransfer).toHaveBeenCalledWith(
+      '52dcb6c6-6da7-47e9-be8b-835526e848c7',
+      jasmine.objectContaining({
+        include: jasmine.objectContaining({
+          packDetails: true
+        })
+      })
+    );
+    expect(component.packedGhus.length).toBe(1);
+    expect(component.packedGhus[0].ghuLabel).toBe('Cartoon Box (GHU002)');
+    expect(component.packedGhus[0].remarks).toBe('Box A');
+    expect(component.packedGhus[0].readonly).toBeTrue();
+    expect(component.packedGhus[0].lines.length).toBe(2);
+    expect(component.packedGhus[0].lines[1].serialNo).toEqual(['SN001', 'SN002']);
+  });
 });
