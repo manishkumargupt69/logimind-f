@@ -4215,6 +4215,7 @@ export const DEFAULT_LANGUAGE: LanguageDictionary =
         "noTripSelected": "Please select a trip first.",
         "loadTripDocumentsFailed": "Failed to load trip documents.",
         "failedToLoadDriverDashboard": "Failed to load driver dashboard summary.",
+        "failedToLoadCustomerDashboard": "Failed to load customer dashboard overview.",
         "failedToLoadVehicleDashboard": "Failed to load vehicle master dashboard summary.",
         "failedToLoadVehiclePerformanceDashboard": "Failed to load vehicle performance dashboard summary.",
         "failedToDownloadApk": "Failed to download APK. Please try again.",
