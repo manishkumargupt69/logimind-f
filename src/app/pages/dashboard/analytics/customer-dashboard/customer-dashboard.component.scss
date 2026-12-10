@@ -6,126 +6,16 @@
 .customer-dashboard-container {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.75rem;
-  min-height: 100%;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  height: calc(100vh - 7.2rem);
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   background: #f8fafc;
-}
 
-/* Header Card (symmetric with Vendor Dashboard) */
-.dashboard-header-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.5rem;
-  padding: 0.75rem 1rem;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-
-  .header-left {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-width: 0;
-  }
-
-  .header-avatar {
-    width: 42px;
-    height: 42px;
-    border-radius: 0.5rem;
-    background: linear-gradient(135deg, #2563eb, #1d4ed8);
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.15rem;
-    flex-shrink: 0;
-  }
-
-  .header-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    min-width: 0;
-  }
-
-  .header-title-row {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .dashboard-title {
-    margin: 0;
-    font-size: 1.125rem;
-    font-weight: 700;
-    color: #0f172a;
-    line-height: 1.2;
-  }
-
-  .dashboard-subtitle {
-    margin: 0;
-    font-size: 0.78rem;
-    color: #64748b;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .date-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.35rem 0.65rem;
-    border-radius: 0.375rem;
-    background: #f1f5f9;
-    color: #475569;
-    font-size: 0.78rem;
-    font-weight: 500;
-  }
-
-  .action-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.4rem 0.75rem;
-    border-radius: 0.375rem;
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition: all 0.15s ease;
-
-    &.primary {
-      background: #2563eb;
-      color: #ffffff;
-
-      &:hover:not(:disabled) {
-        background: #1d4ed8;
-      }
-    }
-
-    &.secondary {
-      background: #ffffff;
-      color: #334155;
-      border-color: #cbd5e1;
-
-      &:hover {
-        background: #f8fafc;
-        border-color: #94a3b8;
-      }
-    }
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -153,7 +43,7 @@
   background-color: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 0.5rem;
-  padding: 0.85rem 1rem;
+  padding: 0.7rem 0.9rem;
   box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
   overflow: hidden;
@@ -976,4 +866,190 @@
   50% {
     opacity: 0.4;
   }
+}
+
+:host ::ng-deep .dashboard-filter-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 30px;
+
+  .strip-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .customer-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .period-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.6rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #475569;
+    white-space: nowrap;
+  }
+
+  .strip-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .preset-pills {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 2px;
+    gap: 2px;
+
+    .preset-pill-btn {
+      height: 24px;
+      padding: 0 0.55rem;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+
+      &:hover {
+        color: #0f172a;
+        background: #f1f5f9;
+      }
+
+      &.active {
+        background: #2563eb;
+        color: #ffffff;
+      }
+    }
+  }
+
+  .date-range-pill,
+  p-datepicker.date-range-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    width: 225px !important;
+    height: 30px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    background: #ffffff !important;
+    overflow: hidden !important;
+    transition: border-color 0.15s ease !important;
+
+    &:hover,
+    &:focus-within {
+      border-color: #2563eb !important;
+    }
+
+    input,
+    .p-inputtext,
+    .p-datepicker-input {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+      height: 100% !important;
+      padding: 0 0.55rem !important;
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      color: #1e293b !important;
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+
+    .p-datepicker-clear-icon {
+      position: static !important;
+      margin: 0 0.25rem 0 0 !important;
+      color: #94a3b8 !important;
+      font-size: 11px !important;
+      cursor: pointer !important;
+
+      &:hover {
+        color: #ef4444 !important;
+      }
+    }
+
+    .p-datepicker-trigger {
+      flex: 0 0 30px !important;
+      width: 30px !important;
+      height: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+      border-left: 1px solid #e2e8f0 !important;
+      background: #f8fafc !important;
+      color: #475569 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+
+      &:hover {
+        color: #2563eb !important;
+        background: #eff6ff !important;
+      }
+    }
+  }
+}
+
+.trend-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+
+  .toggle-btn {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &.active {
+      background: #ffffff;
+      color: #2563eb;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+  }
+}
+
+.status-expiring {
+  background: #fef3c7;
+  color: #b45309;
 }

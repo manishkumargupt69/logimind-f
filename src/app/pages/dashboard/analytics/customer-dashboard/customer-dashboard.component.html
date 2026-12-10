@@ -1,7 +1,57 @@
 <div class="customer-dashboard-container">
+    <!-- Top Context & Filter Strip -->
+    <div class="dashboard-filter-strip">
+        <div class="strip-left">
+            <span *ngIf="customer" class="customer-chip">
+                <i class="pi pi-building text-blue-600"></i>
+                {{ customer.nameCode || customer.name }}
+            </span>
+            <span *ngIf="period" class="period-chip">
+                <i class="pi pi-calendar text-slate-500"></i>
+                {{ period.startDate | date:'dd MMM yyyy' }} – {{ period.endDate | date:'dd MMM yyyy' }}
+            </span>
+        </div>
+        <div class="strip-right">
+            <div class="preset-pills">
+                <button type="button" class="preset-pill-btn" [class.active]="activePreset === '7d'"
+                    (click)="selectDatePreset('7d')">
+                    {{ t('label.last7Days', 'Last 7 Days') }}
+                </button>
+                <button type="button" class="preset-pill-btn" [class.active]="activePreset === 'this_month'"
+                    (click)="selectDatePreset('this_month')">
+                    {{ t('label.thisMonth', 'This Month') }}
+                </button>
+                <button type="button" class="preset-pill-btn" [class.active]="activePreset === '3m'"
+                    (click)="selectDatePreset('3m')">
+                    {{ t('label.last3Months', 'Last 3 Months') }}
+                </button>
+                <button type="button" class="preset-pill-btn" [class.active]="activePreset === 'this_year'"
+                    (click)="selectDatePreset('this_year')">
+                    {{ t('label.thisYear', 'This Year') }}
+                </button>
+            </div>
+            <p-datepicker
+                inputId="customerDateRange"
+                [(ngModel)]="dateRange"
+                selectionMode="range"
+                dateFormat="dd M yy"
+                [showIcon]="true"
+                [showClear]="true"
+                [readonlyInput]="true"
+                appendTo="body"
+                [placeholder]="t('placeholder.selectDateRange', 'Select Date Range')"
+                styleClass="date-range-pill"
+                (onSelect)="onDateRangeSelect()"
+                (onClear)="resetDateFilter()">
+            </p-datepicker>
+        </div>
+    </div>
+
     <!-- Summary Cards Container (Row 1) -->
     <section class="summary-cards-grid" aria-label="Shipment Summary Statistics">
-        <article *ngFor="let card of summaryCards" class="summary-card" [ngClass]="'theme-' + card.color">
+        <article *ngFor="let card of summaryCards" class="summary-card"
+            [ngClass]="'theme-' + card.color" [class.cursor-pointer]="!!card.onClick"
+            (click)="card.onClick?.()">
             <div class="card-inner">
                 <div class="card-top-section">
                     <div class="card-metric-info">
@@ -30,14 +80,26 @@
                         {{ t('label.monthlyTrend', 'Monthly Trend') }}
                     </h2>
                     <p class="panel-subtitle">
-                        {{ t('label.monthlyBookingsVsConsignments', 'Monthly bookings vs consignments') }}
+                        {{ trendMode === 'revenue'
+                            ? t('label.monthlyFreightRevenue', 'Monthly freight revenue trend')
+                            : t('label.monthlyBookingsVsConsignments', 'Monthly bookings vs consignments') }}
                     </p>
+                </div>
+                <div class="trend-mode-toggle">
+                    <button type="button" class="toggle-btn" [class.active]="trendMode === 'count'"
+                        (click)="setTrendMode('count')">
+                        {{ t('label.count', 'Count') }}
+                    </button>
+                    <button type="button" class="toggle-btn" [class.active]="trendMode === 'revenue'"
+                        (click)="setTrendMode('revenue')">
+                        {{ t('label.revenue', 'Revenue') }}
+                    </button>
                 </div>
             </div>
             <div class="panel-body chart-panel-body">
                 <div class="bar-chart-container">
                     <p-chart type="bar" [data]="performanceChartData" [options]="performanceChartOptions"
-                        [style]="{ width: '100%', height: '180px' }">
+                        [style]="{ width: '100%', height: '160px' }">
                     </p-chart>
                 </div>
             </div>
@@ -178,10 +240,14 @@
                                 <span class="badge-secondary">{{ contract.contractName }} (v{{ contract.version
                                     }})</span>
                                 <span class="status-pill status-confirmed">{{ contract.status }}</span>
+                                <span *ngIf="contract.isExpiringSoon" class="status-pill status-expiring">
+                                    {{ t('label.expiringSoon', 'Expiring Soon') }}
+                                </span>
                             </div>
                             <span class="date-info">
                                 <i class="pi pi-clock"></i>
-                                {{ contract.daysRemaining }} {{ t('label.daysLeft', 'days left') }}
+                                {{ t('label.daysLeft', '{count} days left').replace('{count}',
+                                contract.daysRemaining.toString()) }}
                             </span>
                         </div>
 
@@ -232,9 +298,9 @@
                         </div>
                         <div class="card-bottom-row">
                             <span class="date-info">{{ t('label.verified', 'Verified') }}: {{ podAndBilling?.podVerified
-                                ?? 0 }}</span>
+                                ?? 0 }} • {{ t('label.collected', 'Collected') }}: {{ podAndBilling?.podCollected ?? 0 }}</span>
                             <span class="date-info">{{ t('label.pending', 'Pending') }}: {{ podAndBilling?.podPending ??
-                                0 }}</span>
+                                0 }} • {{ t('label.rejected', 'Rejected') }}: {{ podAndBilling?.podRejected ?? 0 }}</span>
                         </div>
                     </div>
 
@@ -260,9 +326,9 @@
                         </div>
                         <div class="card-bottom-row">
                             <span class="date-info">{{ t('label.depsCases', 'DEPS Cases') }}: {{
-                                qualityAndClaims?.totalDepsCases ?? 0 }}</span>
-                            <span class="date-info">{{ t('label.incidents', 'Incidents') }}: {{
+                                qualityAndClaims?.totalDepsCases ?? 0 }} • {{ t('label.incidents', 'Incidents') }}: {{
                                 qualityAndClaims?.totalIncidentItems ?? 0 }}</span>
+                            <span class="date-info">{{ t('label.claimed', 'Claimed') }}: ₹{{ (qualityAndClaims?.totalClaimAmount ?? 0) | number }} • {{ t('label.settled', 'Settled') }}: ₹{{ (qualityAndClaims?.totalSettledAmount ?? 0) | number }}</span>
                         </div>
                     </div>
                 </div>
