@@ -10,6 +10,7 @@
   [page]="lastPayload.page"
   [limit]="lastPayload.limit"
   (add)="addData()"
+  (edit)="editData($event)"
   (view)="viewData($event)"
   [showActionToolbar]="true"
   [exportFn]="exportFn"
