@@ -14,6 +14,7 @@ export interface ColumnSettingDto {
   order?: number | null;
   width?: number | null;
   textAlign?: string | null;
+  isGeo?: boolean | null;
   masked?: boolean | null;
   numberFormat?: string | null;
 }
